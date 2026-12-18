@@ -20,4 +20,18 @@ void irq_set_handler(int irq, irq_handler handler);
 static inline void interrupts_on(void)  { __asm__ volatile ("sti"); }
 static inline void interrupts_off(void) { __asm__ volatile ("cli"); }
 
+/* "Don't interrupt me" zones: used when two tasks might touch the same thing at once. */
+static inline uint32_t irq_save(void)
+{
+    uint32_t flags;
+    __asm__ volatile ("pushf; pop %0; cli" : "=r"(flags) : : "memory");
+    return flags;
+}
+
+static inline void irq_restore(uint32_t flags)
+{
+    if (flags & 0x200) /* interrupts were on before, so switch them back on */
+        __asm__ volatile ("sti" : : : "memory");
+}
+
 #endif

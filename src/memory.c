@@ -1,4 +1,5 @@
 #include "memory.h"
+#include "interrupts.h"
 
 /*
  * Memory is kept as a chain of blocks. Each block starts with a small label
@@ -33,6 +34,8 @@ void *kmalloc(size_t size)
         return NULL;
     size = (size + 15) & ~(size_t)15;
 
+    uint32_t flags = irq_save(); /* two tasks mustn't grab the same block */
+
     for (struct block *b = first_block; b; b = b->next) {
         if (!b->free || b->size < size)
             continue;
@@ -47,8 +50,10 @@ void *kmalloc(size_t size)
             b->size = size;
         }
         b->free = 0;
+        irq_restore(flags);
         return b + 1;
     }
+    irq_restore(flags);
     return NULL; /* out of memory */
 }
 
@@ -56,6 +61,7 @@ void kfree(void *pointer)
 {
     if (!pointer)
         return;
+    uint32_t flags = irq_save();
     struct block *b = (struct block *)pointer - 1;
     b->free = 1;
 
@@ -66,10 +72,12 @@ void kfree(void *pointer)
             b->next = b->next->next;
         }
     }
+    irq_restore(flags);
 }
 
 void memory_stats(size_t *total, size_t *used, unsigned int *pieces)
 {
+    uint32_t flags = irq_save();
     *total = *used = 0;
     *pieces = 0;
     for (struct block *b = first_block; b; b = b->next) {
@@ -79,4 +87,5 @@ void memory_stats(size_t *total, size_t *used, unsigned int *pieces)
             (*pieces)++;
         }
     }
+    irq_restore(flags);
 }

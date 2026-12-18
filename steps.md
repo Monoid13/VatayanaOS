@@ -9,12 +9,13 @@ At the end you'll have an OS that:
 - keeps time with a ticking clock
 - hands out memory and takes it back
 - saves simple text files (in memory)
-- has a command line with 12 commands
+- has a command line with 17 commands, arrow keys and history
+- runs several tasks at once, taking turns on the processor
 - catches crashes safely instead of going haywire
 
 It runs on QEMU, a pretend computer, so nothing real can break. Docker holds all the tools.
 
-The steps follow the order on the flowchart: **Stage 1** wakes the computer up, **Stage 2** builds the core, **Stage 3** adds the parts you use.
+The steps follow the order on the flowchart: **Stage 1** wakes the computer up, **Stage 2** builds the core, **Stage 3** adds the parts you use, and **Stage 4** adds upgrades on top.
 
 ---
 
@@ -190,6 +191,11 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `cat <file>` | Shows what's in a file |
 | `write <file> <text>` | Saves text into a file |
 | `rm <file>` | Deletes a file |
+| `history` | Lists the commands you've typed (Step 18) |
+| `clock` | Starts or stops a clock in the corner, as a background task (Step 19) |
+| `primes` | Counts prime numbers in the background (Step 19) |
+| `ps` | Lists the tasks taking turns on the processor (Step 19) |
+| `kill <id>` | Stops a task (Step 19) |
 | `crash` | Breaks something on purpose, to show the safety net |
 | `reboot` | Restarts the computer |
 | `shutdown` | Turns the computer off |
@@ -205,10 +211,57 @@ Each block starts with a small label saying how big it is and whether it's free.
 5. Keyboard, and typing from the terminal
 6. Memory manager
 7. File store
-8. Interrupts **on**, so the hardware can now tap us on the shoulder
-9. Start the command line
+8. Task switcher (Step 19)
+9. Interrupts **on**, so the hardware can now tap us on the shoulder
+10. Start the command line
 
 **Why this order?** Each part needs the ones before it. For example, the keyboard needs the "who to call" table, and the file store needs the memory manager.
+
+---
+
+## Stage 4: Upgrades
+
+### Step 18: Arrow keys and command history (`src/keyboard.c`, `src/serial.c`, `src/shell.c`)
+
+**What:** press **Up** to bring back an earlier command, **Down** to go forward again, and **Left**/**Right** to move along the line and fix a typo in the middle.
+
+How it works:
+
+1. **Spotting arrow keys.** Arrow keys aren't letters. The keyboard sends a special "extended" number (`0xE0`) first, then the key's number. A terminal sends three letters instead: Esc, `[`, then `A`, `B`, `C` or `D`. Both get turned into four special codes (`KEY_UP`, `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`) and join the same waiting line as normal letters.
+2. **Remembering lines.** Each line you type is saved in a list of the last 16. Typing the same line twice in a row only saves it once. The `history` command shows the list.
+3. **Editing in the middle.** The shell remembers where the cursor is in the line, not just how long the line is. When you type or delete in the middle, it shifts the rest of the line along, reprints it, and moves the cursor back to where you are. Moving left uses a new "step back *without* rubbing out" helper (`console_cursor_left`), because the normal Backspace rubs letters out.
+
+### Step 19: Taking turns: running several tasks at once (`src/tasks.c`)
+
+**What:** the processor can only really do one thing at a time. To run several jobs (*tasks*) "at once", the OS switches between them very quickly, so each one gets a turn.
+
+**How a switch works:**
+
+1. The clock taps the processor on the shoulder, 100 times a second (Step 12).
+2. The interrupt code (Step 9) has already saved everything the current task was doing on that task's own stack.
+3. The task switcher notes where that saved work is, picks the next task whose turn it is, and hands back *that* task's saved work instead.
+4. The interrupt code restores it, so the next task carries on exactly where it left off. It never knows it was paused.
+
+**Starting a new task:** each task gets its own 16 KB scratch area (stack) from the memory manager. We fake a "saved work" record at the top of it, as if the task had been interrupted just before it began. On its first turn, "restoring" that record starts the job.
+
+**Not wasting turns:** a task with nothing to do shouldn't sit on the processor:
+
+- **Asleep:** the clock task only needs to wake up every 0.1 seconds. In between, it's marked *asleep* with a wake-up time, and is skipped until then.
+- **Waiting for typing:** the shell spends most of its time waiting for a key. It's marked *waiting for typing*, and a key press wakes it.
+- **Giving a turn away:** a task that starts waiting hands the processor on straight away, using our own "I'm done for now" interrupt (number 48), instead of waiting for the next clock tick.
+- **Idle:** if *nobody* has anything to do, a tiny hidden *idle* task rests the processor until the next interrupt. `ps` shows how long the processor has rested.
+
+**Safe zones:** two tasks could try to change the same thing at the same moment, for example both asking the memory manager for a block. That could hand the same memory out twice. So the memory manager, file store and printing switch interrupts off for the brief moment they're changing things (`irq_save` and `irq_restore`). No switch can happen in the middle.
+
+**Try it:**
+
+```
+> clock          a clock appears in the top-right corner and keeps ticking
+> primes         counts primes up to 5 million in the background
+> ps             see both tasks, what they're doing and how much time they've had
+> cat primes.txt once it's done: "There are 348513 primes below 5000000..."
+> kill 1         stops task 1 (the clock)
+```
 
 ---
 
@@ -234,7 +287,9 @@ Then try:
 > cat notes.txt
 > ls
 > mem
-> uptime
+> clock
+> primes
+> ps
 > shutdown
 ```
 
@@ -246,7 +301,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS twice and types commands into it like a person would (`tests/check.sh`). It checks 14 things, from "it starts up" to "a crash is caught safely", and ends with `All checks passed.`
+This starts the OS three times and types commands into it like a person would, arrow keys included (`tests/check.sh`). It checks 23 things, from "it starts up" to "a background task finishes" and "a crash is caught safely", and ends with `All checks passed.`
 
 ---
 
@@ -265,10 +320,10 @@ Every step above went round the same loop:
 
 These are the steps still left on the flowchart:
 
-1. **Juggle programs:** use the clock tick to switch between several tasks so they seem to run at once.
-2. **Safety walls:** run apps in a restricted mode so they can't touch the hardware or the kernel's memory directly (*user mode* and *paging*).
-3. **A disk driver:** so files can be saved to a (pretend) disk and survive a restart.
-4. **Load and run real programs** from files.
+1. **Safety walls:** run apps in a restricted mode so they can't touch the hardware or the kernel's memory directly (*user mode* and *paging*).
+2. **A disk driver:** so files can be saved to a (pretend) disk and survive a restart.
+3. **Load and run real programs** from files.
+4. **Real time and date**, read from the PC's battery-powered clock chip.
 
 ---
 
@@ -290,12 +345,13 @@ Practice-OS-1/
     ├── serial.c / .h       the serial port, in and out (Step 7)
     ├── console.c / .h      kprintf: print to both at once (Step 7)
     ├── gdt.c / .h          the memory rules table (Step 8)
-    ├── interrupt_stubs.S   first stop for every interrupt (Step 9)
+    ├── interrupt_stubs.S   first stop for every interrupt, and where tasks switch (Steps 9, 19)
     ├── interrupts.c / .h   who-to-call table, messenger chip, safety net (Steps 9, 10, 14)
-    ├── keyboard.c / .h     keys to letters, and the waiting line (Step 11)
+    ├── keyboard.c / .h     keys to letters, arrow keys, and the waiting line (Steps 11, 18)
     ├── timer.c / .h        the clock, 100 ticks a second (Step 12)
     ├── memory.c / .h       hands out and takes back memory (Step 13)
     ├── fs.c / .h           the in-memory file store (Step 15)
-    ├── shell.c / .h        the command line (Step 16)
+    ├── shell.c / .h        the command line, arrow keys and history (Steps 16, 18)
+    ├── tasks.c / .h        tasks taking turns on the processor (Step 19)
     └── kernel.c            switches everything on, in order (Step 17)
 ```

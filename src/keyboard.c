@@ -1,6 +1,7 @@
 #include "keyboard.h"
 #include "interrupts.h"
 #include "ports.h"
+#include "tasks.h"
 
 /* --- The waiting line of typed letters ------------------------------ */
 
@@ -14,15 +15,22 @@ void input_push(char c)
     if (next != input_tail) { /* if the line is full, the letter is dropped */
         input[input_head] = c;
         input_head = next;
+        tasks_wake_input_waiters();
     }
 }
 
 char input_getchar(void)
 {
-    while (input_head == input_tail)
-        __asm__ volatile ("sti; hlt"); /* nap until something happens */
+    uint32_t flags = irq_save();
+    while (input_head == input_tail) {
+        if (tasks_running())
+            task_wait_for_input();             /* let other tasks run until someone types */
+        else
+            __asm__ volatile ("sti; hlt; cli"); /* before tasks exist: just nap */
+    }
     char c = input[input_tail];
     input_tail = (input_tail + 1) % INPUT_SIZE;
+    irq_restore(flags);
     return c;
 }
 
@@ -50,14 +58,30 @@ enum {
     KEY_RIGHT_SHIFT = 0x36,
     KEY_CAPS_LOCK   = 0x3A,
     KEY_RELEASED    = 0x80, /* added to a key's number when it is let go */
+    KEY_EXTENDED    = 0xE0, /* sent before the arrow keys and a few others */
 };
 
-static int shift_held, caps_lock;
+static int shift_held, caps_lock, extended;
 
 static void key_event(struct registers *regs)
 {
     (void)regs;
     uint8_t code = inb(0x60);
+
+    if (code == KEY_EXTENDED) {
+        extended = 1; /* the real key number comes next */
+        return;
+    }
+    if (extended) {
+        extended = 0;
+        switch (code) {
+        case 0x48: input_push(KEY_UP);    break;
+        case 0x50: input_push(KEY_DOWN);  break;
+        case 0x4B: input_push(KEY_LEFT);  break;
+        case 0x4D: input_push(KEY_RIGHT); break;
+        }
+        return;
+    }
 
     if (code == KEY_LEFT_SHIFT || code == KEY_RIGHT_SHIFT) {
         shift_held = 1;

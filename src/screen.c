@@ -52,6 +52,23 @@ void screen_set_colour(uint8_t new_colour)
     colour = new_colour;
 }
 
+void screen_cursor_left(void)
+{
+    if (col > 0) {
+        col--;
+    } else if (row > 0) {
+        row--;
+        col = WIDTH - 1;
+    }
+    move_cursor();
+}
+
+void screen_write_at(int at_row, int at_col, const char *text, uint8_t text_colour)
+{
+    for (int c = at_col; *text && c < WIDTH; c++, text++)
+        SCREEN[at_row * WIDTH + c] = (uint16_t)(unsigned char)*text | (uint16_t)text_colour << 8;
+}
+
 void screen_putc(char c)
 {
     switch (c) {

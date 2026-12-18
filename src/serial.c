@@ -23,12 +23,40 @@ void serial_putc(char c)
     outb(COM1, (uint8_t)c);
 }
 
+/* Terminals send arrow keys as three letters: Esc, [, then A/B/C/D. */
+static int escape_step;
+
+static int arrow_key(char c)
+{
+    if (escape_step == 0 && c == 27) {
+        escape_step = 1;
+        return 1;
+    }
+    if (escape_step == 1) {
+        escape_step = (c == '[') ? 2 : 0;
+        return 1;
+    }
+    if (escape_step == 2) {
+        escape_step = 0;
+        switch (c) {
+        case 'A': input_push(KEY_UP);    break;
+        case 'B': input_push(KEY_DOWN);  break;
+        case 'C': input_push(KEY_RIGHT); break;
+        case 'D': input_push(KEY_LEFT);  break;
+        }
+        return 1;
+    }
+    return 0;
+}
+
 /* Runs whenever a letter arrives from the terminal. */
 static void serial_received(struct registers *regs)
 {
     (void)regs;
     while (inb(COM1 + 5) & 0x01) {
         char c = (char)inb(COM1);
+        if (arrow_key(c))
+            continue;
         if (c == '\r')
             c = '\n';      /* Enter */
         else if (c == 0x7F)

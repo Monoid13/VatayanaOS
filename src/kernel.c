@@ -11,6 +11,7 @@
 #include "memory.h"
 #include "fs.h"
 #include "shell.h"
+#include "tasks.h"
 
 #define MULTIBOOT_MAGIC 0x2BADB002
 
@@ -67,6 +68,9 @@ void kernel_main(uint32_t magic, struct multiboot_info *info)
 
     fs_init();
     step("File store");
+
+    tasks_init();
+    step("Task switcher (programs take turns 100 times a second)");
 
     interrupts_on();
 

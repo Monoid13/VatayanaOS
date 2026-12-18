@@ -1,6 +1,7 @@
 #include "fs.h"
 #include "memory.h"
 #include "string.h"
+#include "interrupts.h"
 
 struct file {
     char name[FS_NAME_SIZE];
@@ -19,7 +20,7 @@ static struct file *find(const char *name)
     return NULL;
 }
 
-int fs_write(const char *name, const char *text)
+static int write_file(const char *name, const char *text)
 {
     size_t name_length = strlen(name);
     if (name_length == 0 || name_length >= FS_NAME_SIZE)
@@ -50,6 +51,14 @@ int fs_write(const char *name, const char *text)
     return FS_OK;
 }
 
+int fs_write(const char *name, const char *text)
+{
+    uint32_t flags = irq_save(); /* one task at a time */
+    int result = write_file(name, text);
+    irq_restore(flags);
+    return result;
+}
+
 const char *fs_read(const char *name)
 {
     struct file *f = find(name);
@@ -58,12 +67,14 @@ const char *fs_read(const char *name)
 
 int fs_delete(const char *name)
 {
+    uint32_t flags = irq_save();
     struct file *f = find(name);
-    if (!f)
-        return FS_NOT_FOUND;
-    kfree(f->data);
-    f->used = 0;
-    return FS_OK;
+    if (f) {
+        kfree(f->data);
+        f->used = 0;
+    }
+    irq_restore(flags);
+    return f ? FS_OK : FS_NOT_FOUND;
 }
 
 void fs_list(void (*show)(const char *name, size_t size))

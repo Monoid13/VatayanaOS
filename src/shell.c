@@ -8,31 +8,106 @@
 #include "fs.h"
 #include "ports.h"
 #include "string.h"
+#include "tasks.h"
 
 #define LINE_SIZE 256
 
-/* --- Reading what you type ------------------------------------------ */
+/* --- Command history: the last few lines you typed ------------------ */
+
+#define HISTORY_SIZE 16
+
+static char history[HISTORY_SIZE][LINE_SIZE];
+static int history_count; /* how many lines have ever been saved */
+
+static void history_add(const char *line)
+{
+    if (!*line)
+        return;
+    if (history_count > 0 && strcmp(history[(history_count - 1) % HISTORY_SIZE], line) == 0)
+        return; /* don't save the same line twice in a row */
+    strncpy_safe(history[history_count % HISTORY_SIZE], line, LINE_SIZE);
+    history_count++;
+}
+
+/* --- Reading what you type, with arrow keys -------------------------- */
+
+/* Reprints the line from position `from` to the end, rubs out `extra`
+   leftover letters after it, then puts the cursor back at `cursor`. */
+static void redraw(const char *line, size_t length, size_t from, size_t cursor, size_t extra)
+{
+    for (size_t i = from; i < length; i++)
+        console_putc(line[i]);
+    for (size_t i = 0; i < extra; i++)
+        console_putc(' ');
+    for (size_t i = length + extra; i > cursor; i--)
+        console_cursor_left();
+}
+
+/* Swaps the whole line on screen for `text` (used by Up and Down). */
+static void replace_line(char *line, size_t *length, size_t *cursor, const char *text)
+{
+    size_t old_length = *length;
+    while (*cursor > 0) {
+        console_cursor_left();
+        (*cursor)--;
+    }
+    strncpy_safe(line, text, LINE_SIZE);
+    *length = strlen(line);
+    *cursor = *length;
+    redraw(line, *length, 0, *cursor, old_length > *length ? old_length - *length : 0);
+}
 
 static void read_line(char *line)
 {
-    size_t length = 0;
+    size_t length = 0, cursor = 0;
+    int browsing = history_count; /* which history line Up/Down is showing */
+    line[0] = '\0';
+
     for (;;) {
         char c = input_getchar();
+
         if (c == '\n') {
             console_putc('\n');
             break;
-        }
-        if (c == '\b') {
-            if (length > 0) {
+        } else if (c == KEY_LEFT) {
+            if (cursor > 0) {
+                cursor--;
+                console_cursor_left();
+            }
+        } else if (c == KEY_RIGHT) {
+            if (cursor < length)
+                console_putc(line[cursor++]);
+        } else if (c == KEY_UP) {
+            int oldest = history_count > HISTORY_SIZE ? history_count - HISTORY_SIZE : 0;
+            if (browsing > oldest) {
+                browsing--;
+                replace_line(line, &length, &cursor, history[browsing % HISTORY_SIZE]);
+            }
+        } else if (c == KEY_DOWN) {
+            if (browsing < history_count) {
+                browsing++;
+                replace_line(line, &length, &cursor,
+                             browsing == history_count ? "" : history[browsing % HISTORY_SIZE]);
+            }
+        } else if (c == '\b') {
+            if (cursor > 0) {
+                memmove(line + cursor - 1, line + cursor, length - cursor);
+                cursor--;
                 length--;
-                console_putc('\b');
+                console_cursor_left();
+                redraw(line, length, cursor, cursor, 1);
             }
         } else if (c >= ' ' && c <= '~' && length < LINE_SIZE - 1) {
-            line[length++] = c;
-            console_putc(c); /* show the letter you typed */
+            memmove(line + cursor + 1, line + cursor, length - cursor);
+            line[cursor] = c;
+            length++;
+            redraw(line, length, cursor, cursor + 1, 0); /* show it, and anything after it */
+            cursor++;
         }
+        line[length] = '\0';
     }
     line[length] = '\0';
+    history_add(line);
 }
 
 /* Splits off the first word: "write a.txt hi" -> "write", leaving "a.txt hi". */
@@ -58,7 +133,7 @@ static void cmd_help(char *args)
 {
     (void)args;
     console_set_colour(COLOUR_HEADING);
-    kprintf("Commands you can type:\n");
+    kprintf("Commands you can type (Up and Down bring back earlier ones):\n");
     console_set_colour(COLOUR_NORMAL);
     kprintf("  help                 show this list\n");
     kprintf("  clear                wipe the screen\n");
@@ -69,6 +144,11 @@ static void cmd_help(char *args)
     kprintf("  cat <file>           show what's in a file\n");
     kprintf("  write <file> <text>  save text into a file\n");
     kprintf("  rm <file>            delete a file\n");
+    kprintf("  history              list the commands you've typed\n");
+    kprintf("  clock                start or stop a clock in the corner (a background task)\n");
+    kprintf("  primes               count prime numbers in the background\n");
+    kprintf("  ps                   list the tasks taking turns on the processor\n");
+    kprintf("  kill <id>            stop a task\n");
     kprintf("  crash                break something on purpose, to see the safety net\n");
     kprintf("  reboot               restart the computer\n");
     kprintf("  shutdown             stop the computer\n");
@@ -153,6 +233,161 @@ static void cmd_rm(char *args)
         kprintf("No file called '%s'.\n", name);
 }
 
+static void cmd_history(char *args)
+{
+    (void)args;
+    int oldest = history_count > HISTORY_SIZE ? history_count - HISTORY_SIZE : 0;
+    for (int i = oldest; i < history_count; i++)
+        kprintf("  %d  %s\n", i + 1, history[i % HISTORY_SIZE]);
+}
+
+/* --- Background tasks ------------------------------------------------ */
+
+static void two_digits(char *out, unsigned int n)
+{
+    out[0] = (char)('0' + n / 10 % 10);
+    out[1] = (char)('0' + n % 10);
+}
+
+static volatile int clock_task = -1;
+
+/* Draws "Up 00:01:23" in the top-right corner, about 10 times a second. */
+static void clock_job(void *arg)
+{
+    (void)arg;
+    char text[] = " Up 00:00:00 ";
+    for (;;) {
+        unsigned int seconds = timer_ticks() / TIMER_HZ;
+        two_digits(text + 4, seconds / 3600);
+        two_digits(text + 7, seconds / 60 % 60);
+        two_digits(text + 10, seconds % 60);
+        screen_write_at(0, 80 - 13, text, COLOUR_CLOCK);
+        timer_sleep(100);
+    }
+}
+
+static void cmd_clock(char *args)
+{
+    (void)args;
+    if (clock_task >= 0 && task_stop(clock_task) == 0) {
+        clock_task = -1;
+        screen_write_at(0, 80 - 13, "             ", COLOUR_NORMAL);
+        kprintf("Clock stopped.\n");
+        return;
+    }
+    clock_task = task_start("clock", clock_job, 0);
+    if (clock_task < 0)
+        kprintf("Couldn't start the clock: too many tasks.\n");
+    else
+        kprintf("Clock started as task %d. It keeps ticking while you type.\n"
+                "Type clock again to stop it.\n", clock_task);
+}
+
+#define PRIMES_LIMIT 5000000
+
+/* Counts the prime numbers below PRIMES_LIMIT the slow way, then saves the answer to a file. */
+static void primes_job(void *arg)
+{
+    (void)arg;
+    unsigned int count = 0, last = 0;
+    for (unsigned int n = 2; n < PRIMES_LIMIT; n++) {
+        int prime = 1;
+        for (unsigned int d = 2; d * d <= n; d++) {
+            if (n % d == 0) {
+                prime = 0;
+                break;
+            }
+        }
+        if (prime) {
+            count++;
+            last = n;
+        }
+    }
+
+    /* Build the answer as text, e.g. "There are 348513 primes below 5000000. The biggest is 4999999." */
+    char text[96];
+    char *p = text;
+    const char *parts[] = { "There are ", " primes below ", ". The biggest is ", "." };
+    unsigned int numbers[] = { count, PRIMES_LIMIT, last };
+    for (int i = 0; i < 4; i++) {
+        for (const char *s = parts[i]; *s; s++)
+            *p++ = *s;
+        if (i < 3) {
+            char digits[12];
+            int n = 0;
+            unsigned int v = numbers[i];
+            do { digits[n++] = (char)('0' + v % 10); v /= 10; } while (v);
+            while (n--)
+                *p++ = digits[n];
+        }
+    }
+    *p = '\0';
+    fs_write("primes.txt", text);
+}
+
+static void cmd_primes(char *args)
+{
+    (void)args;
+    int id = task_start("primes", primes_job, 0);
+    if (id < 0)
+        kprintf("Couldn't start: too many tasks.\n");
+    else
+        kprintf("Started task %d counting primes in the background. Keep typing!\n"
+                "Type ps to watch it work, then cat primes.txt when it's finished.\n", id);
+}
+
+static void cmd_ps(char *args)
+{
+    (void)args;
+    static const char *const states[] = {
+        "", "waiting its turn", "running now", "asleep", "waiting for typing", "finished",
+    };
+    struct task_info list[MAX_TASKS];
+    int count = task_list(list, MAX_TASKS);
+    kprintf("  ID  NAME     STATE              TIME USED\n");
+    for (int i = 0; i < count; i++) {
+        kprintf("  %d   %s", list[i].id, list[i].name);
+        for (int pad = (int)strlen(list[i].name); pad < 9; pad++)
+            console_putc(' ');
+        kprintf("%s", states[list[i].state]);
+        for (int pad = (int)strlen(states[list[i].state]); pad < 19; pad++)
+            console_putc(' ');
+        kprintf("%u.%u%u sec\n", list[i].ticks_used / TIMER_HZ,
+                list[i].ticks_used / 10 % 10, list[i].ticks_used % 10);
+    }
+    uint32_t idle = tasks_idle_ticks();
+    kprintf("  Processor resting (nothing to do): %u.%u%u sec\n",
+            idle / TIMER_HZ, idle / 10 % 10, idle % 10);
+}
+
+static void cmd_kill(char *args)
+{
+    char *word = next_word(&args);
+    int id = 0, valid = *word != '\0';
+    for (char *c = word; *c; c++) {
+        if (*c < '0' || *c > '9')
+            valid = 0;
+        id = id * 10 + (*c - '0');
+    }
+    if (!valid) {
+        kprintf("Which task? Type ps to see their IDs, then e.g. kill 1\n");
+        return;
+    }
+    if (id == 0) {
+        kprintf("Task 0 is the shell you're typing in, so it can't be stopped.\n");
+        return;
+    }
+    if (task_stop(id) == 0) {
+        if (id == clock_task) {
+            clock_task = -1;
+            screen_write_at(0, 80 - 13, "             ", COLOUR_NORMAL);
+        }
+        kprintf("Stopped task %d.\n", id);
+    } else {
+        kprintf("There's no task %d to stop.\n", id);
+    }
+}
+
 static void cmd_crash(char *args)
 {
     (void)args;
@@ -197,6 +432,11 @@ static const struct command commands[] = {
     { "cat",      cmd_cat },
     { "write",    cmd_write },
     { "rm",       cmd_rm },
+    { "history",  cmd_history },
+    { "clock",    cmd_clock },
+    { "primes",   cmd_primes },
+    { "ps",       cmd_ps },
+    { "kill",     cmd_kill },
     { "crash",    cmd_crash },
     { "reboot",   cmd_reboot },
     { "shutdown", cmd_shutdown },

@@ -2,6 +2,7 @@
 #include "ports.h"
 #include "console.h"
 #include "screen.h"
+#include "tasks.h"
 
 /* --- The "who to call" table (Interrupt Descriptor Table) ---------- */
 
@@ -22,7 +23,7 @@ static struct idt_entry idt[256];
 static struct idt_pointer idt_ptr;
 static irq_handler irq_handlers[16];
 
-extern const uint32_t interrupt_stub_table[48];
+extern const uint32_t interrupt_stub_table[49];
 
 static void set_gate(int i, uint32_t handler)
 {
@@ -74,7 +75,7 @@ void irq_set_handler(int irq, irq_handler handler)
 void interrupts_init(void)
 {
     pic_remap();
-    for (int i = 0; i < 48; i++)
+    for (int i = 0; i < 49; i++)
         set_gate(i, interrupt_stub_table[i]);
     idt_ptr.size = sizeof(idt) - 1;
     idt_ptr.address = (uint32_t)&idt;
@@ -108,12 +109,12 @@ static void panic(struct registers *regs)
 
 /* --- Every interrupt lands here ------------------------------------- */
 
-void interrupt_dispatch(struct registers *regs)
+uint32_t interrupt_dispatch(struct registers *regs)
 {
-    if (regs->number < 32) {
-        panic(regs);
-        return;
-    }
+    if (regs->number < 32)
+        panic(regs); /* never comes back */
+    if (regs->number == 48)
+        return tasks_switch(regs, 0); /* a task gave its turn away */
 
     int irq = (int)regs->number - 32;
     if (irq_handlers[irq])
@@ -123,4 +124,9 @@ void interrupt_dispatch(struct registers *regs)
     if (irq >= 8)
         outb(PIC2_CMD, 0x20);
     outb(PIC1_CMD, 0x20);
+
+    /* On every clock tick, give the next task a turn. */
+    if (irq == 0)
+        return tasks_switch(regs, 1);
+    return (uint32_t)regs;
 }

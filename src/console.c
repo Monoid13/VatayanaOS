@@ -2,9 +2,19 @@
 #include "console.h"
 #include "screen.h"
 #include "serial.h"
+#include "interrupts.h"
+
+void console_cursor_left(void)
+{
+    uint32_t flags = irq_save();
+    screen_cursor_left();
+    serial_putc('\b');
+    irq_restore(flags);
+}
 
 void console_putc(char c)
 {
+    uint32_t flags = irq_save();
     screen_putc(c);
     if (c == '\n') {
         serial_putc('\r');
@@ -16,6 +26,7 @@ void console_putc(char c)
     } else {
         serial_putc(c);
     }
+    irq_restore(flags);
 }
 
 void console_write(const char *text)

@@ -1,6 +1,7 @@
 #include "timer.h"
 #include "interrupts.h"
 #include "ports.h"
+#include "tasks.h"
 
 static volatile uint32_t ticks;
 
@@ -28,6 +29,10 @@ uint32_t timer_ticks(void)
 void timer_sleep(uint32_t milliseconds)
 {
     uint32_t end = ticks + (milliseconds * TIMER_HZ + 999) / 1000;
-    while (ticks < end)
-        __asm__ volatile ("hlt"); /* nap until the next tick */
+    while (ticks < end) {
+        if (tasks_running())
+            task_sleep_until(end);      /* let other tasks run meanwhile */
+        else
+            __asm__ volatile ("hlt");   /* before tasks exist: nap until the next tick */
+    }
 }
