@@ -1,6 +1,6 @@
 # Practice-OS-1
 
-A tiny practice operating system. It starts a (pretend) computer and prints a message on the screen.
+A small practice operating system. It starts a (pretend) computer and gives you a command line, with a keyboard, a clock, a memory manager and simple files.
 
 ## Quick start
 
@@ -14,6 +14,12 @@ docker build -t practice-os .
 docker run --rm -it -v "$PWD":/os practice-os make run
 ```
 
-To quit, press **Ctrl+A** then **X**.
+Type `help` to see the commands, and `shutdown` to leave.
+
+To run the automatic checks:
+
+```bash
+docker run --rm -v "$PWD":/os practice-os make check
+```
 
 For every step of how it was made, and why, see [steps.md](steps.md).

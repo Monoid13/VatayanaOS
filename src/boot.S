@@ -23,6 +23,8 @@ stack_top:
 .type _start, @function
 _start:
     mov $stack_top, %esp   /* point at our scratch area */
+    push %ebx              /* where the starter left info about the computer */
+    push %eax              /* the starter's "it's really me" number */
     call kernel_main       /* jump into the C code */
 
     cli                    /* nothing left to do: stop the processor */

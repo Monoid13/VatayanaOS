@@ -1,0 +1,89 @@
+#include "screen.h"
+#include "ports.h"
+
+/* The screen's letters live at this fixed spot in memory. Each one is a letter plus a colour. */
+static volatile uint16_t *const SCREEN = (uint16_t *)0xB8000;
+enum { WIDTH = 80, HEIGHT = 25 };
+
+static int row, col;
+static uint8_t colour = COLOUR_NORMAL;
+
+static uint16_t cell(char c)
+{
+    return (uint16_t)(unsigned char)c | (uint16_t)colour << 8;
+}
+
+/* Moves the blinking cursor to where the next letter will go. */
+static void move_cursor(void)
+{
+    uint16_t pos = (uint16_t)(row * WIDTH + col);
+    outb(0x3D4, 0x0F);
+    outb(0x3D5, (uint8_t)(pos & 0xFF));
+    outb(0x3D4, 0x0E);
+    outb(0x3D5, (uint8_t)(pos >> 8));
+}
+
+/* When we run out of room, push every line up by one and clear the bottom line. */
+static void scroll(void)
+{
+    for (int i = 0; i < WIDTH * (HEIGHT - 1); i++)
+        SCREEN[i] = SCREEN[i + WIDTH];
+    for (int i = WIDTH * (HEIGHT - 1); i < WIDTH * HEIGHT; i++)
+        SCREEN[i] = cell(' ');
+    row = HEIGHT - 1;
+}
+
+void screen_clear(void)
+{
+    for (int i = 0; i < WIDTH * HEIGHT; i++)
+        SCREEN[i] = cell(' ');
+    row = col = 0;
+    move_cursor();
+}
+
+void screen_init(void)
+{
+    colour = COLOUR_NORMAL;
+    screen_clear();
+}
+
+void screen_set_colour(uint8_t new_colour)
+{
+    colour = new_colour;
+}
+
+void screen_putc(char c)
+{
+    switch (c) {
+    case '\n':
+        col = 0;
+        row++;
+        break;
+    case '\r':
+        col = 0;
+        break;
+    case '\t':
+        col = (col + 4) & ~3;
+        break;
+    case '\b': /* step back and rub out the letter */
+        if (col > 0) {
+            col--;
+        } else if (row > 0) {
+            row--;
+            col = WIDTH - 1;
+        }
+        SCREEN[row * WIDTH + col] = cell(' ');
+        break;
+    default:
+        SCREEN[row * WIDTH + col] = cell(c);
+        col++;
+    }
+
+    if (col >= WIDTH) {
+        col = 0;
+        row++;
+    }
+    if (row >= HEIGHT)
+        scroll();
+    move_cursor();
+}

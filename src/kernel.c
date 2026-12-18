@@ -1,76 +1,78 @@
-/* The kernel: the core of the OS. For now it just says hello. */
+/* The kernel: the core of the OS. This is where everything gets switched on, in order. */
 
 #include <stdint.h>
+#include "console.h"
+#include "screen.h"
+#include "serial.h"
+#include "gdt.h"
+#include "interrupts.h"
+#include "timer.h"
+#include "keyboard.h"
+#include "memory.h"
+#include "fs.h"
+#include "shell.h"
 
-/* --- Talking to the screen ----------------------------------------- */
+#define MULTIBOOT_MAGIC 0x2BADB002
 
-/* The screen's text lives at this fixed place in memory: 80 x 25 letters. */
-static volatile uint16_t *const SCREEN = (uint16_t *)0xB8000;
-enum { WIDTH = 80, HEIGHT = 25 };
-enum { WHITE_ON_BLUE = 0x1F, GREEN_ON_BLUE = 0x1A };
+/* What the starter program tells us about the computer. We only need the memory sizes. */
+struct multiboot_info {
+    uint32_t flags;
+    uint32_t mem_lower; /* KB below 1 MB */
+    uint32_t mem_upper; /* KB above 1 MB */
+};
 
-static int row = 0, col = 0;
+extern char kernel_end[]; /* set by linker.ld: where our own code and data stop */
 
-static void screen_clear(uint8_t colour)
+static void step(const char *what)
 {
-    for (int i = 0; i < WIDTH * HEIGHT; i++)
-        SCREEN[i] = (uint16_t)' ' | (uint16_t)colour << 8;
+    console_set_colour(COLOUR_GOOD);
+    kprintf("  [ok] ");
+    console_set_colour(COLOUR_NORMAL);
+    kprintf("%s\n", what);
 }
 
-static void screen_print(const char *text, uint8_t colour)
+void kernel_main(uint32_t magic, struct multiboot_info *info)
 {
-    for (; *text; text++) {
-        if (*text == '\n') {
-            row++;
-            col = 0;
-            continue;
-        }
-        SCREEN[row * WIDTH + col] = (uint16_t)*text | (uint16_t)colour << 8;
-        if (++col == WIDTH) {
-            col = 0;
-            row++;
-        }
-    }
-}
+    serial_init();
+    screen_init();
 
-/* --- Talking to the serial port (shows up in your terminal) -------- */
+    console_set_colour(COLOUR_HEADING);
+    kprintf("Practice OS is starting up...\n\n");
+    console_set_colour(COLOUR_NORMAL);
+    step("Screen and serial port");
 
-#define COM1 0x3F8
+    gdt_init();
+    step("Memory rules table");
 
-static inline void out_byte(uint16_t port, uint8_t value)
-{
-    __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
-}
+    interrupts_init();
+    step("Interrupts (the \"who to call\" table)");
 
-static inline uint8_t in_byte(uint16_t port)
-{
-    uint8_t value;
-    __asm__ volatile ("inb %1, %0" : "=a"(value) : "Nd"(port));
-    return value;
-}
+    timer_init();
+    step("Clock, ticking 100 times a second");
 
-static void serial_print(const char *text)
-{
-    for (; *text; text++) {
-        while ((in_byte(COM1 + 5) & 0x20) == 0)
-            ; /* wait until the port is ready for the next letter */
-        out_byte(COM1, (uint8_t)*text);
-    }
-}
+    keyboard_init();
+    serial_enable_input();
+    step("Keyboard");
 
-/* --- Print to both at once ------------------------------------------ */
+    /* Use all memory above our own code for the memory manager. */
+    uint32_t memory_top = 0x100000 + 15 * 1024 * 1024; /* a safe guess: 16 MB */
+    if (magic == MULTIBOOT_MAGIC && (info->flags & 0x1))
+        memory_top = 0x100000 + info->mem_upper * 1024;
+    memory_init((uint32_t)kernel_end, memory_top);
+    kprintf("  ");
+    console_set_colour(COLOUR_GOOD);
+    kprintf("[ok] ");
+    console_set_colour(COLOUR_NORMAL);
+    kprintf("Memory manager (%u MB found)\n", (memory_top >> 20));
 
-static void print(const char *text, uint8_t colour)
-{
-    screen_print(text, colour);
-    serial_print(text);
-}
+    fs_init();
+    step("File store");
 
-/* --- Where the OS starts -------------------------------------------- */
+    interrupts_on();
 
-void kernel_main(void)
-{
-    screen_clear(WHITE_ON_BLUE);
-    print("Hello from Practice OS!\n", WHITE_ON_BLUE);
-    print("The computer started and my kernel is running.\n", GREEN_ON_BLUE);
+    console_set_colour(COLOUR_HEADING);
+    kprintf("\nHello from Practice OS! Type help to see what you can do.\n\n");
+    console_set_colour(COLOUR_NORMAL);
+
+    shell_run();
 }

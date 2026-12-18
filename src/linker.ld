@@ -10,5 +10,7 @@ SECTIONS
     .data   BLOCK(4K) : ALIGN(4K) { *(.data*) }
     .bss    BLOCK(4K) : ALIGN(4K) { *(COMMON) *(.bss*) }
 
+    kernel_end = .;   /* everything after this is free memory */
+
     /DISCARD/ : { *(.note*) *(.comment) *(.eh_frame*) }
 }
