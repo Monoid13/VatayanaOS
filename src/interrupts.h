@@ -10,7 +10,13 @@ struct registers {
     uint32_t edi, esi, ebp, esp, ebx, edx, ecx, eax;
     uint32_t number, error_code;
     uint32_t eip, cs, eflags;
+    uint32_t user_esp, user_ss; /* only saved when a program (not the OS) was interrupted */
 };
+
+/* Interrupted code was a program, not the OS, if its code row is level 3. */
+#define FROM_PROGRAM(regs) (((regs)->cs & 3) == 3)
+
+#define SYSCALL_INTERRUPT 128 /* the one door programs may knock on: "int $0x80" */
 
 typedef void (*irq_handler)(struct registers *regs);
 

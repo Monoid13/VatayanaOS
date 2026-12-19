@@ -12,6 +12,9 @@
 #include "fs.h"
 #include "shell.h"
 #include "tasks.h"
+#include "paging.h"
+#include "programs.h"
+#include "net.h"
 
 #define MULTIBOOT_MAGIC 0x2BADB002
 
@@ -66,11 +69,32 @@ void kernel_main(uint32_t magic, struct multiboot_info *info)
     console_set_colour(COLOUR_NORMAL);
     kprintf("Memory manager (%u MB found)\n", (memory_top >> 20));
 
-    fs_init();
-    step("File store");
+    paging_init(memory_top);
+    step("Paging (each program gets its own private memory)");
+
+    switch (fs_init()) {
+    case FS_LOADED_FROM_DISK:
+        step("Disk found: files loaded from it");
+        break;
+    case FS_NEW_DISK:
+        step("Disk found: new and empty, so it was set up");
+        programs_install_all();
+        step("Programs copied onto the disk as .app files");
+        break;
+    default:
+        step("No disk: files will live in memory only");
+        programs_install_all();
+        break;
+    }
+
+    if (net_init())
+        step("Network card found (RTL8139): address 10.0.2.15");
+    else
+        step("No network card");
 
     tasks_init();
     step("Task switcher (programs take turns 100 times a second)");
+    step("Safety walls: programs run in restricted mode");
 
     interrupts_on();
 

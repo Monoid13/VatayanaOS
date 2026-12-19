@@ -50,6 +50,15 @@ int strcmp(const char *a, const char *b)
     return (unsigned char)*a - (unsigned char)*b;
 }
 
+int memcmp(const void *a, const void *b, size_t count)
+{
+    const unsigned char *x = a, *y = b;
+    for (size_t i = 0; i < count; i++)
+        if (x[i] != y[i])
+            return x[i] - y[i];
+    return 0;
+}
+
 /* Copies text and always ends it properly, even if it has to cut it short. */
 char *strncpy_safe(char *dest, const char *src, size_t size)
 {

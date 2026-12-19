@@ -9,6 +9,12 @@
 #include "ports.h"
 #include "string.h"
 #include "tasks.h"
+#include "programs.h"
+#include "disk.h"
+#include "rtc.h"
+#include "net.h"
+#include "netcard.h"
+#include "web.h"
 
 #define LINE_SIZE 256
 
@@ -28,6 +34,20 @@ static void history_add(const char *line)
     strncpy_safe(history[history_count % HISTORY_SIZE], line, LINE_SIZE);
     history_count++;
 }
+
+static void print_prompt(void)
+{
+    char here[FS_PATH_SIZE];
+    fs_current_path(here, sizeof(here));
+    console_set_colour(COLOUR_GOOD);
+    if (strcmp(here, "/") == 0)
+        kprintf("> ");
+    else
+        kprintf("%s> ", here); /* show which folder you're in */
+    console_set_colour(COLOUR_NORMAL);
+}
+
+static void complete(char *line, size_t *length, size_t *cursor); /* Tab: further down */
 
 /* --- Reading what you type, with arrow keys -------------------------- */
 
@@ -69,6 +89,9 @@ static void read_line(char *line)
         if (c == '\n') {
             console_putc('\n');
             break;
+        } else if (c == '\t') {
+            line[length] = '\0';
+            complete(line, &length, &cursor);
         } else if (c == KEY_LEFT) {
             if (cursor > 0) {
                 cursor--;
@@ -133,22 +156,37 @@ static void cmd_help(char *args)
 {
     (void)args;
     console_set_colour(COLOUR_HEADING);
-    kprintf("Commands you can type (Up and Down bring back earlier ones):\n");
+    kprintf("Commands you can type (Up/Down bring back earlier ones, Tab finishes a word):\n");
     console_set_colour(COLOUR_NORMAL);
     kprintf("  help                 show this list\n");
     kprintf("  clear                wipe the screen\n");
     kprintf("  echo <text>          repeat your text back\n");
+    kprintf("  date                 today's date and the time\n");
     kprintf("  uptime               how long the computer has been on\n");
     kprintf("  mem                  how much memory is used and free\n");
-    kprintf("  ls                   list files\n");
+    kprintf("  ls [folder]          list files and folders\n");
     kprintf("  cat <file>           show what's in a file\n");
     kprintf("  write <file> <text>  save text into a file\n");
-    kprintf("  rm <file>            delete a file\n");
+    kprintf("  rm <file>            delete a file (or an empty folder)\n");
+    kprintf("  mkdir <folder>       make a folder\n");
+    kprintf("  cd <folder>          go into a folder (cd .. goes back out, cd / to the top)\n");
+    kprintf("  pwd                  which folder you're in\n");
+    kprintf("  disk                 about the disk where files are saved\n");
     kprintf("  history              list the commands you've typed\n");
     kprintf("  clock                start or stop a clock in the corner (a background task)\n");
     kprintf("  primes               count prime numbers in the background\n");
     kprintf("  ps                   list the tasks taking turns on the processor\n");
     kprintf("  kill <id>            stop a task\n");
+    kprintf("  programs             list the programs (.app files) you can run\n");
+    kprintf("  install              copy the built-in programs onto the disk again\n");
+    kprintf("  run <program> [...]  run a program in restricted mode. Add & at the end to run\n");
+    kprintf("                       it in the background. Ctrl+C stops it.\n");
+    kprintf("  theme [name]         change the screen's colours\n");
+    kprintf("  net                  about the network card\n");
+    kprintf("  ping [address]       check another computer answers (try: ping router)\n");
+    kprintf("  ip <address>         change this computer's IP address\n");
+    kprintf("  host <name>          look up a name's IP address (try: host example.com)\n");
+    kprintf("  fetch <address> [file]  get a web page, and show it or save it\n");
     kprintf("  crash                break something on purpose, to see the safety net\n");
     kprintf("  reboot               restart the computer\n");
     kprintf("  shutdown             stop the computer\n");
@@ -163,6 +201,16 @@ static void cmd_clear(char *args)
 static void cmd_echo(char *args)
 {
     kprintf("%s\n", args);
+}
+
+static void cmd_date(char *args)
+{
+    (void)args;
+    struct date_time now;
+    rtc_read(&now);
+    kprintf("%s %u %s %u, %u%u:%u%u:%u%u UTC\n", rtc_weekday_name(now.weekday), now.day,
+            rtc_month_name(now.month), now.year, now.hour / 10, now.hour % 10,
+            now.minute / 10, now.minute % 10, now.second / 10, now.second % 10);
 }
 
 static void cmd_uptime(char *args)
@@ -184,15 +232,77 @@ static void cmd_mem(char *args)
             (unsigned int)((total - used) / 1024), pieces, pieces == 1 ? "piece" : "pieces");
 }
 
-static void show_file(const char *name, size_t size)
+static int listed;
+
+static void show_file(const char *name, size_t size, int folder)
 {
-    kprintf("  %s  (%u bytes)\n", name, (unsigned int)size);
+    listed++;
+    kprintf("  %s%s", name, folder ? "/" : "");
+    for (int pad = (int)strlen(name) + folder; pad < 15; pad++)
+        console_putc(' ');
+    if (folder)
+        kprintf("folder\n");
+    else
+        kprintf("%u bytes\n", (unsigned int)size);
+}
+
+/* Says what went wrong, for any of the file store's answers. */
+static void say_problem(int result, const char *path)
+{
+    switch (result) {
+    case FS_NOT_FOUND:  kprintf("Nothing called '%s'. Type ls to see what's here.\n", path); break;
+    case FS_BAD_NAME:   kprintf("'%s' isn't a usable name (up to %d letters per part).\n", path, FS_NAME_SIZE - 1); break;
+    case FS_FULL:       kprintf("No room for more files or folders. Delete one with rm.\n"); break;
+    case FS_TOO_BIG:    kprintf("That's too big for one file.\n"); break;
+    case FS_IS_FOLDER:  kprintf("'%s' is a folder.\n", path); break;
+    case FS_NOT_FOLDER: kprintf("'%s' isn't a folder.\n", path); break;
+    case FS_NOT_EMPTY:  kprintf("The folder '%s' isn't empty. Delete what's in it first.\n", path); break;
+    case FS_EXISTS:     kprintf("There's already something called '%s'.\n", path); break;
+    case FS_IN_USE:     kprintf("You're in that folder. Use cd to leave it first.\n"); break;
+    case FS_DISK_ERROR: kprintf("Done in memory, but the disk didn't accept the change.\n"); break;
+    default:            kprintf("Out of memory.\n"); break;
+    }
 }
 
 static void cmd_ls(char *args)
 {
+    char *path = next_word(&args);
+    listed = 0;
+    int result = fs_list(path, show_file);
+    if (result != FS_OK)
+        say_problem(result, path);
+    else if (listed == 0)
+        kprintf("  (empty)\n");
+}
+
+static void cmd_mkdir(char *args)
+{
+    char *path = next_word(&args);
+    if (!*path) {
+        kprintf("Try: mkdir notes\n");
+        return;
+    }
+    int result = fs_make_folder(path);
+    if (result == FS_OK)
+        kprintf("Made the folder %s. Go into it with: cd %s\n", path, path);
+    else
+        say_problem(result, path);
+}
+
+static void cmd_cd(char *args)
+{
+    char *path = next_word(&args);
+    int result = fs_change_folder(*path ? path : "/");
+    if (result != FS_OK)
+        say_problem(result, path);
+}
+
+static void cmd_pwd(char *args)
+{
     (void)args;
-    fs_list(show_file);
+    char here[FS_PATH_SIZE];
+    fs_current_path(here, sizeof(here));
+    kprintf("%s\n", here);
 }
 
 static void cmd_cat(char *args)
@@ -202,11 +312,16 @@ static void cmd_cat(char *args)
         kprintf("Which file? Try: cat readme.txt\n");
         return;
     }
-    const char *text = fs_read(name);
-    if (text)
-        kprintf("%s\n", text);
+    size_t size;
+    const char *text = fs_read_bytes(name, &size);
+    if (!text) {
+        say_problem(fs_is_folder(name) ? FS_IS_FOLDER : FS_NOT_FOUND, name);
+        return;
+    }
+    if (program_file_check(text, size))
+        kprintf("'%s' is a program, not text. Try: run %s\n", name, name);
     else
-        kprintf("No file called '%s'. Type ls to see your files.\n", name);
+        kprintf(size > 0 && text[size - 1] == '\n' ? "%s" : "%s\n", text);
 }
 
 static void cmd_write(char *args)
@@ -216,21 +331,38 @@ static void cmd_write(char *args)
         kprintf("Try: write notes.txt my text here\n");
         return;
     }
-    switch (fs_write(name, args)) {
-    case FS_OK:        kprintf("Saved %s\n", name); break;
-    case FS_FULL:      kprintf("No room for more files. Delete one with rm.\n"); break;
-    case FS_BAD_NAME:  kprintf("That name is too long (up to %d letters).\n", FS_NAME_SIZE - 1); break;
-    default:           kprintf("Out of memory.\n"); break;
-    }
+    int result = fs_write(name, args);
+    if (result == FS_OK)
+        kprintf("Saved %s\n", name);
+    else
+        say_problem(result, name);
 }
 
 static void cmd_rm(char *args)
 {
     char *name = next_word(&args);
-    if (fs_delete(name) == FS_OK)
+    if (!*name) {
+        kprintf("Which file or folder? Try: rm notes.txt\n");
+        return;
+    }
+    int result = fs_delete(name);
+    if (result == FS_OK)
         kprintf("Deleted %s\n", name);
     else
-        kprintf("No file called '%s'.\n", name);
+        say_problem(result, name);
+}
+
+static void cmd_disk(char *args)
+{
+    (void)args;
+    if (!disk_present()) {
+        kprintf("No disk found, so files live in memory and vanish when you restart.\n");
+        return;
+    }
+    uint32_t kb = disk_sectors() / 2;
+    kprintf("Disk: %u KB (%u sectors of 512 bytes).\n", kb, disk_sectors());
+    kprintf(fs_on_disk() ? "Files are saved to it as you change them, so they survive a restart.\n"
+                         : "It's too small to hold files, so files live in memory only.\n");
 }
 
 static void cmd_history(char *args)
@@ -251,16 +383,17 @@ static void two_digits(char *out, unsigned int n)
 
 static volatile int clock_task = -1;
 
-/* Draws "Up 00:01:23" in the top-right corner, about 10 times a second. */
+/* Draws the time of day, like " 14:05:09 UTC", in the top-right corner, 10 times a second. */
 static void clock_job(void *arg)
 {
     (void)arg;
-    char text[] = " Up 00:00:00 ";
+    char text[] = " 00:00:00 UTC";
+    struct date_time now;
     for (;;) {
-        unsigned int seconds = timer_ticks() / TIMER_HZ;
-        two_digits(text + 4, seconds / 3600);
-        two_digits(text + 7, seconds / 60 % 60);
-        two_digits(text + 10, seconds % 60);
+        rtc_read(&now);
+        two_digits(text + 1, now.hour);
+        two_digits(text + 4, now.minute);
+        two_digits(text + 7, now.second);
         screen_write_at(0, 80 - 13, text, COLOUR_CLOCK);
         timer_sleep(100);
     }
@@ -322,7 +455,7 @@ static void primes_job(void *arg)
         }
     }
     *p = '\0';
-    fs_write("primes.txt", text);
+    fs_write("/primes.txt", text);
 }
 
 static void cmd_primes(char *args)
@@ -388,6 +521,338 @@ static void cmd_kill(char *args)
     }
 }
 
+/* --- Programs in restricted mode ------------------------------------ */
+
+static int programs_found;
+
+static void show_program(const char *name, size_t size, int folder)
+{
+    char path[FS_NAME_SIZE + 1];
+    if (folder)
+        return;
+    path[0] = '/';
+    strncpy_safe(path + 1, name, FS_NAME_SIZE);
+    const char *data = fs_read_bytes(path, &size);
+    if (!program_file_check(data, size))
+        return;
+    const struct app_header *header = (const struct app_header *)data;
+    kprintf("  %s", name);
+    for (int pad = (int)strlen(name); pad < 15; pad++)
+        console_putc(' ');
+    kprintf("%s\n", header->about);
+    programs_found++;
+}
+
+static void cmd_programs(char *args)
+{
+    (void)args;
+    programs_found = 0;
+    fs_list("/", show_program); /* programs live in the top folder */
+    if (programs_found == 0)
+        kprintf("No programs on the disk. Type install to put them there.\n");
+}
+
+static void cmd_install(char *args)
+{
+    (void)args;
+    int count = programs_install_all();
+    kprintf("Installed %d programs as .app files%s. Type programs to see them.\n",
+            count, fs_on_disk() ? " on the disk" : " (in memory: there's no disk)");
+}
+
+static void cmd_run(char *args)
+{
+    char *name = next_word(&args);
+
+    /* A "&" at the very end means "in the background". Everything else is for the program. */
+    size_t args_length = strlen(args);
+    while (args_length > 0 && args[args_length - 1] == ' ')
+        args[--args_length] = '\0';
+    int background = args_length > 0 && args[args_length - 1] == '&';
+    if (background) {
+        args[--args_length] = '\0';
+        while (args_length > 0 && args[args_length - 1] == ' ')
+            args[--args_length] = '\0';
+    }
+
+    /* "run hello" means the file hello.app. */
+    char file[FS_PATH_SIZE];
+    strncpy_safe(file, name, FS_PATH_SIZE - 5);
+    size_t length = strlen(file);
+    if (length < 4 || strcmp(file + length - 4, ".app") != 0) {
+        if (length + 4 >= FS_PATH_SIZE) {
+            kprintf("That name is too long.\n");
+            return;
+        }
+        memcpy(file + length, ".app", 5);
+    } else {
+        name[length - 4] = '\0'; /* the task is just called "hello" */
+    }
+
+    /* Load the program from its file, and check it really is one. */
+    /* Look in the current folder first, then in the top folder, where programs live. */
+    size_t size;
+    const char *data = fs_read_bytes(file, &size);
+    if (!data && file[0] != '/') {
+        char top[FS_PATH_SIZE + 1];
+        top[0] = '/';
+        strncpy_safe(top + 1, file, FS_PATH_SIZE);
+        data = fs_read_bytes(top, &size);
+    }
+    if (!data) {
+        kprintf("No program called '%s'. Type programs to see them.\n", name);
+        return;
+    }
+    if (!program_file_check(data, size)) {
+        kprintf("'%s' isn't a program.\n", file);
+        return;
+    }
+    const struct app_header *header = (const struct app_header *)data;
+
+    /* The task is called by the last part of the path: "/games/guess" is "guess". */
+    const char *short_name = name;
+    for (const char *c = name; *c; c++)
+        if (*c == '/')
+            short_name = c + 1;
+    int id = task_start_program(short_name, (const uint8_t *)(header + 1), header->code_size, args);
+    if (id < 0) {
+        kprintf("Couldn't start '%s': too many tasks, or not enough memory.\n", name);
+        return;
+    }
+    if (background) {
+        kprintf("Started '%s' as task %d in the background. Type ps to see it.\n", name, id);
+        return;
+    }
+
+    /* Wait for it to finish, napping so it (and everyone else) gets the processor.
+       It's in the foreground, so it may read your typing. Ctrl+C stops it early. */
+    int exit_code = 0;
+    task_set_foreground(id);
+    while (task_state_of(id, &exit_code) != TASK_FINISHED) {
+        if (input_take_ctrl_c() && task_stop(id) == 0) {
+            kprintf("^C\nStopped '%s'.\n", name);
+            task_set_foreground(-1);
+            return;
+        }
+        timer_sleep(20);
+    }
+    task_set_foreground(-1);
+    if (task_state_of(id, &exit_code) == TASK_FINISHED && exit_code >= 0)
+        kprintf("(%s finished with exit code %d)\n", name, exit_code);
+}
+
+/* --- Colour themes ---------------------------------------------------- */
+
+struct theme {
+    const char *name;
+    uint8_t background;
+};
+
+static const struct theme themes[] = {
+    { "blue",   0x1 },
+    { "black",  0x0 },
+    { "purple", 0x5 },
+    { "brown",  0x6 },
+};
+
+static int apply_theme(const char *name)
+{
+    for (size_t i = 0; i < sizeof(themes) / sizeof(themes[0]); i++) {
+        if (strcmp(themes[i].name, name) == 0) {
+            screen_set_theme(themes[i].background);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* At start-up: use the theme saved last time, if there is one. */
+static void load_theme(void)
+{
+    const char *saved = fs_read("/theme.txt");
+    if (saved)
+        apply_theme(saved);
+}
+
+static void cmd_theme(char *args)
+{
+    char *name = next_word(&args);
+    if (!*name) {
+        kprintf("Themes:");
+        for (size_t i = 0; i < sizeof(themes) / sizeof(themes[0]); i++)
+            kprintf(" %s", themes[i].name);
+        kprintf("\nTry: theme black\n");
+        return;
+    }
+    if (!apply_theme(name)) {
+        kprintf("No theme called '%s'. Type theme to see them.\n", name);
+        return;
+    }
+    fs_write("/theme.txt", name);
+    kprintf("Theme set to %s. It's saved, so it'll still be %s after a restart.\n", name, name);
+}
+
+/* --- Networking ------------------------------------------------------- */
+
+static void cmd_net(char *args)
+{
+    (void)args;
+    if (!netcard_present()) {
+        kprintf("No network card found.\n");
+        return;
+    }
+    uint8_t mac[6];
+    char ip[16], gateway[16];
+    uint32_t sent, received;
+    netcard_mac(mac);
+    net_format_ip(net_my_ip(), ip);
+    net_format_ip(net_gateway(), gateway);
+    net_counts(&sent, &received);
+    kprintf("Network card:  RTL8139\n");
+    kprintf("Card address:  ");
+    for (int i = 0; i < 6; i++)
+        kprintf("%s%s%x", i ? ":" : "", mac[i] < 16 ? "0" : "", mac[i]);
+    kprintf("\nIP address:    %s\n", ip);
+    kprintf("Router:        %s\n", gateway);
+    kprintf("Frames sent:   %u, received: %u\n", sent, received);
+}
+
+static void cmd_ip(char *args)
+{
+    char *text = next_word(&args);
+    ip_address ip;
+    if (!net_parse_ip(text, &ip)) {
+        kprintf("Try: ip 10.0.2.16\n");
+        return;
+    }
+    net_set_my_ip(ip);
+    kprintf("This computer's IP address is now %s.\n", text);
+}
+
+static void cmd_ping(char *args)
+{
+    char *text = next_word(&args);
+    char *count_text = next_word(&args);
+    ip_address to;
+    if (strcmp(text, "router") == 0 || !*text) {
+        to = net_gateway();
+    } else if (!net_parse_ip(text, &to)) {
+        kprintf("Try: ping 10.0.2.2  (or: ping router)\n");
+        return;
+    }
+    int count = 4;
+    if (*count_text) {
+        count = 0;
+        for (char *c = count_text; *c >= '0' && *c <= '9'; c++)
+            count = count * 10 + (*c - '0');
+        if (count < 1 || count > 100)
+            count = 4;
+    }
+    if (!netcard_present()) {
+        kprintf("No network card found.\n");
+        return;
+    }
+
+    char name[16];
+    net_format_ip(to, name);
+    if (count == 1)
+        kprintf("Pinging %s once...\n", name);
+    else
+        kprintf("Pinging %s %d times (Ctrl+C to stop)...\n", name, count);
+    int answered = 0;
+    for (int i = 1; i <= count; i++) {
+        int ms = net_ping(to, (uint16_t)i, 1000);
+        if (ms >= 0) {
+            answered++;
+            if (ms == 0)
+                kprintf("Reply from %s: number %d, took under 10 ms\n", name, i);
+            else
+                kprintf("Reply from %s: number %d, took %d ms\n", name, i, ms);
+        } else {
+            kprintf("No reply from %s (number %d)\n", name, i);
+        }
+        if (input_take_ctrl_c())
+            break;
+        if (i < count)
+            timer_sleep(500);
+    }
+    kprintf("%d of %d pings answered.\n", answered, count);
+}
+
+static void cmd_host(char *args)
+{
+    char *name = next_word(&args);
+    if (!*name) {
+        kprintf("Try: host example.com\n");
+        return;
+    }
+    ip_address ip;
+    int result = dns_lookup(name, &ip);
+    char text[16];
+    if (result == 0) {
+        net_format_ip(ip, text);
+        kprintf("%s is at %s\n", name, text);
+    } else if (result == -2) {
+        kprintf("There's no such name as %s.\n", name);
+    } else {
+        kprintf("The name server didn't answer. (Is this computer on the internet?)\n");
+    }
+}
+
+static char page[16384];
+
+/* fetch <address> [file]: shows a web page, or saves it to a file. */
+static void cmd_fetch(char *args)
+{
+    char *url = next_word(&args);
+    char *save_as = next_word(&args);
+    if (!*url) {
+        kprintf("Try: fetch example.com   or: fetch example.com page.html\n");
+        return;
+    }
+    if (!netcard_present()) {
+        kprintf("No network card found.\n");
+        return;
+    }
+    kprintf("Fetching %s...\n", url);
+    char problem[100];
+    int size = http_get(url, page, sizeof(page), problem, sizeof(problem));
+    if (size < 0) {
+        kprintf("%s\n", problem);
+        return;
+    }
+
+    /* The first line says how it went, like "HTTP/1.0 200 OK". The page starts after a blank line. */
+    char *line_end = page;
+    while (*line_end && *line_end != '\r' && *line_end != '\n')
+        line_end++;
+    char saved = *line_end;
+    *line_end = '\0';
+    kprintf("The server said: %s\n", page);
+    *line_end = saved;
+
+    char *body;
+    int body_size = http_body(page, size, &body);
+
+    if (*save_as) {
+        int result = fs_write_bytes(save_as, body, (size_t)body_size);
+        if (result == FS_OK)
+            kprintf("Saved the page (%d bytes) as %s.\n", body_size, save_as);
+        else
+            say_problem(result, save_as);
+        return;
+    }
+    /* Show it as readable text. */
+    char title[80];
+    int text_size = html_to_text(body, body_size, title, sizeof(title));
+    if (title[0])
+        kprintf("Title: %s\n\n", title);
+    kprintf("%s\n", body);
+    kprintf("(%d bytes of page; add a file name to save the original, e.g. fetch %s page.html)\n",
+            body_size, url);
+    (void)text_size;
+}
+
 static void cmd_crash(char *args)
 {
     (void)args;
@@ -426,17 +891,31 @@ static const struct command commands[] = {
     { "help",     cmd_help },
     { "clear",    cmd_clear },
     { "echo",     cmd_echo },
+    { "date",     cmd_date },
     { "uptime",   cmd_uptime },
     { "mem",      cmd_mem },
     { "ls",       cmd_ls },
     { "cat",      cmd_cat },
     { "write",    cmd_write },
     { "rm",       cmd_rm },
+    { "mkdir",    cmd_mkdir },
+    { "cd",       cmd_cd },
+    { "pwd",      cmd_pwd },
+    { "disk",     cmd_disk },
     { "history",  cmd_history },
     { "clock",    cmd_clock },
     { "primes",   cmd_primes },
     { "ps",       cmd_ps },
     { "kill",     cmd_kill },
+    { "programs", cmd_programs },
+    { "run",      cmd_run },
+    { "install",  cmd_install },
+    { "theme",    cmd_theme },
+    { "net",      cmd_net },
+    { "ip",       cmd_ip },
+    { "ping",     cmd_ping },
+    { "host",     cmd_host },
+    { "fetch",    cmd_fetch },
     { "crash",    cmd_crash },
     { "reboot",   cmd_reboot },
     { "shutdown", cmd_shutdown },
@@ -444,14 +923,112 @@ static const struct command commands[] = {
 
 /* --- The main loop: show a prompt, read a line, run it, repeat ------ */
 
+/* --- Tab completion --------------------------------------------------- */
+
+/*
+ * Press Tab to finish what you're typing. The first word is finished as a
+ * command; anything after it as a file name (or, after "run", a program).
+ * If there's only one match, it's filled in. If there are several, they're
+ * listed, and as much as they all share is filled in.
+ */
+
+#define MAX_MATCHES 40
+static char matches[MAX_MATCHES][FS_NAME_SIZE];
+static int match_count;
+static const char *match_start;
+static int match_programs; /* after "run": match "hello" for hello.app */
+
+static void add_match(const char *candidate)
+{
+    size_t typed = strlen(match_start);
+    for (size_t i = 0; i < typed; i++)
+        if (candidate[i] != match_start[i])
+            return;
+    if (match_count < MAX_MATCHES)
+        strncpy_safe(matches[match_count++], candidate, FS_NAME_SIZE);
+}
+
+static void match_file(const char *name, size_t size, int folder)
+{
+    (void)size;
+    (void)folder;
+    if (!match_programs) {
+        add_match(name);
+        return;
+    }
+    char short_name[FS_NAME_SIZE];
+    strncpy_safe(short_name, name, FS_NAME_SIZE);
+    size_t length = strlen(short_name);
+    if (length > 4 && strcmp(short_name + length - 4, ".app") == 0) {
+        short_name[length - 4] = '\0';
+        add_match(short_name);
+    }
+}
+
+static void complete(char *line, size_t *length, size_t *cursor)
+{
+    /* Move to the end of the line first: we finish the last word. */
+    while (*cursor < *length)
+        console_putc(line[(*cursor)++]);
+
+    size_t word = *length;
+    while (word > 0 && line[word - 1] != ' ')
+        word--;
+    match_start = line + word;
+    match_count = 0;
+
+    size_t first = 0;
+    while (first < *length && line[first] == ' ')
+        first++;
+    if (first == word) {
+        for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); i++)
+            add_match(commands[i].name);
+    } else {
+        match_programs = memcmp(line + first, "run ", 4) == 0;
+        fs_list(match_programs ? "/" : ".", match_file);
+    }
+    if (match_count == 0)
+        return;
+
+    /* How much do all the matches share? */
+    size_t shared = strlen(matches[0]);
+    for (int m = 1; m < match_count; m++) {
+        size_t i = 0;
+        while (i < shared && matches[m][i] == matches[0][i])
+            i++;
+        shared = i;
+    }
+
+    if (match_count > 1 && shared == strlen(match_start)) {
+        /* Nothing more to fill in: show the choices, then the line again. */
+        console_putc('\n');
+        for (int m = 0; m < match_count; m++)
+            kprintf("%s  ", matches[m]);
+        console_putc('\n');
+        print_prompt();
+        kprintf("%s", line);
+        return;
+    }
+
+    for (size_t i = strlen(match_start); i < shared && *length < LINE_SIZE - 2; i++) {
+        line[(*length)++] = matches[0][i];
+        console_putc(matches[0][i]);
+    }
+    if (match_count == 1 && *length < LINE_SIZE - 2) {
+        line[(*length)++] = ' ';
+        console_putc(' ');
+    }
+    line[*length] = '\0';
+    *cursor = *length;
+}
+
 void shell_run(void)
 {
     char line[LINE_SIZE];
+    load_theme();
     for (;;) {
-        console_set_colour(COLOUR_GOOD);
-        kprintf("> ");
-        console_set_colour(COLOUR_NORMAL);
-
+        tasks_tidy_up(); /* hand back the memory of any task that has finished */
+        print_prompt();
         read_line(line);
         char *args = line;
         char *name = next_word(&args);

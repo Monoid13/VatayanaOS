@@ -1,6 +1,6 @@
 # Practice-OS-1
 
-A small practice operating system. It starts a (pretend) computer and gives you a command line, with a keyboard, a clock, a memory manager, simple files, command history, and several tasks running at once.
+A small practice operating system. It starts a (pretend) computer and gives you a command line, with a keyboard, a clock, a memory manager, simple files, command history, several tasks running at once, programs kept behind safety walls, files and folders saved to a disk, the real date and time, and networking: it can ping, look up names and fetch web pages.
 
 ## Quick start
 
@@ -14,7 +14,7 @@ docker build -t practice-os .
 docker run --rm -it -v "$PWD":/os practice-os make run
 ```
 
-Type `help` to see the commands, and `shutdown` to leave.
+Type `help` to see the commands, and `shutdown` to leave. Files you save go into `disk.img`, so they're still there next time.
 
 To run the automatic checks:
 

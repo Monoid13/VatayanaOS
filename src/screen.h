@@ -16,6 +16,7 @@ void screen_init(void);
 void screen_clear(void);
 void screen_set_colour(uint8_t colour);
 void screen_putc(char c);
+void screen_set_theme(uint8_t background); /* swap the blue background for another colour */
 void screen_cursor_left(void);                                  /* move back without rubbing out */
 void screen_write_at(int row, int col, const char *text, uint8_t colour); /* leaves the cursor alone */
 

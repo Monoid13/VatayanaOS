@@ -89,3 +89,28 @@ void memory_stats(size_t *total, size_t *used, unsigned int *pieces)
     }
     irq_restore(flags);
 }
+
+/*
+ * Pages: paging needs memory in 4 KB pieces that start exactly on a 4 KB
+ * boundary. We ask for a little extra, step forward to the next boundary,
+ * and note just before the page where the original piece began, so
+ * page_free can give the whole piece back.
+ */
+void *page_alloc(void)
+{
+    uint8_t *raw = kmalloc(PAGE_SIZE * 2);
+    if (!raw)
+        return NULL;
+    uint32_t page = ((uint32_t)raw + sizeof(void *) + PAGE_SIZE - 1) & ~(uint32_t)(PAGE_SIZE - 1);
+    ((void **)page)[-1] = raw;
+    uint8_t *p = (uint8_t *)page;
+    for (int i = 0; i < PAGE_SIZE; i++)
+        p[i] = 0;
+    return p;
+}
+
+void page_free(void *page)
+{
+    if (page)
+        kfree(((void **)page)[-1]);
+}
