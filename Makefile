@@ -28,7 +28,8 @@ DISK := disk.img
 
 # The pretend computer: 128 MB of memory, the disk, plus a switch the OS can flip to turn it off.
 QEMU_FLAGS := -kernel $(KERNEL) -m 128M -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
-              -drive file=$(DISK),format=raw,if=ide,index=0
+              -drive file=$(DISK),format=raw,if=ide,index=0 \
+              -nic user,model=rtl8139
 
 .PHONY: all run run-screen check clean wipe-disk
 

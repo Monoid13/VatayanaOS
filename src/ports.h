@@ -29,6 +29,19 @@ static inline uint16_t inw(uint16_t port)
     return value;
 }
 
+/* And 32 bits at a time (the PCI bus and the network card use this). */
+static inline void outl(uint16_t port, uint32_t value)
+{
+    __asm__ volatile ("outl %0, %1" : : "a"(value), "Nd"(port));
+}
+
+static inline uint32_t inl(uint16_t port)
+{
+    uint32_t value;
+    __asm__ volatile ("inl %1, %0" : "=a"(value) : "Nd"(port));
+    return value;
+}
+
 /* A tiny pause, giving slow old chips time to catch up. */
 static inline void io_wait(void)
 {

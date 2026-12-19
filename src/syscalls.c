@@ -35,7 +35,7 @@ static int read_line_for_program(char *buffer, uint32_t room, struct registers *
     for (;;) {
         char c = input_getchar(); /* other tasks run while we wait */
         if (c == KEY_CTRL_C) {
-            console_write("^C\n");
+            kprintf("^C\nStopped '%s'.\n", task_current_name());
             *switch_to = task_exit_current(regs, -2); /* Ctrl+C ends the program */
             return -1;
         }

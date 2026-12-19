@@ -12,6 +12,8 @@
 #include "programs.h"
 #include "disk.h"
 #include "rtc.h"
+#include "net.h"
+#include "netcard.h"
 
 #define LINE_SIZE 256
 
@@ -179,6 +181,9 @@ static void cmd_help(char *args)
     kprintf("  run <program> [...]  run a program in restricted mode. Add & at the end to run\n");
     kprintf("                       it in the background. Ctrl+C stops it.\n");
     kprintf("  theme [name]         change the screen's colours\n");
+    kprintf("  net                  about the network card\n");
+    kprintf("  ping [address]       check another computer answers (try: ping router)\n");
+    kprintf("  ip <address>         change this computer's IP address\n");
     kprintf("  crash                break something on purpose, to see the safety net\n");
     kprintf("  reboot               restart the computer\n");
     kprintf("  shutdown             stop the computer\n");
@@ -684,6 +689,93 @@ static void cmd_theme(char *args)
     kprintf("Theme set to %s. It's saved, so it'll still be %s after a restart.\n", name, name);
 }
 
+/* --- Networking ------------------------------------------------------- */
+
+static void cmd_net(char *args)
+{
+    (void)args;
+    if (!netcard_present()) {
+        kprintf("No network card found.\n");
+        return;
+    }
+    uint8_t mac[6];
+    char ip[16], gateway[16];
+    uint32_t sent, received;
+    netcard_mac(mac);
+    net_format_ip(net_my_ip(), ip);
+    net_format_ip(net_gateway(), gateway);
+    net_counts(&sent, &received);
+    kprintf("Network card:  RTL8139\n");
+    kprintf("Card address:  ");
+    for (int i = 0; i < 6; i++)
+        kprintf("%s%s%x", i ? ":" : "", mac[i] < 16 ? "0" : "", mac[i]);
+    kprintf("\nIP address:    %s\n", ip);
+    kprintf("Router:        %s\n", gateway);
+    kprintf("Frames sent:   %u, received: %u\n", sent, received);
+}
+
+static void cmd_ip(char *args)
+{
+    char *text = next_word(&args);
+    ip_address ip;
+    if (!net_parse_ip(text, &ip)) {
+        kprintf("Try: ip 10.0.2.16\n");
+        return;
+    }
+    net_set_my_ip(ip);
+    kprintf("This computer's IP address is now %s.\n", text);
+}
+
+static void cmd_ping(char *args)
+{
+    char *text = next_word(&args);
+    char *count_text = next_word(&args);
+    ip_address to;
+    if (strcmp(text, "router") == 0 || !*text) {
+        to = net_gateway();
+    } else if (!net_parse_ip(text, &to)) {
+        kprintf("Try: ping 10.0.2.2  (or: ping router)\n");
+        return;
+    }
+    int count = 4;
+    if (*count_text) {
+        count = 0;
+        for (char *c = count_text; *c >= '0' && *c <= '9'; c++)
+            count = count * 10 + (*c - '0');
+        if (count < 1 || count > 100)
+            count = 4;
+    }
+    if (!netcard_present()) {
+        kprintf("No network card found.\n");
+        return;
+    }
+
+    char name[16];
+    net_format_ip(to, name);
+    if (count == 1)
+        kprintf("Pinging %s once...\n", name);
+    else
+        kprintf("Pinging %s %d times (Ctrl+C to stop)...\n", name, count);
+    int answered = 0;
+    for (int i = 1; i <= count; i++) {
+        int ms = net_ping(to, (uint16_t)i, 1000);
+        if (ms >= 0) {
+            answered++;
+            if (ms == 0)
+                kprintf("Reply from %s: number %d, took under 10 ms\n", name, i);
+            else
+                kprintf("Reply from %s: number %d, took %d ms\n", name, i, ms);
+        } else {
+            kprintf("No reply from %s (number %d)\n", name, i);
+        }
+        if (input_take_ctrl_c())
+            break;
+        if (i < count)
+            timer_sleep(500);
+    }
+    kprintf("%d of %d pings answered.\n", answered, count);
+}
+
 static void cmd_crash(char *args)
 {
     (void)args;
@@ -742,6 +834,9 @@ static const struct command commands[] = {
     { "run",      cmd_run },
     { "install",  cmd_install },
     { "theme",    cmd_theme },
+    { "net",      cmd_net },
+    { "ip",       cmd_ip },
+    { "ping",     cmd_ping },
     { "crash",    cmd_crash },
     { "reboot",   cmd_reboot },
     { "shutdown", cmd_shutdown },

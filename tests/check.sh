@@ -6,7 +6,8 @@ KERNEL=build/kernel.elf
 DISK=build/test-disk.img
 QEMU="qemu-system-i386 -kernel $KERNEL -m 128M -display none -serial stdio \
       -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
-      -drive file=$DISK,format=raw,if=ide,index=0"
+      -drive file=$DISK,format=raw,if=ide,index=0 \
+      -nic user,model=rtl8139"
 failed=0
 
 # Gives the next run a brand new, empty disk (the tests never touch your own disk.img).
@@ -325,6 +326,42 @@ type_lines \
 expect "folders survive a restart"       "^two plus two is four"              "$OUT"
 expect "only empty folders can go"       "The folder 'notes' isn't empty"     "$OUT"
 expect "empty folders can be deleted"    "^Deleted notes[^/]*$"               "$OUT"
+
+# --- Run 15: networking through QEMU's pretend router ---------------------
+OUT=build/check-run15.txt
+fresh_disk
+type_lines \
+    "net" \
+    "ping router 3" \
+    "sleep-a-bit" "sleep-a-bit" "sleep-a-bit" "sleep-a-bit" \
+    "ping 10.0.2.99 1" \
+    "sleep-a-bit" "sleep-a-bit" \
+    "ping 10.0.2.15 1" \
+    "shutdown" \
+    | timeout 30 $QEMU > "$OUT" 2>&1
+expect "the network card is found"      "Network card found (RTL8139)"      "$OUT"
+expect "net shows the card address"     "Card address:  52:54:00:12:34:56"  "$OUT"
+expect "the router answers pings"       "3 of 3 pings answered"             "$OUT"
+expect "nobody there means no reply"    "No reply from 10.0.2.99"           "$OUT"
+expect "pinging yourself works"         "Reply from 10.0.2.15"              "$OUT"
+
+# --- Run 16: two copies of the OS, joined by a pretend cable --------------
+# The second copy takes the address 10.0.2.16, and the first pings it.
+OUT=build/check-run16.txt
+OTHER=build/check-run16-other.txt
+CABLE="rtl8139,netdev=cable"
+(sleep 3; printf 'ip 10.0.2.16\r'; sleep 14; printf 'shutdown\r'; sleep 1) | \
+    timeout 25 qemu-system-i386 -kernel $KERNEL -m 128M -display none -serial stdio \
+        -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
+        -netdev socket,id=cable,listen=:4321 -device $CABLE,mac=52:54:00:12:34:57 > "$OTHER" 2>&1 &
+sleep 1
+(sleep 6; printf 'ping 10.0.2.16 3\r'; sleep 6; printf 'shutdown\r'; sleep 1) | \
+    timeout 20 qemu-system-i386 -kernel $KERNEL -m 128M -display none -serial stdio \
+        -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
+        -netdev socket,id=cable,connect=127.0.0.1:4321 -device $CABLE,mac=52:54:00:12:34:56 > "$OUT" 2>&1
+wait
+expect "the OS answers pings"           "3 of 3 pings answered"             "$OUT"
+expect "the other copy changed address" "IP address is now 10.0.2.16"       "$OTHER"
 
 if [ "$failed" = 0 ]; then
     echo "All checks passed."

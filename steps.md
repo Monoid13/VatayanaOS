@@ -9,10 +9,11 @@ At the end you'll have an OS that:
 - keeps time with a ticking clock, and knows the real date and time
 - hands out memory and takes it back
 - saves files and folders to a (pretend) hard disk, so they survive a restart
-- has a command line with 26 commands, arrow keys, history, Tab completion and colour themes
+- has a command line with 29 commands, arrow keys, history, Tab completion and colour themes
 - runs several tasks at once, taking turns on the processor
 - loads programs from files on the disk and runs them behind safety walls, each in its own private memory
 - has programs that read your typing and files, like a guessing game that remembers your best score and a text editor
+- has a network card driver, and can ping other computers and answer their pings
 - catches crashes safely instead of going haywire
 
 It runs on QEMU, a pretend computer, so nothing real can break. Docker holds all the tools.
@@ -208,6 +209,9 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `install` | Copies the built-in programs onto the disk again (Step 23) |
 | `run <program> [...] [&]` | Runs a program behind the safety walls. Anything after the name is passed to the program (Step 24). Add `&` at the end to run it in the background; press **Ctrl+C** to stop it (Step 20) |
 | `theme [name]` | Changes the screen's colours: blue, black, purple or brown. Remembered after a restart (Step 26) |
+| `net` | About the network card: its address, the IP address, frames sent and received (Step 28) |
+| `ping [address]` | Checks another computer answers. `ping router` pings QEMU's pretend router (Step 28) |
+| `ip <address>` | Changes this computer's IP address (Step 28) |
 | `crash` | Breaks something on purpose, to show the safety net |
 | `reboot` | Restarts the computer |
 | `shutdown` | Turns the computer off |
@@ -224,9 +228,10 @@ Each block starts with a small label saying how big it is and whether it's free.
 6. Memory manager
 7. Paging (Step 20)
 8. Disk and file store: load saved files, or set up a new disk and copy the programs onto it (Steps 21, 23)
-9. Task switcher (Step 19)
-10. Interrupts **on**, so the hardware can now tap us on the shoulder
-11. Start the command line
+9. Network card (Step 28)
+10. Task switcher (Step 19)
+11. Interrupts **on**, so the hardware can now tap us on the shoulder
+12. Start the command line
 
 **Why this order?** Each part needs the ones before it. For example, the keyboard needs the "who to call" table, and the file store needs the memory manager.
 
@@ -583,6 +588,46 @@ The file store follows a path one part at a time (`walk` in `src/fs.c`). Every p
 
 **Programs and folders.** Programs live in the top folder. `run` looks in the folder you're in first, then in the top folder, so `run hello` works from anywhere. Programs can use paths too: `run wc school/maths.txt`.
 
+## Stage 6: Talking to other computers
+
+### Step 28: Networking: a network card driver and ping (`src/pci.c`, `src/netcard.c`, `src/net.c`)
+
+**What:** the OS can now talk over a network. It can check that another computer is there (`ping`), and it answers when another computer pings it.
+
+```
+> ping router
+Pinging 10.0.2.2 4 times (Ctrl+C to stop)...
+Reply from 10.0.2.2: number 1, took under 10 ms
+...
+4 of 4 pings answered.
+```
+
+QEMU gives the pretend computer a pretend network card and a small pretend network ("user networking"). On it, our computer is `10.0.2.15` and QEMU's pretend router is `10.0.2.2`.
+
+**Part 1: finding the card (the PCI bus, `src/pci.c`).** Expansion cards plug into the *PCI bus*. Every card has a small settings area that says who made it and which model it is. The OS reads these through two ports (`0xCF8` and `0xCFC`) and checks every slot until it finds a card made by Realtek (`0x10EC`), model RTL8139 (`0x8139`). The settings also say where to talk to the card and which interrupt line it uses.
+
+**Part 2: the driver (`src/netcard.c`).** The RTL8139 is a cheap, very common network card from the 1990s. It copies data to and from memory *by itself* (this is called *DMA*), so the driver mostly hands it addresses:
+
+- **Receiving:** we give it one 8 KB "ring" of memory. It writes each message it receives (a *frame*) into the ring, one after another, wrapping round at the end. Then it taps the processor on the shoulder (an interrupt). The driver reads each frame, hands it on, and tells the card how far it has read.
+- **Sending:** the card has 4 send slots, used in turn. The driver copies a frame into the next slot's memory and writes its length, which starts the sending.
+
+Every card has its own built-in address, its *MAC address*, like `52:54:00:12:34:56`.
+
+**Part 3: the layers (`src/net.c`).** Networks are built in layers, each one using the one below:
+
+| Layer | What it does |
+|---|---|
+| **Ethernet** | Sends a frame to a card on the same network, by its card (MAC) address |
+| **ARP** | Shouts "who has 10.0.2.2?" to everyone on the network; the owner answers with its card address. The OS remembers the answers in a small table, and answers the question itself when someone asks for *our* address |
+| **IP** | Packets addressed by IP address. Addresses outside our own network (`10.0.2.x`) are sent to the router to pass along. Each packet carries a *checksum*, so damaged packets can be spotted |
+| **ICMP** | Small control messages. "Ping" (type 8) means "are you there?", and the reply (type 0) sends back exactly the same data |
+
+**Big-endian.** Networks send numbers with the biggest byte first; this processor stores them smallest byte first. So every number is swapped on its way in and out (`swap16` and `swap32`).
+
+**Answering pings.** When a ping arrives for our address, the OS turns it round there and then: same data, marked as a reply, sent back to whoever asked.
+
+**Try it with two computers.** The automatic test connects two copies of Practice OS with a pretend cable. One takes a different address (`ip 10.0.2.16`), and the other pings it and gets 3 answers. That's our OS answering pings from another copy of our OS.
+
 ---
 
 ## Run it
@@ -623,7 +668,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS fifteen times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 81 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "Tab finishes a file name", "the theme is remembered", "folders survive a restart", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
+This starts the OS eighteen times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 88 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "Tab finishes a file name", "the theme is remembered", "folders survive a restart", "the OS answers pings", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
@@ -642,7 +687,7 @@ Every step above went round the same loop:
 
 These are the steps still left on the flowchart:
 
-1. **Networking**: a driver for QEMU's pretend network card, then the OS answering and sending a "ping".
+1. **More networking:** UDP, then looking up names like `example.com` (DNS), then fetching a small web page (TCP and HTTP).
 2. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
 
 ---
@@ -677,6 +722,9 @@ Practice-OS-1/
     ├── fs.c / .h           the file store, saved to the disk (Steps 15, 21)
     ├── disk.c / .h         the disk driver (Step 21)
     ├── rtc.c / .h          the battery-powered clock chip: date and time (Step 22)
+    ├── pci.c / .h          finding cards on the PCI bus (Step 28)
+    ├── netcard.c / .h      the RTL8139 network card driver (Step 28)
+    ├── net.c / .h          Ethernet, ARP, IP and ping (Step 28)
     ├── shell.c / .h        the command line, arrow keys and history (Steps 16, 18)
     ├── tasks.c / .h        tasks taking turns, including programs (Steps 19, 20)
     ├── kernel.c            switches everything on, in order (Step 17)

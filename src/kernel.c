@@ -14,6 +14,7 @@
 #include "tasks.h"
 #include "paging.h"
 #include "programs.h"
+#include "net.h"
 
 #define MULTIBOOT_MAGIC 0x2BADB002
 
@@ -85,6 +86,11 @@ void kernel_main(uint32_t magic, struct multiboot_info *info)
         programs_install_all();
         break;
     }
+
+    if (net_init())
+        step("Network card found (RTL8139): address 10.0.2.15");
+    else
+        step("No network card");
 
     tasks_init();
     step("Task switcher (programs take turns 100 times a second)");
