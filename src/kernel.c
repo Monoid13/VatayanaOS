@@ -13,6 +13,7 @@
 #include "shell.h"
 #include "tasks.h"
 #include "paging.h"
+#include "programs.h"
 
 #define MULTIBOOT_MAGIC 0x2BADB002
 
@@ -71,9 +72,18 @@ void kernel_main(uint32_t magic, struct multiboot_info *info)
     step("Paging (each program gets its own private memory)");
 
     switch (fs_init()) {
-    case FS_LOADED_FROM_DISK: step("Disk found: files loaded from it"); break;
-    case FS_NEW_DISK:         step("Disk found: new and empty, so it was set up"); break;
-    default:                  step("No disk: files will live in memory only"); break;
+    case FS_LOADED_FROM_DISK:
+        step("Disk found: files loaded from it");
+        break;
+    case FS_NEW_DISK:
+        step("Disk found: new and empty, so it was set up");
+        programs_install_all();
+        step("Programs copied onto the disk as .app files");
+        break;
+    default:
+        step("No disk: files will live in memory only");
+        programs_install_all();
+        break;
     }
 
     tasks_init();

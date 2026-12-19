@@ -9,9 +9,9 @@ At the end you'll have an OS that:
 - keeps time with a ticking clock, and knows the real date and time
 - hands out memory and takes it back
 - saves simple text files to a (pretend) hard disk, so they survive a restart
-- has a command line with 21 commands, arrow keys and history
+- has a command line with 22 commands, arrow keys and history
 - runs several tasks at once, taking turns on the processor
-- runs programs behind safety walls, each in its own private memory
+- loads programs from files on the disk and runs them behind safety walls, each in its own private memory
 - catches crashes safely instead of going haywire
 
 It runs on QEMU, a pretend computer, so nothing real can break. Docker holds all the tools.
@@ -200,7 +200,8 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `primes` | Counts prime numbers in the background (Step 19) |
 | `ps` | Lists the tasks taking turns on the processor (Step 19) |
 | `kill <id>` | Stops a task (Step 19) |
-| `programs` | Lists the programs you can run (Step 20) |
+| `programs` | Lists the programs (`.app` files) you can run (Steps 20, 23) |
+| `install` | Copies the built-in programs onto the disk again (Step 23) |
 | `run <program> [&]` | Runs a program behind the safety walls. Add `&` to run it in the background; press **Ctrl+C** to stop it (Step 20) |
 | `crash` | Breaks something on purpose, to show the safety net |
 | `reboot` | Restarts the computer |
@@ -217,7 +218,7 @@ Each block starts with a small label saying how big it is and whether it's free.
 5. Keyboard, and typing from the terminal
 6. Memory manager
 7. Paging (Step 20)
-8. Disk and file store: load saved files, or set up a new disk (Step 21)
+8. Disk and file store: load saved files, or set up a new disk and copy the programs onto it (Steps 21, 23)
 9. Task switcher (Step 19)
 10. Interrupts **on**, so the hardware can now tap us on the shoulder
 11. Start the command line
@@ -404,6 +405,42 @@ The chip doesn't store the day of the week, so we work it out from the date with
 - The corner `clock` now shows the time of day instead of how long the OS has been on.
 - A new system call (number 5) lets programs ask for the date. The OS checks that the place the program wants it written really is the program's own memory. The `today` program uses it.
 
+### Step 23: Programs are files on the disk (`src/programs.c`, `src/fs.c`, `src/shell.c`)
+
+**What:** in Step 20 the programs were packed inside the OS, and `run` started them from there. A real OS loads programs from *files*. Now ours does too: programs are `.app` files on the disk. You can see them with `ls`, delete them with `rm`, and `run` loads them from the disk.
+
+**Files can hold any bytes now.** Until now, files held text, and the end of the text was found by looking for a zero byte. Programs are full of zero bytes, so the file store now keeps each file's exact size instead (`fs_write_bytes`, `fs_read_bytes`).
+
+**The `.app` file format.** Every program file starts with a small 64-byte *header*, then the program's code:
+
+| Part | What it holds |
+|---|---|
+| `APP1` | A label, so the OS can tell a program from any other file |
+| code size | How many bytes of code follow |
+| description | What the program does, shown by `programs` |
+| the code | Exactly what Step 20's `run` used to copy into the program's private memory |
+
+**Getting programs onto the disk.** When the OS finds a brand new disk, it sets it up (Step 21) and copies every built-in program onto it as a `.app` file. If you delete one, `install` puts them all back.
+
+**Running a program now means:**
+
+1. `run hello` looks for the file `hello.app` (`run hello.app` works too).
+2. It checks the header: the right label, and a code size that matches the file. A text file renamed to `.app` won't be run.
+3. It starts the code after the header in restricted mode, as in Step 20.
+
+`cat` checks the label as well, and won't spill a program's raw bytes onto the screen.
+
+**Try it:**
+
+```
+> ls                 hello.app, countdown.app... are files now
+> run hello
+> rm hello.app
+> run hello          No program called 'hello'
+> install
+> run hello          it's back
+```
+
 ---
 
 ## Run it
@@ -444,7 +481,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS seven times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 40 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
+This starts the OS eight times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 45 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
@@ -463,8 +500,8 @@ Every step above went round the same loop:
 
 These are the steps still left on the flowchart:
 
-1. **Load programs from files** on the disk, instead of packing them into the OS.
-2. **Folders**, so files can be organised.
+1. **Folders**, so files can be organised.
+2. **Programs that read the keyboard and files**, through new system calls, so you could write a game or a text editor as a program.
 3. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
 
 ---
@@ -495,7 +532,7 @@ Practice-OS-1/
     ├── memory.c / .h       hands out and takes back memory, and whole pages (Steps 13, 20)
     ├── paging.c / .h       each program's private view of memory (Step 20)
     ├── syscalls.c / .h     the front desk: requests from programs (Step 20)
-    ├── programs.c / .h     the list of programs packed into the OS (Step 20)
+    ├── programs.c / .h     the built-in programs, and the .app file format (Steps 20, 23)
     ├── fs.c / .h           the file store, saved to the disk (Steps 15, 21)
     ├── disk.c / .h         the disk driver (Step 21)
     ├── rtc.c / .h          the battery-powered clock chip: date and time (Step 22)

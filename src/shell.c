@@ -154,7 +154,8 @@ static void cmd_help(char *args)
     kprintf("  primes               count prime numbers in the background\n");
     kprintf("  ps                   list the tasks taking turns on the processor\n");
     kprintf("  kill <id>            stop a task\n");
-    kprintf("  programs             list the programs you can run\n");
+    kprintf("  programs             list the programs (.app files) you can run\n");
+    kprintf("  install              copy the built-in programs onto the disk again\n");
     kprintf("  run <program> [&]    run a program in restricted mode (& = in the background,\n");
     kprintf("                       Ctrl+C = stop it)\n");
     kprintf("  crash                break something on purpose, to see the safety net\n");
@@ -204,7 +205,10 @@ static void cmd_mem(char *args)
 
 static void show_file(const char *name, size_t size)
 {
-    kprintf("  %s  (%u bytes)\n", name, (unsigned int)size);
+    kprintf("  %s", name);
+    for (int pad = (int)strlen(name); pad < 15; pad++)
+        console_putc(' ');
+    kprintf("%u bytes\n", (unsigned int)size);
 }
 
 static void cmd_ls(char *args)
@@ -220,8 +224,11 @@ static void cmd_cat(char *args)
         kprintf("Which file? Try: cat readme.txt\n");
         return;
     }
-    const char *text = fs_read(name);
-    if (text)
+    size_t size;
+    const char *text = fs_read_bytes(name, &size);
+    if (text && program_file_check(text, size))
+        kprintf("'%s' is a program, not text. Try: run %s\n", name, name);
+    else if (text)
         kprintf("%s\n", text);
     else
         kprintf("No file called '%s'. Type ls to see your files.\n", name);
@@ -425,15 +432,36 @@ static void cmd_kill(char *args)
 
 /* --- Programs in restricted mode ------------------------------------ */
 
+static int programs_found;
+
+static void show_program(const char *name, size_t size)
+{
+    const char *data = fs_read_bytes(name, &size);
+    if (!program_file_check(data, size))
+        return;
+    const struct app_header *header = (const struct app_header *)data;
+    kprintf("  %s", name);
+    for (int pad = (int)strlen(name); pad < 15; pad++)
+        console_putc(' ');
+    kprintf("%s\n", header->about);
+    programs_found++;
+}
+
 static void cmd_programs(char *args)
 {
     (void)args;
-    for (int i = 0; i < program_count; i++) {
-        kprintf("  %s", programs[i].name);
-        for (int pad = (int)strlen(programs[i].name); pad < 11; pad++)
-            console_putc(' ');
-        kprintf("%s\n", programs[i].about);
-    }
+    programs_found = 0;
+    fs_list(show_program);
+    if (programs_found == 0)
+        kprintf("No programs on the disk. Type install to put them there.\n");
+}
+
+static void cmd_install(char *args)
+{
+    (void)args;
+    int count = programs_install_all();
+    kprintf("Installed %d programs as .app files%s. Type programs to see them.\n",
+            count, fs_on_disk() ? " on the disk" : " (in memory: there's no disk)");
 }
 
 static void cmd_run(char *args)
@@ -442,14 +470,34 @@ static void cmd_run(char *args)
     char *extra = next_word(&args);
     int background = strcmp(extra, "&") == 0;
 
-    const struct program *program = program_find(name);
-    if (!program) {
+    /* "run hello" means the file hello.app. */
+    char file[FS_NAME_SIZE];
+    strncpy_safe(file, name, FS_NAME_SIZE);
+    size_t length = strlen(file);
+    if (length < 4 || strcmp(file + length - 4, ".app") != 0) {
+        if (length + 4 >= FS_NAME_SIZE) {
+            kprintf("That name is too long.\n");
+            return;
+        }
+        memcpy(file + length, ".app", 5);
+    } else {
+        name[length - 4] = '\0'; /* the task is just called "hello" */
+    }
+
+    /* Load the program from its file, and check it really is one. */
+    size_t size;
+    const char *data = fs_read_bytes(file, &size);
+    if (!data) {
         kprintf("No program called '%s'. Type programs to see them.\n", name);
         return;
     }
+    if (!program_file_check(data, size)) {
+        kprintf("'%s' isn't a program.\n", file);
+        return;
+    }
+    const struct app_header *header = (const struct app_header *)data;
 
-    int id = task_start_program(program->name, program->start,
-                                (uint32_t)(program->end - program->start));
+    int id = task_start_program(name, (const uint8_t *)(header + 1), header->code_size);
     if (id < 0) {
         kprintf("Couldn't start '%s': too many tasks, or not enough memory.\n", name);
         return;
@@ -526,6 +574,7 @@ static const struct command commands[] = {
     { "kill",     cmd_kill },
     { "programs", cmd_programs },
     { "run",      cmd_run },
+    { "install",  cmd_install },
     { "crash",    cmd_crash },
     { "reboot",   cmd_reboot },
     { "shutdown", cmd_shutdown },

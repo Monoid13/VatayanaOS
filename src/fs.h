@@ -26,7 +26,9 @@ enum { FS_MEMORY_ONLY, FS_LOADED_FROM_DISK, FS_NEW_DISK };
 
 int         fs_init(void);
 int         fs_write(const char *name, const char *text);
+int         fs_write_bytes(const char *name, const void *data, size_t size); /* any bytes, e.g. a program */
 const char *fs_read(const char *name);
+const char *fs_read_bytes(const char *name, size_t *size);
 int         fs_delete(const char *name);
 void        fs_list(void (*show)(const char *name, size_t size));
 int         fs_on_disk(void);

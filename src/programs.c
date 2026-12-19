@@ -1,5 +1,7 @@
 #include "programs.h"
 #include "string.h"
+#include "memory.h"
+#include "fs.h"
 
 /* Each program is built separately (src/user/), then packed into the OS file.
    The packing tool names its start and end _binary_<name>_bin_start/_end. */
@@ -20,16 +22,45 @@ const struct program programs[] = {
     ENTRY(countdown, "counts down from 5, napping in between"),
     ENTRY(sneaky,    "tries to read the OS's memory (gets stopped)"),
     ENTRY(rude,      "tries to switch off interrupts (gets stopped)"),
-    ENTRY(spinner,   "hogs the processor forever (try it with &, then kill it)"),
-    ENTRY(today,     "asks the OS for the date, and counts the days left this year"),
+    ENTRY(spinner,   "hogs the processor forever (use &, then kill)"),
+    ENTRY(today,     "asks the OS for the date, counts days left"),
 };
 
 const int program_count = sizeof(programs) / sizeof(programs[0]);
 
-const struct program *program_find(const char *name)
+int program_file_check(const char *data, size_t size)
 {
-    for (int i = 0; i < program_count; i++)
-        if (strcmp(programs[i].name, name) == 0)
-            return &programs[i];
-    return 0;
+    const struct app_header *header = (const struct app_header *)data;
+    return data && size >= sizeof(*header) && memcmp(header->label, APP_LABEL, 4) == 0
+        && header->code_size == size - sizeof(*header);
+}
+
+/* Makes "hello.app" out of the packed hello program, and so on. */
+int programs_install_all(void)
+{
+    int installed = 0;
+    for (int i = 0; i < program_count; i++) {
+        uint32_t code_size = (uint32_t)(programs[i].end - programs[i].start);
+        size_t size = sizeof(struct app_header) + code_size;
+        char *file = kmalloc(size);
+        if (!file)
+            break;
+
+        struct app_header *header = (struct app_header *)file;
+        memset(header, 0, sizeof(*header));
+        memcpy(header->label, APP_LABEL, 4);
+        header->code_size = code_size;
+        strncpy_safe(header->about, programs[i].about, sizeof(header->about));
+        memcpy(file + sizeof(*header), programs[i].start, code_size);
+
+        char name[FS_NAME_SIZE];
+        strncpy_safe(name, programs[i].name, FS_NAME_SIZE - 4);
+        size_t length = strlen(name);
+        memcpy(name + length, ".app", 5);
+
+        if (fs_write_bytes(name, file, size) == FS_OK)
+            installed++;
+        kfree(file);
+    }
+    return installed;
 }

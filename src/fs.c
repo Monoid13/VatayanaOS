@@ -126,19 +126,19 @@ static struct file *find(const char *name)
     return NULL;
 }
 
-static int write_file(const char *name, const char *text)
+static int write_file(const char *name, const void *bytes, size_t size)
 {
     size_t name_length = strlen(name);
     if (name_length == 0 || name_length >= FS_NAME_SIZE)
         return FS_BAD_NAME;
 
-    size_t size = strlen(text);
     if (size > FS_MAX_SIZE)
         return FS_TOO_BIG;
     char *data = kmalloc(size + 1);
     if (!data)
         return FS_NO_MEMORY;
-    memcpy(data, text, size + 1);
+    memcpy(data, bytes, size);
+    data[size] = '\0'; /* so text files can be printed directly */
 
     struct file *f = find(name);
     if (!f) {
@@ -163,18 +163,30 @@ static int write_file(const char *name, const char *text)
     return FS_OK;
 }
 
-int fs_write(const char *name, const char *text)
+int fs_write_bytes(const char *name, const void *data, size_t size)
 {
     uint32_t flags = irq_save(); /* one task at a time */
-    int result = write_file(name, text);
+    int result = write_file(name, data, size);
     irq_restore(flags);
     return result;
 }
 
-const char *fs_read(const char *name)
+int fs_write(const char *name, const char *text)
+{
+    return fs_write_bytes(name, text, strlen(text));
+}
+
+const char *fs_read_bytes(const char *name, size_t *size)
 {
     struct file *f = find(name);
+    if (f && size)
+        *size = f->size;
     return f ? f->data : NULL;
+}
+
+const char *fs_read(const char *name)
+{
+    return fs_read_bytes(name, NULL);
 }
 
 int fs_delete(const char *name)

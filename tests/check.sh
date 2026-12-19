@@ -110,6 +110,7 @@ expect "crash is caught safely" "Problem: Divide by zero"  "$OUT"
 OUT=build/check-run4.txt
 fresh_disk
 type_lines \
+    "mem" \
     "programs" \
     "run hello" \
     "run countdown" \
@@ -134,7 +135,14 @@ expect "can't do OS-only things"          "It tried to do something only the OS"
 expect "the OS is fine afterwards"        "^still working"                         "$OUT"
 expect "a greedy program can be killed"   "Stopped task 1"                         "$OUT"
 expect "Ctrl+C stops a program"           "Stopped 'spinner'"                      "$OUT"
-expect "programs' memory is given back"   "16504 bytes in use"                     "$OUT"
+# Memory in use at the start and the end of this run should be exactly the same.
+if [ "$(grep -a -o '[0-9]* bytes in use' "$OUT" | sort -u | wc -l)" = 1 ]; then
+    echo "PASS: programs' memory is given back"
+else
+    echo "FAIL: programs' memory is given back"
+    failed=1
+fi
+expect "programs are files on the disk"   "hello.app"                              "$OUT"
 
 # --- Runs 5 and 6: files survive a restart -------------------------------
 OUT=build/check-run5.txt
@@ -154,11 +162,26 @@ type_lines \
     "ls" \
     "cat keep.txt" \
     "cat gone.txt" \
+    "rm hello.app" \
     "shutdown" \
     | timeout 20 $QEMU > "$OUT" 2>&1
 expect "the disk is read at start-up" "Disk found: files loaded from it" "$OUT"
 expect "a saved file survives"        "^this was saved before the restart" "$OUT"
 expect "a deleted file stays deleted" "No file called 'gone.txt'"        "$OUT"
+
+# Run 6 deleted hello.app from the disk, so it should be gone now, until it's installed again.
+OUT=build/check-run6b.txt
+type_lines \
+    "run hello" \
+    "cat today.app" \
+    "install" \
+    "run hello" \
+    "shutdown" \
+    | timeout 20 $QEMU > "$OUT" 2>&1
+expect "a deleted program can't run"  "No program called 'hello'"        "$OUT"
+expect "cat won't print a program"    "'today.app' is a program, not text" "$OUT"
+expect "install puts programs back"   "Installed 6 programs"             "$OUT"
+expect "programs load from the disk"  "running in restricted mode"       "$OUT"
 
 # --- Run 7: the real date and time ---------------------------------------
 # The pretend clock chip is set to a known moment, so we know what to expect.
