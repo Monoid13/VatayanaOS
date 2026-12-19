@@ -15,10 +15,10 @@ static int theirs(uint32_t address, uint32_t length)
     return address_space_can_use(task_current_directory(), address, length);
 }
 
-/* Copies a file name out of the program's memory, checking every byte as we go. */
+/* Copies a file name (or path) out of the program's memory, checking every byte as we go. */
 static int copy_name(uint32_t address, char *name)
 {
-    for (int i = 0; i < FS_NAME_SIZE; i++) {
+    for (int i = 0; i < FS_PATH_SIZE; i++) {
         if (!theirs(address + (uint32_t)i, 1))
             return -1;
         name[i] = ((const char *)address)[i];
@@ -114,7 +114,7 @@ uint32_t syscall_handle(struct registers *regs)
     }
 
     case SYS_READ_FILE: {
-        char name[FS_NAME_SIZE];
+        char name[FS_PATH_SIZE];
         size_t size;
         const char *data;
         if (copy_name(regs->ebx, name) < 0 || !theirs(regs->ecx, regs->edx)
@@ -130,7 +130,7 @@ uint32_t syscall_handle(struct registers *regs)
     }
 
     case SYS_WRITE_FILE: {
-        char name[FS_NAME_SIZE];
+        char name[FS_PATH_SIZE];
         size_t size;
         if (copy_name(regs->ebx, name) < 0 || !theirs(regs->ecx, regs->edx)) {
             regs->eax = (uint32_t)-1;

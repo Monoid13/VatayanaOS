@@ -8,8 +8,8 @@ At the end you'll have an OS that:
 - lets you type on the keyboard, with a blinking cursor and scrolling
 - keeps time with a ticking clock, and knows the real date and time
 - hands out memory and takes it back
-- saves simple text files to a (pretend) hard disk, so they survive a restart
-- has a command line with 23 commands, arrow keys, history, Tab completion and colour themes
+- saves files and folders to a (pretend) hard disk, so they survive a restart
+- has a command line with 26 commands, arrow keys, history, Tab completion and colour themes
 - runs several tasks at once, taking turns on the processor
 - loads programs from files on the disk and runs them behind safety walls, each in its own private memory
 - has programs that read your typing and files, like a guessing game that remembers your best score and a text editor
@@ -191,10 +191,13 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `date` | Today's date and the time (Step 22) |
 | `uptime` | How long the computer has been on |
 | `mem` | How much memory is used and free |
-| `ls` | Lists files |
+| `ls [folder]` | Lists files and folders (Step 27) |
 | `cat <file>` | Shows what's in a file |
 | `write <file> <text>` | Saves text into a file |
-| `rm <file>` | Deletes a file |
+| `rm <file>` | Deletes a file, or an empty folder (Step 27) |
+| `mkdir <folder>` | Makes a folder (Step 27) |
+| `cd <folder>` | Goes into a folder. `cd ..` goes back out, `cd /` goes to the top (Step 27) |
+| `pwd` | Says which folder you're in (Step 27) |
 | `disk` | Says whether there's a disk and how big it is (Step 21) |
 | `history` | Lists the commands you've typed (Step 18) |
 | `clock` | Starts or stops a clock in the corner showing the time of day, as a background task (Steps 19, 22) |
@@ -538,6 +541,48 @@ How it works: the shell collects every command (or file) that starts with what y
 - Colours that aren't on blue, like the red safety-wall label or the yellow clock, stay as they are.
 - Your choice is saved in a file, `theme.txt`, and loaded when the shell starts. So, thanks to the disk from Step 21, the theme survives a restart.
 
+### Step 27: Folders (`src/fs.c`, `src/shell.c`)
+
+**What:** files can now be organised into folders, and folders inside folders:
+
+```
+> mkdir notes
+> cd notes
+/notes> mkdir school
+/notes> write school/maths.txt two plus two is four
+/notes> ls
+  school/        folder
+/notes> cat ../readme.txt
+```
+
+The prompt shows which folder you're in, except at the top.
+
+**How folders are stored.** No new disk layout was needed:
+
+- A folder is just a row in the same file list as before (Step 21), marked "folder", with no data.
+- Every row now also notes which folder it's in: its *parent*.
+- The top folder, `/`, isn't a row at all. It's simply where rows with no parent live.
+- Both new pieces of information went into bytes of each row that were spare before. Older disks have zeros there, which reads as "a file in the top folder", so they still load as they are.
+
+**Paths.** Anywhere a file name is used, you can now give a *path*, which says how to find it:
+
+| Path | Means |
+|---|---|
+| `/notes/school/maths.txt` | Start at the top folder, go into `notes`, then `school` |
+| `school/maths.txt` | Start from the folder you're in |
+| `../readme.txt` | `..` means "the folder this one is in", so go up one first |
+| `.` | The folder you're in |
+
+The file store follows a path one part at a time (`walk` in `src/fs.c`). Every part except the last must be a folder.
+
+**Rules that keep things tidy:**
+
+- Two things in the same folder can't have the same name.
+- A folder can only be deleted when it's empty, so nothing is lost by accident.
+- You can't delete the folder you're in.
+
+**Programs and folders.** Programs live in the top folder. `run` looks in the folder you're in first, then in the top folder, so `run hello` works from anywhere. Programs can use paths too: `run wc school/maths.txt`.
+
 ---
 
 ## Run it
@@ -578,7 +623,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS thirteen times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 68 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "Tab finishes a file name", "the theme is remembered", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
+This starts the OS fifteen times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 81 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "Tab finishes a file name", "the theme is remembered", "folders survive a restart", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
@@ -597,7 +642,7 @@ Every step above went round the same loop:
 
 These are the steps still left on the flowchart:
 
-1. **Folders**, so files can be organised.
+1. **Networking**: a driver for QEMU's pretend network card, then the OS answering and sending a "ping".
 2. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
 
 ---

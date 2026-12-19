@@ -59,8 +59,9 @@ int programs_install_all(void)
         strncpy_safe(header->about, programs[i].about, sizeof(header->about));
         memcpy(file + sizeof(*header), programs[i].start, code_size);
 
-        char name[FS_NAME_SIZE];
-        strncpy_safe(name, programs[i].name, FS_NAME_SIZE - 4);
+        char name[FS_NAME_SIZE + 1];
+        name[0] = '/'; /* programs always go in the top folder */
+        strncpy_safe(name + 1, programs[i].name, FS_NAME_SIZE - 4);
         size_t length = strlen(name);
         memcpy(name + length, ".app", 5);
 

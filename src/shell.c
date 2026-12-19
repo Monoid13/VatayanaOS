@@ -34,8 +34,13 @@ static void history_add(const char *line)
 
 static void print_prompt(void)
 {
+    char here[FS_PATH_SIZE];
+    fs_current_path(here, sizeof(here));
     console_set_colour(COLOUR_GOOD);
-    kprintf("> ");
+    if (strcmp(here, "/") == 0)
+        kprintf("> ");
+    else
+        kprintf("%s> ", here); /* show which folder you're in */
     console_set_colour(COLOUR_NORMAL);
 }
 
@@ -156,10 +161,13 @@ static void cmd_help(char *args)
     kprintf("  date                 today's date and the time\n");
     kprintf("  uptime               how long the computer has been on\n");
     kprintf("  mem                  how much memory is used and free\n");
-    kprintf("  ls                   list files\n");
+    kprintf("  ls [folder]          list files and folders\n");
     kprintf("  cat <file>           show what's in a file\n");
     kprintf("  write <file> <text>  save text into a file\n");
-    kprintf("  rm <file>            delete a file\n");
+    kprintf("  rm <file>            delete a file (or an empty folder)\n");
+    kprintf("  mkdir <folder>       make a folder\n");
+    kprintf("  cd <folder>          go into a folder (cd .. goes back out, cd / to the top)\n");
+    kprintf("  pwd                  which folder you're in\n");
     kprintf("  disk                 about the disk where files are saved\n");
     kprintf("  history              list the commands you've typed\n");
     kprintf("  clock                start or stop a clock in the corner (a background task)\n");
@@ -216,18 +224,77 @@ static void cmd_mem(char *args)
             (unsigned int)((total - used) / 1024), pieces, pieces == 1 ? "piece" : "pieces");
 }
 
-static void show_file(const char *name, size_t size)
+static int listed;
+
+static void show_file(const char *name, size_t size, int folder)
 {
-    kprintf("  %s", name);
-    for (int pad = (int)strlen(name); pad < 15; pad++)
+    listed++;
+    kprintf("  %s%s", name, folder ? "/" : "");
+    for (int pad = (int)strlen(name) + folder; pad < 15; pad++)
         console_putc(' ');
-    kprintf("%u bytes\n", (unsigned int)size);
+    if (folder)
+        kprintf("folder\n");
+    else
+        kprintf("%u bytes\n", (unsigned int)size);
+}
+
+/* Says what went wrong, for any of the file store's answers. */
+static void say_problem(int result, const char *path)
+{
+    switch (result) {
+    case FS_NOT_FOUND:  kprintf("Nothing called '%s'. Type ls to see what's here.\n", path); break;
+    case FS_BAD_NAME:   kprintf("'%s' isn't a usable name (up to %d letters per part).\n", path, FS_NAME_SIZE - 1); break;
+    case FS_FULL:       kprintf("No room for more files or folders. Delete one with rm.\n"); break;
+    case FS_TOO_BIG:    kprintf("That's too big for one file.\n"); break;
+    case FS_IS_FOLDER:  kprintf("'%s' is a folder.\n", path); break;
+    case FS_NOT_FOLDER: kprintf("'%s' isn't a folder.\n", path); break;
+    case FS_NOT_EMPTY:  kprintf("The folder '%s' isn't empty. Delete what's in it first.\n", path); break;
+    case FS_EXISTS:     kprintf("There's already something called '%s'.\n", path); break;
+    case FS_IN_USE:     kprintf("You're in that folder. Use cd to leave it first.\n"); break;
+    case FS_DISK_ERROR: kprintf("Done in memory, but the disk didn't accept the change.\n"); break;
+    default:            kprintf("Out of memory.\n"); break;
+    }
 }
 
 static void cmd_ls(char *args)
 {
+    char *path = next_word(&args);
+    listed = 0;
+    int result = fs_list(path, show_file);
+    if (result != FS_OK)
+        say_problem(result, path);
+    else if (listed == 0)
+        kprintf("  (empty)\n");
+}
+
+static void cmd_mkdir(char *args)
+{
+    char *path = next_word(&args);
+    if (!*path) {
+        kprintf("Try: mkdir notes\n");
+        return;
+    }
+    int result = fs_make_folder(path);
+    if (result == FS_OK)
+        kprintf("Made the folder %s. Go into it with: cd %s\n", path, path);
+    else
+        say_problem(result, path);
+}
+
+static void cmd_cd(char *args)
+{
+    char *path = next_word(&args);
+    int result = fs_change_folder(*path ? path : "/");
+    if (result != FS_OK)
+        say_problem(result, path);
+}
+
+static void cmd_pwd(char *args)
+{
     (void)args;
-    fs_list(show_file);
+    char here[FS_PATH_SIZE];
+    fs_current_path(here, sizeof(here));
+    kprintf("%s\n", here);
 }
 
 static void cmd_cat(char *args)
@@ -239,12 +306,14 @@ static void cmd_cat(char *args)
     }
     size_t size;
     const char *text = fs_read_bytes(name, &size);
-    if (text && program_file_check(text, size))
+    if (!text) {
+        say_problem(fs_is_folder(name) ? FS_IS_FOLDER : FS_NOT_FOUND, name);
+        return;
+    }
+    if (program_file_check(text, size))
         kprintf("'%s' is a program, not text. Try: run %s\n", name, name);
-    else if (text)
-        kprintf(size > 0 && text[size - 1] == '\n' ? "%s" : "%s\n", text);
     else
-        kprintf("No file called '%s'. Type ls to see your files.\n", name);
+        kprintf(size > 0 && text[size - 1] == '\n' ? "%s" : "%s\n", text);
 }
 
 static void cmd_write(char *args)
@@ -254,24 +323,25 @@ static void cmd_write(char *args)
         kprintf("Try: write notes.txt my text here\n");
         return;
     }
-    switch (fs_write(name, args)) {
-    case FS_OK:        kprintf("Saved %s\n", name); break;
-    case FS_FULL:      kprintf("No room for more files. Delete one with rm.\n"); break;
-    case FS_BAD_NAME:  kprintf("That name is too long (up to %d letters).\n", FS_NAME_SIZE - 1); break;
-    case FS_TOO_BIG:   kprintf("That's too big for one file.\n"); break;
-    case FS_DISK_ERROR: kprintf("Saved in memory, but the disk didn't accept it.\n"); break;
-    default:           kprintf("Out of memory.\n"); break;
-    }
+    int result = fs_write(name, args);
+    if (result == FS_OK)
+        kprintf("Saved %s\n", name);
+    else
+        say_problem(result, name);
 }
 
 static void cmd_rm(char *args)
 {
     char *name = next_word(&args);
-    switch (fs_delete(name)) {
-    case FS_OK:         kprintf("Deleted %s\n", name); break;
-    case FS_DISK_ERROR: kprintf("Deleted %s from memory, but the disk didn't accept the change.\n", name); break;
-    default:            kprintf("No file called '%s'.\n", name); break;
+    if (!*name) {
+        kprintf("Which file or folder? Try: rm notes.txt\n");
+        return;
     }
+    int result = fs_delete(name);
+    if (result == FS_OK)
+        kprintf("Deleted %s\n", name);
+    else
+        say_problem(result, name);
 }
 
 static void cmd_disk(char *args)
@@ -377,7 +447,7 @@ static void primes_job(void *arg)
         }
     }
     *p = '\0';
-    fs_write("primes.txt", text);
+    fs_write("/primes.txt", text);
 }
 
 static void cmd_primes(char *args)
@@ -447,9 +517,14 @@ static void cmd_kill(char *args)
 
 static int programs_found;
 
-static void show_program(const char *name, size_t size)
+static void show_program(const char *name, size_t size, int folder)
 {
-    const char *data = fs_read_bytes(name, &size);
+    char path[FS_NAME_SIZE + 1];
+    if (folder)
+        return;
+    path[0] = '/';
+    strncpy_safe(path + 1, name, FS_NAME_SIZE);
+    const char *data = fs_read_bytes(path, &size);
     if (!program_file_check(data, size))
         return;
     const struct app_header *header = (const struct app_header *)data;
@@ -464,7 +539,7 @@ static void cmd_programs(char *args)
 {
     (void)args;
     programs_found = 0;
-    fs_list(show_program);
+    fs_list("/", show_program); /* programs live in the top folder */
     if (programs_found == 0)
         kprintf("No programs on the disk. Type install to put them there.\n");
 }
@@ -493,11 +568,11 @@ static void cmd_run(char *args)
     }
 
     /* "run hello" means the file hello.app. */
-    char file[FS_NAME_SIZE];
-    strncpy_safe(file, name, FS_NAME_SIZE);
+    char file[FS_PATH_SIZE];
+    strncpy_safe(file, name, FS_PATH_SIZE - 5);
     size_t length = strlen(file);
     if (length < 4 || strcmp(file + length - 4, ".app") != 0) {
-        if (length + 4 >= FS_NAME_SIZE) {
+        if (length + 4 >= FS_PATH_SIZE) {
             kprintf("That name is too long.\n");
             return;
         }
@@ -507,8 +582,15 @@ static void cmd_run(char *args)
     }
 
     /* Load the program from its file, and check it really is one. */
+    /* Look in the current folder first, then in the top folder, where programs live. */
     size_t size;
     const char *data = fs_read_bytes(file, &size);
+    if (!data && file[0] != '/') {
+        char top[FS_PATH_SIZE + 1];
+        top[0] = '/';
+        strncpy_safe(top + 1, file, FS_PATH_SIZE);
+        data = fs_read_bytes(top, &size);
+    }
     if (!data) {
         kprintf("No program called '%s'. Type programs to see them.\n", name);
         return;
@@ -519,7 +601,12 @@ static void cmd_run(char *args)
     }
     const struct app_header *header = (const struct app_header *)data;
 
-    int id = task_start_program(name, (const uint8_t *)(header + 1), header->code_size, args);
+    /* The task is called by the last part of the path: "/games/guess" is "guess". */
+    const char *short_name = name;
+    for (const char *c = name; *c; c++)
+        if (*c == '/')
+            short_name = c + 1;
+    int id = task_start_program(short_name, (const uint8_t *)(header + 1), header->code_size, args);
     if (id < 0) {
         kprintf("Couldn't start '%s': too many tasks, or not enough memory.\n", name);
         return;
@@ -574,7 +661,7 @@ static int apply_theme(const char *name)
 /* At start-up: use the theme saved last time, if there is one. */
 static void load_theme(void)
 {
-    const char *saved = fs_read("theme.txt");
+    const char *saved = fs_read("/theme.txt");
     if (saved)
         apply_theme(saved);
 }
@@ -593,7 +680,7 @@ static void cmd_theme(char *args)
         kprintf("No theme called '%s'. Type theme to see them.\n", name);
         return;
     }
-    fs_write("theme.txt", name);
+    fs_write("/theme.txt", name);
     kprintf("Theme set to %s. It's saved, so it'll still be %s after a restart.\n", name, name);
 }
 
@@ -642,6 +729,9 @@ static const struct command commands[] = {
     { "cat",      cmd_cat },
     { "write",    cmd_write },
     { "rm",       cmd_rm },
+    { "mkdir",    cmd_mkdir },
+    { "cd",       cmd_cd },
+    { "pwd",      cmd_pwd },
     { "disk",     cmd_disk },
     { "history",  cmd_history },
     { "clock",    cmd_clock },
@@ -684,9 +774,10 @@ static void add_match(const char *candidate)
         strncpy_safe(matches[match_count++], candidate, FS_NAME_SIZE);
 }
 
-static void match_file(const char *name, size_t size)
+static void match_file(const char *name, size_t size, int folder)
 {
     (void)size;
+    (void)folder;
     if (!match_programs) {
         add_match(name);
         return;
@@ -720,7 +811,7 @@ static void complete(char *line, size_t *length, size_t *cursor)
             add_match(commands[i].name);
     } else {
         match_programs = memcmp(line + first, "run ", 4) == 0;
-        fs_list(match_file);
+        fs_list(match_programs ? "/" : ".", match_file);
     }
     if (match_count == 0)
         return;

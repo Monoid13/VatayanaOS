@@ -59,7 +59,7 @@ expect "write saves a file"     "Saved notes.txt"          "$OUT"
 expect "cat shows the file"     "^hello world"             "$OUT"
 expect "ls lists files"         "readme.txt"               "$OUT"
 expect "rm deletes a file"      "Deleted notes.txt"        "$OUT"
-expect "deleted file is gone"   "No file called 'notes.txt'" "$OUT"
+expect "deleted file is gone"   "Nothing called 'notes.txt'" "$OUT"
 expect "uptime counts time"     "clock ticks"              "$OUT"
 expect "mem shows memory"       "KB free"                  "$OUT"
 expect "unknown command"        "Unknown command 'dance'"  "$OUT"
@@ -167,7 +167,7 @@ type_lines \
     | timeout 20 $QEMU > "$OUT" 2>&1
 expect "the disk is read at start-up" "Disk found: files loaded from it" "$OUT"
 expect "a saved file survives"        "^this was saved before the restart" "$OUT"
-expect "a deleted file stays deleted" "No file called 'gone.txt'"        "$OUT"
+expect "a deleted file stays deleted" "Nothing called 'gone.txt'"        "$OUT"
 
 # Run 6 deleted hello.app from the disk, so it should be gone now, until it's installed again.
 OUT=build/check-run6b.txt
@@ -277,6 +277,54 @@ expect "an unknown theme is refused"    "No theme called 'pink'"          "$OUT"
 OUT=build/check-run12.txt
 type_lines "cat theme.txt" "shutdown" | timeout 20 $QEMU > "$OUT" 2>&1
 expect "the theme is remembered"        "^purple"                         "$OUT"
+
+# --- Runs 13 and 14: folders ----------------------------------------------
+OUT=build/check-run13.txt
+fresh_disk
+type_lines \
+    "mkdir notes" \
+    "mkdir notes" \
+    "cd notes" \
+    "pwd" \
+    "mkdir school" \
+    "write school/maths.txt two plus two is four" \
+    "cd school" \
+    "cat ../../readme.txt" \
+    "run wc maths.txt" \
+    "mkdir empty" \
+    "cd empty" \
+    "rm /notes/school/empty" \
+    "cd /" \
+    "ls notes" \
+    "cat notes" \
+    "cd readme.txt" \
+    "shutdown" \
+    | timeout 25 $QEMU > "$OUT" 2>&1
+expect "mkdir makes a folder"            "Made the folder notes"               "$OUT"
+expect "names can't be used twice"       "already something called 'notes'"   "$OUT"
+expect "cd and pwd work"                 "^/notes[^>]*$"                      "$OUT"
+expect "the prompt shows the folder"     "/notes/school> "                    "$OUT"
+expect "paths with .. work"              "Welcome to Practice OS"             "$OUT"
+expect "programs run from any folder"    "maths.txt: 1 line, 5 words"         "$OUT"
+expect "a folder you're in can't go"     "You're in that folder"              "$OUT"
+expect "ls shows folders"                "school/ *folder"                    "$OUT"
+expect "cat refuses a folder"            "'notes' is a folder"                "$OUT"
+expect "cd refuses a file"               "'readme.txt' isn't a folder"        "$OUT"
+
+OUT=build/check-run14.txt
+type_lines \
+    "cat /notes/school/maths.txt" \
+    "rm notes" \
+    "rm notes/school/maths.txt" \
+    "rm notes/school/empty" \
+    "rm notes/school" \
+    "rm notes" \
+    "ls" \
+    "shutdown" \
+    | timeout 25 $QEMU > "$OUT" 2>&1
+expect "folders survive a restart"       "^two plus two is four"              "$OUT"
+expect "only empty folders can go"       "The folder 'notes' isn't empty"     "$OUT"
+expect "empty folders can be deleted"    "^Deleted notes[^/]*$"               "$OUT"
 
 if [ "$failed" = 0 ]; then
     echo "All checks passed."
