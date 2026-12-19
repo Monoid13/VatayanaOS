@@ -363,6 +363,50 @@ wait
 expect "the OS answers pings"           "3 of 3 pings answered"             "$OUT"
 expect "the other copy changed address" "IP address is now 10.0.2.16"       "$OTHER"
 
+# --- Run 17: web pages, from a tiny web server on this machine ------------
+# QEMU's router (10.0.2.2) leads back to the machine QEMU runs on, so the OS
+# can fetch pages from a web server started right here. No internet needed.
+WWW=build/www
+rm -rf $WWW && mkdir -p $WWW
+printf '<html><head><title>Test &amp; Page</title><style>p{color:red}</style></head><body><h1>Hello from the web</h1><p>Fetched by Practice OS.</p><script>alert(1)</script></body></html>' > $WWW/index.html
+i=0; while [ $i -lt 100 ]; do echo "line $i of a page big enough to need several TCP pieces"; i=$((i+1)); done > $WWW/big.txt
+BIG_SIZE=$(wc -c < $WWW/big.txt)
+busybox httpd -f -p 127.0.0.1:8080 -h $WWW &
+SERVER=$!
+sleep 1
+OUT=build/check-run17.txt
+fresh_disk
+type_lines \
+    "host 10.0.2.2" \
+    "fetch 10.0.2.2:8080/" \
+    "sleep-a-bit" "sleep-a-bit" \
+    "fetch 10.0.2.2:8080/big.txt big.txt" \
+    "sleep-a-bit" "sleep-a-bit" \
+    "run wc big.txt" \
+    "fetch 10.0.2.2:8080/missing.html" \
+    "sleep-a-bit" "sleep-a-bit" \
+    "fetch 10.0.2.2:9" \
+    "sleep-a-bit" "sleep-a-bit" \
+    "fetch https://example.com" \
+    "shutdown" \
+    | timeout 40 $QEMU > "$OUT" 2>&1
+kill $SERVER 2>/dev/null
+expect "an address needs no lookup"     "10.0.2.2 is at 10.0.2.2"            "$OUT"
+expect "a web page is fetched"          "The server said: HTTP/1.[01] 200 OK" "$OUT"
+expect "the page's title is shown"      "Title: Test & Page"                 "$OUT"
+expect "the page is shown as text"      "^Hello from the web"                "$OUT"
+expect "scripts aren't shown"           "^Fetched by Practice OS."           "$OUT"
+expect "a big page arrives whole"       "big.txt: 100 lines, 1200 words, $BIG_SIZE bytes" "$OUT"
+expect "a missing page is reported"     "The server said: HTTP/1.[01] 404"    "$OUT"
+expect "a closed port is reported"      "no web server is listening"         "$OUT"
+expect "https is explained"             "need encryption"                    "$OUT"
+if grep -q "alert(1)\|color:red" "$OUT"; then
+    echo "FAIL: scripts and styles are hidden"
+    failed=1
+else
+    echo "PASS: scripts and styles are hidden"
+fi
+
 if [ "$failed" = 0 ]; then
     echo "All checks passed."
 else

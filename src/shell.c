@@ -14,6 +14,7 @@
 #include "rtc.h"
 #include "net.h"
 #include "netcard.h"
+#include "web.h"
 
 #define LINE_SIZE 256
 
@@ -184,6 +185,8 @@ static void cmd_help(char *args)
     kprintf("  net                  about the network card\n");
     kprintf("  ping [address]       check another computer answers (try: ping router)\n");
     kprintf("  ip <address>         change this computer's IP address\n");
+    kprintf("  host <name>          look up a name's IP address (try: host example.com)\n");
+    kprintf("  fetch <address> [file]  get a web page, and show it or save it\n");
     kprintf("  crash                break something on purpose, to see the safety net\n");
     kprintf("  reboot               restart the computer\n");
     kprintf("  shutdown             stop the computer\n");
@@ -776,6 +779,80 @@ static void cmd_ping(char *args)
     kprintf("%d of %d pings answered.\n", answered, count);
 }
 
+static void cmd_host(char *args)
+{
+    char *name = next_word(&args);
+    if (!*name) {
+        kprintf("Try: host example.com\n");
+        return;
+    }
+    ip_address ip;
+    int result = dns_lookup(name, &ip);
+    char text[16];
+    if (result == 0) {
+        net_format_ip(ip, text);
+        kprintf("%s is at %s\n", name, text);
+    } else if (result == -2) {
+        kprintf("There's no such name as %s.\n", name);
+    } else {
+        kprintf("The name server didn't answer. (Is this computer on the internet?)\n");
+    }
+}
+
+static char page[16384];
+
+/* fetch <address> [file]: shows a web page, or saves it to a file. */
+static void cmd_fetch(char *args)
+{
+    char *url = next_word(&args);
+    char *save_as = next_word(&args);
+    if (!*url) {
+        kprintf("Try: fetch example.com   or: fetch example.com page.html\n");
+        return;
+    }
+    if (!netcard_present()) {
+        kprintf("No network card found.\n");
+        return;
+    }
+    kprintf("Fetching %s...\n", url);
+    char problem[100];
+    int size = http_get(url, page, sizeof(page), problem, sizeof(problem));
+    if (size < 0) {
+        kprintf("%s\n", problem);
+        return;
+    }
+
+    /* The first line says how it went, like "HTTP/1.0 200 OK". The page starts after a blank line. */
+    char *line_end = page;
+    while (*line_end && *line_end != '\r' && *line_end != '\n')
+        line_end++;
+    char saved = *line_end;
+    *line_end = '\0';
+    kprintf("The server said: %s\n", page);
+    *line_end = saved;
+
+    char *body;
+    int body_size = http_body(page, size, &body);
+
+    if (*save_as) {
+        int result = fs_write_bytes(save_as, body, (size_t)body_size);
+        if (result == FS_OK)
+            kprintf("Saved the page (%d bytes) as %s.\n", body_size, save_as);
+        else
+            say_problem(result, save_as);
+        return;
+    }
+    /* Show it as readable text. */
+    char title[80];
+    int text_size = html_to_text(body, body_size, title, sizeof(title));
+    if (title[0])
+        kprintf("Title: %s\n\n", title);
+    kprintf("%s\n", body);
+    kprintf("(%d bytes of page; add a file name to save the original, e.g. fetch %s page.html)\n",
+            body_size, url);
+    (void)text_size;
+}
+
 static void cmd_crash(char *args)
 {
     (void)args;
@@ -837,6 +914,8 @@ static const struct command commands[] = {
     { "net",      cmd_net },
     { "ip",       cmd_ip },
     { "ping",     cmd_ping },
+    { "host",     cmd_host },
+    { "fetch",    cmd_fetch },
     { "crash",    cmd_crash },
     { "reboot",   cmd_reboot },
     { "shutdown", cmd_shutdown },

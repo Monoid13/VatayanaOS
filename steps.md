@@ -9,11 +9,11 @@ At the end you'll have an OS that:
 - keeps time with a ticking clock, and knows the real date and time
 - hands out memory and takes it back
 - saves files and folders to a (pretend) hard disk, so they survive a restart
-- has a command line with 29 commands, arrow keys, history, Tab completion and colour themes
+- has a command line with 31 commands, arrow keys, history, Tab completion and colour themes
 - runs several tasks at once, taking turns on the processor
 - loads programs from files on the disk and runs them behind safety walls, each in its own private memory
 - has programs that read your typing and files, like a guessing game that remembers your best score and a text editor
-- has a network card driver, and can ping other computers and answer their pings
+- has a network card driver, can ping other computers and answer their pings, look up names, and fetch real web pages from the internet
 - catches crashes safely instead of going haywire
 
 It runs on QEMU, a pretend computer, so nothing real can break. Docker holds all the tools.
@@ -40,6 +40,7 @@ The steps follow the order on the flowchart: **Stage 1** wakes the computer up, 
 | `binutils-i686-linux-gnu` | Glues the pieces together into one finished OS file |
 | `qemu-system-x86` | The pretend computer we run the OS on |
 | `make` | Runs our recipes so we don't type long commands |
+| `busybox` | Only for the tests: a tiny web server for the OS to fetch pages from (Step 29) |
 
 **Do it** (once), from the project folder:
 
@@ -212,6 +213,8 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `net` | About the network card: its address, the IP address, frames sent and received (Step 28) |
 | `ping [address]` | Checks another computer answers. `ping router` pings QEMU's pretend router (Step 28) |
 | `ip <address>` | Changes this computer's IP address (Step 28) |
+| `host <name>` | Looks up a name's IP address, like `host example.com` (Step 29) |
+| `fetch <address> [file]` | Gets a web page and shows it as text, or saves the original to a file (Step 29) |
 | `crash` | Breaks something on purpose, to show the safety net |
 | `reboot` | Restarts the computer |
 | `shutdown` | Turns the computer off |
@@ -628,6 +631,58 @@ Every card has its own built-in address, its *MAC address*, like `52:54:00:12:34
 
 **Try it with two computers.** The automatic test connects two copies of Practice OS with a pretend cable. One takes a different address (`ip 10.0.2.16`), and the other pings it and gets 3 answers. That's our OS answering pings from another copy of our OS.
 
+### Step 29: Web pages: UDP, DNS, TCP and HTTP (`src/net.c`, `src/web.c`)
+
+**What:** the OS can now look up names and fetch real web pages from the internet:
+
+```
+> fetch info.cern.ch
+Fetching info.cern.ch...
+The server said: HTTP/1.1 200 OK
+Title: http://info.cern.ch
+
+http://info.cern.ch - home of the first website
+...
+```
+
+That's the world's very first website, fetched and shown by our own OS. Four more layers made it possible, each built on the one before.
+
+**Layer 1: UDP (`src/net.c`).** UDP adds one thing to IP: *port numbers*, so a computer can hold many conversations at once (port 53 for name lookups, port 80 for the web, and so on). A UDP message is sent and forgotten. There's no promise it arrives, so whoever sends it asks again if no answer comes.
+
+**Layer 2: DNS, turning names into addresses (`src/web.c`).** Computers find each other by IP address, but people use names. DNS is a worldwide phone book. To look up `example.com`, the OS sends one small UDP message to QEMU's pretend name server, `10.0.2.3`, which asks the real ones:
+
+- a short header: an id number, so the answer can be matched up, and "1 question";
+- the name, written as length-prefixed parts: `7 example 3 com 0`;
+- "I want type 1": an IPv4 address.
+
+The answer repeats the question, then lists the answers. To save space, names inside answers are often a *pointer* back to a name earlier in the message, so the OS knows how to step over both kinds. `host example.com` shows the result.
+
+**Layer 3: TCP, a reliable connection (`src/net.c`).** IP packets can be lost, duplicated or arrive in the wrong order. TCP turns them into a dependable stream of bytes, more like a phone call than postcards:
+
+- **The handshake.** We send *SYN* ("let's talk; I'll count my bytes from X"). They answer *SYN+ACK* ("OK; I'll count mine from Y, and I got your SYN"). We answer *ACK*. Now both sides know where the other is counting from.
+- **Numbering every byte.** Each side keeps saying "I've got everything up to byte N" (*ACK*). Anything not acknowledged in time gets sent again. If bytes arrive out of order, ours simply says where it's up to, and the other side re-sends the rest.
+- **Closing.** Each side sends *FIN* ("I'm done talking").
+- **"No thanks."** If nothing is listening on that port, the other computer answers with *RST* (reset), and the OS says so.
+
+Ours is a small version of TCP: one connection at a time, and it only accepts bytes in the right order. That's enough to fetch a page.
+
+**Layer 4: HTTP, the language of the web (`src/web.c`).** HTTP is plain text. The OS opens a TCP connection to port 80 and sends:
+
+```
+GET /index.html HTTP/1.1
+Host: example.com
+Connection: close
+(a blank line)
+```
+
+The server answers with a status line (`HTTP/1.1 200 OK`, or `404 Not Found`), some header lines, a blank line, then the page. Sometimes the page comes *chunked*: in pieces, each with its size (in hexadecimal) in front. The OS joins them back together.
+
+**Reading the page.** Web pages are written in HTML: text with *tags* in angle brackets, like `<p>` for a paragraph. `fetch` turns it into plain text: it drops the tags (starting new lines where paragraphs and headings begin), skips `<script>` and `<style>` (code, not text), shows the `<title>` separately, and turns `&amp;` back into `&`. To keep the original instead, add a file name: `fetch example.com page.html`.
+
+**What it can't do yet:** most websites now use *https*, which is encrypted. Encryption is a big job of its own, so `fetch` explains that instead of trying.
+
+**Testing without the internet.** The automatic test starts a tiny web server (from `busybox`) on the machine QEMU runs on. QEMU's router address, `10.0.2.2`, leads back to that machine, so the OS fetches pages from it. One of those pages is 5.6 KB, which arrives as several TCP pieces, to check they're put back together correctly.
+
 ---
 
 ## Run it
@@ -668,7 +723,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS eighteen times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 88 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "Tab finishes a file name", "the theme is remembered", "folders survive a restart", "the OS answers pings", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
+This starts the OS nineteen times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 98 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "Tab finishes a file name", "the theme is remembered", "folders survive a restart", "the OS answers pings", "a big web page arrives whole", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
@@ -687,8 +742,7 @@ Every step above went round the same loop:
 
 These are the steps still left on the flowchart:
 
-1. **More networking:** UDP, then looking up names like `example.com` (DNS), then fetching a small web page (TCP and HTTP).
-2. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
+1. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
 
 ---
 
@@ -724,7 +778,8 @@ Practice-OS-1/
     ├── rtc.c / .h          the battery-powered clock chip: date and time (Step 22)
     ├── pci.c / .h          finding cards on the PCI bus (Step 28)
     ├── netcard.c / .h      the RTL8139 network card driver (Step 28)
-    ├── net.c / .h          Ethernet, ARP, IP and ping (Step 28)
+    ├── net.c / .h          Ethernet, ARP, IP, ping, UDP and TCP (Steps 28, 29)
+    ├── web.c / .h          DNS, HTTP, and reading HTML as text (Step 29)
     ├── shell.c / .h        the command line, arrow keys and history (Steps 16, 18)
     ├── tasks.c / .h        tasks taking turns, including programs (Steps 19, 20)
     ├── kernel.c            switches everything on, in order (Step 17)
