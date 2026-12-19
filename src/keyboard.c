@@ -34,6 +34,18 @@ char input_getchar(void)
     return c;
 }
 
+int input_try_getchar(void)
+{
+    uint32_t flags = irq_save();
+    int c = -1;
+    if (input_head != input_tail) {
+        c = (unsigned char)input[input_tail];
+        input_tail = (input_tail + 1) % INPUT_SIZE;
+    }
+    irq_restore(flags);
+    return c;
+}
+
 /* --- The keyboard ---------------------------------------------------- */
 
 /* The keyboard sends a number for each key, not a letter. These tables turn numbers into letters. */
@@ -57,11 +69,12 @@ enum {
     KEY_LEFT_SHIFT  = 0x2A,
     KEY_RIGHT_SHIFT = 0x36,
     KEY_CAPS_LOCK   = 0x3A,
+    KEY_CTRL        = 0x1D,
     KEY_RELEASED    = 0x80, /* added to a key's number when it is let go */
     KEY_EXTENDED    = 0xE0, /* sent before the arrow keys and a few others */
 };
 
-static int shift_held, caps_lock, extended;
+static int shift_held, ctrl_held, caps_lock, extended;
 
 static void key_event(struct registers *regs)
 {
@@ -74,12 +87,25 @@ static void key_event(struct registers *regs)
     }
     if (extended) {
         extended = 0;
+        if (code == KEY_CTRL || code == (KEY_CTRL | KEY_RELEASED)) {
+            ctrl_held = !(code & KEY_RELEASED); /* the right-hand Ctrl key */
+            return;
+        }
         switch (code) {
         case 0x48: input_push(KEY_UP);    break;
         case 0x50: input_push(KEY_DOWN);  break;
         case 0x4B: input_push(KEY_LEFT);  break;
         case 0x4D: input_push(KEY_RIGHT); break;
         }
+        return;
+    }
+
+    if (code == KEY_CTRL || code == (KEY_CTRL | KEY_RELEASED)) {
+        ctrl_held = !(code & KEY_RELEASED);
+        return;
+    }
+    if (ctrl_held && code == 0x2E) { /* Ctrl + C */
+        input_push(KEY_CTRL_C);
         return;
     }
 

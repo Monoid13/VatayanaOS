@@ -3,6 +3,7 @@
 #include "console.h"
 #include "screen.h"
 #include "tasks.h"
+#include "syscalls.h"
 
 /* --- The "who to call" table (Interrupt Descriptor Table) ---------- */
 
@@ -24,6 +25,7 @@ static struct idt_pointer idt_ptr;
 static irq_handler irq_handlers[16];
 
 extern const uint32_t interrupt_stub_table[49];
+extern void interrupt_stub_128(void);
 
 static void set_gate(int i, uint32_t handler)
 {
@@ -77,6 +79,8 @@ void interrupts_init(void)
     pic_remap();
     for (int i = 0; i < 49; i++)
         set_gate(i, interrupt_stub_table[i]);
+    set_gate(SYSCALL_INTERRUPT, (uint32_t)interrupt_stub_128);
+    idt[SYSCALL_INTERRUPT].flags = 0xEE; /* like the others, but programs may use this one */
     idt_ptr.size = sizeof(idt) - 1;
     idt_ptr.address = (uint32_t)&idt;
     __asm__ volatile ("lidt %0" : : "m"(idt_ptr));
@@ -95,6 +99,29 @@ static const char *const alarm_names[32] = {
     "Hypervisor injection", "VMM communication", "Security error", "Reserved",
 };
 
+/*
+ * A program broke a rule. This is the safety wall doing its job: only that
+ * program is stopped, and the OS and every other task carry on.
+ */
+static uint32_t program_fault(struct registers *regs, const char *problem)
+{
+    uint32_t address;
+    __asm__ volatile ("mov %%cr2, %0" : "=r"(address)); /* where a memory problem happened */
+
+    console_set_colour(COLOUR_ERROR);
+    kprintf("\n[safety wall] ");
+    console_set_colour(COLOUR_NORMAL);
+    kprintf("Program '%s' was stopped.\n", task_current_name());
+    if (regs->number == 14)
+        kprintf("It tried to use memory that isn't its own (address 0x%x).\n", address);
+    else if (regs->number == 13)
+        kprintf("It tried to do something only the OS is allowed to do.\n");
+    else
+        kprintf("Problem: %s (alarm %u).\n", problem, regs->number);
+    kprintf("The OS and everything else are fine.\n");
+    return task_exit_current(regs, -1);
+}
+
 static void panic(struct registers *regs)
 {
     console_set_colour(COLOUR_ERROR);
@@ -111,8 +138,12 @@ static void panic(struct registers *regs)
 
 uint32_t interrupt_dispatch(struct registers *regs)
 {
+    if (regs->number < 32 && FROM_PROGRAM(regs))
+        return program_fault(regs, alarm_names[regs->number]); /* stop just that program */
     if (regs->number < 32)
-        panic(regs); /* never comes back */
+        panic(regs); /* the OS itself went wrong: never comes back */
+    if (regs->number == SYSCALL_INTERRUPT)
+        return syscall_handle(regs);
     if (regs->number == 48)
         return tasks_switch(regs, 0); /* a task gave its turn away */
 

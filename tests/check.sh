@@ -10,7 +10,7 @@ failed=0
 # Types each line, with a short pause, as if a person were typing.
 # "\033[A" is the Up arrow key and "\033[D" is Left, as a terminal sends them.
 type_lines() {
-    sleep 2
+    sleep 3
     for line in "$@"; do
         printf "$line\r"
         sleep 0.5
@@ -94,6 +94,36 @@ expect "background task finishes"  "There are 348513 primes"      "$OUT"
 OUT=build/check-run3.txt
 type_lines "crash" | timeout 10 $QEMU > "$OUT" 2>&1
 expect "crash is caught safely" "Problem: Divide by zero"  "$OUT"
+
+# --- Run 4: programs behind the safety walls -----------------------------
+# "\003" is Ctrl+C.
+OUT=build/check-run4.txt
+type_lines \
+    "programs" \
+    "run hello" \
+    "run countdown" \
+    "sleep-a-bit" "sleep-a-bit" "sleep-a-bit" "sleep-a-bit" "sleep-a-bit" \
+    "run sneaky" \
+    "run rude" \
+    "run spinner &" \
+    "echo still working" \
+    "kill 1" \
+    "run spinner" \
+    "\003" \
+    "mem" \
+    "shutdown" \
+    | timeout 40 $QEMU > "$OUT" 2>&1
+
+expect "programs are listed"              "tries to read the OS's memory"          "$OUT"
+expect "a program runs in restricted mode" "running in restricted mode"            "$OUT"
+expect "a program finishes cleanly"       "(hello finished with exit code 0)"      "$OUT"
+expect "a program can nap (system call)"  "Lift off!"                              "$OUT"
+expect "can't read the OS's memory"       "It tried to use memory that isn't its own" "$OUT"
+expect "can't do OS-only things"          "It tried to do something only the OS" "$OUT"
+expect "the OS is fine afterwards"        "^still working"                         "$OUT"
+expect "a greedy program can be killed"   "Stopped task 1"                         "$OUT"
+expect "Ctrl+C stops a program"           "Stopped 'spinner'"                      "$OUT"
+expect "programs' memory is given back"   "16504 bytes in use"                     "$OUT"
 
 if [ "$failed" = 0 ]; then
     echo "All checks passed."

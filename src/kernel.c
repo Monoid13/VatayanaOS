@@ -12,6 +12,7 @@
 #include "fs.h"
 #include "shell.h"
 #include "tasks.h"
+#include "paging.h"
 
 #define MULTIBOOT_MAGIC 0x2BADB002
 
@@ -66,11 +67,15 @@ void kernel_main(uint32_t magic, struct multiboot_info *info)
     console_set_colour(COLOUR_NORMAL);
     kprintf("Memory manager (%u MB found)\n", (memory_top >> 20));
 
+    paging_init(memory_top);
+    step("Paging (each program gets its own private memory)");
+
     fs_init();
     step("File store");
 
     tasks_init();
     step("Task switcher (programs take turns 100 times a second)");
+    step("Safety walls: programs run in restricted mode");
 
     interrupts_on();
 

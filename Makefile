@@ -7,11 +7,19 @@ QEMU   ?= qemu-system-i386
 
 CFLAGS  := -m32 -std=gnu11 -ffreestanding -fno-pic -fno-pie \
            -fno-stack-protector -fno-builtin -nostdlib -O2 -Wall -Wextra -MMD
-LDFLAGS := -m elf_i386 -T src/linker.ld -nostdlib -static
+LDFLAGS := -m elf_i386 -T src/linker.ld -nostdlib -static -z noexecstack
+
+OBJCOPY := $(CROSS)objcopy
 
 KERNEL  := build/kernel.elf
 SOURCES := $(wildcard src/*.c src/*.S)
 OBJECTS := $(patsubst src/%,build/%.o,$(basename $(SOURCES)))
+
+# Programs that run in restricted mode. Each is built on its own, turned into
+# a plain block of bytes (.bin), then packed into the OS file (.bin.o).
+PROGRAMS := hello countdown sneaky rude spinner
+PACKED   := $(PROGRAMS:%=build/user/%.bin.o)
+OBJECTS  += $(PACKED)
 
 # The pretend computer: 128 MB of memory, plus a switch the OS can flip to turn it off.
 QEMU_FLAGS := -kernel $(KERNEL) -m 128M -device isa-debug-exit,iobase=0xf4,iosize=0x04
@@ -31,6 +39,24 @@ $(KERNEL): $(OBJECTS) src/linker.ld
 
 build:
 	mkdir -p build
+
+build/user:
+	mkdir -p build/user
+
+build/user/%.o: src/user/%.c src/user/lib.h | build/user
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/user/%.elf: build/user/%.o src/user/user.ld
+	$(LD) -m elf_i386 -T src/user/user.ld -nostdlib -static $< -o $@
+
+build/user/%.bin: build/user/%.elf
+	$(OBJCOPY) -O binary $< $@
+
+build/user/%.bin.o: build/user/%.bin
+	cd build/user && $(OBJCOPY) -I binary -O elf32-i386 -B i386 \
+	    --rename-section .data=.rodata,alloc,load,readonly,data,contents $*.bin $*.bin.o
+
+.PRECIOUS: build/user/%.o build/user/%.elf build/user/%.bin
 
 # Type commands right in your terminal. Leave with the shutdown command, or Ctrl+A then X.
 run: $(KERNEL)

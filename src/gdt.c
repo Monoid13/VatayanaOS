@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include "gdt.h"
+#include "string.h"
 
 /* One row of the table. The processor wants the pieces in this odd, fixed order. */
 struct gdt_entry {
@@ -16,8 +17,24 @@ struct gdt_pointer {
     uint32_t address;
 } __attribute__((packed));
 
-static struct gdt_entry gdt[3];
+/*
+ * The "task state" record. We only use two of its fields: when a program is
+ * interrupted, the processor switches to the OS's own scratch area (stack),
+ * and this record says where that is. A program never gets to use, or mess
+ * up, the scratch area the OS works on.
+ */
+struct tss {
+    uint32_t previous;
+    uint32_t esp0;        /* the OS's scratch area for the running program */
+    uint32_t ss0;         /* ...and which memory row it's in */
+    uint32_t unused[22];
+    uint16_t trap;
+    uint16_t iomap_base;  /* set past the end: programs may not use hardware ports */
+} __attribute__((packed));
+
+static struct gdt_entry gdt[6];
 static struct gdt_pointer gdt_ptr;
+static struct tss tss;
 
 static void set_entry(int i, uint32_t base, uint32_t limit, uint8_t access, uint8_t flags)
 {
@@ -31,10 +48,21 @@ static void set_entry(int i, uint32_t base, uint32_t limit, uint8_t access, uint
 
 void gdt_init(void)
 {
-    /* Row 0 must be empty. Rows 1 and 2 say "code and data may use all 4 GB of memory". */
+    /*
+     * Row 0 must be empty. The rest say who may use all 4 GB of memory, and how.
+     * "OS" rows are level 0 (allowed everything); "program" rows are level 3
+     * (the most restricted). Paging then decides which memory is actually theirs.
+     */
     set_entry(0, 0, 0, 0, 0);
-    set_entry(1, 0, 0xFFFFFFFF, 0x9A, 0xCF); /* code (row 1 = selector 0x08) */
-    set_entry(2, 0, 0xFFFFFFFF, 0x92, 0xCF); /* data (row 2 = selector 0x10) */
+    set_entry(1, 0, 0xFFFFFFFF, 0x9A, 0xCF); /* OS code       (selector 0x08) */
+    set_entry(2, 0, 0xFFFFFFFF, 0x92, 0xCF); /* OS data       (selector 0x10) */
+    set_entry(3, 0, 0xFFFFFFFF, 0xFA, 0xCF); /* program code  (selector 0x18, used as 0x1B) */
+    set_entry(4, 0, 0xFFFFFFFF, 0xF2, 0xCF); /* program data  (selector 0x20, used as 0x23) */
+
+    memset(&tss, 0, sizeof(tss));
+    tss.ss0 = GDT_KERNEL_DATA;
+    tss.iomap_base = sizeof(tss);
+    set_entry(5, (uint32_t)&tss, sizeof(tss) - 1, 0x89, 0x00); /* task state (selector 0x28) */
 
     gdt_ptr.size = sizeof(gdt) - 1;
     gdt_ptr.address = (uint32_t)&gdt;
@@ -50,5 +78,12 @@ void gdt_init(void)
         "mov %%ax, %%fs\n\t"
         "mov %%ax, %%gs\n\t"
         "mov %%ax, %%ss\n\t"
+        "mov $0x28, %%ax\n\t"
+        "ltr %%ax\n\t"             /* load the task state record */
         : : "m"(gdt_ptr) : "eax", "memory");
+}
+
+void gdt_set_kernel_stack(uint32_t stack_top)
+{
+    tss.esp0 = stack_top;
 }

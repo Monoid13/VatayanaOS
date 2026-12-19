@@ -27,7 +27,16 @@ void     tasks_init(void);                                             /* the sh
 int      task_start(const char *name, void (*job)(void *), void *arg); /* returns its id, or -1 */
 int      task_stop(int id);                                            /* 0 if stopped */
 int      task_list(struct task_info *out, int max);
+void     tasks_tidy_up(void);                                          /* give back finished tasks' memory */
 uint32_t tasks_idle_ticks(void);                                       /* ticks when no task had work */
+
+/* Programs: run in restricted mode, each in its own private view of memory. */
+int         task_start_program(const char *name, const uint8_t *image, uint32_t size); /* id, or -1 */
+uint32_t    task_exit_current(struct registers *regs, int exit_code); /* ends the running task */
+int         task_state_of(int id, int *exit_code);
+const char *task_current_name(void);
+int         task_current_id_number(void);
+uint32_t   *task_current_directory(void);
 
 /* For code that has to wait: hand the processor to someone else meanwhile. */
 int      tasks_running(void);

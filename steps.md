@@ -9,8 +9,9 @@ At the end you'll have an OS that:
 - keeps time with a ticking clock
 - hands out memory and takes it back
 - saves simple text files (in memory)
-- has a command line with 17 commands, arrow keys and history
+- has a command line with 19 commands, arrow keys and history
 - runs several tasks at once, taking turns on the processor
+- runs programs behind safety walls, each in its own private memory
 - catches crashes safely instead of going haywire
 
 It runs on QEMU, a pretend computer, so nothing real can break. Docker holds all the tools.
@@ -196,6 +197,8 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `primes` | Counts prime numbers in the background (Step 19) |
 | `ps` | Lists the tasks taking turns on the processor (Step 19) |
 | `kill <id>` | Stops a task (Step 19) |
+| `programs` | Lists the programs you can run (Step 20) |
+| `run <program> [&]` | Runs a program behind the safety walls. Add `&` to run it in the background; press **Ctrl+C** to stop it (Step 20) |
 | `crash` | Breaks something on purpose, to show the safety net |
 | `reboot` | Restarts the computer |
 | `shutdown` | Turns the computer off |
@@ -210,10 +213,11 @@ Each block starts with a small label saying how big it is and whether it's free.
 4. Clock
 5. Keyboard, and typing from the terminal
 6. Memory manager
-7. File store
-8. Task switcher (Step 19)
-9. Interrupts **on**, so the hardware can now tap us on the shoulder
-10. Start the command line
+7. Paging (Step 20)
+8. File store
+9. Task switcher (Step 19)
+10. Interrupts **on**, so the hardware can now tap us on the shoulder
+11. Start the command line
 
 **Why this order?** Each part needs the ones before it. For example, the keyboard needs the "who to call" table, and the file store needs the memory manager.
 
@@ -263,6 +267,64 @@ How it works:
 > kill 1         stops task 1 (the clock)
 ```
 
+### Step 20: Safety walls: programs in restricted mode (`src/paging.c`, `src/gdt.c`, `src/syscalls.c`, `src/user/`)
+
+**What:** until now, every piece of code had full control of the computer. One buggy line could wreck everything. Real operating systems keep *programs* behind walls, so a bad program can only hurt itself. We built four walls.
+
+**Wall 1: a private view of memory (paging, `src/paging.c`).** Once paging is on, the processor looks up *every* address a program uses in a table called a *page directory* before using it. Memory is split into 4 KB *pages*, and each one can be marked present or missing, and "OS only" or "programs allowed".
+
+- The OS's memory is listed, but marked **OS only**.
+- Each program gets its **own** page directory, with its own pages at address `0x40000000` for its code and just below `0x40400000` for its scratch area.
+- When a program gets its turn, the task switcher also switches page directories. One program can't even *see* another's memory, and both see their own code at the same address.
+
+To make this work, the memory manager learned to hand out whole 4 KB pages lined up exactly on 4 KB boundaries (`page_alloc`), because that's what the processor requires.
+
+**Wall 2: restricted mode (`src/gdt.c`).** The processor has privilege levels. The OS runs at level 0 (allowed everything) and programs run at level 3 (the most restricted). At level 3 the processor refuses:
+
+- to touch memory marked "OS only",
+- to switch interrupts off, or halt the computer,
+- to talk to hardware through ports.
+
+So the memory rules table gained two "program" rows (level 3). It also gained a *task state* record, which tells the processor where the OS's own scratch area is. When a program is interrupted, the processor switches to that area, so a program can never mess up the space the OS works in. Each program has its own, and the task switcher points the record at it whenever a program gets its turn.
+
+**Wall 3: a front desk (system calls, `src/syscalls.c`).** If programs can't touch the screen or the clock, how do they do anything useful? They ask. A program puts a request number in a register and knocks on one special door, interrupt 128 (`int $0x80`). It's the only interrupt programs are allowed to use. The OS checks the request and does it for them:
+
+| Number | Request |
+|---|---|
+| 0 | "I'm finished" (with an exit code) |
+| 1 | "Print this text" |
+| 2 | "How many clock ticks so far?" |
+| 3 | "Wake me in this many milliseconds" |
+| 4 | "What's my task number?" |
+
+**Never trust a program:** before printing a program's text, the OS checks that every byte really is in that program's own memory (`address_space_can_use`). Otherwise a program could trick the OS into reading OS-only memory for it.
+
+**Wall 4: stop only the troublemaker (`src/interrupts.c`).** When a program breaks a rule, the processor raises an alarm, just like the crash in Step 14. The difference is that the alarm says *who* was running. If it was a program (level 3), the OS prints a `[safety wall]` message, stops just that program, and carries on. Only a mistake in the OS itself still stops everything.
+
+**The programs (`src/user/`).** Each program is a separate little C file, built on its own and placed at `0x40000000` (`src/user/user.ld`). They share a tiny toolkit, `src/user/lib.h`, that wraps the system calls as `print`, `sleep_ms` and so on. The `Makefile` turns each one into a plain block of bytes and packs it into the OS file. `run` copies the bytes into a fresh private memory and starts it at level 3.
+
+| Program | What it does |
+|---|---|
+| `hello` | Says hello and its task number, all through system calls |
+| `countdown` | Counts down from 5, napping between numbers |
+| `sneaky` | Tries to read the OS's memory, and gets stopped |
+| `rude` | Tries to switch off interrupts, and gets stopped |
+| `spinner` | Hogs the processor forever. The clock still takes turns away from it, so you can keep typing |
+
+**Try it:**
+
+```
+> programs
+> run hello
+> run countdown
+> run sneaky        [safety wall] Program 'sneaky' was stopped...
+> run rude          [safety wall] Program 'rude' was stopped...
+> run spinner &     runs in the background; the OS stays responsive
+> ps
+> kill 1
+> run spinner       then press Ctrl+C to stop it
+```
+
 ---
 
 ## Run it
@@ -290,6 +352,8 @@ Then try:
 > clock
 > primes
 > ps
+> run hello
+> run sneaky
 > shutdown
 ```
 
@@ -301,7 +365,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS three times and types commands into it like a person would, arrow keys included (`tests/check.sh`). It checks 23 things, from "it starts up" to "a background task finishes" and "a crash is caught safely", and ends with `All checks passed.`
+This starts the OS four times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 33 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory" and "a crash is caught safely", and ends with `All checks passed.`
 
 ---
 
@@ -320,10 +384,9 @@ Every step above went round the same loop:
 
 These are the steps still left on the flowchart:
 
-1. **Safety walls:** run apps in a restricted mode so they can't touch the hardware or the kernel's memory directly (*user mode* and *paging*).
-2. **A disk driver:** so files can be saved to a (pretend) disk and survive a restart.
-3. **Load and run real programs** from files.
-4. **Real time and date**, read from the PC's battery-powered clock chip.
+1. **A disk driver:** so files can be saved to a (pretend) disk and survive a restart.
+2. **Real time and date**, read from the PC's battery-powered clock chip.
+3. **Load programs from files** on the disk, instead of packing them into the OS.
 
 ---
 
@@ -344,14 +407,21 @@ Practice-OS-1/
     ├── screen.c / .h       letters, colours, scrolling, cursor (Step 7)
     ├── serial.c / .h       the serial port, in and out (Step 7)
     ├── console.c / .h      kprintf: print to both at once (Step 7)
-    ├── gdt.c / .h          the memory rules table (Step 8)
+    ├── gdt.c / .h          the memory rules table, program rows, task state (Steps 8, 20)
     ├── interrupt_stubs.S   first stop for every interrupt, and where tasks switch (Steps 9, 19)
     ├── interrupts.c / .h   who-to-call table, messenger chip, safety net (Steps 9, 10, 14)
     ├── keyboard.c / .h     keys to letters, arrow keys, and the waiting line (Steps 11, 18)
     ├── timer.c / .h        the clock, 100 ticks a second (Step 12)
-    ├── memory.c / .h       hands out and takes back memory (Step 13)
+    ├── memory.c / .h       hands out and takes back memory, and whole pages (Steps 13, 20)
+    ├── paging.c / .h       each program's private view of memory (Step 20)
+    ├── syscalls.c / .h     the front desk: requests from programs (Step 20)
+    ├── programs.c / .h     the list of programs packed into the OS (Step 20)
     ├── fs.c / .h           the in-memory file store (Step 15)
     ├── shell.c / .h        the command line, arrow keys and history (Steps 16, 18)
-    ├── tasks.c / .h        tasks taking turns on the processor (Step 19)
-    └── kernel.c            switches everything on, in order (Step 17)
+    ├── tasks.c / .h        tasks taking turns, including programs (Steps 19, 20)
+    ├── kernel.c            switches everything on, in order (Step 17)
+    └── user/               the programs (Step 20)
+        ├── lib.h           their toolkit: system calls wrapped as print, sleep_ms...
+        ├── user.ld         their map: start at 0x40000000
+        └── hello.c, countdown.c, sneaky.c, rude.c, spinner.c
 ```

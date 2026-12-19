@@ -9,6 +9,7 @@
 #include "ports.h"
 #include "string.h"
 #include "tasks.h"
+#include "programs.h"
 
 #define LINE_SIZE 256
 
@@ -149,6 +150,9 @@ static void cmd_help(char *args)
     kprintf("  primes               count prime numbers in the background\n");
     kprintf("  ps                   list the tasks taking turns on the processor\n");
     kprintf("  kill <id>            stop a task\n");
+    kprintf("  programs             list the programs you can run\n");
+    kprintf("  run <program> [&]    run a program in restricted mode (& = in the background,\n");
+    kprintf("                       Ctrl+C = stop it)\n");
     kprintf("  crash                break something on purpose, to see the safety net\n");
     kprintf("  reboot               restart the computer\n");
     kprintf("  shutdown             stop the computer\n");
@@ -388,6 +392,56 @@ static void cmd_kill(char *args)
     }
 }
 
+/* --- Programs in restricted mode ------------------------------------ */
+
+static void cmd_programs(char *args)
+{
+    (void)args;
+    for (int i = 0; i < program_count; i++) {
+        kprintf("  %s", programs[i].name);
+        for (int pad = (int)strlen(programs[i].name); pad < 11; pad++)
+            console_putc(' ');
+        kprintf("%s\n", programs[i].about);
+    }
+}
+
+static void cmd_run(char *args)
+{
+    char *name = next_word(&args);
+    char *extra = next_word(&args);
+    int background = strcmp(extra, "&") == 0;
+
+    const struct program *program = program_find(name);
+    if (!program) {
+        kprintf("No program called '%s'. Type programs to see them.\n", name);
+        return;
+    }
+
+    int id = task_start_program(program->name, program->start,
+                                (uint32_t)(program->end - program->start));
+    if (id < 0) {
+        kprintf("Couldn't start '%s': too many tasks, or not enough memory.\n", name);
+        return;
+    }
+    if (background) {
+        kprintf("Started '%s' as task %d in the background. Type ps to see it.\n", name, id);
+        return;
+    }
+
+    /* Wait for it to finish, napping so it (and everyone else) gets the processor.
+       Ctrl+C stops it early. */
+    int exit_code = 0;
+    while (task_state_of(id, &exit_code) != TASK_FINISHED) {
+        if (input_try_getchar() == KEY_CTRL_C && task_stop(id) == 0) {
+            kprintf("^C\nStopped '%s'.\n", name);
+            return;
+        }
+        timer_sleep(20);
+    }
+    if (exit_code >= 0)
+        kprintf("(%s finished with exit code %d)\n", name, exit_code);
+}
+
 static void cmd_crash(char *args)
 {
     (void)args;
@@ -437,6 +491,8 @@ static const struct command commands[] = {
     { "primes",   cmd_primes },
     { "ps",       cmd_ps },
     { "kill",     cmd_kill },
+    { "programs", cmd_programs },
+    { "run",      cmd_run },
     { "crash",    cmd_crash },
     { "reboot",   cmd_reboot },
     { "shutdown", cmd_shutdown },
@@ -448,6 +504,7 @@ void shell_run(void)
 {
     char line[LINE_SIZE];
     for (;;) {
+        tasks_tidy_up(); /* hand back the memory of any task that has finished */
         console_set_colour(COLOUR_GOOD);
         kprintf("> ");
         console_set_colour(COLOUR_NORMAL);

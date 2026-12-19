@@ -1,6 +1,6 @@
 # Practice-OS-1
 
-A small practice operating system. It starts a (pretend) computer and gives you a command line, with a keyboard, a clock, a memory manager, simple files, command history, and several tasks running at once.
+A small practice operating system. It starts a (pretend) computer and gives you a command line, with a keyboard, a clock, a memory manager, simple files, command history, several tasks running at once, and programs kept behind safety walls.
 
 ## Quick start
 
