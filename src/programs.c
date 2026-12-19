@@ -16,6 +16,7 @@ PACKED(spinner)
 PACKED(today)
 PACKED(guess)
 PACKED(wc)
+PACKED(edit)
 
 #define ENTRY(name, about) { #name, about, _binary_##name##_bin_start, _binary_##name##_bin_end }
 
@@ -28,6 +29,7 @@ const struct program programs[] = {
     ENTRY(today,     "asks the OS for the date, counts days left"),
     ENTRY(guess,     "guessing game, saves your best: guess [number]"),
     ENTRY(wc,        "counts lines and words in a file: wc <file>"),
+    ENTRY(edit,      "a line-by-line text editor: edit <file>"),
 };
 
 const int program_count = sizeof(programs) / sizeof(programs[0]);

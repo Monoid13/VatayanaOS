@@ -180,7 +180,7 @@ type_lines \
     | timeout 20 $QEMU > "$OUT" 2>&1
 expect "a deleted program can't run"  "No program called 'hello'"        "$OUT"
 expect "cat won't print a program"    "'today.app' is a program, not text" "$OUT"
-expect "install puts programs back"   "Installed 8 programs"             "$OUT"
+expect "install puts programs back"   "Installed 9 programs"             "$OUT"
 expect "programs load from the disk"  "running in restricted mode"       "$OUT"
 
 # --- Run 7: the real date and time ---------------------------------------
@@ -227,6 +227,32 @@ type_lines \
     "shutdown" \
     | timeout 20 $QEMU > "$OUT" 2>&1
 expect "a program's file survives"       "Best score so far: 2 tries"       "$OUT"
+
+# --- Run 10: the text editor ---------------------------------------------
+OUT=build/check-run10.txt
+fresh_disk
+type_lines \
+    "run edit shopping.txt" \
+    "a milk" "a bread" "a eggs" \
+    "i 2 apples" \
+    "c 4 free-range eggs" \
+    "d 1" \
+    "d 9" \
+    "q" \
+    "s" \
+    "q" \
+    "cat shopping.txt" \
+    "run wc shopping.txt" \
+    "run edit hello.app" \
+    "shutdown" \
+    | timeout 25 $QEMU > "$OUT" 2>&1
+expect "the editor starts a new file"    "New file. Type h for help."       "$OUT"
+expect "the editor checks line numbers"  "There's no line 9"                "$OUT"
+expect "the editor warns before losing work" "changes that aren't saved"    "$OUT"
+expect "the editor saves"                "Saved 3 lines to shopping.txt"    "$OUT"
+expect "inserting and changing lines works" "^free-range eggs"              "$OUT"
+expect "the saved file is right"         "shopping.txt: 3 lines, 4 words, 29 bytes" "$OUT"
+expect "the editor won't open a program" "That's a program, not text"       "$OUT"
 
 if [ "$failed" = 0 ]; then
     echo "All checks passed."

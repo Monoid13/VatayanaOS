@@ -12,7 +12,7 @@ At the end you'll have an OS that:
 - has a command line with 22 commands, arrow keys and history
 - runs several tasks at once, taking turns on the processor
 - loads programs from files on the disk and runs them behind safety walls, each in its own private memory
-- has programs that read your typing and files, like a guessing game that remembers your best score
+- has programs that read your typing and files, like a guessing game that remembers your best score and a text editor
 - catches crashes safely instead of going haywire
 
 It runs on QEMU, a pretend computer, so nothing real can break. Docker holds all the tools.
@@ -320,6 +320,7 @@ So the memory rules table gained two "program" rows (level 3). It also gained a 
 | `today` | Asks the OS for the date (a system call, Step 22) and works out how much of the year is left |
 | `guess` | A guessing game that reads your typing and saves your best score in a file (Step 24) |
 | `wc <file>` | Counts the lines, words and bytes in a file (Step 24) |
+| `edit <file>` | A line-by-line text editor (Step 25) |
 
 **Try it:**
 
@@ -477,6 +478,46 @@ Too high.
 readme.txt: 1 line, 17 words, 91 bytes
 ```
 
+### Step 25: A text editor (`src/user/edit.c`)
+
+**What:** `write` can only replace a whole file with one line. `edit` is a proper (if small) editor that changes a file line by line, in the style of the very first text editors, from before screens could show a whole page.
+
+**How it works:** it's an ordinary program, using only the system calls from Step 24:
+
+1. It gets the file name from what you typed after `edit` (system call 9).
+2. It reads the file (system call 7) and splits it into a numbered list of lines in its own memory. A new file starts empty.
+3. It reads your commands (system call 6) and changes the list.
+4. It only writes the file back when you save (system call 8), joining the lines with line breaks.
+
+| Command | What it does |
+|---|---|
+| `l` | Lists the lines, with their numbers |
+| `a <text>` | Adds a line at the end |
+| `i <n> <text>` | Inserts a line before line n |
+| `c <n> <text>` | Changes line n |
+| `d <n>` | Deletes line n |
+| `s` | Saves |
+| `q` | Quits. If there are unsaved changes, it warns you first; type `q` again to throw them away |
+
+The OS's safety rules still apply. The editor refuses to open a program file, and even if it tried to save over one, system call 8 would refuse.
+
+**Try it:**
+
+```
+> run edit shopping.txt
+New file. Type h for help.
+edit> a milk
+edit> a bread
+edit> i 1 apples
+edit> l
+ 1  apples
+ 2  milk
+ 3  bread
+edit> s
+Saved 3 lines to shopping.txt.
+edit> q
+```
+
 ---
 
 ## Run it
@@ -517,7 +558,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS ten times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 54 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
+This starts the OS eleven times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 61 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
@@ -537,8 +578,7 @@ Every step above went round the same loop:
 These are the steps still left on the flowchart:
 
 1. **Folders**, so files can be organised.
-2. **A text editor** as a program, to change files line by line.
-3. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
+2. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
 
 ---
 
@@ -578,5 +618,5 @@ Practice-OS-1/
     └── user/               the programs (Step 20)
         ├── lib.h           their toolkit: system calls wrapped as print, sleep_ms...
         ├── user.ld         their map: start at 0x40000000
-        └── hello.c, countdown.c, sneaky.c, rude.c, spinner.c, today.c, guess.c, wc.c
+        └── hello.c, countdown.c, sneaky.c, rude.c, spinner.c, today.c, guess.c, wc.c, edit.c
 ```

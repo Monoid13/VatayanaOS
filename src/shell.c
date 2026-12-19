@@ -229,7 +229,7 @@ static void cmd_cat(char *args)
     if (text && program_file_check(text, size))
         kprintf("'%s' is a program, not text. Try: run %s\n", name, name);
     else if (text)
-        kprintf("%s\n", text);
+        kprintf(size > 0 && text[size - 1] == '\n' ? "%s" : "%s\n", text);
     else
         kprintf("No file called '%s'. Type ls to see your files.\n", name);
 }
