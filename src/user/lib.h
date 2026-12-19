@@ -21,6 +21,12 @@ static inline int  ticks(void)             { return syscall(2, 0, 0); }
 static inline void sleep_ms(int ms)        { syscall(3, ms, 0); }
 static inline int  my_id(void)             { return syscall(4, 0, 0); }
 
+/* The same layout the OS uses (src/rtc.h). */
+struct date_time {
+    uint32_t year, month, day, hour, minute, second, weekday;
+};
+static inline int  get_date(struct date_time *now) { return syscall(5, (int)now, 0); }
+
 static inline void print(const char *text)
 {
     int length = 0;
@@ -43,6 +49,13 @@ static inline void print_number(int value)
     if (negative)
         digits[--i] = '-';
     print(&digits[i]);
+}
+
+/* Prints a number as two digits, like 07. */
+static inline void print_two_digits(int value)
+{
+    char text[3] = { (char)('0' + value / 10 % 10), (char)('0' + value % 10), '\0' };
+    print(text);
 }
 
 int main(void);

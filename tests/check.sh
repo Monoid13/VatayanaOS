@@ -160,6 +160,18 @@ expect "the disk is read at start-up" "Disk found: files loaded from it" "$OUT"
 expect "a saved file survives"        "^this was saved before the restart" "$OUT"
 expect "a deleted file stays deleted" "No file called 'gone.txt'"        "$OUT"
 
+# --- Run 7: the real date and time ---------------------------------------
+# The pretend clock chip is set to a known moment, so we know what to expect.
+OUT=build/check-run7.txt
+fresh_disk
+type_lines \
+    "date" \
+    "run today" \
+    "shutdown" \
+    | timeout 20 $QEMU -rtc base=2030-07-04T12:34:56 > "$OUT" 2>&1
+expect "date reads the clock chip"    "Thursday 4 July 2030, 12:3"        "$OUT"
+expect "programs can ask for the date" "on day 185 of 365 in 2030"       "$OUT"
+
 if [ "$failed" = 0 ]; then
     echo "All checks passed."
 else

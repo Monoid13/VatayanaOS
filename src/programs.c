@@ -11,6 +11,7 @@ PACKED(countdown)
 PACKED(sneaky)
 PACKED(rude)
 PACKED(spinner)
+PACKED(today)
 
 #define ENTRY(name, about) { #name, about, _binary_##name##_bin_start, _binary_##name##_bin_end }
 
@@ -20,6 +21,7 @@ const struct program programs[] = {
     ENTRY(sneaky,    "tries to read the OS's memory (gets stopped)"),
     ENTRY(rude,      "tries to switch off interrupts (gets stopped)"),
     ENTRY(spinner,   "hogs the processor forever (try it with &, then kill it)"),
+    ENTRY(today,     "asks the OS for the date, and counts the days left this year"),
 };
 
 const int program_count = sizeof(programs) / sizeof(programs[0]);

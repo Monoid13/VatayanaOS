@@ -11,6 +11,7 @@
 #include "tasks.h"
 #include "programs.h"
 #include "disk.h"
+#include "rtc.h"
 
 #define LINE_SIZE 256
 
@@ -140,6 +141,7 @@ static void cmd_help(char *args)
     kprintf("  help                 show this list\n");
     kprintf("  clear                wipe the screen\n");
     kprintf("  echo <text>          repeat your text back\n");
+    kprintf("  date                 today's date and the time\n");
     kprintf("  uptime               how long the computer has been on\n");
     kprintf("  mem                  how much memory is used and free\n");
     kprintf("  ls                   list files\n");
@@ -169,6 +171,16 @@ static void cmd_clear(char *args)
 static void cmd_echo(char *args)
 {
     kprintf("%s\n", args);
+}
+
+static void cmd_date(char *args)
+{
+    (void)args;
+    struct date_time now;
+    rtc_read(&now);
+    kprintf("%s %u %s %u, %u%u:%u%u:%u%u UTC\n", rtc_weekday_name(now.weekday), now.day,
+            rtc_month_name(now.month), now.year, now.hour / 10, now.hour % 10,
+            now.minute / 10, now.minute % 10, now.second / 10, now.second % 10);
 }
 
 static void cmd_uptime(char *args)
@@ -273,16 +285,17 @@ static void two_digits(char *out, unsigned int n)
 
 static volatile int clock_task = -1;
 
-/* Draws "Up 00:01:23" in the top-right corner, about 10 times a second. */
+/* Draws the time of day, like " 14:05:09 UTC", in the top-right corner, 10 times a second. */
 static void clock_job(void *arg)
 {
     (void)arg;
-    char text[] = " Up 00:00:00 ";
+    char text[] = " 00:00:00 UTC";
+    struct date_time now;
     for (;;) {
-        unsigned int seconds = timer_ticks() / TIMER_HZ;
-        two_digits(text + 4, seconds / 3600);
-        two_digits(text + 7, seconds / 60 % 60);
-        two_digits(text + 10, seconds % 60);
+        rtc_read(&now);
+        two_digits(text + 1, now.hour);
+        two_digits(text + 4, now.minute);
+        two_digits(text + 7, now.second);
         screen_write_at(0, 80 - 13, text, COLOUR_CLOCK);
         timer_sleep(100);
     }
@@ -498,6 +511,7 @@ static const struct command commands[] = {
     { "help",     cmd_help },
     { "clear",    cmd_clear },
     { "echo",     cmd_echo },
+    { "date",     cmd_date },
     { "uptime",   cmd_uptime },
     { "mem",      cmd_mem },
     { "ls",       cmd_ls },

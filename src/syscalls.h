@@ -16,6 +16,7 @@ enum {
     SYS_TICKS = 2, /* "how many clock ticks so far?"                     */
     SYS_SLEEP = 3, /* "wake me in this many milliseconds" (milliseconds) */
     SYS_ID    = 4, /* "what's my task number?"                           */
+    SYS_DATE  = 5, /* "what's the date and time?"   (where to put it)    */
 };
 
 uint32_t syscall_handle(struct registers *regs);

@@ -6,10 +6,10 @@ At the end you'll have an OS that:
 
 - starts the computer and shows a blue screen
 - lets you type on the keyboard, with a blinking cursor and scrolling
-- keeps time with a ticking clock
+- keeps time with a ticking clock, and knows the real date and time
 - hands out memory and takes it back
 - saves simple text files to a (pretend) hard disk, so they survive a restart
-- has a command line with 20 commands, arrow keys and history
+- has a command line with 21 commands, arrow keys and history
 - runs several tasks at once, taking turns on the processor
 - runs programs behind safety walls, each in its own private memory
 - catches crashes safely instead of going haywire
@@ -187,6 +187,7 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `help` | Shows all the commands |
 | `clear` | Wipes the screen |
 | `echo <text>` | Repeats your text back |
+| `date` | Today's date and the time (Step 22) |
 | `uptime` | How long the computer has been on |
 | `mem` | How much memory is used and free |
 | `ls` | Lists files |
@@ -195,7 +196,7 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `rm <file>` | Deletes a file |
 | `disk` | Says whether there's a disk and how big it is (Step 21) |
 | `history` | Lists the commands you've typed (Step 18) |
-| `clock` | Starts or stops a clock in the corner, as a background task (Step 19) |
+| `clock` | Starts or stops a clock in the corner showing the time of day, as a background task (Steps 19, 22) |
 | `primes` | Counts prime numbers in the background (Step 19) |
 | `ps` | Lists the tasks taking turns on the processor (Step 19) |
 | `kill <id>` | Stops a task (Step 19) |
@@ -298,6 +299,7 @@ So the memory rules table gained two "program" rows (level 3). It also gained a 
 | 2 | "How many clock ticks so far?" |
 | 3 | "Wake me in this many milliseconds" |
 | 4 | "What's my task number?" |
+| 5 | "What's the date and time?" (added in Step 22) |
 
 **Never trust a program:** before printing a program's text, the OS checks that every byte really is in that program's own memory (`address_space_can_use`). Otherwise a program could trick the OS into reading OS-only memory for it.
 
@@ -312,6 +314,7 @@ So the memory rules table gained two "program" rows (level 3). It also gained a 
 | `sneaky` | Tries to read the OS's memory, and gets stopped |
 | `rude` | Tries to switch off interrupts, and gets stopped |
 | `spinner` | Hogs the processor forever. The clock still takes turns away from it, so you can keep typing |
+| `today` | Asks the OS for the date (a system call, Step 22) and works out how much of the year is left |
 
 **Try it:**
 
@@ -373,6 +376,34 @@ Start the OS again, then:
 today I built a disk driver
 ```
 
+### Step 22: The real date and time (`src/rtc.c`)
+
+**What:** the ticking clock from Step 12 only counts from the moment the OS started. But every PC also has a tiny battery-powered clock chip (the *real-time clock*, part of the *CMOS* chip) that keeps the date and time even while the computer is off. QEMU's pretend one shows the real time, in UTC.
+
+**Reading it:** the chip is read one setting at a time. Write the setting's number to port `0x70`, then read its value from port `0x71`:
+
+| Setting | Holds |
+|---|---|
+| 0 | seconds |
+| 2 | minutes |
+| 4 | hours |
+| 7 | day of the month |
+| 8 | month |
+| 9 | year (last two digits) |
+
+**Two catches:**
+
+1. **It updates itself once a second.** Reading halfway through could mix old and new values, for example 12:59 with the hour already changed to 13. So we wait until it's not updating, read everything, then read it all again, and repeat until both readings match.
+2. **Numbers may be stored as "BCD".** Each half of the byte holds one decimal digit, so the byte `0x59` means 59, not 89. Another setting (`0x0B`) says whether the chip uses BCD and a 12- or 24-hour clock, and we convert as needed.
+
+The chip doesn't store the day of the week, so we work it out from the date with a short, well-known formula.
+
+**Where it's used:**
+
+- The new `date` command, for example `Saturday 19 December 2026, 01:17:29 UTC`.
+- The corner `clock` now shows the time of day instead of how long the OS has been on.
+- A new system call (number 5) lets programs ask for the date. The OS checks that the place the program wants it written really is the program's own memory. The `today` program uses it.
+
 ---
 
 ## Run it
@@ -413,7 +444,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS six times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 38 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
+This starts the OS seven times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 40 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
@@ -432,9 +463,9 @@ Every step above went round the same loop:
 
 These are the steps still left on the flowchart:
 
-1. **Real time and date**, read from the PC's battery-powered clock chip.
-2. **Load programs from files** on the disk, instead of packing them into the OS.
-3. **Folders**, so files can be organised.
+1. **Load programs from files** on the disk, instead of packing them into the OS.
+2. **Folders**, so files can be organised.
+3. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
 
 ---
 
@@ -467,11 +498,12 @@ Practice-OS-1/
     ├── programs.c / .h     the list of programs packed into the OS (Step 20)
     ├── fs.c / .h           the file store, saved to the disk (Steps 15, 21)
     ├── disk.c / .h         the disk driver (Step 21)
+    ├── rtc.c / .h          the battery-powered clock chip: date and time (Step 22)
     ├── shell.c / .h        the command line, arrow keys and history (Steps 16, 18)
     ├── tasks.c / .h        tasks taking turns, including programs (Steps 19, 20)
     ├── kernel.c            switches everything on, in order (Step 17)
     └── user/               the programs (Step 20)
         ├── lib.h           their toolkit: system calls wrapped as print, sleep_ms...
         ├── user.ld         their map: start at 0x40000000
-        └── hello.c, countdown.c, sneaky.c, rude.c, spinner.c
+        └── hello.c, countdown.c, sneaky.c, rude.c, spinner.c, today.c
 ```
