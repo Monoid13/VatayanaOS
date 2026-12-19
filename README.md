@@ -14,7 +14,7 @@ docker build -t practice-os .
 docker run --rm -it -v "$PWD":/os practice-os make run
 ```
 
-Type `help` to see the commands, and `shutdown` to leave.
+Type `help` to see the commands, and `shutdown` to leave. Files you save go into `disk.img`, so they're still there next time.
 
 To run the automatic checks:
 

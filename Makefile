@@ -21,10 +21,16 @@ PROGRAMS := hello countdown sneaky rude spinner
 PACKED   := $(PROGRAMS:%=build/user/%.bin.o)
 OBJECTS  += $(PACKED)
 
-# The pretend computer: 128 MB of memory, plus a switch the OS can flip to turn it off.
-QEMU_FLAGS := -kernel $(KERNEL) -m 128M -device isa-debug-exit,iobase=0xf4,iosize=0x04
+# The pretend hard disk: a 1 MB file in the project folder. Files saved in the
+# OS end up in here, so they're still there next time. "make clean" leaves it
+# alone; "make wipe-disk" deletes it, and a fresh one is made on the next run.
+DISK := disk.img
 
-.PHONY: all run run-screen check clean
+# The pretend computer: 128 MB of memory, the disk, plus a switch the OS can flip to turn it off.
+QEMU_FLAGS := -kernel $(KERNEL) -m 128M -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
+              -drive file=$(DISK),format=raw,if=ide,index=0
+
+.PHONY: all run run-screen check clean wipe-disk
 
 all: $(KERNEL)
 
@@ -59,13 +65,19 @@ build/user/%.bin.o: build/user/%.bin
 .PRECIOUS: build/user/%.o build/user/%.elf build/user/%.bin
 
 # Type commands right in your terminal. Leave with the shutdown command, or Ctrl+A then X.
-run: $(KERNEL)
+run: $(KERNEL) $(DISK)
 	-$(QEMU) $(QEMU_FLAGS) -nographic
 
 # Draws the real blue screen inside your terminal and uses the pretend keyboard.
 # Leave with the shutdown command, or Esc then 2, type quit, press Enter.
-run-screen: $(KERNEL)
+run-screen: $(KERNEL) $(DISK)
 	-$(QEMU) $(QEMU_FLAGS) -display curses
+
+$(DISK):
+	dd if=/dev/zero of=$(DISK) bs=1024 count=1024 2>/dev/null
+
+wipe-disk:
+	rm -f $(DISK)
 
 # Boots the OS, types commands into it, and checks the answers.
 check: $(KERNEL)

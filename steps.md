@@ -8,8 +8,8 @@ At the end you'll have an OS that:
 - lets you type on the keyboard, with a blinking cursor and scrolling
 - keeps time with a ticking clock
 - hands out memory and takes it back
-- saves simple text files (in memory)
-- has a command line with 19 commands, arrow keys and history
+- saves simple text files to a (pretend) hard disk, so they survive a restart
+- has a command line with 20 commands, arrow keys and history
 - runs several tasks at once, taking turns on the processor
 - runs programs behind safety walls, each in its own private memory
 - catches crashes safely instead of going haywire
@@ -55,7 +55,8 @@ docker build -t practice-os .
 | `make run` | Starts the OS; you type commands right in your terminal |
 | `make run-screen` | Starts it and draws the real blue screen in your terminal |
 | `make check` | Boots it, types commands into it, and checks every answer |
-| `make clean` | Deletes the build so you can start fresh |
+| `make clean` | Deletes the build so you can start fresh (your saved files are kept) |
+| `make wipe-disk` | Deletes the pretend disk, and all your saved files with it |
 
 The build uses a few special settings. In plain words, they mean:
 
@@ -192,6 +193,7 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `cat <file>` | Shows what's in a file |
 | `write <file> <text>` | Saves text into a file |
 | `rm <file>` | Deletes a file |
+| `disk` | Says whether there's a disk and how big it is (Step 21) |
 | `history` | Lists the commands you've typed (Step 18) |
 | `clock` | Starts or stops a clock in the corner, as a background task (Step 19) |
 | `primes` | Counts prime numbers in the background (Step 19) |
@@ -214,7 +216,7 @@ Each block starts with a small label saying how big it is and whether it's free.
 5. Keyboard, and typing from the terminal
 6. Memory manager
 7. Paging (Step 20)
-8. File store
+8. Disk and file store: load saved files, or set up a new disk (Step 21)
 9. Task switcher (Step 19)
 10. Interrupts **on**, so the hardware can now tap us on the shoulder
 11. Start the command line
@@ -325,6 +327,52 @@ So the memory rules table gained two "program" rows (level 3). It also gained a 
 > run spinner       then press Ctrl+C to stop it
 ```
 
+### Step 21: Saving files to a disk (`src/disk.c`, `src/fs.c`)
+
+**What:** until now, files lived in memory and vanished on restart. Now they're saved to a pretend hard disk: a 1 MB file called `disk.img` in your project folder. QEMU treats that file as the computer's hard disk.
+
+**The disk driver (`src/disk.c`).** PC hard disks have used the same simple way of talking (*ATA*) for decades, and QEMU pretends to have one. A disk is split into *sectors*, numbered pieces of 512 bytes. To read one:
+
+1. Wait until the disk isn't busy.
+2. Write the sector's number into four ports (it's 28 bits long, so it's split up).
+3. Send the "read" command.
+4. Wait until the disk says "data ready", then read the 512 bytes, 2 at a time.
+
+Writing is the same with the "write" command, plus a **flush** command at the end. Disks sometimes hold data back to save time, and flush makes them really save it. At start-up the driver asks the disk to describe itself (*identify*), which tells us whether there's a disk at all and how big it is.
+
+The driver checks on the disk by asking it repeatedly (*polling*) rather than waiting for an interrupt. That's slower, but much simpler.
+
+**The layout on the disk (`src/fs.c`).** We need to agree where things go:
+
+| Sectors | What's there |
+|---|---|
+| 0 | A label, `PRACTICE-OS-FS1`, so we know the disk has been set up by us |
+| 1–4 | The list of files: 32 rows, each holding a name, a size and "in use" |
+| 16 onwards | The files themselves. File number N always has its own 16 KB spot, starting at sector 16 + N × 32 |
+
+Fixed spots waste a little space, but they're very simple: a file never moves, and there's no map of free space to look after.
+
+**Keeping it all in step.** The file store still keeps every file in memory, because that's fast. But every change is *also* saved straight away ("write-through"):
+
+- `write` saves the file's sectors first, **then** the updated list. If the power went off in between, the list would still describe the old, complete file, never half of a new one.
+- `rm` just updates the list.
+- At start-up, if the disk has our label, every file in the list is loaded into memory. If it doesn't (a brand new disk), the OS sets it up: label, empty list, and a fresh `readme.txt`.
+- With no disk at all, everything still works, in memory only.
+
+**Try it:**
+
+```
+> write diary.txt today I built a disk driver
+> shutdown
+```
+
+Start the OS again, then:
+
+```
+> cat diary.txt
+today I built a disk driver
+```
+
 ---
 
 ## Run it
@@ -365,7 +413,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS four times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 33 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory" and "a crash is caught safely", and ends with `All checks passed.`
+This starts the OS six times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 38 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
@@ -384,9 +432,9 @@ Every step above went round the same loop:
 
 These are the steps still left on the flowchart:
 
-1. **A disk driver:** so files can be saved to a (pretend) disk and survive a restart.
-2. **Real time and date**, read from the PC's battery-powered clock chip.
-3. **Load programs from files** on the disk, instead of packing them into the OS.
+1. **Real time and date**, read from the PC's battery-powered clock chip.
+2. **Load programs from files** on the disk, instead of packing them into the OS.
+3. **Folders**, so files can be organised.
 
 ---
 
@@ -397,6 +445,7 @@ Practice-OS-1/
 ├── Dockerfile              the toolbox (Step 2)
 ├── Makefile                the recipes (Step 3)
 ├── steps.md                this guide
+├── disk.img                the pretend hard disk, made on first run (Step 21)
 ├── tests/
 │   └── check.sh            boots the OS and checks its answers
 └── src/
@@ -416,7 +465,8 @@ Practice-OS-1/
     ├── paging.c / .h       each program's private view of memory (Step 20)
     ├── syscalls.c / .h     the front desk: requests from programs (Step 20)
     ├── programs.c / .h     the list of programs packed into the OS (Step 20)
-    ├── fs.c / .h           the in-memory file store (Step 15)
+    ├── fs.c / .h           the file store, saved to the disk (Steps 15, 21)
+    ├── disk.c / .h         the disk driver (Step 21)
     ├── shell.c / .h        the command line, arrow keys and history (Steps 16, 18)
     ├── tasks.c / .h        tasks taking turns, including programs (Steps 19, 20)
     ├── kernel.c            switches everything on, in order (Step 17)

@@ -70,8 +70,11 @@ void kernel_main(uint32_t magic, struct multiboot_info *info)
     paging_init(memory_top);
     step("Paging (each program gets its own private memory)");
 
-    fs_init();
-    step("File store");
+    switch (fs_init()) {
+    case FS_LOADED_FROM_DISK: step("Disk found: files loaded from it"); break;
+    case FS_NEW_DISK:         step("Disk found: new and empty, so it was set up"); break;
+    default:                  step("No disk: files will live in memory only"); break;
+    }
 
     tasks_init();
     step("Task switcher (programs take turns 100 times a second)");

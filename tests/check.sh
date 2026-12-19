@@ -3,9 +3,16 @@
 # serial port, and checks that each answer is what we expect.
 
 KERNEL=build/kernel.elf
+DISK=build/test-disk.img
 QEMU="qemu-system-i386 -kernel $KERNEL -m 128M -display none -serial stdio \
-      -device isa-debug-exit,iobase=0xf4,iosize=0x04"
+      -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
+      -drive file=$DISK,format=raw,if=ide,index=0"
 failed=0
+
+# Gives the next run a brand new, empty disk (the tests never touch your own disk.img).
+fresh_disk() {
+    dd if=/dev/zero of=$DISK bs=1024 count=1024 2>/dev/null
+}
 
 # Types each line, with a short pause, as if a person were typing.
 # "\033[A" is the Up arrow key and "\033[D" is Left, as a terminal sends them.
@@ -29,6 +36,7 @@ expect() {
 
 # --- Run 1: everyday commands -------------------------------------------
 OUT=build/check-run1.txt
+fresh_disk
 type_lines \
     "help" \
     "echo testing 1 2 3" \
@@ -59,6 +67,7 @@ expect "shutdown says goodbye"  "safe to turn off"         "$OUT"
 
 # --- Run 2: arrow keys, history and tasks taking turns ------------------
 OUT=build/check-run2.txt
+fresh_disk
 type_lines \
     "echo again" \
     "\033[A" \
@@ -92,12 +101,14 @@ expect "background task finishes"  "There are 348513 primes"      "$OUT"
 
 # --- Run 3: the safety net ----------------------------------------------
 OUT=build/check-run3.txt
+fresh_disk
 type_lines "crash" | timeout 10 $QEMU > "$OUT" 2>&1
 expect "crash is caught safely" "Problem: Divide by zero"  "$OUT"
 
 # --- Run 4: programs behind the safety walls -----------------------------
 # "\003" is Ctrl+C.
 OUT=build/check-run4.txt
+fresh_disk
 type_lines \
     "programs" \
     "run hello" \
@@ -124,6 +135,30 @@ expect "the OS is fine afterwards"        "^still working"                      
 expect "a greedy program can be killed"   "Stopped task 1"                         "$OUT"
 expect "Ctrl+C stops a program"           "Stopped 'spinner'"                      "$OUT"
 expect "programs' memory is given back"   "16504 bytes in use"                     "$OUT"
+
+# --- Runs 5 and 6: files survive a restart -------------------------------
+OUT=build/check-run5.txt
+fresh_disk
+type_lines \
+    "disk" \
+    "write keep.txt this was saved before the restart" \
+    "write gone.txt this one gets deleted" \
+    "rm gone.txt" \
+    "shutdown" \
+    | timeout 20 $QEMU > "$OUT" 2>&1
+expect "a new disk is set up"         "Disk found: new and empty"       "$OUT"
+expect "disk command describes it"    "Disk: 1024 KB"                   "$OUT"
+
+OUT=build/check-run6.txt
+type_lines \
+    "ls" \
+    "cat keep.txt" \
+    "cat gone.txt" \
+    "shutdown" \
+    | timeout 20 $QEMU > "$OUT" 2>&1
+expect "the disk is read at start-up" "Disk found: files loaded from it" "$OUT"
+expect "a saved file survives"        "^this was saved before the restart" "$OUT"
+expect "a deleted file stays deleted" "No file called 'gone.txt'"        "$OUT"
 
 if [ "$failed" = 0 ]; then
     echo "All checks passed."

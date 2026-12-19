@@ -10,6 +10,7 @@
 #include "string.h"
 #include "tasks.h"
 #include "programs.h"
+#include "disk.h"
 
 #define LINE_SIZE 256
 
@@ -145,6 +146,7 @@ static void cmd_help(char *args)
     kprintf("  cat <file>           show what's in a file\n");
     kprintf("  write <file> <text>  save text into a file\n");
     kprintf("  rm <file>            delete a file\n");
+    kprintf("  disk                 about the disk where files are saved\n");
     kprintf("  history              list the commands you've typed\n");
     kprintf("  clock                start or stop a clock in the corner (a background task)\n");
     kprintf("  primes               count prime numbers in the background\n");
@@ -224,6 +226,8 @@ static void cmd_write(char *args)
     case FS_OK:        kprintf("Saved %s\n", name); break;
     case FS_FULL:      kprintf("No room for more files. Delete one with rm.\n"); break;
     case FS_BAD_NAME:  kprintf("That name is too long (up to %d letters).\n", FS_NAME_SIZE - 1); break;
+    case FS_TOO_BIG:   kprintf("That's too big for one file.\n"); break;
+    case FS_DISK_ERROR: kprintf("Saved in memory, but the disk didn't accept it.\n"); break;
     default:           kprintf("Out of memory.\n"); break;
     }
 }
@@ -231,10 +235,24 @@ static void cmd_write(char *args)
 static void cmd_rm(char *args)
 {
     char *name = next_word(&args);
-    if (fs_delete(name) == FS_OK)
-        kprintf("Deleted %s\n", name);
-    else
-        kprintf("No file called '%s'.\n", name);
+    switch (fs_delete(name)) {
+    case FS_OK:         kprintf("Deleted %s\n", name); break;
+    case FS_DISK_ERROR: kprintf("Deleted %s from memory, but the disk didn't accept the change.\n", name); break;
+    default:            kprintf("No file called '%s'.\n", name); break;
+    }
+}
+
+static void cmd_disk(char *args)
+{
+    (void)args;
+    if (!disk_present()) {
+        kprintf("No disk found, so files live in memory and vanish when you restart.\n");
+        return;
+    }
+    uint32_t kb = disk_sectors() / 2;
+    kprintf("Disk: %u KB (%u sectors of 512 bytes).\n", kb, disk_sectors());
+    kprintf(fs_on_disk() ? "Files are saved to it as you change them, so they survive a restart.\n"
+                         : "It's too small to hold files, so files live in memory only.\n");
 }
 
 static void cmd_history(char *args)
@@ -486,6 +504,7 @@ static const struct command commands[] = {
     { "cat",      cmd_cat },
     { "write",    cmd_write },
     { "rm",       cmd_rm },
+    { "disk",     cmd_disk },
     { "history",  cmd_history },
     { "clock",    cmd_clock },
     { "primes",   cmd_primes },
