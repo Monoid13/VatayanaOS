@@ -7,6 +7,13 @@ enum { WIDTH = 80, HEIGHT = 25 };
 
 static int row, col;
 static uint8_t colour = COLOUR_NORMAL;
+static uint8_t theme = 0x1; /* the background colour: blue to start with */
+
+/* The colours in screen.h are all "on blue". A theme swaps that blue for its own colour. */
+static uint8_t themed(uint8_t c)
+{
+    return (c >> 4) == 0x1 ? (uint8_t)(theme << 4 | (c & 0x0F)) : c;
+}
 
 static uint16_t cell(char c)
 {
@@ -43,13 +50,26 @@ void screen_clear(void)
 
 void screen_init(void)
 {
-    colour = COLOUR_NORMAL;
+    colour = themed(COLOUR_NORMAL);
     screen_clear();
+}
+
+void screen_set_theme(uint8_t background)
+{
+    /* Repaint everything that has the old background. */
+    for (int i = 0; i < WIDTH * HEIGHT; i++) {
+        uint16_t c = SCREEN[i];
+        if (((c >> 12) & 0x0F) == theme)
+            SCREEN[i] = (uint16_t)((c & 0x0FFF) | (uint16_t)background << 12);
+    }
+    if ((colour >> 4) == theme)
+        colour = (uint8_t)(background << 4 | (colour & 0x0F));
+    theme = background;
 }
 
 void screen_set_colour(uint8_t new_colour)
 {
-    colour = new_colour;
+    colour = themed(new_colour);
 }
 
 void screen_cursor_left(void)
@@ -66,7 +86,7 @@ void screen_cursor_left(void)
 void screen_write_at(int at_row, int at_col, const char *text, uint8_t text_colour)
 {
     for (int c = at_col; *text && c < WIDTH; c++, text++)
-        SCREEN[at_row * WIDTH + c] = (uint16_t)(unsigned char)*text | (uint16_t)text_colour << 8;
+        SCREEN[at_row * WIDTH + c] = (uint16_t)(unsigned char)*text | (uint16_t)themed(text_colour) << 8;
 }
 
 void screen_putc(char c)

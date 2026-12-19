@@ -32,6 +32,15 @@ static void history_add(const char *line)
     history_count++;
 }
 
+static void print_prompt(void)
+{
+    console_set_colour(COLOUR_GOOD);
+    kprintf("> ");
+    console_set_colour(COLOUR_NORMAL);
+}
+
+static void complete(char *line, size_t *length, size_t *cursor); /* Tab: further down */
+
 /* --- Reading what you type, with arrow keys -------------------------- */
 
 /* Reprints the line from position `from` to the end, rubs out `extra`
@@ -72,6 +81,9 @@ static void read_line(char *line)
         if (c == '\n') {
             console_putc('\n');
             break;
+        } else if (c == '\t') {
+            line[length] = '\0';
+            complete(line, &length, &cursor);
         } else if (c == KEY_LEFT) {
             if (cursor > 0) {
                 cursor--;
@@ -136,7 +148,7 @@ static void cmd_help(char *args)
 {
     (void)args;
     console_set_colour(COLOUR_HEADING);
-    kprintf("Commands you can type (Up and Down bring back earlier ones):\n");
+    kprintf("Commands you can type (Up/Down bring back earlier ones, Tab finishes a word):\n");
     console_set_colour(COLOUR_NORMAL);
     kprintf("  help                 show this list\n");
     kprintf("  clear                wipe the screen\n");
@@ -158,6 +170,7 @@ static void cmd_help(char *args)
     kprintf("  install              copy the built-in programs onto the disk again\n");
     kprintf("  run <program> [...]  run a program in restricted mode. Add & at the end to run\n");
     kprintf("                       it in the background. Ctrl+C stops it.\n");
+    kprintf("  theme [name]         change the screen's colours\n");
     kprintf("  crash                break something on purpose, to see the safety net\n");
     kprintf("  reboot               restart the computer\n");
     kprintf("  shutdown             stop the computer\n");
@@ -533,6 +546,57 @@ static void cmd_run(char *args)
         kprintf("(%s finished with exit code %d)\n", name, exit_code);
 }
 
+/* --- Colour themes ---------------------------------------------------- */
+
+struct theme {
+    const char *name;
+    uint8_t background;
+};
+
+static const struct theme themes[] = {
+    { "blue",   0x1 },
+    { "black",  0x0 },
+    { "purple", 0x5 },
+    { "brown",  0x6 },
+};
+
+static int apply_theme(const char *name)
+{
+    for (size_t i = 0; i < sizeof(themes) / sizeof(themes[0]); i++) {
+        if (strcmp(themes[i].name, name) == 0) {
+            screen_set_theme(themes[i].background);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* At start-up: use the theme saved last time, if there is one. */
+static void load_theme(void)
+{
+    const char *saved = fs_read("theme.txt");
+    if (saved)
+        apply_theme(saved);
+}
+
+static void cmd_theme(char *args)
+{
+    char *name = next_word(&args);
+    if (!*name) {
+        kprintf("Themes:");
+        for (size_t i = 0; i < sizeof(themes) / sizeof(themes[0]); i++)
+            kprintf(" %s", themes[i].name);
+        kprintf("\nTry: theme black\n");
+        return;
+    }
+    if (!apply_theme(name)) {
+        kprintf("No theme called '%s'. Type theme to see them.\n", name);
+        return;
+    }
+    fs_write("theme.txt", name);
+    kprintf("Theme set to %s. It's saved, so it'll still be %s after a restart.\n", name, name);
+}
+
 static void cmd_crash(char *args)
 {
     (void)args;
@@ -587,6 +651,7 @@ static const struct command commands[] = {
     { "programs", cmd_programs },
     { "run",      cmd_run },
     { "install",  cmd_install },
+    { "theme",    cmd_theme },
     { "crash",    cmd_crash },
     { "reboot",   cmd_reboot },
     { "shutdown", cmd_shutdown },
@@ -594,15 +659,111 @@ static const struct command commands[] = {
 
 /* --- The main loop: show a prompt, read a line, run it, repeat ------ */
 
+/* --- Tab completion --------------------------------------------------- */
+
+/*
+ * Press Tab to finish what you're typing. The first word is finished as a
+ * command; anything after it as a file name (or, after "run", a program).
+ * If there's only one match, it's filled in. If there are several, they're
+ * listed, and as much as they all share is filled in.
+ */
+
+#define MAX_MATCHES 40
+static char matches[MAX_MATCHES][FS_NAME_SIZE];
+static int match_count;
+static const char *match_start;
+static int match_programs; /* after "run": match "hello" for hello.app */
+
+static void add_match(const char *candidate)
+{
+    size_t typed = strlen(match_start);
+    for (size_t i = 0; i < typed; i++)
+        if (candidate[i] != match_start[i])
+            return;
+    if (match_count < MAX_MATCHES)
+        strncpy_safe(matches[match_count++], candidate, FS_NAME_SIZE);
+}
+
+static void match_file(const char *name, size_t size)
+{
+    (void)size;
+    if (!match_programs) {
+        add_match(name);
+        return;
+    }
+    char short_name[FS_NAME_SIZE];
+    strncpy_safe(short_name, name, FS_NAME_SIZE);
+    size_t length = strlen(short_name);
+    if (length > 4 && strcmp(short_name + length - 4, ".app") == 0) {
+        short_name[length - 4] = '\0';
+        add_match(short_name);
+    }
+}
+
+static void complete(char *line, size_t *length, size_t *cursor)
+{
+    /* Move to the end of the line first: we finish the last word. */
+    while (*cursor < *length)
+        console_putc(line[(*cursor)++]);
+
+    size_t word = *length;
+    while (word > 0 && line[word - 1] != ' ')
+        word--;
+    match_start = line + word;
+    match_count = 0;
+
+    size_t first = 0;
+    while (first < *length && line[first] == ' ')
+        first++;
+    if (first == word) {
+        for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); i++)
+            add_match(commands[i].name);
+    } else {
+        match_programs = memcmp(line + first, "run ", 4) == 0;
+        fs_list(match_file);
+    }
+    if (match_count == 0)
+        return;
+
+    /* How much do all the matches share? */
+    size_t shared = strlen(matches[0]);
+    for (int m = 1; m < match_count; m++) {
+        size_t i = 0;
+        while (i < shared && matches[m][i] == matches[0][i])
+            i++;
+        shared = i;
+    }
+
+    if (match_count > 1 && shared == strlen(match_start)) {
+        /* Nothing more to fill in: show the choices, then the line again. */
+        console_putc('\n');
+        for (int m = 0; m < match_count; m++)
+            kprintf("%s  ", matches[m]);
+        console_putc('\n');
+        print_prompt();
+        kprintf("%s", line);
+        return;
+    }
+
+    for (size_t i = strlen(match_start); i < shared && *length < LINE_SIZE - 2; i++) {
+        line[(*length)++] = matches[0][i];
+        console_putc(matches[0][i]);
+    }
+    if (match_count == 1 && *length < LINE_SIZE - 2) {
+        line[(*length)++] = ' ';
+        console_putc(' ');
+    }
+    line[*length] = '\0';
+    *cursor = *length;
+}
+
 void shell_run(void)
 {
     char line[LINE_SIZE];
+    load_theme();
     for (;;) {
         tasks_tidy_up(); /* hand back the memory of any task that has finished */
-        console_set_colour(COLOUR_GOOD);
-        kprintf("> ");
-        console_set_colour(COLOUR_NORMAL);
-
+        print_prompt();
         read_line(line);
         char *args = line;
         char *name = next_word(&args);

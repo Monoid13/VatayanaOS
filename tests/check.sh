@@ -254,6 +254,30 @@ expect "inserting and changing lines works" "^free-range eggs"              "$OU
 expect "the saved file is right"         "shopping.txt: 3 lines, 4 words, 29 bytes" "$OUT"
 expect "the editor won't open a program" "That's a program, not text"       "$OUT"
 
+# --- Runs 11 and 12: Tab completion and themes ---------------------------
+# "\t" is the Tab key.
+OUT=build/check-run11.txt
+fresh_disk
+type_lines \
+    "ech\t hi there" \
+    "r\t" \
+    "cat rea\t" \
+    "run tod\t" \
+    "theme purple" \
+    "theme pink" \
+    "shutdown" \
+    | timeout 25 $QEMU > "$OUT" 2>&1
+expect "Tab finishes a command"         "^hi there"                       "$OUT"
+expect "Tab lists the choices"          "rm  run  reboot"                 "$OUT"
+expect "Tab finishes a file name"       "Welcome to Practice OS"          "$OUT"
+expect "Tab finishes a program name"    "of the year gone"                "$OUT"
+expect "a theme can be chosen"          "Theme set to purple"             "$OUT"
+expect "an unknown theme is refused"    "No theme called 'pink'"          "$OUT"
+
+OUT=build/check-run12.txt
+type_lines "cat theme.txt" "shutdown" | timeout 20 $QEMU > "$OUT" 2>&1
+expect "the theme is remembered"        "^purple"                         "$OUT"
+
 if [ "$failed" = 0 ]; then
     echo "All checks passed."
 else

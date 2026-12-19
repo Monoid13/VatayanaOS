@@ -9,7 +9,7 @@ At the end you'll have an OS that:
 - keeps time with a ticking clock, and knows the real date and time
 - hands out memory and takes it back
 - saves simple text files to a (pretend) hard disk, so they survive a restart
-- has a command line with 22 commands, arrow keys and history
+- has a command line with 23 commands, arrow keys, history, Tab completion and colour themes
 - runs several tasks at once, taking turns on the processor
 - loads programs from files on the disk and runs them behind safety walls, each in its own private memory
 - has programs that read your typing and files, like a guessing game that remembers your best score and a text editor
@@ -17,7 +17,7 @@ At the end you'll have an OS that:
 
 It runs on QEMU, a pretend computer, so nothing real can break. Docker holds all the tools.
 
-The steps follow the order on the flowchart: **Stage 1** wakes the computer up, **Stage 2** builds the core, **Stage 3** adds the parts you use, and **Stage 4** adds upgrades on top.
+The steps follow the order on the flowchart: **Stage 1** wakes the computer up, **Stage 2** builds the core, **Stage 3** adds the parts you use, **Stage 4** adds upgrades on top, and **Stage 5** makes it nicer to use.
 
 ---
 
@@ -204,6 +204,7 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `programs` | Lists the programs (`.app` files) you can run (Steps 20, 23) |
 | `install` | Copies the built-in programs onto the disk again (Step 23) |
 | `run <program> [...] [&]` | Runs a program behind the safety walls. Anything after the name is passed to the program (Step 24). Add `&` at the end to run it in the background; press **Ctrl+C** to stop it (Step 20) |
+| `theme [name]` | Changes the screen's colours: blue, black, purple or brown. Remembered after a restart (Step 26) |
 | `crash` | Breaks something on purpose, to show the safety net |
 | `reboot` | Restarts the computer |
 | `shutdown` | Turns the computer off |
@@ -518,6 +519,25 @@ Saved 3 lines to shopping.txt.
 edit> q
 ```
 
+## Stage 5: Comfort
+
+### Step 26: Tab completion and colour themes (`src/shell.c`, `src/screen.c`)
+
+**Tab completion.** Press **Tab** and the shell finishes the word you're typing:
+
+- The **first word** is finished as a command: `ec` + Tab gives `echo`.
+- **Later words** are finished as file names: `cat rea` + Tab gives `cat readme.txt`.
+- After **`run`**, words are finished as program names, without the `.app`: `run gu` + Tab gives `run guess`.
+
+How it works: the shell collects every command (or file) that starts with what you've typed. If there's exactly one, it fills in the rest and adds a space. If there are several, it fills in as much as they all share. If that adds nothing, it lists the choices on a new line, then shows your prompt and line again so you can carry on typing.
+
+**Colour themes.** `theme black` (or `blue`, `purple`, `brown`) changes the screen's background colour.
+
+- Every colour the OS uses is defined as "something on blue" (`src/screen.h`). A theme simply swaps that blue for another colour, whenever a colour is used (`themed()` in `src/screen.c`).
+- To switch straight away, the screen code also goes through all 2,000 letters on screen and repaints every one that has the old background.
+- Colours that aren't on blue, like the red safety-wall label or the yellow clock, stay as they are.
+- Your choice is saved in a file, `theme.txt`, and loaded when the shell starts. So, thanks to the disk from Step 21, the theme survives a restart.
+
 ---
 
 ## Run it
@@ -558,7 +578,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS eleven times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 61 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
+This starts the OS thirteen times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 68 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the editor saves", "Tab finishes a file name", "the theme is remembered", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
