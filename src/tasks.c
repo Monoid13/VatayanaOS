@@ -37,11 +37,13 @@ struct task {
     uint32_t wake_at;     /* for sleeping tasks: the clock tick to wake up at */
     uint32_t *directory;  /* programs only: their private view of memory */
     int exit_code;
+    char args[64];        /* programs only: what was typed after the name, e.g. "readme.txt" */
 };
 
 static struct task tasks[MAX_TASKS + 1];
 static uint32_t *loaded_directory;
 static int current;
+static int foreground = -1;
 static int switching_on;
 static uint32_t idle_ticks;
 
@@ -171,7 +173,7 @@ static int free_slot(void)
  *   5. Fake a "saved work" record that, when "restored", drops into
  *      restricted mode and starts the program at USER_BASE.
  */
-int task_start_program(const char *name, const uint8_t *image, uint32_t size)
+int task_start_program(const char *name, const uint8_t *image, uint32_t size, const char *args)
 {
     if (size > USER_CODE_SIZE)
         return -1;
@@ -222,10 +224,26 @@ int task_start_program(const char *name, const uint8_t *image, uint32_t size)
     tasks[id].ticks_used = 0;
     tasks[id].exit_code = 0;
     strncpy_safe(tasks[id].name, name, sizeof(tasks[id].name));
+    strncpy_safe(tasks[id].args, args ? args : "", sizeof(tasks[id].args));
     tasks[id].state = TASK_READY;
 
     irq_restore(flags);
     return id;
+}
+
+const char *task_current_args(void)
+{
+    return tasks[current].args;
+}
+
+void task_set_foreground(int id)
+{
+    foreground = id;
+}
+
+int task_is_foreground(void)
+{
+    return current == foreground;
 }
 
 uint32_t task_exit_current(struct registers *regs, int exit_code)

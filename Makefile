@@ -17,7 +17,7 @@ OBJECTS := $(patsubst src/%,build/%.o,$(basename $(SOURCES)))
 
 # Programs that run in restricted mode. Each is built on its own, turned into
 # a plain block of bytes (.bin), then packed into the OS file (.bin.o).
-PROGRAMS := hello countdown sneaky rude spinner today
+PROGRAMS := hello countdown sneaky rude spinner today guess wc
 PACKED   := $(PROGRAMS:%=build/user/%.bin.o)
 OBJECTS  += $(PACKED)
 

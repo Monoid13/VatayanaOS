@@ -31,7 +31,11 @@ void     tasks_tidy_up(void);                                          /* give b
 uint32_t tasks_idle_ticks(void);                                       /* ticks when no task had work */
 
 /* Programs: run in restricted mode, each in its own private view of memory. */
-int         task_start_program(const char *name, const uint8_t *image, uint32_t size); /* id, or -1 */
+int         task_start_program(const char *name, const uint8_t *image, uint32_t size,
+                               const char *args);                       /* id, or -1 */
+const char *task_current_args(void);      /* what was typed after the program's name */
+void        task_set_foreground(int id);  /* the one program allowed to read typing (-1: none) */
+int         task_is_foreground(void);
 uint32_t    task_exit_current(struct registers *regs, int exit_code); /* ends the running task */
 int         task_state_of(int id, int *exit_code);
 const char *task_current_name(void);

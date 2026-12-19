@@ -12,6 +12,7 @@ At the end you'll have an OS that:
 - has a command line with 22 commands, arrow keys and history
 - runs several tasks at once, taking turns on the processor
 - loads programs from files on the disk and runs them behind safety walls, each in its own private memory
+- has programs that read your typing and files, like a guessing game that remembers your best score
 - catches crashes safely instead of going haywire
 
 It runs on QEMU, a pretend computer, so nothing real can break. Docker holds all the tools.
@@ -202,7 +203,7 @@ Each block starts with a small label saying how big it is and whether it's free.
 | `kill <id>` | Stops a task (Step 19) |
 | `programs` | Lists the programs (`.app` files) you can run (Steps 20, 23) |
 | `install` | Copies the built-in programs onto the disk again (Step 23) |
-| `run <program> [&]` | Runs a program behind the safety walls. Add `&` to run it in the background; press **Ctrl+C** to stop it (Step 20) |
+| `run <program> [...] [&]` | Runs a program behind the safety walls. Anything after the name is passed to the program (Step 24). Add `&` at the end to run it in the background; press **Ctrl+C** to stop it (Step 20) |
 | `crash` | Breaks something on purpose, to show the safety net |
 | `reboot` | Restarts the computer |
 | `shutdown` | Turns the computer off |
@@ -301,6 +302,7 @@ So the memory rules table gained two "program" rows (level 3). It also gained a 
 | 3 | "Wake me in this many milliseconds" |
 | 4 | "What's my task number?" |
 | 5 | "What's the date and time?" (added in Step 22) |
+| 6–9 | Typing, files and arguments (added in Step 24) |
 
 **Never trust a program:** before printing a program's text, the OS checks that every byte really is in that program's own memory (`address_space_can_use`). Otherwise a program could trick the OS into reading OS-only memory for it.
 
@@ -316,6 +318,8 @@ So the memory rules table gained two "program" rows (level 3). It also gained a 
 | `rude` | Tries to switch off interrupts, and gets stopped |
 | `spinner` | Hogs the processor forever. The clock still takes turns away from it, so you can keep typing |
 | `today` | Asks the OS for the date (a system call, Step 22) and works out how much of the year is left |
+| `guess` | A guessing game that reads your typing and saves your best score in a file (Step 24) |
+| `wc <file>` | Counts the lines, words and bytes in a file (Step 24) |
 
 **Try it:**
 
@@ -441,6 +445,38 @@ The chip doesn't store the day of the week, so we work it out from the date with
 > run hello          it's back
 ```
 
+### Step 24: Programs that read typing and files (`src/syscalls.c`, `src/user/guess.c`, `src/user/wc.c`)
+
+**What:** until now, programs could only print, nap and ask the time. Four new system calls let them do real work:
+
+| Number | Request | Checks the OS makes first |
+|---|---|---|
+| 6 | "Wait for a line of typing" | The program must be in the **foreground**. The program you're looking at may read your typing; one running in the background (`&`) may not, or it could quietly steal what you type |
+| 7 | "Read this file into my memory" | The file name, and the whole space it's copied into, must be the program's own memory |
+| 8 | "Save this as a file" | As above, plus: a program may **not** replace a `.app` file. Programs quietly changing other programs is exactly how viruses spread |
+| 9 | "What was typed after my name?" | The space it's copied into must be the program's own memory. For `run wc readme.txt`, the answer is `readme.txt` |
+
+**Checking a file name, byte by byte.** A file name from a program is just an address in its memory. The OS copies it out one byte at a time, checking each byte really belongs to the program, and stops at the end of the name or after 32 bytes. Otherwise a program could hand over an address in the OS's memory and trick the OS into reading it.
+
+**Typing and Ctrl+C.** While a program runs in the foreground, the shell waits and keeps watching for **Ctrl+C**. Before, it took *every* key to look for Ctrl+C, which would have stolen the program's typing. Now it picks out only a Ctrl+C and leaves the rest in the waiting line (`input_take_ctrl_c`). If the program itself is waiting for typing when you press Ctrl+C, the OS ends it there and then.
+
+**Two programs to show it off:**
+
+- **`guess`**: the OS picks a number from 1 to 100 (using the clock's tick count as a random number) and you guess it. It reads your typing, and keeps your best score in `guess-best.txt`, so the record survives a restart. `run guess 42` lets a friend pick the number instead.
+- **`wc <file>`**: *word count*. It gets the file name from what you typed after `wc`, reads the file, and counts its lines, words and bytes.
+
+**Try it:**
+
+```
+> run guess
+I'm thinking of a number from 1 to 100. Type q to give up.
+Your guess: 50
+Too high.
+...
+> run wc readme.txt
+readme.txt: 1 line, 17 words, 91 bytes
+```
+
 ---
 
 ## Run it
@@ -481,7 +517,7 @@ To leave, type `shutdown`. If it's stuck (for example after `crash`), press **Ct
 docker run --rm -v "$PWD":/os practice-os make check
 ```
 
-This starts the OS eight times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 45 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
+This starts the OS ten times and types commands into it like a person would, arrow keys and Ctrl+C included (`tests/check.sh`). It checks 54 things, from "it starts up" to "a background task finishes", "a program can't read the OS's memory", "a saved file survives a restart", "programs load from the disk", "a program saves a file", "the date is read correctly" and "a crash is caught safely", and ends with `All checks passed.` Each run gets its own fresh test disk, so the tests never touch your `disk.img`.
 
 ---
 
@@ -501,7 +537,7 @@ Every step above went round the same loop:
 These are the steps still left on the flowchart:
 
 1. **Folders**, so files can be organised.
-2. **Programs that read the keyboard and files**, through new system calls, so you could write a game or a text editor as a program.
+2. **A text editor** as a program, to change files line by line.
 3. **Graphics mode**: real pixels instead of letters, for shapes, windows and a mouse pointer.
 
 ---
@@ -542,5 +578,5 @@ Practice-OS-1/
     └── user/               the programs (Step 20)
         ├── lib.h           their toolkit: system calls wrapped as print, sleep_ms...
         ├── user.ld         their map: start at 0x40000000
-        └── hello.c, countdown.c, sneaky.c, rude.c, spinner.c, today.c
+        └── hello.c, countdown.c, sneaky.c, rude.c, spinner.c, today.c, guess.c, wc.c
 ```

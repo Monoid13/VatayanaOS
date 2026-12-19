@@ -46,6 +46,24 @@ int input_try_getchar(void)
     return c;
 }
 
+int input_take_ctrl_c(void)
+{
+    uint32_t flags = irq_save();
+    int found = 0;
+    for (unsigned int i = input_tail; i != input_head; i = (i + 1) % INPUT_SIZE) {
+        if (input[i] == KEY_CTRL_C) {
+            /* close the gap by moving everything after it back by one */
+            for (unsigned int j = i; (j + 1) % INPUT_SIZE != input_head; j = (j + 1) % INPUT_SIZE)
+                input[j] = input[(j + 1) % INPUT_SIZE];
+            input_head = (input_head + INPUT_SIZE - 1) % INPUT_SIZE;
+            found = 1;
+            break;
+        }
+    }
+    irq_restore(flags);
+    return found;
+}
+
 /* --- The keyboard ---------------------------------------------------- */
 
 /* The keyboard sends a number for each key, not a letter. These tables turn numbers into letters. */

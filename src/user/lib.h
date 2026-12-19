@@ -9,11 +9,16 @@
 
 #include <stdint.h>
 
-static inline int syscall(int number, int a, int b)
+static inline int syscall3(int number, int a, int b, int c)
 {
     int result;
-    __asm__ volatile ("int $0x80" : "=a"(result) : "a"(number), "b"(a), "c"(b) : "memory");
+    __asm__ volatile ("int $0x80" : "=a"(result) : "a"(number), "b"(a), "c"(b), "d"(c) : "memory");
     return result;
+}
+
+static inline int syscall(int number, int a, int b)
+{
+    return syscall3(number, a, b, 0);
 }
 
 static inline void exit_program(int code)         { syscall(0, code, 0); for (;;) ; }
@@ -26,6 +31,37 @@ struct date_time {
     uint32_t year, month, day, hour, minute, second, weekday;
 };
 static inline int  get_date(struct date_time *now) { return syscall(5, (int)now, 0); }
+
+/* Waits for a line of typing. Returns its length, or -1 if not allowed (in the background). */
+static inline int read_line(char *buffer, int room)  { return syscall(6, (int)buffer, room); }
+
+/* Reads a file into buffer. Returns how many bytes, or -1 if there's no such file. */
+static inline int read_file(const char *name, char *buffer, int room)
+{
+    return syscall3(7, (int)name, (int)buffer, room);
+}
+
+/* Saves data as a file. Returns 0 if it worked. */
+static inline int write_file(const char *name, const char *data, int length)
+{
+    return syscall3(8, (int)name, (int)data, length);
+}
+
+/* What was typed after the program's name, e.g. "readme.txt" in "run wc readme.txt". */
+static inline int get_args(char *buffer, int room) { return syscall(9, (int)buffer, room); }
+
+/* Turns "42" into 42. Returns -1 if it isn't a number. */
+static inline int parse_number(const char *text)
+{
+    int value = 0, digits = 0;
+    while (*text == ' ')
+        text++;
+    for (; *text >= '0' && *text <= '9'; text++, digits++)
+        value = value * 10 + (*text - '0');
+    while (*text == ' ')
+        text++;
+    return (digits == 0 || digits > 6 || *text != '\0') ? -1 : value;
+}
 
 static inline void print(const char *text)
 {

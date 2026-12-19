@@ -180,7 +180,7 @@ type_lines \
     | timeout 20 $QEMU > "$OUT" 2>&1
 expect "a deleted program can't run"  "No program called 'hello'"        "$OUT"
 expect "cat won't print a program"    "'today.app' is a program, not text" "$OUT"
-expect "install puts programs back"   "Installed 6 programs"             "$OUT"
+expect "install puts programs back"   "Installed 8 programs"             "$OUT"
 expect "programs load from the disk"  "running in restricted mode"       "$OUT"
 
 # --- Run 7: the real date and time ---------------------------------------
@@ -194,6 +194,39 @@ type_lines \
     | timeout 20 $QEMU -rtc base=2030-07-04T12:34:56 > "$OUT" 2>&1
 expect "date reads the clock chip"    "Thursday 4 July 2030, 12:3"        "$OUT"
 expect "programs can ask for the date" "on day 185 of 365 in 2030"       "$OUT"
+
+# --- Runs 8 and 9: programs that read typing and files --------------------
+OUT=build/check-run8.txt
+fresh_disk
+type_lines \
+    "run wc readme.txt" \
+    "run guess 42" \
+    "50" \
+    "abc" \
+    "42" \
+    "cat guess-best.txt" \
+    "run guess &" \
+    "run guess" \
+    "\003" \
+    "echo after" \
+    "shutdown" \
+    | timeout 25 $QEMU > "$OUT" 2>&1
+expect "a program reads a file"          "readme.txt: 1 line, 17 words"     "$OUT"
+expect "a program reads typing"          "Too high."                        "$OUT"
+expect "a program checks what you type"  "Please type a number"             "$OUT"
+expect "a program can be won"            "Got it in 2 tries"                "$OUT"
+expect "a program saves a file"          "^2[^0-9]*$"                            "$OUT"
+expect "background can't read typing"    "I can only play in the foreground" "$OUT"
+expect "Ctrl+C stops a reading program"  "Stopped 'guess'"                  "$OUT"
+expect "typing works after Ctrl+C"       "^after"                           "$OUT"
+
+OUT=build/check-run9.txt
+type_lines \
+    "run guess 7" \
+    "q" \
+    "shutdown" \
+    | timeout 20 $QEMU > "$OUT" 2>&1
+expect "a program's file survives"       "Best score so far: 2 tries"       "$OUT"
 
 if [ "$failed" = 0 ]; then
     echo "All checks passed."

@@ -15,5 +15,6 @@ void keyboard_init(void);
 void input_push(char c);   /* add a typed letter to the line (keyboard or serial port) */
 char input_getchar(void);  /* wait for and take the next typed letter */
 int  input_try_getchar(void); /* take the next typed letter, or -1 if there isn't one */
+int  input_take_ctrl_c(void);  /* 1 if Ctrl+C was pressed (and remove it); other typing is left alone */
 
 #endif

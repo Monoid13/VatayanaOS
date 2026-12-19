@@ -17,6 +17,10 @@ enum {
     SYS_SLEEP = 3, /* "wake me in this many milliseconds" (milliseconds) */
     SYS_ID    = 4, /* "what's my task number?"                           */
     SYS_DATE  = 5, /* "what's the date and time?"   (where to put it)    */
+    SYS_READ_LINE  = 6, /* "wait for a line of typing"      (where, room)        */
+    SYS_READ_FILE  = 7, /* "read this file"                 (name, where, room)  */
+    SYS_WRITE_FILE = 8, /* "save this as a file"            (name, data, length) */
+    SYS_ARGS       = 9, /* "what was typed after my name?"  (where, room)        */
 };
 
 uint32_t syscall_handle(struct registers *regs);

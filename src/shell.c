@@ -156,8 +156,8 @@ static void cmd_help(char *args)
     kprintf("  kill <id>            stop a task\n");
     kprintf("  programs             list the programs (.app files) you can run\n");
     kprintf("  install              copy the built-in programs onto the disk again\n");
-    kprintf("  run <program> [&]    run a program in restricted mode (& = in the background,\n");
-    kprintf("                       Ctrl+C = stop it)\n");
+    kprintf("  run <program> [...]  run a program in restricted mode. Add & at the end to run\n");
+    kprintf("                       it in the background. Ctrl+C stops it.\n");
     kprintf("  crash                break something on purpose, to see the safety net\n");
     kprintf("  reboot               restart the computer\n");
     kprintf("  shutdown             stop the computer\n");
@@ -467,8 +467,17 @@ static void cmd_install(char *args)
 static void cmd_run(char *args)
 {
     char *name = next_word(&args);
-    char *extra = next_word(&args);
-    int background = strcmp(extra, "&") == 0;
+
+    /* A "&" at the very end means "in the background". Everything else is for the program. */
+    size_t args_length = strlen(args);
+    while (args_length > 0 && args[args_length - 1] == ' ')
+        args[--args_length] = '\0';
+    int background = args_length > 0 && args[args_length - 1] == '&';
+    if (background) {
+        args[--args_length] = '\0';
+        while (args_length > 0 && args[args_length - 1] == ' ')
+            args[--args_length] = '\0';
+    }
 
     /* "run hello" means the file hello.app. */
     char file[FS_NAME_SIZE];
@@ -497,7 +506,7 @@ static void cmd_run(char *args)
     }
     const struct app_header *header = (const struct app_header *)data;
 
-    int id = task_start_program(name, (const uint8_t *)(header + 1), header->code_size);
+    int id = task_start_program(name, (const uint8_t *)(header + 1), header->code_size, args);
     if (id < 0) {
         kprintf("Couldn't start '%s': too many tasks, or not enough memory.\n", name);
         return;
@@ -508,16 +517,19 @@ static void cmd_run(char *args)
     }
 
     /* Wait for it to finish, napping so it (and everyone else) gets the processor.
-       Ctrl+C stops it early. */
+       It's in the foreground, so it may read your typing. Ctrl+C stops it early. */
     int exit_code = 0;
+    task_set_foreground(id);
     while (task_state_of(id, &exit_code) != TASK_FINISHED) {
-        if (input_try_getchar() == KEY_CTRL_C && task_stop(id) == 0) {
+        if (input_take_ctrl_c() && task_stop(id) == 0) {
             kprintf("^C\nStopped '%s'.\n", name);
+            task_set_foreground(-1);
             return;
         }
         timer_sleep(20);
     }
-    if (exit_code >= 0)
+    task_set_foreground(-1);
+    if (task_state_of(id, &exit_code) == TASK_FINISHED && exit_code >= 0)
         kprintf("(%s finished with exit code %d)\n", name, exit_code);
 }
 
