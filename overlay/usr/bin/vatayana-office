@@ -1,0 +1,44 @@
+#!/bin/sh
+# Opens a Microsoft 365 app: vatayana-office word|excel|powerpoint|outlook|onedrive|teams|home
+#
+# Microsoft doesn't make the desktop Office apps for Linux. It does make the
+# full web versions, and its Edge browser for Linux, which can show each one
+# in a window of its own. The first time, this offers to install Edge.
+set -eu
+
+case "${1:-home}" in
+    word)       url=https://word.cloud.microsoft/ ;;
+    excel)      url=https://excel.cloud.microsoft/ ;;
+    powerpoint) url=https://powerpoint.cloud.microsoft/ ;;
+    outlook)    url=https://outlook.office.com/mail/ ;;
+    onedrive)   url=https://onedrive.live.com/ ;;
+    teams)      url=https://teams.microsoft.com/ ;;
+    home)       url=https://m365.cloud.microsoft/ ;;
+    *) echo "Usage: $0 word|excel|powerpoint|outlook|onedrive|teams|home" >&2; exit 2 ;;
+esac
+
+EDGE=/usr/bin/microsoft-edge-stable
+settings=${XDG_CONFIG_HOME:-$HOME/.config}/vatayana-office
+
+if [ ! -x "$EDGE" ] && [ ! -e "$settings" ]; then
+    answer=0
+    kdialog --title "Microsoft 365" --yes-label "Install Edge" --no-label "Use Firefox" \
+        --cancel-label "Not now" --yesnocancel \
+"Microsoft 365 runs here as web apps. You need a Microsoft account, and an internet connection.
+
+Microsoft's Edge browser gives each app its own window, like an ordinary program. It's about 200 MB, comes straight from Microsoft, and its licence and privacy terms apply.
+
+Install Edge now?" || answer=$?
+    case $answer in
+        0) if pkexec /usr/libexec/vatayana/install-edge; then :; else
+               kdialog --title "Microsoft 365" --sorry "Edge wasn't installed, so this will open in Firefox instead. You can try again next time."
+           fi ;;
+        1) mkdir -p "$(dirname "$settings")"; echo "browser=default" > "$settings" ;;
+        *) exit 0 ;;
+    esac
+fi
+
+if [ -x "$EDGE" ]; then
+    exec "$EDGE" --app="$url"
+fi
+exec xdg-open "$url"

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Checks an unpacked Vatayana system for mistakes and weak spots.
+# Usage: tools/check-system.sh <folder>     (build.sh runs this for you)
+set -u
+ROOT=$1
+bad=0
+check() { if [ "$2" = 0 ]; then echo "PASS: $1"; else echo "FAIL: $1"; bad=1; fi; }
+none() { [ -z "$2" ]; r=$?; check "$1" $r; [ $r = 0 ] || printf '%s\n' "$2" | head -5; }
+has() { [ -e "$ROOT/$2" ]; check "$1" $?; }
+
+# The administrator must own the system, or any program could take it over.
+none "system files belong to the administrator" "$(find "$ROOT/etc" "$ROOT/usr" "$ROOT/boot" "$ROOT" -xdev -maxdepth 6 -path "$ROOT/var" -prune -o ! -uid 0 ! -path "$ROOT/home/*" -print 2>/dev/null)"
+none "no system file can be changed by just anyone" "$(find "$ROOT/etc" "$ROOT/usr" "$ROOT/boot" -xdev ! -type l -perm -0002 ! -perm -1000 -print 2>/dev/null)"
+none "no private keys are shipped in the image" "$(find "$ROOT/etc/ssl/private" "$ROOT/etc/ssh" -type f \( -name '*.key' -o -name 'ssh_host_*' \) 2>/dev/null)"
+[ ! -s "$ROOT/etc/machine-id" ]; check "each computer will get its own identity" $?
+grep -q '^ENABLED=yes' "$ROOT/etc/ufw/ufw.conf"; check "the firewall is on" $?
+grep -q '^DEFAULT_INPUT_POLICY="DROP"' "$ROOT/etc/default/ufw"; check "the firewall refuses uninvited connections" $?
+grep -q 'Unattended-Upgrade "1"' "$ROOT/etc/apt/apt.conf.d/20auto-upgrades"; check "security updates install themselves" $?
+[ "$(readlink "$ROOT/etc/systemd/system/cups-browsed.service")" = /dev/null ]; check "the risky printer-listening service is off" $?
+[ "$(readlink "$ROOT/etc/resolv.conf")" = ../run/systemd/resolve/stub-resolv.conf ]; check "network name lookup is set up normally" $?
+none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" "$ROOT/tmp/customise.sh" 2>/dev/null)"
+[ "$(ls "$ROOT"/boot/vmlinuz-* | wc -l)" = 1 ]; check "only the newest kernel is installed" $?
+has "Wine is installed" usr/bin/wine
+has "the app store can use Flatpak" usr/bin/flatpak
+has "Microsoft 365 launcher is there" usr/bin/vatayana-office
+[ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
+exit $bad

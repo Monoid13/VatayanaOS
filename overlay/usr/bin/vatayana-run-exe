@@ -1,0 +1,13 @@
+#!/bin/sh
+# Double-clicking a Windows program (.exe or .msi) comes here. It asks first:
+# a Windows program can read and change your files, just as on Windows.
+set -eu
+[ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.exe or file.msi>" >&2; exit 2; }
+file=$(realpath -- "$1")
+# The name is shown in a warning, so take out anything that could disguise it.
+name=$(basename -- "$file" | tr -d '<>&\000-\037')
+kdialog --title "Run a Windows program?" --warningcontinuecancel \
+"$name
+
+Windows programs run through Wine, which works for many programs but not all. A program can read and change your files, so only run it if you trust where it came from." || exit 0
+exec wine start /unix "$file"

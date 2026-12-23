@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Word (Microsoft 365)
+GenericName=Microsoft 365
+Comment=Write documents with Microsoft Word on the web
+Exec=vatayana-office word
+Icon=x-office-document
+Categories=Office;
+Keywords=Microsoft;Office;365;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Outlook (Microsoft 365)
+GenericName=Microsoft 365
+Comment=Email and calendar in Microsoft Outlook on the web
+Exec=vatayana-office outlook
+Icon=internet-mail
+Categories=Office;
+Keywords=Microsoft;Office;365;

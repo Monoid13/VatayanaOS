@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PowerPoint (Microsoft 365)
+GenericName=Microsoft 365
+Comment=Make slides with Microsoft PowerPoint on the web
+Exec=vatayana-office powerpoint
+Icon=x-office-presentation
+Categories=Office;
+Keywords=Microsoft;Office;365;

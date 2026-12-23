@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Drives a Vatayana ISO running in QEMU, for testing without a screen.
+
+  tools/vm.py start <iso> <folder> [uefi]   boot it (its console and screen are reached through <folder>)
+  tools/vm.py run  <folder> '<command>'     run a command inside, as the administrator
+  tools/vm.py shot <folder> <file.png>      save a picture of the screen
+  tools/vm.py key  <folder> <key>...        press keys, such as meta_l or alt-f4
+  tools/vm.py click <folder> <x> <y> [2]    click there (add 2 for a double click)
+  tools/vm.py stop <folder>
+
+"start" boots the ISO's own kernel with one extra setting, which opens an
+administrator console on the pretend serial cable. "uefi" instead starts from
+the ISO's boot menu on UEFI firmware, with no console, just as a real computer would.
+"""
+import os, re, signal, socket, subprocess, sys, time
+
+
+def talk(path, data, wait=0.4):
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(path)
+    s.settimeout(wait)
+    s.sendall(data)
+    got = b""
+    try:
+        while True:
+            piece = s.recv(65536)
+            if not piece:
+                break
+            got += piece
+    except TimeoutError:
+        pass
+    s.close()
+    return got.decode(errors="replace")
+
+
+def monitor(folder, *lines):
+    for line in lines:
+        talk(f"{folder}/monitor.sock", (line + "\n").encode())
+
+
+def main():
+    action, args = sys.argv[1], sys.argv[2:]
+    if action == "start":
+        iso, folder, uefi = args[0], os.path.abspath(args[1]), "uefi" in args[2:]
+        os.makedirs(folder, exist_ok=True)
+        command = ["qemu-system-x86_64", "-m", "5120", "-smp", "4", "-vga", "std", "-display", "none",
+                   "-cdrom", iso, "-nic", "user,model=virtio-net-pci", "-usb", "-device", "usb-tablet",
+                   "-monitor", f"unix:{folder}/monitor.sock,server,nowait",
+                   "-serial", f"unix:{folder}/console.sock,server,nowait"]
+        command += ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg,thread=multi", "-cpu", "max"]
+        if uefi:
+            command += ["-bios", "/usr/share/ovmf/OVMF.fd"]
+        else:
+            subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/casper/vmlinuz", f"{folder}/vmlinuz",
+                            "-extract", "/casper/initrd", f"{folder}/initrd"], check=True, capture_output=True)
+            command += ["-kernel", f"{folder}/vmlinuz", "-initrd", f"{folder}/initrd",
+                        "-append", "systemd.debug_shell=ttyS0 fsck.mode=skip ---"]
+        log = open(f"{folder}/qemu.log", "w")
+        p = subprocess.Popen(command, stdout=log, stderr=log, start_new_session=True)
+        open(f"{folder}/pid", "w").write(str(p.pid))
+    elif action == "run":
+        folder, command = args
+        path, mark = f"{folder}/console.sock", f"END{time.time_ns()}"
+        s = socket.socket(socket.AF_UNIX)
+        s.connect(path)
+        s.settimeout(2)
+        s.sendall(f"stty -echo 2>/dev/null; echo; echo BEGIN{mark}; ( {command} ) 2>&1; echo {mark}=$?\n".encode())
+        got, end = b"", time.time() + float(os.environ.get("LIMIT", 50))
+        while time.time() < end:
+            try:
+                got += s.recv(65536)
+            except TimeoutError:
+                pass
+            if re.search(rf"\n{mark}=\d+".encode(), got):
+                break
+        text = got.decode(errors="replace").replace("\r", "")
+        found = re.search(rf"\nBEGIN{mark}\n(.*?)\n?{mark}=(\d+)", text, re.S)
+        if not found:
+            sys.exit("No answer from the system yet.")
+        print(re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", found[1]))
+        sys.exit(int(found[2]))
+    elif action == "shot":
+        from PIL import Image
+        monitor(args[0], f"screendump {os.path.abspath(args[0])}/screen.ppm")
+        time.sleep(0.6)
+        Image.open(f"{args[0]}/screen.ppm").save(args[1], optimize=True)
+    elif action == "key":
+        for key in args[1:]:
+            monitor(args[0], f"sendkey {key}")
+    elif action == "click":
+        from PIL import Image
+        monitor(args[0], f"screendump {os.path.abspath(args[0])}/screen.ppm")
+        time.sleep(0.6)
+        w, h = Image.open(f"{args[0]}/screen.ppm").size
+        monitor(args[0], f"mouse_move {int(int(args[1]) * 32767 / w)} {int(int(args[2]) * 32767 / h)}")
+        time.sleep(0.5)
+        for _ in range(int(args[3]) if len(args) > 3 else 1):
+            monitor(args[0], "mouse_button 1", "mouse_button 0")
+    elif action == "stop":
+        os.kill(int(open(f"{args[0]}/pid").read()), signal.SIGTERM)
+    else:
+        sys.exit(__doc__)
+
+
+main()

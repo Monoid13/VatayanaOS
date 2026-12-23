@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Run Windows Program
+Exec=vatayana-run-exe %f
+Icon=application-x-ms-dos-executable
+MimeType=application/x-ms-dos-executable;application/x-msdos-program;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;
+NoDisplay=true

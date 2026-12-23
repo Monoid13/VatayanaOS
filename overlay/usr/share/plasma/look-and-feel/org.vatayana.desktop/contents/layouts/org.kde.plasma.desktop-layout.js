@@ -1,4 +1,4 @@
-// The Fenestra desktop: one taskbar along the bottom of the screen.
+// The Vatayana desktop: one taskbar along the bottom of the screen.
 //   [            ][Start][pinned and open apps][            ][tray][clock][show desktop]
 // The two stretchy spacers keep the Start button and apps in the middle.
 
@@ -11,7 +11,12 @@ panel.addWidget("org.kde.plasma.panelspacer");
 
 var start = panel.addWidget("org.kde.plasma.kickoff");
 start.currentConfigGroup = ["General"];
-start.writeConfig("icon", "fenestra-start");
+start.writeConfig("icon", "vatayana-start");
+start.writeConfig("favorites", [               // pinned apps
+    "preferred://browser", "org.kde.dolphin.desktop", "org.kde.discover.desktop", "systemsettings.desktop",
+    "vatayana-word.desktop", "vatayana-excel.desktop", "vatayana-powerpoint.desktop", "vatayana-outlook.desktop",
+    "libreoffice-writer.desktop", "libreoffice-calc.desktop", "org.kde.plasma-systemmonitor.desktop", "org.kde.kcalc.desktop"
+]);
 start.writeConfig("favoritesDisplay", 0);      // pinned apps as a grid of tiles
 start.writeConfig("applicationsDisplay", 1);   // "All apps" as a list
 start.writeConfig("showActionButtonCaptions", true);
@@ -39,11 +44,11 @@ clock.writeConfig("use24hFormat", 0);          // follow the language's usual cl
 
 panel.addWidget("org.kde.plasma.showdesktop");
 
-// The desktop: the Fenestra wallpaper, and icons you can double-click.
+// The desktop: the Vatayana wallpaper, and icons you can double-click.
 var desktops = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktops.length; i++) {
     var d = desktops[i];
     d.wallpaperPlugin = "org.kde.image";
     d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    d.writeConfig("Image", "file:///usr/share/wallpapers/Fenestra/");
+    d.writeConfig("Image", "file:///usr/share/wallpapers/Vatayana/");
 }

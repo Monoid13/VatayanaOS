@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Excel (Microsoft 365)
+GenericName=Microsoft 365
+Comment=Work with spreadsheets in Microsoft Excel on the web
+Exec=vatayana-office excel
+Icon=x-office-spreadsheet
+Categories=Office;
+Keywords=Microsoft;Office;365;

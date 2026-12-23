@@ -1,5 +1,5 @@
 [KDE]
-LookAndFeelPackage=org.fenestra.desktop
+LookAndFeelPackage=org.vatayana.desktop
 # Open files and folders with a double-click, not a single click.
 SingleClick=false
 widgetStyle=Breeze

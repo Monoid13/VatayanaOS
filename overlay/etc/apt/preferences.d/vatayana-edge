@@ -1,0 +1,8 @@
+# Microsoft's download source may supply Edge, and nothing else.
+Package: *
+Pin: origin packages.microsoft.com
+Pin-Priority: -1
+
+Package: microsoft-edge-stable
+Pin: origin packages.microsoft.com
+Pin-Priority: 500
