@@ -2,6 +2,6 @@
 Type=Application
 Name=Welcome to Vatayana
 Exec=vatayana-welcome --first-run
-Icon=vatayana-start
+Icon=vatayana-welcome
 OnlyShowIn=KDE;
 X-KDE-autostart-phase=2

@@ -4,6 +4,6 @@ Name=OneDrive
 GenericName=Microsoft 365
 Comment=Your files in Microsoft OneDrive
 Exec=vatayana-office onedrive
-Icon=folder-cloud
+Icon=vatayana-onedrive
 Categories=Office;
 Keywords=Microsoft;Office;365;

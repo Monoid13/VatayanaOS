@@ -3,6 +3,6 @@ Type=Application
 Name=Welcome to Vatayana
 Comment=Choose a layout and colours, set up your apps, and stay safe
 Exec=vatayana-welcome
-Icon=vatayana-start
+Icon=vatayana-welcome
 Categories=Qt;KDE;Settings;
 Keywords=layout;theme;dark;light;colour;color;appearance;welcome;look;

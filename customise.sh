@@ -61,9 +61,38 @@ find /usr/share/icons/Papirus* -type l \( -lname 'folder-blue*' -o -lname 'user-
     if [ -e "$(dirname "$link")/$yellow" ]; then ln -sf "$yellow" "$link"; fi
 done
 rm -f /usr/share/icons/Papirus*/icon-theme.cache
-# The file manager gets a folder as its icon. This copy is found before the original, so updates don't undo it.
+
+echo "-- Plain names for the everyday apps"
+# "Files" says more than "Dolphin". These copies are found before the originals, so updates don't
+# undo them. Searching for the old name still works, and other languages keep their own names.
 mkdir -p /usr/local/share/applications
-sed 's/^Icon=.*/Icon=folder/' /usr/share/applications/org.kde.dolphin.desktop > /usr/local/share/applications/org.kde.dolphin.desktop
+while IFS='|' read -r app name; do
+    original=/usr/share/applications/$app.desktop
+    [ -f "$original" ] || { echo "No $original to rename" >&2; exit 1; }
+    old=$(sed -n 's/^Name=//p' "$original" | head -1)
+    awk -v name="$name" -v old="$old" '
+        /^\[/ { main = ($0 == "[Desktop Entry]"); print; if (main) print "X-KDE-Keywords=" old; next }
+        main && /^Name=/ { print "Name=" name; next }
+        main && /^Name\[en/ { next }
+        main && /^X-KDE-Keywords=/ { next }
+        main && /^Keywords=/ { sub(/^Keywords=/, "Keywords=" old ";"); keywords = 1 }
+        { print }' "$original" > "/usr/local/share/applications/$app.desktop"
+done <<'NAMES'
+org.kde.dolphin|Files
+org.kde.discover|App Store
+systemsettings|Settings
+org.kde.kcalc|Calculator
+org.kde.konsole|Terminal
+org.kde.kate|Text Editor
+org.kde.gwenview|Photos
+org.kde.okular|PDF Reader
+org.kde.spectacle|Screenshot
+org.kde.elisa|Music
+org.kde.haruna|Videos
+org.kde.ark|Zip Files
+org.kde.kdeconnect.app|Phone Connect
+org.kde.partitionmanager|Disks
+NAMES
 
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana

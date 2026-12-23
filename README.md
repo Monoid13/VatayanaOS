@@ -10,6 +10,7 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 
 - **Three layouts, one click apart.** *Modern* (Start and apps in the middle), *Classic* (Start on the left, named windows) and *Dock* (a bar on top, apps in a dock).
 - **Light or dark**, with eight accent colours that apply everywhere at once.
+- **Its own icons and plain names.** A matching set of original app icons, and apps called what they do: *Files*, *Calculator*, *Photos*, *App Store*. Searching for the old names, like "Dolphin", still works.
 - **A Welcome app** that opens the first time, for choosing the look, setting up apps, connecting a phone and checking safety.
 - **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all.
@@ -88,8 +89,9 @@ It goes straight to the desktop, where the Welcome app has an **Install** button
 | `overlay/` | Files copied into the system: layouts, the Welcome app, launchers, pictures, settings |
 | `tools/check-system.sh` | The checks described under Security |
 | `tools/vm.py` | Starts an ISO in QEMU, runs commands inside it and takes screenshots |
+| `tools/make-icons.py` | Draws the icon set |
 | `tools/make-wallpaper.py` | Renders the golden sea wallpaper |
 
 ## Credits
 
-Built on [Kubuntu](https://kubuntu.org), [KDE Plasma](https://kde.org/plasma-desktop/), [Wine](https://www.winehq.org), the [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) icons and the [Inter](https://rsms.me/inter/) font. Vatayana isn't made by, or connected with, Canonical, KDE or Microsoft. "Windows" and "Microsoft 365" are trademarks of Microsoft, used here only to describe what Vatayana feels like and works with.
+Built on [Kubuntu](https://kubuntu.org), [KDE Plasma](https://kde.org/plasma-desktop/), [Wine](https://www.winehq.org), the [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) icons (for everything Vatayana doesn't draw itself) and the [Inter](https://rsms.me/inter/) font. Vatayana isn't made by, or connected with, Canonical, KDE or Microsoft. "Windows" and "Microsoft 365" are trademarks of Microsoft, used here only to describe what Vatayana feels like and works with.

@@ -29,5 +29,7 @@ grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.kde.plasma.kickoff/c
 has "the Welcome app is there" usr/bin/vatayana-welcome
 [ "$(readlink "$ROOT/etc/alternatives/default.plymouth")" = /usr/share/plymouth/themes/vatayana/vatayana.plymouth ]; check "the start-up screen is Vatayana's" $?
 grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?
+has "Vatayana's icons are there" usr/share/icons/Vatayana/scalable/apps/vatayana-word.svg
+grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "the everyday apps have plain names" $?
 none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); [ -x "$ROOT/usr/bin/$p" ] || echo "$f"; done)"
 exit $bad

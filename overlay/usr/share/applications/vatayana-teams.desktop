@@ -4,6 +4,6 @@ Name=Teams
 GenericName=Microsoft 365
 Comment=Chat and meetings in Microsoft Teams on the web
 Exec=vatayana-office teams
-Icon=system-users
+Icon=vatayana-teams
 Categories=Office;
 Keywords=Microsoft;Office;365;

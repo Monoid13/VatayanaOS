@@ -306,7 +306,7 @@ class Welcome(QWidget):
         items += [
             action("preferences-desktop-theme", "Make it yours", "Choose a layout, light or dark, and a colour.",
                    "Choose", self.go("look")),
-            action("x-office-document", "Set up your apps", "Microsoft 365, the app store, and Windows programs.",
+            action("vatayana-word", "Set up your apps", "Microsoft 365, the app store, and Windows programs.",
                    "Set up", self.go("apps")),
             action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
                    "Connect", lambda: start("kdeconnect-app")),
@@ -369,7 +369,7 @@ class Welcome(QWidget):
     def use_colours(self, *_):
         dark = self.modes.checkedId() == 1
         accent = QColor(ACCENTS[max(self.accents.checkedId(), 0)][1])
-        save("kdeglobals", "Icons", "Theme", "Papirus-Dark" if dark else "Papirus")
+        save("kdeglobals", "Icons", "Theme", "Vatayana-Dark" if dark else "Vatayana")
         save("kdeglobals", "General", "AccentColor", f"{accent.red()},{accent.green()},{accent.blue()}")
         # Everything takes on the saved accent when the colour scheme changes, and only then. So each
         # look comes as identical twins, and we switch to the one that isn't in use.
@@ -381,10 +381,10 @@ class Welcome(QWidget):
     def apps_page(self):
         return page(
             heading("Apps"),
-            action("x-office-document", "Microsoft 365",
+            action("vatayana-word", "Microsoft 365",
                    "Word, Excel, PowerPoint, Outlook and Teams as web apps, in windows of their own. "
                    "Needs a Microsoft account and the internet.", "Open", lambda: start("vatayana-office", "home")),
-            action("libreoffice-writer", "LibreOffice",
+            action("libreoffice-startcenter", "LibreOffice",
                    "Works offline, and opens and saves Word, Excel and PowerPoint files.", "Open",
                    lambda: start("libreoffice")),
             action("plasmadiscover", "App store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
@@ -424,7 +424,7 @@ def main():
     app = QApplication(sys.argv[:1])
     app.setApplicationName("vatayana-welcome")
     app.setDesktopFileName("vatayana-welcome")
-    app.setWindowIcon(QIcon.fromTheme("vatayana-start"))
+    app.setWindowIcon(QIcon.fromTheme("vatayana-welcome"))
     first = args[args.index("--page") + 1] if "--page" in args[:-1] else "welcome"
     window = Welcome(first)
     space = app.primaryScreen().availableGeometry()
