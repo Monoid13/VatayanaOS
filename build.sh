@@ -96,6 +96,7 @@ sed -i 's/^LookAndFeelPackage=.*/LookAndFeelPackage=org.vatayana.desktop/' \
 
 # The installer: Vatayana's name and pictures, and straight to the desktop when trying it.
 sed -i 's/^branding: .*/branding: vatayana/' root/etc/calamares/settings.conf
+sed -i 's/"kubuntu_boot"/"vatayana_boot"/; s/"kubuntu_2404"/"vatayana"/' root/etc/calamares/modules/partition.conf
 sed -i '/^\(Name\|GenericName\|Comment\)/s/Kubuntu 24.04 LTS/Vatayana/; s/Kubuntu/Vatayana/g; s/^Icon=.*/Icon=system-software-install/' \
     root/usr/share/applications/kubuntu-calamares.desktop
 sed -i 's|^Exec=.*|Exec=/usr/libexec/vatayana/start-live|' root/usr/share/xsessions/kubuntu-live-environment.desktop
