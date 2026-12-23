@@ -31,6 +31,8 @@ echo "-- Adding software"
 #   flatpak:      thousands more apps in Discover, the app store
 #   crosextra:    stand-ins for Calibri and Cambria, so Office documents keep their layout
 #   kclock...:    a clock, screen recorder, camera, disk space viewer and colour picker
+#   hplip...:     drivers for older printers;  hunspell...: British spelling
+#   earlyoom:     closes the biggest app when memory runs out, before everything freezes
 #   onboard:      a keyboard on the screen
 #   tesseract-ocr, xclip: read text off the screen, and copy it
 #   timeshift:    restore points, to undo a bad change to the system
@@ -44,7 +46,9 @@ apt install -qq --no-install-recommends \
     papirus-icon-theme fonts-inter \
     timeshift \
     kclock simplescreenrecorder kamoso filelight kcolorchooser \
-    tesseract-ocr xclip onboard
+    tesseract-ocr xclip onboard \
+    printer-driver-all hplip \
+    earlyoom hunspell-en-gb hyphen-en-gb
 
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
@@ -60,6 +64,13 @@ sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf        # firewall on: noth
 # This service listens to the whole network for printers and has had serious
 # holes. Modern printers are found without it.
 systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.service
+
+echo "-- Keeping it running and up to date"
+# Never close the desktop itself, only the app that's using the memory.
+cat > /etc/default/earlyoom <<'OOM'
+EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_x11|kwin_wayland|Xorg|Xwayland|sddm|sddm-helper|kded5|systemd|dbus-daemon|qemu-system-x86)$'"
+OOM
+systemctl enable -q earlyoom.service vatayana-app-updates.timer
 
 echo "-- Golden folders, to go with the golden sea"
 # Papirus has folders in many colours; "folder" is a shortcut to the blue one. Point it at yellow.

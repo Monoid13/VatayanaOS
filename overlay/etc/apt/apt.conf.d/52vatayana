@@ -1,0 +1,4 @@
+// If Edge is installed, its security updates install by themselves too.
+Unattended-Upgrade::Origins-Pattern {
+	"origin=edge stable,label=edge stable,site=packages.microsoft.com";
+};

@@ -1,0 +1,14 @@
+[Unit]
+Description=Update apps from Flathub
+Wants=network-online.target
+After=network-online.target
+ConditionACPower=true
+ConditionPathExists=/var/lib/flatpak/repo
+# Not when running from the USB stick
+ConditionPathExists=!/cdrom/casper
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak update --system --noninteractive --assumeyes
+Nice=15
+IOSchedulingClass=idle

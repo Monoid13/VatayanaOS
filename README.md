@@ -14,6 +14,8 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 - **A Welcome app** that opens the first time, for choosing the look, setting up apps, connecting a phone and checking safety.
 - **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all. If it's the installer for something like Zoom, Spotify or Chrome, Vatayana offers the version made for this system instead.
+- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video.
+- **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Screen Recorder, Camera, Disk Space, Colour Picker and an on-screen keyboard.
 - **Restore points**, to go back if an update or a change to the system goes wrong, and scheduled backups of your own files.
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
@@ -40,7 +42,20 @@ The Welcome app's **Office** page puts every option in one place:
 | **Microsoft 365** web apps | The real Word, Excel, PowerPoint, Outlook, OneDrive and Teams | Internet and a Microsoft account (a free one covers Word, Excel and PowerPoint) |
 | **LibreOffice** (installed) | Working offline | Nothing |
 | **ONLYOFFICE** (app store) | Looking and working the most like Microsoft Office, offline | A free download |
-| **Windows in a window**, with Boxes | The full desktop Office, for things like VBA macros | Your own Windows and Office licences, about 60 GB, and a computer with virtualisation switched on |
+| **Office on this computer** | The full desktop Word, Excel, PowerPoint and Outlook, offline, with macros | Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better), 60 GB free, and a computer with virtualisation switched on |
+
+### Office on this computer
+
+Desktop Office only runs on Windows, so Vatayana runs a real Windows hidden in the background, and shows each Office app in an ordinary window. It uses [WinApps](https://github.com/winapps-org/winapps) and [dockur/windows](https://github.com/dockur/windows). Open the Welcome app, then **Office**, then **Office on this computer**. It checks your computer, sends you to Microsoft's page for the Windows file, and does the rest by itself in about an hour.
+
+Good to know:
+
+- **It hasn't been tested with a real Windows yet.** The setup, the launcher and opening files were tested with a stand-in, because the test machine can't run Windows. The first run on a real computer may turn up problems.
+- Windows comes only from the file you download from Microsoft. Office comes from Microsoft too, and its signature is checked before it runs.
+- Office can open files in your home folder and on USB drives. That means anything running in that Windows can too.
+- Your account is allowed to use Docker, so programs you run could change the system without asking for your password. Skip this option if that worries you.
+- Other computers can't connect to that Windows.
+- To undo it, open **Office on this computer** again and choose **Remove**. Docker and FreeRDP stay installed.
 
 ## Security
 

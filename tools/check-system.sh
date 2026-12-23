@@ -26,6 +26,11 @@ has "restore points are there" usr/bin/timeshift
 for f in install-winapps-tools; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
 has "text can be read off the screen" usr/bin/tesseract
 has "local Office can be set up" usr/bin/vatayana-local-office
+has "older printers have drivers" usr/bin/hp-info
+has "a full memory won't freeze the computer" etc/systemd/system/multi-user.target.wants/earlyoom.service
+has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
+has "the Network app is there" usr/bin/vatayana-network
+has "there's an on-screen keyboard" usr/bin/onboard
 has "the app store can use Flatpak" usr/bin/flatpak
 has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
