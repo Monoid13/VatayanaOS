@@ -12,7 +12,7 @@ deb http://archive.ubuntu.com/ubuntu noble-security main restricted universe mul
 SOURCES
 apt() {
     apt-get -y -o Dir::Etc::SourceList=/tmp/build-sources.list -o Dir::Etc::SourceParts=/dev/null \
-        -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Dpkg::Use-Pty=0 -o Dpkg::Options::=--force-confold "$@"
+        -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Dpkg::Use-Pty=0 -o Dpkg::Options::=--force-unsafe-io -o Dpkg::Options::=--force-confold "$@"
 }
 
 # Nothing should try to start while we're only preparing files.
@@ -36,7 +36,8 @@ apt install -qq --no-install-recommends \
     flatpak plasma-discover-backend-flatpak \
     fonts-crosextra-carlito fonts-crosextra-caladea \
     exfatprogs unar \
-    libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly
+    libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly \
+    papirus-icon-theme fonts-inter
 
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
@@ -53,6 +54,14 @@ sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf        # firewall on: noth
 # holes. Modern printers are found without it.
 systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.service
 
+echo "-- Setting the start-up screen"
+theme=/usr/share/plymouth/themes/vatayana
+for picture in /usr/share/plymouth/themes/spinner/*.png; do      # the spinner, locks and arrows
+    [ -e "$theme/$(basename "$picture")" ] || cp "$picture" "$theme/"
+done
+update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$theme/vatayana.plymouth" 200
+update-alternatives --set default.plymouth "$theme/vatayana.plymouth"
+
 echo "-- Making the start-up files for the ISO"
 CASPER_GENERATE_UUID=1 update-initramfs -u -k "$newest"
 echo "$newest" > /tmp/kernel-version
@@ -64,5 +73,7 @@ echo "$left updates left"
 
 echo "-- Tidying up"
 rm -f /usr/sbin/policy-rc.d /tmp/build-sources.list
+: > /etc/machine-id                   # or every computer would share one identity
+rm -f /var/lib/dbus/machine-id && ln -s /etc/machine-id /var/lib/dbus/machine-id
 rm -rf /var/lib/apt/lists/* && mkdir -p /var/lib/apt/lists/partial
 rm -f /var/log/apt/* /var/log/dpkg.log /var/log/alternatives.log

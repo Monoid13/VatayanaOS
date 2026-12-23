@@ -5,10 +5,13 @@ widgetStyle=Breeze
 ColorScheme=BreezeLight
 
 [kdeglobals][Icons]
-Theme=breeze
+Theme=Papirus
 
 [plasmarc][Theme]
-name=breeze-light
+name=default
+
+[Wallpaper]
+Image=Vatayana
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors
@@ -21,4 +24,4 @@ library=org.kde.breeze
 theme=Breeze
 
 [KSplash]
-Theme=org.kde.Breeze
+Theme=org.vatayana.desktop

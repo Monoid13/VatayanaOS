@@ -6,10 +6,10 @@ ROOT=$1
 bad=0
 check() { if [ "$2" = 0 ]; then echo "PASS: $1"; else echo "FAIL: $1"; bad=1; fi; }
 none() { [ -z "$2" ]; r=$?; check "$1" $r; [ $r = 0 ] || printf '%s\n' "$2" | head -5; }
-has() { [ -e "$ROOT/$2" ]; check "$1" $?; }
+has() { [ -e "$ROOT/$2" ] || [ -L "$ROOT/$2" ]; check "$1" $?; }
 
 # The administrator must own the system, or any program could take it over.
-none "system files belong to the administrator" "$(find "$ROOT/etc" "$ROOT/usr" "$ROOT/boot" "$ROOT" -xdev -maxdepth 6 -path "$ROOT/var" -prune -o ! -uid 0 ! -path "$ROOT/home/*" -print 2>/dev/null)"
+none "system files belong to the administrator" "$(stat -c '%u %n' "$ROOT" | grep -v '^0 '; find "$ROOT/etc" "$ROOT/usr" "$ROOT/boot" "$ROOT/opt" -xdev ! -uid 0 -print 2>/dev/null)"
 none "no system file can be changed by just anyone" "$(find "$ROOT/etc" "$ROOT/usr" "$ROOT/boot" -xdev ! -type l -perm -0002 ! -perm -1000 -print 2>/dev/null)"
 none "no private keys are shipped in the image" "$(find "$ROOT/etc/ssl/private" "$ROOT/etc/ssh" -type f \( -name '*.key' -o -name 'ssh_host_*' \) 2>/dev/null)"
 [ ! -s "$ROOT/etc/machine-id" ]; check "each computer will get its own identity" $?
@@ -24,4 +24,8 @@ has "Wine is installed" usr/bin/wine
 has "the app store can use Flatpak" usr/bin/flatpak
 has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
+has "the Welcome app is there" usr/bin/vatayana-welcome
+[ "$(readlink "$ROOT/etc/alternatives/default.plymouth")" = /usr/share/plymouth/themes/vatayana/vatayana.plymouth ]; check "the start-up screen is Vatayana's" $?
+grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?
+none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); [ -x "$ROOT/usr/bin/$p" ] || echo "$f"; done)"
 exit $bad

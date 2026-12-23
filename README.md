@@ -1,111 +1,93 @@
 # Vatayana
 
-**Vatayana** (वातायन, Sanskrit for "window": literally "the way the wind comes in") is Ubuntu set up to feel as familiar as possible to someone used to Windows. It's built on **Kubuntu 24.04 LTS**, which is Ubuntu with the KDE Plasma desktop, and changes how the desktop looks and behaves. Everything underneath is standard Kubuntu, so updates, apps and the installer all work as normal.
+**Vatayana** (वातायन, Sanskrit for "window": literally "the way the wind comes in") is Ubuntu set up to feel familiar to anyone who has used Windows. It's built on **Kubuntu 24.04 LTS**, which is Ubuntu with the KDE Plasma desktop.
 
-Vatayana copies the *layout and habits* of Windows, not Microsoft's name, logos or artwork. Its Start icon and wallpaper are original.
+It copies the *layout and habits* of Windows, not Microsoft's name, logos or artwork. Its mark and wallpaper are original.
 
-![The Vatayana desktop: a taskbar along the bottom with the Start button and pinned apps in the middle, and desktop icons for Recycle Bin, This Computer and My Files](docs/desktop.png)
+![The Vatayana desktop](docs/desktop.png)
 
-![The Start menu, opened with the Windows-logo key: pinned apps as tiles, a search box, app categories, and Sleep, Restart and Shut Down](docs/start-menu.png)
+## What you get
 
-![The file manager, opened with Windows-logo key + E, showing the home folder with its path as editable text](docs/file-manager.png)
+- **Three layouts, one click apart.** *Modern* (Start and apps in the middle), *Classic* (Start on the left, named windows) and *Dock* (a bar on top, apps in a dock).
+- **Light or dark**, with eight accent colours.
+- **A Welcome app** that opens the first time, for choosing the look, setting up apps, connecting a phone and checking safety.
+- **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
+- **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all.
+- **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
+- **Documents that just open.** LibreOffice saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
+- **Safer from the start:** see [Security](#security).
 
-*Screenshots from the live ISO, booted in QEMU.*
+![The Start menu](docs/start-menu.png)
 
-## What's different from Kubuntu
+![Choosing a layout, light or dark, and a colour](docs/look.png)
 
-| | Vatayana |
-|---|---|
-| **Taskbar** | Along the bottom. The Start button and your apps sit in the middle; the system tray, clock (with the date) and a "show desktop" strip are on the right |
-| **Start menu** | Opens with the Windows-logo key. Pinned apps as tiles, with "All apps" as a list and a search box |
-| **Pinned apps** | File manager, web browser, text editor, terminal and Settings |
-| **Windows** | Minimise, maximise and close buttons on the right, in that order. Double-click a title bar to maximise. Drag a window to an edge to snap it |
-| **Alt+Tab** | Shows big previews of every open window |
-| **Clicking** | Double-click to open files and folders |
-| **Desktop** | "This Computer", "My Files" and "Recycle Bin" icons |
-| **File manager** | The address bar shows the folder path as text you can type in |
-| **Look** | A light theme, a blue wallpaper of soft ribbons of light, the same wallpaper on the lock screen |
-| **Name** | "Vatayana" in the boot menu and in System Settings → About this System |
+## Microsoft 365
 
-### Keyboard shortcuts
+Microsoft doesn't make desktop Office for Linux, and the desktop version of Microsoft 365 doesn't run reliably through Wine. What works is **Microsoft's own web versions** of Word, Excel, PowerPoint, Outlook, OneDrive and Teams. They need a Microsoft account and an internet connection.
 
-The Windows-logo key is called **Meta** in KDE.
+The first time you open one, Vatayana offers to install **Microsoft Edge**, which shows each app in its own window. Edge isn't included in the ISO: it's downloaded from Microsoft, checked against Microsoft's signature, and under Microsoft's licence. You can say no and use Firefox.
 
-| Keys | Does |
-|---|---|
-| Meta | Open the Start menu |
-| Meta+E | Open the file manager |
-| Meta+D | Show the desktop |
-| Meta+L | Lock the screen |
-| Meta+R | The Run box (type a program's name) |
-| Meta+I | Settings |
-| Meta+↑ / Meta+↓ | Maximise / minimise the window |
-| Meta+← / Meta+→ | Snap the window to the left / right half of the screen |
-| Meta+Shift+S | Screenshot of an area you choose |
-| Ctrl+Shift+Esc | System Monitor (like Task Manager) |
-| Alt+Tab | Switch between windows |
+If you need something only desktop Office has, such as VBA macros, the dependable way is Windows in a virtual machine, with its own licence.
 
-### Not changed (yet)
+## Security
 
-- The **welcome screen** before the live desktop ("Try Kubuntu" / "Install Kubuntu"), the **installer** and the **"Install Kubuntu" desktop icon** still say Kubuntu. They come from separate Kubuntu programs, and an installed system won't show them again.
-- The **apps** are KDE's: Dolphin as the file manager, Kate for text, Konsole as the terminal, Firefox as the browser. No Microsoft apps are included, and nothing extra is installed, so the ISO is the same size as Kubuntu's.
+Compared with the Kubuntu ISO it starts from, Vatayana:
+
+- **installs every available update** while the ISO is being built, including the kernel. When this was written, that was 369 packages, 295 of them security updates;
+- **turns the firewall on**, so nothing can connect in uninvited;
+- **turns off `cups-browsed`**, which listens to the network for printers and has had serious security holes. Modern printers are found without it;
+- **limits Microsoft's download source to Edge alone**, so it can't replace any other part of the system;
+- **checks itself:** `tools/check-system.sh` looks for wrongly owned files, private keys left in the image, a shared machine identity and other mistakes, and stops the build if it finds any.
+
+An ISO gets out of date from the day it's made. Installed computers fetch security updates by themselves, and building the ISO again picks up everything new.
 
 ## Building the ISO
 
-You need [Docker](https://www.docker.com/), about **25 GB** of free space, and an internet connection (the build downloads the official Kubuntu ISO, about 5.5 GB, and checks it's genuine).
+You need [Docker](https://www.docker.com/), about **30 GB** of free space, and an internet connection.
 
 ```bash
 docker build -t vatayana-builder .
 ```
 
 ```bash
-docker run --rm -v "$PWD":/vatayana vatayana-builder
+docker run --rm --cap-add SYS_ADMIN --security-opt apparmor=unconfined -v "$PWD":/vatayana vatayana-builder
 ```
 
-When it's done, you'll have `vatayana-24.04-amd64.iso` in this folder. A second build reuses the downloaded Kubuntu ISO, kept in `work/`.
-
-On Ubuntu or Debian you can also run it directly, as root, after installing `curl`, `squashfs-tools` and `xorriso`:
-
-```bash
-sudo ./build.sh
-```
+The extra options let the build install software *inside* the unpacked system. You get `vatayana-24.04-amd64.iso` in this folder. Downloads are kept in `work/`, so building again is quicker.
 
 ## Trying it
 
-- **In a virtual machine** (VirtualBox, GNOME Boxes, virt-manager...): make a new machine with at least 4 GB of memory and boot it from the ISO.
-- **On a real computer:** write the ISO to a USB stick (at least 8 GB) with a tool like [balenaEtcher](https://etcher.balena.io/) or Ubuntu's Startup Disk Creator, then start the computer from the stick.
+- **In a virtual machine** (VirtualBox, GNOME Boxes, virt-manager): give it at least 4 GB of memory and boot it from the ISO.
+- **On a real computer:** write the ISO to a USB stick of 8 GB or more with a tool like [balenaEtcher](https://etcher.balena.io/), then start the computer from it.
 
-Choose **Try or Install Vatayana**. You'll get the live desktop, and the installer is on it if you want to keep it. A computer installed this way keeps the Vatayana layout, because it's built into the system's defaults.
+It goes straight to the desktop, where the Welcome app has an **Install** button. **Back up first** if there's anything on the computer you want to keep.
 
-To check a build without a screen, `tools/test-boot.sh` boots the ISO in QEMU and saves a screenshot every minute:
+## Handy keys
 
-```bash
-tools/test-boot.sh vatayana-24.04-amd64.iso shots 20
-```
+| Keys | Does |
+|---|---|
+| Windows | Start menu |
+| Windows+E | Files |
+| Windows+D | Show the desktop |
+| Windows+L | Lock |
+| Windows+R | Run |
+| Windows+I | Settings |
+| Windows+arrows | Snap, maximise or minimise the window |
+| Windows+Shift+S | Screenshot of part of the screen |
+| Ctrl+Shift+Esc | System Monitor (like Task Manager) |
+| Alt+Tab | Switch windows |
 
-## How it works
+## What's in this folder
 
-`build.sh` doesn't rebuild Ubuntu from scratch. It takes the official Kubuntu ISO and changes only what it needs to:
-
-1. **Download and check** the Kubuntu ISO against its published checksum.
-2. **Unpack** the system inside it (`casper/filesystem.squashfs`, about 8 GB unpacked).
-3. **Copy in** everything in `overlay/`:
-   - `usr/share/plasma/look-and-feel/org.vatayana.desktop/`: a Plasma *look-and-feel* package. Its layout script builds the taskbar, Start menu and desktop the first time someone logs in.
-   - `etc/xdg/`: system-wide defaults for windows, clicking, the theme, the file manager and the lock screen. Kubuntu keeps its own defaults in a folder read *after* `/etc/xdg`, so these win one setting at a time, and Kubuntu's other choices stay.
-   - `etc/skel/`: what every new user starts with, namely the keyboard shortcuts and desktop icons.
-   - The wallpaper, drawn by `tools/make-wallpaper.py`, and the Start icon.
-4. **Pack the system up** again, and update the ISO's checksums and boot menu.
-5. **Make the new ISO** with `xorriso`, copying Kubuntu's boot setup exactly, so it starts on both older (BIOS) and newer (UEFI) computers.
-
-## Changing it
-
-- **The taskbar and desktop:** `overlay/usr/share/plasma/look-and-feel/org.vatayana.desktop/contents/layouts/org.kde.plasma.desktop-layout.js`. For example, take out the first `panelspacer` line to move the Start button to the left, as in older versions of Windows.
-- **Pinned apps:** the `launchers` list in the same file.
-- **Shortcuts:** `overlay/etc/skel/.config/kglobalshortcutsrc`.
-- **The wallpaper:** `python3 tools/make-wallpaper.py overlay/usr/share/wallpapers/Vatayana/contents/images/1920x1080.jpg` (edit the colours at the top of the script).
-
-Then build again.
+| | |
+|---|---|
+| `build.sh` | Downloads Kubuntu, unpacks it, changes it, checks it, and makes the new ISO |
+| `customise.sh` | Runs inside the system: updates, extra software, security settings |
+| `overlay/` | Files copied into the system: layouts, the Welcome app, launchers, pictures, settings |
+| `tools/check-system.sh` | The checks described under Security |
+| `tools/vm.py` | Starts an ISO in QEMU, runs commands inside it and takes screenshots |
+| `tools/make-wallpaper.py` | Renders the golden sea wallpaper |
 
 ## Credits
 
-Built on [Kubuntu](https://kubuntu.org) and [KDE Plasma](https://kde.org/plasma-desktop/). Vatayana is not made by, or connected with, Canonical, KDE or Microsoft. "Windows" is a trademark of Microsoft, mentioned here only to describe the kind of desktop Vatayana aims to feel like.
+Built on [Kubuntu](https://kubuntu.org), [KDE Plasma](https://kde.org/plasma-desktop/), [Wine](https://www.winehq.org), the [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) icons and the [Inter](https://rsms.me/inter/) font. Vatayana isn't made by, or connected with, Canonical, KDE or Microsoft. "Windows" and "Microsoft 365" are trademarks of Microsoft, used here only to describe what Vatayana feels like and works with.

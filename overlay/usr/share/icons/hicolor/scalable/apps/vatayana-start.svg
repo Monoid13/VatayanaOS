@@ -1,13 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Vatayana's own Start icon: an open window frame on a blue tile. -->
+  <!-- Vatayana's own mark: an arched window looking out over a golden sea. -->
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3fa0ff"/>
-      <stop offset="1" stop-color="#0a5bd8"/>
-    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9780f"/><stop offset="1" stop-color="#ffd978"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8690c"/><stop offset="1" stop-color="#5e2f05"/></linearGradient>
+    <clipPath id="arch"><path d="M10 60V28a22 22 0 0 1 44 0v32z"/></clipPath>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#tile)"/>
-  <rect x="15" y="17" width="34" height="30" rx="4" fill="none" stroke="#ffffff" stroke-width="4"/>
-  <line x1="15" y1="26" x2="49" y2="26" stroke="#ffffff" stroke-width="4"/>
-  <circle cx="21" cy="21.5" r="1.6" fill="#ffffff"/>
+  <g clip-path="url(#arch)">
+    <rect x="8" y="4" width="48" height="36" fill="url(#sky)"/>
+    <circle cx="32" cy="33" r="9" fill="#fff6d8"/>
+    <path d="M8 38q6-4 12 0t12 0 12 0 12 0v24H8z" fill="url(#sea)"/>
+    <path d="M8 47q6-4 12 0t12 0 12 0 12 0" fill="none" stroke="#ffcf66" stroke-width="3" stroke-opacity=".85"/>
+    <path d="M14 55q6-4 12 0t12 0 12 0" fill="none" stroke="#ffcf66" stroke-width="2.5" stroke-opacity=".55"/>
+  </g>
+  <path d="M10 60V28a22 22 0 0 1 44 0v32z" fill="none" stroke="#7a3f06" stroke-width="4" stroke-linejoin="round"/>
 </svg>

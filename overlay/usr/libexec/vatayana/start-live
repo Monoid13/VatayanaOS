@@ -1,0 +1,10 @@
+#!/bin/sh
+# Starts the desktop when Vatayana runs from a disc or USB stick. Kubuntu shows
+# a "Try or Install" screen first; here the Welcome app offers that instead.
+export XDG_SESSION_CLASS=user XDG_SESSION_DESKTOP=KDE DESKTOP_SESSION=plasma
+if grep -q 'oem-config/enable=true' /proc/cmdline; then
+    kwin_x11 &
+    sudo -E /usr/bin/calamares-launch-oem
+    killall kwin_x11
+fi
+exec startplasma-x11

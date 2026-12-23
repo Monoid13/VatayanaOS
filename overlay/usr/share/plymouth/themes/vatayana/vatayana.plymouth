@@ -1,0 +1,40 @@
+[Plymouth Theme]
+Name=Vatayana
+Description=Vatayana's mark over a quiet spinner
+ModuleName=two-step
+
+[two-step]
+Font=Inter 12
+TitleFont=Inter 26
+ImageDir=/usr/share/plymouth/themes/vatayana
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.6
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.72
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.42
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x1c0f03
+BackgroundEndColor=0x1c0f03
+ProgressBarBackgroundColor=0x5a3a14
+ProgressBarForegroundColor=0xffd27a
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates...
+SubTitle=Please keep the computer on

@@ -1,0 +1,426 @@
+#!/usr/bin/python3
+"""Welcome to Vatayana: choose how the desktop looks, set up apps, stay safe.
+
+  vatayana-welcome                open the app
+  vatayana-welcome --first-run    open it only the first time someone logs in
+  vatayana-welcome --page NAME    start on a page: welcome, look, apps or safety
+"""
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from PyQt5.QtCore import QProcess, QRectF, QSize, Qt
+from PyQt5.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
+from PyQt5.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFrame, QGridLayout, QHBoxLayout, QLabel,
+                             QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSizePolicy,
+                             QStackedWidget, QVBoxLayout, QWidget)
+
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+SEEN = CONFIG / "vatayana-welcome-seen"
+WALLPAPER = "/usr/share/wallpapers/Vatayana/contents/images/1920x1080.jpg"
+
+LAYOUTS = [
+    ("org.vatayana.desktop", "Modern", "Start and apps in the middle"),
+    ("org.vatayana.classic", "Classic", "Start on the left, named windows"),
+    ("org.vatayana.dock", "Dock", "Bar on top, apps in a dock"),
+]
+ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Green", "#3a7d2c"),
+           ("Red", "#c0392b"), ("Pink", "#b83280"), ("Purple", "#7446b8"), ("Graphite", "#5a6370")]
+
+
+def trying_it_out():
+    """True when running from the disc or USB stick, before installing."""
+    return os.path.isdir("/cdrom/casper") and " / overlay " in Path("/proc/mounts").read_text()
+
+
+def setting(file, group, key, default=""):
+    result = subprocess.run(["kreadconfig5", "--file", file, "--group", group, "--key", key, "--default", default],
+                            capture_output=True, text=True)
+    return result.stdout.strip()
+
+
+def save(file, group, key, value):
+    subprocess.run(["kwriteconfig5", "--file", file, "--group", group, "--key", key, value])
+
+
+def start(*command):
+    if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
+        QMessageBox.warning(None, "Vatayana", f"Couldn't open {command[0]}.")
+
+
+class Card(QAbstractButton):
+    """A picture with a name under it. The chosen one gets a coloured border."""
+
+    def __init__(self, title, about, draw, size=QSize(212, 172)):
+        super().__init__(checkable=True)
+        self.title, self.about, self.draw = title, about, draw
+        self.setFixedSize(size)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setAccessibleName(f"{title}: {about}")
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        colours = self.palette()
+        box = QRectF(self.rect()).adjusted(2, 2, -2, -2)
+        strong = self.isChecked() or self.hasFocus()
+        border = colours.color(QPalette.Highlight) if strong or self.underMouse() else colours.color(QPalette.Mid)
+        pen = p.pen()
+        pen.setColor(border)
+        pen.setWidthF(3 if self.isChecked() else 1.5)
+        p.setPen(pen)
+        p.setBrush(colours.color(QPalette.Base))
+        p.drawRoundedRect(box, 10, 10)
+        picture = QRectF(box.x() + 12, box.y() + 12, box.width() - 24, box.height() - 68)
+        p.save()
+        self.draw(p, picture)
+        p.restore()
+        p.setPen(colours.color(QPalette.Text))
+        font = QFont(self.font())
+        font.setBold(True)
+        p.setFont(font)
+        p.drawText(QRectF(box.x() + 8, box.bottom() - 50, box.width() - 16, 20), Qt.AlignCenter, self.title)
+        font.setBold(False)
+        font.setPointSizeF(max(font.pointSizeF() - 1.5, 7.5))
+        p.setFont(font)
+        p.drawText(QRectF(box.x() + 6, box.bottom() - 31, box.width() - 12, 26), Qt.AlignHCenter | Qt.TextWordWrap, self.about)
+
+
+def draw_layout(kind):
+    def draw(p, r):
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#d99a35"))
+        p.drawRoundedRect(r, 5, 5)
+        p.setBrush(QColor("#7d450b"))
+        p.drawRect(QRectF(r.x(), r.y() + r.height() * .5, r.width(), r.height() * .38))
+        bar, dot, mark = QColor("#f4f1ea"), QColor("#8a8f98"), QColor("#a66a00")
+
+        def dots(x, y, count, size, wide=1):
+            for i in range(count):
+                p.setBrush(mark if i == 0 else dot)
+                w = size * (wide if i else 1)
+                p.drawRoundedRect(QRectF(x, y, w, size), 1.5, 1.5)
+                x += w + 4
+        h = 13
+        if kind == "org.vatayana.dock":
+            p.setBrush(bar)
+            p.drawRect(QRectF(r.x(), r.y(), r.width(), 9))
+            dots(r.x() + 4, r.y() + 2, 1, 5)
+            p.setBrush(bar)
+            p.drawRoundedRect(QRectF(r.center().x() - 38, r.bottom() - 18, 76, 15), 5, 5)
+            dots(r.center().x() - 32, r.bottom() - 15, 5, 9)
+        else:
+            p.setBrush(bar)
+            p.drawRect(QRectF(r.x(), r.bottom() - h, r.width(), h))
+            if kind == "org.vatayana.classic":
+                dots(r.x() + 4, r.bottom() - 10, 4, 7, 3)
+            else:
+                dots(r.center().x() - 27, r.bottom() - 10, 5, 7)
+            p.setBrush(dot)
+            p.drawRect(QRectF(r.right() - 24, r.bottom() - 8, 18, 3))
+    return draw
+
+
+def draw_mode(dark):
+    def draw(p, r):
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#d99a35"))
+        p.drawRoundedRect(r, 5, 5)
+        window = QRectF(r.x() + 26, r.y() + 10, r.width() - 52, r.height() - 20)
+        p.setBrush(QColor("#2a2e32" if dark else "#fcfcfc"))
+        p.drawRoundedRect(window, 5, 5)
+        p.setBrush(QColor("#6b7178" if dark else "#c5c9ce"))
+        for i, w in enumerate((.7, .5, .6)):
+            p.drawRoundedRect(QRectF(window.x() + 10, window.y() + 12 + i * 11, (window.width() - 20) * w, 5), 2, 2)
+    return draw
+
+
+class Swatch(QAbstractButton):
+    def __init__(self, name, colour):
+        super().__init__(checkable=True)
+        self.colour = QColor(colour)
+        self.setFixedSize(40, 40)
+        self.setToolTip(name)
+        self.setAccessibleName(name)
+        self.setCursor(Qt.PointingHandCursor)
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        if self.isChecked() or self.hasFocus():
+            p.setBrush(self.palette().color(QPalette.WindowText))
+            p.drawEllipse(self.rect().adjusted(1, 1, -1, -1))
+            p.setBrush(self.palette().color(QPalette.Window))
+            p.drawEllipse(self.rect().adjusted(3, 3, -3, -3))
+        p.setBrush(self.colour)
+        p.drawEllipse(self.rect().adjusted(6, 6, -6, -6))
+
+
+def heading(text, size=17):
+    label = QLabel(text)
+    font = label.font()
+    font.setPointSize(size)
+    font.setWeight(QFont.DemiBold)
+    label.setFont(font)
+    label.setWordWrap(True)
+    return label
+
+
+def words(text):
+    label = QLabel(text)
+    label.setWordWrap(True)
+    label.setTextFormat(Qt.PlainText)
+    return label
+
+
+def page(*widgets):
+    inside = QWidget()
+    column = QVBoxLayout(inside)
+    column.setContentsMargins(32, 28, 32, 28)
+    column.setSpacing(14)
+    for w in widgets:
+        column.addLayout(w) if isinstance(w, (QHBoxLayout, QGridLayout)) else column.addWidget(w)
+    column.addStretch()
+    scroll = QScrollArea(widgetResizable=True)
+    scroll.setFrameShape(QFrame.NoFrame)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    scroll.setWidget(inside)
+    return scroll
+
+
+def row(*widgets):
+    line = QHBoxLayout()
+    line.setSpacing(12)
+    for w in widgets:
+        line.addWidget(w)
+    line.addStretch()
+    return line
+
+
+def action(icon, title, about, button_text, run):
+    """One line in a list: an icon, what it is, and a button."""
+    box = QFrame()
+    box.setObjectName("action")
+    line = QHBoxLayout(box)
+    line.setContentsMargins(14, 12, 14, 12)
+    line.setSpacing(14)
+    picture = QLabel()
+    picture.setPixmap(QIcon.fromTheme(icon).pixmap(40, 40))
+    text = QVBoxLayout()
+    text.setSpacing(2)
+    text.addWidget(heading(title, 11))
+    text.addWidget(words(about))
+    line.addWidget(picture)
+    line.addLayout(text, 1)
+    if button_text:
+        button = QPushButton(button_text)
+        button.setMinimumWidth(110)
+        button.setAccessibleName(f"{button_text}: {title}")
+        button.clicked.connect(run)
+        line.addWidget(button)
+    return box
+
+
+class Banner(QLabel):
+    """The golden sea across the top of the first page, with a greeting on it."""
+
+    def __init__(self):
+        super().__init__()
+        self.photo = QPixmap(WALLPAPER)
+        self.setMinimumHeight(190)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setAccessibleName("Welcome to Vatayana")
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
+        if not self.photo.isNull():
+            scaled = self.photo.scaledToWidth(self.width(), Qt.SmoothTransformation)
+            p.drawPixmap(0, -int(scaled.height() * .30), scaled)
+        p.fillRect(self.rect(), QColor(40, 20, 0, 95))
+        QIcon.fromTheme("vatayana-start").paint(p, 32, 55, 80, 80)
+        p.setPen(Qt.white)
+        font = self.font()
+        font.setPointSize(23)
+        font.setWeight(QFont.DemiBold)
+        p.setFont(font)
+        p.drawText(self.rect().adjusted(134, 0, -20, -26), Qt.AlignVCenter, "Welcome to Vatayana")
+        font.setPointSize(11)
+        font.setWeight(QFont.Normal)
+        p.setFont(font)
+        p.drawText(self.rect().adjusted(136, 52, -20, 0), Qt.AlignVCenter, "A familiar desktop, with a new view.")
+
+
+class Welcome(QWidget):
+    PAGES = ["welcome", "look", "apps", "safety"]
+
+    def __init__(self, first="welcome"):
+        super().__init__()
+        self.setWindowTitle("Welcome to Vatayana")
+        self.resize(940, 640)
+        self.menu = QListWidget()
+        self.menu.setFixedWidth(190)
+        self.menu.setIconSize(QSize(22, 22))
+        self.menu.setFrameShape(QFrame.NoFrame)
+        self.menu.setSpacing(2)
+        for icon, name in (("go-home", "Welcome"), ("preferences-desktop-theme", "Look"),
+                           ("applications-all", "Apps"), ("security-high", "Safety")):
+            entry = QListWidgetItem(QIcon.fromTheme(icon), name)
+            entry.setSizeHint(QSize(170, 40))
+            self.menu.addItem(entry)
+        self.pages = QStackedWidget()
+        for make in (self.welcome_page, self.look_page, self.apps_page, self.safety_page):
+            self.pages.addWidget(make())
+        self.menu.currentRowChanged.connect(self.pages.setCurrentIndex)
+        self.menu.setCurrentRow(self.PAGES.index(first) if first in self.PAGES else 0)
+        whole = QHBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.setSpacing(0)
+        whole.addWidget(self.menu)
+        whole.addWidget(self.pages, 1)
+        self.setStyleSheet("#action { border: 1px solid palette(mid); border-radius: 8px; background: palette(base); }")
+
+    def go(self, name):
+        return lambda: self.menu.setCurrentRow(self.PAGES.index(name))
+
+    def welcome_page(self):
+        items = []
+        if trying_it_out():
+            items.append(action("system-software-install", "Install Vatayana",
+                                "You're trying it out: nothing is saved when you shut down. Install it to keep it. "
+                                "The installer asks before it changes any disk.",
+                                "Install", lambda: start("sudo", "-E", "/usr/bin/calamares-launch-normal")))
+        items += [
+            action("preferences-desktop-theme", "Make it yours", "Choose a layout, light or dark, and a colour.",
+                   "Choose", self.go("look")),
+            action("x-office-document", "Set up your apps", "Microsoft 365, the app store, and Windows programs.",
+                   "Set up", self.go("apps")),
+            action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
+                   "Connect", lambda: start("kdeconnect-app")),
+        ]
+        content = page(*items, words("Handy keys:  Windows key for Start  ·  Windows+E files  ·  Windows+L lock  ·  "
+                                     "Windows+Shift+S screenshot  ·  Windows+arrows to arrange windows"))
+        whole = QWidget()
+        column = QVBoxLayout(whole)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        column.addWidget(Banner())
+        column.addWidget(content, 1)
+        return whole
+
+    def look_page(self):
+        self.layouts, self.modes, self.accents = QButtonGroup(self), QButtonGroup(self), QButtonGroup(self)
+        current = setting("kdeglobals", "KDE", "LookAndFeelPackage", LAYOUTS[0][0])
+        cards = []
+        for i, (package, name, about) in enumerate(LAYOUTS):
+            card = Card(name, about, draw_layout(package))
+            card.setChecked(package == current)
+            self.layouts.addButton(card, i)
+            cards.append(card)
+        dark = "Dark" in setting("kdeglobals", "General", "ColorScheme", "BreezeLight")
+        modes = []
+        for i, name in enumerate(("Light", "Dark")):
+            card = Card(name, "Bright windows" if i == 0 else "Easier on the eyes at night", draw_mode(i == 1))
+            card.setChecked(dark == (i == 1))
+            self.modes.addButton(card, i)
+            modes.append(card)
+        now = setting("kdeglobals", "General", "AccentColor", "166,106,0")
+        swatches = []
+        for i, (name, colour) in enumerate(ACCENTS):
+            swatch = Swatch(name, colour)
+            c = QColor(colour)
+            swatch.setChecked(now == f"{c.red()},{c.green()},{c.blue()}" or now.lower() == colour)
+            self.accents.addButton(swatch, i)
+            swatches.append(swatch)
+        self.layouts.idClicked.connect(self.use_layout)
+        self.modes.idClicked.connect(self.use_colours)
+        self.accents.idClicked.connect(self.use_colours)
+        return page(heading("Layout"), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
+                    row(*cards), heading("Light or dark"), row(*modes), heading("Colour"), row(*swatches))
+
+    def use_layout(self, i):
+        package = LAYOUTS[i][0]
+        self.setEnabled(False)
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        job = QProcess(self)
+
+        def finished(code, _):
+            QApplication.restoreOverrideCursor()
+            self.setEnabled(True)
+            self.use_colours()          # a layout brings its own colours: put back the chosen ones
+            if code != 0:
+                QMessageBox.warning(self, "Vatayana", "The layout couldn't be changed.")
+        job.finished.connect(finished)
+        job.start("plasma-apply-lookandfeel", ["--apply", package, "--resetLayout"])
+
+    def use_colours(self, *_):
+        dark = self.modes.checkedId() == 1
+        accent = QColor(ACCENTS[max(self.accents.checkedId(), 0)][1])
+        save("kdeglobals", "General", "AccentColor", f"{accent.red()},{accent.green()},{accent.blue()}")
+        save("kdeglobals", "Icons", "Theme", "Papirus-Dark" if dark else "Papirus")
+        scheme = "BreezeDark" if dark else "BreezeLight"
+        # Asking for the scheme that's already in use does nothing, so set the accent as well.
+        subprocess.run(["plasma-apply-colorscheme", scheme], capture_output=True)
+        subprocess.run(["plasma-apply-colorscheme", "--accent-color", accent.name()], capture_output=True)
+
+    def apps_page(self):
+        return page(
+            heading("Apps"),
+            action("x-office-document", "Microsoft 365",
+                   "Word, Excel, PowerPoint, Outlook and Teams as web apps, in windows of their own. "
+                   "Needs a Microsoft account and the internet.", "Open", lambda: start("vatayana-office", "home")),
+            action("libreoffice-writer", "LibreOffice",
+                   "Works offline, and opens and saves Word, Excel and PowerPoint files.", "Open",
+                   lambda: start("libreoffice")),
+            action("plasmadiscover", "App store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
+                   "Search for the one you want.", "Open", lambda: start("plasma-discover")),
+            action("wine", "Windows programs",
+                   "Double-click an .exe or .msi file to run it. Many work, but not all, and the desktop version of "
+                   "Microsoft Office doesn't.", None, None))
+
+    def safety_page(self):
+        def says(file, text):
+            try:
+                return text in Path(file).read_text()
+            except OSError:
+                return False
+        firewall = says("/etc/ufw/ufw.conf", "\nENABLED=yes")
+        updates = says("/etc/apt/apt.conf.d/20auto-upgrades", 'Unattended-Upgrade "1"')
+        live = trying_it_out()
+        return page(
+            heading("Safety"),
+            action("security-high" if firewall else "security-low", "Firewall: on" if firewall else "Firewall: off",
+                   "Other computers can't connect to yours unless you allow it." if firewall else
+                   "Turn it on, so other computers can't connect to yours without asking.", "Settings",
+                   lambda: start("systemsettings5", "kcm_firewall")),
+            action("system-software-update", "Security updates: automatic" if updates and not live else "Security updates",
+                   "They start once you've installed Vatayana." if live else
+                   "Security fixes install by themselves. Check here for everything else.", "Check now",
+                   lambda: start("plasma-discover", "--mode", "update")),
+            action("applications-internet", "Get apps from the app store",
+                   "It's the safest place. Be careful with programs from websites, and with anything that asks for your password.",
+                   None, None))
+
+
+def main():
+    args = sys.argv[1:]
+    if "--first-run" in args and SEEN.exists():
+        return 0
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName("vatayana-welcome")
+    app.setDesktopFileName("vatayana-welcome")
+    app.setWindowIcon(QIcon.fromTheme("vatayana-start"))
+    first = args[args.index("--page") + 1] if "--page" in args[:-1] else "welcome"
+    window = Welcome(first)
+    window.show()
+    if "--first-run" in args:
+        SEEN.parent.mkdir(parents=True, exist_ok=True)
+        SEEN.touch()
+    return app.exec()
+
+
+sys.exit(main())

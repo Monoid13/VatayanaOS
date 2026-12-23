@@ -62,6 +62,12 @@ unsquashfs -q -d root iso-files/filesystem.squashfs
 rm iso-files/filesystem.squashfs
 
 say "3. Updating the system and adding Vatayana"
+# Copy the overlay in, always owned by the administrator and never writable by
+# others, whoever owns the files here. Existing folders are left as they are.
+tar -C "$HERE/overlay" --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' -cf - . |
+    tar -C root --no-overwrite-dir -xpf -
+chmod 755 root/usr/bin/vatayana-* root/usr/libexec/vatayana/install-edge
+
 mkdir -p debs/partial
 mount --bind /dev root/dev
 mount --bind /dev/pts root/dev/pts
@@ -76,12 +82,6 @@ rm -f root/tmp/customise.sh root/etc/resolv.conf
 mv resolv.conf.original root/etc/resolv.conf
 give_back
 
-# Copy the overlay in, always owned by the administrator and never writable by
-# others, whoever owns the files here. Existing folders are left as they are.
-tar -C "$HERE/overlay" --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' -cf - . |
-    tar -C root --no-overwrite-dir -xpf -
-chmod 755 root/usr/bin/vatayana-* root/usr/libexec/vatayana/install-edge
-
 # KDE's welcome tour would pop up at the first login. Vatayana starts quietly.
 rm -f root/etc/xdg/autostart/org.kde.plasma-welcome.desktop
 
@@ -92,6 +92,12 @@ chmod 755 root/etc/skel/Desktop/home.desktop
 # (the settings in /etc/xdg win anyway; this keeps both saying the same thing).
 sed -i 's/^LookAndFeelPackage=.*/LookAndFeelPackage=org.vatayana.desktop/' \
     root/usr/share/kubuntu-default-settings/kf5-settings/kdeglobals
+
+# The installer: Vatayana's name and pictures, and straight to the desktop when trying it.
+sed -i 's/^branding: .*/branding: vatayana/' root/etc/calamares/settings.conf
+sed -i '/^\(Name\|GenericName\|Comment\)/s/Kubuntu 24.04 LTS/Vatayana/; s/Kubuntu/Vatayana/g; s/^Icon=.*/Icon=system-software-install/' \
+    root/usr/share/applications/kubuntu-calamares.desktop
+sed -i 's|^Exec=.*|Exec=/usr/libexec/vatayana/start-live|' root/usr/share/xsessions/kubuntu-live-environment.desktop
 
 # Name it in "About this System" (System Settings), keeping Kubuntu's credit.
 cat > root/etc/xdg/kcm-about-distrorc <<'ABOUT'
