@@ -13,7 +13,7 @@
 administrator console on the pretend serial cable. "disk" adds an empty 40 GB pretend disk to install to. "uefi" instead starts from
 the ISO's boot menu on UEFI firmware, with no console, just as a real computer would.
 """
-import os, re, signal, socket, subprocess, sys, time
+import json, os, re, signal, socket, subprocess, sys, time
 
 
 def talk(path, data, wait=0.4):
@@ -47,6 +47,7 @@ def main():
         command = ["qemu-system-x86_64", "-m", "5120", "-smp", "4", "-vga", "std", "-display", "none",
                    "-nic", "user,model=virtio-net-pci", "-usb", "-device", "usb-tablet",
                    "-monitor", f"unix:{folder}/monitor.sock,server,nowait",
+                   "-qmp", f"unix:{folder}/control.sock,server,nowait",
                    "-serial", f"unix:{folder}/console.sock,server,nowait"]
         command += ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg,thread=multi", "-cpu", "Nehalem"]  # newer pretend processors crash graphics
         disk = f"{folder}/disk.qcow2"
@@ -100,10 +101,24 @@ def main():
         monitor(args[0], f"screendump {os.path.abspath(args[0])}/screen.ppm")
         time.sleep(0.6)
         w, h = Image.open(f"{args[0]}/screen.ppm").size
-        monitor(args[0], f"mouse_move {int(int(args[1]) * 32767 / w)} {int(int(args[2]) * 32767 / h)}")
-        time.sleep(0.5)
+        def point(*events):
+            q = socket.socket(socket.AF_UNIX)
+            q.connect(f"{args[0]}/control.sock")
+            f = q.makefile("rw")
+            f.readline()
+            for m in ({"execute": "qmp_capabilities"}, {"execute": "input-send-event", "arguments": {"events": list(events)}}):
+                f.write(json.dumps(m) + "\n")
+                f.flush()
+                f.readline()
+            q.close()
+        place = [{"type": "abs", "data": {"axis": a, "value": int(int(v) * 32767 / size)}}
+                 for a, v, size in (("x", args[1], w), ("y", args[2], h))]
+        point(*place)
+        time.sleep(0.4)
         for _ in range(int(args[3]) if len(args) > 3 else 1):
-            monitor(args[0], "mouse_button 1", "mouse_button 0")
+            for down in (True, False):
+                point({"type": "btn", "data": {"button": "left", "down": down}})
+                time.sleep(0.08)
     elif action == "stop":
         os.kill(int(open(f"{args[0]}/pid").read()), signal.SIGTERM)
     else:
