@@ -1,0 +1,29 @@
+# Familiar keyboard shortcuts. (The Windows-logo key is called "Meta" here.)
+# Each line is: what it's set to, what it was by default, and its name.
+
+[org.kde.dolphin.desktop]
+_k_friendly_name=Dolphin
+_launch=Meta+E,none,Dolphin
+
+[org.kde.plasma-systemmonitor.desktop]
+_k_friendly_name=System Monitor
+_launch=Ctrl+Shift+Esc,none,System Monitor
+
+[org.kde.krunner.desktop]
+_k_friendly_name=KRunner
+_launch=Meta+R\tAlt+Space\tAlt+F2,Alt+Space\tAlt+F2\tSearch,KRunner
+
+[org.kde.spectacle.desktop]
+_k_friendly_name=Spectacle
+RectangularRegionScreenShot=Meta+Shift+S,Meta+Shift+Print,Capture Rectangular Region
+
+[systemsettings.desktop]
+_k_friendly_name=System Settings
+_launch=Meta+I,Tools,System Settings
+
+[kwin]
+Show Desktop=Meta+D,Meta+D,Peek at Desktop
+Window Maximize=Meta+Up,Meta+PgUp,Maximize Window
+Window Minimize=Meta+Down,Meta+PgDown,Minimize Window
+Window Quick Tile Left=Meta+Left,Meta+Left,Quick Tile Window to the Left
+Window Quick Tile Right=Meta+Right,Meta+Right,Quick Tile Window to the Right

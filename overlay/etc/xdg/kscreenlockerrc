@@ -1,0 +1,3 @@
+# The lock screen shows the Fenestra wallpaper too.
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/Fenestra/

@@ -1,0 +1,5 @@
+[General]
+# Like a file explorer: folders open in a details list, with the path shown as text you can edit.
+EditableUrl=true
+GlobalViewProps=true
+ShowFullPath=true

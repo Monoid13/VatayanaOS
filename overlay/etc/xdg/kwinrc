@@ -1,0 +1,14 @@
+# Window buttons on the right, in the familiar order: minimise, maximise, close.
+[org.kde.kdecoration2]
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+library=org.kde.breeze
+theme=Breeze
+
+# Alt+Tab shows big previews of every open window.
+[TabBox]
+LayoutName=thumbnail_grid
+
+# Double-clicking a title bar maximises the window.
+[Windows]
+TitlebarDoubleClickCommand=Maximize

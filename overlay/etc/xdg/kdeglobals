@@ -1,0 +1,11 @@
+[KDE]
+LookAndFeelPackage=org.fenestra.desktop
+# Open files and folders with a double-click, not a single click.
+SingleClick=false
+widgetStyle=Breeze
+
+[General]
+ColorScheme=BreezeLight
+
+[Icons]
+Theme=breeze

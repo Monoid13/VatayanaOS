@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=My Files
+Comment=Your own folders: documents, pictures, downloads and more
+Icon=user-home
+Exec=dolphin
