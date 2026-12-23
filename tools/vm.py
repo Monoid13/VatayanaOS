@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Drives a Vatayana ISO running in QEMU, for testing without a screen.
 
-  tools/vm.py start <iso> <folder> [uefi]   boot it (its console and screen are reached through <folder>)
+  tools/vm.py start <iso> <folder> [uefi] [disk]   boot it (its console and screen are reached through <folder>)
+  tools/vm.py start none <folder> [uefi]          start from the pretend disk, after installing to it
   tools/vm.py run  <folder> '<command>'     run a command inside, as the administrator
   tools/vm.py shot <folder> <file.png>      save a picture of the screen
   tools/vm.py key  <folder> <key>...        press keys, such as meta_l or alt-f4
@@ -9,7 +10,7 @@
   tools/vm.py stop <folder>
 
 "start" boots the ISO's own kernel with one extra setting, which opens an
-administrator console on the pretend serial cable. "uefi" instead starts from
+administrator console on the pretend serial cable. "disk" adds an empty 40 GB pretend disk to install to. "uefi" instead starts from
 the ISO's boot menu on UEFI firmware, with no console, just as a real computer would.
 """
 import os, re, signal, socket, subprocess, sys, time
@@ -44,13 +45,20 @@ def main():
         iso, folder, uefi = args[0], os.path.abspath(args[1]), "uefi" in args[2:]
         os.makedirs(folder, exist_ok=True)
         command = ["qemu-system-x86_64", "-m", "5120", "-smp", "4", "-vga", "std", "-display", "none",
-                   "-cdrom", iso, "-nic", "user,model=virtio-net-pci", "-usb", "-device", "usb-tablet",
+                   "-nic", "user,model=virtio-net-pci", "-usb", "-device", "usb-tablet",
                    "-monitor", f"unix:{folder}/monitor.sock,server,nowait",
                    "-serial", f"unix:{folder}/console.sock,server,nowait"]
         command += ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg,thread=multi", "-cpu", "Nehalem"]  # newer pretend processors crash graphics
+        disk = f"{folder}/disk.qcow2"
+        if "disk" in args[2:]:
+            subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disk, "40G"], check=True)
+        if os.path.exists(disk):
+            command += ["-drive", f"file={disk},if=virtio,cache=unsafe"]
+        if iso != "none":
+            command += ["-cdrom", iso, "-boot", "d"]
         if uefi:
             command += ["-bios", "/usr/share/ovmf/OVMF.fd"]
-        else:
+        elif iso != "none":
             subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/casper/vmlinuz", f"{folder}/vmlinuz",
                             "-extract", "/casper/initrd", f"{folder}/initrd"], check=True, capture_output=True)
             command += ["-kernel", f"{folder}/vmlinuz", "-initrd", f"{folder}/initrd",
