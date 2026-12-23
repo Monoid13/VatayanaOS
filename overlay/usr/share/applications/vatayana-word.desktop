@@ -7,3 +7,4 @@ Exec=vatayana-office word
 Icon=vatayana-word
 Categories=Office;
 Keywords=Microsoft;Office;365;
+StartupWMClass=word.cloud.microsoft

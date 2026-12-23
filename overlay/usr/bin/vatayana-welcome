@@ -3,7 +3,7 @@
 
   vatayana-welcome                open the app
   vatayana-welcome --first-run    open it only the first time someone logs in
-  vatayana-welcome --page NAME    start on a page: welcome, look, apps or safety
+  vatayana-welcome --page NAME    start on a page: welcome, look, office, apps or safety
 """
 import os
 import shutil
@@ -266,7 +266,7 @@ class Banner(QLabel):
 
 
 class Welcome(QWidget):
-    PAGES = ["welcome", "look", "apps", "safety"]
+    PAGES = ["welcome", "look", "office", "apps", "safety"]
 
     def __init__(self, first="welcome"):
         super().__init__()
@@ -278,12 +278,12 @@ class Welcome(QWidget):
         self.menu.setFrameShape(QFrame.NoFrame)
         self.menu.setSpacing(2)
         for icon, name in (("go-home", "Welcome"), ("preferences-desktop-theme", "Look"),
-                           ("applications-all", "Apps"), ("security-high", "Safety")):
+                           ("vatayana-word", "Office"), ("applications-all", "Apps"), ("security-high", "Safety")):
             entry = QListWidgetItem(QIcon.fromTheme(icon), name)
             entry.setSizeHint(QSize(170, 40))
             self.menu.addItem(entry)
         self.pages = QStackedWidget()
-        for make in (self.welcome_page, self.look_page, self.apps_page, self.safety_page):
+        for make in (self.welcome_page, self.look_page, self.office_page, self.apps_page, self.safety_page):
             self.pages.addWidget(make())
         self.menu.currentRowChanged.connect(self.pages.setCurrentIndex)
         self.menu.setCurrentRow(self.PAGES.index(first) if first in self.PAGES else 0)
@@ -306,8 +306,10 @@ class Welcome(QWidget):
         items += [
             action("preferences-desktop-theme", "Make it yours", "Choose a layout, light or dark, and a colour.",
                    "Choose", self.go("look")),
-            action("vatayana-word", "Set up your apps", "Microsoft 365, the app store, and Windows programs.",
-                   "Set up", self.go("apps")),
+            action("vatayana-word", "Set up Office", "Word, Excel, PowerPoint and Outlook, and other ways to work on documents.",
+                   "Set up", self.go("office")),
+            action("plasmadiscover", "Find your apps", "The app store, and Windows programs.",
+                   "Browse", self.go("apps")),
             action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
                    "Connect", lambda: start("kdeconnect-app")),
         ]
@@ -385,20 +387,50 @@ class Welcome(QWidget):
             twins.reverse()
         subprocess.run(["plasma-apply-colorscheme", twins[1]], capture_output=True)
 
+    def office_page(self):
+        apps = []
+        for app in ("Word", "Excel", "PowerPoint", "Outlook", "OneDrive", "Teams"):
+            button = QPushButton(QIcon.fromTheme(f"vatayana-{app.lower()}"), f" {app}")
+            button.setIconSize(QSize(24, 24))
+            button.setMinimumSize(150, 40)
+            button.clicked.connect(lambda _, name=app.lower(): start("vatayana-office", name))
+            apps.append(button)
+        return page(
+            heading("Microsoft 365"),
+            words("Microsoft's own apps, running on the web in windows of their own. You need the internet and a "
+                  "Microsoft account. A free one is enough for Word, Excel and PowerPoint."),
+            row(*apps[:3]), row(*apps[3:]),
+            heading("Without the internet"),
+            action("libreoffice-startcenter", "LibreOffice",
+                   "Already installed. Opens and saves Word, Excel and PowerPoint files.", "Open",
+                   lambda: start("libreoffice")),
+            action("vatayana-onlyoffice", "ONLYOFFICE",
+                   "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store.",
+                   "Get", lambda: start("plasma-discover", "--application", "appstream://org.onlyoffice.desktopeditors")),
+            heading("The full desktop Office"),
+            action("computer", "Run Windows in a window",
+                   "Microsoft makes desktop Office only for Windows and Mac. If you need it, for macros for example, Boxes "
+                   "can run Windows inside Vatayana. You need your own Windows and Office licences, and about 60 GB free.",
+                   "Get Boxes", self.get_boxes))
+
+    def get_boxes(self):
+        if not os.path.exists("/dev/kvm"):
+            answer = QMessageBox.question(
+                self, "Run Windows in a window",
+                "This computer's virtualisation feature is off or missing, so Windows would be too slow to use. It can often "
+                "be switched on in the computer's start-up settings (look for VT-x, AMD-V or SVM).\n\nGet Boxes anyway?")
+            if answer != QMessageBox.Yes:
+                return
+        start("plasma-discover", "--application", "appstream://org.gnome.Boxes")
+
     def apps_page(self):
         return page(
             heading("Apps"),
-            action("vatayana-word", "Microsoft 365",
-                   "Word, Excel, PowerPoint, Outlook and Teams as web apps, in windows of their own. "
-                   "Needs a Microsoft account and the internet.", "Open", lambda: start("vatayana-office", "home")),
-            action("libreoffice-startcenter", "LibreOffice",
-                   "Works offline, and opens and saves Word, Excel and PowerPoint files.", "Open",
-                   lambda: start("libreoffice")),
             action("plasmadiscover", "App store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
                    "Search for the one you want.", "Open", lambda: start("plasma-discover")),
             action("wine", "Windows programs",
-                   "Double-click an .exe or .msi file to run it. Many work, but not all, and the desktop version of "
-                   "Microsoft Office doesn't.", None, None))
+                   "Double-click an .exe or .msi file to run it. Many work, but not all. "
+                   "For Microsoft Office, see the Office page.", None, None))
 
     def safety_page(self):
         def says(file, text):

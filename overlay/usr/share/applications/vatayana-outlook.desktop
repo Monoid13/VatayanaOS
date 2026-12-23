@@ -7,3 +7,4 @@ Exec=vatayana-office outlook
 Icon=vatayana-outlook
 Categories=Office;
 Keywords=Microsoft;Office;365;
+StartupWMClass=outlook.office.com

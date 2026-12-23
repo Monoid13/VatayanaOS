@@ -7,3 +7,4 @@ Exec=vatayana-office excel
 Icon=vatayana-excel
 Categories=Office;
 Keywords=Microsoft;Office;365;
+StartupWMClass=excel.cloud.microsoft

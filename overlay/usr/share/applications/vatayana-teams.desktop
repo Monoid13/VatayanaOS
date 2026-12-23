@@ -7,3 +7,4 @@ Exec=vatayana-office teams
 Icon=vatayana-teams
 Categories=Office;
 Keywords=Microsoft;Office;365;
+StartupWMClass=teams.microsoft.com

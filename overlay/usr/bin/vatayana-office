@@ -10,7 +10,7 @@ case "${1:-home}" in
     word)       url=https://word.cloud.microsoft/ ;;
     excel)      url=https://excel.cloud.microsoft/ ;;
     powerpoint) url=https://powerpoint.cloud.microsoft/ ;;
-    outlook)    url=https://outlook.office.com/mail/ ;;
+    outlook)    url=https://outlook.office.com/ ;;
     onedrive)   url=https://onedrive.live.com/ ;;
     teams)      url=https://teams.microsoft.com/ ;;
     home)       url=https://m365.cloud.microsoft/ ;;

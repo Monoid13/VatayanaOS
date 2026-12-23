@@ -33,7 +33,14 @@ Microsoft doesn't make desktop Office for Linux, and the desktop version of Micr
 
 The first time you open one, Vatayana offers to install **Microsoft Edge**, which shows each app in its own window. Edge isn't included in the ISO: it's downloaded from Microsoft, checked against Microsoft's signature, and under Microsoft's licence. You can say no and use Firefox.
 
-If you need something only desktop Office has, such as VBA macros, the dependable way is Windows in a virtual machine, with its own licence.
+The Welcome app's **Office** page puts every option in one place:
+
+| | Good for | Needs |
+|---|---|---|
+| **Microsoft 365** web apps | The real Word, Excel, PowerPoint, Outlook, OneDrive and Teams | Internet and a Microsoft account (a free one covers Word, Excel and PowerPoint) |
+| **LibreOffice** (installed) | Working offline | Nothing |
+| **ONLYOFFICE** (app store) | Looking and working the most like Microsoft Office, offline | A free download |
+| **Windows in a window**, with Boxes | The full desktop Office, for things like VBA macros | Your own Windows and Office licences, about 60 GB, and a computer with virtualisation switched on |
 
 ## Security
 

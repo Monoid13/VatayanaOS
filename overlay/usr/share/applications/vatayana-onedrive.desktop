@@ -7,3 +7,4 @@ Exec=vatayana-office onedrive
 Icon=vatayana-onedrive
 Categories=Office;
 Keywords=Microsoft;Office;365;
+StartupWMClass=onedrive.live.com

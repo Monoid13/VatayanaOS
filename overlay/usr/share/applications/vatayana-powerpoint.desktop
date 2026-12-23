@@ -7,3 +7,4 @@ Exec=vatayana-office powerpoint
 Icon=vatayana-powerpoint
 Categories=Office;
 Keywords=Microsoft;Office;365;
+StartupWMClass=powerpoint.cloud.microsoft
