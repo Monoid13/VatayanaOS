@@ -30,6 +30,7 @@ echo "-- Adding software"
 #   wine:         runs many Windows programs
 #   flatpak:      thousands more apps in Discover, the app store
 #   crosextra:    stand-ins for Calibri and Cambria, so Office documents keep their layout
+#   timeshift:    restore points, to undo a bad change to the system
 #   exfatprogs:   Windows-formatted USB sticks;  unar: .rar files;  the rest: video and music
 apt install -qq --no-install-recommends \
     wine wine64 wine32:i386 \
@@ -37,7 +38,8 @@ apt install -qq --no-install-recommends \
     fonts-crosextra-carlito fonts-crosextra-caladea \
     exfatprogs unar \
     libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly \
-    papirus-icon-theme fonts-inter
+    papirus-icon-theme fonts-inter \
+    timeshift
 
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
@@ -92,6 +94,7 @@ org.kde.haruna|Videos
 org.kde.ark|Zip Files
 org.kde.kdeconnect.app|Phone Connect
 org.kde.partitionmanager|Disks
+timeshift-gtk|Restore Points
 NAMES
 
 echo "-- Setting the start-up screen"

@@ -1,0 +1,17 @@
+# The ISO's boot menu: Vatayana's mark and a few choices over the golden sea.
+title-text: ""
+desktop-image: "background.jpg"
+desktop-image-scale-method: "crop"
+desktop-color: "#1c0f03"
+
++ image { left = 50%-60 top = 11% width = 120 height = 120 file = "logo.png" }
++ label { left = 0 top = 11%+135 width = 100% align = "center" text = "Vatayana" color = "#ffffff" font = "Inter Regular 22" }
++ boot_menu {
+    left = 50%-260 top = 11%+200 width = 520 height = 260
+    item_font = "Inter Regular 22" selected_item_font = "Inter Regular 22"
+    item_color = "#f3e3c8" selected_item_color = "#3a2008"
+    item_height = 40 item_padding = 14 item_spacing = 6
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
++ label { id = "__timeout__" left = 0 top = 100%-52 width = 100% align = "center" color = "#e8d3ab" font = "Inter Regular 22" text = "Starting in %d seconds. Use the arrow keys to choose." }

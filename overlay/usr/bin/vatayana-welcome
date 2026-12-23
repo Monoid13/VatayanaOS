@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PyQt5.QtCore import QPoint, QProcess, QRectF, QSize, Qt, QTimer
 from PyQt5.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
-from PyQt5.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFrame, QGridLayout, QHBoxLayout, QLabel,
+from PyQt5.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSizePolicy,
                              QStackedWidget, QVBoxLayout, QWidget)
 
@@ -348,8 +348,11 @@ class Welcome(QWidget):
         self.layouts.idClicked.connect(self.use_layout)
         self.modes.idClicked.connect(self.use_colours)
         self.accents.idClicked.connect(self.use_colours)
+        night = QCheckBox("Night light:\nwarmer colours after\nsunset, easier on the eyes")
+        night.setChecked(setting("kwinrc", "NightColor", "Active", "false") == "true")
+        night.toggled.connect(self.use_night_light)
         return page(heading("Layout"), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
-                    row(*cards), heading("Light or dark"), row(*modes), heading("Colour"), row(*swatches))
+                    row(*cards), heading("Light or dark"), row(*modes, night), heading("Colour"), row(*swatches))
 
     def use_layout(self, i):
         package = LAYOUTS[i][0]
@@ -365,6 +368,10 @@ class Welcome(QWidget):
                 QMessageBox.warning(self, "Vatayana", "The layout couldn't be changed.")
         job.finished.connect(finished)
         job.start("plasma-apply-lookandfeel", ["--apply", package, "--resetLayout"])
+
+    def use_night_light(self, on):
+        save("kwinrc", "NightColor", "Active", "true" if on else "false")
+        subprocess.run(["qdbus", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
 
     def use_colours(self, *_):
         dark = self.modes.checkedId() == 1
@@ -412,7 +419,13 @@ class Welcome(QWidget):
                    "They start once you've installed Vatayana." if live else
                    "Security fixes install by themselves. Check here for everything else.", "Check now",
                    lambda: start("plasma-discover", "--mode", "update")),
-            action("applications-internet", "Get apps from the app store",
+            action("vatayana-restore", "Restore points",
+                   "Save a copy of the system, and go back to it if an update or a change goes wrong. "
+                   "Your own files aren't touched.", "Open", lambda: start("timeshift-launcher")),
+            action("vatayana-backup", "Back up your files",
+                   "Copy your documents and pictures to a USB drive or another computer, on a schedule.", "Set up",
+                   lambda: start("systemsettings5", "kcm_kup")),
+            action("plasmadiscover", "Get apps from the app store",
                    "It's the safest place. Be careful with programs from websites, and with anything that asks for your password.",
                    None, None))
 

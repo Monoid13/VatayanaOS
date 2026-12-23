@@ -9,11 +9,12 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 ## What you get
 
 - **Three layouts, one click apart.** *Modern* (Start and apps in the middle), *Classic* (Start on the left, named windows) and *Dock* (a bar on top, apps in a dock).
-- **Light or dark**, with eight accent colours that apply everywhere at once.
+- **Light or dark**, with eight accent colours that apply everywhere at once. In dark, the golden sea turns to moonlight. A night light makes colours warmer after sunset.
 - **Its own icons and plain names.** A matching set of original app icons, and apps called what they do: *Files*, *Calculator*, *Photos*, *App Store*. Searching for the old names, like "Dolphin", still works.
 - **A Welcome app** that opens the first time, for choosing the look, setting up apps, connecting a phone and checking safety.
 - **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
-- **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all.
+- **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all. If it's the installer for something like Zoom, Spotify or Chrome, Vatayana offers the version made for this system instead.
+- **Restore points**, to go back if an update or a change to the system goes wrong, and scheduled backups of your own files.
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
 - **Safer from the start:** see [Security](#security).
@@ -21,6 +22,8 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 ![The Start menu](docs/start-menu.png)
 
 ![Choosing a layout, light or dark, and a colour](docs/look.png)
+
+![The desktop in dark mode, with the sea by moonlight](docs/night.png)
 
 ![LibreOffice Writer, with its tabbed toolbar](docs/writer.png)
 
@@ -64,6 +67,10 @@ The extra options let the build install software *inside* the unpacked system. Y
 - **On a real computer:** write the ISO to a USB stick of 8 GB or more with a tool like [balenaEtcher](https://etcher.balena.io/), then start the computer from it.
 
 It goes straight to the desktop, where the Welcome app has an **Install** button. **Back up first** if there's anything on the computer you want to keep.
+
+## How it compares with Zorin OS
+
+Zorin OS has the same idea, and has had since 2009. It has a company behind it, support, an upgrade path between versions, and testing on a great many real computers. Vatayana has none of those: it's a personal project that has only been tested in virtual machines. **If you need a computer you can depend on, choose Zorin.** Choose Vatayana if you like how it looks and works, and want to be able to see, change and rebuild every part of it.
 
 ## Handy keys
 

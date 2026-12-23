@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Renders Vatayana's wallpaper: a golden sea under a low sun.
+"""Renders Vatayana's wallpaper: a golden sea under a low sun, or the same sea by moonlight.
 
-Usage: python3 tools/make-wallpaper.py <output.jpg> [width height [supersampling]]
+Usage: python3 tools/make-wallpaper.py <output.jpg> [width height [supersampling [night]]]
 Needs Pillow and NumPy (python3-pil, python3-numpy).
 
 It's a small ray tracer. The sea is a simulated one: thousands of waves whose
@@ -20,6 +20,8 @@ out = sys.argv[1]
 width = int(sys.argv[2]) if len(sys.argv) > 2 else 1920
 height = int(sys.argv[3]) if len(sys.argv) > 3 else 1080
 quality = float(sys.argv[4]) if len(sys.argv) > 4 else 1.5
+
+night = "night" in sys.argv[5:]
 
 EYE = 2.6                        # camera height above the water, in metres
 HORIZON = 0.40                   # how far down the picture the horizon is
@@ -91,6 +93,18 @@ sea = [Waves(173.0, 60, 7, 8.5, 0.085), Waves(37.7, 7, 0.9, 7, 0.125), Waves(6.1
 
 # --- The sky ------------------------------------------------------------------
 
+# Every light in the scene, by day and by night: (day, night).
+def pick(day, dark):
+    return np.array(dark if night else day)
+
+
+LOW, HIGH = pick([1.25, 0.72, 0.22], [0.150, 0.185, 0.270]), pick([0.20, 0.115, 0.055], [0.010, 0.017, 0.042])
+GLOW, CLOUD = pick([1.5, 0.86, 0.27], [0.52, 0.43, 0.27]), pick([1.65, 0.90, 0.33], [0.34, 0.31, 0.27])
+DISC, GLINT = pick([26, 19, 9.5], [5.2, 4.5, 3.1]), pick([3.1, 1.95, 0.78], [1.45, 1.20, 0.76])
+DEEP, THROUGH = pick([0.030, 0.0145, 0.0035], [0.0030, 0.0060, 0.0130]), pick([0.46, 0.215, 0.035], [0.030, 0.042, 0.060])
+BALANCE = pick([0.60, 0.515, 0.36], [0.80, 0.755, 0.74])         # exposure and colour balance
+
+
 def smooth_noise(x, y, table=rng.random((256, 256)).astype(np.float32)):
     x0, y0 = np.floor(x), np.floor(y)
     fx, fy = x - x0, y - y0
@@ -106,17 +120,16 @@ def sky(d, clouds=True):
     up = np.clip(d[..., 1], 0, 1)
     toward = np.clip((d * SUN).sum(-1), 0, 1)
     t = np.sqrt(up)[..., None]
-    low, high = np.array([1.25, 0.72, 0.22]), np.array([0.20, 0.115, 0.055])
-    colour = low * np.exp(-3.1 * t) + high * (1 - np.exp(-3.1 * t))
+    colour = LOW * np.exp(-3.1 * t) + HIGH * (1 - np.exp(-3.1 * t))
     colour = colour * (0.55 + 0.75 * toward ** 6)[..., None]
-    colour += np.array([1.5, 0.86, 0.27]) * (toward ** 90 * 0.55 + toward ** 900 * 1.6)[..., None]
+    colour += GLOW * (toward ** 90 * 0.55 + toward ** 900 * 1.6)[..., None]
     if clouds:
         # Thin, high streaks of cloud, lit from below by the sun.
         distance = 1 / (up + 0.10)
         x, y = d[..., 0] * distance * 1.5, distance * 2.6
         n = sum(smooth_noise(x * 2 ** i + 17 * i, y * 2 ** i * 1.9 + 9 * i) / 2 ** (i + 1) for i in range(6))
         cover = np.clip((n - 0.50) * 3.6, 0, 1) ** 1.3 * np.clip(up * 11, 0, 1)
-        lit = np.array([1.65, 0.90, 0.33]) * (0.30 + 0.95 * toward ** 14)[..., None]
+        lit = CLOUD * (0.30 + 0.95 * toward ** 14)[..., None]
         colour = colour * (1 - 0.62 * cover[..., None]) + lit * 0.62 * cover[..., None]
     return colour
 
@@ -137,7 +150,7 @@ def render(top, bottom):
     picture = sky(d)
     edge = np.arccos(np.clip((d * SUN).sum(-1), -1, 1))
     disc = np.clip((0.0235 - edge) / (1.5 * dot) + 0.5, 0, 1)[..., None]
-    picture = picture * (1 - disc) + np.array([26, 19, 9.5]) * disc
+    picture = picture * (1 - disc) + DISC * disc
 
     hits = d[..., 1] < -0.0004
     if hits.any():
@@ -201,9 +214,9 @@ def render(top, bottom):
         # Light from inside the water: dark amber, glowing where the sun shines through a crest.
         behind = np.clip((ray * SUN).sum(-1), 0, 1) ** 4
         through = np.clip(h * 0.9 + 0.28, 0, 1.2) * behind * np.clip(0.35 + sz * 1.6, 0, 1)
-        body = np.array([0.030, 0.0145, 0.0035]) + np.array([0.46, 0.215, 0.035]) * through[:, None]
+        body = DEEP + THROUGH * through[:, None]
 
-        light = body * (1 - mirror[:, None]) + reflected * mirror[:, None] + np.array([3.1, 1.95, 0.78]) * glint[:, None]
+        light = body * (1 - mirror[:, None]) + reflected * mirror[:, None] + GLINT * glint[:, None]
         haze = (1 - np.exp(-t / 900))[:, None]
         flat = ray * np.array([1, 0, 1], np.float32) + np.array([0, 0.012, 0], np.float32)
         light = light * (1 - haze) + sky(flat / np.linalg.norm(flat, axis=-1, keepdims=True), False) * 0.86 * haze
@@ -223,13 +236,19 @@ def shrink(a, w, h):
 
 light = np.minimum(light, 30)
 light = shrink(light, width, height)
+if night:                        # a few faint stars, fewer near the moon and the horizon
+    for _ in range(260):
+        sx, sy = rng.integers(0, width), int(rng.power(0.8) * HORIZON * 0.86 * height)
+        far = np.hypot((sx / width - 0.5) * FIELD - SUN[0] / SUN[2], (HORIZON - sy / height) * FIELD * height / width - SUN[1] / SUN[2])
+        if far > 0.16:
+            light[sy, sx] += rng.uniform(0.05, 0.42) ** 1.3 * np.array([1, 0.97, 0.9]) * min(far * 2.2, 1)
 # A lens spreads very bright light a little: a soft glow round the sun and glints.
 bright = np.maximum(light - 1.1, 0)
 for part, strength in ((160, 0.10), (40, 0.05)):
     small = shrink(bright, max(width // (1920 // part * 4), 8), max(height // (1920 // part * 4), 8))
     light += np.stack([np.asarray(Image.fromarray(small[..., c]).resize((width, height), Image.BICUBIC))
                        for c in range(3)], -1).clip(0) * strength
-light = light * np.array([0.60, 0.515, 0.36])                # exposure, and a warm golden balance
+light = light * BALANCE
 film = (light * (2.51 * light + 0.03)) / (light * (2.43 * light + 0.59) + 0.14)      # film-like response
 film = np.clip(film, 0, 1) ** (1 / 2.2)
 film += rng.normal(0, 0.0045, (height, width, 1))

@@ -22,6 +22,7 @@ none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" 
 [ "$(ls "$ROOT"/boot/vmlinuz-* | wc -l)" = 1 ]; check "only the newest kernel is installed" $?
 [ -L "$ROOT/usr/lib/libreoffice/share/registry" ] && [ -e "$ROOT/etc/libreoffice/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
+has "restore points are there" usr/bin/timeshift
 has "the app store can use Flatpak" usr/bin/flatpak
 has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?

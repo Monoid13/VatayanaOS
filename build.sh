@@ -140,9 +140,13 @@ rm -f filesystem.squashfs
 mksquashfs root filesystem.squashfs -comp zstd -Xcompression-level 12 -b 262144 -noappend -quiet -no-progress
 printf '%s' "$(du -sx --block-size=1 root | cut -f1)" > iso-files/filesystem.size
 
-# The boot menu says Vatayana.
+# The boot menu says Vatayana, over the golden sea. If a computer can't show
+# pictures there, it falls back to the plain menu.
 sed -i 's/Try or Install Kubuntu/Try or Install Vatayana/; s/"Kubuntu (safe graphics)"/"Vatayana (safe graphics)"/' \
     iso-files/grub.cfg iso-files/loopback.cfg
+sed -i 's/^loadfont unicode$/if loadfont unicode; then\n\tset gfxmode=auto\n\tinsmod all_video\n\tinsmod gfxterm\n\tinsmod gfxmenu\n\tinsmod png\n\tinsmod jpeg\n\tterminal_output gfxterm\n\tloadfont \/boot\/grub\/vatayana\/inter.pf2\n\tset theme=\/boot\/grub\/vatayana\/theme.txt\n\texport theme\nfi/' iso-files/grub.cfg
+sed -i '/^grub_platform$/d' iso-files/grub.cfg       # a stray line that only causes an error message
+grep -q '^\sset theme=' iso-files/grub.cfg || { echo "The boot menu couldn't be changed." >&2; exit 1; }
 
 # The ISO lists a checksum for every file, used by "check disc for defects".
 printf '%s *filesystem.squashfs\n' "$(sha256sum filesystem.squashfs | cut -d' ' -f1)" > iso-files/SHA256SUMS
@@ -179,6 +183,7 @@ xorriso -indev "$KUBUNTU_ISO" -outdev "$OUT" \
     -map iso-files/SHA256SUMS /casper/SHA256SUMS \
     -rm /casper/SHA256SUMS.gpg -- \
     -map iso-files/grub.cfg /boot/grub/grub.cfg \
+    -map "$HERE/iso/boot/grub/vatayana" /boot/grub/vatayana \
     -map iso-files/loopback.cfg /boot/grub/loopback.cfg \
     -map iso-files/md5sum.txt /md5sum.txt \
     -boot_image any replay
