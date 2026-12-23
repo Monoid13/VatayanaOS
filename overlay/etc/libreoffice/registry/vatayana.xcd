@@ -9,7 +9,7 @@
 <node oor:name="com.sun.star.text.TextDocument" oor:op="fuse"><prop oor:name="ooSetupFactoryDefaultFilter" oor:op="fuse"><value>MS Word 2007 XML</value></prop></node>
 <node oor:name="com.sun.star.sheet.SpreadsheetDocument" oor:op="fuse"><prop oor:name="ooSetupFactoryDefaultFilter" oor:op="fuse"><value>Calc MS Excel 2007 XML</value></prop></node>
 <node oor:name="com.sun.star.presentation.PresentationDocument" oor:op="fuse"><prop oor:name="ooSetupFactoryDefaultFilter" oor:op="fuse"><value>Impress MS PowerPoint 2007 XML</value></prop></node>
-</node></node></oor:component-data>
+</node></node><node oor:name="Product"><prop oor:name="ooSetupLastVersion" oor:op="fuse"><value>24.2</value></prop></node></oor:component-data>
 <oor:component-data oor:name="Common" oor:package="org.openoffice.Office"><node oor:name="Save"><node oor:name="Document"><prop oor:name="WarnAlienFormat" oor:op="fuse"><value>false</value></prop></node></node><node oor:name="Misc"><prop oor:name="ShowTipOfTheDay" oor:op="fuse"><value>false</value></prop></node></oor:component-data>
 <oor:component-data oor:name="ToolbarMode" oor:package="org.openoffice.Office.UI">
 <node oor:name="Applications"><node oor:name="Writer" oor:op="fuse"><prop oor:name="Active" oor:op="fuse"><value>notebookbar.ui</value></prop></node><node oor:name="Calc" oor:op="fuse"><prop oor:name="Active" oor:op="fuse"><value>notebookbar.ui</value></prop></node><node oor:name="Impress" oor:op="fuse"><prop oor:name="Active" oor:op="fuse"><value>notebookbar.ui</value></prop></node><node oor:name="Draw" oor:op="fuse"><prop oor:name="Active" oor:op="fuse"><value>notebookbar.ui</value></prop></node></node>

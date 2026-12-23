@@ -5,7 +5,7 @@ SingleClick=false
 widgetStyle=Breeze
 
 [General]
-ColorScheme=BreezeLight
+ColorScheme=VatayanaLight
 AccentColor=166,106,0
 font=Inter,10,-1,5,50,0,0,0,0,0
 menuFont=Inter,10,-1,5,50,0,0,0,0,0

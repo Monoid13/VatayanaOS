@@ -4,13 +4,8 @@ var pinnedToBar = [
     "applications:org.kde.dolphin.desktop", "applications:firefox_firefox.desktop",
     "applications:vatayana-word.desktop", "applications:org.kde.discover.desktop", "applications:systemsettings.desktop"
 ];
-function addStart(panel, widget) {
-    var start = panel.addWidget(widget);
-    start.currentConfigGroup = ["General"];
-    start.writeConfig("icon", "vatayana-start");
-    start.writeConfig("favoritesDisplay", 0);              // pinned apps as tiles
-    start.writeConfig("applicationsDisplay", 1);           // all apps as a list
-    start.writeConfig("showActionButtonCaptions", true);
+function addStart(panel) {
+    var start = panel.addWidget("org.vatayana.start");
     start.currentConfigGroup = ["Shortcuts"];
     start.writeConfig("global", "Alt+F1");                 // KDE turns the Windows-logo key into this
 }
@@ -19,14 +14,17 @@ function addClock(panel, date) {
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", date);
     clock.writeConfig("dateFormat", "shortDate");
+    clock.writeConfig("autoFontAndSize", false);           // small and quiet, time above date
+    clock.writeConfig("fontSize", 9);
+    clock.writeConfig("fontWeight", 400);
 }
 
 // [          ][Start][apps][          ][tray][clock][show desktop]
 var panel = new Panel;
 panel.location = "bottom";
-panel.height = 2 * Math.floor(gridUnit * 2.6 / 2);
+panel.height = 48;
 panel.addWidget("org.kde.plasma.panelspacer");
-addStart(panel, "org.kde.plasma.kickoff");
+addStart(panel);
 var apps = panel.addWidget("org.kde.plasma.icontasks");
 apps.currentConfigGroup = ["General"];
 apps.writeConfig("fill", false);
@@ -34,7 +32,7 @@ apps.writeConfig("launchers", pinnedToBar);
 panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.kde.plasma.systemtray");
 addClock(panel, true);
-panel.addWidget("org.kde.plasma.showdesktop");
+panel.addWidget("org.vatayana.peek");
 
 // The desktop: the golden sea, and icons you can double-click.
 var desktops = desktopsForActivity(currentActivity());

@@ -72,6 +72,9 @@ EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_x11|kwin_wayland|X
 OOM
 systemctl enable -q earlyoom.service vatayana-app-updates.timer
 
+# New people start with their own first letter as a picture, not KDE's cogwheel.
+rm -f /etc/skel/.face /etc/skel/.face.icon
+
 echo "-- Golden folders, to go with the golden sea"
 # Papirus has folders in many colours; "folder" is a shortcut to the blue one. Point it at yellow.
 find /usr/share/icons/Papirus* -type l \( -lname 'folder-blue*' -o -lname 'user-blue*' \) | while read -r link; do

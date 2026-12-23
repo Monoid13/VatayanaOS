@@ -4,13 +4,8 @@ var pinnedToBar = [
     "applications:org.kde.dolphin.desktop", "applications:firefox_firefox.desktop",
     "applications:vatayana-word.desktop", "applications:org.kde.discover.desktop", "applications:systemsettings.desktop"
 ];
-function addStart(panel, widget) {
-    var start = panel.addWidget(widget);
-    start.currentConfigGroup = ["General"];
-    start.writeConfig("icon", "vatayana-start");
-    start.writeConfig("favoritesDisplay", 0);              // pinned apps as tiles
-    start.writeConfig("applicationsDisplay", 1);           // all apps as a list
-    start.writeConfig("showActionButtonCaptions", true);
+function addStart(panel) {
+    var start = panel.addWidget("org.vatayana.start");
     start.currentConfigGroup = ["Shortcuts"];
     start.writeConfig("global", "Alt+F1");                 // KDE turns the Windows-logo key into this
 }
@@ -19,13 +14,16 @@ function addClock(panel, date) {
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", date);
     clock.writeConfig("dateFormat", "shortDate");
+    clock.writeConfig("autoFontAndSize", false);           // small and quiet, time above date
+    clock.writeConfig("fontSize", 9);
+    clock.writeConfig("fontWeight", 400);
 }
 
 // Top: [Start][menus of the open app        ][tray][clock]     Bottom: a dock
 var bar = new Panel;
 bar.location = "top";
 bar.height = 2 * Math.floor(gridUnit * 1.6 / 2);
-addStart(bar, "org.kde.plasma.kickoff");
+addStart(bar);
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");

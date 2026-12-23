@@ -101,18 +101,15 @@ sed -i '/^\(Name\|GenericName\|Comment\)/s/Kubuntu 24.04 LTS/Vatayana/; s/Kubunt
     root/usr/share/applications/kubuntu-calamares.desktop
 sed -i 's|^Exec=.*|Exec=/usr/libexec/vatayana/start-live|' root/usr/share/xsessions/kubuntu-live-environment.desktop
 
-# Twins of the light and dark colours, which the Welcome app switches between (it explains why).
-for look in Light Dark; do
-    sed "s/^Name=Breeze.*/Name=Vatayana $look/; s/^ColorScheme=Breeze$look/ColorScheme=Vatayana$look/" \
-        "root/usr/share/color-schemes/Breeze$look.colors" > "root/usr/share/color-schemes/Vatayana$look.colors"
-done
+# KDE's programs look for the colours themselves here, not only for the name of the colour scheme.
+sed -n '/^\[Color/,$p' root/usr/share/color-schemes/VatayanaLight.colors |
+    awk '/^\[/ { keep = !/^\[(General|KDE)\]/; if (keep) print "" } keep && NF' >> root/etc/xdg/kdeglobals
 
-# Apps pinned to the Start menu. Plasma copies this list the first time it starts for each person.
-pinned=preferred://browser,org.kde.dolphin.desktop,org.kde.discover.desktop,systemsettings.desktop
-pinned=$pinned,vatayana-word.desktop,vatayana-excel.desktop,vatayana-powerpoint.desktop,vatayana-outlook.desktop
-pinned=$pinned,libreoffice-writer.desktop,libreoffice-calc.desktop,org.kde.kcalc.desktop,vatayana-welcome.desktop
-sed -i "s|<default>preferred://browser,.*</default>|<default>$pinned</default>|" \
-    root/usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/config/main.xml
+# Firefox's picture lives inside Firefox, which isn't unpacked yet when the desktop first appears.
+# Use our icon set's, so the taskbar never shows a question mark.
+mkdir -p root/usr/local/share/applications
+sed 's|^Icon=.*|Icon=firefox|' root/var/lib/snapd/desktop/applications/firefox_firefox.desktop \
+    > root/usr/local/share/applications/firefox_firefox.desktop
 
 # Name it in "About this System" (System Settings), keeping Kubuntu's credit.
 cat > root/etc/xdg/kcm-about-distrorc <<'ABOUT'

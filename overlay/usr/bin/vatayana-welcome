@@ -255,7 +255,7 @@ class Welcome(QWidget):
             card.setChecked(package == current)
             self.layouts.addButton(card, i)
             cards.append(card)
-        dark = "Dark" in setting("kdeglobals", "General", "ColorScheme", "BreezeLight")
+        dark = "Dark" in setting("kdeglobals", "General", "ColorScheme", "VatayanaLight")
         modes = []
         for i, name in enumerate(("Light", "Dark")):
             card = Card(name, "Bright windows" if i == 0 else "Easier on the eyes at night", draw_mode(i == 1))
@@ -305,10 +305,11 @@ class Welcome(QWidget):
         save("kdeglobals", "General", "AccentColor", f"{accent.red()},{accent.green()},{accent.blue()}")
         # Everything takes on the saved accent when the colour scheme changes, and only then. So each
         # look comes as identical twins, and we switch to the one that isn't in use.
-        twins = ["BreezeDark", "VatayanaDark"] if dark else ["BreezeLight", "VatayanaLight"]
-        if setting("kdeglobals", "General", "ColorScheme", "BreezeLight") == twins[1]:
-            twins.reverse()
-        subprocess.run(["plasma-apply-colorscheme", twins[1]], capture_output=True)
+        look = "VatayanaDark" if dark else "VatayanaLight"
+        used = setting("kdeglobals", "General", "ColorScheme", "VatayanaLight")
+        subprocess.run(["plasma-apply-colorscheme", look + "2" if used == look else look], capture_output=True)
+        save("kwinrc", "org.kde.kdecoration2", "theme", "__aurorae__svg__" + look)
+        subprocess.run(["qdbus", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
 
     def office_page(self):
         apps = []

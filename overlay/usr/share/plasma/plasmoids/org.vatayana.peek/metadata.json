@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Vatayana" } ],
+        "Category": "Windows and Tasks",
+        "Description": "The thin strip at the end of the taskbar that shows the desktop",
+        "EnabledByDefault": true,
+        "Icon": "user-desktop",
+        "Id": "org.vatayana.peek",
+        "License": "GPL-2.0+",
+        "Name": "Show Desktop Strip",
+        "ServiceTypes": [ "Plasma/Applet" ],
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

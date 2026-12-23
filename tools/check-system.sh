@@ -31,10 +31,16 @@ has "a full memory won't freeze the computer" etc/systemd/system/multi-user.targ
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
 has "the Network app is there" usr/bin/vatayana-network
 has "there's an on-screen keyboard" usr/bin/onboard
+has "the Start menu is there" usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/Menu.qml
+has "the window frames are there" usr/share/aurorae/themes/VatayanaDark/decoration.svg
+has "the taskbar style is there" usr/share/plasma/desktoptheme/vatayana/widgets/panel-background.svg
+has "the sign-in screen is there" usr/share/sddm/themes/vatayana/Main.qml
+grep -q '^\[Colors:Window\]' "$ROOT/etc/xdg/kdeglobals"; check "programs know the colours" $?
+grep -q '^Icon=firefox$' "$ROOT/usr/local/share/applications/firefox_firefox.desktop"; check "Firefox always has its picture" $?
 has "the app store can use Flatpak" usr/bin/flatpak
 has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
-grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
+grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
 has "the Welcome app is there" usr/bin/vatayana-welcome
 [ "$(readlink "$ROOT/etc/alternatives/default.plymouth")" = /usr/share/plymouth/themes/vatayana/vatayana.plymouth ]; check "the start-up screen is Vatayana's" $?
 grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?

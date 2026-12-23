@@ -1,0 +1,354 @@
+/* The Start menu: search, pinned apps, recent files, and you and the power button at the bottom. */
+import QtQuick 2.15
+import QtQuick.Window 2.15
+import QtQuick.Layouts 1.15
+import QtQml 2.15
+import org.kde.plasma.plasmoid 2.0
+import org.kde.plasma.core 2.0 as PlasmaCore
+import org.kde.plasma.components 2.0 as PC2
+import org.kde.plasma.components 3.0 as PC3
+import org.kde.kcoreaddons 1.0 as KCoreAddons
+import org.kde.kirigami 2.20 as Kirigami
+
+PlasmaCore.Dialog {
+    id: menu
+
+    property Item source
+    property Item button
+    property bool justClosed: false
+    property bool showAll: false
+    readonly property bool searching: search.text.trim() !== ""
+    readonly property int gap: 12
+
+    location: PlasmaCore.Types.Floating
+    type: PlasmaCore.Dialog.AppletPopup
+    flags: Qt.WindowStaysOnTopHint
+    hideOnWindowDeactivate: true
+
+    function open() {
+        showAll = false;
+        search.text = "";
+        pinned.positionViewAtBeginning();
+        pinned.currentIndex = -1;
+        source.recent.refresh();
+        // In the middle above a middle button, at the edge above an edge button; below a bar at the top.
+        const screen = plasmoid.screenGeometry;
+        const at = button.mapToGlobal(0, 0);
+        const w = body.width + margins.left + margins.right, h = body.height + margins.top + margins.bottom;
+        const atEdge = at.x - screen.x < screen.width / 5;
+        x = atEdge ? screen.x + gap : screen.x + Math.round((screen.width - w) / 2);
+        y = plasmoid.location === PlasmaCore.Types.TopEdge ? at.y + button.height + gap : at.y - h - gap;
+        visible = true;
+        requestActivate();
+        search.forceActiveFocus();
+    }
+    function close() { visible = false; }
+    function toggle() { visible ? close() : open(); }
+    function run(model, row, action, argument) {
+        if (model.trigger(row, action || "", argument === undefined ? null : argument) !== false) {
+            close();
+        }
+    }
+    onVisibleChanged: if (!visible) { justClosed = true; closedTimer.restart(); }
+
+    readonly property Timer closedTimer: Timer {
+        interval: 250
+        onTriggered: menu.justClosed = false
+    }
+
+    mainItem: FocusScope {
+        id: body
+
+        readonly property int roomForIt: plasmoid.screenGeometry.height - menu.button.height - 60
+        width: 624
+        height: Math.min(700, roomForIt)
+        focus: true
+
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
+        Keys.onEscapePressed: menu.searching ? search.text = "" : menu.showAll ? menu.showAll = false : menu.close()
+
+        //-- Search ------------------------------------------------------------------------------------
+        Rectangle {
+            id: searchBox
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
+            height: 38
+            radius: 19
+            color: PlasmaCore.Theme.viewBackgroundColor
+            border { width: 1; color: Qt.rgba(PlasmaCore.Theme.textColor.r, PlasmaCore.Theme.textColor.g, PlasmaCore.Theme.textColor.b, 0.16) }
+
+            Kirigami.Icon {
+                id: glass
+                isMask: true
+                color: PlasmaCore.Theme.viewTextColor
+                anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                width: 16; height: 16
+                source: "search"
+                opacity: 0.8
+            }
+            TextInput {
+                id: search
+                anchors { left: glass.right; leftMargin: 10; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                focus: true
+                clip: true
+                selectByMouse: true
+                color: PlasmaCore.Theme.viewTextColor
+                selectionColor: PlasmaCore.Theme.highlightColor
+                selectedTextColor: PlasmaCore.Theme.highlightedTextColor
+                font.pixelSize: 14
+                Accessible.name: hint.text
+                onTextChanged: { menu.source.found.query = text; results.currentIndex = 0; }
+                readonly property Item list: menu.searching ? results : menu.showAll ? everything : pinned
+                Keys.onDownPressed: list === pinned && pinned.currentIndex < 0 ? pinned.currentIndex = 0 : list.moveDown()
+                Keys.onUpPressed: list.moveUp()
+                Keys.onLeftPressed: event => list === pinned && pinned.currentIndex >= 0 ? pinned.moveCurrentIndexLeft() : event.accepted = false
+                Keys.onRightPressed: event => list === pinned && pinned.currentIndex >= 0 ? pinned.moveCurrentIndexRight() : event.accepted = false
+                Keys.onReturnPressed: if (list.currentItem) { list.currentItem.opened(); }
+                Keys.onEnterPressed: if (list.currentItem) { list.currentItem.opened(); }
+            }
+            PC3.Label {
+                id: hint
+                anchors.fill: search
+                verticalAlignment: Text.AlignVCenter
+                visible: search.text === ""
+                text: i18n("Search for apps, settings and files")
+                font.pixelSize: 14
+                opacity: 0.6
+            }
+        }
+
+        //-- Pinned apps and recent files ----------------------------------------------------------------
+        component Title: PC3.Label { font { pixelSize: 14; weight: Font.DemiBold } }
+        component Pill: PC3.Button { implicitHeight: 28; font.pixelSize: 12; focusPolicy: Qt.NoFocus }
+
+        Item {
+            id: home
+            anchors { left: parent.left; right: parent.right; top: searchBox.bottom; bottom: bottomBar.top; leftMargin: 24; rightMargin: 24; topMargin: 18 }
+            visible: !menu.searching && !menu.showAll
+
+            Title { id: pinnedTitle; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: i18n("Pinned") }
+            Pill {
+                anchors { right: parent.right; rightMargin: 8 }
+                text: i18n("All apps") + "  ›"
+                onClicked: { menu.showAll = true; search.forceActiveFocus(); }
+            }
+            GridView {
+                id: pinned
+                anchors { left: parent.left; right: parent.right; top: pinnedTitle.bottom; topMargin: 8 }
+                readonly property int rows: Math.max(2, Math.min(3, Math.floor((home.height - 130) / cellHeight)))
+                height: rows * cellHeight
+                cellWidth: Math.floor(width / 6)
+                cellHeight: 86
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                currentIndex: -1
+                keyNavigationEnabled: false
+                model: menu.source.apps.favoritesModel
+                function moveUp() { moveCurrentIndexUp(); }
+                function moveDown() { moveCurrentIndexDown(); }
+                delegate: Tile {
+                    width: pinned.cellWidth; height: pinned.cellHeight
+                    picture: model.decoration
+                    title: model.display || ""
+                    chosen: GridView.isCurrentItem
+                    onOpened: menu.run(pinned.model, index)
+                    onMenuWanted: options.show(this, pinned.model, index, model, true)
+                }
+                PC3.ScrollBar.vertical: PC3.ScrollBar {}
+            }
+            Title {
+                id: recentTitle
+                anchors { top: pinned.bottom; topMargin: 10 }
+                x: 12; height: 28; verticalAlignment: Text.AlignVCenter
+                text: i18n("Recent files")
+            }
+            PC3.Label {
+                anchors { top: recentTitle.bottom; topMargin: 6 }
+                x: 12; width: parent.width - 24
+                visible: files.count === 0
+                text: i18n("Files you open will show up here.")
+                font.pixelSize: 13
+                opacity: 0.65
+            }
+            GridView {
+                id: files
+                anchors { left: parent.left; right: parent.right; top: recentTitle.bottom; topMargin: 4 }
+                cellWidth: Math.floor(width / 2)
+                cellHeight: 54
+                height: Math.max(1, Math.min(3, Math.floor((home.height - y) / cellHeight))) * cellHeight
+                clip: true
+                interactive: false
+                model: menu.source.recent
+                delegate: Tile {
+                    width: files.cellWidth; height: files.cellHeight
+                    line: true
+                    picture: model.decoration
+                    title: model.display || ""
+                    note: model.description || ""
+                    onOpened: menu.run(files.model, index)
+                    onMenuWanted: options.show(this, files.model, index, model, false)
+                }
+            }
+        }
+
+        //-- All apps, A to Z ----------------------------------------------------------------------------
+        Item {
+            anchors.fill: home
+            visible: menu.showAll && !menu.searching
+            Title { id: allTitle; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: i18n("All apps") }
+            Pill {
+                anchors { right: parent.right; rightMargin: 8 }
+                text: "‹  " + i18n("Back")
+                onClicked: { menu.showAll = false; search.forceActiveFocus(); }
+            }
+            ListView {
+                id: everything
+                anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: menu.showAll && menu.source.apps.count > 0 ? menu.source.apps.modelForRow(0) : null
+                section { property: "group"; criteria: ViewSection.FirstCharacter }
+                section.delegate: PC3.Label {
+                    x: 18; height: 32; verticalAlignment: Text.AlignVCenter
+                    text: section.toUpperCase()
+                    font { pixelSize: 13; weight: Font.DemiBold }
+                }
+                function moveUp() { decrementCurrentIndex(); }
+                function moveDown() { incrementCurrentIndex(); }
+                delegate: Tile {
+                    width: everything.width; height: 42
+                    line: true; iconSize: 24
+                    picture: model.decoration
+                    title: model.display || ""
+                    chosen: ListView.isCurrentItem
+                    onOpened: menu.run(everything.model, index)
+                    onMenuWanted: options.show(this, everything.model, index, model, true)
+                }
+                PC3.ScrollBar.vertical: PC3.ScrollBar {}
+            }
+        }
+
+        //-- What the search found -------------------------------------------------------------------------
+        Item {
+            anchors.fill: home
+            visible: menu.searching
+            Title { x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18n("Best matches") : i18n("Nothing found yet") }
+            ListView {
+                id: results
+                anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: menu.searching && menu.source.found.count > 0 ? menu.source.found.modelForRow(0) : null
+                onCountChanged: if (currentIndex < 0 && count > 0) { currentIndex = 0; }
+                function moveUp() { decrementCurrentIndex(); }
+                function moveDown() { incrementCurrentIndex(); }
+                delegate: Tile {
+                    width: results.width; height: index === 0 ? 64 : 46
+                    line: true; iconSize: index === 0 ? 40 : 24
+                    picture: model.decoration
+                    title: model.display || ""
+                    note: model.description || ""
+                    chosen: ListView.isCurrentItem
+                    onOpened: menu.run(results.model, index)
+                    onMenuWanted: options.show(this, results.model, index, model, true)
+                }
+                PC3.ScrollBar.vertical: PC3.ScrollBar {}
+            }
+        }
+
+        //-- You, and the power button ---------------------------------------------------------------------
+        Item {
+            id: bottomBar
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: 58
+            Rectangle { width: parent.width; height: 1; color: PlasmaCore.Theme.textColor; opacity: 0.1 }
+
+            KCoreAddons.KUser { id: person }
+            MouseArea {
+                id: you
+                anchors { left: parent.left; leftMargin: 28; verticalCenter: parent.verticalCenter }
+                width: faceRow.width + 20; height: 42
+                hoverEnabled: true
+                Accessible.name: name.text
+                Accessible.role: Accessible.Button
+                onClicked: { menu.source.openSettings("kcm_users"); menu.close(); }
+                Rectangle { anchors.fill: parent; radius: 6; color: PlasmaCore.Theme.textColor; opacity: you.containsMouse ? 0.08 : 0 }
+                Row {
+                    id: faceRow
+                    x: 10; anchors.verticalCenter: parent.verticalCenter
+                    spacing: 12
+                    Rectangle {
+                        width: 30; height: 30; radius: 15
+                        color: PlasmaCore.Theme.highlightColor
+                        PC3.Label {
+                            anchors.centerIn: parent
+                            text: name.text.charAt(0).toUpperCase()
+                            color: PlasmaCore.Theme.highlightedTextColor
+                            font { pixelSize: 14; weight: Font.DemiBold }
+                        }
+                    }
+                    PC3.Label { id: name; anchors.verticalCenter: parent.verticalCenter; text: person.fullName || person.loginName; font.pixelSize: 13 }
+                }
+            }
+            MouseArea {
+                id: powerButton
+                anchors { right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter }
+                width: 42; height: 42
+                hoverEnabled: true
+                Accessible.name: i18n("Power")
+                Accessible.role: Accessible.ButtonMenu
+                onClicked: powerMenu.openRelative()
+                Rectangle { anchors.fill: parent; radius: 6; color: PlasmaCore.Theme.textColor; opacity: powerButton.containsMouse ? 0.08 : 0 }
+                Kirigami.Icon { anchors.centerIn: parent; width: 20; height: 20; source: "system-shutdown-symbolic"; isMask: true; color: PlasmaCore.Theme.textColor }
+            }
+            PC2.ContextMenu {
+                id: powerMenu
+                visualParent: powerButton
+                placement: PlasmaCore.Types.TopPosedLeftAlignedPopup
+            }
+            Instantiator {
+                model: menu.source.power
+                delegate: PC2.MenuItem {
+                    text: model.display
+                    icon: model.decoration
+                    onClicked: menu.run(menu.source.power, index)
+                }
+                onObjectAdded: (index, object) => powerMenu.addMenuItem(object)
+                onObjectRemoved: (index, object) => powerMenu.removeMenuItem(object)
+            }
+        }
+
+        //-- Right-click -----------------------------------------------------------------------------------
+        PC2.ContextMenu {
+            id: options
+
+            function item(text, icon, act) {
+                const made = maker.createObject(options, {"text": text, "icon": icon});
+                made.clicked.connect(act);
+                addMenuItem(made);
+            }
+            function show(tile, model, row, entry, canPin) {
+                clearMenuItems();
+                visualParent = tile;
+                const pins = menu.source.apps.favoritesModel, id = entry.favoriteId || "";
+                item(i18n("Open"), "document-open", () => menu.run(model, row));
+                if (canPin && id !== "" && pins.isFavorite(id)) {
+                    if (model === pins && row > 0) {
+                        item(i18n("Move to front"), "go-first", () => pins.moveRow(row, 0));
+                    }
+                    item(i18n("Unpin from Start"), "window-unpin", () => pins.removeFavorite(id));
+                } else if (canPin && id !== "") {
+                    item(i18n("Pin to Start"), "window-pin", () => pins.addFavorite(id, 0));
+                }
+                // What the app itself offers, such as a new private window, and adding it to the taskbar.
+                for (const extra of (entry.hasActionList ? entry.actionList : [])) {
+                    if (extra.text && extra.type !== "title" && extra.type !== "separator" && extra.actionId !== "addToPanel") {
+                        item(extra.actionId === "addToTaskManager" ? i18n("Pin to taskbar") : extra.text, extra.icon || "", () => menu.run(model, row, extra.actionId, extra.actionArgument));
+                    }
+                }
+                open(tile.mouseX, tile.mouseY);
+            }
+        }
+        Component { id: maker; PC2.MenuItem {} }
+    }
+}

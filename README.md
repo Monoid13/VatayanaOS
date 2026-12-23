@@ -8,6 +8,7 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 
 ## What you get
 
+- **A desktop that looks the part.** Thin title bars with rounded corners, a frosted taskbar, and a Start menu with search, pinned apps, all apps and recent files. The sign-in screen shows the time over the sea, then asks for your password.
 - **Three layouts, one click apart.** *Modern* (Start and apps in the middle), *Classic* (Start on the left, named windows) and *Dock* (a bar on top, apps in a dock).
 - **Light or dark**, with eight accent colours that apply everywhere at once. In dark, the golden sea turns to moonlight. A night light makes colours warmer after sunset.
 - **Its own icons and plain names.** A matching set of original app icons, and apps called what they do: *Files*, *Calculator*, *Photos*, *App Store*. Searching for the old names, like "Dolphin", still works.
@@ -22,6 +23,8 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 - **Safer from the start:** see [Security](#security).
 
 ![The Start menu](docs/start-menu.png)
+
+![The sign-in screen](docs/sign-in.png)
 
 ![Choosing a layout, light or dark, and a colour](docs/look.png)
 
