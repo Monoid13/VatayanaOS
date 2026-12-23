@@ -20,10 +20,12 @@ grep -q 'Unattended-Upgrade "1"' "$ROOT/etc/apt/apt.conf.d/20auto-upgrades"; che
 [ "$(readlink "$ROOT/etc/resolv.conf")" = ../run/systemd/resolve/stub-resolv.conf ]; check "network name lookup is set up normally" $?
 none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" "$ROOT/tmp/customise.sh" 2>/dev/null)"
 [ "$(ls "$ROOT"/boot/vmlinuz-* | wc -l)" = 1 ]; check "only the newest kernel is installed" $?
+[ -L "$ROOT/usr/lib/libreoffice/share/registry" ] && [ -e "$ROOT/etc/libreoffice/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
 has "the app store can use Flatpak" usr/bin/flatpak
 has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
+grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
 has "the Welcome app is there" usr/bin/vatayana-welcome
 [ "$(readlink "$ROOT/etc/alternatives/default.plymouth")" = /usr/share/plymouth/themes/vatayana/vatayana.plymouth ]; check "the start-up screen is Vatayana's" $?
 grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?

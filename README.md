@@ -9,17 +9,19 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 ## What you get
 
 - **Three layouts, one click apart.** *Modern* (Start and apps in the middle), *Classic* (Start on the left, named windows) and *Dock* (a bar on top, apps in a dock).
-- **Light or dark**, with eight accent colours.
+- **Light or dark**, with eight accent colours that apply everywhere at once.
 - **A Welcome app** that opens the first time, for choosing the look, setting up apps, connecting a phone and checking safety.
 - **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all.
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
-- **Documents that just open.** LibreOffice saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
+- **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
 - **Safer from the start:** see [Security](#security).
 
 ![The Start menu](docs/start-menu.png)
 
 ![Choosing a layout, light or dark, and a colour](docs/look.png)
+
+![LibreOffice Writer, with its tabbed toolbar](docs/writer.png)
 
 ## Microsoft 365
 

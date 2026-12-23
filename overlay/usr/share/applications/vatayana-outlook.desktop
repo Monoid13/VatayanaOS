@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Outlook (Microsoft 365)
+Name=Outlook
 GenericName=Microsoft 365
 Comment=Email and calendar in Microsoft Outlook on the web
 Exec=vatayana-office outlook

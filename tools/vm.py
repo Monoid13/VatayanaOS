@@ -47,7 +47,7 @@ def main():
                    "-cdrom", iso, "-nic", "user,model=virtio-net-pci", "-usb", "-device", "usb-tablet",
                    "-monitor", f"unix:{folder}/monitor.sock,server,nowait",
                    "-serial", f"unix:{folder}/console.sock,server,nowait"]
-        command += ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg,thread=multi", "-cpu", "max"]
+        command += ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg,thread=multi", "-cpu", "Nehalem"]  # newer pretend processors crash graphics
         if uefi:
             command += ["-bios", "/usr/share/ovmf/OVMF.fd"]
         else:

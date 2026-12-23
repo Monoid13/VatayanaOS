@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PyQt5.QtCore import QProcess, QRectF, QSize, Qt
+from PyQt5.QtCore import QPoint, QProcess, QRectF, QSize, Qt, QTimer
 from PyQt5.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
 from PyQt5.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSizePolicy,
@@ -201,10 +201,20 @@ def row(*widgets):
     return line
 
 
+class Box(QWidget):
+    """A rounded panel. It draws itself, so it follows light, dark and accent colours as they change."""
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(self.palette().color(QPalette.Mid))
+        p.setBrush(self.palette().color(QPalette.Base))
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), 8, 8)
+
+
 def action(icon, title, about, button_text, run):
     """One line in a list: an icon, what it is, and a button."""
-    box = QFrame()
-    box.setObjectName("action")
+    box = Box()
     line = QHBoxLayout(box)
     line.setContentsMargins(14, 12, 14, 12)
     line.setSpacing(14)
@@ -261,7 +271,7 @@ class Welcome(QWidget):
     def __init__(self, first="welcome"):
         super().__init__()
         self.setWindowTitle("Welcome to Vatayana")
-        self.resize(940, 640)
+        self.resize(940, 610)
         self.menu = QListWidget()
         self.menu.setFixedWidth(190)
         self.menu.setIconSize(QSize(22, 22))
@@ -282,7 +292,6 @@ class Welcome(QWidget):
         whole.setSpacing(0)
         whole.addWidget(self.menu)
         whole.addWidget(self.pages, 1)
-        self.setStyleSheet("#action { border: 1px solid palette(mid); border-radius: 8px; background: palette(base); }")
 
     def go(self, name):
         return lambda: self.menu.setCurrentRow(self.PAGES.index(name))
@@ -360,12 +369,14 @@ class Welcome(QWidget):
     def use_colours(self, *_):
         dark = self.modes.checkedId() == 1
         accent = QColor(ACCENTS[max(self.accents.checkedId(), 0)][1])
-        save("kdeglobals", "General", "AccentColor", f"{accent.red()},{accent.green()},{accent.blue()}")
         save("kdeglobals", "Icons", "Theme", "Papirus-Dark" if dark else "Papirus")
-        scheme = "BreezeDark" if dark else "BreezeLight"
-        # Asking for the scheme that's already in use does nothing, so set the accent as well.
-        subprocess.run(["plasma-apply-colorscheme", scheme], capture_output=True)
-        subprocess.run(["plasma-apply-colorscheme", "--accent-color", accent.name()], capture_output=True)
+        save("kdeglobals", "General", "AccentColor", f"{accent.red()},{accent.green()},{accent.blue()}")
+        # Everything takes on the saved accent when the colour scheme changes, and only then. So each
+        # look comes as identical twins, and we switch to the one that isn't in use.
+        twins = ["BreezeDark", "VatayanaDark"] if dark else ["BreezeLight", "VatayanaLight"]
+        if setting("kdeglobals", "General", "ColorScheme", "BreezeLight") == twins[1]:
+            twins.reverse()
+        subprocess.run(["plasma-apply-colorscheme", twins[1]], capture_output=True)
 
     def apps_page(self):
         return page(
@@ -416,10 +427,14 @@ def main():
     app.setWindowIcon(QIcon.fromTheme("vatayana-start"))
     first = args[args.index("--page") + 1] if "--page" in args[:-1] else "welcome"
     window = Welcome(first)
+    space = app.primaryScreen().availableGeometry()
+    window.resize(min(window.width(), space.width() - 40), min(window.height(), space.height() - 60))
+    window.move(space.center() - window.rect().center() - QPoint(0, 40))    # leave room for the taskbar
     window.show()
     if "--first-run" in args:
         SEEN.parent.mkdir(parents=True, exist_ok=True)
         SEEN.touch()
+        QTimer.singleShot(1500, window.use_colours)     # make sure Vatayana's gold is in place
     return app.exec()
 
 

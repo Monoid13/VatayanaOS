@@ -54,6 +54,17 @@ sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf        # firewall on: noth
 # holes. Modern printers are found without it.
 systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.service
 
+echo "-- Golden folders, to go with the golden sea"
+# Papirus has folders in many colours; "folder" is a shortcut to the blue one. Point it at yellow.
+find /usr/share/icons/Papirus* -type l \( -lname 'folder-blue*' -o -lname 'user-blue*' \) | while read -r link; do
+    yellow=$(readlink "$link" | sed 's/-blue/-yellow/')
+    if [ -e "$(dirname "$link")/$yellow" ]; then ln -sf "$yellow" "$link"; fi
+done
+rm -f /usr/share/icons/Papirus*/icon-theme.cache
+# The file manager gets a folder as its icon. This copy is found before the original, so updates don't undo it.
+mkdir -p /usr/local/share/applications
+sed 's/^Icon=.*/Icon=folder/' /usr/share/applications/org.kde.dolphin.desktop > /usr/local/share/applications/org.kde.dolphin.desktop
+
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana
 for picture in /usr/share/plymouth/themes/spinner/*.png; do      # the spinner, locks and arrows

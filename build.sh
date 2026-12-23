@@ -63,9 +63,10 @@ rm iso-files/filesystem.squashfs
 
 say "3. Updating the system and adding Vatayana"
 # Copy the overlay in, always owned by the administrator and never writable by
-# others, whoever owns the files here. Existing folders are left as they are.
+# others, whoever owns the files here. Existing folders, and shortcuts to
+# folders, are left as they are.
 tar -C "$HERE/overlay" --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' -cf - . |
-    tar -C root --no-overwrite-dir -xpf -
+    tar -C root --no-overwrite-dir --keep-directory-symlink -xpf -
 chmod 755 root/usr/bin/vatayana-* root/usr/libexec/vatayana/install-edge
 
 mkdir -p debs/partial
@@ -98,6 +99,19 @@ sed -i 's/^branding: .*/branding: vatayana/' root/etc/calamares/settings.conf
 sed -i '/^\(Name\|GenericName\|Comment\)/s/Kubuntu 24.04 LTS/Vatayana/; s/Kubuntu/Vatayana/g; s/^Icon=.*/Icon=system-software-install/' \
     root/usr/share/applications/kubuntu-calamares.desktop
 sed -i 's|^Exec=.*|Exec=/usr/libexec/vatayana/start-live|' root/usr/share/xsessions/kubuntu-live-environment.desktop
+
+# Twins of the light and dark colours, which the Welcome app switches between (it explains why).
+for look in Light Dark; do
+    sed "s/^Name=Breeze.*/Name=Vatayana $look/; s/^ColorScheme=Breeze$look/ColorScheme=Vatayana$look/" \
+        "root/usr/share/color-schemes/Breeze$look.colors" > "root/usr/share/color-schemes/Vatayana$look.colors"
+done
+
+# Apps pinned to the Start menu. Plasma copies this list the first time it starts for each person.
+pinned=preferred://browser,org.kde.dolphin.desktop,org.kde.discover.desktop,systemsettings.desktop
+pinned=$pinned,vatayana-word.desktop,vatayana-excel.desktop,vatayana-powerpoint.desktop,vatayana-outlook.desktop
+pinned=$pinned,libreoffice-writer.desktop,libreoffice-calc.desktop,org.kde.kcalc.desktop,vatayana-welcome.desktop
+sed -i "s|<default>preferred://browser,.*</default>|<default>$pinned</default>|" \
+    root/usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/config/main.xml
 
 # Name it in "About this System" (System Settings), keeping Kubuntu's credit.
 cat > root/etc/xdg/kcm-about-distrorc <<'ABOUT'

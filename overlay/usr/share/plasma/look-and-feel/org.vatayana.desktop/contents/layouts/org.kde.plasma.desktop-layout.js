@@ -1,10 +1,5 @@
 // Vatayana Modern: taskbar along the bottom, start button and apps in the middle.
 
-var pinnedToStart = [
-    "preferred://browser", "org.kde.dolphin.desktop", "org.kde.discover.desktop", "systemsettings.desktop",
-    "vatayana-word.desktop", "vatayana-excel.desktop", "vatayana-powerpoint.desktop", "vatayana-outlook.desktop",
-    "libreoffice-writer.desktop", "libreoffice-calc.desktop", "org.kde.kcalc.desktop", "vatayana-welcome.desktop"
-];
 var pinnedToBar = [
     "applications:org.kde.dolphin.desktop", "applications:firefox_firefox.desktop",
     "applications:vatayana-word.desktop", "applications:org.kde.discover.desktop", "applications:systemsettings.desktop"
@@ -13,8 +8,6 @@ function addStart(panel, widget) {
     var start = panel.addWidget(widget);
     start.currentConfigGroup = ["General"];
     start.writeConfig("icon", "vatayana-start");
-    start.writeConfig("favorites", pinnedToStart);
-    start.writeConfig("favoritesPortedToKAstats", false);
     start.writeConfig("favoritesDisplay", 0);              // pinned apps as tiles
     start.writeConfig("applicationsDisplay", 1);           // all apps as a list
     start.writeConfig("showActionButtonCaptions", true);

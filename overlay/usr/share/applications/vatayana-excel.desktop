@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Excel (Microsoft 365)
+Name=Excel
 GenericName=Microsoft 365
 Comment=Work with spreadsheets in Microsoft Excel on the web
 Exec=vatayana-office excel
