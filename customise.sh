@@ -31,6 +31,7 @@ echo "-- Adding software"
 #   flatpak:      thousands more apps in Discover, the app store
 #   crosextra:    stand-ins for Calibri and Cambria, so Office documents keep their layout
 #   kclock...:    a clock, screen recorder, camera, disk space viewer and colour picker
+#   onboard:      a keyboard on the screen
 #   tesseract-ocr, xclip: read text off the screen, and copy it
 #   timeshift:    restore points, to undo a bad change to the system
 #   exfatprogs:   Windows-formatted USB sticks;  unar: .rar files;  the rest: video and music
@@ -43,7 +44,7 @@ apt install -qq --no-install-recommends \
     papirus-icon-theme fonts-inter \
     timeshift \
     kclock simplescreenrecorder kamoso filelight kcolorchooser \
-    tesseract-ocr xclip
+    tesseract-ocr xclip onboard
 
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
@@ -92,7 +93,7 @@ org.kde.konsole|Terminal
 org.kde.kate|Text Editor
 org.kde.gwenview|Photos
 org.kde.okular|PDF Reader
-org.kde.spectacle|Screenshot
+org.kde.spectacle|Snipping Tool
 org.kde.elisa|Music
 org.kde.haruna|Videos
 org.kde.ark|Zip Files

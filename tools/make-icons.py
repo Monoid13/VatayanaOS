@@ -106,6 +106,8 @@ APPS = {
     # Tools
     "vatayana-copy-text": tile("#a6b4ff", "#4450c0", line("M15 24v-5a4 4 0 0 1 4-4h5M40 15h5a4 4 0 0 1 4 4v5M49 40v5a4 4 0 0 1-4 4h-5M24 49h-5a4 4 0 0 1-4-4v-5", 4) + line("M24 25h16M32 25v15", 4.6)),
     "vatayana-windows": tile("#7fb6e8", "#2a5f9c", box(12, 15, 40, 27, 4) + box(17, 20, 30, 17, 1.5, "CUT") + line("M32 43v6M23 50h18", 4)),
+    "vatayana-network": tile("#7cc4ff", "#2468c0", line("M14 28a26 26 0 0 1 36 0M20.500 35a17 17 0 0 1 23 0M27 41.500a8 8 0 0 1 10 0", 4.4) + dot(32, 48, 3.4)),
+    "vatayana-keyboard": tile("#b4bfcc", "#55616f", box(11, 19, 42, 27, 5) + "".join(box(x, y, 5, 5, 1, "CUT") for x in (16, 24.3, 32.6, 41) for y in (24, 31)) + box(22, 38, 20, 4, 1, "CUT")),
     "kclock": tile("#f6d58a", "#b57a14", dot(32, 32, 19) + line("M32 21v11l8 5", 4, "CUT")),
     "simplescreenrecorder": tile("#ff9c94", "#bf3030", box(12, 15, 40, 29, 4) + dot(32, 29.5, 7, "CUT") + line("M24 50h16", 4)),
     "kamoso": tile("#9fb0c4", "#465a72", shape("M24 19l3-4h10l3 4h7a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V23a4 4 0 0 1 4-4z") + dot(32, 32.5, 9, "CUT") + dot(32, 32.5, 4.5)),

@@ -84,15 +84,25 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | Keys | Does |
 |---|---|
 | Windows | Start menu |
-| Windows+E | Files |
-| Windows+D | Show the desktop |
-| Windows+L | Lock |
-| Windows+R | Run |
-| Windows+I | Settings |
-| Windows+arrows | Snap, maximise or minimise the window |
-| Windows+Shift+S | Screenshot of part of the screen |
-| Ctrl+Shift+Esc | System Monitor (like Task Manager) |
 | Alt+Tab | Switch windows |
+| Windows+E | Files |
+| Windows+Tab | See all windows |
+| Windows+I | Settings |
+| Windows+1, 2, 3… | Open that app on the taskbar |
+| Windows+R | Run |
+| Windows+arrows | Snap the window |
+| Windows+L | Lock |
+| Windows+D or M | Show the desktop |
+| Windows+V | Clipboard history |
+| Windows+P | Second screen |
+| Windows+. | Emoji |
+| Ctrl+Shift+Esc | System Monitor |
+| Print Screen | Picture of part of the screen |
+| Windows+Print Screen | Picture of the whole screen |
+| Alt+Print Screen | Picture of one window |
+| Windows+Shift+T | Copy text from the screen |
+| Windows+Space | Next keyboard language |
+| Windows+Ctrl+O | On-screen keyboard |
 
 ## What's in this folder
 

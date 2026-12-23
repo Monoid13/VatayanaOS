@@ -3,7 +3,7 @@
 
   vatayana-welcome                open the app
   vatayana-welcome --first-run    open it only the first time someone logs in
-  vatayana-welcome --page NAME    start on a page: welcome, look, office, apps or safety
+  vatayana-welcome --page NAME    start on a page: welcome, look, office, apps, keyboard or safety
 """
 import os
 import subprocess
@@ -27,6 +27,18 @@ LAYOUTS = [
     ("org.vatayana.desktop", "Modern", "Start and apps in the middle"),
     ("org.vatayana.classic", "Classic", "Start on the left, named windows"),
     ("org.vatayana.dock", "Dock", "Bar on top, apps in a dock"),
+]
+KEYS = [
+    ("Windows", "Start menu"), ("Alt+Tab", "Switch windows"),
+    ("Windows+E", "Files"), ("Windows+Tab", "See all windows"),
+    ("Windows+I", "Settings"), ("Windows+1, 2, 3…", "Open that app on the taskbar"),
+    ("Windows+R", "Run"), ("Windows+arrows", "Snap the window"),
+    ("Windows+L", "Lock"), ("Windows+D or M", "Show the desktop"),
+    ("Windows+V", "Clipboard history"), ("Windows+P", "Second screen"),
+    ("Windows+.", "Emoji"), ("Ctrl+Shift+Esc", "System Monitor"),
+    ("Print Screen", "Picture of part of the screen"), ("Windows+Print Screen", "Picture of the whole screen"),
+    ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+T", "Copy text from the screen"),
+    ("Windows+Space", "Next keyboard language"), ("Windows+Ctrl+O", "On-screen keyboard"),
 ]
 ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Green", "#3a7d2c"),
            ("Red", "#c0392b"), ("Pink", "#b83280"), ("Purple", "#7446b8"), ("Graphite", "#5a6370")]
@@ -178,7 +190,7 @@ class Banner(QLabel):
 
 
 class Welcome(QWidget):
-    PAGES = ["welcome", "look", "office", "apps", "safety"]
+    PAGES = ["welcome", "look", "office", "apps", "keyboard", "safety"]
 
     def __init__(self, first="welcome"):
         super().__init__()
@@ -190,12 +202,12 @@ class Welcome(QWidget):
         self.menu.setFrameShape(QFrame.NoFrame)
         self.menu.setSpacing(2)
         for icon, name in (("go-home", "Welcome"), ("preferences-desktop-theme", "Look"),
-                           ("vatayana-word", "Office"), ("applications-all", "Apps"), ("security-high", "Safety")):
+                           ("vatayana-word", "Office"), ("applications-all", "Apps"), ("input-keyboard", "Keyboard"), ("security-high", "Safety")):
             entry = QListWidgetItem(QIcon.fromTheme(icon), name)
             entry.setSizeHint(QSize(170, 40))
             self.menu.addItem(entry)
         self.pages = QStackedWidget()
-        for make in (self.welcome_page, self.look_page, self.office_page, self.apps_page, self.safety_page):
+        for make in (self.welcome_page, self.look_page, self.office_page, self.apps_page, self.keyboard_page, self.safety_page):
             self.pages.addWidget(make())
         self.menu.currentRowChanged.connect(self.pages.setCurrentIndex)
         self.menu.setCurrentRow(self.PAGES.index(first) if first in self.PAGES else 0)
@@ -225,8 +237,7 @@ class Welcome(QWidget):
             action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
                    "Connect", lambda: start("kdeconnect-app")),
         ]
-        content = page(*items, words("Handy keys:  Windows key for Start  ·  Windows+E files  ·  Windows+L lock  ·  "
-                                     "Windows+Shift+S screenshot  ·  Windows+arrows to arrange windows"))
+        content = page(*items)
         whole = QWidget()
         column = QVBoxLayout(whole)
         column.setContentsMargins(0, 0, 0, 0)
@@ -337,9 +348,38 @@ class Welcome(QWidget):
             action("vatayana-copy-text", "Copy text from the screen",
                    "Press Windows+Shift+T and drag a box around words in a picture or video.", "Try it",
                    lambda: start("vatayana-copy-text")),
+            action("vatayana-network", "Network", "Your connection, Wi-Fi, and help when the internet isn't working.", "Open",
+                   lambda: start("vatayana-network")),
+            action("spectacle", "Snipping Tool", "Press Print Screen or Windows+Shift+S and drag a box. The picture is copied, "
+                   "ready to paste.", "Open", lambda: start("spectacle")),
             action("simplescreenrecorder", "Record the screen", "Make a video of what you're doing.", "Open",
                    lambda: start("simplescreenrecorder")),
             action("kclock", "Clock", "Alarms, timers and a stopwatch.", "Open", lambda: start("kclock")))
+
+    def keyboard_page(self):
+        table = QGridLayout()
+        table.setHorizontalSpacing(24)
+        table.setVerticalSpacing(7)
+        for i, (keys, does) in enumerate(KEYS):
+            key = words(keys)
+            font = key.font()
+            font.setBold(True)
+            key.setFont(font)
+            table.addWidget(key, i // 2, i % 2 * 2)
+            table.addWidget(words(does), i // 2, i % 2 * 2 + 1)
+        return page(
+            heading("Keyboard"),
+            action("preferences-desktop-keyboard", "Language and layout",
+                   "Add other languages. Windows+Space switches between them.", "Choose",
+                   lambda: start("systemsettings5", "kcm_keyboard")),
+            action("vatayana-keyboard", "On-screen keyboard", "Type with the mouse or a touchscreen. Windows+Ctrl+O.", "Open",
+                   lambda: start("onboard")),
+            action("preferences-desktop-accessibility", "Easier typing",
+                   "Sticky keys, slow keys, and a flash instead of a beep.", "Choose",
+                   lambda: start("systemsettings5", "kcm_access")),
+            action("preferences-desktop-keyboard-shortcuts", "Change the shortcuts", "Choose your own keys for anything.", "Choose",
+                   lambda: start("systemsettings5", "kcm_keys")),
+            heading("Handy keys", 13), table)
 
     def safety_page(self):
         def says(file, text):
