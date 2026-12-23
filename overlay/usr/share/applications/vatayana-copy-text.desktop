@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Copy Text from Screen
+Comment=Copy the words out of a picture, video or message
+Exec=vatayana-copy-text
+Icon=vatayana-copy-text
+Categories=Utility;
+Keywords=OCR;text;extract;picture;read;

@@ -6,7 +6,6 @@
   vatayana-welcome --page NAME    start on a page: welcome, look, office, apps or safety
 """
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +15,9 @@ from PyQt5.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
 from PyQt5.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSizePolicy,
                              QStackedWidget, QVBoxLayout, QWidget)
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import action, heading, page, row, save, setting, start, words  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 SEEN = CONFIG / "vatayana-welcome-seen"
@@ -33,21 +35,6 @@ ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Gree
 def trying_it_out():
     """True when running from the disc or USB stick, before installing."""
     return os.path.isdir("/cdrom/casper") and " / overlay " in Path("/proc/mounts").read_text()
-
-
-def setting(file, group, key, default=""):
-    result = subprocess.run(["kreadconfig5", "--file", file, "--group", group, "--key", key, "--default", default],
-                            capture_output=True, text=True)
-    return result.stdout.strip()
-
-
-def save(file, group, key, value):
-    subprocess.run(["kwriteconfig5", "--file", file, "--group", group, "--key", key, value])
-
-
-def start(*command):
-    if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
-        QMessageBox.warning(None, "Vatayana", f"Couldn't open {command[0]}.")
 
 
 class Card(QAbstractButton):
@@ -158,81 +145,6 @@ class Swatch(QAbstractButton):
             p.drawEllipse(self.rect().adjusted(3, 3, -3, -3))
         p.setBrush(self.colour)
         p.drawEllipse(self.rect().adjusted(6, 6, -6, -6))
-
-
-def heading(text, size=17):
-    label = QLabel(text)
-    font = label.font()
-    font.setPointSize(size)
-    font.setWeight(QFont.DemiBold)
-    label.setFont(font)
-    label.setWordWrap(True)
-    return label
-
-
-def words(text):
-    label = QLabel(text)
-    label.setWordWrap(True)
-    label.setTextFormat(Qt.PlainText)
-    return label
-
-
-def page(*widgets):
-    inside = QWidget()
-    column = QVBoxLayout(inside)
-    column.setContentsMargins(32, 28, 32, 28)
-    column.setSpacing(14)
-    for w in widgets:
-        column.addLayout(w) if isinstance(w, (QHBoxLayout, QGridLayout)) else column.addWidget(w)
-    column.addStretch()
-    scroll = QScrollArea(widgetResizable=True)
-    scroll.setFrameShape(QFrame.NoFrame)
-    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-    scroll.setWidget(inside)
-    return scroll
-
-
-def row(*widgets):
-    line = QHBoxLayout()
-    line.setSpacing(12)
-    for w in widgets:
-        line.addWidget(w)
-    line.addStretch()
-    return line
-
-
-class Box(QWidget):
-    """A rounded panel. It draws itself, so it follows light, dark and accent colours as they change."""
-
-    def paintEvent(self, _):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.setPen(self.palette().color(QPalette.Mid))
-        p.setBrush(self.palette().color(QPalette.Base))
-        p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), 8, 8)
-
-
-def action(icon, title, about, button_text, run):
-    """One line in a list: an icon, what it is, and a button."""
-    box = Box()
-    line = QHBoxLayout(box)
-    line.setContentsMargins(14, 12, 14, 12)
-    line.setSpacing(14)
-    picture = QLabel()
-    picture.setPixmap(QIcon.fromTheme(icon).pixmap(40, 40))
-    text = QVBoxLayout()
-    text.setSpacing(2)
-    text.addWidget(heading(title, 11))
-    text.addWidget(words(about))
-    line.addWidget(picture)
-    line.addLayout(text, 1)
-    if button_text:
-        button = QPushButton(button_text)
-        button.setMinimumWidth(110)
-        button.setAccessibleName(f"{button_text}: {title}")
-        button.clicked.connect(run)
-        line.addWidget(button)
-    return box
 
 
 class Banner(QLabel):
@@ -408,20 +320,10 @@ class Welcome(QWidget):
                    "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store.",
                    "Get", lambda: start("plasma-discover", "--application", "appstream://org.onlyoffice.desktopeditors")),
             heading("The full desktop Office"),
-            action("computer", "Run Windows in a window",
-                   "Microsoft makes desktop Office only for Windows and Mac. If you need it, for macros for example, Boxes "
-                   "can run Windows inside Vatayana. You need your own Windows and Office licences, and about 60 GB free.",
-                   "Get Boxes", self.get_boxes))
-
-    def get_boxes(self):
-        if not os.path.exists("/dev/kvm"):
-            answer = QMessageBox.question(
-                self, "Run Windows in a window",
-                "This computer's virtualisation feature is off or missing, so Windows would be too slow to use. It can often "
-                "be switched on in the computer's start-up settings (look for VT-x, AMD-V or SVM).\n\nGet Boxes anyway?")
-            if answer != QMessageBox.Yes:
-                return
-        start("plasma-discover", "--application", "appstream://org.gnome.Boxes")
+            action("vatayana-windows", "Office on this computer",
+                   "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro "
+                   "and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free.",
+                   "Set up", lambda: start("vatayana-local-office")))
 
     def apps_page(self):
         return page(
@@ -430,7 +332,14 @@ class Welcome(QWidget):
                    "Search for the one you want.", "Open", lambda: start("plasma-discover")),
             action("wine", "Windows programs",
                    "Double-click an .exe or .msi file to run it. Many work, but not all. "
-                   "For Microsoft Office, see the Office page.", None, None))
+                   "For Microsoft Office, see the Office page.", None, None),
+            heading("Handy tools"),
+            action("vatayana-copy-text", "Copy text from the screen",
+                   "Press Windows+Shift+T and drag a box around words in a picture or video.", "Try it",
+                   lambda: start("vatayana-copy-text")),
+            action("simplescreenrecorder", "Record the screen", "Make a video of what you're doing.", "Open",
+                   lambda: start("simplescreenrecorder")),
+            action("kclock", "Clock", "Alarms, timers and a stopwatch.", "Open", lambda: start("kclock")))
 
     def safety_page(self):
         def says(file, text):

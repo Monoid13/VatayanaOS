@@ -30,6 +30,8 @@ echo "-- Adding software"
 #   wine:         runs many Windows programs
 #   flatpak:      thousands more apps in Discover, the app store
 #   crosextra:    stand-ins for Calibri and Cambria, so Office documents keep their layout
+#   kclock...:    a clock, screen recorder, camera, disk space viewer and colour picker
+#   tesseract-ocr, xclip: read text off the screen, and copy it
 #   timeshift:    restore points, to undo a bad change to the system
 #   exfatprogs:   Windows-formatted USB sticks;  unar: .rar files;  the rest: video and music
 apt install -qq --no-install-recommends \
@@ -39,7 +41,9 @@ apt install -qq --no-install-recommends \
     exfatprogs unar \
     libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly \
     papirus-icon-theme fonts-inter \
-    timeshift
+    timeshift \
+    kclock simplescreenrecorder kamoso filelight kcolorchooser \
+    tesseract-ocr xclip
 
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
@@ -95,6 +99,11 @@ org.kde.ark|Zip Files
 org.kde.kdeconnect.app|Phone Connect
 org.kde.partitionmanager|Disks
 timeshift-gtk|Restore Points
+org.kde.kclock|Clock
+simplescreenrecorder|Screen Recorder
+org.kde.kamoso|Camera
+org.kde.filelight|Disk Space
+org.kde.kcolorchooser|Colour Picker
 NAMES
 
 echo "-- Setting the start-up screen"

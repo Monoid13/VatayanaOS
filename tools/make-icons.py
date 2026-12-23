@@ -103,6 +103,14 @@ APPS = {
     "vatayana-restore": tile("#7fc6e8", "#24688f", line("M20 24a15.500 15.500 0 1 1-3 12M20 14v11h11", 4.6) + line("M33 24v10l7 4", 4)),
     "vatayana-backup": tile("#8fd3a0", "#27744a", box(15, 34, 34, 14, 4) + dot(42, 41, 2.6, "CUT") + line("M22 41h10", 3, "CUT")
                             + line("M32 28V14M25 20l7-7 7 7", 4.4)),
+    # Tools
+    "vatayana-copy-text": tile("#a6b4ff", "#4450c0", line("M15 24v-5a4 4 0 0 1 4-4h5M40 15h5a4 4 0 0 1 4 4v5M49 40v5a4 4 0 0 1-4 4h-5M24 49h-5a4 4 0 0 1-4-4v-5", 4) + line("M24 25h16M32 25v15", 4.6)),
+    "vatayana-windows": tile("#7fb6e8", "#2a5f9c", box(12, 15, 40, 27, 4) + box(17, 20, 30, 17, 1.5, "CUT") + line("M32 43v6M23 50h18", 4)),
+    "kclock": tile("#f6d58a", "#b57a14", dot(32, 32, 19) + line("M32 21v11l8 5", 4, "CUT")),
+    "simplescreenrecorder": tile("#ff9c94", "#bf3030", box(12, 15, 40, 29, 4) + dot(32, 29.5, 7, "CUT") + line("M24 50h16", 4)),
+    "kamoso": tile("#9fb0c4", "#465a72", shape("M24 19l3-4h10l3 4h7a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V23a4 4 0 0 1 4-4z") + dot(32, 32.5, 9, "CUT") + dot(32, 32.5, 4.5)),
+    "filelight": tile("#b7a3f2", "#5f45b0", dot(32, 32, 18) + dot(32, 32, 6.5, "CUT") + line("M32 32V13M32 32l16 9M32 32L15 40", 3, "CUT")),
+    "kcolorchooser": tile("#8ad6e6", "#23809a", shape("M41 14a6 6 0 0 1 8.500 8.500L43 29l2 2-4 4-12-12 4-4 2 2z") + shape("M28 26l10 10-14 13-8 2 2-8z")),
     # LibreOffice: sheets of paper
     "libreoffice-writer": paper("#7db7ee", "#2a6fb5", line("M19 27h26M19 35h26M19 43h26M19 51h16", 3)),
     "libreoffice-calc": paper("#84cf8f", "#2f8a43", line("M19 27h26v24H19zM19 35h26M19 43h26M30 27v24", 2.8)),

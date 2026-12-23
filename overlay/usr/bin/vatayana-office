@@ -1,10 +1,37 @@
 #!/bin/sh
-# Opens a Microsoft 365 app: vatayana-office word|excel|powerpoint|outlook|onedrive|teams|home
+# Opens a Microsoft 365 app: vatayana-office word|excel|powerpoint|outlook|onedrive|teams|home [file]
+#
+# If Office is installed on this computer (see vatayana-local-office), Word,
+# Excel, PowerPoint and Outlook open there. Otherwise they open on the web.
 #
 # Microsoft doesn't make the desktop Office apps for Linux. It does make the
 # full web versions, and its Edge browser for Linux, which can show each one
 # in a window of its own. The first time, this offers to install Edge.
 set -eu
+
+if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
+    case "${1:-home}" in
+        word|excel|powerpoint|outlook) app=$1-o365 ;;
+        windows) app=windows ;;
+        *) app= ;;
+    esac
+    if [ -n "$app" ]; then
+        file=
+        if [ -n "${2:-}" ]; then
+            file=$(realpath -- "$2")
+            case $file in          # the only places that Windows can see
+                "$HOME"/*|/media/*) ;;
+                *) kdialog --title "Office" --sorry "Office can only open files in your home folder or on a USB drive. Copy this one there first."
+                   exit 1 ;;
+            esac
+        fi
+        winapps=$HOME/.local/share/vatayana-local-office/winapps/bin/winapps
+        export winapps app file
+        # Being allowed to use Docker starts at the next login. Until then, sg does it.
+        # shellcheck disable=SC2016
+        exec sg docker -c 'if [ -n "$file" ]; then exec "$winapps" "$app" "$file"; fi; exec "$winapps" "$app"'
+    fi
+fi
 
 case "${1:-home}" in
     word)       url=https://word.cloud.microsoft/ ;;
@@ -14,7 +41,7 @@ case "${1:-home}" in
     onedrive)   url=https://onedrive.live.com/ ;;
     teams)      url=https://teams.microsoft.com/ ;;
     home)       url=https://m365.cloud.microsoft/ ;;
-    *) echo "Usage: $0 word|excel|powerpoint|outlook|onedrive|teams|home" >&2; exit 2 ;;
+    *) echo "Usage: $0 word|excel|powerpoint|outlook|onedrive|teams|home [file]" >&2; exit 2 ;;
 esac
 
 EDGE=/usr/bin/microsoft-edge-stable

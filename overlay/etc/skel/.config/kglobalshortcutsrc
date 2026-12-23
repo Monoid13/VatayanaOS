@@ -27,3 +27,6 @@ Window Maximize=Meta+Up,Meta+PgUp,Maximize Window
 Window Minimize=Meta+Down,Meta+PgDown,Minimize Window
 Window Quick Tile Left=Meta+Left,Meta+Left,Quick Tile Window to the Left
 Window Quick Tile Right=Meta+Right,Meta+Right,Quick Tile Window to the Right
+[vatayana-copy-text.desktop]
+_k_friendly_name=Copy Text from Screen
+_launch=Meta+Shift+T,none,Copy Text from Screen

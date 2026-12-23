@@ -1,0 +1,21 @@
+#!/bin/sh
+# Installs what local Office needs: Docker (keeps Windows in its box) and
+# FreeRDP (shows its windows). Runs as the administrator through pkexec, and
+# takes no input: nothing a program passes to it can change what it does.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH DEBIAN_FRONTEND=noninteractive
+umask 022
+
+[ "$(id -u)" = 0 ] || { echo "This needs to run as the administrator." >&2; exit 1; }
+user=$(id -nu "${PKEXEC_UID:?start this with pkexec}")
+
+apt-get -o DPkg::Lock::Timeout=120 update
+apt-get -o DPkg::Lock::Timeout=120 install -y docker.io docker-compose-v2 freerdp3-x11 git netcat-openbsd libnotify-bin
+
+# Windows' network needs these two parts of the kernel.
+printf 'ip_tables\niptable_nat\n' > /etc/modules-load.d/vatayana-winapps.conf
+modprobe -a ip_tables iptable_nat || true
+
+systemctl enable --now docker.service
+usermod -aG docker "$user"

@@ -23,6 +23,9 @@ none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" 
 [ -L "$ROOT/usr/lib/libreoffice/share/registry" ] && [ -e "$ROOT/etc/libreoffice/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
 has "restore points are there" usr/bin/timeshift
+for f in install-winapps-tools; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
+has "text can be read off the screen" usr/bin/tesseract
+has "local Office can be set up" usr/bin/vatayana-local-office
 has "the app store can use Flatpak" usr/bin/flatpak
 has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
