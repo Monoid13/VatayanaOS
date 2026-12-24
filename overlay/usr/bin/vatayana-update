@@ -133,6 +133,7 @@ def apply(new, before, leave=()):
         if (new / name).is_symlink() or fingerprint(new / name) != checksum:
             raise SystemExit(f"The update is damaged ({name}). Nothing was changed.")
     again = UNFINISHED.exists()                         # then the files from before are already safe
+    cut_by_old = again and not PLACED.is_file()         # by an earlier updater, which didn't write that list
     make_sure_of_room(sum((new / n).stat().st_size for n in wanted if n not in leave)
                       + (0 if again else sum((base / n).stat().st_size for n in old if (base / n).is_file())))
     if not again:
@@ -148,6 +149,8 @@ def apply(new, before, leave=()):
         if name.startswith("usr/"):
             return True
         now = fingerprint(base / name)
+        if cut_by_old and name in old and fingerprint(before / name) == old[name]:
+            return True
         return now == old.get(name) or (now or GONE) in placed.get(name, ())
 
     def remember(name):

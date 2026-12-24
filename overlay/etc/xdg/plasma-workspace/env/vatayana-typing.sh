@@ -12,3 +12,4 @@ case "${vatayana_language:-${LANG:-}}:$(ls "${XDG_CONFIG_HOME:-$HOME/.config}/fc
     *)  kwriteconfig6 --file kwinrc --group Wayland --key InputMethod --delete ;;
 esac
 unset vatayana_language
+rm -f "${XDG_RUNTIME_DIR:-/tmp}/vatayana-keyboard-borrowed"      # see vatayana-keyboard

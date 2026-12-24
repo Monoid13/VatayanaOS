@@ -7,11 +7,12 @@ enabled() { keyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKey
 helper() { kwriteconfig6 --notify --file kwinrc --group Wayland --key InputMethod "$1"; }
 borrowed=${XDG_RUNTIME_DIR:-/tmp}/vatayana-keyboard-borrowed
 
-if [ -e "$borrowed" ]; then
+visible=$(keyboard org.kde.kwin.VirtualKeyboard.visible)
+if [ -e "$borrowed" ] && [ "$visible" = true ]; then
     rm "$borrowed"
     helper "$fcitx"
     enabled true
-elif [ "$(keyboard org.kde.kwin.VirtualKeyboard.visible)" = true ]; then
+elif [ "$visible" = true ]; then
     # Without a touchscreen it stays away until it's asked for again.
     what=active; [ -z "$KWIN_IM_SHOW_ALWAYS" ] || what=enabled
     keyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKeyboard $what false
