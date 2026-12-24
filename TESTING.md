@@ -1,0 +1,79 @@
+# Test report
+
+Results count only for the build named here. Mark each line **passed**, **failed**, **simulated** (a stand-in was used) or **not yet**, and say what was seen.
+
+- **Build to test:** not built yet. Write down the commit and the ISO's SHA-256 here.
+- **Before it:** the automatic tests, `tools/test-docker.sh`, and `tools/check-system.sh` on the unpacked system.
+
+## 1. Starting and installing
+
+| Test | Result |
+|---|---|
+| Start from the ISO through the normal menu (UEFI) | not yet |
+| Start with Secure Boot on, also after installing | not yet |
+| Try it without installing: stays awake, changes no disk | not yet |
+| Install to an empty disk without internet, start without the ISO | not yet |
+| Install with disk encryption, unlock, restart | not yet |
+| Install to an external drive: internal disk unchanged, starts from the drive alone | not yet |
+| Cancel the installer: disk unchanged | not yet |
+
+## 2. Beside Windows
+
+| Test | Result |
+|---|---|
+| Install beside a stand-in Windows, its files unchanged | not yet |
+| Start each from the menu, and Restart into Windows | not yet |
+| A disk locked with BitLocker, and a Windows that is only half shut down | not yet |
+| A real Windows | not yet: needs a real computer |
+
+## 3. Signing in and safety
+
+| Test | Result |
+|---|---|
+| Password at sign-in and on the lock screen, wrong password, Caps Lock | not yet |
+| PIN, and the password when the PIN is refused | not yet |
+| Locked after sleep | not yet |
+| Firewall on, Vatayana's helpers ask for the administrator | not yet |
+
+## 4. Updates and getting back
+
+| Test | Result |
+|---|---|
+| A signed update installs, a wrongly signed one is refused | not yet |
+| Switched off in the middle of an update, then started again | not yet |
+| Undo, and the undone version stays away | not yet |
+| Make a restore point and go back to it | not yet |
+| Back up files, delete them, bring them back | not yet |
+
+## 5. Languages
+
+| Test | Result |
+|---|---|
+| Add Chinese typing on an English desktop, type in Firefox, LibreOffice and KWrite | not yet |
+| Windows+Space goes through every language, and the taskbar shows which | not yet |
+| Install and remove Japanese, Korean and one with other letters | not yet |
+| The desktop in each of the five languages | not yet |
+| On-screen keyboard, also on the lock screen, while Chinese typing is on | not yet |
+
+## 6. Every day
+
+| Test | Result |
+|---|---|
+| Start menu, search, pinning, taskbar previews, the three layouts, dark mode | not yet |
+| Screen at 100%, 125%, 150% and 200% | not yet |
+| Battery icon, with a pretend battery | not yet |
+| Snip, copy text from the screen, record the screen | not yet |
+| Open .iso, .url, Office, PDF, picture, sound and video files | not yet |
+| New > Word, Excel and PowerPoint document, save and open again | not yet |
+| Copy, move, undo, Recycle Bin, zip | not yet |
+| Run a Windows program | not yet |
+| Network app with and without internet | not yet |
+| Phone let through the firewall | not yet |
+| Print to a pretend printer | not yet |
+| Sound, sleep and waking up | not yet |
+| Install and remove an app in the App Store | not yet |
+| Little memory and a nearly full disk | not yet |
+
+## Only a real computer or account can show
+
+Wi-Fi, touchpad, battery life, sleep, camera, screen brightness, Bluetooth, real printers, a real phone, a real Microsoft account, real Windows, and Microsoft Office on this computer.
