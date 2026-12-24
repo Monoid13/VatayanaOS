@@ -69,7 +69,12 @@ fi
 echo "$KUBUNTU_SHA256  $KUBUNTU_ISO" | sha256sum -c
 
 say "2. Unpacking the system"
-delete_root; rm -rf iso-files; mkdir iso-files
+delete_root; rm -rf iso-files
+if [ "$(df -Pk . | awk 'NR == 2 { print $4 }')" -lt 19000000 ]; then       # better now than after an hour
+    echo "Not enough space in $WORK: about 19 GB must be free for the rest." >&2
+    exit 1
+fi
+mkdir iso-files
 xorriso -osirrox on -indev "$KUBUNTU_ISO" \
     -extract /casper/filesystem.squashfs iso-files/filesystem.squashfs \
     -extract /boot/grub/grub.cfg iso-files/grub.cfg \
