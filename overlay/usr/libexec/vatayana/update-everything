@@ -15,6 +15,9 @@ if [ "${1:-}" != now ]; then
     exec systemctl start --no-block vatayana-update-everything.service
 fi
 
+# The computer doesn't go to sleep by itself until this has ended.
+systemd-inhibit --what=sleep --who=Vatayana --why=Updating tail --pid=$$ -f /dev/null &
+
 # When the computer is shutting down: finish the step it's on, and leave the rest.
 stopping=
 trap 'stopping=1' TERM
