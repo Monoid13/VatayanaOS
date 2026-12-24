@@ -145,6 +145,9 @@ find unpacked-initrd -path '*conf/uuid.conf' -exec cat {} + > iso-files/casper-u
 rm -rf unpacked-initrd
 [ -s iso-files/casper-uuid ] || { echo "The start-up files have no ID." >&2; exit 1; }
 
+# The lists of libraries and devices are already made. Without these marks, the first start would make them again.
+sleep 1; touch root/etc/.updated root/var/.updated
+
 rm -f filesystem.squashfs
 mksquashfs root filesystem.squashfs -comp zstd -Xcompression-level 12 -b 262144 -noappend -quiet -no-progress
 [ -n "${KEEP:-}" ] || delete_root        # makes room for the ISO
