@@ -1,0 +1,188 @@
+#!/usr/bin/python3
+"""OneDrive in Files: a OneDrive folder in your home folder. rclone does the work.
+
+You sign in on Microsoft's own page, in your browser. Vatayana never sees your password: Microsoft
+gives rclone a pass that only opens your files, kept in a file that only you can read.
+"""
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from PyQt5.QtCore import QThread, pyqtSignal
+from PyQt5.QtGui import QIcon
+from PyQt5.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
+
+NAME, SERVICE = "vatayana-onedrive", "vatayana-onedrive.service"
+FOLDER = Path.home() / "OneDrive"
+PLACES = Path.home() / ".local/share/user-places.xbel"
+MARK = "http://www.kde.org"
+BOOKMARK = "http://www.freedesktop.org/standards/desktop-bookmarks"
+
+
+def run(*command, **options):
+    return subprocess.run([str(c) for c in command], capture_output=True, text=True, **options)
+
+
+def connected():
+    return f"{NAME}:" in run("rclone", "listremotes").stdout.split()
+
+
+def show_in_places(show):
+    """Add OneDrive to the list on the left in Files, or take it out."""
+    for prefix, address in (("bookmark", BOOKMARK), ("kdepriv", "http://www.kde.org/kdepriv"),
+                            ("mime", "http://www.freedesktop.org/standards/shared-mime-info")):
+        ET.register_namespace(prefix, address)
+    try:
+        tree = ET.parse(PLACES)
+    except (OSError, ET.ParseError):
+        return                                          # Files hasn't been opened yet, or keeps it differently
+    top = tree.getroot()
+    for old in [b for b in top.findall("bookmark") if b.get("href") == FOLDER.as_uri()]:
+        top.remove(old)
+    if show:
+        new = ET.Element("bookmark", href=FOLDER.as_uri())
+        ET.SubElement(new, "title").text = "OneDrive"
+        info = ET.SubElement(new, "info")
+        looks = ET.SubElement(info, "metadata", owner="http://freedesktop.org")
+        ET.SubElement(looks, f"{{{BOOKMARK}}}icon", name="vatayana-onedrive")
+        own = ET.SubElement(info, "metadata", owner=MARK)
+        ET.SubElement(own, "ID").text = "vatayana/onedrive"
+        ET.SubElement(own, "isSystemItem").text = "false"
+        first = [i for i, b in enumerate(top) if b.tag == "bookmark"]
+        top.insert(first[0] + 1 if first else len(top), new)
+    fresh = PLACES.with_suffix(".vatayana")
+    tree.write(fresh, encoding="UTF-8", xml_declaration=True)
+    os.replace(fresh, PLACES)
+
+
+class Connect(QThread):
+    done = pyqtSignal(str)
+
+    def run(self):
+        try:
+            self.done.emit(self.work())
+        except (OSError, ValueError, KeyError) as problem:
+            self.done.emit(str(problem))
+
+    def work(self):
+        self.job = subprocess.Popen(["rclone", "authorize", "onedrive"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        said = self.job.communicate()[0]
+        lines = [x for x in said.splitlines() if x.startswith("{") and "access_token" in x]
+        if not lines:
+            return _("Signing in didn't finish.")
+        token = lines[0]
+        question = urllib.request.Request("https://graph.microsoft.com/v1.0/me/drive",
+                                          headers={"Authorization": "Bearer " + json.loads(token)["access_token"]})
+        with urllib.request.urlopen(question, timeout=30) as answer:
+            drive = json.load(answer)
+        # On standard input would be better, but rclone only takes this as an argument. Only you can see it, for a moment.
+        made = run("rclone", "config", "create", NAME, "onedrive", "token", token, "drive_id", drive["id"],
+                   "drive_type", drive["driveType"], "--non-interactive")
+        if made.returncode:
+            return made.stderr.strip()[-400:]
+        return switch_on()
+
+
+def switch_on():
+    FOLDER.mkdir(exist_ok=True)
+    if not os.path.ismount(FOLDER) and any(FOLDER.iterdir()):
+        return _("There's already a folder called OneDrive with files in it. Rename it first, then try again.")
+    result = run("systemctl", "--user", "enable", "--now", SERVICE)
+    if result.returncode:
+        return result.stderr.strip()[-400:]
+    show_in_places(True)
+    return ""
+
+
+class OneDrive(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("OneDrive")
+        self.resize(660, 480)
+        self.job = None
+        self.pages = QStackedWidget()
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(self.pages)
+        self.refresh()
+
+    def refresh(self, trouble=""):
+        new = self.connected_page() if connected() else self.first_page(trouble)
+        self.pages.addWidget(new)
+        self.pages.setCurrentWidget(new)
+
+    def first_page(self, trouble):
+        self.go = QPushButton(_("Connect"))
+        self.go.setMinimumSize(150, 38)
+        self.go.clicked.connect(self.connect_drive)
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 0)
+        self.bar.hide()
+        self.stop = QPushButton(_("Cancel"))
+        self.stop.hide()
+        self.stop.clicked.connect(lambda: self.job.job.terminate())
+        self.state = words(trouble)
+        return page(
+            heading("OneDrive in Files"),
+            words("Puts a OneDrive folder in your home folder. Open and save files there with any app."),
+            words("• You sign in on Microsoft's page, in your browser. Vatayana never sees your password.\n"
+                  "• Files are fetched when you open them, so you need the internet. The ones you used lately stay on this computer.\n"
+                  "• Changes are sent within a few seconds. Wait a moment before you shut down.\n"
+                  "• Some work and school accounts don't allow this."),
+            row(self.go, self.stop), self.bar, self.state)
+
+    def connect_drive(self):
+        self.go.setEnabled(False)
+        self.stop.show()
+        self.bar.show()
+        self.state.setText(_("Sign in to Microsoft in your browser…"))
+        self.job = Connect()
+        self.job.done.connect(self.refresh)
+        self.job.start()
+
+    def connected_page(self):
+        works = run("systemctl", "--user", "is-active", SERVICE).stdout.strip() == "active"
+        return page(
+            heading("OneDrive is connected" if works else "OneDrive isn't working right now"),
+            words("It's in Files, on the left, and in your home folder." if works else
+                  "Check your internet connection, then press Try again."),
+            action("vatayana-onedrive", "Your OneDrive folder", str(FOLDER), "Open", lambda: start("dolphin", str(FOLDER))) if works else
+            action("vatayana-onedrive", "Your OneDrive folder", "", "Try again", self.again),
+            action("edit-delete", "Disconnect", "Your files stay in OneDrive. The folder here goes away.", "Disconnect", self.disconnect_drive))
+
+    def again(self):
+        run("systemctl", "--user", "restart", SERVICE)
+        self.refresh()
+
+    def disconnect_drive(self):
+        if QMessageBox.question(self, "OneDrive", _("Have your last changes been sent? Then OneDrive can be disconnected.")) != QMessageBox.Yes:
+            return
+        run("systemctl", "--user", "disable", "--now", SERVICE)
+        run("rclone", "config", "delete", NAME)
+        show_in_places(False)
+        if FOLDER.is_dir() and not os.path.ismount(FOLDER) and not any(FOLDER.iterdir()):
+            FOLDER.rmdir()
+        self.refresh()
+
+    def closeEvent(self, event):
+        if self.job and self.job.isRunning():
+            self.job.job.terminate()
+            self.job.wait()
+        event.accept()
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setApplicationName("OneDrive")
+    app.setDesktopFileName("vatayana-onedrive-folder")
+    app.setWindowIcon(QIcon.fromTheme("vatayana-onedrive"))
+    window = OneDrive()
+    window.show()
+    sys.exit(app.exec_())

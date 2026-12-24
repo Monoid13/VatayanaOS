@@ -9,7 +9,7 @@ from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QApplication, QGridLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import action, heading, page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
 
 
 def ask(*command, wait=15):
@@ -115,10 +115,10 @@ def restart():
 class Network(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Network")
+        self.setWindowTitle(_("Network"))
         self.resize(680, 620)
         self.answer, self.advice = heading("Checking your connection…", 13), words("")
-        self.check, self.fix = QPushButton("Check again"), QPushButton("Restart the connection")
+        self.check, self.fix = QPushButton(_("Check again")), QPushButton(_("Restart the connection"))
         self.check.clicked.connect(lambda: self.begin(diagnose, "Checking your connection…"))
         self.fix.clicked.connect(lambda: self.begin(restart, "Restarting the connection…"))
         self.details = QStackedWidget()
@@ -134,7 +134,7 @@ class Network(QWidget):
         self.begin(diagnose, "Checking your connection…")
 
     def begin(self, work, text):
-        self.answer.setText(text)
+        self.answer.setText(_(text))
         self.advice.setText("")
         self.check.setEnabled(False)
         self.fix.setEnabled(False)
@@ -144,8 +144,8 @@ class Network(QWidget):
 
     def show_result(self, result):
         (works, what, advice), found = result
-        self.answer.setText(("✓  " if works else "✕  ") + what)
-        self.advice.setText(advice)
+        self.answer.setText(("✓  " if works else "✕  ") + _(what))
+        self.advice.setText(_(advice))
         self.check.setEnabled(True)
         self.fix.setEnabled(True)
         facts_box = QWidget()
@@ -179,7 +179,7 @@ class Network(QWidget):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    app.setApplicationName("Network")
+    app.setApplicationName(_("Network"))
     app.setDesktopFileName("vatayana-network")
     app.setWindowIcon(QIcon.fromTheme("vatayana-network"))
     window = Network()

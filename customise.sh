@@ -27,28 +27,9 @@ apt update -qq
 apt dist-upgrade -qq
 
 echo "-- Adding software"
-#   wine:         runs many Windows programs
-#   flatpak:      thousands more apps in Discover, the app store
-#   crosextra:    stand-ins for Calibri and Cambria, so Office documents keep their layout
-#   kclock...:    a clock, screen recorder, camera, disk space viewer and colour picker
-#   hplip...:     drivers for older printers;  hunspell...: British spelling
-#   earlyoom:     closes the biggest app when memory runs out, before everything freezes
-#   onboard:      a keyboard on the screen
-#   tesseract-ocr, xclip: read text off the screen, and copy it
-#   timeshift:    restore points, to undo a bad change to the system
-#   exfatprogs:   Windows-formatted USB sticks;  unar: .rar files;  the rest: video and music
-apt install -qq --no-install-recommends \
-    wine wine64 wine32:i386 \
-    flatpak plasma-discover-backend-flatpak \
-    fonts-crosextra-carlito fonts-crosextra-caladea \
-    exfatprogs unar \
-    libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly \
-    papirus-icon-theme fonts-inter \
-    timeshift \
-    kclock simplescreenrecorder kamoso filelight kcolorchooser \
-    tesseract-ocr xclip onboard \
-    printer-driver-all hplip \
-    earlyoom hunspell-en-gb hyphen-en-gb
+# The list says what each one is for.
+# shellcheck disable=SC2046
+apt install -qq --no-install-recommends $(sed 's/#.*//' /usr/share/vatayana/packages)
 
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
@@ -70,7 +51,7 @@ echo "-- Keeping it running and up to date"
 cat > /etc/default/earlyoom <<'OOM'
 EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_x11|kwin_wayland|Xorg|Xwayland|sddm|sddm-helper|kded5|systemd|dbus-daemon|qemu-system-x86)$'"
 OOM
-systemctl enable -q earlyoom.service vatayana-app-updates.timer
+/usr/libexec/vatayana/switch-on
 
 # New people start with their own first letter as a picture, not KDE's cogwheel.
 rm -f /etc/skel/.face /etc/skel/.face.icon

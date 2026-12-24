@@ -1,0 +1,35 @@
+# Everything Vatayana adds to Kubuntu. customise.sh installs this when the ISO is built, and
+# vatayana-update installs whatever is missing on computers that already have Vatayana.
+
+# Windows programs
+wine wine64 wine32:i386
+# Thousands more apps in Discover, the app store
+flatpak plasma-discover-backend-flatpak
+# Stand-ins for Calibri and Cambria, so Office documents keep their layout
+fonts-crosextra-carlito fonts-crosextra-caladea
+# Windows-formatted USB sticks, and .rar files
+exfatprogs unar
+# Video and music
+libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly
+# Icons and letters
+papirus-icon-theme fonts-inter
+# Restore points
+timeshift
+# A clock, screen recorder, camera, disk space viewer and colour picker
+kclock simplescreenrecorder kamoso filelight kcolorchooser
+# Reading text off the screen, and a keyboard on it
+tesseract-ocr xclip onboard
+# Printers
+printer-driver-all hplip
+# Closes the biggest app when memory runs out, before everything freezes
+earlyoom
+# OneDrive in Files
+rclone fuse3
+# Fingerprint readers
+fprintd libpam-fprintd
+# Languages: Simplified Chinese, Spanish, French and German
+language-pack-zh-hans language-pack-es language-pack-fr language-pack-de
+libreoffice-l10n-zh-cn libreoffice-l10n-es libreoffice-l10n-fr libreoffice-l10n-de
+fcitx5-chinese-addons fcitx5-frontend-all kde-config-fcitx5
+tesseract-ocr-chi-sim tesseract-ocr-spa tesseract-ocr-fra tesseract-ocr-deu
+hunspell-en-gb hyphen-en-gb hunspell-es hunspell-fr hunspell-de-de

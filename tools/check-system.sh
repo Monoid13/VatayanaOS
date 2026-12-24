@@ -48,5 +48,16 @@ has "the Welcome app is there" usr/bin/vatayana-welcome
 grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?
 has "Vatayana's icons are there" usr/share/icons/Vatayana/scalable/apps/vatayana-word.svg
 grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "the everyday apps have plain names" $?
+grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
+grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
+! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
+has "Vatayana updates itself" etc/systemd/system/timers.target.wants/vatayana-update.timer
+none "the list for updates matches the files" "$(cd "$ROOT" && sha256sum --quiet -c usr/share/vatayana/manifest 2>&1)"
+none "every layout has the lock screen" "$(for l in desktop classic dock; do [ -e "$ROOT/usr/share/plasma/look-and-feel/org.vatayana.$l/contents/lockscreen/LockScreen.qml" ] || echo "$l"; done)"
+none "every language is there" "$(for l in zh_CN es fr de; do [ -e "$ROOT/usr/share/locale/$l/LC_MESSAGES/vatayana.mo" ] || echo "$l"; done)"
+has "Chinese can be typed" usr/share/fcitx5/inputmethod/pinyin.conf
+has "OneDrive can appear in Files" usr/bin/rclone
 none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); [ -x "$ROOT/usr/bin/$p" ] || echo "$f"; done)"
 exit $bad

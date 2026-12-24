@@ -1,4 +1,9 @@
-"""The parts Vatayana's own apps share, so they look and behave the same."""
+"""The parts Vatayana's own apps share, so they look and behave the same.
+
+The words given to heading(), words() and action() are translated here. Anything else visible needs _().
+The translations are in po/, and tools/translate.py puts them in place.
+"""
+import gettext
 import shutil
 import subprocess
 
@@ -6,6 +11,12 @@ from PyQt5.QtCore import QProcess, QRectF, Qt
 from PyQt5.QtGui import QFont, QIcon, QPainter, QPalette
 from PyQt5.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea,
                              QVBoxLayout, QWidget)
+
+translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
+
+
+def _(text):
+    return translation.gettext(text) if text else ""        # gettext answers "" with facts about the translation
 
 
 def setting(file, group, key, default=""):
@@ -20,11 +31,11 @@ def save(file, group, key, value):
 
 def start(*command):
     if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
-        QMessageBox.warning(None, "Vatayana", f"Couldn't open {command[0]}.")
+        QMessageBox.warning(None, "Vatayana", _("Couldn't open {app}.").format(app=command[0]))
 
 
 def heading(text, size=17):
-    label = QLabel(text)
+    label = QLabel(_(text))
     font = label.font()
     font.setPointSize(size)
     font.setWeight(QFont.DemiBold)
@@ -34,7 +45,7 @@ def heading(text, size=17):
 
 
 def words(text):
-    label = QLabel(text)
+    label = QLabel(_(text))
     label.setWordWrap(True)
     label.setTextFormat(Qt.PlainText)
     return label
@@ -90,9 +101,9 @@ def action(icon, title, about, button_text, run):
     line.addWidget(picture)
     line.addLayout(text, 1)
     if button_text:
-        button = QPushButton(button_text)
+        button = QPushButton(_(button_text))
         button.setMinimumWidth(110)
-        button.setAccessibleName(f"{button_text}: {title}")
+        button.setAccessibleName(f"{_(button_text)}: {_(title)}")
         button.clicked.connect(run)
         line.addWidget(button)
     return box

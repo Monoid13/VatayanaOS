@@ -49,7 +49,7 @@ Item {
     }
 
     Plasmoid.icon: "vatayana-start"
-    Plasmoid.toolTipMainText: i18n("Start")
+    Plasmoid.toolTipMainText: i18nd("vatayana", "Start")
     Plasmoid.toolTipSubText: ""
     // The menu is a window of our own, in the middle of the screen, instead of a pop-up over the button.
     Plasmoid.preferredRepresentation: Plasmoid.fullRepresentation
@@ -65,7 +65,7 @@ Item {
         Layout.maximumHeight: upright ? side : Infinity
         hoverEnabled: true
         activeFocusOnTab: true
-        Accessible.name: i18n("Start")
+        Accessible.name: i18nd("vatayana", "Start")
         Accessible.role: Accessible.Button
         Accessible.onPressAction: menu.toggle()
 
@@ -112,6 +112,6 @@ Item {
         if (plasmoid.hasOwnProperty("activationTogglesExpanded")) {
             plasmoid.activationTogglesExpanded = false;
         }
-        plasmoid.setAction("menuedit", i18n("Edit the list of apps..."), "kmenuedit");
+        plasmoid.setAction("menuedit", i18nd("vatayana", "Edit the list of apps..."), "kmenuedit");
     }
 }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OneDrive in Files
+Comment=Your OneDrive as a folder on this computer
+Exec=vatayana-onedrive
+Icon=vatayana-onedrive
+Categories=Network;FileTransfer;
+Keywords=Microsoft;cloud;sync;365;

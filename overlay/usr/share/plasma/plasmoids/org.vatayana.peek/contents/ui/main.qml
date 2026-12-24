@@ -16,7 +16,7 @@ MouseArea {
     Layout.maximumHeight: upright ? 10 : Infinity
 
     hoverEnabled: true
-    Accessible.name: i18n("Show desktop")
+    Accessible.name: i18nd("vatayana", "Show desktop")
     Accessible.role: Accessible.Button
     onClicked: desktop.showingDesktop = !desktop.showingDesktop
     ShowDesktop { id: desktop }

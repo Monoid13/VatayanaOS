@@ -1,0 +1,9 @@
+#!/bin/sh
+# Switches on Vatayana's background helpers. Used when the ISO is built and after each update.
+set -eu
+systemctl enable -q earlyoom.service vatayana-app-updates.timer vatayana-update.timer vatayana-pin.socket
+# The sign-in screen follows Vatayana's rules: PIN, finger or password.
+if [ -e /etc/pam.d/vatayana-sign-in ]; then sed -i 's/^@include common-auth$/@include vatayana-sign-in/' /etc/pam.d/sddm; fi
+# Our own sign-in rules ask for a finger only when it's wanted. Ubuntu's would make every password
+# box in the system wait ten seconds for one first.
+if [ -e /usr/share/pam-configs/fprintd ]; then DEBIAN_FRONTEND=noninteractive pam-auth-update --package --disable fprintd; fi

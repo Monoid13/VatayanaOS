@@ -1,0 +1,5 @@
+# The lock screen
+@include vatayana-sign-in
+@include common-account
+@include common-password
+@include common-session

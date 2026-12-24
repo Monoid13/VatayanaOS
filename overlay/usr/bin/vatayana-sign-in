@@ -1,0 +1,88 @@
+#!/usr/bin/python3
+"""Sign-in options: a PIN, a fingerprint, or a new password."""
+import subprocess
+import sys
+
+from PyQt5.QtCore import QRegularExpression, Qt
+from PyQt5.QtGui import QIcon, QRegularExpressionValidator
+from PyQt5.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
+
+
+def has_finger_reader():
+    found = subprocess.run(["busctl", "--system", "call", "net.reactivated.Fprint", "/net/reactivated/Fprint/Manager",
+                            "net.reactivated.Fprint.Manager", "GetDevices"], capture_output=True, text=True)
+    return found.returncode == 0 and "/Device/" in found.stdout
+
+
+class SignIn(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("Sign-in options"))
+        self.resize(680, 600)
+        self.pin, self.again = self.box(_("New PIN")), self.box(_("The same PIN again"))
+        save, remove = QPushButton(_("Save PIN")), QPushButton(_("Remove PIN"))
+        save.clicked.connect(self.save)
+        remove.clicked.connect(lambda: self.send(""))
+        self.again.returnPressed.connect(self.save)
+        reader = has_finger_reader()
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(page(
+            heading("Sign-in options"),
+            heading("PIN", 13),
+            words("4 to 12 digits, to use instead of your password when you sign in or unlock the screen. It only works on this "
+                  "computer. After 5 wrong tries it stops working for an hour. Your password always works, and is still "
+                  "needed for changing the system."),
+            row(self.pin, self.again), row(save, remove),
+            words("After signing in with a PIN, the computer may ask for your password once, to open your saved passwords."),
+            heading("Other ways", 13),
+            action("fingerprint" if reader else "dialog-information", "Fingerprint",
+                   "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing "
+                   "anything and touch the reader." if reader else "This computer doesn't have a fingerprint reader that works here.",
+                   "Add" if reader else None, lambda: start("systemsettings5", "kcm_users")),
+            action("dialog-password", "Password", "Choose a new one, or change your picture.", "Change",
+                   lambda: start("systemsettings5", "kcm_users"))))
+
+    @staticmethod
+    def box(hint):
+        line = QLineEdit(placeholderText=hint, echoMode=QLineEdit.Password)
+        line.setAccessibleName(hint)
+        line.setMaxLength(12)
+        line.setFixedWidth(200)
+        line.setInputMethodHints(Qt.ImhDigitsOnly)
+        line.setValidator(QRegularExpressionValidator(QRegularExpression("[0-9]*"), line))
+        return line
+
+    def tell(self, text):
+        QMessageBox.information(self, _("Sign-in options"), _(text))
+
+    def save(self):
+        pin = self.pin.text()
+        if len(pin) < 4:
+            self.tell("A PIN is 4 to 12 digits.")
+        elif pin != self.again.text():
+            self.tell("The two PINs aren't the same.")
+        else:
+            self.send(pin)
+
+    def send(self, pin):
+        result = subprocess.run(["pkexec", "/usr/libexec/vatayana/set-pin"], input=pin, text=True, capture_output=True)
+        if result.returncode == 0:
+            self.pin.clear()
+            self.again.clear()
+            self.tell("Your PIN is ready. Try it with Windows+L." if pin else "Your PIN is removed.")
+        elif result.returncode == 1:
+            self.tell(result.stderr.strip())
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setApplicationName(_("Sign-in options"))
+    app.setDesktopFileName("vatayana-sign-in")
+    app.setWindowIcon(QIcon.fromTheme("dialog-password"))
+    window = SignIn()
+    window.show()
+    sys.exit(app.exec_())

@@ -6,14 +6,18 @@ this computer; nothing is sent anywhere.
 """
 import os
 import subprocess
+import sys
 import tempfile
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QImage
 
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _  # noqa: E402
+
 
 def tell(text):
-    subprocess.run(["notify-send", "--app-name=Copy Text", "--icon=vatayana-copy-text", "Copy Text", text])
+    subprocess.run(["notify-send", "--app-name=" + _("Copy Text"), "--icon=vatayana-copy-text", _("Copy Text"), text])
 
 
 with tempfile.TemporaryDirectory() as folder:
@@ -29,11 +33,13 @@ with tempfile.TemporaryDirectory() as folder:
     picture.save(shot)
     os.environ["OMP_THREAD_LIMIT"] = "1"      # on a busy computer, sharing the work between cores takes far longer
     known = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.splitlines()[1:]
-    languages = "+".join(sorted((x for x in known if x != "osd"), key=lambda x: x != "eng")) or "eng"
+    own = {"zh": "chi_sim", "es": "spa", "fr": "fra", "de": "deu"}.get(os.environ.get("LANG", "")[:2])
+    extra = [x for x in known if x not in ("osd", "eng", "chi_sim", "spa", "fra", "deu")]      # ones the person added
+    languages = "+".join(([own] if own in known else []) + ["eng"] + extra)
     text = subprocess.run(["tesseract", shot, "-", "-l", languages, "--psm", "6"], capture_output=True, text=True).stdout.strip()
 
 if text:
     subprocess.run(["xclip", "-selection", "clipboard"], input=text, text=True, stdout=subprocess.DEVNULL)
-    tell("Copied: " + (text if len(text) < 90 else text[:90] + "…").replace("\n", " "))
+    tell(_("Copied: {text}").format(text=(text if len(text) < 90 else text[:90] + "…").replace("\n", " ")))
 else:
-    tell("No text was found there.")
+    tell(_("No text was found there."))

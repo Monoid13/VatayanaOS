@@ -29,7 +29,7 @@ from PyQt5.QtWidgets import (QApplication, QComboBox, QFileDialog, QHBoxLayout, 
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import action, heading, page, row, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, page, row, setting, start, words  # noqa: E402
 
 # Exact versions, so what runs is what was looked at. Git and Docker both refuse anything that doesn't match.
 WINAPPS = "a8daa9046bb41d5182cd6790df49e041d6c9fc63"
@@ -78,7 +78,7 @@ def docker(*args):
 def compose(*args):
     result = docker("compose", "--file", COMPOSE, *args)
     if result.returncode:
-        raise Trouble("Windows couldn't be started.\n\n" + result.stderr.strip()[-600:])
+        raise Trouble(_("Windows couldn't be started.") + "\n\n" + result.stderr.strip()[-600:])
 
 
 def write(path, text, mode=0o600):
@@ -103,9 +103,10 @@ def checks():
          "Switched on.", "It's off or missing. It can often be switched on in the computer's start-up settings: "
          "look for VT-x, AMD-V or SVM."),
         ("Memory", memory > 7.2 * GB,
-         f"{memory / GB:.0f} GB." + (" It'll work, but close other big apps while using Office." if memory < 14 * GB else ""),
-         f"{memory / GB:.0f} GB. This needs at least 8 GB, and 16 GB is comfortable."),
-        ("Disk space", free > 60 * GB, f"{free / GB:.0f} GB free.", f"{free / GB:.0f} GB free. This needs 60 GB."),
+         f"{memory / GB:.0f} GB. " + (_("It'll work, but close other big apps while using Office.") if memory < 14 * GB else ""),
+         f"{memory / GB:.0f} GB. " + _("This needs at least 8 GB, and 16 GB is comfortable.")),
+        ("Disk space", free > 60 * GB, _("{gb} GB free.").format(gb=round(free / GB)),
+         _("{gb} GB free. This needs 60 GB.").format(gb=round(free / GB))),
     ]
     if busy:
         found.append(("Remote desktop", False, "", "Another program is using the connection this needs (port 3389)."))
@@ -172,6 +173,38 @@ def box(iso, password):
     return json.dumps(settings, indent=2).replace("$", "$$") + "\n"
 
 
+def report():
+    """Everything needed to find out what went wrong, in one text file, without anything private."""
+    def version(*command):
+        try:
+            return (run(*command).stdout.strip().splitlines() or ["?"])[0]
+        except OSError:
+            return "missing"
+    processor = next((x.split(":")[1].strip() for x in Path("/proc/cpuinfo").read_text().splitlines()
+                      if x.startswith("model name")), "?")
+    parts = [f"Processor: {processor}, {os.cpu_count()} cores", f"Linux: {os.uname().release}",
+             f"FreeRDP: {version('xfreerdp3', '--version')}", f"Docker: {version('docker', '--version')}",
+             f"Started: {STARTED.exists()}  Ready: {READY.exists()}  WinApps set up: {CONF.exists()}"]
+    parts += [f"{name}: {'good' if good else 'PROBLEM: ' + fix}" for name, good, _fine, fix in checks()]
+    if (SHARED / "status").exists():
+        parts.append("Windows says: " + (SHARED / "status").read_text().strip()[:200])
+    if STARTED.exists():
+        parts += ["", "== The box Windows runs in", docker("ps", "--all", "--filter", "name=WinApps").stdout]
+        logs = docker("logs", "--tail", "150", "WinApps")
+        parts += ["== What it said", logs.stdout + logs.stderr]
+    for log in (HOME / ".local/share/winapps/winapps.log", HOME / ".local/share/winapps/FullRDP.log"):
+        if log.is_file():
+            parts += [f"== {log.name}", log.read_text(errors="replace")[-6000:]]
+    text = "\n".join(parts) + "\n"
+    if PASSWORD.exists() and PASSWORD.read_text().strip():
+        text = text.replace(PASSWORD.read_text().strip(), "(password)")
+    text = text.replace(str(HOME), "(home)")
+    desktop = Path(run("xdg-user-dir", "DESKTOP").stdout.strip() or HOME)
+    file = (desktop if desktop.is_dir() else HOME) / "office-report.txt"
+    file.write_text(text)
+    return file
+
+
 class Setup(QThread):
     """The work, away from the window so that it stays responsive."""
     stage = pyqtSignal(str, str)
@@ -192,13 +225,13 @@ class Setup(QThread):
         except Trouble as problem:
             self.trouble.emit(str(problem))
         except (OSError, subprocess.SubprocessError) as problem:
-            self.trouble.emit(f"Something unexpected went wrong.\n\n{problem}")
+            self.trouble.emit(_("Something unexpected went wrong.") + f"\n\n{problem}")
 
     def prepare(self):
         self.stage.emit("Installing the tools", "Docker and FreeRDP, from Ubuntu. It asks for your password.")
         result = run("pkexec", "/usr/libexec/vatayana/install-winapps-tools")
         if result.returncode:
-            raise Trouble("The tools weren't installed.\n\n" + result.stderr.strip()[-600:])
+            raise Trouble(_("The tools weren't installed.") + "\n\n" + result.stderr.strip()[-600:])
 
         self.stage.emit("Getting WinApps", "From the WinApps project on GitHub.")
         shutil.rmtree(SOURCE, ignore_errors=True)
@@ -211,7 +244,7 @@ class Setup(QThread):
                         ["checkout", "-q", WINAPPS]):
             result = run("git", "-C", SOURCE, *command)
             if result.returncode:
-                raise Trouble("WinApps couldn't be downloaded. Check your internet connection.\n\n"
+                raise Trouble(_("WinApps couldn't be downloaded. Check your internet connection.") + "\n\n"
                               + result.stderr.strip()[-400:])
 
         # What Windows runs by itself once it's installed
@@ -242,7 +275,7 @@ class Setup(QThread):
         self.stage.emit("Getting the box for Windows", "About 1 GB.")
         result = docker("pull", "--quiet", WINDOWS_BOX)
         if result.returncode:
-            raise Trouble("The download failed. Check your internet connection.\n\n" + result.stderr.strip()[-400:])
+            raise Trouble(_("The download failed. Check your internet connection.") + "\n\n" + result.stderr.strip()[-400:])
         compose("up", "--detach")
         STARTED.write_text("")
 
@@ -256,8 +289,8 @@ class Setup(QThread):
             if status == "done":
                 return
             if status == "failed":
-                raise Trouble("Windows is installed, but Office isn't. Press “Watch Windows” to see why. "
-                              "You can also install Office there yourself, from office.com, then press Office is installed.")
+                raise Trouble(_("Windows is installed, but Office isn't. Press “Watch Windows” to see why. "
+                                "You can also install Office there yourself, from office.com, then press Office is installed."))
             if status != told:
                 told = status
                 if status == "windows":
@@ -268,7 +301,7 @@ class Setup(QThread):
             down = 0 if state in ("running", "paused") else down + 1
             if down == 6:           # half a minute: not just restarting
                 logs = docker("logs", "--tail", "12", "WinApps")
-                raise Trouble("Windows stopped before it was ready.\n\n" + (logs.stdout + logs.stderr).strip()[-900:])
+                raise Trouble(_("Windows stopped before it was ready.") + "\n\n" + (logs.stdout + logs.stderr).strip()[-900:])
             time.sleep(5)
 
     def finish(self):
@@ -293,7 +326,7 @@ class Setup(QThread):
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Office on this computer")
+        self.setWindowTitle(_("Office on this computer"))
         self.resize(720, 690)
         self.job = None
         self.pages = QStackedWidget()
@@ -313,18 +346,18 @@ class Window(QWidget):
 
     def first_page(self):
         results = checks()
-        good = all(ok for _, ok, _, _ in results)
-        self.iso = QLineEdit(placeholderText="The Windows file you downloaded (.iso)")
-        self.iso.setAccessibleName("Windows file")
-        choose = QPushButton("Choose…")
+        good = all(result[1] for result in results)
+        self.iso = QLineEdit(placeholderText=_("The Windows file you downloaded (.iso)"))
+        self.iso.setAccessibleName(_("Windows file"))
+        choose = QPushButton(_("Choose…"))
         choose.clicked.connect(self.choose)
         line = QHBoxLayout()
         line.addWidget(self.iso, 1)
         line.addWidget(choose)
         self.licence = QComboBox()
-        self.licence.addItems([name for name, _ in LICENCES])
-        self.licence.setAccessibleName("Your Office licence")
-        go = QPushButton("Install Office")
+        self.licence.addItems([_(name) for name, _id in LICENCES])
+        self.licence.setAccessibleName(_("Your Office licence"))
+        go = QPushButton(_("Install Office"))
         go.setMinimumSize(150, 38)
         go.setEnabled(good)
         go.clicked.connect(self.install)
@@ -348,20 +381,20 @@ class Window(QWidget):
 
     @staticmethod
     def link(text, address):
-        button = QPushButton(text)
+        button = QPushButton(_(text))
         button.clicked.connect(lambda: start("xdg-open", address))
         return button
 
     def choose(self):
-        name, _ = QFileDialog.getOpenFileName(self, "Choose the Windows file", str(HOME / "Downloads"), "Disc images (*.iso)")
+        name = QFileDialog.getOpenFileName(self, _("Choose the Windows file"), str(HOME / "Downloads"), _("Disc images (*.iso)"))[0]
         if name:
             self.iso.setText(name)
 
     def install(self):
         iso = Path(self.iso.text().strip()).expanduser()
         if not is_disc(iso):
-            QMessageBox.warning(self, "Office", "That isn't a Windows disc file. Download it from Microsoft's page, "
-                                "wait for it to finish, then choose it here.")
+            QMessageBox.warning(self, "Office", _("That isn't a Windows disc file. Download it from Microsoft's page, "
+                                                        "wait for it to finish, then choose it here."))
             return
         self.begin(iso.resolve(), LICENCES[self.licence.currentIndex()][1])
 
@@ -371,17 +404,20 @@ class Window(QWidget):
         bar.setRange(0, 0)
         self.watch = self.link("Watch Windows", WATCH)
         self.watch.setEnabled(STARTED.exists())
-        self.fixed = QPushButton("Office is installed")
+        self.fixed = QPushButton(_("Office is installed"))
         self.fixed.hide()
         self.fixed.clicked.connect(self.office_is_there)
-        self.again = QPushButton("Try again")
+        self.again = QPushButton(_("Try again"))
         self.again.hide()
         self.again.clicked.connect(self.retry)
-        self.cancel = QPushButton("Cancel and remove")
+        self.cancel = QPushButton(_("Cancel and remove"))
         self.cancel.hide()
         self.cancel.clicked.connect(self.remove)
+        self.report = QPushButton(_("Save a report"))
+        self.report.hide()
+        self.report.clicked.connect(self.save_report)
         self.bar = bar
-        self.show_page(page(self.title, self.about, bar, row(self.watch, self.fixed, self.again, self.cancel),
+        self.show_page(page(self.title, self.about, bar, row(self.watch, self.fixed, self.again, self.cancel, self.report),
                             words("You can close this window once Windows is installing. It carries on by itself as long as the "
                                   "computer stays on. Open this again to see how it's going.")))
         self.job = Setup(iso, product)
@@ -391,18 +427,25 @@ class Window(QWidget):
         self.job.start()
 
     def show_stage(self, title, about):
-        self.title.setText(title)
-        self.about.setText(about)
+        self.title.setText(_(title))
+        self.about.setText(_(about))
         self.watch.setEnabled(STARTED.exists())
 
     def show_trouble(self, text):
-        self.title.setText("That didn't work")
+        self.title.setText(_("That didn't work"))
         self.about.setText(text)
         self.bar.hide()
         self.watch.setEnabled(STARTED.exists())
         self.fixed.setVisible(STARTED.exists() and (SHARED / "status").exists())
         self.again.show()
+        self.report.show()
         self.cancel.setVisible(CONF.exists())
+
+    def save_report(self):
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        file = report()
+        QApplication.restoreOverrideCursor()
+        QMessageBox.information(self, "Office", _("The report is on your desktop: {file}").format(file=file.name))
 
     def office_is_there(self):
         # The file came from inside Windows, so replace it rather than write to it.
@@ -431,11 +474,13 @@ class Window(QWidget):
                    "Settings, System, Activation.", "Open", lambda: start("vatayana-office", "windows")),
             action("system-shutdown", "Turn Windows off", "Gives its memory back. Save your documents first. "
                    "It starts again when you open an Office app.", "Turn off", self.turn_off),
+            action("dialog-information", "Something wrong?", "Save a report for whoever helps you. It has no passwords or documents in it.",
+                   "Save", self.save_report),
             action("edit-delete", "Remove Windows and Office", "Frees the space. The Office icons go back to the web versions.",
                    "Remove", self.remove))
 
     def turn_off(self):
-        if QMessageBox.question(self, "Office", "Have you saved your documents? Office will close.") != QMessageBox.Yes:
+        if QMessageBox.question(self, "Office", _("Have you saved your documents? Office will close.")) != QMessageBox.Yes:
             return
         QApplication.setOverrideCursor(Qt.WaitCursor)
         docker("unpause", "WinApps")
@@ -443,8 +488,8 @@ class Window(QWidget):
         QApplication.restoreOverrideCursor()
 
     def remove(self):
-        if QMessageBox.question(self, "Office", "Remove this Windows, with Office and everything saved inside it?\n\n"
-                                "Documents in your own folders stay.") != QMessageBox.Yes:
+        if QMessageBox.question(self, "Office", _("Remove this Windows, with Office and everything saved inside it?\n\n"
+                                                         "Documents in your own folders stay.")) != QMessageBox.Yes:
             return
         QApplication.setOverrideCursor(Qt.WaitCursor)
         if COMPOSE.exists() and shutil.which("docker"):
@@ -452,7 +497,7 @@ class Window(QWidget):
             result = docker("compose", "--file", COMPOSE, "down", "--volumes")
             if result.returncode:
                 QApplication.restoreOverrideCursor()
-                QMessageBox.warning(self, "Office", "Windows couldn't be removed.\n\n" + result.stderr.strip()[-600:])
+                QMessageBox.warning(self, "Office", _("Windows couldn't be removed.") + "\n\n" + result.stderr.strip()[-600:])
                 return
         for app in (*APPS, "windows"):
             (MENU / f"vatayana-{app}.desktop").unlink(missing_ok=True)
@@ -465,7 +510,7 @@ class Window(QWidget):
     def closeEvent(self, event):
         if self.job and self.job.isRunning():
             if not STARTED.exists():
-                QMessageBox.information(self, "Office", "Please wait until Windows is installing. Then you can close this.")
+                QMessageBox.information(self, "Office", _("Please wait until Windows is installing. Then you can close this."))
                 event.ignore()
                 return
             self.job.terminate()    # it's only waiting; Windows carries on without it
@@ -475,7 +520,7 @@ class Window(QWidget):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    app.setApplicationName("Office on this computer")
+    app.setApplicationName(_("Office on this computer"))
     app.setDesktopFileName("vatayana-local-office")
     app.setWindowIcon(QIcon.fromTheme("vatayana-word"))
     window = Window()

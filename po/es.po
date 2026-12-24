@@ -1,0 +1,1031 @@
+# Vatayana in Spanish. Corrections from people who speak it are very welcome.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Modern"
+msgstr "Moderno"
+
+msgid "Start and apps in the middle"
+msgstr "Inicio y aplicaciones en el centro"
+
+msgid "Classic"
+msgstr "Clásico"
+
+msgid "Start on the left, named windows"
+msgstr "Inicio a la izquierda, ventanas con nombre"
+
+msgid "Dock"
+msgstr "Dock"
+
+msgid "Bar on top, apps in a dock"
+msgstr "Barra arriba, aplicaciones en un dock"
+
+msgid "Start menu"
+msgstr "Menú Inicio"
+
+msgid "Switch windows"
+msgstr "Cambiar de ventana"
+
+msgid "Files"
+msgstr "Archivos"
+
+msgid "See all windows"
+msgstr "Ver todas las ventanas"
+
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "Open that app on the taskbar"
+msgstr "Abrir esa aplicación de la barra de tareas"
+
+msgid "Run"
+msgstr "Ejecutar"
+
+msgid "Snap the window"
+msgstr "Acoplar la ventana"
+
+msgid "Lock"
+msgstr "Bloquear"
+
+msgid "Show the desktop"
+msgstr "Mostrar el escritorio"
+
+msgid "Clipboard history"
+msgstr "Historial del portapapeles"
+
+msgid "Second screen"
+msgstr "Segunda pantalla"
+
+msgid "Emoji"
+msgstr "Emojis"
+
+msgid "System Monitor"
+msgstr "Monitor del sistema"
+
+msgid "Picture of part of the screen"
+msgstr "Captura de una parte de la pantalla"
+
+msgid "Picture of the whole screen"
+msgstr "Captura de toda la pantalla"
+
+msgid "Picture of one window"
+msgstr "Captura de una ventana"
+
+msgid "Copy text from the screen"
+msgstr "Copiar texto de la pantalla"
+
+msgid "Next keyboard language"
+msgstr "Siguiente idioma del teclado"
+
+msgid "On-screen keyboard"
+msgstr "Teclado en pantalla"
+
+msgid "Gold"
+msgstr "Dorado"
+
+msgid "Blue"
+msgstr "Azul"
+
+msgid "Teal"
+msgstr "Verde azulado"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Red"
+msgstr "Rojo"
+
+msgid "Pink"
+msgstr "Rosa"
+
+msgid "Purple"
+msgstr "Morado"
+
+msgid "Graphite"
+msgstr "Grafito"
+
+msgid "Welcome"
+msgstr "Bienvenida"
+
+msgid "Look"
+msgstr "Aspecto"
+
+msgid "Office"
+msgstr "Office"
+
+msgid "Apps"
+msgstr "Aplicaciones"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "Safety"
+msgstr "Seguridad"
+
+msgid "Welcome to Vatayana"
+msgstr "Te damos la bienvenida a Vatayana"
+
+msgid "A familiar desktop, with a new view."
+msgstr "Un escritorio familiar, con una nueva vista."
+
+msgid "Make it yours"
+msgstr "Hazlo tuyo"
+
+msgid "Choose a layout, light or dark, and a colour."
+msgstr "Elige una distribución, claro u oscuro, y un color."
+
+msgid "Choose"
+msgstr "Elegir"
+
+msgid "Set up Office"
+msgstr "Configurar Office"
+
+msgid "Word, Excel, PowerPoint and Outlook, and other ways to work on documents."
+msgstr "Word, Excel, PowerPoint y Outlook, y otras formas de trabajar con documentos."
+
+msgid "Set up"
+msgstr "Configurar"
+
+msgid "Find your apps"
+msgstr "Encuentra tus aplicaciones"
+
+msgid "The app store, and Windows programs."
+msgstr "La tienda de aplicaciones y los programas de Windows."
+
+msgid "Browse"
+msgstr "Explorar"
+
+msgid "Connect your phone"
+msgstr "Conecta tu teléfono"
+
+msgid "See its notifications here, and send files both ways."
+msgstr "Mira aquí sus notificaciones y envía archivos en ambos sentidos."
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Bright windows"
+msgstr "Ventanas claras"
+
+msgid "Easier on the eyes at night"
+msgstr "Más cómodo para la vista de noche"
+
+msgid "Night light:\nwarmer colours after\nsunset, easier on the eyes"
+msgstr "Luz nocturna:\ncolores más cálidos al\nanochecer, más cómodos"
+
+msgid "Layout"
+msgstr "Distribución"
+
+msgid "Changing this rebuilds the taskbar, so any changes you made to it are lost."
+msgstr "Al cambiarla se rehace la barra de tareas, así que se pierden los cambios que le hayas hecho."
+
+msgid "Light or dark"
+msgstr "Claro u oscuro"
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Microsoft's own apps, running on the web in windows of their own. You need the internet and a Microsoft account. A free one is enough for Word, Excel and PowerPoint."
+msgstr "Las aplicaciones de Microsoft, en la web y cada una en su propia ventana. Necesitas internet y una cuenta de Microsoft. Una gratuita basta para Word, Excel y PowerPoint."
+
+msgid "OneDrive in Files"
+msgstr "OneDrive en Archivos"
+
+msgid "Your OneDrive as a folder on this computer, for any app."
+msgstr "Tu OneDrive como una carpeta de este equipo, para cualquier aplicación."
+
+msgid "Without the internet"
+msgstr "Sin internet"
+
+msgid "Already installed. Opens and saves Word, Excel and PowerPoint files."
+msgstr "Ya está instalado. Abre y guarda archivos de Word, Excel y PowerPoint."
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store."
+msgstr "Es lo más parecido a Microsoft Office y trata bien sus archivos. Gratis, en la tienda de aplicaciones."
+
+msgid "Get"
+msgstr "Obtener"
+
+msgid "The full desktop Office"
+msgstr "El Office de escritorio completo"
+
+msgid "Office on this computer"
+msgstr "Office en este equipo"
+
+msgid "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free."
+msgstr "Los auténticos Word, Excel, PowerPoint y Outlook, sin necesidad de internet. Necesitas tus propias licencias de Windows 11 Pro y Microsoft 365, 8 GB de memoria (mejor 16) y 60 GB libres."
+
+msgid "App store"
+msgstr "Tienda de aplicaciones"
+
+msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
+msgstr "Miles de aplicaciones gratuitas, como Spotify, Zoom, VLC y GIMP. Busca la que quieras."
+
+msgid "Windows programs"
+msgstr "Programas de Windows"
+
+msgid "Double-click an .exe or .msi file to run it. Many work, but not all. For Microsoft Office, see the Office page."
+msgstr "Haz doble clic en un archivo .exe o .msi para ejecutarlo. Muchos funcionan, pero no todos. Para Microsoft Office, mira la página Office."
+
+msgid "Handy tools"
+msgstr "Herramientas útiles"
+
+msgid "Press Windows+Shift+T and drag a box around words in a picture or video."
+msgstr "Pulsa Windows+Mayús+T y dibuja un recuadro alrededor de las palabras de una imagen o un vídeo."
+
+msgid "Try it"
+msgstr "Probar"
+
+msgid "Network"
+msgstr "Red"
+
+msgid "Your connection, Wi-Fi, and help when the internet isn't working."
+msgstr "Tu conexión, la wifi y ayuda cuando internet no funciona."
+
+msgid "Snipping Tool"
+msgstr "Recortes"
+
+msgid "Press Print Screen or Windows+Shift+S and drag a box. The picture is copied, ready to paste."
+msgstr "Pulsa Impr Pant o Windows+Mayús+S y dibuja un recuadro. La imagen se copia, lista para pegar."
+
+msgid "Record the screen"
+msgstr "Grabar la pantalla"
+
+msgid "Make a video of what you're doing."
+msgstr "Haz un vídeo de lo que estás haciendo."
+
+msgid "Clock"
+msgstr "Reloj"
+
+msgid "Alarms, timers and a stopwatch."
+msgstr "Alarmas, temporizadores y cronómetro."
+
+msgid "Language of the system"
+msgstr "Idioma del sistema"
+
+msgid "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change."
+msgstr "El chino simplificado, el español, el francés y el alemán están listos para usar. Cierra la sesión y vuelve a entrar para ver el cambio."
+
+msgid "Language and layout"
+msgstr "Idioma y distribución del teclado"
+
+msgid "Add other languages. Windows+Space switches between them."
+msgstr "Añade otros idiomas. Windows+Espacio cambia entre ellos."
+
+msgid "Type with the mouse or a touchscreen. Windows+Ctrl+O."
+msgstr "Escribe con el ratón o una pantalla táctil. Windows+Ctrl+O."
+
+msgid "Easier typing"
+msgstr "Escribir con más facilidad"
+
+msgid "Sticky keys, slow keys, and a flash instead of a beep."
+msgstr "Teclas pegajosas, teclas lentas y un destello en lugar de un pitido."
+
+msgid "Change the shortcuts"
+msgstr "Cambiar los atajos"
+
+msgid "Choose your own keys for anything."
+msgstr "Elige tus propias teclas para lo que quieras."
+
+msgid "Handy keys"
+msgstr "Teclas útiles"
+
+msgid "Firewall: on"
+msgstr "Cortafuegos: activado"
+
+msgid "Firewall: off"
+msgstr "Cortafuegos: desactivado"
+
+msgid "Other computers can't connect to yours unless you allow it."
+msgstr "Otros equipos no pueden conectarse al tuyo si no lo permites."
+
+msgid "Turn it on, so other computers can't connect to yours without asking."
+msgstr "Actívalo para que otros equipos no puedan conectarse al tuyo sin pedir permiso."
+
+msgid "Security updates: automatic"
+msgstr "Actualizaciones de seguridad: automáticas"
+
+msgid "Security updates"
+msgstr "Actualizaciones de seguridad"
+
+msgid "They start once you've installed Vatayana."
+msgstr "Empiezan cuando hayas instalado Vatayana."
+
+msgid "Security fixes install by themselves. Check here for everything else."
+msgstr "Las correcciones de seguridad se instalan solas. Busca aquí todo lo demás."
+
+msgid "Check now"
+msgstr "Buscar ahora"
+
+msgid "Vatayana's own parts update themselves every day too."
+msgstr "Los componentes propios de Vatayana también se actualizan solos cada día."
+
+msgid "Sign-in options"
+msgstr "Opciones de inicio de sesión"
+
+msgid "Use a PIN or a fingerprint instead of your password."
+msgstr "Usa un PIN o una huella en lugar de tu contraseña."
+
+msgid "Restore points"
+msgstr "Puntos de restauración"
+
+msgid "Save a copy of the system, and go back to it if an update or a change goes wrong. Your own files aren't touched."
+msgstr "Guarda una copia del sistema y vuelve a ella si una actualización o un cambio sale mal. Tus archivos no se tocan."
+
+msgid "Back up your files"
+msgstr "Haz copias de tus archivos"
+
+msgid "Copy your documents and pictures to a USB drive or another computer, on a schedule."
+msgstr "Copia tus documentos e imágenes a una memoria USB o a otro equipo, de forma programada."
+
+msgid "Get apps from the app store"
+msgstr "Consigue las aplicaciones en la tienda"
+
+msgid "It's the safest place. Be careful with programs from websites, and with anything that asks for your password."
+msgstr "Es el lugar más seguro. Ten cuidado con los programas de sitios web y con todo lo que te pida la contraseña."
+
+msgid "Install Vatayana"
+msgstr "Instalar Vatayana"
+
+msgid "You're trying it out: nothing is saved when you shut down. Install it to keep it. The installer asks before it changes any disk."
+msgstr "Lo estás probando: no se guarda nada al apagar. Instálalo para conservarlo. El instalador pregunta antes de cambiar cualquier disco."
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "The layout couldn't be changed."
+msgstr "No se pudo cambiar la distribución."
+
+msgid "Vatayana couldn't be updated. Check your internet connection and try again."
+msgstr "No se pudo actualizar Vatayana. Comprueba tu conexión a internet e inténtalo de nuevo."
+
+msgid "You have the newest Vatayana."
+msgstr "Tienes el Vatayana más reciente."
+
+msgid "Vatayana is updated. Sign out and in again to see the changes."
+msgstr "Vatayana está actualizado. Cierra la sesión y vuelve a entrar para ver los cambios."
+
+msgid "Vatayana {version}"
+msgstr "Vatayana {version}"
+
+msgid "Wi-Fi"
+msgstr "Wifi"
+
+msgid "Cable"
+msgstr "Cable"
+
+msgid "Mobile"
+msgstr "Móvil"
+
+msgid "This computer reaches your network, but the network can't reach the internet."
+msgstr "Este equipo llega a tu red, pero la red no llega a internet."
+
+msgid "Switch the router off for 30 seconds and on again. If other devices have the same problem, it may be your internet company."
+msgstr "Apaga el router 30 segundos y vuelve a encenderlo. Si otros dispositivos tienen el mismo problema, puede ser tu compañía de internet."
+
+msgid "Networking is switched off."
+msgstr "La red está desactivada."
+
+msgid "Press Restart the connection."
+msgstr "Pulsa Reiniciar la conexión."
+
+msgid "Wi-Fi is switched off, or the computer is in flight mode."
+msgstr "La wifi está desactivada o el equipo está en modo avión."
+
+msgid "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
+msgstr "Actívala desde el icono de red de la barra de tareas. Algunos portátiles también tienen una tecla para ello."
+
+msgid "You're not connected to any network."
+msgstr "No tienes conexión con ninguna red."
+
+msgid "Choose your Wi-Fi from the network icon on the taskbar, or check that the cable is plugged in at both ends."
+msgstr "Elige tu wifi desde el icono de red de la barra de tareas, o comprueba que el cable esté bien enchufado en ambos extremos."
+
+msgid "You're connected, but the router hasn't given this computer an address."
+msgstr "Tienes conexión, pero el router no le ha dado una dirección a este equipo."
+
+msgid "Restart the connection. If that doesn't help, switch the router off for 30 seconds and on again."
+msgstr "Reinicia la conexión. Si no sirve, apaga el router 30 segundos y vuelve a encenderlo."
+
+msgid "This network wants you to sign in first, as hotels and cafés often do."
+msgstr "Esta red quiere que inicies sesión primero, como suele pasar en hoteles y cafeterías."
+
+msgid "Open your web browser. The sign-in page should appear."
+msgstr "Abre el navegador web. Debería aparecer la página de inicio de sesión."
+
+msgid "Your internet is working."
+msgstr "Internet funciona."
+
+msgid "If one website doesn't open, the problem is probably that website."
+msgstr "Si un sitio web no se abre, es probable que el problema sea de ese sitio."
+
+msgid "The internet works, but looking up website names doesn't."
+msgstr "Internet funciona, pero no se encuentran los nombres de los sitios web."
+
+msgid "Restart the connection. If it keeps happening, restart the router."
+msgstr "Reinicia la conexión. Si sigue pasando, reinicia el router."
+
+msgid "This computer's address"
+msgstr "Dirección de este equipo"
+
+msgid "Router's address"
+msgstr "Dirección del router"
+
+msgid "Name lookup (DNS)"
+msgstr "Búsqueda de nombres (DNS)"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Checking your connection…"
+msgstr "Comprobando tu conexión…"
+
+msgid "Check again"
+msgstr "Comprobar de nuevo"
+
+msgid "Restart the connection"
+msgstr "Reiniciar la conexión"
+
+msgid "Your connection"
+msgstr "Tu conexión"
+
+msgid "Wi-Fi and other networks"
+msgstr "Wifi y otras redes"
+
+msgid "Choose a network, change a password, or add a VPN."
+msgstr "Elige una red, cambia una contraseña o añade una VPN."
+
+msgid "Firewall"
+msgstr "Cortafuegos"
+
+msgid "Choose what other computers can reach."
+msgstr "Elige a qué pueden acceder otros equipos."
+
+msgid "Not connected."
+msgstr "Sin conexión."
+
+msgid "No text was found there."
+msgstr "No se encontró texto ahí."
+
+msgid "Copy Text"
+msgstr "Copiar texto"
+
+msgid "Copied: {text}"
+msgstr "Copiado: {text}"
+
+msgid "Microsoft 365 Personal or Family"
+msgstr "Microsoft 365 Personal o Familia"
+
+msgid "Microsoft 365 Business (Apps or Standard)"
+msgstr "Microsoft 365 Empresa (Aplicaciones o Estándar)"
+
+msgid "Microsoft 365 for a large company, school or university"
+msgstr "Microsoft 365 para una gran empresa, escuela o universidad"
+
+msgid "Virtualisation"
+msgstr "Virtualización"
+
+msgid "Switched on."
+msgstr "Activada."
+
+msgid "It's off or missing. It can often be switched on in the computer's start-up settings: look for VT-x, AMD-V or SVM."
+msgstr "Está desactivada o no existe. A menudo se puede activar en la configuración de arranque del equipo: busca VT-x, AMD-V o SVM."
+
+msgid "Memory"
+msgstr "Memoria"
+
+msgid "It'll work, but close other big apps while using Office."
+msgstr "Funcionará, pero cierra otras aplicaciones grandes mientras uses Office."
+
+msgid "This needs at least 8 GB, and 16 GB is comfortable."
+msgstr "Hacen falta al menos 8 GB, y con 16 GB va cómodo."
+
+msgid "Disk space"
+msgstr "Espacio en disco"
+
+msgid "{gb} GB free."
+msgstr "{gb} GB libres."
+
+msgid "{gb} GB free. This needs 60 GB."
+msgstr "{gb} GB libres. Hacen falta 60 GB."
+
+msgid "Remote desktop"
+msgstr "Escritorio remoto"
+
+msgid "Another program is using the connection this needs (port 3389)."
+msgstr "Otro programa está usando la conexión que hace falta (puerto 3389)."
+
+msgid "WinApps is already set up here, and this won't change it."
+msgstr "WinApps ya está configurado aquí, y esto no lo cambiará."
+
+msgid "Installing the tools"
+msgstr "Instalando las herramientas"
+
+msgid "Docker and FreeRDP, from Ubuntu. It asks for your password."
+msgstr "Docker y FreeRDP, de Ubuntu. Te pide la contraseña."
+
+msgid "Getting WinApps"
+msgstr "Descargando WinApps"
+
+msgid "From the WinApps project on GitHub."
+msgstr "Del proyecto WinApps en GitHub."
+
+msgid "Getting the box for Windows"
+msgstr "Descargando el contenedor para Windows"
+
+msgid "About 1 GB."
+msgstr "Alrededor de 1 GB."
+
+msgid "Finishing"
+msgstr "Terminando"
+
+msgid "Restarting Windows once."
+msgstr "Reiniciando Windows una vez."
+
+msgid "Windows file"
+msgstr "Archivo de Windows"
+
+msgid "Choose…"
+msgstr "Elegir…"
+
+msgid "Your Office licence"
+msgstr "Tu licencia de Office"
+
+msgid "Install Office"
+msgstr "Instalar Office"
+
+msgid "Word, Excel, PowerPoint and Outlook, installed here and working without the internet. Office only runs on Windows, so a real Windows runs hidden in the background, and the Office apps open as ordinary windows."
+msgstr "Word, Excel, PowerPoint y Outlook, instalados aquí y sin necesidad de internet. Office solo funciona en Windows, así que un Windows de verdad se ejecuta oculto y las aplicaciones de Office se abren como ventanas normales."
+
+msgid "1. Get Windows from Microsoft"
+msgstr "1. Consigue Windows de Microsoft"
+
+msgid "On Microsoft's page, go to “Download Windows 11 Disk Image (ISO) for x64 devices”, then choose the file here."
+msgstr "En la página de Microsoft, ve a «Descargar la imagen de disco (ISO) de Windows 11 para dispositivos x64» y luego elige aquí el archivo."
+
+msgid "2. Choose your Office licence"
+msgstr "2. Elige tu licencia de Office"
+
+msgid "Before you start"
+msgstr "Antes de empezar"
+
+msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open the files in your home folder, and so can anything else that runs in that Windows.\n• Your account will be allowed to use Docker. Programs you run could then change the system without asking for your password."
+msgstr "• Necesitas tus propias licencias: Windows 11 Pro (Home no sirve) y Microsoft 365. Se aplican las condiciones de Microsoft a ambos.\n• Tarda más o menos una hora y ocupa unos 50 GB.\n• Office puede abrir los archivos de tu carpeta personal, y también cualquier otra cosa que se ejecute en ese Windows.\n• Tu cuenta podrá usar Docker. Los programas que ejecutes podrían entonces cambiar el sistema sin pedirte la contraseña."
+
+msgid "Starting"
+msgstr "Iniciando"
+
+msgid "Office is installed"
+msgstr "Office está instalado"
+
+msgid "Try again"
+msgstr "Intentar de nuevo"
+
+msgid "Cancel and remove"
+msgstr "Cancelar y quitar"
+
+msgid "Save a report"
+msgstr "Guardar un informe"
+
+msgid "That didn't work"
+msgstr "No ha funcionado"
+
+msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you open an Office app, which takes a minute or so, and rests when you're not using it.\n\nTo open a document in Word, right-click it in Files and choose Open With."
+msgstr "La primera vez, Word te pide que inicies sesión con la cuenta que tiene tu Microsoft 365. Windows arranca cuando abres una aplicación de Office, lo que tarda alrededor de un minuto, y descansa cuando no lo usas.\n\nPara abrir un documento en Word, haz clic derecho sobre él en Archivos y elige Abrir con."
+
+msgid "Open it and sign in."
+msgstr "Ábrelo e inicia sesión."
+
+msgid "The whole Windows desktop. Enter your Windows Pro licence here: Settings, System, Activation."
+msgstr "El escritorio completo de Windows. Introduce aquí tu licencia de Windows Pro: Configuración, Sistema, Activación."
+
+msgid "Turn Windows off"
+msgstr "Apagar Windows"
+
+msgid "Gives its memory back. Save your documents first. It starts again when you open an Office app."
+msgstr "Devuelve su memoria. Guarda antes tus documentos. Vuelve a arrancar cuando abres una aplicación de Office."
+
+msgid "Turn off"
+msgstr "Apagar"
+
+msgid "Something wrong?"
+msgstr "¿Algo va mal?"
+
+msgid "Save a report for whoever helps you. It has no passwords or documents in it."
+msgstr "Guarda un informe para quien te ayude. No contiene contraseñas ni documentos."
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Remove Windows and Office"
+msgstr "Quitar Windows y Office"
+
+msgid "Frees the space. The Office icons go back to the web versions."
+msgstr "Libera el espacio. Los iconos de Office vuelven a las versiones web."
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Something unexpected went wrong."
+msgstr "Ha ocurrido algo inesperado."
+
+msgid "The Windows file you downloaded (.iso)"
+msgstr "El archivo de Windows que descargaste (.iso)"
+
+msgid "Choose the Windows file"
+msgstr "Elige el archivo de Windows"
+
+msgid "Disc images (*.iso)"
+msgstr "Imágenes de disco (*.iso)"
+
+msgid "That isn't a Windows disc file. Download it from Microsoft's page, wait for it to finish, then choose it here."
+msgstr "Ese no es un disco de Windows. Descárgalo de la página de Microsoft, espera a que termine y elígelo aquí."
+
+msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on. Open this again to see how it's going."
+msgstr "Puedes cerrar esta ventana cuando Windows se esté instalando. Sigue solo mientras el equipo esté encendido. Vuelve a abrirla para ver cómo va."
+
+msgid "Have you saved your documents? Office will close."
+msgstr "¿Has guardado tus documentos? Office se cerrará."
+
+msgid "Remove this Windows, with Office and everything saved inside it?\n\nDocuments in your own folders stay."
+msgstr "¿Quitar este Windows, con Office y todo lo guardado dentro?\n\nLos documentos de tus propias carpetas se quedan."
+
+msgid "Windows couldn't be started."
+msgstr "No se pudo iniciar Windows."
+
+msgid "Windows is installed, but Office isn't. Press “Watch Windows” to see why. You can also install Office there yourself, from office.com, then press Office is installed."
+msgstr "Windows está instalado, pero Office no. Pulsa «Ver Windows» para saber por qué. También puedes instalar Office allí por tu cuenta, desde office.com, y luego pulsar «Office está instalado»."
+
+msgid "Installing Office"
+msgstr "Instalando Office"
+
+msgid "Straight from Microsoft. This often takes 10 to 30 minutes."
+msgstr "Directamente de Microsoft. Suele tardar de 10 a 30 minutos."
+
+msgid "Installing Windows"
+msgstr "Instalando Windows"
+
+msgid "This often takes 20 to 40 minutes, and needs nothing from you."
+msgstr "Suele tardar de 20 a 40 minutos y no tienes que hacer nada."
+
+msgid "The report is on your desktop: {file}"
+msgstr "El informe está en tu escritorio: {file}"
+
+msgid "Please wait until Windows is installing. Then you can close this."
+msgstr "Espera a que Windows se esté instalando. Después podrás cerrar esto."
+
+msgid "The tools weren't installed."
+msgstr "No se instalaron las herramientas."
+
+msgid "The download failed. Check your internet connection."
+msgstr "La descarga ha fallado. Comprueba tu conexión a internet."
+
+msgid "WinApps couldn't be downloaded. Check your internet connection."
+msgstr "No se pudo descargar WinApps. Comprueba tu conexión a internet."
+
+msgid "Windows stopped before it was ready."
+msgstr "Windows se detuvo antes de estar listo."
+
+msgid "Windows couldn't be removed."
+msgstr "No se pudo quitar Windows."
+
+msgid "There's already a folder called OneDrive with files in it. Rename it first, then try again."
+msgstr "Ya hay una carpeta llamada OneDrive con archivos dentro. Cámbiale el nombre e inténtalo de nuevo."
+
+msgid "Signing in didn't finish."
+msgstr "El inicio de sesión no se completó."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Puts a OneDrive folder in your home folder. Open and save files there with any app."
+msgstr "Pone una carpeta OneDrive en tu carpeta personal. Abre y guarda archivos en ella con cualquier aplicación."
+
+msgid "• You sign in on Microsoft's page, in your browser. Vatayana never sees your password.\n• Files are fetched when you open them, so you need the internet. The ones you used lately stay on this computer.\n• Changes are sent within a few seconds. Wait a moment before you shut down.\n• Some work and school accounts don't allow this."
+msgstr "• Inicias sesión en la página de Microsoft, en tu navegador. Vatayana nunca ve tu contraseña.\n• Los archivos se descargan al abrirlos, así que necesitas internet. Los que has usado últimamente se quedan en este equipo.\n• Los cambios se envían en unos segundos. Espera un momento antes de apagar.\n• Algunas cuentas de trabajo o de estudios no lo permiten."
+
+msgid "Sign in to Microsoft in your browser…"
+msgstr "Inicia sesión en Microsoft en tu navegador…"
+
+msgid "OneDrive is connected"
+msgstr "OneDrive está conectado"
+
+msgid "OneDrive isn't working right now"
+msgstr "OneDrive no funciona en este momento"
+
+msgid "It's in Files, on the left, and in your home folder."
+msgstr "Está en Archivos, a la izquierda, y en tu carpeta personal."
+
+msgid "Check your internet connection, then press Try again."
+msgstr "Comprueba tu conexión a internet y pulsa Intentar de nuevo."
+
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgid "Your files stay in OneDrive. The folder here goes away."
+msgstr "Tus archivos se quedan en OneDrive. La carpeta de aquí desaparece."
+
+msgid "Your OneDrive folder"
+msgstr "Tu carpeta de OneDrive"
+
+msgid "Have your last changes been sent? Then OneDrive can be disconnected."
+msgstr "¿Se han enviado tus últimos cambios? Entonces se puede desconectar OneDrive."
+
+msgid "A PIN is 4 to 12 digits."
+msgstr "Un PIN tiene de 4 a 12 cifras."
+
+msgid "Your PIN is ready. Try it with Windows+L."
+msgstr "Tu PIN está listo. Pruébalo con Windows+L."
+
+msgid "Your PIN is removed."
+msgstr "Se ha quitado tu PIN."
+
+msgid "New PIN"
+msgstr "PIN nuevo"
+
+msgid "The same PIN again"
+msgstr "El mismo PIN otra vez"
+
+msgid "Save PIN"
+msgstr "Guardar PIN"
+
+msgid "Remove PIN"
+msgstr "Quitar PIN"
+
+msgid "4 to 12 digits, to use instead of your password when you sign in or unlock the screen. It only works on this computer. After 5 wrong tries it stops working for an hour. Your password always works, and is still needed for changing the system."
+msgstr "De 4 a 12 cifras, para usar en lugar de tu contraseña al iniciar sesión o desbloquear la pantalla. Solo funciona en este equipo. Tras 5 intentos fallidos deja de funcionar durante una hora. Tu contraseña siempre funciona, y sigue haciendo falta para cambiar el sistema."
+
+msgid "After signing in with a PIN, the computer may ask for your password once, to open your saved passwords."
+msgstr "Después de iniciar sesión con un PIN, el equipo puede pedirte la contraseña una vez, para abrir tus contraseñas guardadas."
+
+msgid "Other ways"
+msgstr "Otras formas"
+
+msgid "Fingerprint"
+msgstr "Huella digital"
+
+msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader."
+msgstr "Añade un dedo en Configurar la autenticación por huella digital. Después, para iniciar sesión, pulsa Intro sin escribir nada y toca el lector."
+
+msgid "This computer doesn't have a fingerprint reader that works here."
+msgstr "Este equipo no tiene un lector de huellas que funcione aquí."
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Choose a new one, or change your picture."
+msgstr "Elige una nueva o cambia tu imagen."
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid "The two PINs aren't the same."
+msgstr "Los dos PIN no son iguales."
+
+msgid "Couldn't open {app}."
+msgstr "No se pudo abrir {app}."
+
+msgid "Office can only open files in your home folder or on a USB drive. Copy this one there first."
+msgstr "Office solo puede abrir archivos de tu carpeta personal o de una memoria USB. Copia este allí primero."
+
+msgid "Install Edge"
+msgstr "Instalar Edge"
+
+msgid "Use Firefox"
+msgstr "Usar Firefox"
+
+msgid "Not now"
+msgstr "Ahora no"
+
+msgid "Microsoft 365 runs here as web apps. You need a Microsoft account, and an internet connection."
+msgstr "Microsoft 365 funciona aquí como aplicaciones web. Necesitas una cuenta de Microsoft y conexión a internet."
+
+msgid "Microsoft's Edge browser gives each app its own window, like an ordinary program. It's about 200 MB, comes straight from Microsoft, and its licence and privacy terms apply."
+msgstr "El navegador Edge de Microsoft le da a cada aplicación su propia ventana, como un programa normal. Ocupa unos 200 MB, viene directamente de Microsoft y se aplican su licencia y sus condiciones de privacidad."
+
+msgid "Install Edge now?"
+msgstr "¿Instalar Edge ahora?"
+
+msgid "Edge wasn't installed, so this will open in Firefox instead. You can try again next time."
+msgstr "Edge no se ha instalado, así que esto se abrirá en Firefox. Puedes volver a intentarlo la próxima vez."
+
+msgid "Microsoft's desktop Office doesn't run here, but Word, Excel, PowerPoint and Outlook do, as web apps."
+msgstr "El Office de escritorio de Microsoft no funciona aquí, pero Word, Excel, PowerPoint y Outlook sí, como aplicaciones web."
+
+msgid "Open {app}"
+msgstr "Abrir {app}"
+
+msgid "Teams runs here as a web app."
+msgstr "Teams funciona aquí como aplicación web."
+
+msgid "{app} is already installed."
+msgstr "{app} ya está instalado."
+
+msgid "There's a version of {app} made for this system. It works better than the Windows one, and keeps itself up to date."
+msgstr "Hay una versión de {app} hecha para este sistema. Funciona mejor que la de Windows y se mantiene al día sola."
+
+msgid "Get {app}"
+msgstr "Obtener {app}"
+
+msgid "Run the Windows file anyway"
+msgstr "Ejecutar el archivo de Windows de todos modos"
+
+msgid "Run a Windows program?"
+msgstr "¿Ejecutar un programa de Windows?"
+
+msgid "Windows programs run through Wine, which works for many programs but not all. A program can read and change your files, so only run it if you trust where it came from."
+msgstr "Los programas de Windows funcionan mediante Wine, que sirve para muchos programas pero no para todos. Un programa puede leer y cambiar tus archivos, así que ejecútalo solo si confías en su origen."
+
+msgid "Show desktop"
+msgstr "Mostrar el escritorio"
+
+msgid "Search for apps, settings and files"
+msgstr "Busca aplicaciones, ajustes y archivos"
+
+msgid "Pinned"
+msgstr "Anclado"
+
+msgid "All apps"
+msgstr "Todas las aplicaciones"
+
+msgid "Recent files"
+msgstr "Archivos recientes"
+
+msgid "Files you open will show up here."
+msgstr "Los archivos que abras aparecerán aquí."
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Best matches"
+msgstr "Mejores resultados"
+
+msgid "Nothing found yet"
+msgstr "Aún no se ha encontrado nada"
+
+msgid "Power"
+msgstr "Inicio/apagado"
+
+msgid "Move to front"
+msgstr "Mover al principio"
+
+msgid "Unpin from Start"
+msgstr "Desanclar de Inicio"
+
+msgid "Pin to Start"
+msgstr "Anclar a Inicio"
+
+msgid "Pin to taskbar"
+msgstr "Anclar a la barra de tareas"
+
+msgid "Start"
+msgstr "Inicio"
+
+msgid "Edit the list of apps..."
+msgstr "Editar la lista de aplicaciones..."
+
+msgid "That isn't right. Try again."
+msgstr "No es correcto. Inténtalo de nuevo."
+
+msgid "Press Enter to unlock"
+msgstr "Pulsa Intro para desbloquear"
+
+msgid "Password or PIN"
+msgstr "Contraseña o PIN"
+
+msgid "Show the password while held"
+msgstr "Mostrar la contraseña mientras se mantiene pulsado"
+
+msgid "Unlock"
+msgstr "Desbloquear"
+
+msgid "Caps Lock is on"
+msgstr "Bloq Mayús está activado"
+
+msgid "Keyboard language"
+msgstr "Idioma del teclado"
+
+msgid "Another person"
+msgstr "Otra persona"
+
+msgid "Sleep"
+msgstr "Suspender"
+
+msgid "User name"
+msgstr "Nombre de usuario"
+
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+msgid "Kind of desktop"
+msgstr "Tipo de escritorio"
+
+msgid "Shut down"
+msgstr "Apagar"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Almost there"
+msgstr "Ya casi está"
+
+msgid "Vatayana is being copied to your computer. This takes a few minutes."
+msgstr "Vatayana se está copiando en tu equipo. Tarda unos minutos."
+
+msgid "Your desktop, your way"
+msgstr "Tu escritorio, a tu manera"
+
+msgid "Choose from three layouts, light or dark, and your own colour in the Welcome app."
+msgstr "Elige entre tres distribuciones, claro u oscuro, y tu propio color en la aplicación de bienvenida."
+
+msgid "Your documents just open"
+msgstr "Tus documentos se abren sin más"
+
+msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away in the Start menu."
+msgstr "LibreOffice abre y guarda archivos de Word, Excel y PowerPoint. Microsoft 365 está a un clic en el menú Inicio."
+
+msgid "Safe from the start"
+msgstr "Seguro desde el principio"
+
+msgid "The firewall is on, and security updates install by themselves."
+msgstr "El cortafuegos está activado y las actualizaciones de seguridad se instalan solas."
+
+msgid "Familiar keys"
+msgstr "Teclas conocidas"
+
+msgid "Windows+E opens your files, Windows+L locks the screen, and Windows+Shift+S takes a screenshot."
+msgstr "Windows+E abre tus archivos, Windows+L bloquea la pantalla y Windows+Mayús+S hace una captura."
+
+msgid "That PIN is too easy to guess."
+msgstr "Ese PIN es demasiado fácil de adivinar."
+
+msgid "This Computer"
+msgstr "Este equipo"
+
+msgid "My Files"
+msgstr "Mis archivos"
+
+msgid "Your own folders: documents, pictures, downloads and more"
+msgstr "Tus propias carpetas: documentos, imágenes, descargas y más"
+
+msgid "Recycle Bin"
+msgstr "Papelera de reciclaje"
+
+msgid "Copy Text from Screen"
+msgstr "Copiar texto de la pantalla"
+
+msgid "Copy the words out of a picture, video or message"
+msgstr "Copia las palabras de una imagen, un vídeo o un mensaje"
+
+msgid "Work with spreadsheets in Microsoft Excel on the web"
+msgstr "Trabaja con hojas de cálculo en Microsoft Excel en la web"
+
+msgid "On-Screen Keyboard"
+msgstr "Teclado en pantalla"
+
+msgid "Type with the mouse or a touchscreen"
+msgstr "Escribe con el ratón o una pantalla táctil"
+
+msgid "Your connection, and help when the internet isn't working"
+msgstr "Tu conexión y ayuda cuando internet no funciona"
+
+msgid "Your OneDrive as a folder on this computer"
+msgstr "Tu OneDrive como una carpeta de este equipo"
+
+msgid "Your files in Microsoft OneDrive"
+msgstr "Tus archivos en Microsoft OneDrive"
+
+msgid "Email and calendar in Microsoft Outlook on the web"
+msgstr "Correo y calendario en Microsoft Outlook en la web"
+
+msgid "Make slides with Microsoft PowerPoint on the web"
+msgstr "Haz presentaciones con Microsoft PowerPoint en la web"
+
+msgid "Run Windows Program"
+msgstr "Ejecutar programa de Windows"
+
+msgid "Use a PIN or a fingerprint instead of your password"
+msgstr "Usa un PIN o una huella en lugar de tu contraseña"
+
+msgid "Chat and meetings in Microsoft Teams on the web"
+msgstr "Chat y reuniones en Microsoft Teams en la web"
+
+msgid "Choose a layout and colours, set up your apps, and stay safe"
+msgstr "Elige una distribución y colores, configura tus aplicaciones y protégete"
+
+msgid "Write documents with Microsoft Word on the web"
+msgstr "Escribe documentos con Microsoft Word en la web"
+
+msgid "Watch Windows"
+msgstr "Ver Windows"
+
+msgid "Open Microsoft's page"
+msgstr "Abrir la página de Microsoft"

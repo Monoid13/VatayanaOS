@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sign-in options
+Comment=Use a PIN or a fingerprint instead of your password
+Exec=vatayana-sign-in
+Icon=dialog-password
+Categories=Settings;
+Keywords=PIN;password;fingerprint;finger;login;lock;unlock;

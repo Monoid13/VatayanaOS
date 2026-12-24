@@ -1,0 +1,203 @@
+#!/usr/bin/python3 -I
+"""Updates Vatayana's own parts: the Start menu, looks, apps and settings. Ubuntu updates everything else.
+
+  vatayana-update             look for an update and install it (needs the administrator)
+  vatayana-update --check     only say whether there is one
+  vatayana-update --undo      go back to the version before (needs the administrator)
+
+An update is a file attached to a release on Vatayana's GitHub page. It's fetched over a secure
+connection and must match the checksum published beside it. So it's as trustworthy as that GitHub
+account, just like the ISO itself.
+
+Files in /usr belong to Vatayana and are replaced. A file in /etc is only replaced if nobody has
+changed it, so your own settings stay.
+"""
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import urllib.request
+from pathlib import Path
+
+SOURCE = "https://github.com/Monoid13/VatayanaOS/releases/latest/download/"
+OTHER_SOURCE = Path("/etc/vatayana/update-source")      # for testing, or for running your own updates
+VERSION, MANIFEST = "usr/share/vatayana/version", "usr/share/vatayana/manifest"
+STATE = Path("/var/lib/vatayana")
+LIMIT = 300 * 1000 ** 2
+
+
+def root():
+    return Path(os.environ.get("VATAYANA_ROOT", "/")) if os.geteuid() == 0 else Path("/")
+
+
+def number(version):
+    if not re.fullmatch(r"\d+(\.\d+){0,3}", version):
+        raise SystemExit("That isn't a version number: " + version[:40])
+    return tuple(int(x) for x in version.split("."))
+
+
+def fetch(name, limit):
+    source = OTHER_SOURCE.read_text().strip() if OTHER_SOURCE.exists() else SOURCE
+    request = urllib.request.Request(source.rstrip("/") + "/" + name, headers={"User-Agent": "vatayana-update"})
+    with urllib.request.urlopen(request, timeout=60) as answer:
+        data = answer.read(limit + 1)
+    if len(data) > limit:
+        raise SystemExit("The download is far too big. Nothing was changed.")
+    return data
+
+
+def installed():
+    try:
+        return (root() / VERSION).read_text().strip()
+    except OSError:
+        return "0"
+
+
+def latest():
+    news = json.loads(fetch("vatayana-update.json", 10000))
+    number(news["version"])
+    if not re.fullmatch(r"[\w.-]+\.tar\.xz", news["file"]) or not re.fullmatch(r"[0-9a-f]{64}", news["sha256"]):
+        raise SystemExit("The update's description is damaged. Nothing was changed.")
+    return news
+
+
+def fingerprint(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def read_manifest(path):
+    """{file: checksum}. Refuses anything outside the places Vatayana keeps its files."""
+    files = {}
+    if path.is_file():
+        for line in path.read_text().splitlines():
+            checksum, name = line.split("  ", 1)
+            if not re.match(r"(usr|etc)/", name) or ".." in name.split("/"):
+                raise SystemExit("The update wants to change something it shouldn't. Nothing was changed.")
+            files[name] = checksum
+    return files
+
+
+def put(source, target):
+    """Replace a file in one step, so it's never half-written."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fresh = target.with_name("." + target.name + ".vatayana-new")
+    fresh.unlink(missing_ok=True)
+    shutil.copyfile(source, fresh)
+    os.chmod(fresh, 0o755 if source.stat().st_mode & 0o100 else 0o644)
+    os.replace(fresh, target)
+
+
+def apply(new, before):
+    """Put the files from the folder "new" in place, keeping what was there in "before"."""
+    base = root()
+    old, wanted = read_manifest(base / MANIFEST), read_manifest(new / MANIFEST)
+    if not wanted:
+        raise SystemExit("The update is empty. Nothing was changed.")
+    for name, checksum in wanted.items():
+        if (new / name).is_symlink() or fingerprint(new / name) != checksum:
+            raise SystemExit(f"The update is damaged ({name}). Nothing was changed.")
+    shutil.rmtree(before, ignore_errors=True)
+    before.mkdir(parents=True)
+    kept = []
+
+    def mine(name):
+        """Has nobody changed this file since Vatayana put it there?"""
+        if name.startswith("usr/"):
+            return True
+        now = fingerprint(base / name)
+        return now == old[name] if name in old else now is None
+
+    def remember(name):
+        if (base / name).is_file():
+            (before / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(base / name, before / name)
+
+    for name in old:                                    # the list itself comes along, for --undo
+        remember(name)
+    remember(MANIFEST)
+    for name, checksum in wanted.items():
+        if fingerprint(base / name) == checksum:
+            continue
+        if mine(name):
+            put(new / name, base / name)
+        else:
+            kept.append(name)
+    for name in old.keys() - wanted.keys():
+        if mine(name):
+            (base / name).unlink(missing_ok=True)
+    put(new / MANIFEST, base / MANIFEST)
+    for name in kept:
+        print(f"Kept your own version of /{name}")
+
+
+def finish():
+    if root() == Path("/"):
+        subprocess.run(["/usr/libexec/vatayana/after-update"], check=True)
+
+
+def update():
+    news = latest()
+    if number(news["version"]) <= number(installed()):
+        print("Vatayana is up to date.")
+        return
+    print(f"Updating Vatayana from {installed()} to {news['version']}")
+    data = fetch(news["file"], LIMIT)
+    if hashlib.sha256(data).hexdigest() != news["sha256"]:
+        raise SystemExit("The download doesn't match its checksum. Nothing was changed.")
+    new = STATE / "new"
+    shutil.rmtree(new, ignore_errors=True)
+    new.mkdir(parents=True)
+    package = STATE / "update.tar.xz"
+    package.write_bytes(data)
+    try:
+        with tarfile.open(package) as tar:
+            tar.extractall(new, filter="data")          # refuses links and paths that lead elsewhere
+        apply(new, STATE / "previous")
+    finally:
+        package.unlink()
+        shutil.rmtree(new, ignore_errors=True)
+    finish()
+    print("Done. You'll see the changes the next time you sign in.")
+
+
+def undo():
+    before = STATE / "previous"
+    if not (before / MANIFEST).is_file():
+        raise SystemExit("There's no earlier version to go back to.")
+    # A file that was changed by hand differs from the list, so make the list match what was saved.
+    names = [n for n in read_manifest(before / MANIFEST) if (before / n).is_file()]
+    (before / MANIFEST).write_text("".join(f"{fingerprint(before / n)}  {n}\n" for n in names))
+    apply(before, STATE / "undone")
+    shutil.rmtree(before)
+    finish()
+    print(f"Vatayana is back to version {installed()}. It will update again tomorrow, unless you switch that off:\n"
+          "  sudo systemctl disable --now vatayana-update.timer")
+
+
+def main():
+    what = sys.argv[1:] or ["update"]
+    if what == ["--check"]:
+        news = latest()
+        newer = number(news["version"]) > number(installed())
+        print(news["version"] if newer else "")
+        return
+    if os.geteuid() != 0:
+        raise SystemExit("This needs the administrator: sudo vatayana-update")
+    if what not in (["update"], ["--undo"]):
+        raise SystemExit(__doc__)
+    os.umask(0o022)
+    STATE.mkdir(mode=0o755, parents=True, exist_ok=True)
+    with open(STATE / "lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        undo() if what == ["--undo"] else update()
+
+
+try:
+    main()
+except (OSError, ValueError, KeyError, tarfile.TarError, subprocess.CalledProcessError) as problem:
+    raise SystemExit(f"Vatayana couldn't be updated: {problem}")

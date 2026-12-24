@@ -1,0 +1,53 @@
+#!/bin/sh
+# Gets a finished ISO ready for a GitHub release. GitHub takes files up to 2 GB, so the ISO is cut
+# into parts, with a small file that joins them again.
+#
+#   tools/make-release.sh <iso> <update folder> <output folder>
+set -eu
+iso=$1; update=$2; out=$3
+version=$(cat "$(dirname "$0")/../overlay/usr/share/vatayana/version")
+name=vatayana-$version.iso
+mkdir -p "$out"
+rm -f "$out"/*
+
+split -b 1900M --numeric-suffixes=1 -a 1 "$iso" "$out/$name.part"
+whole=$(sha256sum "$iso" | cut -d' ' -f1)
+cp "$update"/vatayana-update* "$out/"
+cd "$out"
+parts=$(echo "$name".part*)
+
+sed 's/$/\r/' > join-on-windows.bat <<EOF2
+@echo off
+cd /d "%~dp0"
+echo Joining the parts. This takes a few minutes.
+copy /b $(echo "$parts" | sed 's/ / + /g') $name
+if errorlevel 1 goto wrong
+certutil -hashfile $name SHA256 | findstr /i $whole >nul
+if errorlevel 1 goto wrong
+echo Done. $name is ready to write to a USB stick, and you can delete the parts.
+pause
+exit /b 0
+:wrong
+del $name 2>nul
+echo That didn't work. Check that all the parts are here and fully downloaded, and that the disk has 7 GB free.
+pause
+exit /b 1
+EOF2
+
+cat > join-on-linux-or-mac.sh <<EOF2
+#!/bin/sh
+# Run it with:  sh join-on-linux-or-mac.sh
+set -e
+cd "\$(dirname "\$0")"
+echo "Joining the parts. This takes a few minutes."
+cat $parts > $name
+if [ "\$( (sha256sum $name 2>/dev/null || shasum -a 256 $name) | cut -d' ' -f1)" = $whole ]; then
+    echo "Done. $name is ready to write to a USB stick, and you can delete the parts."
+else
+    rm -f $name
+    echo "A part is missing or damaged. Download it again."
+    exit 1
+fi
+EOF2
+{ echo "$whole  $name"; sha256sum "$name".part* vatayana-update*; } > SHA256SUMS
+ls -lh

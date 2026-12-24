@@ -1,0 +1,11 @@
+[Unit]
+Description=Checking PINs for the sign-in and lock screens
+
+[Socket]
+ListenStream=/run/vatayana-pin.sock
+SocketMode=0666
+Accept=yes
+MaxConnections=16
+
+[Install]
+WantedBy=sockets.target

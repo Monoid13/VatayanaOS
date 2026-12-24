@@ -9,7 +9,7 @@
 #   5. Make a new ISO that boots and installs just like Kubuntu's.
 #
 # Run it with Docker (see README.md), or on Ubuntu/Debian as root with curl,
-# squashfs-tools, xorriso and initramfs-tools-core. Needs about 30 GB free.
+# python3, squashfs-tools, xorriso and initramfs-tools-core. Needs about 30 GB free.
 
 set -eu
 
@@ -67,7 +67,14 @@ say "3. Updating the system and adding Vatayana"
 # folders, are left as they are.
 tar -C "$HERE/overlay" --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' -cf - . |
     tar -C root --no-overwrite-dir --keep-directory-symlink -xpf -
-chmod 755 root/usr/bin/vatayana-* root/usr/libexec/vatayana/install-edge
+chmod 755 root/usr/bin/vatayana-* root/usr/libexec/vatayana/*
+# The three layouts share one lock screen.
+for layout in classic dock; do
+    cp -r root/usr/share/plasma/look-and-feel/org.vatayana.desktop/contents/lockscreen \
+        "root/usr/share/plasma/look-and-feel/org.vatayana.$layout/contents/"
+done
+"$HERE/tools/translate.py" check
+"$HERE/tools/translate.py" install root
 
 mkdir -p debs/partial
 mount --bind /dev root/dev
@@ -112,16 +119,19 @@ sed 's|^Icon=.*|Icon=firefox|' root/var/lib/snapd/desktop/applications/firefox_f
     > root/usr/local/share/applications/firefox_firefox.desktop
 
 # Name it in "About this System" (System Settings), keeping Kubuntu's credit.
-cat > root/etc/xdg/kcm-about-distrorc <<'ABOUT'
+version=$(cat root/usr/share/vatayana/version)
+cat > root/etc/xdg/kcm-about-distrorc <<ABOUT
 [General]
 LogoPath=/usr/share/icons/hicolor/scalable/apps/vatayana-start.svg
 Name=Vatayana
-Version=24.04 (based on Kubuntu 24.04 LTS)
-Website=https://kubuntu.org
+Version=$version (based on Kubuntu 24.04 LTS)
+Website=https://github.com/Monoid13/VatayanaOS
 ABOUT
 
 say "4. Checking the system and packing it back up"
+"$HERE/tools/make-update.py" list root
 "$HERE/tools/check-system.sh" root
+"$HERE/tools/make-update.py" pack root "$WORK/update"     # for computers that already have Vatayana
 
 # The ISO starts from its own copy of the kernel, so give it the updated one.
 kernel=$(cat root/tmp/kernel-version); rm root/tmp/kernel-version

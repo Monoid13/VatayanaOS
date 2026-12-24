@@ -17,7 +17,7 @@ from PyQt5.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheck
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import action, heading, page, row, save, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, page, row, save, setting, start, words  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 SEEN = CONFIG / "vatayana-welcome-seen"
@@ -54,11 +54,11 @@ class Card(QAbstractButton):
 
     def __init__(self, title, about, draw, size=QSize(212, 172)):
         super().__init__(checkable=True)
-        self.title, self.about, self.draw = title, about, draw
+        self.title, self.about, self.draw = _(title), _(about), draw
         self.setFixedSize(size)
         self.setCursor(Qt.PointingHandCursor)
         self.setFocusPolicy(Qt.StrongFocus)
-        self.setAccessibleName(f"{title}: {about}")
+        self.setAccessibleName(f"{self.title}: {self.about}")
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -142,8 +142,8 @@ class Swatch(QAbstractButton):
         super().__init__(checkable=True)
         self.colour = QColor(colour)
         self.setFixedSize(40, 40)
-        self.setToolTip(name)
-        self.setAccessibleName(name)
+        self.setToolTip(_(name))
+        self.setAccessibleName(_(name))
         self.setCursor(Qt.PointingHandCursor)
 
     def paintEvent(self, _):
@@ -167,7 +167,7 @@ class Banner(QLabel):
         self.photo = QPixmap(WALLPAPER)
         self.setMinimumHeight(190)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.setAccessibleName("Welcome to Vatayana")
+        self.setAccessibleName(_("Welcome to Vatayana"))
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -182,11 +182,11 @@ class Banner(QLabel):
         font.setPointSize(23)
         font.setWeight(QFont.DemiBold)
         p.setFont(font)
-        p.drawText(self.rect().adjusted(134, 0, -20, -26), Qt.AlignVCenter, "Welcome to Vatayana")
+        p.drawText(self.rect().adjusted(134, 0, -20, -26), Qt.AlignVCenter, _("Welcome to Vatayana"))
         font.setPointSize(11)
         font.setWeight(QFont.Normal)
         p.setFont(font)
-        p.drawText(self.rect().adjusted(136, 52, -20, 0), Qt.AlignVCenter, "A familiar desktop, with a new view.")
+        p.drawText(self.rect().adjusted(136, 52, -20, 0), Qt.AlignVCenter, _("A familiar desktop, with a new view."))
 
 
 class Welcome(QWidget):
@@ -194,7 +194,7 @@ class Welcome(QWidget):
 
     def __init__(self, first="welcome"):
         super().__init__()
-        self.setWindowTitle("Welcome to Vatayana")
+        self.setWindowTitle(_("Welcome to Vatayana"))
         self.resize(940, 610)
         self.menu = QListWidget()
         self.menu.setFixedWidth(190)
@@ -203,7 +203,7 @@ class Welcome(QWidget):
         self.menu.setSpacing(2)
         for icon, name in (("go-home", "Welcome"), ("preferences-desktop-theme", "Look"),
                            ("vatayana-word", "Office"), ("applications-all", "Apps"), ("input-keyboard", "Keyboard"), ("security-high", "Safety")):
-            entry = QListWidgetItem(QIcon.fromTheme(icon), name)
+            entry = QListWidgetItem(QIcon.fromTheme(icon), _(name))
             entry.setSizeHint(QSize(170, 40))
             self.menu.addItem(entry)
         self.pages = QStackedWidget()
@@ -273,7 +273,7 @@ class Welcome(QWidget):
         self.layouts.idClicked.connect(self.use_layout)
         self.modes.idClicked.connect(self.use_colours)
         self.accents.idClicked.connect(self.use_colours)
-        night = QCheckBox("Night light:\nwarmer colours after\nsunset, easier on the eyes")
+        night = QCheckBox(_("Night light:\nwarmer colours after\nsunset, easier on the eyes"))
         night.setChecked(setting("kwinrc", "NightColor", "Active", "false") == "true")
         night.toggled.connect(self.use_night_light)
         return page(heading("Layout"), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
@@ -285,12 +285,12 @@ class Welcome(QWidget):
         QApplication.setOverrideCursor(Qt.WaitCursor)
         job = QProcess(self)
 
-        def finished(code, _):
+        def finished(code, _status):
             QApplication.restoreOverrideCursor()
             self.setEnabled(True)
             self.use_colours()          # a layout brings its own colours: put back the chosen ones
             if code != 0:
-                QMessageBox.warning(self, "Vatayana", "The layout couldn't be changed.")
+                QMessageBox.warning(self, "Vatayana", _("The layout couldn't be changed."))
         job.finished.connect(finished)
         job.start("plasma-apply-lookandfeel", ["--apply", package, "--resetLayout"])
 
@@ -324,6 +324,8 @@ class Welcome(QWidget):
             words("Microsoft's own apps, running on the web in windows of their own. You need the internet and a "
                   "Microsoft account. A free one is enough for Word, Excel and PowerPoint."),
             row(*apps[:3]), row(*apps[3:]),
+            action("vatayana-onedrive", "OneDrive in Files", "Your OneDrive as a folder on this computer, for any app.", "Set up",
+                   lambda: start("vatayana-onedrive")),
             heading("Without the internet"),
             action("libreoffice-startcenter", "LibreOffice",
                    "Already installed. Opens and saves Word, Excel and PowerPoint files.", "Open",
@@ -370,6 +372,9 @@ class Welcome(QWidget):
             table.addWidget(words(does), i // 2, i % 2 * 2 + 1)
         return page(
             heading("Keyboard"),
+            action("preferences-desktop-locale", "Language of the system",
+                   "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change.", "Choose",
+                   lambda: start("systemsettings5", "kcm_regionandlang")),
             action("preferences-desktop-keyboard", "Language and layout",
                    "Add other languages. Windows+Space switches between them.", "Choose",
                    lambda: start("systemsettings5", "kcm_keyboard")),
@@ -381,6 +386,25 @@ class Welcome(QWidget):
             action("preferences-desktop-keyboard-shortcuts", "Change the shortcuts", "Choose your own keys for anything.", "Choose",
                    lambda: start("systemsettings5", "kcm_keys")),
             heading("Handy keys", 13), table)
+
+    def update_vatayana(self):
+        self.setEnabled(False)
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        job = QProcess(self)
+
+        def finished(code, _status):
+            QApplication.restoreOverrideCursor()
+            self.setEnabled(True)
+            if code == 126:                 # the person changed their mind at the password
+                return
+            if code:
+                QMessageBox.warning(self, "Vatayana", _("Vatayana couldn't be updated. Check your internet connection and try again."))
+            elif b"up to date" in job.readAllStandardOutput().data():
+                QMessageBox.information(self, "Vatayana", _("You have the newest Vatayana."))
+            else:
+                QMessageBox.information(self, "Vatayana", _("Vatayana is updated. Sign out and in again to see the changes."))
+        job.finished.connect(finished)
+        job.start("pkexec", ["/usr/bin/vatayana-update"])
 
     def safety_page(self):
         def says(file, text):
@@ -401,6 +425,10 @@ class Welcome(QWidget):
                    "They start once you've installed Vatayana." if live else
                    "Security fixes install by themselves. Check here for everything else.", "Check now",
                    lambda: start("plasma-discover", "--mode", "update")),
+            action("vatayana-welcome", _("Vatayana {version}").format(version=version()),
+                   "Vatayana's own parts update themselves every day too.", None if live else "Check now", self.update_vatayana),
+            action("dialog-password", "Sign-in options", "Use a PIN or a fingerprint instead of your password.", "Choose",
+                   lambda: start("vatayana-sign-in")),
             action("vatayana-restore", "Restore points",
                    "Save a copy of the system, and go back to it if an update or a change goes wrong. "
                    "Your own files aren't touched.", "Open", lambda: start("timeshift-launcher")),
@@ -410,6 +438,13 @@ class Welcome(QWidget):
             action("plasmadiscover", "Get apps from the app store",
                    "It's the safest place. Be careful with programs from websites, and with anything that asks for your password.",
                    None, None))
+
+
+def version():
+    try:
+        return Path("/usr/share/vatayana/version").read_text().strip()
+    except OSError:
+        return ""
 
 
 def main():

@@ -4,6 +4,9 @@
 # it works better and keeps itself updated. Otherwise it asks before running it,
 # because a Windows program can read and change your files, just as on Windows.
 set -eu
+
+t() { gettext -d vatayana "$1"; }        # in the person's own language
+about() { t "$1" | sed "s/{app}/$app/g"; }
 [ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.exe or file.msi>" >&2; exit 2; }
 file=$(realpath -- "$1")
 # The name is shown in messages, so take out anything that could disguise it.
@@ -34,13 +37,13 @@ esac
 
 if [ -n "$app" ]; then
     case $get in
-        office) say="Microsoft's desktop Office doesn't run here, but Word, Excel, PowerPoint and Outlook do, as web apps." button="Open Microsoft 365" ;;
-        teams)  say="Teams runs here as a web app." button="Open Teams" ;;
-        firefox|libreoffice) say="$app is already installed." button="Open $app" ;;
-        *)      say="There's a version of $app made for this system. It works better than the Windows one, and keeps itself up to date." button="Get $app" ;;
+        office) say=$(t "Microsoft's desktop Office doesn't run here, but Word, Excel, PowerPoint and Outlook do, as web apps.") button=$(about "Open {app}") ;;
+        teams)  say=$(t "Teams runs here as a web app.") button=$(about "Open {app}") ;;
+        firefox|libreoffice) say=$(about "{app} is already installed.") button=$(about "Open {app}") ;;
+        *)      say=$(about "There's a version of {app} made for this system. It works better than the Windows one, and keeps itself up to date.") button=$(about "Get {app}") ;;
     esac
     answer=0
-    kdialog --title "$app" --yes-label "$button" --no-label "Run the Windows file anyway" --cancel-label "Cancel" \
+    kdialog --title "$app" --yes-label "$button" --no-label "$(t "Run the Windows file anyway")" --cancel-label "$(t "Cancel")" \
         --yesnocancel "$name
 
 $say" || answer=$?
@@ -58,8 +61,8 @@ $say" || answer=$?
     esac
 fi
 
-kdialog --title "Run a Windows program?" --warningcontinuecancel \
+kdialog --title "$(t "Run a Windows program?")" --warningcontinuecancel \
 "$name
 
-Windows programs run through Wine, which works for many programs but not all. A program can read and change your files, so only run it if you trust where it came from." || exit 0
+$(t "Windows programs run through Wine, which works for many programs but not all. A program can read and change your files, so only run it if you trust where it came from.")" || exit 0
 exec wine start /unix "$file"

@@ -9,6 +9,8 @@
 # in a window of its own. The first time, this offers to install Edge.
 set -eu
 
+t() { gettext -d vatayana "$1"; }        # in the person's own language
+
 if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
     case "${1:-home}" in
         word|excel|powerpoint|outlook) app=$1-o365 ;;
@@ -21,7 +23,7 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
             file=$(realpath -- "$2")
             case $file in          # the only places that Windows can see
                 "$HOME"/*|/media/*) ;;
-                *) kdialog --title "Office" --sorry "Office can only open files in your home folder or on a USB drive. Copy this one there first."
+                *) kdialog --title "Office" --sorry "$(t "Office can only open files in your home folder or on a USB drive. Copy this one there first.")"
                    exit 1 ;;
             esac
         fi
@@ -49,16 +51,16 @@ settings=${XDG_CONFIG_HOME:-$HOME/.config}/vatayana-office
 
 if [ ! -x "$EDGE" ] && [ ! -e "$settings" ]; then
     answer=0
-    kdialog --title "Microsoft 365" --yes-label "Install Edge" --no-label "Use Firefox" \
-        --cancel-label "Not now" --yesnocancel \
-"Microsoft 365 runs here as web apps. You need a Microsoft account, and an internet connection.
+    kdialog --title "Microsoft 365" --yes-label "$(t "Install Edge")" --no-label "$(t "Use Firefox")" \
+        --cancel-label "$(t "Not now")" --yesnocancel \
+"$(t "Microsoft 365 runs here as web apps. You need a Microsoft account, and an internet connection.")
 
-Microsoft's Edge browser gives each app its own window, like an ordinary program. It's about 200 MB, comes straight from Microsoft, and its licence and privacy terms apply.
+$(t "Microsoft's Edge browser gives each app its own window, like an ordinary program. It's about 200 MB, comes straight from Microsoft, and its licence and privacy terms apply.")
 
-Install Edge now?" || answer=$?
+$(t "Install Edge now?")" || answer=$?
     case $answer in
         0) if pkexec /usr/libexec/vatayana/install-edge; then :; else
-               kdialog --title "Microsoft 365" --sorry "Edge wasn't installed, so this will open in Firefox instead. You can try again next time."
+               kdialog --title "Microsoft 365" --sorry "$(t "Edge wasn't installed, so this will open in Firefox instead. You can try again next time.")"
            fi ;;
         1) mkdir -p "$(dirname "$settings")"; echo "browser=default" > "$settings" ;;
         *) exit 0 ;;

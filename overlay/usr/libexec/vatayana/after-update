@@ -1,0 +1,21 @@
+#!/bin/sh
+# Finishes an update of Vatayana's own parts. Runs as the administrator, from vatayana-update,
+# after the new files are in place. Everything here must be safe to do again and again.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH DEBIAN_FRONTEND=noninteractive
+
+missing=
+for package in $(sed 's/#.*//' /usr/share/vatayana/packages); do
+    dpkg-query -W -f '${db:Status-Status}' "$package" 2>/dev/null | grep -q '^installed' || missing="$missing $package"
+done
+if [ -n "$missing" ]; then
+    apt-get -o DPkg::Lock::Timeout=600 -q update
+    # shellcheck disable=SC2086
+    apt-get -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold -q -y --no-install-recommends install $missing
+fi
+/usr/libexec/vatayana/switch-on
+systemctl daemon-reload
+systemctl start vatayana-pin.socket vatayana-update.timer vatayana-app-updates.timer
+gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
+update-desktop-database -q /usr/share/applications /usr/local/share/applications 2>/dev/null || true

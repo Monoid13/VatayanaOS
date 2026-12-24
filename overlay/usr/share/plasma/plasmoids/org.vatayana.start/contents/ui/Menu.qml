@@ -111,7 +111,7 @@ PlasmaCore.Dialog {
                 anchors.fill: search
                 verticalAlignment: Text.AlignVCenter
                 visible: search.text === ""
-                text: i18n("Search for apps, settings and files")
+                text: i18nd("vatayana", "Search for apps, settings and files")
                 font.pixelSize: 14
                 opacity: 0.6
             }
@@ -126,10 +126,10 @@ PlasmaCore.Dialog {
             anchors { left: parent.left; right: parent.right; top: searchBox.bottom; bottom: bottomBar.top; leftMargin: 24; rightMargin: 24; topMargin: 18 }
             visible: !menu.searching && !menu.showAll
 
-            Title { id: pinnedTitle; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: i18n("Pinned") }
+            Title { id: pinnedTitle; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: i18nd("vatayana", "Pinned") }
             Pill {
                 anchors { right: parent.right; rightMargin: 8 }
-                text: i18n("All apps") + "  ›"
+                text: i18nd("vatayana", "All apps") + "  ›"
                 onClicked: { menu.showAll = true; search.forceActiveFocus(); }
             }
             GridView {
@@ -160,13 +160,13 @@ PlasmaCore.Dialog {
                 id: recentTitle
                 anchors { top: pinned.bottom; topMargin: 10 }
                 x: 12; height: 28; verticalAlignment: Text.AlignVCenter
-                text: i18n("Recent files")
+                text: i18nd("vatayana", "Recent files")
             }
             PC3.Label {
                 anchors { top: recentTitle.bottom; topMargin: 6 }
                 x: 12; width: parent.width - 24
                 visible: files.count === 0
-                text: i18n("Files you open will show up here.")
+                text: i18nd("vatayana", "Files you open will show up here.")
                 font.pixelSize: 13
                 opacity: 0.65
             }
@@ -195,10 +195,10 @@ PlasmaCore.Dialog {
         Item {
             anchors.fill: home
             visible: menu.showAll && !menu.searching
-            Title { id: allTitle; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: i18n("All apps") }
+            Title { id: allTitle; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: i18nd("vatayana", "All apps") }
             Pill {
                 anchors { right: parent.right; rightMargin: 8 }
-                text: "‹  " + i18n("Back")
+                text: "‹  " + i18nd("vatayana", "Back")
                 onClicked: { menu.showAll = false; search.forceActiveFocus(); }
             }
             ListView {
@@ -232,7 +232,7 @@ PlasmaCore.Dialog {
         Item {
             anchors.fill: home
             visible: menu.searching
-            Title { x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18n("Best matches") : i18n("Nothing found yet") }
+            Title { x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : i18nd("vatayana", "Nothing found yet") }
             ListView {
                 id: results
                 anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
@@ -295,7 +295,7 @@ PlasmaCore.Dialog {
                 anchors { right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter }
                 width: 42; height: 42
                 hoverEnabled: true
-                Accessible.name: i18n("Power")
+                Accessible.name: i18nd("vatayana", "Power")
                 Accessible.role: Accessible.ButtonMenu
                 onClicked: powerMenu.openRelative()
                 Rectangle { anchors.fill: parent; radius: 6; color: PlasmaCore.Theme.textColor; opacity: powerButton.containsMouse ? 0.08 : 0 }
@@ -331,19 +331,19 @@ PlasmaCore.Dialog {
                 clearMenuItems();
                 visualParent = tile;
                 const pins = menu.source.apps.favoritesModel, id = entry.favoriteId || "";
-                item(i18n("Open"), "document-open", () => menu.run(model, row));
+                item(i18nd("vatayana", "Open"), "document-open", () => menu.run(model, row));
                 if (canPin && id !== "" && pins.isFavorite(id)) {
                     if (model === pins && row > 0) {
-                        item(i18n("Move to front"), "go-first", () => pins.moveRow(row, 0));
+                        item(i18nd("vatayana", "Move to front"), "go-first", () => pins.moveRow(row, 0));
                     }
-                    item(i18n("Unpin from Start"), "window-unpin", () => pins.removeFavorite(id));
+                    item(i18nd("vatayana", "Unpin from Start"), "window-unpin", () => pins.removeFavorite(id));
                 } else if (canPin && id !== "") {
-                    item(i18n("Pin to Start"), "window-pin", () => pins.addFavorite(id, 0));
+                    item(i18nd("vatayana", "Pin to Start"), "window-pin", () => pins.addFavorite(id, 0));
                 }
                 // What the app itself offers, such as a new private window, and adding it to the taskbar.
                 for (const extra of (entry.hasActionList ? entry.actionList : [])) {
                     if (extra.text && extra.type !== "title" && extra.type !== "separator" && extra.actionId !== "addToPanel") {
-                        item(extra.actionId === "addToTaskManager" ? i18n("Pin to taskbar") : extra.text, extra.icon || "", () => menu.run(model, row, extra.actionId, extra.actionArgument));
+                        item(extra.actionId === "addToTaskManager" ? i18nd("vatayana", "Pin to taskbar") : extra.text, extra.icon || "", () => menu.run(model, row, extra.actionId, extra.actionArgument));
                     }
                 }
                 open(tile.mouseX, tile.mouseY);

@@ -4,11 +4,13 @@ import QtQuick.Controls 2.15
 import QtQuick.Window 2.15
 import QtGraphicalEffects 1.15
 import org.kde.kirigami 2.15 as Kirigami
+import "Words.js" as Words      // made by tools/translate.py
 
 Item {
     id: root
     width: 1280; height: 800
 
+    function tr(text) { return Words.find(text, Qt.locale().name); }
     property bool covered: true
     property int session: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property int person: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
@@ -34,11 +36,12 @@ Item {
         function onLoginFailed() {
             root.busy = false;
             root.covered = false;
-            root.trouble = "That password isn't right. Try again.";
+            root.trouble = root.tr("That isn't right. Try again.");
             password.text = "";
             password.forceActiveFocus();
             shake.restart();
         }
+        function onInformationMessage(message) { root.trouble = message; }      // "Place your finger on the reader"
         function onLoginSucceeded() { goodbye.start(); }
     }
 
@@ -91,7 +94,7 @@ Item {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: cover.now.toLocaleDateString(Qt.locale(), "dddd d MMMM")
+                text: /^zh/.test(Qt.locale().name) ? cover.now.toLocaleDateString(Qt.locale(), "M月d日 dddd") : cover.now.toLocaleDateString(Qt.locale(), "dddd d MMMM")
                 color: "white"
                 font { pixelSize: Math.round(root.height * 0.032); weight: Font.Medium }
             }
@@ -195,14 +198,14 @@ Item {
                 id: nameBox
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: root.typeName
-                placeholderText: "User name"
+                placeholderText: root.tr("User name")
                 KeyNavigation.tab: password
                 onAccepted: password.forceActiveFocus()
             }
             Box {
                 id: password
                 anchors.horizontalCenter: parent.horizontalCenter
-                placeholderText: "Password"
+                placeholderText: root.tr("Password or PIN")
                 echoMode: eye.pressed ? TextInput.Normal : TextInput.Password
                 passwordCharacter: "●"
                 rightPadding: 76
@@ -216,7 +219,7 @@ Item {
                     width: 34; height: 32
                     visible: password.text !== ""
                     cursorShape: Qt.ArrowCursor
-                    Accessible.name: "Show the password while held"
+                    Accessible.name: root.tr("Show the password while held")
                     Kirigami.Icon { anchors.centerIn: parent; width: 16; height: 16; source: "view-visible"; color: "white"; isMask: true }
                 }
                 MouseArea {
@@ -225,7 +228,7 @@ Item {
                     width: 36; height: 32
                     hoverEnabled: true
                     cursorShape: Qt.ArrowCursor
-                    Accessible.name: "Sign in"
+                    Accessible.name: root.tr("Sign in")
                     Accessible.role: Accessible.Button
                     onClicked: root.signIn()
                     Rectangle { anchors.fill: parent; radius: 4; color: "white"; opacity: go.containsMouse ? 0.22 : 0 }
@@ -234,7 +237,7 @@ Item {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.trouble !== "" ? root.trouble : root.keys && root.keys.capsLock ? "Caps Lock is on" : " "
+                text: root.trouble !== "" ? root.trouble : root.keys && root.keys.capsLock ? root.tr("Caps Lock is on") : " "
                 color: "white"
                 font.pixelSize: 14
             }
@@ -275,7 +278,7 @@ Item {
                 visible: root.keys && root.keys.layouts.length > 1
                 width: 52; height: 44
                 hoverEnabled: true
-                Accessible.name: "Keyboard language"
+                Accessible.name: root.tr("Keyboard language")
                 Accessible.role: Accessible.Button
                 onClicked: { root.keys.currentLayout = (root.keys.currentLayout + 1) % root.keys.layouts.length; password.forceActiveFocus(); }
                 Rectangle { anchors.fill: parent; radius: 6; color: "white"; opacity: parent.containsMouse ? 0.2 : 0 }
@@ -285,9 +288,9 @@ Item {
                     color: "white"; font { pixelSize: 14; weight: Font.DemiBold }
                 }
             }
-            Corner { icon: "input-keyboard-symbolic"; label: "On-screen keyboard"; onClicked: { screenKeys.wanted = true; password.focus = false; password.forceActiveFocus(); Qt.inputMethod.show(); } }
+            Corner { icon: "input-keyboard-symbolic"; label: root.tr("On-screen keyboard"); onClicked: { screenKeys.wanted = true; password.focus = false; password.forceActiveFocus(); Qt.inputMethod.show(); } }
             Corner {
-                icon: "video-display-symbolic"; label: "Kind of desktop"
+                icon: "video-display-symbolic"; label: root.tr("Kind of desktop")
                 visible: sessions.count > 1
                 onClicked: sessionMenu.popup(0, -sessionMenu.height)
                 Menu {
@@ -302,13 +305,13 @@ Item {
                 }
             }
             Corner {
-                icon: "system-shutdown-symbolic"; label: "Power"
+                icon: "system-shutdown-symbolic"; label: root.tr("Power")
                 onClicked: powerMenu.popup(width - powerMenu.width, -powerMenu.height)
                 Menu {
                     id: powerMenu
-                    MenuItem { text: "Sleep"; enabled: sddm.canSuspend; onTriggered: sddm.suspend() }
-                    MenuItem { text: "Shut down"; enabled: sddm.canPowerOff; onTriggered: sddm.powerOff() }
-                    MenuItem { text: "Restart"; enabled: sddm.canReboot; onTriggered: sddm.reboot() }
+                    MenuItem { text: root.tr("Sleep"); enabled: sddm.canSuspend; onTriggered: sddm.suspend() }
+                    MenuItem { text: root.tr("Shut down"); enabled: sddm.canPowerOff; onTriggered: sddm.powerOff() }
+                    MenuItem { text: root.tr("Restart"); enabled: sddm.canReboot; onTriggered: sddm.reboot() }
                 }
             }
         }
