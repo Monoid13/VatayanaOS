@@ -178,7 +178,7 @@ Example=system-file-manager
 FollowsColorScheme=true
 DesktopDefault=48
 ToolbarDefault=22
-Directories=scalable/apps,scalable/places,scalable/devices
+Directories=scalable/apps,scalable/places,scalable/devices,scalable/links
 
 [scalable/apps]
 Context=Applications
@@ -197,6 +197,13 @@ Type=Scalable
 [scalable/devices]
 Context=Devices
 Size=24
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/links]
+Context=Applications
+Size=48
 MinSize=8
 MaxSize=512
 Type=Scalable

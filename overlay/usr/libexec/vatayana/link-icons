@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+"""Shows the right picture where Vatayana's icon set has only a more general one.
+
+When KDE can't find "preferences-system-bluetooth" in an icon set, it looks there for
+"preferences-system" before it asks the next set. So our Settings gear would stand in for
+a hundred better pictures. This links those names to the pictures in the sets below ours.
+Runs as the administrator when Vatayana is built and after each update.
+"""
+import os
+import re
+from pathlib import Path
+
+ICONS = Path("/usr/share/icons")
+
+
+def pictures(theme):
+    """Every picture in an icon set: name -> [(size, path)]."""
+    found = {}
+    for folder, _, files in os.walk(ICONS / theme):
+        if "@" in folder:
+            continue
+        sizes = re.findall(r"/(\d+)(?:x\d+)?(?=/|$)", folder)
+        for file in files:
+            name, kind = os.path.splitext(file)
+            if kind in (".svg", ".png"):
+                found.setdefault(name, []).append((int(sizes[-1]) if sizes else 48, f"{folder}/{file}"))
+    return found
+
+
+def shadowed(name, ours):
+    """True if KDE would shorten this name to one of ours."""
+    while "-" in name:
+        name = name.rsplit("-", 1)[0]
+        if name in ours:
+            return True
+    return False
+
+
+papirus, breeze = pictures("Papirus"), pictures("breeze")
+for theme in ("Vatayana", "Vatayana-Dark"):
+    links = ICONS / theme / "scalable/links"
+    links.mkdir(exist_ok=True)
+    for old in links.iterdir():
+        old.unlink()
+    ours = {f.stem for f in (ICONS / theme / "scalable").glob("*/*.svg")}
+    for name in sorted(papirus.keys() | breeze.keys()):
+        if name in ours or name.endswith("-x-generic") or not shadowed(name, ours):
+            continue
+        plain = name.endswith("symbolic")       # one colour, for panels and lists
+        first, second = (breeze, papirus) if plain else (papirus, breeze)
+        for choices in (first.get(name, []), second.get(name, [])):
+            choices = [c for c in choices if os.path.exists(c[1])]
+            if choices:
+                path = min(choices, key=lambda c: (abs(c[0] - (22 if plain else 64)), c[1]))[1]
+                (links / f"{name}{path[-4:]}").symlink_to(os.path.relpath(path, links))
+                break

@@ -7,3 +7,5 @@ if [ -e /etc/pam.d/vatayana-sign-in ]; then sed -i 's/^@include common-auth$/@in
 # Our own sign-in rules ask for a finger only when it's wanted. Ubuntu's would make every password
 # box in the system wait ten seconds for one first.
 if [ -e /usr/share/pam-configs/fprintd ]; then DEBIAN_FRONTEND=noninteractive pam-auth-update --package --disable fprintd; fi
+# The pictures our own icon set would otherwise hide.
+/usr/libexec/vatayana/link-icons
