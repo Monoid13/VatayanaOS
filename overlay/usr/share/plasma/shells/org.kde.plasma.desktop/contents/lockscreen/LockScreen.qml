@@ -26,15 +26,18 @@ Item {
     property bool covered: true
     property bool busy: false
     property bool open: false
-    property bool begun: false
     property bool pinOff: false
 
+    // Asks for a finger, too, if there's a reader. It stops listening after half a minute, so this is done each time.
+    function listen() { if (!busy && !open) { authenticator.startAuthenticating(); } }
+    function ready() { busy = false; if (!covered) { password.forceActiveFocus(); } }      // it's waiting for a password
     function uncover() {
         covered = false;
+        notification = "";
         password.forceActiveFocus();
-        if (!begun) { begun = true; authenticator.startAuthenticating(); }
+        listen();
     }
-    function cover() { password.text = ""; covered = true; if (screenKeys.item) { screenKeys.item.putAway(); } anyKey.forceActiveFocus(); }
+    function cover() { password.text = ""; covered = true; if (screenKeys.item) { screenKeys.item.putAway(); } anyKey.forceActiveFocus(); listen(); }
     function leave() { if (screenKeys.item) { screenKeys.item.putAway(); } Qt.quit(); }
     function unlock() {
         if (open) { leave(); return; }
@@ -48,12 +51,12 @@ Item {
 
     Connections {
         target: authenticator
-        function onPromptForSecretChanged() { root.busy = false; password.forceActiveFocus(); }
-        function onPromptChanged() { root.busy = false; root.notification = authenticator.prompt; password.forceActiveFocus(); }
+        function onPromptForSecretChanged() { root.ready(); }
+        function onPromptChanged() { root.notification = authenticator.prompt; root.ready(); }
         function onInfoMessageChanged() { if (/PIN_OFF/.test(authenticator.infoMessage)) { root.pinOff = true; } else { root.notification = authenticator.infoMessage; } }
         function onErrorMessageChanged() { root.notification = authenticator.errorMessage; }
         function onNoninteractiveInfo(kind, from) { root.notification = from.infoMessage; }     // "Place your finger on the reader"
-        function onNoninteractiveError(kind, from) { root.notification = from.errorMessage; }
+        function onNoninteractiveError(kind, from) { if (from.errorMessage !== i18nd("fprintd", "Verification timed out")) { root.notification = from.errorMessage; } }
         function onFailed(kind) {
             if (kind !== 0) { return; }     // a finger wasn't recognised: the password still works
             root.notification = root.pinOff ? i18nd("vatayana", "Your PIN is off after too many wrong tries. Use your password.") : i18nd("vatayana", "That isn't right. Try again.");
@@ -299,5 +302,5 @@ Item {
         height: visible ? item.height : 0
     }
     Binding { target: screenKeys.item; property: "allowed"; value: !root.covered; when: screenKeys.item !== null }
-    Component.onCompleted: anyKey.forceActiveFocus()
+    Component.onCompleted: { anyKey.forceActiveFocus(); listen(); }
 }
