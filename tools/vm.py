@@ -8,6 +8,7 @@
   tools/vm.py key  <folder> <key>...        press keys, such as meta_l or alt-f4
   tools/vm.py type <folder> '<text>'        type some text
   tools/vm.py click <folder> <x> <y> [2]    click there (add 2 for a double click)
+  tools/vm.py drag <folder> <x> <y> <x> <y> drag from the first place to the second
   tools/vm.py stop <folder>
 
 "start" boots the ISO's own kernel with one extra setting, which opens an
@@ -121,7 +122,7 @@ def main():
                  "_": "shift-minus", ":": "shift-semicolon", "@": "shift-2", "|": "shift-backslash", ">": "shift-dot", "\n": "ret"}
         for letter in args[1]:
             monitor(args[0], "sendkey " + names.get(letter, f"shift-{letter.lower()}" if letter.isupper() else letter))
-    elif action == "click":
+    elif action in ("click", "drag"):
         from PIL import Image
         monitor(args[0], f"screendump {os.path.abspath(args[0])}/screen.ppm")
         time.sleep(0.6)
@@ -136,14 +137,25 @@ def main():
                 f.flush()
                 f.readline()
             q.close()
-        place = [{"type": "abs", "data": {"axis": a, "value": int(int(v) * 32767 / size)}}
-                 for a, v, size in (("x", args[1], w), ("y", args[2], h))]
-        point(*place)
+        def button(down):
+            point({"type": "btn", "data": {"button": "left", "down": down}})
+        def go(x, y):
+            point(*({"type": "abs", "data": {"axis": a, "value": int(v * 32767 / size)}} for a, v, size in (("x", x, w), ("y", y, h))))
+        x, y, *rest = map(int, args[1:])
+        go(x, y)
         time.sleep(0.4)
-        for _ in range(int(args[3]) if len(args) > 3 else 1):
-            for down in (True, False):
-                point({"type": "btn", "data": {"button": "left", "down": down}})
-                time.sleep(0.08)
+        if action == "drag":
+            button(True)
+            for step in range(1, 11):
+                time.sleep(0.3)
+                go(x + (rest[0] - x) * step / 10, y + (rest[1] - y) * step / 10)
+            time.sleep(1)
+            button(False)
+        else:
+            for _ in range(rest[0] if rest else 1):
+                for down in (True, False):
+                    button(down)
+                    time.sleep(0.08)
     elif action == "stop":
         os.kill(int(open(f"{args[0]}/pid").read()), signal.SIGTERM)
     else:

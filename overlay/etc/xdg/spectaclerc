@@ -1,5 +1,6 @@
-# As on Windows: drag a box, let go, and it's on the clipboard.
+# As on Windows: drag a box, let go, and it's on the clipboard and in Pictures > Screenshots.
 [General]
+autoSaveImage=true
 clipboardGroup=PostScreenshotCopyImage
 useReleaseToCapture=true
 showCaptureInstructions=false

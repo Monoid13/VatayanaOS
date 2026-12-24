@@ -28,7 +28,7 @@ You can also [build it yourself](#building-the-iso).
 - **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all. If it's the installer for something like Zoom, Spotify or Chrome, Vatayana offers the version made for this system instead.
 - **Beside Windows, or instead of it.** Keep Windows on the same computer and choose at each start. [See below](#windows-and-vatayana-on-one-computer).
-- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video. Windows+Shift+R records the screen.
+- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. Snips are also kept in Pictures → Screenshots. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video. Windows+Shift+R records the screen.
 - **No games, adverts or pop-ups.** Kubuntu's games are left out, and so are requests for donations, tips of the day and sponsored links in Firefox.
 - **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker and an on-screen keyboard.
 - **Restore points**, to go back if an update or a change to the system goes wrong, and scheduled backups of your own files.
