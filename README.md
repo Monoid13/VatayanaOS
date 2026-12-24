@@ -1,6 +1,6 @@
 # Vatayana
 
-**Vatayana** (वातायन, Sanskrit for "window": literally "the way the wind comes in") is Ubuntu set up to feel familiar to anyone who has used Windows. It's built on **Kubuntu 24.04 LTS**, which is Ubuntu with the KDE Plasma desktop.
+**Vatayana** is Ubuntu set up to feel familiar to anyone who has used Windows. It's built on **Kubuntu 24.04 LTS**, which is Ubuntu with the KDE Plasma desktop.
 
 It copies the *layout and habits* of Windows, not Microsoft's name, logos or artwork. Its mark and wallpaper are original.
 
