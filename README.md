@@ -1,6 +1,6 @@
 # Vatayana
 
-**Vatayana** is Ubuntu set up to feel familiar to anyone who has used Windows. It's built on **Kubuntu 24.04 LTS**, which is Ubuntu with the KDE Plasma desktop.
+**Vatayana** is Ubuntu set up to feel familiar to anyone who has used Windows. It's built on **Kubuntu 26.04 LTS**, which is Ubuntu with the KDE Plasma 6 desktop.
 
 It copies the *layout and habits* of Windows, not Microsoft's name, logos or artwork. Its mark and wallpaper are original.
 
@@ -27,15 +27,16 @@ You can also [build it yourself](#building-the-iso).
 - **A Welcome app** that opens the first time, for choosing the look, setting up apps, connecting a phone and checking safety.
 - **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all. If it's the installer for something like Zoom, Spotify or Chrome, Vatayana offers the version made for this system instead.
-- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video.
-- **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Screen Recorder, Camera, Disk Space, Colour Picker and an on-screen keyboard.
+- **Beside Windows, or instead of it.** Keep Windows on the same computer and choose at each start. [See below](#windows-and-vatayana-on-one-computer).
+- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video. Windows+Shift+R records the screen.
+- **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker and an on-screen keyboard.
 - **Restore points**, to go back if an update or a change to the system goes wrong, and scheduled backups of your own files.
 - **A PIN or a fingerprint** instead of your password when you sign in or unlock the screen. [See below](#pin-and-fingerprint).
 - **Five languages:** English, Simplified Chinese (简体中文, with Pinyin typing), Spanish, French and German. [See below](#languages).
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
 - **Printers and spelling, ready to use.** Drivers for most printers and a British English spelling checker are already installed.
-- **Looks after itself.** Apps from Flathub, and [Vatayana's own parts](#updates), update themselves every day. If memory runs out, the greediest program is closed instead of the whole computer freezing. If the wallpaper and icons don't appear after signing in, which can happen on a slow computer, the desktop is restarted for you, usually within a minute or two.
+- **Looks after itself.** Apps from Flathub, and [Vatayana's own parts](#updates), update themselves every day. If memory runs out, the greediest program is closed instead of the whole computer freezing.
 - **Safer from the start:** see [Security](#security).
 
 ![The Start menu](docs/start-menu.png)
@@ -85,6 +86,16 @@ Good to know:
 - Other computers can't connect to that Windows.
 - If something goes wrong, **Save a report** puts everything a helper needs in one text file, without passwords or documents.
 - To undo it, open **Office on this computer** again and choose **Remove**. Docker and FreeRDP stay installed.
+
+## Windows and Vatayana on one computer
+
+You can keep Windows and choose which one to use at each start. **Copy your important files somewhere else first**, then follow [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together) in the manual: a few steps in Windows, then the installer.
+
+- A menu at each start offers both, and starts Vatayana after 10 seconds.
+- **Restart into Windows** is in Vatayana's Start menu.
+- Your Windows files are in **Files**, under **Devices**.
+- Vatayana sets the computer's clock the way Windows does, so neither shows the wrong time after the other.
+- If Windows is installed or its drive is plugged in later, Vatayana notices at the next start.
 
 ## PIN and fingerprint
 
@@ -136,7 +147,7 @@ docker build -t vatayana-builder .
 docker run --rm --cap-add SYS_ADMIN --security-opt apparmor=unconfined -v "$PWD":/vatayana vatayana-builder
 ```
 
-The extra options let the build install software *inside* the unpacked system. You get `vatayana-24.04-amd64.iso` in this folder. Downloads are kept in `work/`, so building again is quicker.
+The extra options let the build install software *inside* the unpacked system. You get `vatayana-26.04-amd64.iso` in this folder. Downloads are kept in `work/`, so building again is quicker.
 
 ## Trying it
 
@@ -181,6 +192,7 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | Print Screen | Picture of part of the screen |
 | Windows+Print Screen | Picture of the whole screen |
 | Alt+Print Screen | Picture of one window |
+| Windows+Shift+R | Record part of the screen |
 | Windows+Shift+T | Copy text from the screen |
 | Windows+Space | Next keyboard language |
 | Windows+Ctrl+O | On-screen keyboard |

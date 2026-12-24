@@ -68,6 +68,7 @@ You can have both on one computer, and choose at each start.
 | Windows+D | Show the desktop |
 | Windows+V | Things you copied earlier |
 | Windows+Shift+S | Picture of part of the screen |
+| Windows+Shift+R | Record part of the screen; the same keys stop it |
 | Windows+Shift+T | Copy text out of a picture or video |
 | Windows+. | Emoji |
 | Windows+Space | Switch the keyboard language |
@@ -122,7 +123,7 @@ To get everything right away, open **Updates** from the Start menu and press **U
 |---|---|
 | **The internet doesn't work** | Open **Network**. It says what's wrong and how to fix it. |
 | **An app is stuck** | Press Ctrl+Shift+Esc, choose the app, then **End Process**. |
-| **The desktop or taskbar is gone** | Wait a minute or two: it gets restarted by itself. If not, press Ctrl+Alt+Delete, sign out and sign in again. |
+| **The desktop or taskbar is gone** | Wait a minute. If it doesn't come back, press Ctrl+Alt+Delete, sign out and sign in again. |
 | **The screen is black or garbled at the start** | Start from the USB stick and choose **Vatayana (safe graphics)**. |
 | **No Wi-Fi at all** | Connect a cable, or share your phone's internet over USB. Then open **Settings**, search for **Driver Manager**, and install what it suggests. |
 | **An NVIDIA graphics card is slow** | Open **Settings**, search for **Driver Manager**, and choose the recommended NVIDIA driver. |

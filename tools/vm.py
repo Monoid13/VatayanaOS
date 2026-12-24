@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drives a Vatayana ISO running in QEMU, for testing without a screen.
 
-  tools/vm.py start <iso> <folder> [uefi] [console] [disk] [usbdisk]   boot it (its console and screen are reached through <folder>)
+  tools/vm.py start <iso> <folder> [uefi] [console] [secure] [disk] [usbdisk]   boot it (its console and screen are reached through <folder>)
   tools/vm.py start none <folder> [uefi]          start from the pretend disk, after installing to it
   tools/vm.py run  <folder> '<command>'     run a command inside, as the administrator
   tools/vm.py shot <folder> <file.png>      save a picture of the screen
@@ -13,9 +13,9 @@
 "start" boots the ISO's own kernel with one extra setting, which opens an
 administrator console on the pretend serial cable. "disk" adds an empty 40 GB pretend disk to install to, and "usbdisk" one plugged
 in from outside. "uefi" instead starts from the ISO's boot menu on UEFI firmware, with no console, just as a real computer would.
-"uefi console" uses that firmware but starts the kernel directly, with the console.
+"secure" is the same with Secure Boot on. "uefi console" uses that firmware but starts the kernel directly, with the console.
 """
-import json, os, re, signal, socket, subprocess, sys, time
+import json, os, re, shutil, signal, socket, subprocess, sys, time
 
 
 def talk(path, data, wait=0.4):
@@ -45,6 +45,8 @@ def main():
     action, args = sys.argv[1], sys.argv[2:]
     if action == "start":
         iso, folder, uefi = args[0], os.path.abspath(args[1]), "uefi" in args[2:]
+        secure = "secure" in args[2:]        # Secure Boot, with Microsoft's keys
+        uefi = uefi or secure
         os.makedirs(folder, exist_ok=True)
         command = ["qemu-system-x86_64", "-m", "5120", "-smp", "4", "-vga", "std", "-display", "none",
                    "-nic", "user,model=virtio-net-pci", "-usb", "-device", "usb-tablet",
@@ -66,7 +68,15 @@ def main():
         if iso != "none":
             command += ["-cdrom", iso, "-boot", "d"]
         if uefi:
-            command += ["-bios", "/usr/share/ovmf/OVMF.fd"]
+            # The firmware's own memory is kept in the folder, so boot entries survive, as on a real computer.
+            memory = f"{folder}/firmware.fd"
+            kind = ".ms" if secure else ""
+            if not os.path.exists(memory):
+                shutil.copy(f"/usr/share/OVMF/OVMF_VARS_4M{kind}.fd", memory)
+            if secure:
+                command += ["-machine", "q35,smm=on", "-global", "driver=cfi.pflash01,property=secure,value=on"]
+            command += ["-drive", f"if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M{kind}.fd",
+                        "-drive", f"if=pflash,format=raw,file={memory}"]
         if iso != "none" and (not uefi or "console" in args[2:]):
             subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/casper/vmlinuz", f"{folder}/vmlinuz",
                             "-extract", "/casper/initrd", f"{folder}/initrd"], check=True, capture_output=True)
