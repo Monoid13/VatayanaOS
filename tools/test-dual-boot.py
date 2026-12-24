@@ -94,10 +94,11 @@ class Drives(Computer):
 
     def test_no_shrinking_when_in_doubt(self):
         unreadable = self.write("unreadable.img", "\0" * 1024 ** 2)
-        refused = self.resize(unreadable, "--size", "500000")
-        self.assertEqual(refused.returncode, 1)
-        self.assertIn("couldn't tell", refused.stdout)
-        self.assertFalse((self.top / "real").exists(), "the real one must not run")
+        for size in (["--size", "500000"], ["--size=500000"], ["-s500000"], ["--siz", "500000"], ["-bs", "500000"], []):
+            refused = self.resize(unreadable, *size)
+            self.assertEqual(refused.returncode, 1)
+            self.assertIn("couldn't tell", refused.stdout)
+            self.assertFalse((self.top / "real").exists(), "the real one must not run")
         self.resize(unreadable, "--info")
         self.assertTrue((self.top / "real").exists(), "only looking is fine")
 

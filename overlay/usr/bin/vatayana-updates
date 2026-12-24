@@ -28,6 +28,19 @@ def running():
                           capture_output=True, text=True).stdout.strip() in ("active", "activating", "deactivating")
 
 
+def connection():
+    """The connection in use, and whether it has a data limit. An Android phone says so itself; for others, someone has to."""
+    def ask(path, kind, *names):
+        said = subprocess.run(["busctl", "--system", "--timeout=5", "get-property", "org.freedesktop.NetworkManager", path,
+                               "org.freedesktop.NetworkManager" + kind, *names], capture_output=True, text=True).stdout
+        return [line.partition(" ")[2].strip('"') for line in said.splitlines()]
+
+    found = ask("/org/freedesktop/NetworkManager", "", "PrimaryConnection", "Metered")
+    if len(found) != 2 or found[0] == "/":
+        return "", False
+    return "".join(ask(found[0], ".Connection.Active", "Uuid")), found[1] in ("1", "3")
+
+
 class Updates(QWidget):
     def __init__(self):
         super().__init__()
@@ -40,15 +53,20 @@ class Updates(QWidget):
         for button, does in ((self.go, self.begin), (self.restart, self.start_again)):
             button.setMinimumSize(150, 38)
             button.clicked.connect(does)
+        self.why = words("")
+        self.limit = action("network-wireless", "Online through a phone, or with a data limit?",
+                            "When this is on, nothing is downloaded by itself on the connection you're using.", "Switch on", self.save_data)
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.addWidget(page(
             self.title, self.about, self.bar, row(self.go, self.restart),
             heading("What updates by itself", 13),
-            action("security-high", "Security fixes", "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."),
-            action("plasmadiscover", "Apps", "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."),
+            self.why,
+            action("security-high", "Security fixes", "Installed every day, for the whole system."),
+            action("plasmadiscover", "Apps", "Apps from the App Store are updated every day."),
             action("vatayana-welcome", _("Vatayana {version}").format(version=version()),
                    "The Start menu, looks and apps like this one are checked every day."),
+            self.limit,
             action("plasmadiscover", "Choose updates one by one", "See each update in the App Store, and what it changes.", "Open",
                    lambda: start("plasma-discover", "--mode", "update")),
             *self.going_back()))
@@ -59,6 +77,30 @@ class Updates(QWidget):
         self.timer = QTimer(self, interval=1500)
         self.timer.timeout.connect(self.look)
         self.look()
+        self.reason = QTimer(self, interval=5000)       # the cable or the Wi-Fi may change
+        self.reason.timeout.connect(self.tell_why)
+        self.reason.start()
+
+    def tell_why(self):
+        """Why the updates in the background are waiting, and whether this connection has a data limit."""
+        reason = subprocess.run(["/usr/libexec/vatayana/good-time", "system"], capture_output=True, text=True).stdout.strip()
+        self.why.setText(
+            _("Waiting for now, because this connection has a data limit. Update now still works, and uses some of it.") if reason == "metered" else
+            _("Waiting for now, because the computer runs on its battery. Plug it in, or press Update now.") if reason == "battery" else
+            _("Updates wait while a laptop runs on its battery, or while the connection has a data limit."))
+        self.connection, limited = connection()
+        self.limit.setVisible(bool(self.connection))
+        button = self.limit.findChild(QPushButton)
+        button.setText(_("Switch off") if limited else _("Switch on"))
+        button.setAccessibleName(f"{button.text()}: {_('Online through a phone, or with a data limit?')}")
+
+    def save_data(self):
+        value = "no" if connection()[1] else "yes"
+        code = meanwhile(self, lambda: subprocess.run(
+            ["nmcli", "connection", "modify", "uuid", self.connection, "connection.metered", value], capture_output=True).returncode)
+        if code:
+            QMessageBox.warning(self, _("Updates"), _("That didn't work. Only an administrator can change this connection."))
+        QTimer.singleShot(500, self.tell_why)           # NetworkManager needs a moment
 
     def going_back(self):
         if BEFORE.is_dir():
@@ -90,6 +132,7 @@ class Updates(QWidget):
         self.restart.setVisible(not busy and RESTART.exists())
 
     def look(self):
+        self.tell_why()
         try:
             state = STATE.read_text().split()
         except FileNotFoundError:

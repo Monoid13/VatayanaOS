@@ -1,0 +1,11 @@
+#!/bin/sh
+# WinApps wants to use Docker, which would make every program the administrator. It gets this instead: vatayana-office
+# puts it first. It passes on the few things WinApps asks for, and always about the same box.
+box() { exec pkexec /usr/libexec/vatayana/office-box "$1"; }
+case "$*" in
+    "inspect --format={{.State.Status}} WinApps") pkexec /usr/libexec/vatayana/office-box status | head -n 1 ;;
+    "compose --file "*" start" | "compose --file "*" unpause" | "compose --file "*" up -d") box start ;;
+    "compose --file "*" pause") box pause ;;
+    "compose --file "*" down") ;;           # a broken box: "start" takes it away and makes it again
+    *) echo "This isn't Docker, only what WinApps needs of it." >&2; exit 2 ;;
+esac

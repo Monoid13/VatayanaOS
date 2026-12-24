@@ -92,7 +92,7 @@ ln -s ../libexec/vatayana/ntfsresize root/usr/sbin/ntfsresize
 # folders, are left as they are.
 tar -C "$HERE/overlay" --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' -cf - . |
     tar -C root --no-overwrite-dir --keep-directory-symlink -xpf -
-chmod 755 root/usr/bin/vatayana-* root/usr/libexec/vatayana/*
+chmod 755 root/usr/bin/vatayana-* root/usr/libexec/vatayana/* root/usr/libexec/vatayana/winapps/*
 "$HERE/tools/translate.py" check
 "$HERE/tools/translate.py" install root
 

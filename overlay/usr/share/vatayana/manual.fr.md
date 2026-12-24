@@ -1,0 +1,273 @@
+# Manuel de Vatayana
+
+Comment installer Vatayana, l'utiliser tous les jours et résoudre les problèmes courants. Dans Vatayana, il est aussi dans le menu Démarrer : cherchez **Manuel**.
+
+## L'installer
+
+1. Mettez le fichier de Vatayana (.iso) sur une clé USB de 8 Go ou plus avec [balenaEtcher](https://etcher.balena.io/), sur n'importe quel ordinateur. Cela efface la clé.
+2. Branchez la clé sur l'ordinateur que vous voulez utiliser, et redémarrez-le. Si l'ancien système démarre, redémarrez et appuyez sur la touche du menu de démarrage de l'ordinateur. C'est en général F12, F9, F8 ou Échap, et elle s'affiche souvent un instant à l'écran. Choisissez ensuite la clé USB.
+3. Choisissez **Try or Install Vatayana**. Vous obtenez un bureau qui fonctionne, sans rien changer sur l'ordinateur : vérifiez que le Wi-Fi, le son et le pavé tactile marchent.
+4. **Copiez d'abord sur un autre disque tout ce que vous voulez garder.** Ouvrez ensuite **Installer Vatayana** depuis l'appli Bienvenue.
+5. Répondez aux questions. **Effacer le disque** remplace tout ce qui est sur ce disque. Pour garder Windows, lisez d'abord **Windows et Vatayana ensemble**, plus bas. Sur un portable, cochez **Chiffrer cet ordinateur** : voir **Chiffrement**, plus bas.
+6. Quand c'est terminé, redémarrez, et retirez la clé quand on vous le demande.
+
+### L'installer sur un disque externe
+
+Vous pouvez mettre tout Vatayana sur un SSD externe, et démarrer différents ordinateurs avec.
+
+1. Prenez un SSD, pas une clé USB : une clé est lente et s'use. Il lui faut au moins 32 Go.
+2. Le plus sûr est de débrancher d'abord le disque de l'ordinateur, si vous le pouvez. Sinon, faites bien attention aux deux étapes suivantes.
+3. Dans le programme d'installation, choisissez le disque externe en haut de la page **Partitions**. **Effacer le disque** l'efface en entier.
+4. Si **Emplacement du chargeur de démarrage** s'affiche, vérifiez que c'est aussi le disque externe.
+5. Pour démarrer avec lui, branchez-le et choisissez-le dans le menu de démarrage de l'ordinateur, comme vous l'avez fait avec la clé USB. L'installation ne change pas ce que l'ordinateur démarre de lui-même.
+
+## Windows et Vatayana ensemble
+
+Vous pouvez avoir les deux sur un même ordinateur, et choisir à chaque démarrage.
+
+**D'abord, dans Windows :**
+
+1. Copiez vos fichiers importants sur un autre disque. Changer la taille des partitions se passe bien en général, mais pas toujours.
+2. Vérifiez si le disque est chiffré : cherchez **Chiffrement de l'appareil** ou **BitLocker** dans les Paramètres de Windows. S'il est activé, enregistrez la clé de récupération (sur account.microsoft.com/devices/recoverykey) quelque part en dehors de cet ordinateur. Désactivez-le ensuite, et attendez la fin. Avec la plupart des versions de Windows, vous pourrez le réactiver après. Vous pouvez aussi le laisser activé : voir plus bas.
+3. Désactivez le démarrage rapide : **Panneau de configuration → Options d'alimentation → Choisir l'action des boutons d'alimentation → Modifier des paramètres actuellement non disponibles**. Décochez **Activer le démarrage rapide**. S'il est activé, Windows ne s'arrête qu'à moitié, et on ne peut pas modifier ses fichiers sans risque depuis Vatayana.
+4. Faites de la place : cliquez avec le bouton droit sur Démarrer, ouvrez **Gestion des disques**, cliquez avec le bouton droit sur **C:** et choisissez **Réduire le volume**. Libérez au moins 40 Go (40000 Mo), ou 100 Go si vous voulez utiliser Vatayana tous les jours. Laissez vide le nouvel espace.
+5. Choisissez **Arrêter**. Ne laissez pas Windows en veille ou en veille prolongée.
+
+**Installez ensuite Vatayana :**
+
+1. Démarrez avec la clé USB, et ouvrez **Installer Vatayana**. S'il faut d'abord régler quelque chose dans Windows, il vous le dit avant de changer quoi que ce soit.
+2. Sur la page **Partitions**, choisissez **Remplacer une partition**, et cliquez sur l'espace vide dans la barre **Actuel**. Ne choisissez pas **Effacer le disque** : cela supprime Windows.
+3. Lisez la page **Résumé** avant de continuer. Elle doit seulement créer de nouvelles partitions, et n'en supprimer aucune. Les petites partitions de Windows, comme celle de récupération, restent telles quelles.
+
+**Utiliser les deux :**
+
+- À chaque démarrage, un menu demande lequel vous voulez. Après 10 secondes, il démarre Vatayana.
+- Dans Vatayana, cherchez **Redémarrer sous Windows** dans le menu Démarrer. Certains ordinateurs anciens ne l'ont pas : redémarrez, et choisissez Windows dans le menu. Dans Windows, redémarrez simplement.
+- Vos fichiers Windows sont dans **Fichiers**, sous **Périphériques**. Si vous pouvez les ouvrir mais pas les modifier, Windows n'est pas complètement arrêté : désactivez le démarrage rapide, comme ci-dessus. Windows ne peut pas ouvrir les fichiers de Vatayana sans logiciel supplémentaire.
+- Les deux affichent la bonne heure. Si l'un se trompe après le changement d'heure du printemps ou de l'automne, laissez-le en ligne une minute. Si vous aviez réglé Windows lui-même sur l'heure universelle (UTC), ouvrez **Terminal** dans Vatayana et lancez `sudo timedatectl set-local-rtc 0`.
+- Si Windows demande une clé de récupération BitLocker, utilisez celle que vous avez enregistrée.
+- S'il y a deux Windows sur un disque, choisissez Windows dans le menu. Windows demande ensuite lequel des deux.
+
+**Si le disque de Windows reste chiffré :**
+
+- Faites de la place avec **Gestion des disques** de Windows, comme ci-dessus. Vatayana ne peut pas changer la taille d'un disque chiffré. Dans le programme d'installation, ne choisissez jamais la partie appelée **BitLocker** : cela supprime Windows.
+- Démarrez Windows avec **Redémarrer sous Windows**, ou depuis le menu de démarrage de l'ordinateur. Si vous le choisissez dans le menu de Vatayana, Windows remarque qu'autre chose a démarré avant, et peut demander la clé de récupération à chaque fois.
+
+**Si l'ordinateur démarre Windows sans rien demander,** souvent après une grande mise à jour de Windows :
+
+1. Ouvrez le menu de démarrage de l'ordinateur (F12, F9, F8 ou Échap) et choisissez **ubuntu** : c'est Vatayana. S'il n'y est pas, choisissez la ligne avec le nom du disque.
+2. Pour que cela dure, ouvrez **Bienvenue** dans Vatayana, choisissez **Applis**, et appuyez sur **Rétablir**. Ou placez **ubuntu** en premier dans les réglages du micrologiciel de l'ordinateur.
+3. Sur un Acer, appuyez sur F2 pendant le démarrage. Sous **Main**, activez **F12 Boot Menu**. Certains Acer ne gardent **ubuntu** qu'après que vous avez défini un mot de passe superviseur, puis choisi `EFI/ubuntu/shimx64.efi` sous **Security → Select an UEFI file as trusted**.
+
+**Si le programme d'installation ne montre pas le disque de l'ordinateur :**
+
+- L'ordinateur le cache peut-être avec Intel RST, aussi appelé RAID ou Optane. Ne passez pas simplement à AHCI : souvent, Windows ne démarre plus ensuite. Enregistrez la clé de récupération, et lisez d'abord [ce qu'Ubuntu dit de RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) (en anglais).
+- Si les réglages du micrologiciel indiquent **VMD**, laissez-le activé. Vatayana peut utiliser les disques qui sont derrière.
+
+## Où est-ce ?
+
+Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où est-ce ?** a la même liste avec des boutons, et la recherche du menu Démarrer connaît aussi les noms de Windows.
+
+| Dans Windows | Ici |
+|---|---|
+| Panneau de configuration | **Paramètres** (Windows+I) |
+| Gestionnaire des tâches | **Gestionnaire des tâches** (Ctrl+Maj+Échap, ou clic droit sur Démarrer) |
+| Explorateur de fichiers, Ce PC | **Fichiers** (Windows+E) |
+| C: et D: | Il n'y a pas de lettres de lecteur. Les autres disques et les clés USB sont à gauche dans **Fichiers** |
+| Corbeille | Sur le bureau, et à gauche dans **Fichiers** |
+| Ajouter ou supprimer des programmes | **Boutique d'applications**, sous **Installé(s)** |
+| Windows Update | **Mises à jour** |
+| Sécurité Windows | **Bienvenue → Sécurité** |
+| Gestionnaire de périphériques | **Pilotes**. Ce que contient l'ordinateur est dans **Informations système** |
+| Gestion des disques | **Disques** |
+| Nettoyage de disque | **Espace disque** |
+| Restauration du système | **Points de restauration** |
+| Bloc-notes | **Éditeur de texte** |
+| Paint | **Paint** |
+| Impr. écran | La même touche |
+| Ctrl+Alt+Suppr | Les mêmes touches : vous pouvez y redémarrer, arrêter ou vous déconnecter |
+| Invite de commandes, PowerShell | **Terminal**, avec d'autres commandes que dans Windows |
+
+## Le bureau
+
+- **Menu Démarrer :** appuyez sur la touche Windows, et tapez pour chercher des applis, des réglages et des fichiers.
+- **Épingler une appli :** cliquez dessus avec le bouton droit dans le menu Démarrer.
+- **Clic droit sur Démarrer** pour le Gestionnaire des tâches, Paramètres, Fichiers et quelques autres.
+- **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite.
+- **Capturer l'écran :** appuyez sur Impr. écran et tracez un cadre. L'image est prête à coller, et aussi enregistrée dans **Images → Copies d'écran**. La même appli, **Outil Capture d'écran**, filme l'écran.
+- **Écrire une note rapide :** ouvrez **Éditeur de texte**.
+- **Écrire sans clavier :** ouvrez **Clavier à l'écran**. Il marche avec une souris ou un écran tactile, et il y a aussi un bouton pour lui sur les écrans de connexion et de verrouillage.
+- **Écrire en chinois, en japonais ou dans une autre langue :** voir **Langues**, plus bas.
+- **Changer l'apparence :** ouvrez **Bienvenue** et choisissez **Apparence**. Il y a trois dispositions, clair et sombre, et huit couleurs.
+- **Cliquez avec le bouton droit** sur le bureau, la barre des tâches ou un fichier pour voir ce que vous pouvez en faire.
+
+## Langues
+
+Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure → Langues et saisie**, ou **Bienvenue → Clavier → Langues**.
+
+1. Appuyez sur **Ajouter une langue** et cherchez-la, par exemple « chinois », « pinyin » ou « 中文 ».
+2. Cochez ce que vous en voulez : la saisie, les textes des menus et des fenêtres, l'orthographe, la lecture avec « Copier du texte ». Les tailles montrent ce qu'il faut télécharger. Pour cela, il vous faut Internet et votre mot de passe.
+3. Appuyez sur Windows+Espace jusqu'à ce que son nom s'affiche, et écrivez. La barre des tâches montre la langue en cours.
+
+| Pour écrire | Faites ceci |
+|---|---|
+| Chinois (simplifié) | Tapez en pinyin, comme `nihao`. Espace prend le premier mot, et un chiffre en prend un autre |
+| Chinois (traditionnel) | Taïwan : les touches zhuyin, Cangjie ou pinyin. Hong Kong : Cangjie, Quick ou jyutping. Vous choisissez en l'ajoutant |
+| Cantonais | Jyutping, comme `neihou` |
+| Japonais | Tapez `nihon`, appuyez sur Espace pour choisir, puis sur Entrée |
+| Coréen | Les touches sont placées comme sur un clavier coréen |
+| Vietnamien | Telex : `tieengs` donne « tiếng » |
+
+- **Pour avoir tout le bureau dans une autre langue,** appuyez sur **Utiliser pour le bureau** à côté d'elle, puis déconnectez-vous et reconnectez-vous. Les quelques applis de Vatayana lui-même (Bienvenue, Mises à jour, etc.) existent en anglais, allemand, espagnol, français et chinois simplifié. Dans les autres langues, elles restent en anglais.
+- **Pour enlever une langue,** appuyez sur **Supprimer**. Ce qui est venu avec Vatayana, ou dont une autre langue a encore besoin, reste.
+- Il y a de la place pour quatre dispositions de clavier à la fois. Le chinois, le japonais, le coréen et le vietnamien ne comptent pas.
+- Si Firefox était ouvert, redémarrez-le pour qu'il connaisse la nouvelle orthographe. Dans les applis Windows, vous pourrez écrire après vous être déconnecté et reconnecté une fois.
+
+## Touches pratiques
+
+| Touches | Ce qu'elles font |
+|---|---|
+| Windows | Menu Démarrer |
+| Alt+Tab | Changer de fenêtre |
+| Windows+E | Fichiers |
+| Windows+I | Paramètres |
+| Windows+L | Verrouiller l'écran |
+| Windows+D | Afficher le bureau |
+| Windows+V | Ce que vous avez copié avant |
+| Impr. écran, ou Windows+Maj+S | Capture d'une partie de l'écran |
+| Windows+Maj+R | Filmer une partie de l'écran ; les mêmes touches arrêtent |
+| Windows+Maj+T | Copier le texte d'une image ou d'une vidéo |
+| Windows+. | Émojis |
+| Windows+Espace | Langue de saisie suivante |
+| Windows+Ctrl+O | Clavier à l'écran |
+| Ctrl+Maj+Échap | Voir ce qui tourne, et fermer ce qui est bloqué |
+
+## Fichiers
+
+- **Fichiers** contient vos documents, images et téléchargements. Vos propres dossiers sont sous **Dossier Personnel**.
+- **Les clés USB** apparaissent à gauche quand vous les branchez. Appuyez sur le bouton d'éjection à côté du nom avant d'en retirer une.
+- **Les fichiers supprimés** vont dans la Corbeille. Cliquez avec le bouton droit sur un fichier qui s'y trouve pour le remettre à sa place.
+- **OneDrive :** ouvrez **OneDrive dans Fichiers** depuis le menu Démarrer et connectez-vous. Vous obtenez un dossier OneDrive que toutes les applis peuvent utiliser.
+
+### Vos fichiers de Windows
+
+- Si Windows est sur cet ordinateur, ou si vous avez branché son disque, ouvrez **Fichiers de Windows** depuis le menu Démarrer. Il copie les documents, images, musiques, vidéos, le bureau, les téléchargements et les marque-pages de la personne que vous choisissez. Le disque de Windows est seulement lu, et rien de ce que vous avez ici n'est remplacé. S'il y a déjà un autre fichier du même nom, les deux restent.
+- Les fichiers dont OneDrive s'occupe ne peuvent pas être ouverts d'ici. Récupérez-les avec **OneDrive dans Fichiers**.
+- Un disque verrouillé par BitLocker ou par le chiffrement de l'appareil ne peut pas être lu. Désactivez-le d'abord dans Windows, ou copiez-y vos fichiers sur une clé USB.
+- **Les marque-pages** arrivent sous forme de fichier dans Documents. Dans Firefox, appuyez sur Ctrl+Maj+O, puis sur **Importation et sauvegarde**, et **Importer des marque-pages au format HTML**. Les mots de passe ne sont pas copiés : connectez-vous au compte de votre navigateur, ou tapez-les à nouveau.
+
+### Les autres ordinateurs de la maison
+
+- Le pare-feu permet de trouver les imprimantes du même réseau.
+- Les ordinateurs Windows n'apparaissent pas sous **Réseau** dans Fichiers : le pare-feu les tient à l'écart, à la maison comme sur un Wi-Fi public. Pour ouvrir un dossier partagé, appuyez sur Ctrl+L dans **Fichiers** et tapez `smb://` et l'adresse de l'autre ordinateur, comme `smb://192.168.1.20`. Dans Windows, `ipconfig` dans l'invite de commandes la montre comme adresse IPv4.
+
+## Obtenir des applis
+
+- **Boutique d'applications :** cherchez l'appli que vous voulez, puis appuyez sur Installer. Commencez ici. Spotify, Zoom, VLC et des milliers d'autres y sont.
+- **Programmes Windows (.exe et .msi) :** double-cliquez sur le fichier. Beaucoup marchent, mais pas tous. Les jeux avec anti-triche, et les programmes qui ont besoin de leurs propres pilotes, ne marchent en général pas. S'il existe une version faite pour ce système, Vatayana la propose d'abord.
+- **Fichiers pour Linux :** un site web peut en proposer plusieurs. Regardez d'abord dans la boutique : les applis qui en viennent se mettent à jour toutes seules. S'il vous faut un fichier, prenez celui qui finit par **.deb**. Double-cliquez dessus, et la boutique l'installe. Un fichier qui finit par **.AppImage** ne s'installe pas : double-cliquez dessus, et l'appli s'ouvre. N'ouvrez que des fichiers de sites auxquels vous faites confiance.
+- **Supprimez une appli** dans la boutique, sous **Installé(s)**. Les programmes Windows se suppriment dans **Bienvenue → Applis**, à côté de **Programmes Windows**.
+
+## Word, Excel et PowerPoint
+
+Ouvrez **Bienvenue** et choisissez **Office** pour comparer les possibilités.
+
+- **LibreOffice** est déjà installé. Il ouvre et enregistre les fichiers Office, sans Internet.
+- **Word**, **Excel**, **PowerPoint** et **Outlook**, dans le menu Démarrer, ouvrent les versions web de Microsoft. Il vous faut Internet et un compte Microsoft.
+- **Office sur cet ordinateur** installe l'Office de bureau complet dans un Windows caché. Il lui faut vos propres licences de Windows 11 Pro et de Microsoft 365, et un ordinateur assez puissant. Seul le compte d'un administrateur peut l'installer.
+
+## Se connecter
+
+- **Code PIN :** ouvrez **Options de connexion**. Le code PIN sert à se connecter et à déverrouiller. Pour modifier le système, il faut toujours votre mot de passe.
+- **Empreinte :** si l'ordinateur a un lecteur qui marche avec Linux, ajoutez-y aussi un doigt. Sur l'écran de verrouillage, touchez simplement le lecteur. S'il ne réagit pas, appuyez d'abord sur une touche. Sur l'écran de connexion, appuyez sur Entrée sans rien taper, puis touchez le lecteur.
+- **Votre mot de passe marche toujours**, même après trop de codes PIN erronés.
+
+## Sur un portable
+
+- **Fermer le capot** le met en veille, branché ou non. Si un autre écran est connecté, il reste allumé. Pour le réveiller, il faut votre code PIN, votre doigt ou votre mot de passe.
+- **Quand la batterie est faible,** un message s'affiche à 10 %. À 5 %, un second compte une minute à rebours, puis le portable se met en veille. Votre travail n'est ainsi gardé que quelques heures, car la veille consomme aussi un peu. Enregistrez-le donc, et branchez vite le portable.
+- **Pour toujours voir ce qui reste dans la batterie,** cliquez avec le bouton droit sur la batterie dans la barre des tâches et choisissez **Afficher le pourcentage de batterie sur l'icône lorsque non totalement chargée**.
+- **Arrêter la charge à 80 %** ménage la batterie : ouvrez **Paramètres → Système de gestion de l'énergie → Configurer les paramètres avancés** et cherchez **Limite de charge**. Elle n'y est que si ce système sait le faire avec votre portable. Avec un Acer, il ne sait pas encore : l'appli d'Acer pour Windows, oui.
+- **Connecté par un téléphone ?** Ouvrez **Mises à jour**, et appuyez sur **Activer** à côté de **Connecté par un téléphone, ou avec un forfait limité ?** Rien ne se télécharge alors tout seul avec cette connexion. Beaucoup de téléphones Android sont reconnus sans cela, mais pas les iPhone.
+
+## Mises à jour
+
+Vatayana se met à jour tout seul :
+
+- **Les correctifs de sécurité** s'installent chaque jour.
+- **Les applis** de la boutique sont mises à jour chaque jour.
+- **Les parties propres à Vatayana** (le menu Démarrer, les apparences et les applis comme celle-ci) sont vérifiées chaque jour.
+
+Elles attendent tant qu'un portable est sur batterie, ou que la connexion a un forfait limité, comme celle d'un téléphone. **Mises à jour** le dit alors. Au bout d'une semaine, elles s'installent aussi sur batterie, s'il reste au moins 40 %. Avec un forfait limité, elles attendent un mois au plus.
+
+Pour tout avoir tout de suite, ouvrez **Mises à jour** depuis le menu Démarrer et appuyez sur **Mettre à jour**. Si un redémarrage est demandé ensuite, enregistrez votre travail et redémarrez quand cela vous convient.
+
+Cette version de Vatayana reçoit des correctifs de sécurité jusqu'en **avril 2029**. Elle ne propose pas d'elle-même de passer à l'Ubuntu suivant, car cela pourrait la casser.
+
+## Protéger vos affaires
+
+- **Points de restauration** contient des copies du *système*, auxquelles revenir si un changement se passe mal. Si le disque fait 100 Go ou plus et a beaucoup de place, Vatayana en enregistre une chaque semaine et garde les deux dernières. Si le disque se remplit, il les enlève. Créez-en une vous-même avant tout grand changement. Vos propres fichiers n'y sont pas.
+- **Vos propres fichiers** ont aussi besoin d'une sauvegarde. Branchez un disque externe de 64 Go ou plus, et Vatayana demande une fois s'il faut l'utiliser. Plus tard, ouvrez **Sauvegarde** depuis le menu Démarrer. Dès lors, vos fichiers sont copiés quand ce disque est branché, une fois par jour au plus. Les anciennes versions sont gardées, et le reste du contenu du disque n'est pas touché. Les fichiers cachés, OneDrive et les données propres aux applis ne sont pas copiés.
+- **Pour récupérer des fichiers,** ouvrez **Sauvegarde** avec le disque branché, et appuyez sur **Récupérer des fichiers**. Cela marche aussi sur un autre ordinateur avec Vatayana.
+- La sauvegarde elle-même n'est pas chiffrée. Gardez le disque en lieu sûr, et pas toujours branché.
+- Prenez vos applis dans la boutique. Méfiez-vous de tout le reste qui demande votre mot de passe.
+
+### Chiffrement
+
+Un ordinateur chiffré demande un **mot de passe du disque** à chaque démarrage. Sans lui, personne ne peut lire ce qui est sur le disque, même dans un autre ordinateur. Il ne protège pas l'ordinateur pendant qu'il est allumé.
+
+- **Il s'active pendant l'installation :** cochez **Chiffrer cet ordinateur**. Vatayana ne peut pas chiffrer un ordinateur déjà utilisé. Pour le faire plus tard, sauvegardez vos fichiers, réinstallez avec la case cochée, et récupérez vos fichiers.
+- **Personne ne peut vous aider si le mot de passe du disque est perdu.** Après l'installation, ouvrez donc **Chiffrement** depuis le menu Démarrer, et créez une **clé de récupération** : 48 chiffres qui ouvrent aussi le disque. Notez-les, imprimez-les ou enregistrez-les sur une clé USB, et ne les gardez pas avec l'ordinateur. Une nouvelle clé de récupération remplace l'ancienne.
+- **Pour changer le mot de passe du disque,** ouvrez aussi **Chiffrement**. Ce n'est pas le mot de passe avec lequel vous vous connectez.
+- À la question du démarrage, le clavier a la disposition choisie pendant l'installation. N'utilisez que des lettres sans accent, des chiffres et des signes.
+- **Si vous divisez le disque à la main,** créez une partition séparée de 4 Go pour `/boot`, en ext4 et non chiffrée, et seulement ensuite une partition chiffrée pour `/`. Les autres façons d'installer le font d'elles-mêmes. Les fichiers de démarrage de `/boot` peuvent être lus, mais rien de ce qui est à vous ne s'y trouve.
+- **Pour ne chiffrer que quelques fichiers,** ouvrez **Chiffrement** et créez un **dossier verrouillé**. Il s'ouvre avec son propre mot de passe.
+
+## Quand quelque chose ne va pas
+
+| Problème | Essayez ceci |
+|---|---|
+| **Internet ne marche pas** | Ouvrez **Réseau**. Il dit ce qui ne va pas et comment le réparer. |
+| **Une appli est bloquée** | Appuyez sur Ctrl+Maj+Échap, cliquez sur l'appli, puis sur **Fermer une application**. |
+| **Le bureau ou la barre des tâches a disparu** | Attendez une minute. Si rien ne revient, appuyez sur Ctrl+Alt+Suppr, déconnectez-vous et reconnectez-vous. S'il manque toujours quelque chose, appuyez sur Windows+R, ouvrez **Bienvenue dans Vatayana**, choisissez **Apparence** et cliquez sur votre disposition. Cela crée une nouvelle barre des tâches. |
+| **Tout est figé** | Attendez une minute. Maintenez ensuite le bouton d'alimentation pendant dix secondes, et rallumez. Ce que vous aviez enregistré est toujours là. |
+| **Une appli s'est fermée toute seule** | La mémoire était peut-être pleine. Utilisez moins d'applis ou d'onglets de navigateur à la fois. |
+| **Le disque est presque plein** | Ouvrez **Espace disque** pour voir ce qui prend de la place. Videz la Corbeille, et supprimez les applis que vous n'utilisez pas. |
+| **Avec la clé USB, l'écran est noir ou brouillé** | Démarrez encore avec elle et choisissez **Vatayana (safe graphics)**. |
+| **Pas de Wi-Fi du tout** | Branchez un câble, ou partagez l'Internet de votre téléphone par USB. Ouvrez ensuite **Pilotes** depuis le menu Démarrer, et installez ce qu'il suggère. |
+| **Une carte graphique NVIDIA est lente** | Ouvrez **Pilotes** depuis le menu Démarrer, et choisissez le pilote NVIDIA recommandé. |
+| **Pas de son** | Cliquez sur le haut-parleur dans la barre des tâches et choisissez une autre sortie. |
+| **L'imprimante est introuvable** | Allumez-la et connectez-la au même Wi-Fi. Ouvrez ensuite **Paramètres**, cherchez **Imprimantes**, et appuyez sur **Ajouter une imprimante**. |
+| **Une mise à jour a cassé quelque chose** | Ouvrez **Points de restauration** et revenez à un point d'avant. Si le problème vient des parties propres à Vatayana, ouvrez **Mises à jour** et appuyez sur **Revenir**. Cette version ne reviendra pas d'elle-même, mais la suivante s'installera comme d'habitude. Pour la remettre malgré tout, ouvrez encore **Mises à jour** et appuyez sur **Installer**. |
+| **Il ne démarre pas, ou l'écran reste noir** | Voir plus bas. |
+
+### S'il ne démarre plus
+
+Essayez ceci, dans l'ordre :
+
+1. **Redémarrez.** Maintenez le bouton d'alimentation pendant dix secondes, puis allumez. Après une coupure de courant, la vérification du disque peut prendre quelques minutes.
+2. **Utilisez la version d'avant la dernière mise à jour.** Allumez, et appuyez plusieurs fois sur F4 (ou maintenez Maj) jusqu'à ce qu'un menu s'affiche. Choisissez la ligne qui commence par **Options avancées** (ou **Advanced options**), puis le deuxième numéro de version, sans « recovery mode ». Si cela marche, utilisez-la jusqu'à ce qu'une mise à jour arrange les choses.
+3. **Démarrez avec un affichage simple.** Dans le même menu, choisissez une ligne avec **recovery mode**, puis **resume**. Si vous obtenez le bureau, ouvrez **Pilotes** depuis le menu Démarrer et choisissez un autre pilote graphique.
+4. **Revenez à un point de restauration.** Démarrez avec la clé USB, ouvrez **Points de restauration**, choisissez le disque de cet ordinateur, puis un point. Un disque chiffré demande son mot de passe.
+5. **Sauvez vos fichiers.** Le bureau de la clé USB fonctionne : vous pouvez donc les copier sur un autre disque avec **Fichiers**.
+
+Si rien n'y fait, [décrivez le problème ici](https://github.com/Monoid13/VatayanaOS/issues). Dites ce que vous avez fait, ce qui s'est passé, et de quel ordinateur il s'agit.
+
+## Enlever Vatayana
+
+Copiez d'abord vos fichiers sur un autre disque.
+
+**S'il n'y a pas de Windows à côté :** démarrez l'ordinateur avec une clé USB contenant un autre système (Media Creation Tool de Microsoft en crée une pour Windows), et laissez son programme d'installation remplacer Vatayana.
+
+**Si vous voulez garder le Windows qui est à côté,** faites ceci dans Windows, dans cet ordre :
+
+1. Si le disque est chiffré, enregistrez la clé de récupération en dehors de cet ordinateur.
+2. Cherchez **cmd**, cliquez avec le bouton droit sur **Invite de commandes** et choisissez **Exécuter en tant qu'administrateur**. Tapez `bcdedit /set {fwbootmgr} displayorder {bootmgr} /addfirst` et appuyez sur Entrée. Cela met Windows en premier.
+3. Redémarrez. **Ne continuez que si Windows démarre de lui-même, sans le menu de Vatayana.** Sur un ordinateur ancien avec BIOS, ce ne sera pas le cas : il faut d'abord remettre le code de démarrage de Windows depuis une clé USB de Windows (`bootrec /fixmbr`).
+4. Ouvrez à nouveau l'invite de commandes de cette façon, et lancez ces quatre lignes. Elles enlèvent les fichiers de démarrage de Vatayana, et remettent ceux de Windows là où les ordinateurs regardent en dernier :
+   - `mountvol S: /S`
+   - `copy /y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi`
+   - `rd /s /q S:\EFI\ubuntu`
+   - `mountvol S: /D`
+5. Ouvrez **Gestion des disques**. Cliquez avec le bouton droit sur la partition de Vatayana et choisissez **Supprimer le volume**. C'est celle qui a la taille de la place que vous aviez faite, et pas de lettre. Ne touchez pas à celles appelées **Partition système EFI** et **Partition de récupération**.
+6. Cliquez avec le bouton droit sur **C:** et choisissez **Étendre le volume** pour récupérer la place.

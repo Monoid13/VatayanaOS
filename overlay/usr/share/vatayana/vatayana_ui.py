@@ -32,7 +32,7 @@ def setting(file, group, key, default=""):
 
 
 def save(file, group, key, value):
-    subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, value])
+    subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--", value])
 
 
 started = {}
@@ -93,6 +93,7 @@ def heading(text, size=17):
     font.setWeight(QFont.Weight.DemiBold)
     label.setFont(font)
     label.setWordWrap(True)
+    label.setTextFormat(Qt.TextFormat.PlainText)            # it can be the name of a drive, with < in it
     return label
 
 

@@ -457,6 +457,12 @@ msgstr "另一个程序正在使用所需的连接（端口 3389）。"
 msgid "WinApps is already set up here, and this won't change it."
 msgstr "这里已经设置过 WinApps，不会对其进行更改。"
 
+msgid "Another account"
+msgstr "另一个账户"
+
+msgid "Someone else on this computer has set it up already. It's only possible for one."
+msgstr "这台电脑上的其他人已经设置过了。只能供一个人使用。"
+
 msgid "Installing the tools"
 msgstr "正在安装工具"
 
@@ -508,8 +514,8 @@ msgstr "2. 选择你的 Office 许可证"
 msgid "Before you start"
 msgstr "开始之前"
 
-msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open and change what's in Documents, Desktop, Downloads and OneDrive, and on a USB drive when you open a file from it. So can anything else that runs in that Windows.\n• Your account will be allowed to use Docker, until you remove Office here. Any program you run could then take over the whole computer without asking for your password. If that worries you, use the web versions."
-msgstr "• 你需要自备许可证：Windows 11 专业版（家庭版不支持）和 Microsoft 365。两者均适用微软的条款。\n• 大约需要一小时和 50 GB 空间。\n• Office 可以打开和修改“文档”“桌面”“下载”和 OneDrive 中的内容；从 U 盘打开文件时，也包括那个 U 盘。在这个 Windows 中运行的其他程序也可以。\n• 在你从这里移除 Office 之前，你的账户可以使用 Docker。你运行的任何程序都可能借此控制整台电脑，而不需要你的密码。如果你对此不放心，请使用网页版。"
+msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open and change what's in Documents, Desktop, Downloads and OneDrive, and on a USB drive when you open a file from it. So can anything else that runs in that Windows."
+msgstr "• 你需要自备许可证：Windows 11 专业版（家庭版不支持）和 Microsoft 365。两者均适用微软的条款。\n• 大约需要一小时和 50 GB 空间。\n• Office 可以打开和修改“文档”“桌面”“下载”和 OneDrive 中的内容；从 U 盘打开文件时，也包括那个 U 盘。在这个 Windows 中运行的其他程序也可以。"
 
 msgid "Starting"
 msgstr "正在启动"
@@ -625,9 +631,6 @@ msgstr "无法下载 WinApps。请检查网络连接。"
 msgid "Windows stopped before it was ready."
 msgstr "Windows 在准备好之前停止了。"
 
-msgid "Your account can still use Docker. To change that, open Terminal and run:"
-msgstr "你的账户仍可使用 Docker。要更改，请打开终端并运行："
-
 msgid "Windows couldn't be removed."
 msgstr "无法移除 Windows。"
 
@@ -670,8 +673,11 @@ msgstr "你的文件会留在 OneDrive 中。这里的文件夹会消失。"
 msgid "Your OneDrive folder"
 msgstr "你的 OneDrive 文件夹"
 
-msgid "Have your last changes been sent? Then OneDrive can be disconnected."
-msgstr "最后的改动都上传了吗？确认后即可断开 OneDrive。"
+msgid "Your last changes have been sent. Disconnect OneDrive?"
+msgstr "最后的改动都已上传。要断开 OneDrive 吗？"
+
+msgid "{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "有 {count} 个改动过的文件还没有上传到 OneDrive。现在断开的话，这些改动会丢失。仍要断开吗？"
 
 msgid "A PIN is 4 to 12 digits."
 msgstr "PIN 码为 4 到 12 位数字。"
@@ -1137,12 +1143,6 @@ msgstr "本机上的 {app}"
 
 msgid "The disk is almost full. Make some room and try again."
 msgstr "磁盘快满了。请腾出一些空间，然后重试。"
-
-msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
-msgstr "每天自动安装，涵盖整个系统。笔记本电脑要接通电源后才会安装。"
-
-msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
-msgstr "应用商店中的应用每天自动更新。笔记本电脑要接通电源后才会更新。"
 
 msgid "Couldn't look for updates"
 msgstr "无法查找更新"
@@ -1624,8 +1624,8 @@ msgstr "输入密码以安装在本机运行 Office 所需的工具"
 msgid "Enter your password to let your phone reach this computer"
 msgstr "输入密码以允许手机连接这台电脑"
 
-msgid "Enter your password so that your account can no longer use Docker"
-msgstr "输入密码以取消你的账户使用 Docker 的权限"
+msgid "Enter your password to start or stop the Windows that runs Office"
+msgstr "输入密码以启动或停止运行 Office 的 Windows"
 
 msgid "Enter your password to change your PIN"
 msgstr "输入密码以更改 PIN 码"
@@ -2070,3 +2070,42 @@ msgstr "无法读取的文件数：{count}"
 
 msgid "Copy your files and bookmarks from a Windows drive"
 msgstr "从 Windows 驱动器复制文件和书签"
+
+msgid "Online through a phone, or with a data limit?"
+msgstr "正在通过手机上网，或流量有限？"
+
+msgid "When this is on, nothing is downloaded by itself on the connection you're using."
+msgstr "开启后，使用当前这个网络连接时不会自动下载任何内容。"
+
+msgid "Switch on"
+msgstr "开启"
+
+msgid "Switch off"
+msgstr "关闭"
+
+msgid "Installed every day, for the whole system."
+msgstr "每天为整个系统安装。"
+
+msgid "Apps from the App Store are updated every day."
+msgstr "应用商店里的应用每天更新。"
+
+msgid "Waiting for now, because this connection has a data limit. Update now still works, and uses some of it."
+msgstr "更新暂时等待中，因为这个连接的流量有限。仍可按“立即更新”，但会用掉一些流量。"
+
+msgid "Waiting for now, because the computer runs on its battery. Plug it in, or press Update now."
+msgstr "更新暂时等待中，因为电脑正在使用电池。请接上电源，或按“立即更新”。"
+
+msgid "Updates wait while a laptop runs on its battery, or while the connection has a data limit."
+msgstr "笔记本使用电池时，或网络流量有限时，更新会先等待。"
+
+msgid "That didn't work. Only an administrator can change this connection."
+msgstr "操作没有成功。只有管理员才能更改这个连接。"
+
+msgid "A shortcut from Windows"
+msgstr "来自 Windows 的快捷方式"
+
+msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
+msgstr "这只是一个快捷方式，它指向的内容还在 Windows 电脑上。请复制那个文件本身，或在应用商店里查找该应用。"
+
+msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
+msgstr "无法更改防火墙，因此手机无法连接到这台电脑。请重新启动电脑，然后再试一次。"

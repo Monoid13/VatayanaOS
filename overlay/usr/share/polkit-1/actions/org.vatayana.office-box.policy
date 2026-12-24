@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <!-- No password: it only does something for the person whom install-winapps-tools wrote down, and that asks for one.
+       Also when someone else is at the screen (inactive): Windows comes to rest some minutes after it was last used. -->
+  <action id="org.vatayana.office-box">
+    <description>Start and stop the Windows for local Office</description>
+    <message>Enter your password to start or stop the Windows that runs Office</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>yes</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/vatayana/office-box</annotate>
+  </action>
+</policyconfig>

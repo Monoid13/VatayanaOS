@@ -23,7 +23,7 @@ none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" 
 [ -e "$ROOT/usr/lib/libreoffice/share/registry/main.xcd" ] && [ -e "$ROOT/usr/lib/libreoffice/share/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
 has "restore points are there" usr/bin/timeshift
-for f in install-winapps-tools remove-winapps-access; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
+for f in install-winapps-tools office-box winapps/docker; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
 has "text can be read off the screen" usr/bin/tesseract
 has "local Office can be set up" usr/bin/vatayana-local-office
 has "older printers have drivers" usr/bin/hp-info
@@ -48,6 +48,7 @@ has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
 has "the Welcome app is there" usr/bin/vatayana-welcome
 has "the manual is there" usr/share/vatayana/manual.md
+has "updates wait for a cable, or a connection without a data limit" usr/libexec/vatayana/good-time
 has "one button updates everything" usr/libexec/vatayana/update-everything
 [ "$(readlink "$ROOT/etc/alternatives/default.plymouth")" = /usr/share/plymouth/themes/vatayana/vatayana.plymouth ]; check "the start-up screen is Vatayana's" $?
 grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?
@@ -64,7 +65,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
 has "Vatayana updates itself" etc/systemd/system/timers.target.wants/vatayana-update.timer
 none "the list for updates matches the files" "$(cd "$ROOT" && sha256sum --quiet -c usr/share/vatayana/manifest 2>&1)"

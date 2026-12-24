@@ -457,6 +457,12 @@ msgstr "Un autre programme utilise la connexion nécessaire (port 3389)."
 msgid "WinApps is already set up here, and this won't change it."
 msgstr "WinApps est déjà configuré ici, et ceci n'y touchera pas."
 
+msgid "Another account"
+msgstr "Un autre compte"
+
+msgid "Someone else on this computer has set it up already. It's only possible for one."
+msgstr "Quelqu'un d'autre l'a déjà installé sur cet ordinateur. Ce n'est possible que pour une personne."
+
 msgid "Installing the tools"
 msgstr "Installation des outils"
 
@@ -508,8 +514,8 @@ msgstr "2. Choisissez votre licence Office"
 msgid "Before you start"
 msgstr "Avant de commencer"
 
-msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open and change what's in Documents, Desktop, Downloads and OneDrive, and on a USB drive when you open a file from it. So can anything else that runs in that Windows.\n• Your account will be allowed to use Docker, until you remove Office here. Any program you run could then take over the whole computer without asking for your password. If that worries you, use the web versions."
-msgstr "• Il vous faut vos propres licences : Windows 11 Pro (Famille ne convient pas) et Microsoft 365. Les conditions de Microsoft s'appliquent aux deux.\n• Il faut environ une heure et 50 Go.\n• Office peut ouvrir et modifier ce qui se trouve dans Documents, Bureau, Téléchargements et OneDrive, et sur une clé USB quand vous ouvrez un de ses fichiers. Tout ce qui tourne dans ce Windows le peut aussi.\n• Votre compte pourra utiliser Docker, jusqu'à ce que vous supprimiez Office ici. Tout programme que vous lancez pourrait alors prendre le contrôle de l'ordinateur entier sans demander votre mot de passe. Si cela vous inquiète, utilisez les versions web."
+msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open and change what's in Documents, Desktop, Downloads and OneDrive, and on a USB drive when you open a file from it. So can anything else that runs in that Windows."
+msgstr "• Il vous faut vos propres licences : Windows 11 Pro (Famille ne convient pas) et Microsoft 365. Les conditions de Microsoft s'appliquent aux deux.\n• Il faut environ une heure et 50 Go.\n• Office peut ouvrir et modifier ce qui se trouve dans Documents, Bureau, Téléchargements et OneDrive, et sur une clé USB quand vous ouvrez un de ses fichiers. Tout ce qui tourne dans ce Windows le peut aussi."
 
 msgid "Starting"
 msgstr "Démarrage"
@@ -625,9 +631,6 @@ msgstr "WinApps n'a pas pu être téléchargé. Vérifiez votre connexion Intern
 msgid "Windows stopped before it was ready."
 msgstr "Windows s'est arrêté avant d'être prêt."
 
-msgid "Your account can still use Docker. To change that, open Terminal and run:"
-msgstr "Votre compte peut encore utiliser Docker. Pour changer cela, ouvrez Terminal et lancez :"
-
 msgid "Windows couldn't be removed."
 msgstr "Windows n'a pas pu être supprimé."
 
@@ -670,8 +673,11 @@ msgstr "Vos fichiers restent dans OneDrive. Le dossier disparaît d'ici."
 msgid "Your OneDrive folder"
 msgstr "Votre dossier OneDrive"
 
-msgid "Have your last changes been sent? Then OneDrive can be disconnected."
-msgstr "Vos derniers changements ont-ils été envoyés ? OneDrive peut alors être déconnecté."
+msgid "Your last changes have been sent. Disconnect OneDrive?"
+msgstr "Vos derniers changements ont été envoyés. Déconnecter OneDrive ?"
+
+msgid "{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "{count} fichiers modifiés n'ont pas encore été envoyés à OneDrive. Si vous le déconnectez maintenant, ces changements seront perdus. Déconnecter quand même ?"
 
 msgid "A PIN is 4 to 12 digits."
 msgstr "Un code PIN a de 4 à 12 chiffres."
@@ -1137,12 +1143,6 @@ msgstr "{app}, sur cet ordinateur"
 
 msgid "The disk is almost full. Make some room and try again."
 msgstr "Le disque est presque plein. Libérez de l'espace et réessayez."
-
-msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
-msgstr "Installés chaque jour, pour tout le système. Sur un portable, ils attendent qu'il soit branché."
-
-msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
-msgstr "Les applis de la boutique sont mises à jour chaque jour. Sur un portable, elles attendent qu'il soit branché."
 
 msgid "Couldn't look for updates"
 msgstr "Impossible de rechercher les mises à jour"
@@ -1624,8 +1624,8 @@ msgstr "Tapez votre mot de passe pour installer les outils qui font tourner Offi
 msgid "Enter your password to let your phone reach this computer"
 msgstr "Tapez votre mot de passe pour que votre téléphone puisse joindre cet ordinateur"
 
-msgid "Enter your password so that your account can no longer use Docker"
-msgstr "Tapez votre mot de passe pour que votre compte ne puisse plus utiliser Docker"
+msgid "Enter your password to start or stop the Windows that runs Office"
+msgstr "Entrez votre mot de passe pour démarrer ou arrêter le Windows qui fait fonctionner Office"
 
 msgid "Enter your password to change your PIN"
 msgstr "Tapez votre mot de passe pour changer votre code PIN"
@@ -2070,3 +2070,42 @@ msgstr "Fichiers qui n'ont pas pu être lus : {count}"
 
 msgid "Copy your files and bookmarks from a Windows drive"
 msgstr "Copier vos fichiers et marque-pages depuis un disque Windows"
+
+msgid "Online through a phone, or with a data limit?"
+msgstr "Connecté par un téléphone, ou avec un forfait limité ?"
+
+msgid "When this is on, nothing is downloaded by itself on the connection you're using."
+msgstr "Quand c'est activé, rien ne se télécharge tout seul avec la connexion que vous utilisez."
+
+msgid "Switch on"
+msgstr "Activer"
+
+msgid "Switch off"
+msgstr "Désactiver"
+
+msgid "Installed every day, for the whole system."
+msgstr "Installés chaque jour, pour tout le système."
+
+msgid "Apps from the App Store are updated every day."
+msgstr "Les applis de la boutique sont mises à jour chaque jour."
+
+msgid "Waiting for now, because this connection has a data limit. Update now still works, and uses some of it."
+msgstr "Les mises à jour attendent, car cette connexion a un forfait limité. « Mettre à jour » marche quand même, et en consomme une partie."
+
+msgid "Waiting for now, because the computer runs on its battery. Plug it in, or press Update now."
+msgstr "Les mises à jour attendent, car l'ordinateur est sur batterie. Branchez-le, ou appuyez sur « Mettre à jour »."
+
+msgid "Updates wait while a laptop runs on its battery, or while the connection has a data limit."
+msgstr "Les mises à jour attendent tant qu'un portable est sur batterie, ou que la connexion a un forfait limité."
+
+msgid "That didn't work. Only an administrator can change this connection."
+msgstr "Cela n'a pas marché. Seul un administrateur peut modifier cette connexion."
+
+msgid "A shortcut from Windows"
+msgstr "Un raccourci de Windows"
+
+msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
+msgstr "Ce n'est qu'un raccourci. Ce qu'il désigne est resté sur l'ordinateur Windows. Copiez le fichier lui-même, ou cherchez l'appli dans la boutique."
+
+msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
+msgstr "Le pare-feu n'a pas pu être modifié, donc les téléphones ne peuvent pas joindre cet ordinateur. Redémarrez l'ordinateur et réessayez."

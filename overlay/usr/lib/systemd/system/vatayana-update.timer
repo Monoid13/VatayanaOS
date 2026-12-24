@@ -2,9 +2,9 @@
 Description=Update Vatayana every day
 
 [Timer]
-# Counted from the start, so never in the first minutes. A day missed while switched off is made up for then too.
+# Counted from the start, so never in the first minutes. good-time only lets one a day through.
 OnBootSec=10min
-OnCalendar=daily
+OnCalendar=hourly
 RandomizedDelaySec=30min
 
 [Install]

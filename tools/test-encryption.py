@@ -121,6 +121,13 @@ class Encryption(unittest.TestCase):
         self.assertEqual(len(self.places()[0]), 3)
         self.assertRegex(self.it.MADE.read_text(), r"^\d{4}-\d\d-\d\d$")
 
+    def test_no_room_to_note_the_date(self):
+        """The disk is full: the key works, and nobody is told otherwise."""
+        (self.top / "made").write_text("a file, where the folder should be")
+        code, key = self.run_it("recover", FIRST)
+        self.assertEqual(code, 0)
+        self.assertTrue(self.opens(key))
+
     def test_someone_elses_key_stays(self):
         subprocess.run([REAL, "luksAddKey", "--batch-mode", "--pbkdf", "pbkdf2", "--pbkdf-force-iterations", "1000", self.disk],
                        input=f"{FIRST}\nanother person\n", text=True, check=True, capture_output=True)

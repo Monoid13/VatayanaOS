@@ -3,5 +3,5 @@ Type=Application
 Name=Open Web Link
 Exec=vatayana-open-link %f
 Icon=text-html
-MimeType=application/x-mswinurl;
+MimeType=application/x-mswinurl;application/x-ms-shortcut;
 NoDisplay=true

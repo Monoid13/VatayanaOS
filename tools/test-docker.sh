@@ -61,6 +61,7 @@ python3 tools/test-files.py
 python3 tools/test-office.py -v
 python3 tools/test-dual-boot.py -v
 python3 tools/test-everyday.py -v
+python3 tools/test-waiting.py -v
 for file in po/*.po; do msgfmt -o /dev/null --check-format "$file"; done
 desktop-file-validate overlay/usr/share/applications/*.desktop overlay/etc/xdg/autostart/*.desktop
 find overlay -name '*.qml' -print > /tmp/qml
@@ -84,6 +85,7 @@ tar -C / --no-overwrite-dir -xpf /tmp/overlay.tar
 python3 tools/test-encryption.py -v
 python3 tools/test-backup.py -v
 python3 tools/test-from-windows.py -v
+python3 tools/test-odd-input.py -v
 SAFE
 
 run vatayana-test:26.04 <<'DESKTOP'
@@ -101,28 +103,40 @@ for lang in en de es fr zh_CN; do
 done
 DESKTOP
 
-run vatayana-test:26.04 <<'OFFICE'
-# Docker is only for an administrator, and only until Office is removed again.
-for program in /usr/bin/apt-get /usr/bin/systemctl /usr/sbin/modprobe; do ln -sf /usr/bin/true "$program"; done
-groupadd docker
+run vatayana-test:26.04 --privileged <<'OFFICE'
+# Setting it up doesn't let anyone use Docker, and it's only for one administrator.
+for program in /usr/bin/apt-get /usr/bin/systemctl /usr/sbin/modprobe /usr/bin/docker; do ln -sf /usr/bin/true "$program"; done
+groupadd -f docker
 useradd -G sudo ann
 useradd ben
 useradd -G sudo,docker cas
+useradd -G sudo,docker dan
 may() { id -nG "$1" | tr ' ' '\n' | grep -qx docker; }
 as() { PKEXEC_UID=$(id -u "$1") "overlay/usr/libexec/vatayana/$2"; }
-as ann install-winapps-tools
-as ann install-winapps-tools
-may ann
+owner=/var/lib/vatayana-office/owner
 if as ben install-winapps-tools; then exit 1; fi
-if may ben; then exit 1; fi
-as cas install-winapps-tools
-as ben remove-winapps-access
-may ann
-as ann remove-winapps-access
+test ! -e "$owner"
+as ann install-winapps-tools
+as ann install-winapps-tools
 if may ann; then exit 1; fi
-as cas remove-winapps-access
+if as cas install-winapps-tools; then exit 1; fi
+[ "$(cat "$owner")" = "$(id -u ann)" ]
+echo secret > /var/lib/vatayana-office/wishes.json
+userdel ann                 # its Windows isn't handed on to someone else
+as cas install-winapps-tools
+[ "$(cat "$owner")" = "$(id -u cas)" ]
+test ! -e /var/lib/vatayana-office/wishes.json
+# Vatayana 2.0 did let people use Docker. An update takes it back, but only where it gave it.
+mkdir /var/lib/vatayana-docker
+touch /var/lib/vatayana-docker/dan /var/lib/vatayana-docker/gone
+sed -n '/^for file in .*vatayana-docker/,/^done/p' overlay/usr/libexec/vatayana/after-update > /tmp/take-back
+grep -q gpasswd /tmp/take-back
+sh -eu /tmp/take-back
+if may dan; then exit 1; fi
 may cas
-echo 'Docker access is given and taken back'
+[ -z "$(ls /var/lib/vatayana-docker)" ]
+echo 'Nobody gets to use Docker, and older access is taken back'
+python3 tools/test-office-box.py -v
 OFFICE
 
 run vatayana-test:26.04 <<'UPDATER'

@@ -2,7 +2,7 @@
 """Puts Vatayana's translations in place.
 
   tools/translate.py words                 list every English text that people can see
-  tools/translate.py check                 fail if a language in po/ lacks any of them
+  tools/translate.py check                 fail if a language in po/ lacks any of them, or a manual isn't in step
   tools/translate.py install <system>      put the translations into an unpacked system (build.sh does this)
 
 To add a language, copy a file in po/, translate it, and add its packages to overlay/usr/share/vatayana/packages.
@@ -110,7 +110,7 @@ def all_words():
         found += python_words(OVERLAY / f"usr/bin/vatayana-{app}")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
     found += python_words(OVERLAY / "usr/libexec/vatayana/before-install")
-    for script in ("office", "run-exe"):
+    for script in ("office", "run-exe", "open-link"):
         found += re.findall(r'\$\((?:t|about) "([^"]+)"\)', (OVERLAY / f"usr/bin/vatayana-{script}").read_text())
     found += re.findall(r'\$\(say "([^"]+)"\)', (OVERLAY / "usr/share/initramfs-tools/hooks/vatayana-disk-password").read_text())
     for file in (*(OVERLAY / "usr/share/plasma").rglob("*.qml"), *(OVERLAY / "usr/share/sddm").rglob("*.qml")):
@@ -218,6 +218,36 @@ def install(system):
         script.chmod(0o644)
 
 
+def shape(manual):
+    """What must be the same in every language: headings, steps, rows, paragraphs, links and commands, one for each line."""
+    found = []
+    for line in manual.splitlines():
+        kind = re.match(r"#+ |\d+\. |- |\| ?|(?=\S)", line)
+        if kind:
+            links = [x.partition("#")[0] for x in re.findall(r"\]\((.*?)\)", line)]
+            found.append((kind[0].strip() if "|" not in kind[0] else line.replace("\\|", "").count("|"), links, sorted(re.findall(r"`(.*?)`", line))))
+    return found
+
+
+def manuals():
+    """Where a translated manual isn't in step with the English one."""
+    folder = OVERLAY / "usr/share/vatayana"
+    english = shape((folder / "manual.md").read_text())
+    wrong = []
+    for language in languages():
+        file = folder / f"manual.{language}.md"
+        own = shape(file.read_text()) if file.exists() else []
+        for i, line in enumerate(english):
+            if i >= len(own) or own[i] != line:
+                near = [x for x in (folder / "manual.md").read_text().splitlines() if x.strip()][i]
+                wrong.append(f"{file.name} isn't in step with manual.md, first at: {near[:70]}")
+                break
+        else:
+            if len(own) != len(english):
+                wrong.append(f"{file.name} has more in it than manual.md")
+    return wrong
+
+
 def main():
     if sys.argv[1] == "words":
         print(json.dumps(all_words(), ensure_ascii=False, indent=0))
@@ -230,9 +260,13 @@ def main():
             for w in missing + marks:
                 bad = True
                 print("   ", w)
+        for problem in manuals():
+            bad = True
+            print(problem)
         sys.exit(bad)
     else:
         install(Path(sys.argv[2]))
 
 
-main()
+if __name__ == "__main__":
+    main()

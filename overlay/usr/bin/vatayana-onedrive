@@ -6,8 +6,10 @@ gives rclone a pass that only opens your files, kept in a file that only you can
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -22,6 +24,7 @@ from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, 
 NAME, SERVICE = "vatayana-onedrive", "vatayana-onedrive.service"
 FOLDER = Path.home() / "OneDrive"
 PLACES = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "user-places.xbel"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "rclone"
 MARK = "http://www.kde.org"
 BOOKMARK = "http://www.freedesktop.org/standards/desktop-bookmarks"
 
@@ -134,12 +137,32 @@ def switch_on():
     return ""
 
 
-def switch_off():
+def unsent():
+    """How many files were changed here, and haven't reached OneDrive yet. rclone notes that beside its copies."""
+    def waits(note):
+        for _try in range(5):
+            try:
+                return note.is_file() and bool(json.loads(note.read_text()).get("Dirty"))
+            except FileNotFoundError:
+                return False
+            except (OSError, ValueError, AttributeError):
+                time.sleep(.1)                          # it's just being written
+        return True                                     # when in doubt, say so
+    return sum(waits(note) for note in (CACHE / "vfsMeta" / NAME).rglob("*"))
+
+
+def switch_off(anyway=False):
     stopped = run("systemctl", "--user", "disable", "--now", SERVICE)
     if stopped.returncode or os.path.ismount(FOLDER):
         return False
+    if unsent() and not anyway:                         # changed at the very last moment
+        run("systemctl", "--user", "enable", "--now", SERVICE)
+        return False
     if run("rclone", "config", "delete", NAME).returncode:
         return False
+    # Otherwise what's in here would be sent to the next account that's connected, which may be someone else's.
+    shutil.rmtree(CACHE / "vfs" / NAME, ignore_errors=True)
+    shutil.rmtree(CACHE / "vfsMeta" / NAME, ignore_errors=True)
     show_in_places(False)
     if not FOLDER.is_symlink() and FOLDER.is_dir() and not os.path.ismount(FOLDER):
         try:
@@ -215,10 +238,13 @@ class OneDrive(QWidget):
         self.refresh()
 
     def disconnect_drive(self):
-        if QMessageBox.question(self, "OneDrive", _("Have your last changes been sent? Then OneDrive can be disconnected.")) != QMessageBox.StandardButton.Yes:
+        waiting = unsent()
+        sure = _("{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. "
+                 "Disconnect anyway?").format(count=waiting) if waiting else _("Your last changes have been sent. Disconnect OneDrive?")
+        if QMessageBox.question(self, "OneDrive", sure, defaultButton=QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         try:
-            disconnected = meanwhile(self, switch_off)
+            disconnected = meanwhile(self, lambda: switch_off(waiting > 0))
         except OSError:
             disconnected = False
         if not disconnected:

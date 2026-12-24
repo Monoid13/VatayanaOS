@@ -18,6 +18,8 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
         windows) app=windows ;;
         *) app= ;;
     esac
+    # Set up by Vatayana 2.0, or it's someone else's now: this window says what to do.
+    if [ -n "$app" ] && [ "$(cat "${VATAYANA_OFFICE_OWNER:-/var/lib/vatayana-office/owner}" 2>/dev/null)" != "$(id -u)" ]; then exec vatayana-local-office; fi
     if [ -n "$app" ]; then
         file=
         [ -z "${2:-}" ] || file=$(realpath -- "$2")
@@ -61,10 +63,12 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
                 -e 's|^REMOVABLE_MEDIA=.*|REMOVABLE_MEDIA="${office_usb:-$HOME/.local/share/vatayana-local-office/shared}"|' "$conf"
         fi
         winapps=$HOME/.local/share/vatayana-local-office/winapps/bin/winapps
-        export winapps app file office_folders office_usb
-        # Being allowed to use Docker starts at the next login. Until then, sg does it.
-        # shellcheck disable=SC2016
-        exec sg docker -c 'if [ -n "$file" ]; then exec "$winapps" "$app" "$file"; fi; exec "$winapps" "$app"'
+        export office_folders office_usb
+        # In that folder is what WinApps gets instead of Docker.
+        PATH=/usr/libexec/vatayana/winapps:$PATH
+        export PATH
+        if [ -n "$file" ]; then exec "$winapps" "$app" "$file"; fi
+        exec "$winapps" "$app"
     fi
 fi
 

@@ -39,6 +39,11 @@ class Problem(Exception):
     """Something to tell the person, in their language."""
 
 
+def in_words(problem):
+    """What to tell the person. A drive that's pulled out or broken can stop anything."""
+    return str(problem) if isinstance(problem, Problem) else _("The drive couldn't be opened. Unplug it, plug it in again and try once more.")
+
+
 def bus(where, *call):
     result = subprocess.run(["busctl", where, "--json=short", "--timeout=60", "call", *call], capture_output=True, text=True)
     return json.loads(result.stdout)["data"] if result.returncode == 0 and result.stdout.strip() else None
@@ -151,7 +156,7 @@ def needed(places):
     """How many bytes the first backup copies."""
     inside = [str(entry) for place in places for entry in place.iterdir()
               if entry not in LEAVE and not (place == HOME and entry.name.startswith("."))]
-    sizes = subprocess.run(["du", "-sxcb", "--", *inside], capture_output=True, text=True).stdout.splitlines() if inside else []
+    sizes = subprocess.run(["du", "-sxcb", "--", *inside], capture_output=True, text=True, errors="replace").stdout.splitlines() if inside else []
     return int(sizes[-1].split()[0]) if sizes else 0
 
 
@@ -261,8 +266,8 @@ def offer():
             "What's already on the drive stays."), ("yes", _("Yes")), ("no", _("Not now"))) == "yes":
         try:
             set_up(drive)
-        except Problem as problem:
-            notify(_("The backup isn't set up yet"), f"{problem} " + _("Then open Backup in the Start menu."), stay=True)
+        except (Problem, OSError) as problem:
+            notify(_("The backup isn't set up yet"), f"{in_words(problem)} " + _("Then open Backup in the Start menu."), stay=True)
 
 
 def plugged():
@@ -337,11 +342,14 @@ def finished():
     if went == "index" and drive and remembered("Wrong") != "index":
         # It's only a list of what bup has seen, and it can be cut off when a drive is pulled out. bup makes a new one.
         remember("Wrong", "index")
-        place = opened(drive) / setting("kuprc", "Plan/1", "External drive destination path")
-        for name in ("bupindex", "bupindex.meta", "bupindex.hlink"):
-            (place / name).unlink(missing_ok=True)
-        back_up_now(drive)
-        return
+        try:
+            place = opened(drive) / setting("kuprc", "Plan/1", "External drive destination path")
+            for name in ("bupindex", "bupindex.meta", "bupindex.hlink"):
+                (place / name).unlink(missing_ok=True)
+            back_up_now(drive)
+            return
+        except (Problem, OSError):      # then the person has to know
+            pass
     if not asked and remembered("Wrong") == went and now - number(remembered("Told wrong")) < 7 * DAY:
         return
     remember("Wrong", went)
@@ -403,8 +411,8 @@ class Backup(QWidget):
     def do(self, work, done):
         try:
             meanwhile(self, work)
-        except Problem as problem:
-            QMessageBox.warning(self, _("Backup"), str(problem))
+        except (Problem, OSError) as problem:
+            QMessageBox.warning(self, _("Backup"), in_words(problem))
         else:
             QMessageBox.information(self, _("Backup"), _(done))
         self.refresh()
@@ -423,7 +431,11 @@ class Backup(QWidget):
                     pass
             return found
 
-        found = meanwhile(self, look)
+        try:
+            found = meanwhile(self, look)
+        except (Problem, OSError) as problem:
+            QMessageBox.warning(self, _("Backup"), in_words(problem))
+            return
         if not found:
             QMessageBox.information(self, _("Backup"), _("Plug in the drive with your backup, and try again."))
             return

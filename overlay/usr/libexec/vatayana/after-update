@@ -24,6 +24,13 @@ systemctl start vatayana-pin.socket || failed=1
 for timer in vatayana-update.timer vatayana-app-updates.timer vatayana-restore-point.timer; do
     if systemctl is-enabled --quiet "$timer"; then systemctl start "$timer" || failed=1; fi
 done
+# Vatayana 2.0 let people who set up local Office use Docker, which is as good as being the administrator. office-box
+# does that work now, so whoever got in that way goes out again.
+for file in /var/lib/vatayana-docker/*; do
+    [ -e "$file" ] || continue
+    if id -nG "${file##*/}" 2>/dev/null | tr ' ' '\n' | grep -qx docker; then gpasswd -d "${file##*/}" docker || { failed=1; continue; }; fi
+    rm -f "$file"
+done
 gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
 # Vatayana 2.0 and older had no lists for these big icon sets, which made some apps slow to open.
 for theme in /usr/share/icons/Papirus* /usr/share/icons/breeze /usr/share/icons/breeze-dark; do

@@ -16,7 +16,7 @@ Get it from the [Releases page](https://github.com/Monoid13/VatayanaOS/releases/
 
 You can also [build it yourself](#building-the-iso).
 
-**[Read the manual](overlay/usr/share/vatayana/manual.md)** ([简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)) for installing it, using it every day and fixing common problems. It's also in the Start menu, and works without the internet.
+**[Read the manual](overlay/usr/share/vatayana/manual.md)** ([Deutsch](overlay/usr/share/vatayana/manual.de.md), [Español](overlay/usr/share/vatayana/manual.es.md), [Français](overlay/usr/share/vatayana/manual.fr.md), [简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)) for installing it, using it every day and fixing common problems. It's also in the Start menu, and works without the internet.
 
 ## What you get
 
@@ -86,7 +86,7 @@ Good to know:
 - **It hasn't been tested with a real Windows yet.** The setup, the launcher and opening files were tested with a stand-in, because the test machine can't run Windows. The first run on a real computer may turn up problems.
 - Windows comes only from the file you download from Microsoft. Office comes from Microsoft too, and its signature is checked before it runs.
 - Windows sees Documents, Desktop, Downloads and OneDrive, and a USB drive when you open a file from it. Anything running in that Windows can read and change those. It doesn't see the rest of your home folder, where programs keep passwords and settings.
-- **Your account is allowed to use Docker, so any program you run could take over the whole computer without asking for your password.** Skip this option if that worries you. **Remove** takes it back, from the next time you sign in.
+- Only one account on a computer can set it up. Setting it up asks for your password. After that, Windows starts and rests without asking, through a helper that can do nothing else: your account doesn't get to use Docker, which would let any program take over the whole computer.
 - The password of that Windows is kept in a file that only your account can read. It only opens that Windows, and only from this computer.
 - Other computers can't connect to that Windows.
 - If something goes wrong, **Save a report** puts everything a helper needs in one text file, without passwords or documents.
@@ -115,7 +115,7 @@ Open **Sign-in options** from the Start menu.
 
 Open **Languages** from the Start menu or Settings to add one and to choose what to install of it, or to have the whole desktop in it. Chinese (Pinyin, Zhuyin, Cangjie, Quick, Jyutping), Japanese, Korean and Vietnamese are typed with Fcitx, and the others with a keyboard layout. Which packages belong to a language comes from Ubuntu's own list.
 
-Vatayana's own few apps are in English, Simplified Chinese, Spanish, French and German. In any other language they stay in English, while KDE, Files, Firefox and LibreOffice change. KDE itself isn't translated into every language: **Languages** says so. The manual is in English and Chinese.
+Vatayana's own few apps are in English, Simplified Chinese, Spanish, French and German. In any other language they stay in English, while KDE, Files, Firefox and LibreOffice change. KDE itself isn't translated into every language: **Languages** says so. The manual is in the same five languages.
 
 The translations haven't been checked by people who speak these languages every day. Corrections are welcome: each language is one file in `po/`. To translate Vatayana's own apps into another one, copy a file there, translate it, and add its packages to `overlay/usr/share/vatayana/packages`.
 

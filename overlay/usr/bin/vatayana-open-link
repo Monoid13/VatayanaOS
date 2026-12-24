@@ -1,8 +1,15 @@
 #!/bin/sh
 # Double-clicking a web shortcut from Windows (.url) comes here, and opens the page.
 # Only web pages: a link to a program or to anything else is shown as text instead.
+# A shortcut to a file or program (.lnk) comes here too, and gets an explanation.
 set -eu
 [ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.url>" >&2; exit 2; }
+case $1 in
+    *.[Ll][Nn][Kk])
+        # English first means English, although there's no file for it.
+        t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }
+        exec kdialog --title "$(t "A shortcut from Windows")" --msgbox "$(t "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store.")" ;;
+esac
 link=$(tr -d '\000\r' < "$1" | sed -n 's/^[Uu][Rr][Ll]=//p' | head -n 1)
 case $link in
     [Hh][Tt][Tt][Pp]://* | [Hh][Tt][Tt][Pp][Ss]://*) exec xdg-open "$link" ;;

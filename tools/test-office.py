@@ -8,7 +8,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[1] / "overlay/usr/bin/vatayana-office"
 STANDINS = {
     "kdialog": 'echo "$@" > "$HOME/said"',
-    "sg": 'exec sh -c "$3"',                        # sg docker -c '...'
+    "vatayana-local-office": 'echo "$0" > "$HOME/set-up"',
     "xdg-user-dir": 'case $1 in DOCUMENTS) echo "$HOME/Dokumente" ;; DOWNLOAD) echo "$HOME/Downloads" ;; *) echo "$HOME" ;; esac',
 }
 
@@ -24,6 +24,8 @@ class OfficeTests(unittest.TestCase):
         (self.home / ".config/winapps/vatayana-ready").touch()
         self.conf = self.home / ".config/winapps/winapps.conf"
         self.conf.write_text('REMOVABLE_MEDIA="${office_usb:-nothing}"\nRDP_FLAGS="/sound $office_folders"\n')
+        self.owner = self.home / "owner"
+        self.owner.write_text(f"{os.getuid()}\n")
         for name, text in STANDINS.items():
             self.program(self.home / "bin" / name, text)
         self.program(self.home / ".local/share/vatayana-local-office/winapps/bin/winapps",
@@ -35,7 +37,8 @@ class OfficeTests(unittest.TestCase):
 
     def open(self, *file):
         result = subprocess.run(["sh", SCRIPT, "word", *file], capture_output=True, text=True,
-                                env={"HOME": str(self.home), "PATH": f"{self.home}/bin:{os.environ['PATH']}", "LANGUAGE": "en"})
+                                env={"HOME": str(self.home), "PATH": f"{self.home}/bin:{os.environ['PATH']}", "LANGUAGE": "en",
+                                     "VATAYANA_OFFICE_OWNER": str(self.owner)})
         return result.returncode, result.stdout.splitlines(), result.stderr
 
     def test_only_some_folders(self):
@@ -70,6 +73,32 @@ class OfficeTests(unittest.TestCase):
             self.assertNotIn("docs", self.open()[1][0], folder)
             (self.home / "Dokumente").unlink()
             (self.home / "old").rename(self.home / "Dokumente")
+
+    def test_not_theirs(self):
+        """Set up before office-box existed, or by someone else: the window that explains it opens instead."""
+        for owner in ("", f"{os.getuid() + 1}\n"):
+            (self.home / "set-up").unlink(missing_ok=True)
+            self.owner.write_text(owner)
+            self.assertEqual(self.open(), (0, [], ""))
+            self.assertTrue((self.home / "set-up").exists())
+
+    def test_what_winapps_gets_instead_of_docker(self):
+        """Only what the WinApps we install asks for, word for word, and only about our own box."""
+        self.program(self.home / "bin/pkexec", '[ "$1" = /usr/libexec/vatayana/office-box ] && echo "$2" >> "$HOME/asked"; echo running; echo done')
+        docker = SCRIPT.parents[1] / "libexec/vatayana/winapps/docker"
+        file = f"{self.home}/.config/winapps/compose.yaml"
+
+        def ask(*words):
+            (self.home / "asked").unlink(missing_ok=True)
+            result = subprocess.run(["sh", docker, *words], capture_output=True, text=True,
+                                    env={"HOME": str(self.home), "PATH": f"{self.home}/bin:{os.environ['PATH']}"})
+            asked = self.home / "asked"
+            return result.returncode, asked.read_text().split() if asked.exists() else []
+        for words, asked in ((["start"], ["start"]), (["unpause"], ["start"]), (["up", "-d"], ["start"]), (["pause"], ["pause"]), (["down"], [])):
+            self.assertEqual(ask("compose", "--file", file, *words), (0, asked))
+        self.assertEqual(ask("inspect", "--format={{.State.Status}}", "WinApps"), (0, ["status"]))
+        for words in (["run", "-v", "/:/host", "alpine"], ["inspect", "--format={{.State.Status}}", "other"], ["compose", "--file", file, "exec", "x"], []):
+            self.assertEqual(ask(*words), (2, []))
 
     @unittest.skipUnless(os.access("/media", os.W_OK), "needs to write in /media")
     def test_usb_drive(self):

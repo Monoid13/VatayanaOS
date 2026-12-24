@@ -1,0 +1,273 @@
+# Vatayana-Handbuch
+
+Wie Sie Vatayana installieren, jeden Tag benutzen und die häufigsten Probleme lösen. In Vatayana steht es auch im Startmenü: Suchen Sie nach **Handbuch**.
+
+## Installieren
+
+1. Schreiben Sie die Vatayana-Datei (.iso) auf einem beliebigen Computer mit [balenaEtcher](https://etcher.balena.io/) auf einen USB-Stick mit mindestens 8 GB. Dabei wird der Stick gelöscht.
+2. Stecken Sie den Stick in den Computer, den Sie benutzen möchten, und starten Sie ihn neu. Startet das alte System, dann starten Sie noch einmal und drücken Sie die Taste für das Boot-Menü des Computers. Meist ist es F12, F9, F8 oder Esc, und oft steht sie kurz auf dem Bildschirm. Wählen Sie dann den USB-Stick.
+3. Wählen Sie **Try or Install Vatayana**. Sie bekommen einen benutzbaren Desktop, ohne dass sich am Computer etwas ändert. Prüfen Sie dort, ob WLAN, Ton und Touchpad funktionieren.
+4. **Kopieren Sie zuerst alles, was Sie behalten möchten, auf eine andere Festplatte.** Öffnen Sie dann **Vatayana installieren** in der App „Willkommen“.
+5. Beantworten Sie die Fragen. **Festplatte löschen** ersetzt alles auf dieser Festplatte. Möchten Sie Windows behalten, dann lesen Sie zuerst **Windows und Vatayana zusammen** weiter unten. Setzen Sie auf einem Laptop das Häkchen bei **Diesen Computer verschlüsseln**: siehe **Verschlüsselung** weiter unten.
+6. Wenn alles fertig ist, starten Sie neu und ziehen Sie den Stick ab, sobald Sie dazu aufgefordert werden.
+
+### Auf einem externen Laufwerk installieren
+
+Sie können Vatayana vollständig auf eine externe SSD installieren und verschiedene Computer damit starten.
+
+1. Nehmen Sie eine SSD, keinen USB-Stick: Ein Stick ist langsam und nutzt sich ab. Sie braucht mindestens 32 GB.
+2. Am sichersten ist es, vorher die eingebaute Festplatte des Computers abzustecken, wenn das geht. Seien Sie sonst bei den nächsten beiden Schritten besonders sorgfältig.
+3. Wählen Sie im Installationsprogramm oben auf der Seite **Partitionen** das externe Laufwerk. **Festplatte löschen** löscht es vollständig.
+4. Falls der **Speicherort des Bootloaders** angezeigt wird, prüfen Sie, dass auch dort das externe Laufwerk steht.
+5. Zum Starten stecken Sie es ein und wählen es im Boot-Menü des Computers, so wie vorher den USB-Stick. Was der Computer sonst von selbst startet, ändert sich durch die Installation nicht.
+
+## Windows und Vatayana zusammen
+
+Sie können beides auf einem Computer haben und bei jedem Start wählen.
+
+**Zuerst in Windows:**
+
+1. Kopieren Sie Ihre wichtigen Dateien auf eine andere Festplatte. Die Größe von Partitionen zu ändern geht meistens gut, aber nicht immer.
+2. Prüfen Sie, ob das Laufwerk verschlüsselt ist: Suchen Sie in den Windows-Einstellungen nach **Geräteverschlüsselung** oder **BitLocker**. Ist sie an, dann speichern Sie den Wiederherstellungsschlüssel (von account.microsoft.com/devices/recoverykey) an einem Ort außerhalb dieses Computers. Schalten Sie sie danach aus und warten Sie, bis das fertig ist. Bei den meisten Windows-Versionen können Sie sie später wieder einschalten. Sie können sie auch anlassen: siehe unten.
+3. Schalten Sie den Schnellstart aus: **Systemsteuerung → Energieoptionen → Auswählen, was beim Drücken des Netzschalters geschehen soll → Einige Einstellungen sind momentan nicht verfügbar**. Entfernen Sie das Häkchen bei **Schnellstart aktivieren**. Ist er an, fährt Windows nur halb herunter, und seine Dateien können von Vatayana aus nicht sicher geändert werden.
+4. Schaffen Sie Platz: Klicken Sie mit der rechten Maustaste auf Start, öffnen Sie die **Datenträgerverwaltung**, klicken Sie mit der rechten Maustaste auf **C:** und wählen Sie **Volume verkleinern**. Geben Sie mindestens 40 GB (40000 MB) frei, oder 100 GB, wenn Sie Vatayana jeden Tag benutzen möchten. Lassen Sie den neuen Platz leer.
+5. Wählen Sie **Herunterfahren**. Lassen Sie Windows nicht im Energiesparmodus oder Ruhezustand.
+
+**Installieren Sie dann Vatayana:**
+
+1. Starten Sie vom USB-Stick und öffnen Sie **Vatayana installieren**. Muss in Windows vorher noch etwas erledigt werden, sagt es Ihnen das, bevor etwas geändert wird.
+2. Wählen Sie auf der Seite **Partitionen** den Punkt **Ersetze eine Partition** und klicken Sie im Balken **Aktuell** auf den leeren Platz. Wählen Sie nicht **Festplatte löschen**: Das löscht Windows.
+3. Lesen Sie die Seite **Zusammenfassung**, bevor Sie weitermachen. Dort sollen nur neue Partitionen erstellt und keine gelöscht werden. Die kleinen Partitionen von Windows, etwa zur Wiederherstellung, bleiben, wie sie sind.
+
+**Beide benutzen:**
+
+- Bei jedem Start fragt ein Menü, was Sie möchten. Nach 10 Sekunden startet Vatayana.
+- Suchen Sie in Vatayana im Startmenü nach **Neu starten mit Windows**. Manche älteren Computer haben das nicht: Starten Sie dort neu und wählen Sie Windows im Menü. In Windows starten Sie einfach neu.
+- Ihre Windows-Dateien finden Sie in **Dateien** unter **Geräte**. Können Sie sie öffnen, aber nicht ändern, ist Windows nicht ganz heruntergefahren: Schalten Sie den Schnellstart aus, wie oben beschrieben. Windows kann die Dateien von Vatayana nicht ohne zusätzliche Software öffnen.
+- Beide zeigen die richtige Uhrzeit. Stimmt sie nach der Zeitumstellung im Frühjahr oder Herbst einmal nicht, lassen Sie das System eine Minute online. Haben Sie Windows selbst auf Weltzeit (UTC) gestellt, öffnen Sie in Vatayana **Terminal** und führen Sie `sudo timedatectl set-local-rtc 0` aus.
+- Fragt Windows nach einem BitLocker-Wiederherstellungsschlüssel, nehmen Sie den, den Sie gespeichert haben.
+- Sind zwei Windows auf einer Festplatte, wählen Sie im Menü Windows. Windows fragt dann, welches von beiden.
+
+**Wenn das Windows-Laufwerk verschlüsselt bleibt:**
+
+- Schaffen Sie Platz mit der **Datenträgerverwaltung** von Windows, wie oben. Vatayana kann die Größe eines verschlüsselten Laufwerks nicht ändern. Wählen Sie im Installationsprogramm nie den Teil, der **BitLocker** heißt: Das löscht Windows.
+- Starten Sie Windows mit **Neu starten mit Windows** oder über das Boot-Menü des Computers. Wählen Sie es im Menü von Vatayana, bemerkt Windows, dass vorher etwas anderes gestartet ist, und fragt vielleicht jedes Mal nach dem Wiederherstellungsschlüssel.
+
+**Wenn der Computer Windows startet, ohne zu fragen,** oft nach einem großen Windows-Update:
+
+1. Öffnen Sie das Boot-Menü des Computers (F12, F9, F8 oder Esc) und wählen Sie **ubuntu**: Das ist Vatayana. Fehlt es, wählen Sie die Zeile mit dem Namen der Festplatte.
+2. Damit es so bleibt, öffnen Sie in Vatayana **Willkommen**, wählen Sie **Apps** und drücken Sie **Zurückholen**. Oder setzen Sie **ubuntu** in den Firmware-Einstellungen des Computers an die erste Stelle.
+3. Drücken Sie bei einem Acer während des Starts F2. Schalten Sie unter **Main** das **F12 Boot Menu** ein. Manche Acer behalten **ubuntu** erst, nachdem Sie ein Supervisor-Passwort gesetzt und dann unter **Security → Select an UEFI file as trusted** die Datei `EFI/ubuntu/shimx64.efi` ausgewählt haben.
+
+**Wenn das Installationsprogramm die Festplatte des Computers nicht zeigt:**
+
+- Vielleicht versteckt der Computer sie mit Intel RST, auch RAID oder Optane genannt. Stellen Sie nicht einfach auf AHCI um: Windows startet danach oft nicht mehr. Speichern Sie den Wiederherstellungsschlüssel und lesen Sie zuerst, [was Ubuntu über RST schreibt](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) (auf Englisch).
+- Steht in den Firmware-Einstellungen **VMD**, lassen Sie es an. Vatayana kann Festplatten dahinter benutzen.
+
+## Wo finde ich was?
+
+Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde ich was?** hat dieselbe Liste mit Knöpfen, und auch die Suche im Startmenü kennt die Namen aus Windows.
+
+| In Windows | Hier |
+|---|---|
+| Systemsteuerung | **Einstellungen** (Windows+I) |
+| Task-Manager | **Task-Manager** (Strg+Umschalt+Esc, oder Rechtsklick auf Start) |
+| Explorer, Dieser PC | **Dateien** (Windows+E) |
+| C: und D: | Es gibt keine Laufwerksbuchstaben. Andere Festplatten und USB-Sticks stehen links in **Dateien** |
+| Papierkorb | Auf dem Desktop, und links in **Dateien** |
+| Programme hinzufügen oder entfernen | **App Store**, unter **Installiert** |
+| Windows Update | **Updates** |
+| Windows-Sicherheit | **Willkommen → Sicherheit** |
+| Geräte-Manager | **Treiber**. Was im Computer steckt, steht in **Systeminformationen** |
+| Datenträgerverwaltung | **Datenträger** |
+| Datenträgerbereinigung | **Speicherplatz** |
+| Systemwiederherstellung | **Wiederherstellungspunkte** |
+| Editor (Notepad) | **Texteditor** |
+| Paint | **Paint** |
+| Druck-Taste | Dieselbe Taste |
+| Strg+Alt+Entf | Dieselben Tasten: Dort können Sie neu starten, herunterfahren oder sich abmelden |
+| Eingabeaufforderung, PowerShell | **Terminal**, mit anderen Befehlen als in Windows |
+
+## Der Desktop
+
+- **Startmenü:** Drücken Sie die Windows-Taste und tippen Sie, um Apps, Einstellungen und Dateien zu suchen.
+- **Eine App anheften:** Klicken Sie sie im Startmenü mit der rechten Maustaste an.
+- **Rechtsklick auf Start** zeigt Task-Manager, Einstellungen, Dateien und ein paar weitere.
+- **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts.
+- **Den Bildschirm fotografieren:** Drücken Sie Druck und ziehen Sie einen Rahmen. Das Bild kann gleich eingefügt werden und wird auch unter **Bilder → Bildschirmfotos** gespeichert. Dieselbe App, **Snipping Tool**, nimmt den Bildschirm als Video auf.
+- **Eine kurze Notiz schreiben:** Öffnen Sie **Texteditor**.
+- **Ohne Tastatur schreiben:** Öffnen Sie **Bildschirmtastatur**. Sie funktioniert mit Maus oder Touchscreen. Auch auf dem Anmelde- und dem Sperrbildschirm gibt es einen Knopf dafür.
+- **Chinesisch, Japanisch oder eine andere Sprache schreiben:** siehe **Sprachen** weiter unten.
+- **Das Aussehen ändern:** Öffnen Sie **Willkommen** und wählen Sie **Aussehen**. Es gibt drei Anordnungen, Hell und Dunkel und acht Farben.
+- **Klicken Sie mit der rechten Maustaste** auf den Desktop, die Taskleiste oder eine Datei, um zu sehen, was Sie damit tun können.
+
+## Sprachen
+
+Öffnen Sie **Sprachen** im Startmenü, unter **Einstellungen → Sprache & Zeit → Sprachen und Schreiben** oder unter **Willkommen → Tastatur → Sprachen**.
+
+1. Drücken Sie **Sprache hinzufügen** und suchen Sie danach, zum Beispiel „Chinesisch“, „pinyin“ oder „中文“.
+2. Kreuzen Sie an, was Sie davon möchten: Schreiben, die Texte in Menüs und Fenstern, Rechtschreibprüfung, Lesen mit „Text kopieren“. Die Größen zeigen, was heruntergeladen werden muss. Dafür brauchen Sie das Internet und Ihr Passwort.
+3. Drücken Sie Windows+Leertaste, bis der Name erscheint, und schreiben Sie. Die Taskleiste zeigt, in welcher Sprache Sie gerade schreiben.
+
+| So schreiben Sie | Tun Sie das |
+|---|---|
+| Chinesisch (vereinfacht) | Tippen Sie Pinyin, etwa `nihao`. Die Leertaste nimmt das erste Wort, eine Zahl ein anderes |
+| Chinesisch (traditionell) | Taiwan: die Zhuyin-Tasten, Cangjie oder Pinyin. Hongkong: Cangjie, Quick oder Jyutping. Sie wählen das beim Hinzufügen |
+| Kantonesisch | Jyutping, etwa `neihou` |
+| Japanisch | Tippen Sie `nihon`, wählen Sie mit der Leertaste und drücken Sie Enter |
+| Koreanisch | Die Tasten liegen wie auf einer koreanischen Tastatur |
+| Vietnamesisch | Telex: `tieengs` ergibt „tiếng“ |
+
+- **Für den ganzen Desktop in einer anderen Sprache** drücken Sie daneben **Für den Desktop** und melden Sie sich ab und wieder an. Die wenigen Apps von Vatayana selbst (Willkommen, Updates und so weiter) gibt es auf Englisch, Deutsch, Spanisch, Französisch und vereinfachtem Chinesisch. In anderen Sprachen bleiben sie englisch.
+- **Um eine Sprache zu entfernen,** drücken Sie **Entfernen**. Was mit Vatayana kam oder von einer anderen Sprache noch gebraucht wird, bleibt.
+- Es ist Platz für vier Tastaturbelegungen gleichzeitig. Chinesisch, Japanisch, Koreanisch und Vietnamesisch zählen nicht mit.
+- War Firefox offen, starten Sie ihn neu, damit er die neue Rechtschreibprüfung kennt. In Windows-Apps können Sie schreiben, nachdem Sie sich einmal ab- und wieder angemeldet haben.
+
+## Praktische Tasten
+
+| Tasten | Was sie tun |
+|---|---|
+| Windows | Startmenü |
+| Alt+Tab | Fenster wechseln |
+| Windows+E | Dateien |
+| Windows+I | Einstellungen |
+| Windows+L | Bildschirm sperren |
+| Windows+D | Desktop anzeigen |
+| Windows+V | Was Sie vorher kopiert haben |
+| Druck, oder Windows+Umschalt+S | Bild von einem Teil des Bildschirms |
+| Windows+Umschalt+R | Einen Teil des Bildschirms aufnehmen; dieselben Tasten beenden die Aufnahme |
+| Windows+Umschalt+T | Text aus einem Bild oder Video kopieren |
+| Windows+. | Emojis |
+| Windows+Leertaste | Nächste Sprache zum Schreiben |
+| Windows+Strg+O | Bildschirmtastatur |
+| Strg+Umschalt+Esc | Sehen, was läuft, und schließen, was hängt |
+
+## Dateien
+
+- In **Dateien** sind Ihre Dokumente, Bilder und Downloads. Ihre eigenen Ordner stehen unter **Persönlicher Ordner**.
+- **USB-Sticks** erscheinen links, wenn Sie sie einstecken. Drücken Sie den Auswerfen-Knopf neben dem Namen, bevor Sie einen abziehen.
+- **Gelöschte Dateien** kommen in den Papierkorb. Klicken Sie dort eine Datei mit der rechten Maustaste an, um sie zurückzulegen.
+- **OneDrive:** Öffnen Sie **OneDrive in Dateien** im Startmenü und melden Sie sich an. Sie bekommen einen OneDrive-Ordner, den jede App benutzen kann.
+
+### Ihre Dateien aus Windows
+
+- Ist Windows auf diesem Computer oder haben Sie seine Festplatte angesteckt, öffnen Sie **Dateien aus Windows** im Startmenü. Es kopiert Dokumente, Bilder, Musik, Videos, Desktop, Downloads und Lesezeichen der Person, die Sie wählen. Das Windows-Laufwerk wird nur gelesen, und nichts, was Sie hier haben, wird ersetzt. Gibt es schon eine andere Datei mit demselben Namen, bleiben beide.
+- Dateien, um die sich OneDrive kümmert, lassen sich von hier aus nicht öffnen. Holen Sie sie mit **OneDrive in Dateien**.
+- Ein Laufwerk, das mit BitLocker oder der Geräteverschlüsselung gesperrt ist, kann nicht gelesen werden. Schalten Sie das zuerst in Windows aus, oder kopieren Sie Ihre Dateien dort auf ein USB-Laufwerk.
+- **Lesezeichen** kommen als Datei in „Dokumente“ an. Drücken Sie in Firefox Strg+Umschalt+O, dann **Importieren und Sichern** und **Lesezeichen von HTML importieren**. Passwörter werden nicht kopiert: Melden Sie sich beim Konto Ihres Browsers an, oder geben Sie sie neu ein.
+
+### Andere Computer bei Ihnen zu Hause
+
+- Die Firewall lässt zu, dass Drucker im selben Netzwerk gefunden werden.
+- Windows-Computer erscheinen in „Dateien“ nicht unter **Netzwerk**: Die Firewall hält sie draußen, zu Hause genauso wie in öffentlichem WLAN. Um einen freigegebenen Ordner zu öffnen, drücken Sie in **Dateien** Strg+L und tippen Sie `smb://` und die Adresse des anderen Computers, etwa `smb://192.168.1.20`. In Windows zeigt `ipconfig` in der Eingabeaufforderung sie als IPv4-Adresse.
+
+## Apps bekommen
+
+- **App Store:** Suchen Sie die App, die Sie möchten, und drücken Sie „Installieren“. Fangen Sie hier an. Spotify, Zoom, VLC und Tausende mehr sind dabei.
+- **Windows-Programme (.exe und .msi):** Doppelklicken Sie auf die Datei. Viele funktionieren, aber nicht alle. Spiele mit Anti-Cheat und Programme, die eigene Treiber brauchen, meist nicht. Gibt es eine Fassung für dieses System, bietet Vatayana sie zuerst an.
+- **Dateien für Linux:** Eine Website bietet vielleicht mehrere an. Sehen Sie zuerst im App Store nach: Apps von dort aktualisieren sich selbst. Brauchen Sie eine Datei, nehmen Sie die, die auf **.deb** endet. Doppelklicken Sie darauf, und der App Store installiert sie. Eine Datei, die auf **.AppImage** endet, wird nicht installiert: Doppelklicken Sie darauf, und die App läuft. Öffnen Sie nur Dateien von Websites, denen Sie vertrauen.
+- **Eine App entfernen** Sie im App Store unter **Installiert**. Windows-Programme entfernen Sie unter **Willkommen → Apps** neben **Windows-Programme**.
+
+## Word, Excel und PowerPoint
+
+Öffnen Sie **Willkommen** und wählen Sie **Office**, um die Möglichkeiten zu vergleichen.
+
+- **LibreOffice** ist schon installiert. Es öffnet und speichert Office-Dateien, auch ohne Internet.
+- **Word**, **Excel**, **PowerPoint** und **Outlook** im Startmenü öffnen Microsofts eigene Web-Versionen. Sie brauchen das Internet und ein Microsoft-Konto.
+- **Office auf diesem Computer** richtet das vollständige Desktop-Office in einem versteckten Windows ein. Es braucht Ihre eigenen Lizenzen für Windows 11 Pro und Microsoft 365 und einen recht starken Computer. Nur das Konto eines Administrators kann es einrichten.
+
+## Anmelden
+
+- **PIN:** Öffnen Sie **Anmeldeoptionen**. Mit der PIN können Sie sich anmelden und entsperren. Für Änderungen am System brauchen Sie weiter Ihr Passwort.
+- **Fingerabdruck:** Hat der Computer einen Leser, der mit Linux funktioniert, fügen Sie dort auch einen Finger hinzu. Berühren Sie auf dem Sperrbildschirm einfach den Leser. Reagiert er nicht, drücken Sie zuerst eine Taste. Drücken Sie auf dem Anmeldebildschirm Enter, ohne etwas einzutippen, und berühren Sie dann den Leser.
+- **Ihr Passwort funktioniert immer**, auch nach zu vielen falschen PINs.
+
+## Auf einem Laptop
+
+- **Klappen Sie den Deckel zu,** geht der Laptop in den Standby, ob mit oder ohne Netzteil. Ist ein weiterer Bildschirm angeschlossen, bleibt er an. Zum Aufwecken brauchen Sie Ihre PIN, Ihren Finger oder Ihr Passwort.
+- **Wird der Akku leer,** kommt bei 10 % eine Meldung. Bei 5 % zählt eine zweite eine Minute herunter, dann geht der Laptop in den Standby. Ihre Arbeit bleibt so nur ein paar Stunden erhalten, denn auch der braucht ein wenig Strom. Speichern Sie also, und schließen Sie ihn bald an.
+- **Möchten Sie immer sehen, wie voll der Akku ist,** klicken Sie mit der rechten Maustaste auf den Akku in der Taskleiste und wählen Sie **Prozentualen Ladestand auf Symbol anzeigen, wenn nicht voll geladen**.
+- **Bei 80 % mit dem Laden aufzuhören** schont den Akku: Öffnen Sie **Einstellungen → Energieverwaltung → Erweiterte Einstellungen einrichten** und suchen Sie **Ladebegrenzung**. Sie steht nur da, wenn dieses System das mit Ihrem Laptop kann. Mit einem Acer geht es noch nicht: Acers eigene App in Windows kann es.
+- **Online über ein Handy?** Öffnen Sie **Updates** und drücken Sie **Einschalten** neben **Über ein Handy oder mit begrenztem Datenvolumen online?** Dann wird über diese Verbindung nichts von selbst heruntergeladen. Viele Android-Handys werden auch so erkannt, iPhones aber nicht.
+
+## Updates
+
+Vatayana aktualisiert sich selbst:
+
+- **Sicherheitskorrekturen** werden jeden Tag installiert.
+- **Apps** aus dem App Store werden jeden Tag aktualisiert.
+- **Vatayanas eigene Teile** (Startmenü, Aussehen und Apps wie diese) werden jeden Tag geprüft.
+
+Sie warten, solange ein Laptop im Akkubetrieb läuft oder das Datenvolumen der Verbindung begrenzt ist, etwa bei einem Handy. **Updates** sagt das dann. Nach einer Woche werden sie auch im Akkubetrieb installiert, wenn der Akku mindestens 40 % hat. Bei begrenztem Datenvolumen warten sie höchstens einen Monat.
+
+Um alles sofort zu bekommen, öffnen Sie **Updates** im Startmenü und drücken Sie **Jetzt aktualisieren**. Werden Sie danach um einen Neustart gebeten, speichern Sie Ihre Arbeit und starten Sie neu, wann es Ihnen passt.
+
+Diese Version von Vatayana bekommt Sicherheitskorrekturen bis **April 2029**. Sie bietet den Umstieg auf das nächste Ubuntu nicht von selbst an, weil dabei etwas kaputtgehen könnte.
+
+## Ihre Sachen schützen
+
+- **Wiederherstellungspunkte** sind Kopien des *Systems*, zu denen Sie zurückkehren können, wenn eine Änderung schiefgeht. Hat die Festplatte mindestens 100 GB und viel freien Platz, speichert Vatayana jede Woche einen und behält die letzten zwei. Wird die Festplatte voll, nimmt es sie wieder weg. Erstellen Sie vor jeder großen Änderung selbst einen. Ihre eigenen Dateien sind nicht dabei.
+- **Ihre eigenen Dateien** brauchen auch eine Sicherung. Stecken Sie ein externes Laufwerk mit mindestens 64 GB an, und Vatayana fragt einmal, ob es dafür benutzt werden soll. Später öffnen Sie **Sicherung** im Startmenü. Von da an werden Ihre Dateien kopiert, wenn dieses Laufwerk angesteckt ist, höchstens einmal am Tag. Ältere Fassungen werden aufgehoben, und was sonst auf dem Laufwerk ist, bleibt. Versteckte Dateien, OneDrive und die eigenen Daten der Apps werden nicht kopiert.
+- **Um Dateien zurückzubekommen,** öffnen Sie **Sicherung** bei angestecktem Laufwerk und drücken Sie **Dateien zurückholen**. Das geht auch auf einem anderen Computer mit Vatayana.
+- Die Sicherung selbst ist nicht verschlüsselt. Bewahren Sie das Laufwerk an einem sicheren Ort auf, und lassen Sie es nicht immer angesteckt.
+- Holen Sie Apps aus dem App Store. Seien Sie bei allem anderen vorsichtig, das nach Ihrem Passwort fragt.
+
+### Verschlüsselung
+
+Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpasswort**. Ohne es kann niemand lesen, was auf der Festplatte ist, auch nicht in einem anderen Computer. Solange der Computer an ist, schützt es ihn nicht.
+
+- **Sie wird bei der Installation eingeschaltet:** Setzen Sie das Häkchen bei **Diesen Computer verschlüsseln**. Vatayana kann keinen Computer verschlüsseln, der schon benutzt wird. Um es später zu tun, sichern Sie Ihre Dateien, installieren Sie neu mit diesem Häkchen und holen Sie Ihre Dateien zurück.
+- **Niemand kann helfen, wenn das Festplattenpasswort verloren ist.** Öffnen Sie deshalb nach der Installation **Verschlüsselung** im Startmenü und erstellen Sie einen **Wiederherstellungsschlüssel**: 48 Ziffern, die die Festplatte ebenfalls öffnen. Schreiben Sie sie auf, drucken Sie sie aus oder speichern Sie sie auf einem USB-Laufwerk, und bewahren Sie sie nicht beim Computer auf. Ein neuer Wiederherstellungsschlüssel ersetzt den alten.
+- **Um das Festplattenpasswort zu ändern,** öffnen Sie ebenfalls **Verschlüsselung**. Es ist nicht das Passwort, mit dem Sie sich anmelden.
+- Bei der Frage zu Beginn hat die Tastatur die Belegung, die Sie bei der Installation gewählt haben. Benutzen Sie nur Buchstaben ohne Akzente und Umlaute, Ziffern und Zeichen.
+- **Wenn Sie die Festplatte von Hand aufteilen,** erstellen Sie eine eigene Partition von 4 GB für `/boot`, als ext4 und unverschlüsselt, und erst dann eine verschlüsselte für `/`. Die anderen Arten der Installation machen das von selbst. Die Startdateien auf `/boot` können gelesen werden, aber von Ihnen ist dort nichts.
+- **Um nur einige Dateien zu verschlüsseln,** öffnen Sie **Verschlüsselung** und erstellen Sie einen **gesperrten Ordner**. Er öffnet sich mit einem eigenen Passwort.
+
+## Wenn etwas nicht klappt
+
+| Problem | Versuchen Sie das |
+|---|---|
+| **Das Internet geht nicht** | Öffnen Sie **Netzwerk**. Es sagt, was nicht stimmt und wie Sie es beheben. |
+| **Eine App hängt** | Drücken Sie Strg+Umschalt+Esc, klicken Sie auf die App und dann auf **Anwendung beenden**. |
+| **Desktop oder Taskleiste sind weg** | Warten Sie eine Minute. Kommen sie nicht wieder, drücken Sie Strg+Alt+Entf, melden Sie sich ab und wieder an. Fehlen sie immer noch, drücken Sie Windows+R, öffnen Sie **Willkommen bei Vatayana**, wählen Sie **Aussehen** und klicken Sie auf Ihre Anordnung. Das baut eine neue Taskleiste. |
+| **Alles ist eingefroren** | Warten Sie eine Minute. Halten Sie dann den Einschaltknopf zehn Sekunden lang gedrückt und starten Sie neu. Was Sie gespeichert hatten, ist noch da. |
+| **Eine App hat sich von selbst geschlossen** | Vielleicht war der Arbeitsspeicher voll. Benutzen Sie weniger Apps oder Browser-Tabs gleichzeitig. |
+| **Die Festplatte ist fast voll** | Öffnen Sie **Speicherplatz**, um zu sehen, was den Platz braucht. Leeren Sie den Papierkorb und entfernen Sie Apps, die Sie nicht benutzen. |
+| **Mit dem USB-Stick bleibt der Bildschirm schwarz oder ist verzerrt** | Starten Sie noch einmal davon und wählen Sie **Vatayana (safe graphics)**. |
+| **Gar kein WLAN** | Schließen Sie ein Kabel an, oder teilen Sie das Internet Ihres Handys über USB. Öffnen Sie dann **Treiber** im Startmenü und installieren Sie, was es vorschlägt. |
+| **Eine NVIDIA-Grafikkarte ist langsam** | Öffnen Sie **Treiber** im Startmenü und wählen Sie den empfohlenen NVIDIA-Treiber. |
+| **Kein Ton** | Klicken Sie auf den Lautsprecher in der Taskleiste und wählen Sie einen anderen Ausgang. |
+| **Der Drucker wird nicht gefunden** | Schalten Sie ihn ein und verbinden Sie ihn mit demselben WLAN. Öffnen Sie dann **Einstellungen**, suchen Sie nach **Drucker** und drücken Sie **Drucker hinzufügen**. |
+| **Ein Update hat etwas kaputt gemacht** | Öffnen Sie **Wiederherstellungspunkte** und kehren Sie zu einem von vorher zurück. Liegt es an Vatayanas eigenen Teilen, öffnen Sie **Updates** und drücken Sie **Zurückkehren**. Diese Version kommt nicht von selbst wieder, aber die nächste wird wie gewohnt installiert. Möchten Sie sie doch wieder, öffnen Sie noch einmal **Updates** und drücken Sie **Installieren**. |
+| **Er startet nicht, oder der Bildschirm bleibt schwarz** | Siehe unten. |
+
+### Wenn er nicht mehr startet
+
+Versuchen Sie das der Reihe nach:
+
+1. **Noch einmal starten.** Halten Sie den Einschaltknopf zehn Sekunden lang gedrückt und schalten Sie dann ein. Nach einem Stromausfall kann die Prüfung der Festplatte einige Minuten dauern.
+2. **Die Version von vor dem letzten Update benutzen.** Schalten Sie ein und drücken Sie immer wieder F4 (oder halten Sie Umschalt gedrückt), bis ein Menü erscheint. Wählen Sie die Zeile, die mit **Erweiterte Optionen** (oder **Advanced options**) beginnt, und dann die zweite Versionsnummer, ohne „recovery mode“. Klappt das, benutzen Sie sie, bis ein Update das Problem behebt.
+3. **Mit einfacher Grafik starten.** Wählen Sie im selben Menü eine Zeile mit **recovery mode** und dann **resume**. Kommt der Desktop, öffnen Sie **Treiber** im Startmenü und wählen Sie einen anderen Grafiktreiber.
+4. **Zu einem Wiederherstellungspunkt zurückkehren.** Starten Sie vom USB-Stick, öffnen Sie **Wiederherstellungspunkte**, wählen Sie die Festplatte dieses Computers und dann einen Punkt. Eine verschlüsselte Festplatte fragt nach ihrem Passwort.
+5. **Ihre Dateien retten.** Der Desktop auf dem USB-Stick funktioniert, also können Sie sie mit **Dateien** auf eine andere Festplatte kopieren.
+
+Hilft das nicht, [beschreiben Sie das Problem hier](https://github.com/Monoid13/VatayanaOS/issues). Schreiben Sie, was Sie getan haben, was passiert ist und welcher Computer es ist.
+
+## Vatayana wieder entfernen
+
+Kopieren Sie Ihre Dateien zuerst auf eine andere Festplatte.
+
+**Wenn kein Windows daneben ist:** Starten Sie den Computer von einem USB-Stick mit einem anderen System (für Windows erstellt ihn Microsofts Media Creation Tool), und lassen Sie dessen Installationsprogramm Vatayana ersetzen.
+
+**Wenn Sie das Windows daneben behalten möchten,** tun Sie das in Windows, in dieser Reihenfolge:
+
+1. Ist das Laufwerk verschlüsselt, speichern Sie den Wiederherstellungsschlüssel außerhalb dieses Computers.
+2. Suchen Sie nach **cmd**, klicken Sie mit der rechten Maustaste auf **Eingabeaufforderung** und wählen Sie **Als Administrator ausführen**. Tippen Sie `bcdedit /set {fwbootmgr} displayorder {bootmgr} /addfirst` und drücken Sie Enter. Das setzt Windows an die erste Stelle.
+3. Starten Sie neu. **Machen Sie nur weiter, wenn Windows von selbst startet, ohne das Menü von Vatayana.** Auf einem älteren Computer mit BIOS wird es das nicht: Dort muss zuerst der Startcode von Windows von einem Windows-USB-Stick aus wiederhergestellt werden (`bootrec /fixmbr`).
+4. Öffnen Sie die Eingabeaufforderung noch einmal so, und führen Sie diese vier Zeilen aus. Sie entfernen die Startdateien von Vatayana und legen die von Windows wieder dorthin, wo Computer zuletzt nachsehen:
+   - `mountvol S: /S`
+   - `copy /y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi`
+   - `rd /s /q S:\EFI\ubuntu`
+   - `mountvol S: /D`
+5. Öffnen Sie die **Datenträgerverwaltung**. Klicken Sie mit der rechten Maustaste auf die Partition von Vatayana und wählen Sie **Volume löschen**. Es ist die, die so groß ist wie der Platz, den Sie geschaffen haben, und keinen Buchstaben hat. Lassen Sie die, die **EFI-Systempartition** und **Wiederherstellungspartition** heißen.
+6. Klicken Sie mit der rechten Maustaste auf **C:** und wählen Sie **Volume erweitern**, um den Platz zurückzubekommen.

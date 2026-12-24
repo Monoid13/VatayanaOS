@@ -3,6 +3,7 @@
 import gettext
 import json
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -68,8 +69,7 @@ class Key(QDialog):
     def __init__(self, parent, key):
         super().__init__(parent)
         self.setWindowTitle(_("Your recovery key"))
-        computer = Path("/etc/hostname").read_text().strip()
-        self.name = _("Recovery key for {computer}").format(computer=computer)
+        self.name = _("Recovery key for {computer}").format(computer=socket.gethostname())
         self.text = "\n\n".join((self.name, QLocale().toString(QDate.currentDate(), QLocale.FormatType.LongFormat), key, _(
             "If you've forgotten the disk password, type these digits at the start-up question instead, with or without the spaces. "
             "Then open Encryption and choose a new disk password.")))
@@ -234,9 +234,13 @@ class Encryption(QWidget):
             self.problem(result)
             return
         Key(self, key).exec()
-        if result.returncode:
+        if result.returncode == 7:
             self.tell("The older recovery key couldn't be taken away, so it still works too.")
         self.show_page()
+
+    def closeEvent(self, event):
+        # A new recovery key is being made: the older one goes, so the new one has to be shown.
+        event.setAccepted(self.isEnabled())
 
 
 def main():

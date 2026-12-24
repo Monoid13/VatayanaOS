@@ -182,6 +182,14 @@ Open **Welcome** and choose **Office** to compare the choices.
 - **Fingerprint:** if the computer has a reader that works on Linux, add a finger there too. On the lock screen, just touch the reader. If it doesn't react, press a key first. On the sign-in screen, press Enter without typing anything, then touch the reader.
 - **Your password always works**, also after too many wrong PINs.
 
+## On a laptop
+
+- **Closing the lid** puts it to sleep, plugged in or not. With another screen connected, it stays on. To wake it, you need your PIN, finger or password.
+- **When the battery runs low,** there's a message at 10%. At 5% a second one counts down a minute, and then the laptop sleeps. That keeps your work only for a few hours, because sleeping uses a little power too. So save it, and plug in soon.
+- **To see how full the battery is** all the time, right-click the battery on the taskbar and choose **Show Battery Percentage on Icon When Not Fully Charged**.
+- **To stop charging at 80%,** which is kinder to the battery, open **Settings → Power Management → Configure Advanced Settings** and look for **Charge Limit**. It's only there if this system can do it with your laptop. With an Acer it can't yet: Acer's own app in Windows can.
+- **Online through a phone?** Open **Updates**, and press **Switch on** beside **Online through a phone, or with a data limit?** Then nothing is downloaded by itself on that connection. Many Android phones are recognised without it, but iPhones aren't.
+
 ## Updates
 
 Vatayana updates itself:
@@ -190,7 +198,7 @@ Vatayana updates itself:
 - **Apps** from the App Store update every day.
 - **Vatayana's own parts** (the Start menu, looks and apps like this one) are checked every day.
 
-On a laptop, security fixes and apps wait until it's plugged in.
+They wait while a laptop runs on its battery, or while the connection has a data limit, such as a phone's. **Updates** then says so. After a week they install on the battery too, if it's at least 40% full. With a data limit, they wait for a month at most.
 
 To get everything right away, open **Updates** from the Start menu and press **Update now**. If it asks for a restart afterwards, save your work and restart when it suits you.
 
