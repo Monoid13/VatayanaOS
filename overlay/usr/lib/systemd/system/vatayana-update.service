@@ -10,3 +10,4 @@ Type=oneshot
 # The computer doesn't go to sleep by itself in the middle of it.
 ExecStart=/usr/bin/systemd-inhibit --what=sleep --who=Vatayana --why="Updating" /usr/bin/vatayana-update
 Nice=15
+Slice=updates.slice

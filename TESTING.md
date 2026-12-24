@@ -71,8 +71,13 @@ Results count only for the build named here. Mark each line **passed**, **failed
 | Phone let through the firewall | not yet |
 | Print to a pretend printer | not yet |
 | Sound, sleep and waking up | not yet |
+| Power button and Ctrl+Alt+Del show the shutdown screen (KDE closes it if it can't be drawn within 3 seconds, which happened on a slow, busy virtual machine) | not yet |
 | Install and remove an app in the App Store | not yet |
 | Little memory and a nearly full disk | not yet |
+
+## Earlier build, for comparison
+
+On the build before this list (24 December 2026, UEFI, no Secure Boot): installed to a virtual USB drive with an internal disk beside it. The internal disk was the same to the last bit afterwards. The drive then started alone, on firmware that had never seen it, up to the desktop with a working Start menu.
 
 ## Only a real computer or account can show
 

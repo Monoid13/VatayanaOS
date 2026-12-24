@@ -1,0 +1,40 @@
+#!/usr/bin/python3 -I
+"""Windows+Space: goes to the next language this person types in, and says which one it is.
+
+First KDE's keyboard layouts, then what Fcitx types (Chinese, Japanese...), then round again.
+"""
+import fcntl
+import sys
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_typing import CONTROL, LAYOUTS, RUNTIME, bus, table  # noqa: E402
+
+lock = open(RUNTIME / "vatayana-next-language", "w")
+fcntl.flock(lock, fcntl.LOCK_EX)            # pressed twice, it goes on by two
+
+keyboards = (bus(LAYOUTS, "getLayoutsList") or [[]])[0]                         # [short name, own name, long name]
+group = bus(CONTROL, "FullInputMethodGroupInfo", "s", "") or ["", "", "", {}, []]
+typed = [x for x in group[4] if not x[0].startswith("keyboard-")]               # [name, name on the screen, native name...]
+now = (bus(LAYOUTS, "getLayout") or [0])[0]
+if typed and bus(CONTROL, "State") == [2]:
+    current = bus(CONTROL, "CurrentInputMethod")[0]
+    now = next((len(keyboards) + i for i, x in enumerate(typed) if x[0] == current), now)
+place = (now + 1) % max(len(keyboards) + len(typed), 1)
+
+if place < len(keyboards):
+    if typed:
+        bus(CONTROL, "Deactivate")
+    bus(LAYOUTS, "setLayout", "u", place)
+    shown = keyboards[place][2]
+else:
+    engine = typed[place - len(keyboards)]
+    # The keyboard it's typed on: its own, or another one's, but not the Russian one (see set_engines).
+    names = [x[0] for x in keyboards]
+    base = next((x.split("-")[0] for x in (engine[8], *(y[8] for y in typed), group[2]) if x and x.split("-")[0] in names), None)
+    if base:
+        bus(LAYOUTS, "setLayout", "u", names.index(base))
+    bus(CONTROL, "SetCurrentIM", "s", engine[0])
+    shown = next((x.shown for x in table().values() if x.engine == engine[0]), engine[2] or engine[1])
+# KDE says it by itself only when its own layout changes.
+bus(("org.kde.plasmashell", "/org/kde/osdService", "org.kde.osdService"), "kbdLayoutChanged", "s", shown)
+print(shown)

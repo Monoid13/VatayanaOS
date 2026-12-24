@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheck
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_typing import tell  # noqa: E402
 from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, words  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -39,7 +40,7 @@ KEYS = [
     ("Print Screen", "Picture of part of the screen"), ("Windows+Print Screen", "Picture of the whole screen"),
     ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+R", "Record part of the screen"),
     ("Windows+Shift+T", "Copy text from the screen"),
-    ("Windows+Space", "Next keyboard language"), ("Windows+Ctrl+O", "On-screen keyboard"),
+    ("Windows+Space", "Next language to type in"), ("Windows+Ctrl+O", "On-screen keyboard"),
 ]
 WINDOWS_BESIDE = "/usr/local/share/applications/vatayana-restart-windows.desktop"     # made by windows-beside when there is one
 MODES = [("Light", "Bright windows"), ("Dark", "Easier on the eyes at night")]
@@ -306,8 +307,9 @@ class Welcome(QWidget):
             QMessageBox.warning(self, "Vatayana", _("The layout couldn't be changed."))
 
     def use_night_light(self, on):
-        # KWin only looks at this again when it's told about it, which --notify does.
-        subprocess.run(["kwriteconfig6", "--notify", "--file", "kwinrc", "--group", "NightColor", "--key", "Active", "true" if on else "false"])
+        # KWin only looks at this again when it's told about it.
+        save("kwinrc", "NightColor", "Active", "true" if on else "false")
+        tell("kwinrc", "NightColor", "Active")
 
     def use_colours(self, *_):
         dark = self.modes.checkedId() == 1
@@ -386,12 +388,9 @@ class Welcome(QWidget):
             table.addWidget(words(does), i // 2, i % 2 * 2 + 1)
         return page(
             heading("Keyboard"),
-            action("preferences-desktop-locale", "Language of the system",
-                   "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change.", "Choose",
-                   lambda: start("systemsettings", "kcm_regionandlang")),
-            action("preferences-desktop-keyboard", "Language and layout",
-                   "Add other languages. Windows+Space switches between them.", "Choose",
-                   lambda: start("systemsettings", "kcm_keyboard")),
+            action("preferences-desktop-locale", "Languages",
+                   "Type in Chinese, Japanese and many others, or have the whole desktop in another language.", "Choose",
+                   lambda: start("vatayana-languages")),
             action("vatayana-keyboard", "On-screen keyboard", "Type with the mouse or a touchscreen. Windows+Ctrl+O.", "Open",
                    lambda: start("vatayana-keyboard")),
             action("preferences-desktop-accessibility", "Easier typing",

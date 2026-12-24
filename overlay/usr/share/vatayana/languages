@@ -1,0 +1,95 @@
+# The languages that can be added in Languages. install-language accepts only these.
+# Which packages belong to a language is Ubuntu's knowledge (language-selector), not kept here.
+#
+# KDE's code, the locale, the keyboard (layout, or layout:variant). Languages that need more than keys also have
+# the name of their way of typing in Fcitx, its package, and what it's called on the screen.
+af af_ZA za
+sq sq_AL al
+am am_ET et
+ar ar_EG ara
+hy hy_AM am
+as as_IN in:asm-kagapa
+ast ast_ES es:ast
+az az_AZ az
+bn bn_BD bd
+eu eu_ES es
+be be_BY by
+bs bs_BA ba
+br br_FR fr
+bg bg_BG bg
+my my_MM mm
+ca ca_ES es:cat
+zh_CN zh_CN us pinyin fcitx5-chinese-addons 中文（拼音）
+zh_TW zh_TW us chewing fcitx5-chewing 中文（注音）
+zh_HK zh_HK us cangjie3 fcitx5-table-cangjie3 中文（倉頡）
+hr hr_HR hr
+cs cs_CZ cz
+da da_DK dk
+nl nl_NL us:intl
+en_US en_US us
+en_GB en_GB gb
+eo eo epo
+et et_EE ee
+fi fi_FI fi
+fr fr_FR fr
+fr_CA fr_CA ca
+gl gl_ES es
+ka ka_GE ge
+de de_DE de
+de_CH de_CH ch
+el el_GR gr
+gu gu_IN in:guj
+he he_IL il
+hi hi_IN in
+hu hu_HU hu
+is is_IS is
+id id_ID us
+ga ga_IE ie
+it it_IT it
+ja ja_JP us mozc fcitx5-mozc 日本語
+kn kn_IN in:kan
+kk kk_KZ kz
+km km_KH kh
+ko ko_KR us hangul fcitx5-hangul 한국어
+ku ku_TR tr:ku
+lo lo_LA la
+lv lv_LV lv
+lt lt_LT lt
+mk mk_MK mk
+ms ms_MY us
+ml ml_IN in:mal
+mr mr_IN in:marathi
+mn mn_MN mn
+ne ne_NP np
+nb nb_NO no
+nn nn_NO no
+oc oc_FR fr:oci
+or or_IN in:ori
+fa fa_IR ir
+pl pl_PL pl
+pt pt_PT pt
+pt_BR pt_BR br
+pa pa_IN in:guru
+ro ro_RO ro
+ru ru_RU ru
+gd gd_GB gb:gla
+sr sr_RS rs
+sr@latin sr_RS@latin rs:latin
+si si_LK lk
+sk sk_SK sk
+sl sl_SI si
+es es_ES es
+es_MX es_MX latam
+sw sw_KE ke
+sv sv_SE se
+tg tg_TJ tj
+ta ta_IN in:tam
+te te_IN in:tel
+th th_TH th
+tr tr_TR tr
+ug ug_CN cn:ug
+uk uk_UA ua
+ur ur_PK pk
+uz uz_UZ uz
+vi vi_VN us unikey fcitx5-unikey Tiếng Việt
+cy cy_GB gb

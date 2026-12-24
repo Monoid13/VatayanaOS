@@ -1,0 +1,26 @@
+#!/bin/sh
+# Stands in for ntfsresize, which changes the size of Windows' drives. The installer and Disks always tell it to
+# go on whatever it finds, and then it even shrinks a Windows that is only asleep. That ruins Windows' files.
+# So this looks first. build.sh puts it in place, and moves the real one aside.
+state=unknown
+for word; do
+    case $word in /*) state=$(/usr/libexec/vatayana/windows-drive "$word") || state=unknown ;; esac
+done
+case $state in
+    asleep)
+        echo "Windows isn't fully shut down, so its drive wasn't changed. Start Windows, turn off Fast Startup, and choose Shut down."
+        exit 1 ;;
+    unchecked)
+        # After a change it's marked like this on purpose, and is only looked at then. That's fine.
+        case " $* " in *" --size "*|*" -s "*)
+            echo "Windows wants to check its drive first, so it wasn't changed. Start Windows, let it check, and shut it down."
+            exit 1 ;;
+        esac ;;
+    ready) ;;
+    *)  # When in doubt, only looking is allowed.
+        case " $* " in *" --size "*|*" -s "*)
+            echo "Vatayana couldn't tell how Windows left this drive, so it wasn't changed. Make room with Windows' own Disk Management."
+            exit 1 ;;
+        esac ;;
+esac
+exec /usr/sbin/ntfsresize.real "$@"

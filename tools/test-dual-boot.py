@@ -1,0 +1,425 @@
+"""Run with python3 tools/test-dual-boot.py. Windows on the same computer: pretend disks in files, and stand-ins for
+every program that would touch the computer's start-up list."""
+import importlib.machinery
+import importlib.util
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[1]
+HELPERS = ROOT / "overlay/usr/libexec/vatayana"
+WINDOWS, SECOND, OWN = "11111111-aaaa-4bbb-8ccc-000000000001", "22222222-aaaa-4bbb-8ccc-000000000002", "33333333-aaaa-4bbb-8ccc-000000000003"
+ENTRIES = f"""BootCurrent: 0003
+Timeout: 0 seconds
+BootOrder: 0001,0003,0002
+Boot0001* Windows Boot Manager\tHD(1,GPT,{WINDOWS.upper()},0x800,0x32000)/File(\\EFI\\MICROSOFT\\BOOT\\BOOTMGFW.EFI)57494e
+Boot0002* Windows Boot Manager\tHD(1,GPT,{SECOND},0x800,0x32000)/\\EFI\\Microsoft\\Boot\\bootmgfw.efi
+Boot0003* ubuntu\tHD(1,GPT,{OWN},0x800,0x32000)/\\EFI\\ubuntu\\shimx64.efi
+Boot0004* EFI USB Device\tPciRoot(0x0)/Pci(0x14,0x0)/USB(3,0)
+"""
+# Keeps what it was asked to do, and remembers BootNext like real firmware.
+EFIBOOTMGR = '''[ -e "$T/no-efi" ] && { echo "EFI variables are not supported on this system." >&2; exit 2; }
+if [ $# = 0 ]; then cat "$T/entries"; exit; fi
+echo "$@" >> "$T/changes"
+if [ "$2" = --bootnext ] && [ ! -e "$T/forgets" ]; then echo "BootNext: $3" >> "$T/entries"; fi'''
+
+
+class Computer(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.top = Path(temp.name).resolve()
+        (self.top / "bin").mkdir()
+
+    def program(self, name, text):
+        file = self.top / "bin" / name
+        file.write_text("#!/bin/sh\n" + text + "\n")
+        file.chmod(0o755)
+
+    def write(self, name, text=""):
+        file = self.top / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+        return file
+
+    def read(self, name):
+        file = self.top / name
+        return file.read_text() if file.exists() else ""
+
+    def helper(self, name, *args, moved=()):
+        """Runs one of our helpers, with the places in it moved into the pretend computer."""
+        text = (HELPERS / name).read_text().replace("PATH=/usr/sbin", f"PATH={self.top}/bin:/usr/sbin")
+        for place in moved:
+            text = re.sub(rf"(?<![\w}}]){re.escape(place)}", f"{self.top}{place}", text)
+        file = self.write(f"run/{name}", text)
+        file.chmod(0o755)
+        return subprocess.run([file, *map(str, args)], capture_output=True, text=True,
+                              env={**os.environ, "T": str(self.top), "PATH": f"{self.top}/bin:/usr/sbin:/usr/bin:/sbin:/bin"})
+
+
+@unittest.skipUnless(all(map(shutil.which, ("mkntfs", "ntfscp", "ntfsinfo", "ntfsresize", "blkid"))), "needs ntfs-3g")
+class Drives(Computer):
+    def drive(self, sleeping=None):
+        disk = self.top / "windows.img"
+        with disk.open("wb") as file:
+            file.truncate(64 * 1024 ** 2)
+        subprocess.run(["mkntfs", "-q", "-F", disk], check=True, capture_output=True)
+        if sleeping is not None:
+            self.write("hiberfil.sys", sleeping + "\0" * 8192)
+            subprocess.run(["ntfscp", disk, self.top / "hiberfil.sys", "hiberfil.sys"], check=True, capture_output=True)
+        return disk
+
+    def state(self, disk):
+        before = disk.read_bytes()
+        found = self.helper("windows-drive", disk).stdout.strip()
+        self.assertTrue(disk.read_bytes() == before, "looking must not change anything")
+        return found
+
+    def resize(self, disk, *args):
+        (self.top / "real").unlink(missing_ok=True)
+        self.program("real", f'touch "$T/real"; exec {shutil.which("ntfsresize")} "$@"')
+        text = (HELPERS / "ntfsresize").read_text()
+        self.helper("windows-drive", disk)
+        text = text.replace("/usr/libexec/vatayana/windows-drive", f"{self.top}/run/windows-drive")
+        file = self.write("run/ntfsresize", text.replace("/usr/sbin/ntfsresize.real", f"{self.top}/bin/real"))
+        file.chmod(0o755)
+        # The words kpmcore uses (src/fs/ntfs.cpp).
+        return subprocess.run([file, "--no-progress-bar", "--force", disk, *args], capture_output=True, text=True, env={**os.environ, "T": str(self.top)})
+
+    def test_no_shrinking_when_in_doubt(self):
+        unreadable = self.write("unreadable.img", "\0" * 1024 ** 2)
+        refused = self.resize(unreadable, "--size", "500000")
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("couldn't tell", refused.stdout)
+        self.assertFalse((self.top / "real").exists(), "the real one must not run")
+        self.resize(unreadable, "--info")
+        self.assertTrue((self.top / "real").exists(), "only looking is fine")
+
+    def test_shut_down_properly(self):
+        self.assertEqual(self.state(self.drive()), "ready")
+
+    def test_a_used_hibernation_file_is_no_sleeping_windows(self):
+        self.assertEqual(self.state(self.drive("wake")), "ready")
+
+    def test_fast_startup(self):
+        for start in ("hibr", "HIBR"):
+            self.assertEqual(self.state(self.drive(start)), "asleep")
+
+    def test_not_windows(self):
+        self.assertEqual(self.state(self.write("empty.img", "\0" * 1024 ** 2)), "unknown")
+
+    def test_bitlocker(self):
+        disk = bytearray(64 * 1024 ** 2)
+        disk[0:11] = b"\xeb\x58\x90-FVE-FS-"
+        disk[176:184] = (1024 ** 2).to_bytes(8, "little")
+        disk[1024 ** 2:1024 ** 2 + 12] = b"-FVE-FS-" + b"\x40\0\2\0"
+        file = self.top / "locked.img"
+        file.write_bytes(disk)
+        self.assertEqual(self.state(file), "locked")
+
+    def test_a_sleeping_windows_is_never_made_smaller(self):
+        disk = self.drive("hibr")
+        before = disk.read_bytes()
+        for words in (["--info"], ["--size", "50000000", "--no-action"], ["--size", "50000000"]):
+            result = self.resize(disk, *words)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Fast Startup", result.stdout)
+        self.assertTrue(disk.read_bytes() == before)
+        self.assertFalse((self.top / "real").exists())
+
+    def test_the_usual_way_still_works(self):
+        disk = self.drive()
+        for words in (["--info"], ["--size", "50000000", "--no-action"], ["--size", "50000000"]):
+            self.assertEqual(self.resize(disk, *words).returncode, 0, words)
+        self.assertEqual(self.state(disk), "unchecked")                 # it asks Windows to check
+        self.assertEqual(self.resize(disk, "--info").returncode, 0)     # the installer looks once more
+        self.assertEqual(self.resize(disk, "--size", "45000000").returncode, 1)
+
+
+class Beside(Computer):
+    MOVED = ("/boot/grub", "/var/lib/vatayana", "/usr/local/share", "/usr/share/applications", "/dev/disk", "/cdrom")
+
+    def setUp(self):
+        super().setUp()
+        self.write("entries", ENTRIES)
+        self.program("efibootmgr", EFIBOOTMGR)
+        self.program("update-grub", 'echo x >> "$T/menus"')
+        self.program("timedatectl", 'echo "$@" >> "$T/clock"')
+        self.program("udevadm", ":")
+        self.program("findmnt", f"echo {OWN.upper()}")
+        shutil.copytree(ROOT / "overlay/usr/share/applications", self.top / "usr/share/applications")
+        self.menu("menuentry 'Windows Boot Manager (on /dev/sda1)' --class windows $menuentry_id_option 'osprober-efi-ABCD-1234' {\n}\n")
+        for name in (f"by-partuuid/{WINDOWS}", f"by-partuuid/{SECOND}", f"by-partuuid/{OWN}", "by-uuid/ABCD-1234"):
+            self.write(f"dev/disk/{name}")
+
+    def menu(self, text):
+        self.write("boot/grub/grub.cfg", text)
+
+    def beside(self, *args):
+        return self.helper("windows-beside", *args, moved=self.MOVED)
+
+    def shown(self):
+        return (self.top / "usr/local/share/applications/vatayana-restart-windows.desktop").exists()
+
+    def test_nothing_to_do(self):
+        self.assertEqual(self.beside().returncode, 0)
+        self.assertTrue(self.shown())
+        self.assertEqual((self.read("menus"), self.read("changes")), ("", ""))
+        self.assertEqual(self.read("clock"), "set-local-rtc 1\n")
+        self.beside()
+        self.assertEqual(self.read("clock"), "set-local-rtc 1\n", "only once")
+
+    def test_a_deleted_windows_leaves_its_entry_behind(self):
+        for part in (WINDOWS, SECOND):
+            (self.top / f"dev/disk/by-partuuid/{part}").unlink()
+        self.menu("")
+        self.assertEqual(self.beside().returncode, 0)
+        self.assertFalse(self.shown())
+        self.assertEqual((self.read("menus"), self.read("clock")), ("", ""))
+        self.assertEqual(self.beside("next").returncode, 1)
+        self.assertEqual(self.read("changes"), "")
+
+    def test_windows_added_later_or_gone(self):
+        self.menu("")
+        self.beside()
+        self.assertEqual(self.read("menus"), "x\n")
+        self.menu("menuentry 'Windows Boot Manager' 'osprober-efi-DEAD-BEEF' {\n}\n")
+        self.beside()
+        self.assertEqual(self.read("menus"), "x\nx\n")
+
+    def test_not_looking_for_it_at_every_start(self):
+        self.menu("")
+        self.beside()
+        self.beside()
+        self.assertEqual(self.read("menus"), "x\n", "nothing has changed")
+        self.write("dev/disk/by-partuuid/55555555-aaaa-4bbb-8ccc-000000000005")
+        self.beside()
+        self.assertEqual(self.read("menus"), "x\nx\n", "a new drive")
+
+    def test_an_older_computer(self):
+        self.write("no-efi")
+        self.menu("menuentry 'Windows 10 (on /dev/sda1)' 'osprober-chain-AB12' {\n}\n")
+        self.assertEqual(self.beside().returncode, 0)
+        self.assertFalse(self.shown())
+        self.assertEqual((self.read("menus"), self.read("clock")), ("", "set-local-rtc 1\n"))
+        for word in ("next", "first"):
+            self.assertEqual(self.beside(word).returncode, 1)
+
+    def test_only_trying_it_out(self):
+        self.write("cdrom/casper")
+        self.beside()
+        self.assertEqual((self.read("menus"), self.read("clock"), self.shown()), ("", "", False))
+
+    def test_next(self):
+        self.assertEqual(self.beside("next").returncode, 0)
+        self.assertEqual(self.read("changes"), "-q --bootnext 0001\n")
+
+    def test_next_takes_the_windows_that_is_really_there(self):
+        (self.top / f"dev/disk/by-partuuid/{WINDOWS}").unlink()
+        self.assertEqual(self.beside("next").returncode, 0)
+        self.assertEqual(self.read("changes"), "-q --bootnext 0002\n")
+
+    def test_next_on_a_forgetful_computer(self):
+        self.write("forgets")
+        self.assertEqual(self.beside("next").returncode, 1)
+
+    def test_first(self):
+        self.assertEqual(self.beside("first").returncode, 0)
+        self.assertEqual(self.read("changes"), "-q --bootorder 0003,0001,0002\n")
+
+    def test_first_leaves_another_ubuntu_alone(self):
+        self.program("findmnt", "echo 44444444-aaaa-4bbb-8ccc-000000000004")
+        self.assertEqual(self.beside("first").returncode, 1)
+        self.program("findmnt", "exit 1")
+        self.assertEqual(self.beside("first").returncode, 1)
+        self.assertEqual(self.read("changes"), "")
+
+    def test_the_order_is_never_changed_by_itself(self):
+        self.menu("")
+        self.beside()
+        self.assertEqual(self.read("changes"), "")
+
+
+class StartUpFiles(Computer):
+    INSTALL = ["--target=x86_64-efi", "--efi-directory=/boot/efi", "--bootloader-id=ubuntu", "--force"]
+
+    def setUp(self):
+        super().setUp()
+        for name, path in (("nvme0n1", "pci0000:00/0000:00:06.0/nvme/nvme0/nvme0n1"), ("sdb", "pci0000:00/0000:00:14.0/usb2/2-1/host4/block/sdb"),
+                           ("nvme1n1", "pci0000:00/0000:00:07.0/0000:20:00.0/nvme/nvme1/nvme1n1")):
+            self.write(f"sys/devices/{path}/removable", "0\n")
+            (self.top / "sys/class/block").mkdir(parents=True, exist_ok=True)
+            (self.top / f"sys/class/block/{name}").symlink_to(self.top / "sys/devices" / path)
+        self.write("sys/devices/pci0000:00/0000:00:07.0/0000:20:00.0/removable", "removable\n")
+        self.write("entries", ENTRIES)
+        self.program("efibootmgr", EFIBOOTMGR)
+        self.program("findmnt", f'case "$*" in *PARTUUID*) echo {OWN} ;; */boot/efi) echo "$EFI" ;; *) echo "$ROOTFS" ;; esac'
+                     .replace("*/boot/efi", f"*{self.top}/boot/efi"))
+        self.program("lsblk", 'for last; do :; done; [ -n "$last" ] || exit 1; echo "part part"; echo "${last#/dev/} disk"')
+        # What Ubuntu's own does: the helper goes to EFI/BOOT too.
+        self.program("grub-install", 'echo "$@" >> "$T/installed"; mkdir -p "$T/boot/efi/EFI/ubuntu" "$T/boot/efi/EFI/Boot"\n'
+                     'echo menu > "$T/boot/efi/EFI/ubuntu/grubx64.efi"; echo shim > "$T/boot/efi/EFI/Boot/bootx64.efi"; echo helper > "$T/boot/efi/EFI/Boot/fbx64.efi"')
+
+    def run_on(self, root, efi, *args):
+        os.environ.update(ROOTFS=f"/dev/{root}", EFI=f"/dev/{efi}")
+        return self.helper("start-up-files", *args, moved=("/boot/efi", "/sys/class"))
+
+    def folder(self):
+        return {f.name: f.read_text().strip() for f in (self.top / "boot/efi/EFI/Boot").iterdir()}
+
+    def test_own_disk_is_left_to_ubuntu(self):
+        self.assertEqual(self.run_on("nvme0n1", "nvme0n1", *self.INSTALL).returncode, 0)
+        self.assertEqual(self.read("installed"), " ".join(self.INSTALL) + "\n")
+        self.run_on("nvme0n1", "nvme0n1", "tidy")
+        self.assertIn("fbx64.efi", self.folder())
+        self.assertEqual(self.read("changes"), "")
+
+    def test_external_drives_are_complete_in_themselves(self):
+        for disk in ("sdb", "nvme1n1"):
+            with self.subTest(disk):
+                self.write("installed")
+                self.write("changes")
+                result = self.run_on(disk, disk, *self.INSTALL)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("--no-nvram", self.read("installed"))
+                self.assertEqual(self.folder(), {"bootx64.efi": "shim", "grubx64.efi": "menu"})
+                # Only its own entry goes, never one of Windows.
+                self.assertEqual(self.read("changes"), "-q --bootnum 0003 --delete-bootnum\n")
+
+    def test_after_an_update(self):
+        subprocess.run([self.top / "bin/grub-install"], env={**os.environ, "T": str(self.top)}, check=True)
+        self.run_on("sdb", "sdb", "tidy")
+        self.assertEqual(self.folder(), {"bootx64.efi": "shim", "grubx64.efi": "menu"})
+        self.write("changes")
+        self.run_on("sdb", "sdb", "tidy")
+        self.assertEqual(self.read("changes"), "", "nothing to do the second time")
+
+    def test_never_an_external_vatayana_that_starts_from_the_inside_disk(self):
+        result = self.run_on("sdb", "nvme0n1", *self.INSTALL)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Erase disk", result.stderr)
+        self.assertEqual(self.read("installed"), "")
+
+    def test_older_computers(self):
+        self.assertEqual(self.run_on("sdb", "", "--target=i386-pc", "--recheck", "--force", "/dev/sdb").returncode, 0)
+        self.assertEqual(self.read("installed"), "--target=i386-pc --recheck --force /dev/sdb\n")
+
+    def test_when_unsure(self):
+        self.run_on("", "", "tidy")
+        self.assertEqual(self.read("changes"), "")
+
+
+class BeforeInstall(Computer):
+    def setUp(self):
+        super().setUp()
+        loader = importlib.machinery.SourceFileLoader("before_install", str(HELPERS / "before-install"))
+        self.check = importlib.util.module_from_spec(importlib.util.spec_from_loader("before_install", loader))
+        loader.exec_module(self.check)
+        self.check.SYSTEM = self.top
+        self.states, self.room = {}, 60
+        self.check.output = lambda *command: self.states.get(command[-1], "ready")
+        self.check.free_megabytes = lambda partition: self.room
+
+    def part(self, number, fstype="ntfs", parttype="basic", flags=None):
+        return {"path": f"/dev/x{number}", "type": "part", "size": 10 ** 10, "ro": False, "tran": None, "fstype": fstype, "pttype": None,
+                "parttype": parttype, "partflags": flags, "partn": number, "mountpoints": [None]}
+
+    def disk(self, *parts, table="gpt", size=512 * 10 ** 9, tran="nvme", fstype=None):
+        return {"path": "/dev/x", "type": "disk", "size": size, "ro": False, "tran": tran, "fstype": fstype, "pttype": table,
+                "parttype": None, "partflags": None, "partn": None, "mountpoints": [None], "children": list(parts)}
+
+    def windows(self, **about):
+        return self.disk(self.part(1, "vfat", self.check.EFI), self.part(2, None, self.check.RESERVED), self.part(3), self.part(4), **about)
+
+    def look(self, *disks, uefi=True):
+        return self.check.look(list(disks), uefi)
+
+    def test_nothing_to_say(self):
+        self.assertEqual(self.look(self.windows()), [])
+        self.assertEqual(self.look(self.disk()), [])
+        self.assertEqual(self.look(self.disk(), uefi=False), [])
+
+    def test_states_of_windows(self):
+        for state in ("locked", "asleep", "unchecked"):
+            self.states["/dev/x3"] = state
+            self.assertEqual(self.look(self.windows()), [state])
+        self.assertEqual(self.look(self.disk(self.part(3), tran="usb"), self.disk()), [], "a drive that's plugged in")
+
+    def test_hidden_disks(self):
+        self.assertEqual(self.look(), ["nothing"])
+        self.assertEqual(self.look(self.disk(size=8 * 10 ** 9)), ["nothing"])
+        self.write("bus/pci/drivers/ahci/0000:00:17.0/remapped_nvme", "0\n")
+        self.assertEqual(self.look(self.disk()), [])
+        self.write("bus/pci/drivers/ahci/0000:00:17.0/remapped_nvme", "1\n")
+        self.assertEqual(self.look(), ["hidden"])
+        self.assertEqual(self.look(self.disk(fstype="isw_raid_member")), ["hidden", "raid"])
+
+    def test_a_full_start_up_partition(self):
+        self.room = 4
+        self.assertEqual(self.look(self.windows()), ["full"])
+        self.room = None
+        self.assertEqual(self.look(self.windows()), [])
+
+    def test_four_partitions(self):
+        parts = [self.part(1, flags="0x80", parttype="0x7"), *(self.part(n, parttype="0x7") for n in (2, 3, 4))]
+        self.assertEqual(self.look(self.disk(*parts, table="dos"), uefi=False), ["four"])
+        self.assertEqual(self.look(self.disk(*parts[:3], table="dos"), uefi=False), [])
+        more = [*parts[:3], self.part(4, None, "0xf"), self.part(5), self.part(6)]
+        self.assertEqual(self.look(self.disk(*more, table="dos"), uefi=False), [])
+
+    def test_the_stick_was_started_the_wrong_way(self):
+        self.assertEqual(self.look(self.windows(), uefi=False), ["old-way"])
+        old = self.disk(self.part(1, flags="0x80", parttype="0x7"), self.part(2, parttype="0x7"), table="dos")
+        self.assertEqual(self.look(old), ["new-way"])
+        self.assertEqual(self.look(old, self.windows()), [])
+
+    def test_the_real_lsblk_is_understood(self):
+        spec = importlib.util.spec_from_loader("fresh", importlib.machinery.SourceFileLoader("fresh", str(HELPERS / "before-install")))
+        fresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fresh)
+        self.assertIsInstance(fresh.look(fresh.disks(), True), list)
+
+    def test_only_not_now_keeps_the_installer_away(self):
+        line = next(x for x in (ROOT / "build.sh").read_text().splitlines() if "before-install |" in x)
+        for code, opened in ((0, True), (1, True), (3, False)):
+            launcher = self.write("launch", "#!/bin/bash\ncalamares -D8;\n")
+            subprocess.run(["sh", "-c", line.replace("root/usr/bin/calamares-launch-normal", str(launcher))], check=True)
+            launcher.write_text(launcher.read_text().replace("/usr/libexec/vatayana/before-install", f"{self.top}/bin/check"))
+            self.program("check", f"exit {code}")
+            self.program("pgrep", "exit 1")
+            self.program("calamares", "echo opened")
+            result = subprocess.run(["bash", launcher], capture_output=True, text=True, env={**os.environ, "PATH": f"{self.top}/bin:{os.environ['PATH']}"})
+            self.assertEqual("opened" in result.stdout, opened, code)
+
+
+class Menu(Computer):
+    def menu(self, before):
+        """Like grub-mkconfig: every part writes to the same file."""
+        file = self.write("grub.cfg.new", before)
+        with file.open("a") as stream:
+            subprocess.run(["sh", ROOT / "overlay/etc/grub.d/31_vatayana"], stdout=stream, check=True)
+        if shutil.which("grub-script-check"):
+            subprocess.run(["grub-script-check", file], check=True)
+        return file.read_text()
+
+    def test_windows_on_an_older_computer_shows_the_menu(self):
+        self.assertIn("set timeout=10", self.menu("menuentry 'Windows 10 (on /dev/sda1)' --class windows $menuentry_id_option 'osprober-chain-AB12' {\n\tchainloader +1\n}\n"))
+
+    def test_otherwise_it_stays_hidden(self):
+        text = self.menu("set timeout=0\n")
+        self.assertNotIn("set timeout=10", text)
+        self.assertIn("set timeout=2", text)
+
+    def test_no_file_no_waiting(self):
+        result = subprocess.run(["sh", ROOT / "overlay/etc/grub.d/31_vatayana"], capture_output=True, text=True, timeout=10)
+        self.assertIn("set timeout=2", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

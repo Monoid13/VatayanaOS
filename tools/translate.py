@@ -16,9 +16,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows"]
+APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages"]
 CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card"}
-TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES"}
+TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS"}
 RETURNS = {"checks", "diagnose", "connections"}
 
 
@@ -74,6 +74,7 @@ def all_words():
     for app in APPS:
         found += python_words(OVERLAY / f"usr/bin/vatayana-{app}")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
+    found += python_words(OVERLAY / "usr/libexec/vatayana/before-install")
     for script in ("office", "run-exe"):
         found += re.findall(r'\$\((?:t|about) "([^"]+)"\)', (OVERLAY / f"usr/bin/vatayana-{script}").read_text())
     for file in (*(OVERLAY / "usr/share/plasma").rglob("*.qml"), *(OVERLAY / "usr/share/sddm").rglob("*.qml")):

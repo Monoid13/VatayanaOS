@@ -2,10 +2,10 @@
 Description=Update apps from Flathub every day
 
 [Timer]
-OnBootSec=20min
+# Counted from the start, so never in the first minutes. A day missed while switched off is made up for then too.
+OnBootSec=15min
 OnCalendar=daily
-Persistent=true
-RandomizedDelaySec=1h
+RandomizedDelaySec=30min
 
 [Install]
 WantedBy=timers.target

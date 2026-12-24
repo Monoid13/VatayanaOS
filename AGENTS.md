@@ -66,6 +66,7 @@ python3 tools/vm.py run /tmp/vm 'systemctl --failed; journalctl -b -p err --no-p
 python3 tools/vm.py shot /tmp/vm screen.png
 ```
 
+- `tools/measure.sh`, run inside as the administrator, shows how quick and how quiet a system is. Compare an old and a new ISO with it.
 - `start none <folder> uefi console` starts what was installed to the pretend disk.
 - `run` is the administrator. For something in a person's desktop, use their session: `sudo -u <name> XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus <command>`.
 - `run` gives up after 50 seconds; the `LIMIT` environment variable changes that. A command that takes longer keeps the console busy.
@@ -86,12 +87,17 @@ python3 tools/vm.py shot /tmp/vm screen.png
 ## Things that have gone wrong before
 
 - KWin has room for **one** typing helper: the on-screen keyboard or Fcitx (Chinese). `vatayana-keyboard` and `lock-screen-keyboard` swap them.
+- `kwriteconfig6 --notify` can end before its message is sent: 16 of 100 got lost on a busy computer. Where it matters, write first and tell KDE with `busctl --user emit`, as `vatayana_typing.py` does.
+- Fcitx would replace all keyboard layouts by its own one. `overlay/etc/xdg/fcitx5/conf` stops that. It writes its profile when it ends, so stop it before changing that file.
 - `overlay/etc/xdg/plasma-workspace/env/vatayana-keyboard.sh` is also read by the sign-in screen. Things for a signed-in person only go in `vatayana-typing.sh`.
 - KDE shortens an icon's name at each dash inside one icon set before it asks the next set. A general icon can therefore hide better ones; `link-icons` puts that right.
 - KDE puts a real computer to sleep after 15 minutes, but never a virtual one. Long jobs must prevent it.
 - `vatayana-update` must survive being cut off at any point, keep files a person has edited in `/etc`, and be able to undo itself. A version someone went back from must not come back by itself.
 - `update-everything` must receive the stop signal itself, so don't wrap it in another program in its service file.
+- The installer makes a Windows drive smaller with `--force`, even while Windows is only asleep. `ntfsresize` in `libexec/vatayana` stands in front of it and refuses.
 - Check that a KDE setting exists in the source of the version in use before adding it. Plasma 5 names often do nothing now.
+- `Nice` doesn't make a system service give way to the desktop: they're in separate groups that share the processor equally. `updates.slice` does.
+- After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 

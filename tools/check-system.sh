@@ -28,6 +28,10 @@ has "text can be read off the screen" usr/bin/tesseract
 has "local Office can be set up" usr/bin/vatayana-local-office
 has "older printers have drivers" usr/bin/hp-info
 has "a full memory won't freeze the computer" etc/systemd/system/multi-user.target.wants/earlyoom.service
+has "memory can be compressed when it gets tight" usr/lib/systemd/zram-generator.conf
+none "programs find icons quickly" "$(for t in Papirus Papirus-Dark breeze breeze-dark; do d=$ROOT/usr/share/icons/$t; [ -e "$d/icon-theme.cache" ] && [ "$(stat -c %Y "$d/icon-theme.cache")" -ge "$(stat -c %Y "$d")" ] || echo "$t"; done)"
+notifier=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$ROOT/etc/xdg/autostart/org.kde.discover.notifier.desktop")
+grep -q "^ExecStart=$notifier " "$ROOT/usr/lib/systemd/user/app-org.kde.discover.notifier@autostart.service.d/50-vatayana.conf" && [ -x "$ROOT$notifier" ]; check "news of updates still shows" $?
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
 none "slow computers get time to start every desktop helper" "$(for f in $(grep -l '^TimeoutSec=5' "$ROOT"/usr/lib/systemd/user/*.service); do [ -e "$f.d/50-vatayana.conf" ] || basename "$f"; done)"
 has "the Network app is there" usr/bin/vatayana-network
@@ -53,7 +57,7 @@ grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.deskto
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything windows-beside let-phone-in; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
 has "Vatayana updates itself" etc/systemd/system/timers.target.wants/vatayana-update.timer
 none "the list for updates matches the files" "$(cd "$ROOT" && sha256sum --quiet -c usr/share/vatayana/manifest 2>&1)"
@@ -62,13 +66,25 @@ grep -q vatayana "$ROOT/$shell/LockScreen.qml" && [ -e "$ROOT/$shell/LockScreen.
 none "nothing from the older KDE is still used" "$(grep -rlE 'PyQt5|QtGraphicalEffects|k(read|write)config5|systemsettings5|import org\.kde\.[a-z.]* 2\.[0-9]' "$ROOT"/usr/bin/vatayana-* "$ROOT/usr/share/vatayana" "$ROOT"/usr/share/plasma/plasmoids/org.vatayana.* "$ROOT/usr/share/sddm/themes/vatayana" "$ROOT/$shell")"
 none "every language is there" "$(for l in zh_CN es fr de; do [ -e "$ROOT/usr/share/locale/$l/LC_MESSAGES/vatayana.mo" ] || echo "$l"; done)"
 has "Windows beside Vatayana is noticed" etc/systemd/system/multi-user.target.wants/vatayana-windows-beside.service
+[ "$(readlink "$ROOT/usr/sbin/ntfsresize")" = ../libexec/vatayana/ntfsresize ] && [ -x "$ROOT/usr/sbin/ntfsresize.real" ]; check "a sleeping Windows is never made smaller" $?
+grep -q '^ntfs_drivers=ntfs$' "$ROOT/etc/udisks2/mount_options.conf"; check "a sleeping Windows is only opened to read" $?
+grep -q '^/usr/libexec/vatayana/before-install ' "$ROOT/usr/bin/calamares-launch-normal"; check "the installer looks at Windows first" $?
+grep -q '^grubInstall: "/usr/libexec/vatayana/start-up-files"' "$ROOT/etc/calamares/modules/bootloader.conf" && grep -q '^installEFIFallback: false' "$ROOT/etc/calamares/modules/bootloader.conf"; check "external drives get their own start-up files" $?
+[ -n "$(find "$ROOT"/usr/lib/modules/*/kernel/drivers/pci/controller -name 'vmd.ko*' 2>/dev/null)" ]; check "disks behind Intel VMD can be seen" $?
 grep -q '^GRUB_DISABLE_OS_PROBER=false' "$ROOT/etc/default/grub.d/50-vatayana.cfg" && [ -x "$ROOT/usr/bin/os-prober" ] && [ -x "$ROOT/usr/bin/efibootmgr" ]; check "the start-up menu looks for Windows" $?
 grep -q '^Name\[zh_CN\]=文件$' "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "everyday apps have plain names in other languages" $?
 none "there are no games" "$(ls "$ROOT/usr/games" 2>/dev/null; sed -n '/^Package: \(kpat\|kmines\|ksudoku\|kmahjongg\|neochat\)$/p' "$ROOT/var/lib/dpkg/status")"
 none "the installer has no donation or debug buttons" "$(grep -h '^showDonateUrl\|^[^#]*calamares -D' "$ROOT/etc/calamares/modules/welcome.conf" "$ROOT/usr/bin/calamares-launch-normal")"
 [ -e "$ROOT/usr/share/fcitx5/inputmethod/pinyin.conf" ] && [ -e "$ROOT/usr/share/applications/fcitx5-wayland-launcher.desktop" ] && [ -e "$ROOT/etc/xdg/plasma-workspace/env/vatayana-typing.sh" ]; check "Chinese can be typed" $?
+grep -q '^Allow Overriding System XKB Settings=False' "$ROOT/etc/xdg/fcitx5/conf/wayland.conf"; check "Chinese typing leaves the other keyboards alone" $?
+grep -q '^_launch=Meta+Space$' "$ROOT/etc/skel/.config/kglobalshortcutsrc" && [ -x "$ROOT/usr/libexec/vatayana/next-language" ]; check "Windows+Space goes to the next language" $?
+none "every language that can be added has its locale and its keyboard" "$(grep -v '^#' "$ROOT/usr/share/vatayana/languages" | while read -r code locale keys _; do
+    base=${locale%@*}; case $locale in *@*) at=@${locale#*@} ;; *) at= ;; esac
+    grep -qE "^$base(\.UTF-8)?$at UTF-8" "$ROOT/usr/share/i18n/SUPPORTED" && grep -qE "^  ${keys%:*} " "$ROOT/usr/share/X11/xkb/rules/evdev.lst" &&
+    { [ "$keys" = "${keys#*:}" ] || grep -qE "^  ${keys#*:} +${keys%:*}: " "$ROOT/usr/share/X11/xkb/rules/evdev.lst"; } || echo "$code"; done)"
+[ -e "$ROOT/usr/share/language-selector/data/pkg_depends" ] && [ -e "$ROOT/usr/lib/python3/dist-packages/language_support_pkgs.py" ] && [ -e "$ROOT/usr/share/iso-codes/json/iso_639-3.json" ]; check "it's known which packages belong to a language" $?
 has "OneDrive can appear in Files" usr/bin/rclone
-none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); [ -x "$ROOT/usr/bin/$p" ] || echo "$f"; done)"
+none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"
 # The last file by name wins, wherever it is.
 userns=$(for f in "$ROOT"/etc/sysctl.d/*.conf "$ROOT"/usr/lib/sysctl.d/*.conf; do echo "${f##*/} $f"; done | LC_ALL=C sort | while read -r _ f; do
     sed -n 's/^kernel\.apparmor_restrict_unprivileged_userns *= *//p' "$f"; done | tail -n 1)

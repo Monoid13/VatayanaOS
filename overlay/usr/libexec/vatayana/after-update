@@ -25,6 +25,10 @@ for timer in vatayana-update.timer vatayana-app-updates.timer vatayana-restore-p
     if systemctl is-enabled --quiet "$timer"; then systemctl start "$timer" || failed=1; fi
 done
 gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
+# Vatayana 2.0 and older had no lists for these big icon sets, which made some apps slow to open.
+for theme in /usr/share/icons/Papirus* /usr/share/icons/breeze /usr/share/icons/breeze-dark; do
+    [ -e "$theme/icon-theme.cache" ] || gtk-update-icon-cache -qf "$theme" 2>/dev/null || true
+done
 update-desktop-database -q /usr/share/applications /usr/local/share/applications 2>/dev/null || true
 
 # The start-up menu and the start-up picture are kept in /boot, so they have to be made again if they changed.

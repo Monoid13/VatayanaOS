@@ -23,7 +23,8 @@ old_kernels=$(dpkg-query -W -f '${Package} ${db:Status-Status}\n' 'linux-image-[
 
 echo "-- Taking out games and other distractions"
 apt-get -y -qq purge kpat kmines ksudoku kmahjongg neochat plasma-welcome \
-    kdegames-card-data kdegames-mahjongg-data-kf6 libkdegames6-6 libkdegames6-i18n
+    kdegames-card-data kdegames-mahjongg-data-kf6 libkdegames6-6 libkdegames6-i18n \
+    kunifiedpush libkunifiedpush1 libkunifiedpush-data          # NeoChat's helper: nothing else uses it
 
 echo "-- Installing updates"
 dpkg --add-architecture i386          # many Windows programs are 32-bit
@@ -67,7 +68,8 @@ find /usr/share/icons/Papirus* -type l \( -lname 'folder-blue*' -o -lname 'user-
     yellow=$(readlink "$link" | sed 's/-blue/-yellow/')
     if [ -e "$(dirname "$link")/$yellow" ]; then ln -sf "$yellow" "$link"; fi
 done
-rm -f /usr/share/icons/Papirus*/icon-theme.cache
+# These lists tell other programs than KDE's which icons there are. Without them, each looks through 100,000 files at every start.
+for theme in /usr/share/icons/Papirus* /usr/share/icons/breeze /usr/share/icons/breeze-dark; do gtk-update-icon-cache -qf "$theme"; done
 
 echo "-- Keeping LibreOffice from announcing what's new"
 office=$(dpkg-query -W -f '${Version}' libreoffice-common | sed 's/^[0-9]*://; s/^\([0-9]*\.[0-9]*\).*/\1/')

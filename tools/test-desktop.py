@@ -4,8 +4,8 @@ import runpy
 import sys
 from unittest.mock import patch
 
-from PyQt6.QtCore import QCoreApplication, QEvent
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt6.QtCore import QCoreApplication, QEvent, Qt
+from PyQt6.QtWidgets import QApplication, QLineEdit, QListWidget, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_ui as ui
@@ -17,7 +17,7 @@ if language != "en":
 print(language, ui._("Updates"))
 
 for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office", "Window"),
-                    ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("updates", "Updates")]:
+                    ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("languages", "Languages"), ("updates", "Updates")]:
     module = runpy.run_path("/usr/bin/vatayana-" + suffix)
     if suffix == "network":
         # The desktop can be translated, but the states we parse must stay in English.
@@ -44,6 +44,17 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
         window.count.waitForFinished(30000)
         app.processEvents()
         assert window.waiting is not None and window.waiting >= 0
+    if suffix == "languages":
+        assert window.person.table["ja"].engine == "mozc"
+        window.show_search()
+        search, results = window.findChildren(QLineEdit)[-1], window.findChildren(QListWidget)[-1]
+        for text, code in (("japanese", "ja"), ("日本", "ja"), ("pinyin", "zh_CN"), ("espan", "es"), ("french can", "fr_CA")):
+            search.setText(text)
+            assert results.currentItem().data(Qt.ItemDataRole.UserRole) == code, text
+        window.show_choice("ja")
+        assert {"typing", "words"} <= set(window.boxes) and window.boxes["typing"].isChecked()
+        assert not window.desktop_box.isChecked()
+        assert not window.grab().isNull()
     if suffix == "network":
         assert window.job.wait(5000)
         app.processEvents()

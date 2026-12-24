@@ -84,6 +84,9 @@ say "3. Updating the system and adding Vatayana"
 # putting it back.
 lock=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml
 chroot root dpkg-divert --quiet --local --rename --divert "${lock%.qml}.kde.qml" --add "$lock"
+# The same for ntfsresize: ours looks first whether Windows is really shut down.
+chroot root dpkg-divert --quiet --local --rename --divert /usr/sbin/ntfsresize.real --add /usr/sbin/ntfsresize
+ln -s ../libexec/vatayana/ntfsresize root/usr/sbin/ntfsresize
 # Copy the overlay in, always owned by the administrator and never writable by
 # others, whoever owns the files here. Existing folders, and shortcuts to
 # folders, are left as they are.
@@ -121,9 +124,14 @@ sed -i 's/^branding: .*/branding: vatayana/' root/etc/calamares/settings.conf
 sed -i 's/"kubuntu_boot"/"vatayana_boot"/; s/"kubuntu_2604"/"vatayana"/' root/etc/calamares/modules/partition.conf
 sed -i '/^showDonateUrl/d; s/requiredStorage:.*/requiredStorage:    25/; s/requiredRam:.*/requiredRam:        2/' \
     root/etc/calamares/modules/welcome.conf
-# No "Debug" button, and only one installer at a time however often it's clicked.
-sed -i 's/^calamares -D8;*$/pgrep -x calamares > \/dev\/null || calamares/' root/usr/bin/calamares-launch-normal
-grep -q '^pgrep -x calamares' root/usr/bin/calamares-launch-normal
+# No "Debug" button, and only one installer at a time however often it's clicked. First it says what could go wrong
+# with Windows. Only a "Not now" there (3) keeps the installer from opening, never a mistake in our check.
+sed -i 's#^calamares -D8;*$#if pgrep -x "calamares|before-install" > /dev/null; then exit; fi\n/usr/libexec/vatayana/before-install || [ $? != 3 ] || exit 0\ncalamares#' root/usr/bin/calamares-launch-normal
+grep -q '^/usr/libexec/vatayana/before-install' root/usr/bin/calamares-launch-normal
+# An external drive gets all of its own start-up files. And the installer must not put its own over Ubuntu's in
+# EFI/BOOT: with Secure Boot, computers refuse those.
+sed -i 's|^grubInstall:.*|grubInstall: "/usr/libexec/vatayana/start-up-files"|' root/etc/calamares/modules/bootloader.conf
+echo 'installEFIFallback: false' >> root/etc/calamares/modules/bootloader.conf
 sed -i '/^\(Name\|GenericName\|Comment\)/s/Kubuntu 26.04/Vatayana/; s/Kubuntu/Vatayana/g; s/^Icon=.*/Icon=system-software-install/' \
     root/usr/share/applications/kubuntu-calamares.desktop
 sed -i 's|^Exec=.*|Exec=/usr/libexec/vatayana/start-live|' root/usr/share/wayland-sessions/kubuntu-live-environment.desktop

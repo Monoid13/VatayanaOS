@@ -11,4 +11,5 @@ ConditionPathExists=!/cdrom/casper
 Type=oneshot
 ExecStart=/usr/bin/flatpak update --system --noninteractive --assumeyes
 Nice=15
+Slice=updates.slice
 IOSchedulingClass=idle

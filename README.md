@@ -33,7 +33,7 @@ You can also [build it yourself](#building-the-iso).
 - **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker, and an on-screen keyboard that works with a mouse or a touchscreen.
 - **Restore points:** make one before a change to the system, and go back to it if something goes wrong. There are also scheduled backups of your own files.
 - **A PIN or a fingerprint** instead of your password when you sign in or unlock the screen. [See below](#pin-and-fingerprint).
-- **Five languages:** English, Simplified Chinese (简体中文, with Pinyin typing), Spanish, French and German. [See below](#languages).
+- **Languages, as on Windows:** five are ready to use (English, Simplified Chinese with Pinyin, Spanish, French and German), and about 85 more can be added in **Languages**: typing, the words on the screen, spelling, and Copy Text. Windows+Space goes from one to the next. [See below](#languages).
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
 - **Printers and spelling, ready to use.** Drivers for most printers and a British English spelling checker are already installed.
@@ -110,9 +110,11 @@ Open **Sign-in options** from the Start menu.
 
 ## Languages
 
-Choose one in **Settings, Region & Language**, or in the installer. Vatayana's own apps are translated, and so are most of the others. The manual is in English and Chinese.
+Open **Languages** from the Start menu to add one and to choose what to install of it, or to have the whole desktop in it. Chinese (Pinyin, Zhuyin, Cangjie), Japanese, Korean and Vietnamese are typed with Fcitx, and the others with a keyboard layout. Which packages belong to a language comes from Ubuntu's own list.
 
-The translations haven't been checked by people who speak these languages every day. Corrections are welcome: each language is one file in `po/`. To add a language, copy a file there, translate it, and add its packages to `overlay/usr/share/vatayana/packages`.
+Vatayana's own few apps are in English, Simplified Chinese, Spanish, French and German. In any other language they stay in English, while KDE, Files, Firefox and LibreOffice change. KDE itself isn't translated into every language: **Languages** says so. The manual is in English and Chinese.
+
+The translations haven't been checked by people who speak these languages every day. Corrections are welcome: each language is one file in `po/`. To translate Vatayana's own apps into another one, copy a file there, translate it, and add its packages to `overlay/usr/share/vatayana/packages`.
 
 ## Updates
 
@@ -170,7 +172,7 @@ An ISO gets out of date from the day it's made. Installed computers fetch securi
 
 ## Testing before a build
 
-Run `tools/test-docker.sh` from Linux with Docker. It builds two test images and mounts this checkout read-only. The containers run offline once the images are built. They check the updater, its signatures, rollback, what Office on this computer may see, package dependencies, desktop apps in five languages, and packing and joining a small test ISO.
+Run `tools/test-docker.sh` from Linux with Docker. It builds two test images and mounts this checkout read-only. The containers run offline once the images are built. They check the updater, its signatures, rollback, what Office on this computer may see, package dependencies, adding and removing languages, desktop apps in five languages, and packing and joining a small test ISO.
 
 The test ISO contains only the overlay. Booting, installing and testing hardware still need the full ISO. For a boot test in a virtual machine, see `tools/test-boot.sh`.
 
@@ -233,7 +235,7 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | Alt+Print Screen | Picture of one window |
 | Windows+Shift+R | Record part of the screen |
 | Windows+Shift+T | Copy text from the screen |
-| Windows+Space | Next keyboard language |
+| Windows+Space | Next language to type in |
 | Windows+Ctrl+O | On-screen keyboard |
 
 ## What's in this folder

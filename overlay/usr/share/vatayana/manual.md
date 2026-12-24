@@ -19,7 +19,7 @@ You can put all of Vatayana on an external SSD, and start different computers fr
 2. Safest: unplug the computer's own drive first, if you can. Otherwise be careful with the next two steps.
 3. In the installer, choose the external drive at the top of the **Partitions** page. **Erase disk** erases all of it.
 4. Check that **Bootloader location**, if it's shown, is the external drive too.
-5. To start from it, plug it in and choose it in the boot menu, as you did with the USB stick.
+5. To start from it, plug it in and choose it in the boot menu, as you did with the USB stick. Installing doesn't change what the computer itself starts.
 
 ## Windows and Vatayana together
 
@@ -28,25 +28,41 @@ You can have both on one computer, and choose at each start.
 **First, in Windows:**
 
 1. Copy your important files to another disk. Changing the size of a disk's parts is usually fine, but not always.
-2. Check for drive encryption: search Windows' Settings for **Device encryption** or **BitLocker**. If it's on, save the recovery key (from account.microsoft.com/devices/recoverykey) somewhere outside this computer. Then turn it off and wait until it has finished. You can turn it on again afterwards.
+2. Check for drive encryption: search Windows' Settings for **Device encryption** or **BitLocker**. If it's on, save the recovery key (from account.microsoft.com/devices/recoverykey) somewhere outside this computer. Then turn it off and wait until it has finished. Most Windows versions let you turn it on again afterwards. You can also leave it on: see below.
 3. Turn off Fast Startup: **Control Panel → Power Options → Choose what the power buttons do → Change settings that are currently unavailable**. Untick **Turn on fast startup**. With it on, Windows only half shuts down, and its files can't be changed safely from Vatayana.
 4. Make room: right-click Start, open **Disk Management**, right-click **C:** and choose **Shrink Volume**. Free at least 40 GB (40000 MB), or 100 GB if you want to use Vatayana every day. Leave the new space empty.
-5. Shut down Windows.
+5. Choose **Shut down**. Don't let Windows sleep or hibernate.
 
 **Then install Vatayana:**
 
-1. Start from the USB stick, and open **Install Vatayana**.
+1. Start from the USB stick, and open **Install Vatayana**. If something about Windows needs your attention first, it says so before anything is changed.
 2. On the **Partitions** page, choose **Replace a partition**, and click the empty space in the **Current** bar. Don't choose **Erase disk**: that deletes Windows.
-3. Read the **Summary** page before you go on. It should only create new partitions, and not delete any.
+3. Read the **Summary** page before you go on. It should only create new partitions, and not delete any. Windows' own small partitions, such as recovery, stay as they are.
 
 **Using both:**
 
 - A menu at each start asks which one you want. After 10 seconds it starts Vatayana.
 - In Vatayana, search the Start menu for **Restart into Windows**. Some older computers don't have it: restart, and choose Windows in the menu. In Windows, just restart.
-- Your Windows files are in **Files**, under **Devices**. Windows can't open Vatayana's files without extra software.
-- Both show the right time. If one doesn't after the clocks change in spring or autumn, let it go online for a minute.
-- If the computer starts Windows without asking, often after a big Windows update, open the computer's boot menu (F12, F9, F8 or Esc) and choose **ubuntu**. To make it stay, put **ubuntu** first in the computer's firmware settings.
+- Your Windows files are in **Files**, under **Devices**. If you can open them but not change them, Windows isn't fully shut down: turn off Fast Startup, as above. Windows can't open Vatayana's files without extra software.
+- Both show the right time. If one doesn't after the clocks change in spring or autumn, let it go online for a minute. If you had set Windows itself to world time (UTC), open **Terminal** in Vatayana and run `sudo timedatectl set-local-rtc 0`.
 - If Windows asks for a BitLocker recovery key, use the one you saved.
+- With two Windows on one disk, choose Windows in the menu. Windows then asks which of the two.
+
+**If Windows' drive stays encrypted:**
+
+- Make room with Windows' **Disk Management**, as above. Vatayana can't change the size of an encrypted drive. In the installer, never choose the part called **BitLocker**: that deletes Windows.
+- Start Windows with **Restart into Windows**, or from the computer's own boot menu. If you choose it in Vatayana's menu, Windows notices that something else started first, and can ask for the recovery key each time.
+
+**If the computer starts Windows without asking,** often after a big Windows update:
+
+1. Open the computer's boot menu (F12, F9, F8 or Esc) and choose **ubuntu**: that's Vatayana. If it isn't there, choose the line with the name of the disk.
+2. To make it stay, open **Terminal** in Vatayana and run `sudo /usr/libexec/vatayana/windows-beside first`. Or put **ubuntu** first in the computer's firmware settings.
+3. On an Acer, press F2 while it starts. Under **Main**, turn on **F12 Boot Menu**. Some Acers only keep **ubuntu** after you've set a supervisor password, and then chosen `EFI/ubuntu/shimx64.efi` under **Security → Select an UEFI file as trusted**.
+
+**If the installer doesn't show the computer's disk:**
+
+- The computer may hide it with Intel RST, also called RAID or Optane. Don't just switch it to AHCI: Windows then often doesn't start any more. Save the recovery key, and read [what Ubuntu says about RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) first.
+- If the firmware settings say **VMD**, leave it on. Vatayana can use disks behind it.
 
 ## The desktop
 
@@ -56,8 +72,30 @@ You can have both on one computer, and choose at each start.
 - **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
 - **Write a quick note:** open **Text Editor**.
 - **Type without a keyboard:** open **On-Screen Keyboard**. It works with a mouse or a touchscreen, and there's a button for it on the sign-in and lock screens too.
+- **Type in Chinese, Japanese or another language:** see **Languages** below.
 - **Change the look:** open **Welcome** and choose **Look**. There are three layouts, light and dark, and eight colours.
 - **Right-click** the desktop, the taskbar or a file to see what you can do with it.
+
+## Languages
+
+Open **Languages** from the Start menu, or **Welcome → Keyboard → Languages**.
+
+1. Press **Add a language** and search for it, for example "Chinese", "pinyin" or "中文".
+2. Tick what you want of it: typing, the words in menus and windows, spelling, reading it with Copy Text. The sizes show what has to be downloaded. You need the internet and your password for that.
+3. Press Windows+Space until its name appears, and type. The taskbar shows the language you're in.
+
+| To type | Do this |
+|---|---|
+| Chinese (simplified) | Type pinyin, such as `nihao`. Space takes the first word, and a number takes another |
+| Chinese (traditional) | Taiwan: the Zhuyin keys. Hong Kong: Cangjie |
+| Japanese | Type `nihon`, press Space to choose, and Enter |
+| Korean | The keys are placed as on a Korean keyboard |
+| Vietnamese | Telex: `tieengs` gives "tiếng" |
+
+- **To have the whole desktop in another language,** press **Use for the desktop** next to it, then sign out and in again. Vatayana's own few apps (Welcome, Updates and so on) speak English, German, Spanish, French and simplified Chinese. In other languages they stay in English.
+- **To remove a language,** press **Remove**. What came with Vatayana, or is still needed by another language, stays.
+- There's room for four keyboard layouts at once. Chinese, Japanese, Korean and Vietnamese don't count.
+- If Firefox was open, restart it to get the new spelling. Windows apps can be typed in after you've signed out and in once.
 
 ## Handy keys
 
@@ -74,7 +112,7 @@ You can have both on one computer, and choose at each start.
 | Windows+Shift+R | Record part of the screen; the same keys stop it |
 | Windows+Shift+T | Copy text out of a picture or video |
 | Windows+. | Emoji |
-| Windows+Space | Switch the keyboard language |
+| Windows+Space | Next language to type in |
 | Windows+Ctrl+O | On-screen keyboard |
 | Ctrl+Shift+Esc | See what's running, and close what's stuck |
 
@@ -157,4 +195,19 @@ If that doesn't help, [describe the problem here](https://github.com/Monoid13/Va
 
 ## Taking Vatayana off again
 
-Start the computer from a USB stick with another system on it (Microsoft's Media Creation Tool makes one for Windows), and let its installer replace Vatayana. Copy your files to another disk first.
+Copy your files to another disk first.
+
+**If there's no Windows beside it:** start the computer from a USB stick with another system on it (Microsoft's Media Creation Tool makes one for Windows), and let its installer replace Vatayana.
+
+**If you want to keep the Windows beside it,** do this in Windows, in this order:
+
+1. If the drive is encrypted, save the recovery key outside this computer.
+2. Search for **cmd**, right-click **Command Prompt** and choose **Run as administrator**. Type `bcdedit /set {fwbootmgr} displayorder {bootmgr} /addfirst` and press Enter. This puts Windows first.
+3. Restart. **Only go on if Windows starts by itself, without Vatayana's menu.** On an older computer that uses BIOS, it won't: Windows' own start-up code has to be put back from a Windows USB stick first (`bootrec /fixmbr`).
+4. Open the Command Prompt like that again, and run these four lines. They take away Vatayana's start-up files, and put Windows' own back in the place computers try last:
+   - `mountvol S: /S`
+   - `copy /y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi`
+   - `rd /s /q S:\EFI\ubuntu`
+   - `mountvol S: /D`
+5. Open **Disk Management**. Right-click Vatayana's partition and choose **Delete Volume**. It's the one as big as the room you made, without a letter. Leave the ones called **EFI System Partition** and **Recovery Partition**.
+6. Right-click **C:** and choose **Extend Volume** to get the room back.

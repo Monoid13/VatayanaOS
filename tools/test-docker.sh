@@ -58,6 +58,7 @@ export LC_ALL=C.UTF-8
 python3 tools/test-update.py -v
 python3 tools/test-files.py
 python3 tools/test-office.py -v
+python3 tools/test-dual-boot.py -v
 for file in po/*.po; do msgfmt -o /dev/null --check-format "$file"; done
 desktop-file-validate overlay/usr/share/applications/*.desktop overlay/etc/xdg/autostart/*.desktop
 find overlay -name '*.qml' -print > /tmp/qml
@@ -66,6 +67,12 @@ shellcheck -S error build.sh customise.sh tools/*.sh $(grep -rl '^#!/bin/sh' ove
 apt-get -s --no-install-recommends install $(sed 's/#.*//' overlay/usr/share/vatayana/packages) >/tmp/packages
 grep 'newly installed' /tmp/packages
 SYSTEM
+
+# Its own container: it replaces the package sources by pretend ones.
+run vatayana-test:26.04 <<'LANGUAGES'
+export LC_ALL=C.UTF-8
+python3 tools/test-languages.py -v
+LANGUAGES
 
 run vatayana-test:26.04 <<'DESKTOP'
 export LC_ALL=C.UTF-8 QT_QPA_PLATFORM=offscreen

@@ -76,9 +76,6 @@ msgstr "Bild von einem Fenster"
 msgid "Copy text from the screen"
 msgstr "Text vom Bildschirm kopieren"
 
-msgid "Next keyboard language"
-msgstr "Nächste Tastatursprache"
-
 msgid "On-screen keyboard"
 msgstr "Bildschirmtastatur"
 
@@ -264,18 +261,6 @@ msgstr "Uhr"
 
 msgid "Alarms, timers and a stopwatch."
 msgstr "Wecker, Timer und Stoppuhr."
-
-msgid "Language of the system"
-msgstr "Sprache des Systems"
-
-msgid "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change."
-msgstr "Vereinfachtes Chinesisch, Spanisch, Französisch und Deutsch sind einsatzbereit. Melden Sie sich ab und wieder an, um die Änderung zu sehen."
-
-msgid "Language and layout"
-msgstr "Sprache und Tastaturbelegung"
-
-msgid "Add other languages. Windows+Space switches between them."
-msgstr "Fügen Sie weitere Sprachen hinzu. Windows+Leertaste wechselt zwischen ihnen."
 
 msgid "Type with the mouse or a touchscreen. Windows+Ctrl+O."
 msgstr "Tippen Sie mit der Maus oder einem Touchscreen. Windows+Strg+O."
@@ -1221,3 +1206,228 @@ msgstr "Datenträgerabbild öffnen"
 
 msgid "Security fixes for this version end in April 2029. Install the newest Vatayana before then."
 msgstr "Sicherheitsupdates für diese Version enden im April 2029. Installieren Sie vorher das neueste Vatayana."
+
+msgid "If Windows is encrypted (BitLocker), always start it from here. From the start-up menu, it can ask for its recovery key."
+msgstr "Wenn Windows verschlüsselt ist (BitLocker), starten Sie es immer von hier aus. Aus dem Auswahlmenü beim Start kann es nach dem Wiederherstellungsschlüssel fragen."
+
+msgid "A disk is hidden"
+msgstr "Ein Datenträger ist versteckt"
+
+msgid "This computer hides a disk with Intel RST (also called RAID or Optane), so Vatayana can't use it. Don't just change that in the computer's settings: Windows may not start any more. The manual explains it."
+msgstr "Dieser Computer versteckt einen Datenträger hinter Intel RST (auch RAID oder Optane genannt), deshalb kann Vatayana ihn nicht verwenden. Ändern Sie das nicht einfach in den Einstellungen des Computers: Windows startet dann vielleicht nicht mehr. Das Handbuch erklärt es."
+
+msgid "No disk was found"
+msgstr "Kein Datenträger gefunden"
+
+msgid "Vatayana can't see a disk of 25 GB or more to install on. The computer's settings may hide it with Intel RST, RAID or VMD. The manual explains what to do."
+msgstr "Vatayana sieht keinen Datenträger ab 25 GB für die Installation. Vielleicht verstecken ihn die Einstellungen des Computers mit Intel RST, RAID oder VMD. Das Handbuch erklärt, was zu tun ist."
+
+msgid "Two disks work as one"
+msgstr "Zwei Datenträger arbeiten als einer"
+
+msgid "They're an Intel RAID, which Vatayana doesn't know. Don't install on either of them: that would ruin both."
+msgstr "Sie sind ein Intel-RAID, das Vatayana nicht kennt. Installieren Sie auf keinem der beiden: Das würde beide zerstören."
+
+msgid "Windows' drive is encrypted"
+msgstr "Das Windows-Laufwerk ist verschlüsselt"
+
+msgid "Vatayana can't make room on it. In Windows, save the recovery key outside this computer, and turn off Device encryption or BitLocker. Or leave it on, and make room with Windows' own Disk Management. In the installer, use only empty space: replacing the part called BitLocker deletes Windows."
+msgstr "Vatayana kann darauf keinen Platz schaffen. Speichern Sie in Windows den Wiederherstellungsschlüssel außerhalb dieses Computers, und schalten Sie die Geräteverschlüsselung oder BitLocker aus. Oder lassen Sie sie an und schaffen Sie Platz mit der Datenträgerverwaltung von Windows. Verwenden Sie im Installationsprogramm nur leeren Platz: Wird der Teil namens BitLocker ersetzt, ist Windows gelöscht."
+
+msgid "Windows isn't fully shut down"
+msgstr "Windows ist nicht ganz heruntergefahren"
+
+msgid "Changing its drive now would damage it. Start Windows, turn off Fast Startup, and choose Shut down. The manual shows where."
+msgstr "Änderungen an seinem Laufwerk würden es jetzt beschädigen. Starten Sie Windows, schalten Sie den Schnellstart aus und wählen Sie Herunterfahren. Das Handbuch zeigt, wo."
+
+msgid "Windows wants to check its drive"
+msgstr "Windows möchte sein Laufwerk prüfen"
+
+msgid "Start Windows and let it finish. Then shut it down and come back."
+msgstr "Starten Sie Windows und lassen Sie es fertig prüfen. Fahren Sie es dann herunter und kommen Sie wieder."
+
+msgid "The start-up partition is almost full"
+msgstr "Die Startpartition ist fast voll"
+
+msgid "Vatayana's start-up files need 10 MB on it. Without that, installing beside Windows stops before it's finished."
+msgstr "Die Startdateien von Vatayana brauchen dort 10 MB. Sonst bricht die Installation neben Windows ab, bevor sie fertig ist."
+
+msgid "No place for another partition"
+msgstr "Kein Platz für eine weitere Partition"
+
+msgid "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. To keep Windows, put Vatayana on another disk."
+msgstr "Diese ältere Art von Datenträger (MBR) kann vier enthalten, und alle sind belegt. Leerer Platz darauf hilft nicht. Um Windows zu behalten, installieren Sie Vatayana auf einem anderen Datenträger."
+
+msgid "The USB stick was started the older way"
+msgstr "Der USB-Stick wurde auf die ältere Art gestartet"
+
+msgid "Windows here uses UEFI. Restart, open the boot menu, and choose the line for the stick that says UEFI. Otherwise you can't choose between the two."
+msgstr "Windows verwendet hier UEFI. Starten Sie neu, öffnen Sie das Bootmenü und wählen Sie die Zeile für den Stick, in der UEFI steht. Sonst können Sie nicht zwischen beiden wählen."
+
+msgid "The USB stick was started the newer way"
+msgstr "Der USB-Stick wurde auf die neuere Art gestartet"
+
+msgid "Windows here uses the older BIOS way. Restart, open the boot menu, and choose the line for the stick that doesn't say UEFI. Otherwise you can't choose between the two."
+msgstr "Windows verwendet hier noch das ältere BIOS. Starten Sie neu, öffnen Sie das Bootmenü und wählen Sie die Zeile für den Stick ohne UEFI. Sonst können Sie nicht zwischen beiden wählen."
+
+msgid "Before you install"
+msgstr "Vor der Installation"
+
+msgid "Go on"
+msgstr "Weiter"
+
+msgid "Nothing has been changed yet. Please read this first:"
+msgstr "Noch wurde nichts geändert. Bitte lesen Sie zuerst:"
+
+msgid "The steps are in the manual, under “Windows and Vatayana together”."
+msgstr "Die Schritte stehen im Handbuch unter „Windows and Vatayana together“."
+
+msgid "Next language to type in"
+msgstr "Nächste Sprache zum Schreiben"
+
+msgid "Languages"
+msgstr "Sprachen"
+
+msgid "Type in Chinese, Japanese and many others, or have the whole desktop in another language."
+msgstr "Auf Chinesisch, Japanisch und in vielen anderen Sprachen schreiben oder den ganzen Desktop in einer anderen Sprache nutzen."
+
+msgid "Display language: the words in menus and windows"
+msgstr "Anzeigesprache: die Wörter in Menüs und Fenstern"
+
+msgid "Typing"
+msgstr "Schreiben"
+
+msgid "Spelling, in LibreOffice and Firefox"
+msgstr "Rechtschreibung in LibreOffice und Firefox"
+
+msgid "Copy Text: reading it from pictures"
+msgstr "Text kopieren: aus Bildern lesen"
+
+msgid "Extra fonts. The usual ones are already here."
+msgstr "Zusätzliche Schriften. Die üblichen sind schon da."
+
+msgid "Add a language to type in it, or to have the whole desktop in it. Windows+Space goes from one to the next while you type."
+msgstr "Eine Sprache hinzufügen, um darin zu schreiben oder den ganzen Desktop darin zu nutzen. Mit Windows+Leertaste geht es beim Schreiben von einer zur nächsten."
+
+msgid "More"
+msgstr "Mehr"
+
+msgid "Keyboards"
+msgstr "Tastaturen"
+
+msgid "Choose another layout for a language, or change their order."
+msgstr "Eine andere Belegung für eine Sprache wählen oder die Reihenfolge ändern."
+
+msgid "Dates, numbers and money"
+msgstr "Datum, Zahlen und Geld"
+
+msgid "How they're written, whatever language the desktop is in."
+msgstr "Wie sie geschrieben werden, egal in welcher Sprache der Desktop ist."
+
+msgid "Search, for example: Japanese or 日本語"
+msgstr "Suchen, zum Beispiel: Japanisch oder 日本語"
+
+msgid "Use it for the desktop, from the next time you sign in"
+msgstr "Ab der nächsten Anmeldung für den Desktop verwenden"
+
+msgid "Write dates, numbers and money its way too"
+msgstr "Auch Datum, Zahlen und Geld so schreiben, wie es dort üblich ist"
+
+msgid "Waiting for your password…"
+msgstr "Warten auf das Passwort …"
+
+msgid "Add a language"
+msgstr "Sprache hinzufügen"
+
+msgid "It couldn't be found out what belongs to this language. Try again in a minute."
+msgstr "Was zu dieser Sprache gehört, ließ sich nicht feststellen. Versuchen Sie es in einer Minute erneut."
+
+msgid "nothing to download"
+msgstr "nichts herunterzuladen"
+
+msgid "Choose what you want of it."
+msgstr "Wählen Sie, was Sie davon möchten."
+
+msgid "As the desktop's language it changes KDE, Files, Firefox and LibreOffice. Vatayana's own few apps stay in English."
+msgstr "Als Sprache des Desktops ändert sie KDE, Dateien, Firefox und LibreOffice. Die wenigen eigenen Apps von Vatayana bleiben auf Englisch."
+
+msgid "The desktop's language couldn't be changed."
+msgstr "Die Sprache des Desktops ließ sich nicht ändern."
+
+msgid "{language} was removed."
+msgstr "Entfernt: {language}."
+
+msgid "There's no internet, so nothing was installed. Connect to the internet and try again."
+msgstr "Es gibt kein Internet, deshalb wurde nichts installiert. Verbinden Sie sich mit dem Internet und versuchen Sie es erneut."
+
+msgid "The language of the desktop."
+msgstr "Die Sprache des Desktops."
+
+msgid "You can type in it."
+msgstr "Sie können darin schreiben."
+
+msgid "Installed on this computer."
+msgstr "Auf diesem Computer installiert."
+
+msgid "Use for the desktop"
+msgstr "Für den Desktop"
+
+msgid "size not known yet"
+msgstr "Größe noch nicht bekannt"
+
+msgid "The desktop itself hasn't been translated into this language. You can type in it, and some apps speak it."
+msgstr "Der Desktop selbst ist nicht in diese Sprache übersetzt. Schreiben geht, und manche Apps gibt es in dieser Sprache."
+
+msgid "There's only room for {number} keyboards. Remove a language first."
+msgstr "Es ist nur Platz für {number} Tastaturen. Entfernen Sie zuerst eine Sprache."
+
+msgid "{language} is ready. Press Windows+Space until its name appears, then type."
+msgstr "{language} ist bereit. Drücken Sie Windows+Leertaste, bis der Name erscheint, und schreiben Sie."
+
+msgid "{language} is ready."
+msgstr "{language} ist bereit."
+
+msgid "Use {language} for the desktop, from the next time you sign in?"
+msgstr "Ab der nächsten Anmeldung {language} für den Desktop verwenden?"
+
+msgid "There isn't enough room on the disk, so nothing was installed."
+msgstr "Auf der Festplatte ist nicht genug Platz, deshalb wurde nichts installiert."
+
+msgid "It didn't work. Try again later. If it still doesn't, open Updates and press Update now first."
+msgstr "Das hat nicht geklappt. Versuchen Sie es später erneut. Wenn es dann noch nicht geht, öffnen Sie zuerst „Updates“ und drücken Sie „Jetzt aktualisieren“."
+
+msgid "Adding {language}…"
+msgstr "{language} wird hinzugefügt …"
+
+msgid "The desktop changes when you sign out and in again."
+msgstr "Der Desktop ändert sich nach dem Ab- und wieder Anmelden."
+
+msgid "Remove {language}?"
+msgstr "{language} entfernen?"
+
+msgid "Removing {language}…"
+msgstr "{language} wird entfernt …"
+
+msgid "Installing…"
+msgstr "Wird installiert …"
+
+msgid "Downloading…"
+msgstr "Wird heruntergeladen …"
+
+msgid "Waiting for another installation to finish…"
+msgstr "Eine andere Installation läuft noch …"
+
+msgid "Getting ready…"
+msgstr "Wird vorbereitet …"
+
+msgid "Type in other languages, and choose the desktop's language"
+msgstr "In anderen Sprachen schreiben und die Sprache des Desktops wählen"
+
+msgid "Next Language"
+msgstr "Nächste Sprache"
+
+msgid "Go to the next language you type in"
+msgstr "Zur nächsten Sprache wechseln, in der geschrieben wird"
+
+msgid "Sign out"
+msgstr "Abmelden"

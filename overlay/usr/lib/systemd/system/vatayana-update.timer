@@ -2,10 +2,10 @@
 Description=Update Vatayana every day
 
 [Timer]
+# Counted from the start, so never in the first minutes. A day missed while switched off is made up for then too.
 OnBootSec=10min
 OnCalendar=daily
-Persistent=true
-RandomizedDelaySec=1h
+RandomizedDelaySec=30min
 
 [Install]
 WantedBy=timers.target

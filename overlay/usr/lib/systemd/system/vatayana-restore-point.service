@@ -11,6 +11,7 @@ Type=oneshot
 ExecStart=/usr/libexec/vatayana/restore-point
 Environment=HOME=/root
 Nice=19
+Slice=updates.slice
 CPUSchedulingPolicy=idle
 IOSchedulingClass=idle
 # Timeshift opens the disk a second time. This keeps that out of Files.
