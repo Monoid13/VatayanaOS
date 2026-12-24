@@ -89,7 +89,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - `overlay/etc/xdg/plasma-workspace/env/vatayana-keyboard.sh` is also read by the sign-in screen. Things for a signed-in person only go in `vatayana-typing.sh`.
 - KDE shortens an icon's name at each dash inside one icon set before it asks the next set. A general icon can therefore hide better ones; `link-icons` puts that right.
 - KDE puts a real computer to sleep after 15 minutes, but never a virtual one. Long jobs must prevent it.
-- `vatayana-update` must survive being cut off at any point, keep files a person has edited in `/etc`, and be able to undo itself.
+- `vatayana-update` must survive being cut off at any point, keep files a person has edited in `/etc`, and be able to undo itself. A version someone went back from must not come back by itself.
 - `update-everything` must receive the stop signal itself, so don't wrap it in another program in its service file.
 - Check that a KDE setting exists in the source of the version in use before adding it. Plasma 5 names often do nothing now.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.

@@ -550,8 +550,8 @@ msgstr "2. Wählen Sie Ihre Office-Lizenz"
 msgid "Before you start"
 msgstr "Bevor Sie beginnen"
 
-msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open the files in your home folder, and so can anything else that runs in that Windows.\n• Your account will be allowed to use Docker. Programs you run could then change the system without asking for your password."
-msgstr "• Sie brauchen eigene Lizenzen: Windows 11 Pro (Home reicht nicht) und Microsoft 365. Für beide gelten Microsofts Bedingungen.\n• Es dauert etwa eine Stunde und braucht rund 50 GB.\n• Office kann die Dateien in Ihrem persönlichen Ordner öffnen, ebenso alles andere, was in diesem Windows läuft.\n• Ihr Konto darf dann Docker verwenden. Programme, die Sie starten, könnten das System ändern, ohne nach Ihrem Passwort zu fragen."
+msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open and change what's in Documents, Desktop, Downloads and OneDrive, and on a USB drive when you open a file from it. So can anything else that runs in that Windows.\n• Your account will be allowed to use Docker, until you remove Office here. Any program you run could then take over the whole computer without asking for your password. If that worries you, use the web versions."
+msgstr "• Sie brauchen eigene Lizenzen: Windows 11 Pro (Home reicht nicht) und Microsoft 365. Für beide gelten Microsofts Bedingungen.\n• Es dauert etwa eine Stunde und braucht rund 50 GB.\n• Office kann öffnen und ändern, was in Dokumente, Schreibtisch, Downloads und OneDrive liegt, und was auf einem USB-Stick ist, wenn Sie eine Datei davon öffnen. Alles andere, was in diesem Windows läuft, kann das auch.\n• Ihr Konto darf dann Docker verwenden, bis Sie Office hier wieder entfernen. Jedes Programm, das Sie starten, könnte dann den ganzen Computer übernehmen, ohne nach Ihrem Passwort zu fragen. Wenn Ihnen das Sorgen macht, nehmen Sie die Webversionen."
 
 msgid "Starting"
 msgstr "Wird gestartet"
@@ -667,6 +667,9 @@ msgstr "WinApps konnte nicht heruntergeladen werden. Prüfen Sie Ihre Internetve
 msgid "Windows stopped before it was ready."
 msgstr "Windows wurde beendet, bevor es bereit war."
 
+msgid "Your account can still use Docker. To change that, open Terminal and run:"
+msgstr "Ihr Konto kann Docker weiterhin verwenden. Um das zu ändern, öffnen Sie das Terminal und geben Sie ein:"
+
 msgid "Windows couldn't be removed."
 msgstr "Windows konnte nicht entfernt werden."
 
@@ -769,8 +772,8 @@ msgstr "Die beiden PINs stimmen nicht überein."
 msgid "Couldn't open {app}."
 msgstr "{app} konnte nicht geöffnet werden."
 
-msgid "Office can only open files in your home folder or on a USB drive. Copy this one there first."
-msgstr "Office kann nur Dateien in Ihrem persönlichen Ordner oder auf einem USB-Stick öffnen. Kopieren Sie diese zuerst dorthin."
+msgid "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first."
+msgstr "Office kann nur Dateien in Dokumente, Schreibtisch, Downloads und OneDrive oder auf einem USB-Stick öffnen. Kopieren Sie diese zuerst dorthin."
 
 msgid "Install Edge"
 msgstr "Edge installieren"

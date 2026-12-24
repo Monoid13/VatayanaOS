@@ -4,6 +4,7 @@
   vatayana-update             look for an update and install it (needs the administrator)
   vatayana-update --check     only say whether there is one
   vatayana-update --undo      go back to the version before (needs the administrator)
+  vatayana-update --again     install the version you went back from after all (needs the administrator)
 
 An update is a file attached to a release on Vatayana's GitHub page. Beside it is a description, with its
 version and checksum, signed with a key that only Vatayana's maker has. Without a good signature
@@ -34,6 +35,8 @@ KEYS = "usr/share/vatayana/update-key.pub"               # who may sign updates,
 STATE = Path("/var/lib/vatayana")
 UNFINISHED = STATE / "unfinished"       # what was going on, in case the power goes off halfway
 PLACED = STATE / "placed"               # what unfinished updates have put in place so far, as in a manifest
+TARGET = STATE / "target"               # the version that was being installed
+UNDONE = STATE / "undone-versions"      # someone went back from these, so they don't install themselves again
 GONE = "gone"                           # in PLACED: a file that such an update took away
 LIMIT = 300 * 1000 ** 2
 SPARE = 500 * 1000 ** 2                 # room to leave on the disk, also for packages that an update adds
@@ -103,6 +106,24 @@ def latest():
     return news
 
 
+def note(path, text):
+    """Write a small file in one step."""
+    fresh = path.with_name(path.name + ".new")
+    fresh.write_text(text)
+    os.sync()
+    os.replace(fresh, path)
+    os.sync()
+
+
+def unfinished():
+    """What was cut off: "files" (an update), "undo", "finish" (only the last step is left), or None."""
+    return UNFINISHED.read_text() if UNFINISHED.exists() else None
+
+
+def undone():
+    return set(UNDONE.read_text().split()) if UNDONE.exists() else set()
+
+
 def fingerprint(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
@@ -168,7 +189,7 @@ def backup_contents(folder, listed):
     return contents
 
 
-def apply(new, before, leave=(), wanted=None):
+def apply(new, before, leave=(), wanted=None, doing="files"):
     """Put the files from the folder "new" in place, keeping what was there in "before".
 
     The files in "leave" were changed by hand: they stay as they are, and stay known as changed."""
@@ -184,7 +205,7 @@ def apply(new, before, leave=(), wanted=None):
         if (new / name).is_symlink() or fingerprint(new / name) != checksum:
             raise SystemExit(f"The update is damaged ({name}). Nothing was changed.")
     again = UNFINISHED.exists()                         # then the files from before are already safe
-    cut_by_old = again and UNFINISHED.read_text() == "files" and not PLACED.is_file()         # by an earlier updater, which didn't write that list
+    cut_by_old = unfinished() == "files" and not PLACED.is_file()         # by an earlier updater, which didn't write that list
     placed = read_placed() if again else {}
     for name in old.keys() | wanted.keys() | placed.keys() | {MANIFEST}:
         target = base / name
@@ -226,9 +247,13 @@ def apply(new, before, leave=(), wanted=None):
         remember(MANIFEST)
         (staging / "contents.json").write_text(json.dumps(backup_contents(staging, old)))
         os.sync()
-        shutil.rmtree(before, ignore_errors=True)
+        older = STATE / "older"                         # moved, not deleted, so there's never half a backup
+        shutil.rmtree(older, ignore_errors=True)
+        if before.exists():
+            before.rename(older)
         staging.rename(before)
         os.sync()
+        shutil.rmtree(older, ignore_errors=True)
     # Decide everything first, and write it down: if this is cut off, the next try must know what was put there by us.
     replace = [n for n, checksum in wanted.items() if n not in leave
                and ((base / n).is_symlink() or fingerprint(base / n) != checksum)]
@@ -249,16 +274,16 @@ def apply(new, before, leave=(), wanted=None):
                      + "".join([f"{wanted[n]}  {n}\n" for n in replace] + [f"{GONE}  {n}\n" for n in remove]))
     os.replace(fresh, PLACED)
     os.sync()
-    UNFINISHED.write_text("files")
-    os.sync()
+    if doing == "files":
+        note(TARGET, (new / VERSION).read_text().strip())
+    note(UNFINISHED, doing)
     for name in replace:
         put(new / name, base / name)
     for name in remove:
         (base / name).unlink(missing_ok=True)
     put(fresh_manifest, base / MANIFEST)
     os.sync()
-    UNFINISHED.write_text("finish")
-    os.sync()
+    note(UNFINISHED, "finish")
     PLACED.unlink()
     for name in kept:
         print(f"Kept your own version of /{name}")
@@ -287,15 +312,30 @@ def unpack(package, new, version):
         raise ValueError("The update does not match its description")
 
 
-def update():
-    stuck = None
-    if UNFINISHED.exists() and UNFINISHED.read_text() == "finish":
+def update(again=False):
+    stuck = None                                # a problem that a newer version may put right
+    if unfinished() == "undo" and not again:
+        print("Finishing going back")
+        try:
+            return undo()
+        except SystemExit as problem:
+            stuck = problem
+    if unfinished() == "finish":
         print("Finishing the last update")
         try:
             finish()
         except subprocess.CalledProcessError as problem:
-            stuck = problem                     # a newer version may put it right
+            stuck = problem
     news = latest()
+    if news["version"] in undone():
+        if again:
+            note(UNDONE, "".join(f"{v}\n" for v in sorted(undone() - {news["version"]})))
+        elif UNFINISHED.exists():
+            raise stuck or SystemExit("The unfinished update isn't offered any more. To go back: sudo vatayana-update --undo")
+        elif number(news["version"]) > number(installed()):
+            print(f"You went back from version {news['version']}, so it isn't installed again. The next one will be.\n"
+                  "To install it anyway: sudo vatayana-update --again")
+            return
     if stuck and number(news["version"]) <= number(installed()):
         raise stuck
     if number(news["version"]) < number(installed()) and UNFINISHED.exists():
@@ -325,6 +365,14 @@ def update():
 
 def undo():
     before = STATE / "previous"
+    state = unfinished()
+    if state in (None, "finish") and (before / VERSION).is_file() and (before / VERSION).read_text().strip() == installed():
+        # It's back already, except for the last step or deleting the backup.
+        finish()
+        shutil.rmtree(before)
+        if state:
+            print(f"Vatayana is back to version {installed()}.")
+            return
     if not (before / MANIFEST).is_file():
         raise SystemExit("There's no earlier version to go back to.")
     listed = read_manifest(before / MANIFEST)
@@ -341,23 +389,28 @@ def undo():
     leave = {n for n in listed if n.startswith("etc/") and fingerprint(before / n) != listed[n]}
     leave |= {KEYS} & listed.keys()         # going back mustn't trust a key again that was taken out since
     names = {n: listed[n] if n in leave else fingerprint(before / n) for n in listed if n in leave or (before / n).is_file()}
-    apply(before, STATE / "undone", leave, names)
-    shutil.rmtree(before)
+    if state != "undo":                     # or this is known already
+        # An updater from before this was remembered didn't write down what it was installing.
+        version = TARGET.read_text().strip() if state == "files" and TARGET.exists() else installed()
+        if version != (before / VERSION).read_text().strip():
+            note(UNDONE, "".join(f"{v}\n" for v in sorted(undone() | {version})))
+    apply(before, STATE / "undone", leave, names, "undo")
     finish()
-    print(f"Vatayana is back to version {installed()}. It will update again tomorrow, unless you switch that off:\n"
-          "  sudo systemctl disable --now vatayana-update.timer")
+    shutil.rmtree(before)
+    print(f"Vatayana is back to version {installed()}. The version you had isn't installed again, but the next one will be.\n"
+          "To install it after all: sudo vatayana-update --again")
 
 
 def main():
     what = sys.argv[1:] or ["update"]
     if what == ["--check"]:
         news = latest()
-        newer = number(news["version"]) > number(installed())
+        newer = number(news["version"]) > number(installed()) and news["version"] not in undone()
         print(news["version"] if newer else "")
         return
     if os.geteuid() != 0:
         raise SystemExit("This needs the administrator: sudo vatayana-update")
-    if what not in (["update"], ["--undo"]):
+    if what not in (["update"], ["--undo"], ["--again"]):
         raise SystemExit(__doc__)
     os.umask(0o022)
     STATE.mkdir(mode=0o755, parents=True, exist_ok=True)
@@ -366,7 +419,7 @@ def main():
         for folder in (STATE / "previous", STATE / "undone"):
             if folder.is_dir() and not folder.is_symlink():
                 folder.chmod(0o700)
-        undo() if what == ["--undo"] else update()
+        undo() if what == ["--undo"] else update(what == ["--again"])
 
 
 if __name__ == "__main__":

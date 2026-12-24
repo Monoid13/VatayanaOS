@@ -24,12 +24,25 @@ cd extracted
 sha256sum --quiet -c usr/share/vatayana/manifest
 echo "Verified $(wc -l < usr/share/vatayana/manifest) files after ISO extraction"
 cd /vatayana
-mkdir /tmp/update
-echo sample > /tmp/update/vatayana-update-test
+# Sign with a key that's thrown away. A copy of the project trusts it, because signing checks that the two halves fit.
+mkdir /tmp/project
+cp -r overlay tools /tmp/project
+ssh-keygen -q -t ed25519 -N '' -f /tmp/key
+echo "vatayana $(cat /tmp/key.pub)" > /tmp/project/overlay/usr/share/vatayana/update-key.pub
+cd /tmp/project
+cp /usr/lib/os-release /tmp/root/usr/lib/os-release
+tools/make-update.py pack /tmp/root /tmp/update
+if tools/make-release.sh /tmp/sample.iso /tmp/update /tmp/unsigned; then exit 1; fi
+test ! -e /tmp/unsigned
+ssh-keygen -q -t ed25519 -N '' -f /tmp/stranger
+if UPDATE_SIGNING_KEY=$(cat /tmp/stranger) tools/make-update.py sign /tmp/update; then exit 1; fi
+UPDATE_SIGNING_KEY=$(cat /tmp/key) tools/make-update.py sign /tmp/update
+echo "Verified that only a signed update is released, and only with the right key"
 tools/make-release.sh /tmp/sample.iso /tmp/update /tmp/release
 file=/tmp/release/vatayana-$(cat overlay/usr/share/vatayana/version).iso
 join=/tmp/release/join-on-linux-or-mac.sh
 sh "$join"
+(cd /tmp/release && sha256sum -c SHA256SUMS)
 cmp /tmp/sample.iso "$file"
 echo damaged >> "$file.part1"
 if sh "$join"; then exit 1; fi
@@ -44,6 +57,7 @@ run vatayana-test:26.04 <<'SYSTEM'
 export LC_ALL=C.UTF-8
 python3 tools/test-update.py -v
 python3 tools/test-files.py
+python3 tools/test-office.py -v
 for file in po/*.po; do msgfmt -o /dev/null --check-format "$file"; done
 desktop-file-validate overlay/usr/share/applications/*.desktop overlay/etc/xdg/autostart/*.desktop
 find overlay -name '*.qml' -print > /tmp/qml
@@ -59,13 +73,38 @@ cp -r overlay /tmp/tree
 tools/translate.py install /tmp/tree
 tar -C /tmp/tree --mode='u+rwX,go+rX,go-w' -cf /tmp/desktop.tar usr
 tar -C / --no-overwrite-dir -xpf /tmp/desktop.tar
-systemd-analyze verify --man=no overlay/usr/lib/systemd/system/*
+# The folder with an addition to one of systemd's own services is checked through that service.
+systemd-analyze verify --man=no $(find overlay/usr/lib/systemd/system -maxdepth 1 -type f) systemd-sysctl.service
 install -m 644 tools/test-desktop.py /tmp/test-desktop.py
 cd /tmp
 for lang in en de es fr zh_CN; do
     LANGUAGE=$lang runuser -u ubuntu -- python3 -u /tmp/test-desktop.py
 done
 DESKTOP
+
+run vatayana-test:26.04 <<'OFFICE'
+# Docker is only for an administrator, and only until Office is removed again.
+for program in /usr/bin/apt-get /usr/bin/systemctl /usr/sbin/modprobe; do ln -sf /usr/bin/true "$program"; done
+groupadd docker
+useradd -G sudo ann
+useradd ben
+useradd -G sudo,docker cas
+may() { id -nG "$1" | tr ' ' '\n' | grep -qx docker; }
+as() { PKEXEC_UID=$(id -u "$1") "overlay/usr/libexec/vatayana/$2"; }
+as ann install-winapps-tools
+as ann install-winapps-tools
+may ann
+if as ben install-winapps-tools; then exit 1; fi
+if may ben; then exit 1; fi
+as cas install-winapps-tools
+as ben remove-winapps-access
+may ann
+as ann remove-winapps-access
+if may ann; then exit 1; fi
+as cas remove-winapps-access
+may cas
+echo 'Docker access is given and taken back'
+OFFICE
 
 run vatayana-test:26.04 <<'UPDATER'
 export VATAYANA_ROOT=/tmp/base
@@ -76,9 +115,18 @@ cp -r overlay /tmp/new
 cp /usr/lib/os-release /tmp/new/usr/lib/os-release
 echo 0 > /tmp/base/usr/share/vatayana/version
 echo before >/tmp/base/usr/bin/vatayana-manual
+# Both sides trust a key that's made here and thrown away.
+mkdir /tmp/project
+cp -r overlay tools /tmp/project
+ssh-keygen -q -t ed25519 -N '' -f /tmp/key
+for place in base new project/overlay; do
+    echo "vatayana $(cat /tmp/key.pub)" > "/tmp/$place/usr/share/vatayana/update-key.pub"
+done
 tools/make-update.py list /tmp/base
 tools/make-update.py list /tmp/new
 tools/make-update.py pack /tmp/new /tmp/update
+if overlay/usr/bin/vatayana-update; then exit 1; fi
+UPDATE_SIGNING_KEY=$(cat /tmp/key) /tmp/project/tools/make-update.py sign /tmp/update
 echo custom >/tmp/base/etc/xdg/kdeglobals
 version=$(cat overlay/usr/share/vatayana/version)
 up=overlay/usr/bin/vatayana-update
@@ -95,11 +143,16 @@ echo '12 simultaneous update processes serialized'
 "$up" --undo
 test "$(cat /tmp/base/usr/bin/vatayana-manual)" = before
 test "$(cat /tmp/base/etc/xdg/kdeglobals)" = custom
-test "$($up --check)" = "$version"
+test -z "$($up --check)"
+"$up" | grep "went back from version $version"
+test "$(cat /tmp/base/usr/bin/vatayana-manual)" = before
 set -- /tmp/update/*.tar.xz
 echo broken >> "$1"
-if "$up" ; then exit 1; fi
+if "$up" --again; then exit 1; fi
 test "$(cat /tmp/base/usr/bin/vatayana-manual)" = before
-echo 'Rollback and checksum rejection verified'
+sed -i "s/$version/$version.1/" /tmp/update/*.json
+if "$up"; then exit 1; fi
+test "$(cat /tmp/base/usr/bin/vatayana-manual)" = before
+echo 'Rollback, and rejection of unsigned, damaged and altered updates verified'
 UPDATER
 echo "Docker tests passed"

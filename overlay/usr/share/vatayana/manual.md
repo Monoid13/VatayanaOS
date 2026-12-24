@@ -140,7 +140,7 @@ This version of Vatayana gets security fixes until **April 2029**. It doesn't of
 | **An NVIDIA graphics card is slow** | Open **Settings**, search for **Driver Manager**, and choose the recommended NVIDIA driver. |
 | **No sound** | Click the speaker on the taskbar and choose another output. |
 | **The printer isn't found** | Switch it on and connect it to the same Wi-Fi. Then open **Settings**, search for **Printers**, and press **Add Printer**. |
-| **An update broke something** | Open **Restore Points** and go back to one from before. If Vatayana's own parts are the problem, open **Terminal** and run `sudo vatayana-update --undo`. |
+| **An update broke something** | Open **Restore Points** and go back to one from before. If Vatayana's own parts are the problem, open **Terminal** and run `sudo vatayana-update --undo`. That version won't come back, but the next one will be installed as usual. To get it back after all, run `sudo vatayana-update --again`. |
 | **It doesn't start, or the screen stays black** | See below. |
 
 ### If it doesn't start any more

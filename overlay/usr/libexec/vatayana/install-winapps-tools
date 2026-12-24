@@ -20,4 +20,9 @@ printf 'ip_tables\niptable_nat\n' > /etc/modules-load.d/vatayana-winapps.conf
 modprobe -a ip_tables iptable_nat || true
 
 systemctl enable --now docker.service
-usermod -aG docker "$user"
+if ! id -nG "$user" | tr ' ' '\n' | grep -qx docker; then
+    # Remember who got in this way, so remove-winapps-access can take it back.
+    mkdir -p /var/lib/vatayana-docker
+    touch "/var/lib/vatayana-docker/$user"
+    usermod -aG docker "$user"
+fi

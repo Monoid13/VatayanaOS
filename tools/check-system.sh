@@ -23,7 +23,7 @@ none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" 
 [ -e "$ROOT/usr/lib/libreoffice/share/registry/main.xcd" ] && [ -e "$ROOT/usr/lib/libreoffice/share/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
 has "restore points are there" usr/bin/timeshift
-for f in install-winapps-tools; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
+for f in install-winapps-tools remove-winapps-access; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
 has "text can be read off the screen" usr/bin/tesseract
 has "local Office can be set up" usr/bin/vatayana-local-office
 has "older printers have drivers" usr/bin/hp-info

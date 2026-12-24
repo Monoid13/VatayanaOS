@@ -47,6 +47,8 @@ DATA = HOME / ".local/share/vatayana-local-office"
 SOURCE, OEM, SHARED = DATA / "winapps", DATA / "oem", DATA / "shared"
 MENU = HOME / ".local/share/applications"
 HERE = Path("/usr/share/vatayana/local-office")
+DOCKER = Path("/var/lib/vatayana-docker")               # whom install-winapps-tools let use Docker
+REMOVE_ACCESS = "/usr/libexec/vatayana/remove-winapps-access"
 
 LICENCES = [("Microsoft 365 Personal or Family", "O365HomePremRetail"),
             ("Microsoft 365 Business (Apps or Standard)", "O365BusinessRetail"),
@@ -293,8 +295,10 @@ class Setup(QThread):
         write(CONF, OURS +
                     'RDP_USER="vatayana"\nRDP_PASS=""\n'
                     f'RDP_ASKPASS={shlex.quote("cat " + shlex.quote(str(PASSWORD)))}\n'
-                    'RDP_IP="127.0.0.1"\nWAFLAVOR="docker"\nREMOVABLE_MEDIA="/media"\n'
-                    f'RDP_SCALE="{scale}"\nRDP_FLAGS="/cert:tofu /sound +home-drive"\n'
+                    'RDP_IP="127.0.0.1"\nWAFLAVOR="docker"\n'
+                    # vatayana-office fills these in. Without it, Windows sees nothing but its own exchange folder.
+                    f'REMOVABLE_MEDIA="${{office_usb:-$HOME/{SHARED.relative_to(HOME)}}}"\n'
+                    f'RDP_SCALE="{scale}"\nRDP_FLAGS="/cert:tofu /sound $office_folders"\n'
                     'DEBUG="false"\nAUTOPAUSE="on"\nAUTOPAUSE_TIME="300"\nBOOT_TIMEOUT="240"\n')
         write(COMPOSE, box(self.iso, password))
 
@@ -401,9 +405,10 @@ class Window(QWidget):
             heading("Before you start", 13),
             words("• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n"
                   "• It takes an hour or so, and about 50 GB.\n"
-                  "• Office can open the files in your home folder, and so can anything else that runs in that Windows.\n"
-                  "• Your account will be allowed to use Docker. Programs you run could then change the system without "
-                  "asking for your password."),
+                  "• Office can open and change what's in Documents, Desktop, Downloads and OneDrive, and on a USB drive when you open "
+                  "a file from it. So can anything else that runs in that Windows.\n"
+                  "• Your account will be allowed to use Docker, until you remove Office here. Any program you run could then "
+                  "take over the whole computer without asking for your password. If that worries you, use the web versions."),
             row(go))
 
     @staticmethod
@@ -531,6 +536,9 @@ class Window(QWidget):
             file.unlink(missing_ok=True)
         shutil.rmtree(DATA, ignore_errors=True)
         QApplication.restoreOverrideCursor()
+        if (DOCKER / pwd.getpwuid(os.getuid()).pw_name).exists() and meanwhile(self, lambda: run("pkexec", REMOVE_ACCESS)).returncode:
+            QMessageBox.warning(self, "Office", _("Your account can still use Docker. To change that, open Terminal and run:") +
+                                f"\n\npkexec {REMOVE_ACCESS}")
         self.show_page(self.first_page())
 
     def closeEvent(self, event):

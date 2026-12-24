@@ -82,8 +82,9 @@ Good to know:
 
 - **It hasn't been tested with a real Windows yet.** The setup, the launcher and opening files were tested with a stand-in, because the test machine can't run Windows. The first run on a real computer may turn up problems.
 - Windows comes only from the file you download from Microsoft. Office comes from Microsoft too, and its signature is checked before it runs.
-- Office can open files in your home folder and on USB drives. That means anything running in that Windows can too.
-- Your account is allowed to use Docker, so programs you run could change the system without asking for your password. Skip this option if that worries you.
+- Windows sees Documents, Desktop, Downloads and OneDrive, and a USB drive when you open a file from it. Anything running in that Windows can read and change those. It doesn't see the rest of your home folder, where programs keep passwords and settings.
+- **Your account is allowed to use Docker, so any program you run could take over the whole computer without asking for your password.** Skip this option if that worries you. **Remove** takes it back, from the next time you sign in.
+- The password of that Windows is kept in a file that only your account can read. It only opens that Windows, and only from this computer.
 - Other computers can't connect to that Windows.
 - If something goes wrong, **Save a report** puts everything a helper needs in one text file, without passwords or documents.
 - To undo it, open **Office on this computer** again and choose **Remove**. Docker and FreeRDP stay installed.
@@ -118,7 +119,7 @@ The translations haven't been checked by people who speak these languages every 
 Ubuntu's security fixes and your apps update every day. So do Vatayana's own parts (the Start menu, looks, apps and settings), from this project's Releases page. On a laptop, security fixes and apps wait until it's plugged in. To get everything right away, open **Updates** from the Start menu and press **Update now**.
 
 - Settings files you've changed yourself are left alone.
-- `sudo vatayana-update --undo` goes back to the version before.
+- `sudo vatayana-update --undo` goes back to the version before. The one you went back from isn't installed again, but the next one is. To take it after all: `sudo vatayana-update --again`.
 - `sudo systemctl disable --now vatayana-update.timer` switches it off.
 - An update runs as the administrator, so it's only installed if it's signed with this project's own key. Someone who changes the files on the Releases page can't get anything installed. Someone who takes over the whole GitHub account still could, by using the button that signs. You're trusting that account, just as you did when you downloaded the ISO.
 
@@ -169,7 +170,7 @@ An ISO gets out of date from the day it's made. Installed computers fetch securi
 
 ## Testing before a build
 
-Run `tools/test-docker.sh` from Linux with Docker. It builds two test images and mounts this checkout read-only. The containers run offline once the images are built. They check the updater, rollback, package dependencies, desktop apps in five languages, and packing and joining a small test ISO.
+Run `tools/test-docker.sh` from Linux with Docker. It builds two test images and mounts this checkout read-only. The containers run offline once the images are built. They check the updater, its signatures, rollback, what Office on this computer may see, package dependencies, desktop apps in five languages, and packing and joining a small test ISO.
 
 The test ISO contains only the overlay. Booting, installing and testing hardware still need the full ISO. For a boot test in a virtual machine, see `tools/test-boot.sh`.
 

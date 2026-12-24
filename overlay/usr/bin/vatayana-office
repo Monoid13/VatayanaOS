@@ -20,16 +20,48 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
     esac
     if [ -n "$app" ]; then
         file=
-        if [ -n "${2:-}" ]; then
-            file=$(realpath -- "$2")
-            case $file in          # the only places that Windows can see
-                "$HOME"/*|/media/*) ;;
-                *) kdialog --title "Office" --sorry "$(t "Office can only open files in your home folder or on a USB drive. Copy this one there first.")"
-                   exit 1 ;;
+        [ -z "${2:-}" ] || file=$(realpath -- "$2")
+        # Windows only sees these folders, not the whole home folder: a bad macro could read the passwords in there,
+        # or change what starts when you sign in. The names are what Windows calls them (7 letters at most).
+        home=$(realpath -- "$HOME")
+        there= office_folders= office_usb=
+        for name in docs desktop loads cloud; do
+            case $name in
+                docs) folder=$(xdg-user-dir DOCUMENTS) ;;
+                desktop) folder=$(xdg-user-dir DESKTOP) ;;
+                loads) folder=$(xdg-user-dir DOWNLOAD) ;;
+                cloud) folder=$HOME/OneDrive ;;
             esac
+            [ -d "$folder" ] || continue
+            folder=$(realpath -- "$folder")
+            case $home/ in "${folder%/}"/*) continue ;; esac                    # it's the home folder itself, or above it
+            case $folder in "$home"/.*|*[[:space:],*?]*|*\[*) continue ;; esac    # hidden, or a name that WinApps can't pass on
+            office_folders="$office_folders /drive:$name,$folder"
+            case $file in "$folder"/*) [ -n "$there" ] || there=$name/${file#"$folder"/} ;; esac
+        done
+        case $file in
+            /media/*,*/*) ;;
+            /media/*/*/*)           # only the USB drive that the file is on
+                if [ -z "$there" ]; then
+                    there=media/${file#/media/*/*/}
+                    office_usb=${file%"/${there#media/}"}
+                fi ;;
+        esac
+        if [ -n "$file" ]; then
+            [ -n "$there" ] || {
+                kdialog --title "Office" --sorry "$(t "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first.")"
+                exit 1
+            }
+            file="\\\\tsclient\\$(printf %s "$there" | tr / '\\')"
+        fi
+        # Set up before this was so? Then it still shares everything.
+        conf=$HOME/.config/winapps/winapps.conf
+        if grep -q '+home-drive' "$conf"; then
+            sed -i -e 's|+home-drive|$office_folders|' \
+                -e 's|^REMOVABLE_MEDIA=.*|REMOVABLE_MEDIA="${office_usb:-$HOME/.local/share/vatayana-local-office/shared}"|' "$conf"
         fi
         winapps=$HOME/.local/share/vatayana-local-office/winapps/bin/winapps
-        export winapps app file
+        export winapps app file office_folders office_usb
         # Being allowed to use Docker starts at the next login. Until then, sg does it.
         # shellcheck disable=SC2016
         exec sg docker -c 'if [ -n "$file" ]; then exec "$winapps" "$app" "$file"; fi; exec "$winapps" "$app"'
