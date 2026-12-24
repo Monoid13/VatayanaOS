@@ -16,3 +16,12 @@ TitlebarDoubleClickCommand=Maximize
 # The on-screen keyboard, for touchscreens and Windows+Ctrl+O.
 [Wayland]
 InputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop
+
+# Night light follows the sun. (Kubuntu's own settings would keep it on all day.)
+[NightColor]
+Mode=DarkLight
+
+# Windows keep still and solid while they're moved. (Kubuntu's own settings make them wobble.)
+[Plugins]
+wobblywindowsEnabled=false
+translucencyEnabled=false

@@ -1,0 +1,7 @@
+# The lock screen's listening for a finger. Ubuntu's own version counts half a minute without
+# one as "there's no reader", and KDE then doesn't listen again until the next time it's locked.
+auth requisite  pam_nologin.so
+auth required   pam_succeed_if.so user != root quiet_success
+auth sufficient pam_fprintd.so
+auth required   pam_deny.so
+@include common-account

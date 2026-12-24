@@ -118,7 +118,7 @@ Item {
         Keys.onPressed: event => {
             if (!root.covered) { return; }
             // If someone starts typing their password straight away, keep the first letter.
-            const letter = event.text.length === 1 && event.text >= "!" ? event.text : "";
+            const letter = event.text.length === 1 && event.text >= "!" && event.key !== Qt.Key_Delete ? event.text : "";
             root.uncover();
             if (letter) { (root.typeName ? nameBox : password).insert(0, letter); }
             event.accepted = true;
@@ -157,7 +157,9 @@ Item {
         activeFocusOnTab: true
         Accessible.name: label
         Accessible.role: Accessible.Button
+        Accessible.onPressAction: corner.clicked(null)
         Keys.onReturnPressed: corner.clicked(null)
+        Keys.onEnterPressed: corner.clicked(null)
         Keys.onSpacePressed: corner.clicked(null)
         Rectangle { anchors.fill: parent; radius: 6; color: "white"; opacity: corner.pressed ? 0.12 : corner.containsMouse || corner.activeFocus ? 0.2 : 0 }
         Kirigami.Icon { anchors.centerIn: parent; width: 22; height: 22; source: corner.icon; color: "white"; isMask: true }
@@ -196,7 +198,9 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !root.typeName
                 text: root.who ? root.who.shownName : ""
+                width: Math.min(implicitWidth, root.width - 48)
                 textFormat: Text.PlainText
+                elide: Text.ElideRight
                 color: "white"
                 font { pixelSize: 28; weight: Font.DemiBold }
             }
@@ -219,7 +223,7 @@ Item {
                 rightPadding: 76
                 enabled: !root.busy
                 onAccepted: root.signIn()
-                Keys.onEscapePressed: { text = ""; root.covered = true; anyKey.forceActiveFocus(); }
+                Keys.onEscapePressed: { text = ""; root.covered = true; if (screenKeys.item) { screenKeys.item.putAway(); } anyKey.forceActiveFocus(); }
 
                 MouseArea {
                     id: eye
@@ -245,7 +249,11 @@ Item {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.trouble !== "" ? root.trouble : root.keys && root.keys.capsLock ? root.tr("Caps Lock is on") : " "
+                width: Math.min(implicitWidth, root.width - 48)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+                text: root.trouble !== "" ? root.trouble : caps.item && caps.item.locked ? root.tr("Caps Lock is on") : " "
                 color: "white"
                 font.pixelSize: 14
             }
@@ -267,8 +275,15 @@ Item {
                     width: 240; height: people.count > 1 ? 56 : 0
                     visible: people.count > 1
                     hoverEnabled: true
+                    activeFocusOnTab: true
+                    Accessible.name: shownName
+                    Accessible.role: Accessible.Button
+                    Accessible.onPressAction: root.choose(index)
+                    Keys.onReturnPressed: root.choose(index)
+                    Keys.onEnterPressed: root.choose(index)
+                    Keys.onSpacePressed: root.choose(index)
                     onClicked: root.choose(index)
-                    Rectangle { anchors { fill: parent; margins: 2 } radius: 6; color: entry.current ? "#c08a2c" : "white"; opacity: entry.current ? 0.75 : entry.containsMouse ? 0.18 : 0 }
+                    Rectangle { anchors { fill: parent; margins: 2 } radius: 6; color: entry.current ? "#c08a2c" : "white"; opacity: entry.current ? 0.75 : entry.containsMouse || entry.activeFocus ? 0.18 : 0; border.width: entry.activeFocus ? 1 : 0; border.color: "white" }
                     Face { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 38; height: 38; picture: entry.picture; name: entry.shownName }
                     Text {
                         anchors { left: parent.left; leftMargin: 60; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
@@ -326,10 +341,11 @@ Item {
             }
         }
     }
-    // SDDM's own object for the real keyboard: which language it types, and Caps Lock.
+    // SDDM's own object for the real keyboard: which language it types.
     readonly property var keys: typeof keyboard !== "undefined" ? keyboard : null
 
-    // In a separate file, so that signing in still works if it's missing.
+    // In separate files, so that signing in still works if they're missing.
+    Loader { id: caps; source: "Caps.qml" }
     Loader {
         id: screenKeys
         source: "Keys.qml"

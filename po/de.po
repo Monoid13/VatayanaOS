@@ -152,7 +152,7 @@ msgid "Find your apps"
 msgstr "Finden Sie Ihre Apps"
 
 msgid "The app store, and Windows programs."
-msgstr "Der App-Store und Windows-Programme."
+msgstr "Der App Store und Windows-Programme."
 
 msgid "Browse"
 msgstr "Stöbern"
@@ -206,7 +206,7 @@ msgid "Open"
 msgstr "Öffnen"
 
 msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store."
-msgstr "Ähnelt Microsoft Office am meisten und geht sorgfältig mit dessen Dateien um. Kostenlos im App-Store."
+msgstr "Ähnelt Microsoft Office am meisten und geht sorgfältig mit dessen Dateien um. Kostenlos im App Store."
 
 msgid "Get"
 msgstr "Holen"
@@ -221,7 +221,7 @@ msgid "The real Word, Excel, PowerPoint and Outlook, working without the interne
 msgstr "Das echte Word, Excel, PowerPoint und Outlook, auch ohne Internet. Sie brauchen eigene Lizenzen für Windows 11 Pro und Microsoft 365, 8 GB Arbeitsspeicher (besser 16) und 60 GB freien Platz."
 
 msgid "App store"
-msgstr "App-Store"
+msgstr "App Store"
 
 msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
 msgstr "Tausende kostenlose Apps, darunter Spotify, Zoom, VLC und GIMP. Suchen Sie die gewünschte."
@@ -248,7 +248,7 @@ msgid "Your connection, Wi-Fi, and help when the internet isn't working."
 msgstr "Ihre Verbindung, WLAN und Hilfe, wenn das Internet nicht geht."
 
 msgid "Snipping Tool"
-msgstr "Ausschneidewerkzeug"
+msgstr "Snipping Tool"
 
 msgid "Press Print Screen or Windows+Shift+S and drag a box. The picture is copied, ready to paste."
 msgstr "Drücken Sie Druck oder Windows+Umschalt+S und ziehen Sie einen Rahmen. Das Bild ist kopiert und kann eingefügt werden."
@@ -284,7 +284,7 @@ msgid "Easier typing"
 msgstr "Leichter tippen"
 
 msgid "Sticky keys, slow keys, and a flash instead of a beep."
-msgstr "Einrastfunktion, verzögerte Tasten und ein Blinken statt eines Pieptons."
+msgstr "Einrastfunktion, verlangsamte Tasten und ein Blinken statt eines Pieptons."
 
 msgid "Change the shortcuts"
 msgstr "Tastenkürzel ändern"
@@ -329,7 +329,7 @@ msgid "Copy your documents and pictures to a USB drive or another computer, on a
 msgstr "Kopieren Sie Dokumente und Bilder nach Zeitplan auf einen USB-Stick oder einen anderen Computer."
 
 msgid "Get apps from the app store"
-msgstr "Holen Sie Apps aus dem App-Store"
+msgstr "Holen Sie Apps aus dem App Store"
 
 msgid "It's the safest place. Be careful with programs from websites, and with anything that asks for your password."
 msgstr "Dort ist es am sichersten. Seien Sie vorsichtig mit Programmen von Websites und mit allem, was nach Ihrem Passwort fragt."
@@ -1036,20 +1036,14 @@ msgstr "Was sich selbst aktualisiert"
 msgid "Security fixes"
 msgstr "Sicherheitskorrekturen"
 
-msgid "Installed every day. This includes Firefox and the rest of the system."
-msgstr "Werden täglich installiert, auch für Firefox und den Rest des Systems."
-
-msgid "Apps from the App Store are updated every day."
-msgstr "Apps aus dem App-Store werden täglich aktualisiert."
-
 msgid "The Start menu, looks and apps like this one are checked every day."
-msgstr "Startmenü, Aussehen und Apps wie diese werden täglich geprüft."
+msgstr "Für Startmenü, Aussehen und Apps wie diese wird täglich nach Updates gesucht."
 
 msgid "Choose updates one by one"
 msgstr "Updates einzeln auswählen"
 
 msgid "See each update in the App Store, and what it changes."
-msgstr "Sehen Sie im App-Store jedes Update und was es ändert."
+msgstr "Sehen Sie im App Store jedes Update und was es ändert."
 
 msgid "You can keep working, or close this window. Please don't switch the computer off."
 msgstr "Sie können weiterarbeiten oder dieses Fenster schließen. Bitte schalten Sie den Computer nicht aus."
@@ -1115,7 +1109,7 @@ msgid "Keeping Windows too?"
 msgstr "Windows behalten?"
 
 msgid "You can have both, and choose at each start. Do a few things in Windows first."
-msgstr "Sie können beide haben und bei jedem Start wählen. Erledigen Sie zuerst ein paar Dinge in Windows."
+msgstr "Sie können beides haben und bei jedem Start wählen. Erledigen Sie zuerst ein paar Dinge in Windows."
 
 msgid "Restart into Windows"
 msgstr "Neu starten mit Windows"
@@ -1133,7 +1127,73 @@ msgid "Save your work first. The start after that is the usual one again."
 msgstr "Speichern Sie zuerst Ihre Arbeit. Der Start danach ist wieder wie gewohnt."
 
 msgid "Windows couldn't be found. Restart, and choose it in the start-up menu."
-msgstr "Windows wurde nicht gefunden. Starten Sie neu und wählen Sie es im Startmenü des Computers."
+msgstr "Windows wurde nicht gefunden. Starten Sie neu und wählen Sie es im Auswahlmenü beim Start."
 
-msgid "windows;dual boot;reboot;switch;"
-msgstr "windows;dual boot;neu starten;wechseln;"
+msgid "Windows+arrows"
+msgstr "Windows+Pfeiltasten"
+
+msgid "Windows+D or M"
+msgstr "Windows+D oder M"
+
+msgid "Windows+1, 2, 3…"
+msgstr "Windows+1, 2, 3…"
+
+msgid "Ctrl+Shift+Esc"
+msgstr "Strg+Umschalt+Esc"
+
+msgid "Print Screen"
+msgstr "Druck"
+
+msgid "Windows+Print Screen"
+msgstr "Windows+Druck"
+
+msgid "Alt+Print Screen"
+msgstr "Alt+Druck"
+
+msgid "Windows+Shift+R"
+msgstr "Windows+Umschalt+R"
+
+msgid "Windows+Shift+T"
+msgstr "Windows+Umschalt+T"
+
+msgid "Windows+Space"
+msgstr "Windows+Leertaste"
+
+msgid "Windows+Ctrl+O"
+msgstr "Windows+Strg+O"
+
+msgid "Record part of the screen"
+msgstr "Einen Teil des Bildschirms aufnehmen"
+
+msgid "Your account"
+msgstr "Ihr Konto"
+
+msgid "Only an administrator can set this up. Sign in with an administrator's account, or ask an administrator to make yours one, in Settings, Users."
+msgstr "Nur ein Administrator kann dies einrichten. Melden Sie sich mit einem Administratorkonto an, oder bitten Sie einen Administrator, Ihr Konto unter Einstellungen, Benutzer dazu zu machen."
+
+msgid "The Windows that runs Office"
+msgstr "Das Windows, in dem Office läuft"
+
+msgid "{app}, on this computer"
+msgstr "{app}, auf diesem Computer"
+
+msgid "The disk is almost full. Make some room and try again."
+msgstr "Das Laufwerk ist fast voll. Schaffen Sie Platz und versuchen Sie es erneut."
+
+msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
+msgstr "Werden täglich für das ganze System installiert. Auf einem Laptop warten sie, bis er am Stromnetz ist."
+
+msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
+msgstr "Apps aus dem App Store werden täglich aktualisiert. Auf einem Laptop warten sie, bis er am Stromnetz ist."
+
+msgid "Couldn't look for updates"
+msgstr "Die Suche nach Updates ist fehlgeschlagen"
+
+msgid "Press Update now. That also repairs an update that was cut off."
+msgstr "Drücken Sie „Jetzt aktualisieren“. Das repariert auch ein abgebrochenes Update."
+
+msgid "Installing Microsoft Edge. This takes a few minutes."
+msgstr "Microsoft Edge wird installiert. Das dauert ein paar Minuten."
+
+msgid "Edge wasn't installed. Check your internet connection and try again."
+msgstr "Edge wurde nicht installiert. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."

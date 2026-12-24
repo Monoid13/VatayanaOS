@@ -21,6 +21,8 @@ MouseArea {
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     Accessible.name: title
     Accessible.role: Accessible.Button
+    Accessible.onPressAction: opened()
+    readonly property bool mirrored: Application.layoutDirection === Qt.RightToLeft
     onClicked: mouse => mouse.button === Qt.RightButton ? menuWanted() : opened()
 
     Rectangle {
@@ -32,7 +34,7 @@ MouseArea {
     Kirigami.Icon {
         id: icon
         width: tile.iconSize; height: width
-        x: tile.line ? 14 : (tile.width - width) / 2
+        x: !tile.line ? (tile.width - width) / 2 : tile.mirrored ? tile.width - width - 14 : 14
         y: tile.line ? (tile.height - height) / 2 : 12
         source: tile.picture
         animated: false
@@ -40,9 +42,9 @@ MouseArea {
         Behavior on scale { NumberAnimation { duration: 90 } }
     }
     Column {
-        x: tile.line ? icon.x + icon.width + 14 : 5
+        x: !tile.line ? 5 : tile.mirrored ? 10 : icon.width + 28
         y: tile.line ? (tile.height - height) / 2 : icon.y + icon.height + 7
-        width: tile.width - x - (tile.line ? 10 : 5)
+        width: tile.width - (tile.line ? icon.width + 38 : 10)
         PC3.Label {
             width: parent.width
             text: tile.title
@@ -58,6 +60,7 @@ MouseArea {
             visible: text !== ""
             text: tile.note
             textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignLeft
             font.pixelSize: 11
             opacity: 0.65
             maximumLineCount: 1

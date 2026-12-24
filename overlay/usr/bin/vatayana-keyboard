@@ -1,12 +1,27 @@
 #!/bin/sh
 # Shows the on-screen keyboard, or puts it away if it's already there.
+fcitx=/usr/share/applications/fcitx5-wayland-launcher.desktop
 keyboard() { qdbus6 org.kde.KWin /VirtualKeyboard "$@"; }
-if [ "$(keyboard org.kde.kwin.VirtualKeyboard.visible)" = true ]; then
-    # Without a touchscreen (see /etc/xdg/plasma-workspace/env/vatayana-keyboard.sh) it stays away until it's asked for again.
+enabled() { keyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKeyboard enabled "$1"; }
+# KDE runs one helper for typing: this keyboard, or Fcitx for Chinese (see /etc/xdg/plasma-workspace/env/vatayana-typing.sh).
+helper() { kwriteconfig6 --notify --file kwinrc --group Wayland --key InputMethod "$1"; }
+borrowed=${XDG_RUNTIME_DIR:-/tmp}/vatayana-keyboard-borrowed
+
+if [ -e "$borrowed" ]; then
+    rm "$borrowed"
+    helper "$fcitx"
+    enabled true
+elif [ "$(keyboard org.kde.kwin.VirtualKeyboard.visible)" = true ]; then
+    # Without a touchscreen it stays away until it's asked for again.
     what=active; [ -z "$KWIN_IM_SHOW_ALWAYS" ] || what=enabled
     keyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKeyboard $what false
 else
-    keyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKeyboard enabled true
+    if [ "$(kreadconfig6 --file kwinrc --group Wayland --key InputMethod)" = "$fcitx" ]; then
+        touch "$borrowed"
+        helper /usr/share/applications/org.kde.plasma.keyboard.desktop
+        sleep 1
+    fi
+    enabled true
     sleep 0.3                 # let the Start menu close, so the keyboard types into the app behind it
     keyboard org.kde.kwin.VirtualKeyboard.forceActivate
 fi

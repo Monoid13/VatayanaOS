@@ -1036,12 +1036,6 @@ msgstr "自动更新的内容"
 msgid "Security fixes"
 msgstr "安全修复"
 
-msgid "Installed every day. This includes Firefox and the rest of the system."
-msgstr "每天自动安装，包括 Firefox 和系统的其他部分。"
-
-msgid "Apps from the App Store are updated every day."
-msgstr "应用商店中的应用每天自动更新。"
-
 msgid "The Start menu, looks and apps like this one are checked every day."
 msgstr "开始菜单、外观以及本应用这样的组件每天都会检查更新。"
 
@@ -1135,5 +1129,71 @@ msgstr "请先保存工作。再下一次开机会恢复平常的启动方式。
 msgid "Windows couldn't be found. Restart, and choose it in the start-up menu."
 msgstr "找不到 Windows。请重启，并在开机菜单中选择它。"
 
-msgid "windows;dual boot;reboot;switch;"
-msgstr "windows;双系统;重启;切换;"
+msgid "Windows+arrows"
+msgstr "Windows+方向键"
+
+msgid "Windows+D or M"
+msgstr "Windows+D 或 M"
+
+msgid "Windows+1, 2, 3…"
+msgstr "Windows+1、2、3…"
+
+msgid "Ctrl+Shift+Esc"
+msgstr "Ctrl+Shift+Esc"
+
+msgid "Print Screen"
+msgstr "Print Screen"
+
+msgid "Windows+Print Screen"
+msgstr "Windows+Print Screen"
+
+msgid "Alt+Print Screen"
+msgstr "Alt+Print Screen"
+
+msgid "Windows+Shift+R"
+msgstr "Windows+Shift+R"
+
+msgid "Windows+Shift+T"
+msgstr "Windows+Shift+T"
+
+msgid "Windows+Space"
+msgstr "Windows+空格键"
+
+msgid "Windows+Ctrl+O"
+msgstr "Windows+Ctrl+O"
+
+msgid "Record part of the screen"
+msgstr "录制部分屏幕"
+
+msgid "Your account"
+msgstr "你的账户"
+
+msgid "Only an administrator can set this up. Sign in with an administrator's account, or ask an administrator to make yours one, in Settings, Users."
+msgstr "只有管理员才能进行此设置。请用管理员账户登录，或请管理员在“设置”的“用户”中把你的账户设为管理员。"
+
+msgid "The Windows that runs Office"
+msgstr "运行 Office 的 Windows"
+
+msgid "{app}, on this computer"
+msgstr "本机上的 {app}"
+
+msgid "The disk is almost full. Make some room and try again."
+msgstr "磁盘快满了。请腾出一些空间，然后重试。"
+
+msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
+msgstr "每天自动安装，涵盖整个系统。笔记本电脑要接通电源后才会安装。"
+
+msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
+msgstr "应用商店中的应用每天自动更新。笔记本电脑要接通电源后才会更新。"
+
+msgid "Couldn't look for updates"
+msgstr "无法查找更新"
+
+msgid "Press Update now. That also repairs an update that was cut off."
+msgstr "点击“立即更新”。这也会修复中断的更新。"
+
+msgid "Installing Microsoft Edge. This takes a few minutes."
+msgstr "正在安装 Microsoft Edge，需要几分钟。"
+
+msgid "Edge wasn't installed. Check your internet connection and try again."
+msgstr "Edge 没有安装。请检查网络连接，然后重试。"

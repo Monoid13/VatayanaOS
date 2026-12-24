@@ -8,7 +8,7 @@ _launch=Meta+E
 _launch=Ctrl+Shift+Esc
 
 [services][org.kde.krunner.desktop]
-_launch=Meta+R\tAlt+Space\tAlt+F2
+_launch=Meta+R\tAlt+Space\tAlt+F2\tSearch
 
 [services][org.kde.spectacle.desktop]
 RectangularRegionScreenShot=Meta+Shift+S\tPrint

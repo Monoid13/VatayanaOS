@@ -152,7 +152,7 @@ msgid "Find your apps"
 msgstr "Trouvez vos applis"
 
 msgid "The app store, and Windows programs."
-msgstr "La boutique d'applis et les programmes Windows."
+msgstr "La boutique d'applications et les programmes Windows."
 
 msgid "Browse"
 msgstr "Parcourir"
@@ -206,7 +206,7 @@ msgid "Open"
 msgstr "Ouvrir"
 
 msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store."
-msgstr "Ce qui ressemble le plus à Microsoft Office, et qui respecte ses fichiers. Gratuit, dans la boutique d'applis."
+msgstr "Ce qui ressemble le plus à Microsoft Office, et qui respecte ses fichiers. Gratuit, dans la boutique d'applications."
 
 msgid "Get"
 msgstr "Obtenir"
@@ -221,7 +221,7 @@ msgid "The real Word, Excel, PowerPoint and Outlook, working without the interne
 msgstr "Les vrais Word, Excel, PowerPoint et Outlook, sans Internet. Il vous faut vos propres licences Windows 11 Pro et Microsoft 365, 8 Go de mémoire (16, c'est mieux) et 60 Go libres."
 
 msgid "App store"
-msgstr "Boutique d'applis"
+msgstr "Boutique d'applications"
 
 msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
 msgstr "Des milliers d'applis gratuites, dont Spotify, Zoom, VLC et GIMP. Cherchez celle que vous voulez."
@@ -257,7 +257,7 @@ msgid "Record the screen"
 msgstr "Enregistrer l'écran"
 
 msgid "Press Windows+Shift+R and drag a box. The same keys stop it."
-msgstr "Appuyez sur Windows+Maj+R et tracez un cadre. Les mêmes touches arrêtent l’enregistrement."
+msgstr "Appuyez sur Windows+Maj+R et tracez un cadre. Les mêmes touches arrêtent l'enregistrement."
 
 msgid "Clock"
 msgstr "Horloge"
@@ -746,7 +746,7 @@ msgid "Fingerprint"
 msgstr "Empreinte digitale"
 
 msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader. On the lock screen, just touch it."
-msgstr "Ajoutez un doigt dans Configurer l'authentification par empreinte. Ensuite, pour vous connecter, appuyez sur Entrée sans rien taper et touchez le lecteur. Sur l'écran de verrouillage, touchez-le simplement."
+msgstr "Ajoutez un doigt dans Configurer l'authentification par empreinte digitale. Ensuite, pour vous connecter, appuyez sur Entrée sans rien taper et touchez le lecteur. Sur l'écran de verrouillage, touchez-le simplement."
 
 msgid "This computer doesn't have a fingerprint reader that works here."
 msgstr "Cet ordinateur n'a pas de lecteur d'empreintes utilisable ici."
@@ -869,10 +869,10 @@ msgid "Edit the list of apps..."
 msgstr "Modifier la liste des applis..."
 
 msgid "Your PIN is off after too many wrong tries. Use your password."
-msgstr "Le code PIN est bloqué après trop d'essais. Utilisez votre mot de passe."
+msgstr "Le code PIN est bloqué après trop d'erreurs. Utilisez votre mot de passe."
 
 msgid "That isn't right. Try again."
-msgstr "Ce n'est pas ça. Réessayez."
+msgstr "Ce n'est pas correct. Réessayez."
 
 msgid "Press Enter to unlock"
 msgstr "Appuyez sur Entrée pour déverrouiller"
@@ -1036,20 +1036,14 @@ msgstr "Ce qui se met à jour tout seul"
 msgid "Security fixes"
 msgstr "Correctifs de sécurité"
 
-msgid "Installed every day. This includes Firefox and the rest of the system."
-msgstr "Installés chaque jour, y compris pour Firefox et le reste du système."
-
-msgid "Apps from the App Store are updated every day."
-msgstr "Les applis de la boutique sont mises à jour chaque jour."
-
 msgid "The Start menu, looks and apps like this one are checked every day."
-msgstr "Le menu Démarrer, les apparences et les applis comme celle-ci sont vérifiés chaque jour."
+msgstr "Des mises à jour du menu Démarrer, des apparences et des applis comme celle-ci sont recherchées chaque jour."
 
 msgid "Choose updates one by one"
 msgstr "Choisir les mises à jour une par une"
 
 msgid "See each update in the App Store, and what it changes."
-msgstr "Voyez chaque mise à jour dans la boutique d'applis, et ce qu'elle change."
+msgstr "Voyez chaque mise à jour dans la boutique d'applications, et ce qu'elle change."
 
 msgid "You can keep working, or close this window. Please don't switch the computer off."
 msgstr "Vous pouvez continuer à travailler ou fermer cette fenêtre. N'éteignez pas l'ordinateur."
@@ -1135,5 +1129,71 @@ msgstr "Enregistrez d'abord votre travail. Le démarrage suivant sera de nouveau
 msgid "Windows couldn't be found. Restart, and choose it in the start-up menu."
 msgstr "Windows est introuvable. Redémarrez et choisissez-le dans le menu de démarrage."
 
-msgid "windows;dual boot;reboot;switch;"
-msgstr "windows;double démarrage;redémarrer;changer;"
+msgid "Windows+arrows"
+msgstr "Windows+Flèches"
+
+msgid "Windows+D or M"
+msgstr "Windows+D ou M"
+
+msgid "Windows+1, 2, 3…"
+msgstr "Windows+1, 2, 3…"
+
+msgid "Ctrl+Shift+Esc"
+msgstr "Ctrl+Maj+Échap"
+
+msgid "Print Screen"
+msgstr "Impr. écran"
+
+msgid "Windows+Print Screen"
+msgstr "Windows+Impr. écran"
+
+msgid "Alt+Print Screen"
+msgstr "Alt+Impr. écran"
+
+msgid "Windows+Shift+R"
+msgstr "Windows+Maj+R"
+
+msgid "Windows+Shift+T"
+msgstr "Windows+Maj+T"
+
+msgid "Windows+Space"
+msgstr "Windows+Espace"
+
+msgid "Windows+Ctrl+O"
+msgstr "Windows+Ctrl+O"
+
+msgid "Record part of the screen"
+msgstr "Enregistrer une partie de l'écran"
+
+msgid "Your account"
+msgstr "Votre compte"
+
+msgid "Only an administrator can set this up. Sign in with an administrator's account, or ask an administrator to make yours one, in Settings, Users."
+msgstr "Seul un administrateur peut configurer ceci. Connectez-vous avec un compte administrateur, ou demandez à un administrateur de donner ce rôle au vôtre, dans Paramètres, Utilisateurs."
+
+msgid "The Windows that runs Office"
+msgstr "Le Windows qui fait tourner Office"
+
+msgid "{app}, on this computer"
+msgstr "{app}, sur cet ordinateur"
+
+msgid "The disk is almost full. Make some room and try again."
+msgstr "Le disque est presque plein. Libérez de l'espace et réessayez."
+
+msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
+msgstr "Installés chaque jour, pour tout le système. Sur un portable, ils attendent qu'il soit branché."
+
+msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
+msgstr "Les applis de la boutique sont mises à jour chaque jour. Sur un portable, elles attendent qu'il soit branché."
+
+msgid "Couldn't look for updates"
+msgstr "Impossible de rechercher les mises à jour"
+
+msgid "Press Update now. That also repairs an update that was cut off."
+msgstr "Appuyez sur Mettre à jour. Cela répare aussi une mise à jour interrompue."
+
+msgid "Installing Microsoft Edge. This takes a few minutes."
+msgstr "Installation de Microsoft Edge. Cela prend quelques minutes."
+
+msgid "Edge wasn't installed. Check your internet connection and try again."
+msgstr "Edge n'a pas été installé. Vérifiez votre connexion Internet et réessayez."

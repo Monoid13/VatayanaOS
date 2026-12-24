@@ -121,7 +121,7 @@ class Updates(QWidget):
         event.accept()
 
     def start_again(self):
-        # KDE asks first, and lets apps save their work.
+        # They asked for it, so KDE doesn't ask again. Apps with unsaved work still do.
         start("qdbus6", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logoutAndReboot")
 
 

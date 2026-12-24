@@ -66,7 +66,7 @@ grep -q '^GRUB_DISABLE_OS_PROBER=false' "$ROOT/etc/default/grub.d/50-vatayana.cf
 grep -q '^Name\[zh_CN\]=文件$' "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "everyday apps have plain names in other languages" $?
 none "there are no games" "$(ls "$ROOT/usr/games" 2>/dev/null; sed -n '/^Package: \(kpat\|kmines\|ksudoku\|kmahjongg\|neochat\)$/p' "$ROOT/var/lib/dpkg/status")"
 none "the installer has no donation or debug buttons" "$(grep -h 'showDonateUrl\|calamares -D' "$ROOT/etc/calamares/modules/welcome.conf" "$ROOT/usr/bin/calamares-launch-normal")"
-has "Chinese can be typed" usr/share/fcitx5/inputmethod/pinyin.conf
+[ -e "$ROOT/usr/share/fcitx5/inputmethod/pinyin.conf" ] && [ -e "$ROOT/usr/share/applications/fcitx5-wayland-launcher.desktop" ] && [ -e "$ROOT/etc/xdg/plasma-workspace/env/vatayana-typing.sh" ]; check "Chinese can be typed" $?
 has "OneDrive can appear in Files" usr/bin/rclone
 none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); [ -x "$ROOT/usr/bin/$p" ] || echo "$f"; done)"
 exit $bad

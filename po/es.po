@@ -257,7 +257,7 @@ msgid "Record the screen"
 msgstr "Grabar la pantalla"
 
 msgid "Press Windows+Shift+R and drag a box. The same keys stop it."
-msgstr "Pulsa Windows+Mayús+R y arrastra un recuadro. Las mismas teclas la detienen."
+msgstr "Pulsa Windows+Mayús+R y dibuja un recuadro. Las mismas teclas detienen la grabación."
 
 msgid "Clock"
 msgstr "Reloj"
@@ -284,7 +284,7 @@ msgid "Easier typing"
 msgstr "Escribir con más facilidad"
 
 msgid "Sticky keys, slow keys, and a flash instead of a beep."
-msgstr "Teclas pegajosas, teclas lentas y un destello en lugar de un pitido."
+msgstr "Teclas adhesivas, teclas lentas y un destello en lugar de un pitido."
 
 msgid "Change the shortcuts"
 msgstr "Cambiar los atajos"
@@ -323,7 +323,7 @@ msgid "Save a copy of the system, and go back to it if an update or a change goe
 msgstr "Guarda una copia del sistema y vuelve a ella si una actualización o un cambio sale mal. Tus archivos no se tocan."
 
 msgid "Back up your files"
-msgstr "Haz copias de tus archivos"
+msgstr "Haz copias de seguridad de tus archivos"
 
 msgid "Copy your documents and pictures to a USB drive or another computer, on a schedule."
 msgstr "Copia tus documentos e imágenes a una memoria USB o a otro equipo, de forma programada."
@@ -743,10 +743,10 @@ msgid "Other ways"
 msgstr "Otras formas"
 
 msgid "Fingerprint"
-msgstr "Huella digital"
+msgstr "Huella dactilar"
 
 msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader. On the lock screen, just touch it."
-msgstr "Añade un dedo en Configurar la autenticación por huella digital. Después, para iniciar sesión, pulsa Intro sin escribir nada y toca el lector. En la pantalla de bloqueo, basta con tocarlo."
+msgstr "Añade un dedo en Configurar la autenticación por huella dactilar. Después, para iniciar sesión, pulsa Intro sin escribir nada y toca el lector. En la pantalla de bloqueo, basta con tocarlo."
 
 msgid "This computer doesn't have a fingerprint reader that works here."
 msgstr "Este equipo no tiene un lector de huellas que funcione aquí."
@@ -824,7 +824,7 @@ msgid "Show desktop"
 msgstr "Mostrar el escritorio"
 
 msgid "Search for apps, settings and files"
-msgstr "Busca aplicaciones, ajustes y archivos"
+msgstr "Busca aplicaciones, configuración y archivos"
 
 msgid "Pinned"
 msgstr "Anclado"
@@ -869,7 +869,7 @@ msgid "Edit the list of apps..."
 msgstr "Editar la lista de aplicaciones..."
 
 msgid "Your PIN is off after too many wrong tries. Use your password."
-msgstr "El PIN está bloqueado tras demasiados intentos. Usa tu contraseña."
+msgstr "El PIN está bloqueado tras demasiados intentos fallidos. Usa tu contraseña."
 
 msgid "That isn't right. Try again."
 msgstr "No es correcto. Inténtalo de nuevo."
@@ -1036,14 +1036,8 @@ msgstr "Qué se actualiza solo"
 msgid "Security fixes"
 msgstr "Correcciones de seguridad"
 
-msgid "Installed every day. This includes Firefox and the rest of the system."
-msgstr "Se instalan cada día, también las de Firefox y el resto del sistema."
-
-msgid "Apps from the App Store are updated every day."
-msgstr "Las aplicaciones de la tienda se actualizan cada día."
-
 msgid "The Start menu, looks and apps like this one are checked every day."
-msgstr "El menú Inicio, los aspectos y aplicaciones como esta se comprueban cada día."
+msgstr "Cada día se buscan actualizaciones del menú Inicio, los aspectos y aplicaciones como esta."
 
 msgid "Choose updates one by one"
 msgstr "Elegir las actualizaciones una a una"
@@ -1115,7 +1109,7 @@ msgid "Keeping Windows too?"
 msgstr "¿Conservar Windows?"
 
 msgid "You can have both, and choose at each start. Do a few things in Windows first."
-msgstr "Puede tener los dos y elegir en cada arranque. Antes hay que hacer algunas cosas en Windows."
+msgstr "Puedes tener los dos y elegir en cada arranque. Antes hay que hacer algunas cosas en Windows."
 
 msgid "Restart into Windows"
 msgstr "Reiniciar en Windows"
@@ -1130,10 +1124,76 @@ msgid "Restart into Windows?"
 msgstr "¿Reiniciar en Windows?"
 
 msgid "Save your work first. The start after that is the usual one again."
-msgstr "Guarde antes su trabajo. El siguiente arranque volverá a ser el habitual."
+msgstr "Guarda antes tu trabajo. El siguiente arranque volverá a ser el habitual."
 
 msgid "Windows couldn't be found. Restart, and choose it in the start-up menu."
-msgstr "No se encontró Windows. Reinicie y elíjalo en el menú de arranque."
+msgstr "No se encontró Windows. Reinicia y elígelo en el menú de arranque."
 
-msgid "windows;dual boot;reboot;switch;"
-msgstr "windows;arranque dual;reiniciar;cambiar;"
+msgid "Windows+arrows"
+msgstr "Windows+Flechas"
+
+msgid "Windows+D or M"
+msgstr "Windows+D o M"
+
+msgid "Windows+1, 2, 3…"
+msgstr "Windows+1, 2, 3…"
+
+msgid "Ctrl+Shift+Esc"
+msgstr "Ctrl+Mayús+Esc"
+
+msgid "Print Screen"
+msgstr "Impr Pant"
+
+msgid "Windows+Print Screen"
+msgstr "Windows+Impr Pant"
+
+msgid "Alt+Print Screen"
+msgstr "Alt+Impr Pant"
+
+msgid "Windows+Shift+R"
+msgstr "Windows+Mayús+R"
+
+msgid "Windows+Shift+T"
+msgstr "Windows+Mayús+T"
+
+msgid "Windows+Space"
+msgstr "Windows+Espacio"
+
+msgid "Windows+Ctrl+O"
+msgstr "Windows+Ctrl+O"
+
+msgid "Record part of the screen"
+msgstr "Grabar una parte de la pantalla"
+
+msgid "Your account"
+msgstr "Tu cuenta"
+
+msgid "Only an administrator can set this up. Sign in with an administrator's account, or ask an administrator to make yours one, in Settings, Users."
+msgstr "Solo un administrador puede configurar esto. Inicia sesión con una cuenta de administrador, o pide a un administrador que convierta la tuya en una, en Configuración, Usuarios."
+
+msgid "The Windows that runs Office"
+msgstr "El Windows en el que funciona Office"
+
+msgid "{app}, on this computer"
+msgstr "{app}, en este equipo"
+
+msgid "The disk is almost full. Make some room and try again."
+msgstr "El disco está casi lleno. Libera espacio e inténtalo de nuevo."
+
+msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
+msgstr "Se instalan cada día, para todo el sistema. En un portátil, esperan a que esté enchufado."
+
+msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
+msgstr "Las aplicaciones de la tienda se actualizan cada día. En un portátil, esperan a que esté enchufado."
+
+msgid "Couldn't look for updates"
+msgstr "No se pudieron buscar actualizaciones"
+
+msgid "Press Update now. That also repairs an update that was cut off."
+msgstr "Pulsa Actualizar ahora. Eso también repara una actualización interrumpida."
+
+msgid "Installing Microsoft Edge. This takes a few minutes."
+msgstr "Instalando Microsoft Edge. Tarda unos minutos."
+
+msgid "Edge wasn't installed. Check your internet connection and try again."
+msgstr "Edge no se ha instalado. Comprueba tu conexión a internet e inténtalo de nuevo."

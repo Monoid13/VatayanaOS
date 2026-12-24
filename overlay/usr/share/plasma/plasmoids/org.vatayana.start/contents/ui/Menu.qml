@@ -35,9 +35,15 @@ PlasmaCore.Dialog {
         const screen = Plasmoid.containment.screenGeometry;
         const at = button.mapToGlobal(0, 0);
         const w = body.width + margins.left + margins.right, h = body.height + margins.top + margins.bottom;
-        const atEdge = at.x - screen.x < screen.width / 5;
-        x = atEdge ? screen.x + gap : screen.x + Math.round((screen.width - w) / 2);
-        y = Plasmoid.location === PlasmaCore.Types.TopEdge ? at.y + button.height + gap : at.y - h - gap;
+        const right = screen.x + screen.width - w - gap, bottom = screen.y + screen.height - h - gap;
+        if (Plasmoid.formFactor === PlasmaCore.Types.Vertical) {        // beside a bar at the left or right
+            x = Plasmoid.location === PlasmaCore.Types.RightEdge ? at.x - w - gap : at.x + button.width + gap;
+            y = Math.max(screen.y + gap, Math.min(at.y, bottom));
+        } else {
+            const fromLeft = at.x - screen.x, fromRight = screen.width - fromLeft - button.width;
+            x = fromLeft < screen.width / 5 ? screen.x + gap : fromRight < screen.width / 5 ? right : screen.x + Math.round((screen.width - w) / 2);
+            y = Plasmoid.location === PlasmaCore.Types.TopEdge ? at.y + button.height + gap : at.y - h - gap;
+        }
         visible = true;
         requestActivate();
         search.forceActiveFocus();
@@ -99,7 +105,7 @@ PlasmaCore.Dialog {
                 selectedTextColor: Kirigami.Theme.highlightedTextColor
                 font.pixelSize: 14
                 Accessible.name: hint.text
-                onTextChanged: { menu.source.found.query = text; results.currentIndex = 0; }
+                onTextChanged: { menu.source.found.query = text; results.moved = false; results.toTop(); }
                 readonly property Item list: menu.searching ? results : menu.showAll ? everything : pinned
                 Keys.onDownPressed: list === pinned && pinned.currentIndex < 0 ? pinned.currentIndex = 0 : list.moveDown()
                 Keys.onUpPressed: list.moveUp()
@@ -120,15 +126,15 @@ PlasmaCore.Dialog {
         }
 
         //-- Pinned apps and recent files ----------------------------------------------------------------
-        component Title: PC3.Label { font { pixelSize: 14; weight: Font.DemiBold } }
-        component Pill: PC3.Button { implicitHeight: 28; font.pixelSize: 12; focusPolicy: Qt.NoFocus }
+        component Title: PC3.Label { anchors { left: parent.left; leftMargin: 12 } font { pixelSize: 14; weight: Font.DemiBold } }
+        component Pill: PC3.Button { implicitHeight: 28; font.pixelSize: 12; focusPolicy: Qt.TabFocus }
 
         Item {
             id: home
             anchors { left: parent.left; right: parent.right; top: searchBox.bottom; bottom: bottomBar.top; leftMargin: 24; rightMargin: 24; topMargin: 18 }
             visible: !menu.searching && !menu.showAll
 
-            Title { id: pinnedTitle; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: i18nd("vatayana", "Pinned") }
+            Title { id: pinnedTitle; height: 28; verticalAlignment: Text.AlignVCenter; text: i18nd("vatayana", "Pinned") }
             Pill {
                 anchors { right: parent.right; rightMargin: 8 }
                 text: i18nd("vatayana", "All apps") + "  ›"
@@ -137,7 +143,7 @@ PlasmaCore.Dialog {
             GridView {
                 id: pinned
                 anchors { left: parent.left; right: parent.right; top: pinnedTitle.bottom; topMargin: 8 }
-                readonly property int rows: Math.max(2, Math.min(3, Math.floor((home.height - 130) / cellHeight)))
+                readonly property int rows: Math.max(1, Math.min(3, Math.floor((home.height - 130) / cellHeight)))
                 height: rows * cellHeight
                 cellWidth: Math.floor(width / 6)
                 cellHeight: 86
@@ -160,14 +166,15 @@ PlasmaCore.Dialog {
             }
             Title {
                 id: recentTitle
-                anchors { top: pinned.bottom; topMargin: 10 }
-                x: 12; height: 28; verticalAlignment: Text.AlignVCenter
+                visible: files.visible
+                anchors { top: pinned.bottom; topMargin: 10; left: parent.left; leftMargin: 12 }
+                height: 28; verticalAlignment: Text.AlignVCenter
                 text: i18nd("vatayana", "Recent files")
             }
             PC3.Label {
-                anchors { top: recentTitle.bottom; topMargin: 6 }
-                x: 12; width: parent.width - 24
-                visible: files.count === 0
+                anchors { top: recentTitle.bottom; topMargin: 6; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
+                wrapMode: Text.Wrap
+                visible: files.count === 0 && files.visible
                 text: i18nd("vatayana", "Files you open will show up here.")
                 font.pixelSize: 13
                 opacity: 0.65
@@ -177,7 +184,9 @@ PlasmaCore.Dialog {
                 anchors { left: parent.left; right: parent.right; top: recentTitle.bottom; topMargin: 4 }
                 cellWidth: Math.floor(width / 2)
                 cellHeight: 54
-                height: Math.max(1, Math.min(3, Math.floor((home.height - y) / cellHeight))) * cellHeight
+                readonly property int rows: Math.max(0, Math.min(3, Math.floor((home.height - y) / cellHeight)))
+                height: rows * cellHeight
+                visible: rows > 0
                 clip: true
                 interactive: false
                 model: menu.source.recent
@@ -197,7 +206,7 @@ PlasmaCore.Dialog {
         Item {
             anchors.fill: home
             visible: menu.showAll && !menu.searching
-            Title { id: allTitle; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: i18nd("vatayana", "All apps") }
+            Title { id: allTitle; height: 28; verticalAlignment: Text.AlignVCenter; text: i18nd("vatayana", "All apps") }
             Pill {
                 anchors { right: parent.right; rightMargin: 8 }
                 text: "‹  " + i18nd("vatayana", "Back")
@@ -211,7 +220,8 @@ PlasmaCore.Dialog {
                 model: menu.showAll && menu.source.apps.count > 0 ? menu.source.apps.modelForRow(0) : null
                 section { property: "group"; criteria: ViewSection.FirstCharacter }
                 section.delegate: PC3.Label {
-                    x: 18; height: 32; verticalAlignment: Text.AlignVCenter
+                    width: everything.width; leftPadding: 18; rightPadding: 18; horizontalAlignment: Text.AlignLeft
+                    height: 32; verticalAlignment: Text.AlignVCenter
                     text: section.toUpperCase()
                     font { pixelSize: 13; weight: Font.DemiBold }
                 }
@@ -234,16 +244,20 @@ PlasmaCore.Dialog {
         Item {
             anchors.fill: home
             visible: menu.searching
-            Title { x: 12; height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : i18nd("vatayana", "Nothing found yet") }
+            Title { height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : i18nd("vatayana", "Nothing found yet") }
             ListView {
                 id: results
                 anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: menu.searching && menu.source.found.count > 0 ? menu.source.found.modelForRow(0) : null
-                onCountChanged: if (currentIndex < 0 && count > 0) { currentIndex = 0; }
-                function moveUp() { decrementCurrentIndex(); }
-                function moveDown() { incrementCurrentIndex(); }
+                // Better matches can come in above the first ones. Stay on the best, until an arrow key is pressed.
+                property bool moved: false
+                function toTop() { if (!moved && count > 0) { currentIndex = 0; positionViewAtBeginning(); } }
+                onCountChanged: Qt.callLater(toTop)
+                onCurrentIndexChanged: if (!moved && currentIndex !== 0) { Qt.callLater(toTop); }
+                function moveUp() { moved = true; decrementCurrentIndex(); }
+                function moveDown() { moved = true; incrementCurrentIndex(); }
                 delegate: Tile {
                     width: results.width; height: index === 0 ? 64 : 46
                     line: true; iconSize: index === 0 ? 40 : 24
@@ -271,10 +285,15 @@ PlasmaCore.Dialog {
                 anchors { left: parent.left; leftMargin: 28; verticalCenter: parent.verticalCenter }
                 width: faceRow.width + 20; height: 42
                 hoverEnabled: true
+                activeFocusOnTab: true
                 Accessible.name: name.text
                 Accessible.role: Accessible.Button
+                Accessible.onPressAction: you.clicked(null)
+                Keys.onReturnPressed: you.clicked(null)
+                Keys.onEnterPressed: you.clicked(null)
+                Keys.onSpacePressed: you.clicked(null)
                 onClicked: { menu.source.openSettings("kcm_users"); menu.close(); }
-                Rectangle { anchors.fill: parent; radius: 6; color: Kirigami.Theme.textColor; opacity: you.containsMouse ? 0.08 : 0 }
+                Rectangle { anchors.fill: parent; radius: 6; color: Kirigami.Theme.textColor; opacity: you.containsMouse || you.activeFocus ? 0.08 : 0 }
                 Row {
                     id: faceRow
                     x: 10; anchors.verticalCenter: parent.verticalCenter
@@ -289,7 +308,7 @@ PlasmaCore.Dialog {
                             font { pixelSize: 14; weight: Font.DemiBold }
                         }
                     }
-                    PC3.Label { id: name; anchors.verticalCenter: parent.verticalCenter; text: person.fullName || person.loginName; font.pixelSize: 13 }
+                    PC3.Label { id: name; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, bottomBar.width - 200); elide: Text.ElideRight; textFormat: Text.PlainText; text: person.fullName || person.loginName; font.pixelSize: 13 }
                 }
             }
             MouseArea {
@@ -299,8 +318,13 @@ PlasmaCore.Dialog {
                 hoverEnabled: true
                 Accessible.name: i18nd("vatayana", "Power")
                 Accessible.role: Accessible.ButtonMenu
+                activeFocusOnTab: true
+                Accessible.onPressAction: powerButton.clicked(null)
+                Keys.onReturnPressed: powerButton.clicked(null)
+                Keys.onEnterPressed: powerButton.clicked(null)
+                Keys.onSpacePressed: powerButton.clicked(null)
                 onClicked: powerMenu.openRelative()
-                Rectangle { anchors.fill: parent; radius: 6; color: Kirigami.Theme.textColor; opacity: powerButton.containsMouse ? 0.08 : 0 }
+                Rectangle { anchors.fill: parent; radius: 6; color: Kirigami.Theme.textColor; opacity: powerButton.containsMouse || powerButton.activeFocus ? 0.08 : 0 }
                 Kirigami.Icon { anchors.centerIn: parent; width: 20; height: 20; source: "system-shutdown-symbolic"; isMask: true; color: Kirigami.Theme.textColor }
             }
             PlasmaExtras.Menu {

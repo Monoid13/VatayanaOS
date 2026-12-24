@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drives a Vatayana ISO running in QEMU, for testing without a screen.
 
-  tools/vm.py start <iso> <folder> [uefi] [console] [secure] [disk] [usbdisk]   boot it (its console and screen are reached through <folder>)
+  tools/vm.py start <iso> <folder> [uefi] [console] [secure] [disk] [usbdisk] [sound]   boot it (its console and screen are reached through <folder>)
   tools/vm.py start none <folder> [uefi]          start from the pretend disk, after installing to it
   tools/vm.py run  <folder> '<command>'     run a command inside, as the administrator
   tools/vm.py shot <folder> <file.png>      save a picture of the screen
@@ -66,6 +66,8 @@ def main():
         if os.path.exists(outside):
             command += ["-device", "qemu-xhci", "-drive", f"file={outside},if=none,id=outside,cache=unsafe",
                         "-device", "usb-storage,drive=outside,removable=off"]
+        if "sound" in args[2:]:             # what it plays is kept in sound.wav
+            command += ["-audiodev", f"wav,id=sound,path={folder}/sound.wav", "-device", "intel-hda", "-device", "hda-duplex,audiodev=sound"]
         if iso != "none":
             command += ["-cdrom", iso, "-boot", "d"]
         if uefi:

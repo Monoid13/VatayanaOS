@@ -23,6 +23,7 @@ PlasmoidItem {
         hoverEnabled: true
         Accessible.name: i18nd("vatayana", "Show desktop")
         Accessible.role: Accessible.Button
+        Accessible.onPressAction: area.clicked(null)
         onClicked: KWindowSystem.showingDesktop = !KWindowSystem.showingDesktop
     }
     Rectangle {

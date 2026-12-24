@@ -75,13 +75,14 @@ PlasmoidItem {
         onPressed: wasOpen = menu.visible || menu.justClosed
         onClicked: wasOpen ? menu.close() : menu.open()
         Keys.onReturnPressed: menu.toggle()
+        Keys.onEnterPressed: menu.toggle()
         Keys.onSpacePressed: menu.toggle()
 
         Rectangle {
             anchors { fill: parent; margins: Math.round(startButton.side * 0.08) }
             radius: 5
             color: Kirigami.Theme.textColor
-            opacity: menu.visible ? 0.12 : startButton.containsMouse ? 0.08 : 0
+            opacity: menu.visible ? 0.12 : startButton.containsMouse || startButton.activeFocus ? 0.08 : 0
             Behavior on opacity { NumberAnimation { duration: 100 } }
         }
         Kirigami.Icon {

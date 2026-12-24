@@ -18,6 +18,8 @@ Item {
     signal clearPassword()
     signal notificationRepeated()
     property bool viewVisible: false
+    property bool locked: false         // for the first seconds, moving the mouse still opens it, and nothing is asked
+    onLockedChanged: if (locked) { listen(); }
     property bool suspendToRamSupported: false
     property bool suspendToDiskSupported: false
     signal suspendToDisk()
@@ -28,8 +30,17 @@ Item {
     property bool open: false
     property bool pinOff: false
 
-    // Asks for a finger, too, if there's a reader. It stops listening after half a minute, so this is done each time.
-    function listen() { if (!busy && !open) { authenticator.startAuthenticating(); } }
+    // Asks for a finger, too, if there's a reader. Once that has stopped listening, it only starts again together with
+    // the question for the password. So that question is called off, and asked again when it has gone.
+    property bool fingerAsked: false
+    property bool fingerGone: false
+    property bool callingOff: false
+    property bool asked: false          // Plasma is waiting for the password
+    property bool early: false          // Enter was pressed before that
+    function listen() {
+        if (busy || open) { return; }
+        if (fingerGone) { fingerGone = false; callingOff = true; asked = false; authenticator.stopAuthenticating(); } else { authenticator.startAuthenticating(); }
+    }
     function ready() { busy = false; if (!covered) { password.forceActiveFocus(); } }      // it's waiting for a password
     function uncover() {
         covered = false;
@@ -37,7 +48,14 @@ Item {
         password.forceActiveFocus();
         listen();
     }
-    function cover() { password.text = ""; covered = true; if (screenKeys.item) { screenKeys.item.putAway(); } anyKey.forceActiveFocus(); listen(); }
+    function cover() {
+        if (early) { early = false; busy = false; }
+        password.text = "";
+        covered = true;
+        if (screenKeys.item) { screenKeys.item.putAway(); }
+        anyKey.forceActiveFocus();
+        listen();
+    }
     function leave() { if (screenKeys.item) { screenKeys.item.putAway(); } Qt.quit(); }
     function unlock() {
         if (open) { leave(); return; }
@@ -45,20 +63,37 @@ Item {
         busy = true;
         pinOff = false;
         notification = "";
-        authenticator.respond(password.text);
+        if (asked) { callingOff = false; answer(); } else { early = true; if (!again.running) { again.start(); } }
     }
+    function answer() { asked = false; early = false; again.stop(); authenticator.respond(password.text); }
     onClearPassword: password.text = ""
 
     Connections {
         target: authenticator
-        function onPromptForSecretChanged() { root.ready(); }
-        function onPromptChanged() { root.notification = authenticator.prompt; root.ready(); }
+        // The PIN and the password each ask, so calling off can take two goes.
+        function onPromptForSecretChanged() {
+            if (root.callingOff) { authenticator.cancel(); return; }
+            root.asked = true;
+            if (root.early) { root.answer(); } else { root.ready(); }
+        }
+        function onPromptChanged() { root.notification = authenticator.prompt; root.asked = true; root.ready(); }
         function onInfoMessageChanged() { if (/PIN_OFF/.test(authenticator.infoMessage)) { root.pinOff = true; } else { root.notification = authenticator.infoMessage; } }
         function onErrorMessageChanged() { root.notification = authenticator.errorMessage; }
-        function onNoninteractiveInfo(kind, from) { root.notification = from.infoMessage; }     // "Place your finger on the reader"
-        function onNoninteractiveError(kind, from) { if (from.errorMessage !== i18nd("fprintd", "Verification timed out")) { root.notification = from.errorMessage; } }
+        function onNoninteractiveInfo(kind, from) {      // "Place your finger on the reader"
+            if (kind === 1) { root.fingerAsked = true; }
+            if (from.infoMessage !== i18nd("fprintd", "Verification timed out")) { root.notification = from.infoMessage; }
+        }
+        function onNoninteractiveError(kind, from) { root.notification = from.errorMessage; }
         function onFailed(kind) {
-            if (kind !== 0) { return; }     // a finger wasn't recognised: the password still works
+            if (kind !== 0) {               // a finger wasn't recognised: the password still works
+                if (kind === 1 && root.fingerAsked) { root.fingerGone = true; }
+                return;
+            }
+            root.asked = false;
+            if (!root.busy || root.early) {     // called off, or it was typed on another screen
+                if (root.callingOff) { root.callingOff = false; authenticator.startAuthenticating(); } else { again.restart(); }
+                return;
+            }
             root.notification = root.pinOff ? i18nd("vatayana", "Your PIN is off after too many wrong tries. Use your password.") : i18nd("vatayana", "That isn't right. Try again.");
             password.text = "";
             shake.restart();
@@ -68,7 +103,8 @@ Item {
             if (authenticator.hadPrompt) { root.leave(); } else { root.open = true; root.busy = false; }
         }
     }
-    Timer { id: again; interval: 3000; onTriggered: { root.busy = false; authenticator.startAuthenticating(); } }
+    Timer { id: again; interval: 3000; onTriggered: { if (!root.early) { root.busy = false; } root.fingerGone = false; authenticator.startAuthenticating(); } }
+    Timer { id: fadeoutTimer }       // KDE's MediaControls.qml stops this when one of its buttons is clicked
     Timer {     // nobody is typing: go back to the time
         id: idle
         interval: screenKeys.item && screenKeys.item.used ? 60000 : 20000
@@ -96,6 +132,12 @@ Item {
     }
 
     //-- The time ----------------------------------------------------------------------------------------------
+    MouseArea {     // under the music buttons, so that they can be clicked
+        anchors.fill: parent
+        enabled: root.covered
+        onClicked: root.uncover()
+        onWheel: root.uncover()
+    }
     Item {
         id: cover
         width: parent.width; height: parent.height
@@ -130,13 +172,9 @@ Item {
             width: 420; height: item ? item.implicitHeight : 0
             active: typeof config === "undefined" || config.showMediaControls !== false
             source: "MediaControls.qml"
+            Kirigami.Theme.inherit: false       // white on the picture, with light colours too
+            Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
         }
-    }
-    MouseArea {
-        anchors.fill: parent
-        enabled: root.covered
-        onClicked: root.uncover()
-        onWheel: root.uncover()
     }
     Item {
         id: anyKey
@@ -144,7 +182,7 @@ Item {
         Keys.onPressed: event => {
             if (!root.covered) { return; }
             // If someone starts typing their password straight away, keep the first letter.
-            const letter = event.text.length === 1 && event.text >= "!" ? event.text : "";
+            const letter = event.text.length === 1 && event.text >= "!" && event.key !== Qt.Key_Delete ? event.text : "";
             root.uncover();
             if (letter) { password.insert(0, letter); }
             event.accepted = true;
@@ -161,7 +199,9 @@ Item {
         activeFocusOnTab: true
         Accessible.name: label
         Accessible.role: Accessible.Button
+        Accessible.onPressAction: corner.clicked(null)
         Keys.onReturnPressed: corner.clicked(null)
+        Keys.onEnterPressed: corner.clicked(null)
         Keys.onSpacePressed: corner.clicked(null)
         Rectangle { anchors.fill: parent; radius: 6; color: "white"; opacity: corner.pressed ? 0.12 : corner.containsMouse || corner.activeFocus ? 0.2 : 0 }
         Kirigami.Icon { anchors.centerIn: parent; width: 22; height: 22; source: corner.icon; color: "white"; isMask: true }
@@ -198,7 +238,9 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: kscreenlocker_userName
+                width: Math.min(implicitWidth, root.width - 48)
                 textFormat: Text.PlainText
+                elide: Text.ElideRight
                 color: "white"
                 font { pixelSize: 28; weight: Font.DemiBold }
             }
@@ -258,6 +300,9 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.notification !== "" ? root.notification
                     : capsLock.locked ? i18nd("vatayana", "Caps Lock is on") : " "
+                width: Math.min(implicitWidth, root.width - 48)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
                 textFormat: Text.PlainText
                 color: "white"
                 font.pixelSize: 14
@@ -269,13 +314,19 @@ Item {
             visible: !screenKeys.visible
             spacing: 6
             MouseArea {
+                id: language
                 visible: layouts.hasMultipleKeyboardLayouts
                 width: 52; height: 44
                 hoverEnabled: true
+                activeFocusOnTab: true
                 Accessible.name: i18nd("vatayana", "Keyboard language")
                 Accessible.role: Accessible.Button
+                Accessible.onPressAction: language.clicked(null)
+                Keys.onReturnPressed: language.clicked(null)
+                Keys.onEnterPressed: language.clicked(null)
+                Keys.onSpacePressed: language.clicked(null)
                 onClicked: { layouts.keyboardLayout.switchToNextLayout(); password.forceActiveFocus(); }
-                Rectangle { anchors.fill: parent; radius: 6; color: "white"; opacity: parent.containsMouse ? 0.2 : 0 }
+                Rectangle { anchors.fill: parent; radius: 6; color: "white"; opacity: language.containsMouse || language.activeFocus ? 0.2 : 0 }
                 Workspace.KeyboardLayoutSwitcher { id: layouts; anchors.fill: parent; acceptedButtons: Qt.NoButton }
                 Text { anchors.centerIn: parent; text: layouts.layoutNames.shortName.toUpperCase(); color: "white"; font { pixelSize: 14; weight: Font.DemiBold } }
             }
@@ -289,7 +340,11 @@ Item {
                 visible: sessions.canSwitchUser
                 onClicked: sessions.switchUser()
             }
-            Corner { icon: "system-suspend-symbolic"; label: i18nd("vatayana", "Sleep"); visible: root.suspendToRamSupported; onClicked: root.suspendToRam() }
+            Corner {
+                icon: "system-suspend-symbolic"; label: i18nd("vatayana", "Sleep")
+                visible: root.suspendToRamSupported
+                onClicked: { root.callingOff = !root.busy; root.suspendToRam(); }       // Plasma takes back its question
+            }
         }
     }
 
