@@ -10,6 +10,7 @@ Windows comes from a file the person downloads from Microsoft. The container
 could fetch one, but it falls back on unofficial copies if Microsoft's site fails.
 WinApps is downloaded rather than included because parts of it aren't free software.
 """
+import contextlib
 import grp
 import json
 import locale
@@ -46,6 +47,8 @@ DATA = HOME / ".local/share/vatayana-local-office"
 SOURCE, OEM, SHARED = DATA / "winapps", DATA / "oem", DATA / "shared"
 MENU = HOME / ".local/share/applications"
 HERE = Path("/usr/share/vatayana/local-office")
+STATUS = Path("/var/lib/vatayana-office/shared/status") # what Windows said last
+SAID = ("windows", "done", "failed")                    # by local-office/install.bat
 OWNER = Path("/var/lib/vatayana-office/owner")          # whose Windows it is: written by install-winapps-tools
 
 LICENCES = [("Microsoft 365 Personal or Family", "O365HomePremRetail"),
@@ -74,14 +77,33 @@ def run(*command, **options):
 
 
 def box(what, **options):
-    """Ask the helper that looks after the box Windows runs in."""
+    """Ask the helper that looks after the box Windows runs in. It asks for the password, so only do this after a press."""
     return run("pkexec", "/usr/libexec/vatayana/office-box", what, **options)
 
 
 def must(what, **options):
     result = box(what, **options)
+    if result.returncode in (126, 127):         # by pkexec: no password, or a wrong one
+        raise Trouble(_("This needs your password. Press Try again when you're ready."))
     if result.returncode:
         raise Trouble(_("Windows couldn't be started.") + "\n\n" + result.stderr.strip()[-600:])
+
+
+def answers():
+    """Is something using the connection to Windows? As long as the box runs, Docker answers there."""
+    with socket.socket() as s:
+        s.settimeout(2)
+        return s.connect_ex(("127.0.0.1", 3389)) == 0
+
+
+def said_last():
+    """What Windows said last about installing. It isn't trusted: only three words count."""
+    for file in (STATUS, SHARED / "status"):    # one that Vatayana 2.0 started still writes in the person's own folder
+        with contextlib.suppress(OSError), open(os.open(file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
+            said = f.read(100).decode(errors="replace").strip()
+            if said in SAID:
+                return said
+    return ""
 
 
 def owner():
@@ -130,8 +152,7 @@ def checks():
     """(name, good, what it means or how to fix it)"""
     free = shutil.disk_usage("/").free
     memory = total_memory()
-    with socket.socket() as s:
-        busy = s.connect_ex(("127.0.0.1", 3389)) == 0
+    busy = answers()
     found = [
         ("Virtualisation", os.path.exists("/dev/kvm"),
          "Switched on.", "It's off or missing. It can often be switched on in the computer's start-up settings: "
@@ -192,7 +213,7 @@ def report():
              f"Started: {STARTED.exists()}  Ready: {READY.exists()}  WinApps set up: {CONF.exists()}"]
     parts += [f"{name}: {'good' if good else 'PROBLEM: ' + fix}" for name, good, _fine, fix in checks()]
     if STARTED.exists():
-        parts += ["", "== The box Windows runs in, and what Windows said last", box("status").stdout, box("log").stdout]
+        parts += ["", f"Windows runs: {answers()}  It said: {said_last()}", "== The box Windows runs in", box("log").stdout]
     for log in (HOME / ".local/share/winapps/winapps.log", HOME / ".local/share/winapps/FullRDP.log"):
         if log.is_file():
             parts += [f"== {log.name}", log.read_text(errors="replace")[-6000:]]
@@ -243,6 +264,7 @@ class Setup(QThread):
         shutil.rmtree(SOURCE, ignore_errors=True)
         for folder in (CONFIG, DATA, SOURCE, SHARED):
             folder.mkdir(parents=True, exist_ok=True)
+        (SHARED / "status").unlink(missing_ok=True)
         CONFIG.chmod(0o700)
         DATA.chmod(0o700)
         for command in (["init", "-q"],
@@ -275,7 +297,8 @@ class Setup(QThread):
                     # vatayana-office fills these in. Without it, Windows sees nothing but its own exchange folder.
                     f'REMOVABLE_MEDIA="${{office_usb:-$HOME/{SHARED.relative_to(HOME)}}}"\n'
                     f'RDP_SCALE="{scale}"\nRDP_FLAGS="/cert:tofu /sound $office_folders"\n'
-                    'DEBUG="false"\nAUTOPAUSE="on"\nAUTOPAUSE_TIME="300"\nBOOT_TIMEOUT="240"\n')
+                    # Resting would mean a password each time it wakes up.
+                    'DEBUG="false"\nAUTOPAUSE="off"\nBOOT_TIMEOUT="240"\n')
 
         self.stage.emit("Getting the box for Windows", "About 1 GB.")
         where, keyboard = region()
@@ -286,7 +309,7 @@ class Setup(QThread):
         """True once Office is there, False if the window was closed. Windows carries on without it."""
         told, down = None, 0
         while True:
-            state, status = (box("status").stdout.split("\n") + ["", ""])[:2]
+            status = said_last()
             if status == "done":
                 return True
             if status == "failed":
@@ -298,14 +321,14 @@ class Setup(QThread):
                     self.stage.emit("Installing Office", "Straight from Microsoft. This often takes 10 to 30 minutes.")
                 else:
                     self.stage.emit("Installing Windows", "This often takes 20 to 40 minutes, and needs nothing from you.")
-            down = 0 if state in ("running", "paused") else down + 1
+            down = 0 if answers() else down + 1
             if down == 3:           # half a minute: not just restarting
-                raise Trouble(_("Windows stopped before it was ready.") + "\n\n" + box("log").stdout.strip()[-900:])
+                raise Trouble(_("Windows stopped before it was ready. Save a report shows what it said last, and may ask for your password."))
             if self.stop.wait(10):
                 return False
 
     def finish(self):
-        self.stage.emit("Finishing", "Restarting Windows once.")
+        self.stage.emit("Finishing", "Restarting Windows once. It may ask for your password.")
         must("finish")
         MENU.mkdir(parents=True, exist_ok=True)
         for app, name in APPS.items():
@@ -441,7 +464,7 @@ class Window(QWidget):
 
     def save_report(self):
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        file = report()
+        file = meanwhile(self, report)          # it may wait for the password
         QApplication.restoreOverrideCursor()
         QMessageBox.information(self, "Office", _("The report is on your desktop: {file}").format(file=file.name))
 
@@ -463,7 +486,8 @@ class Window(QWidget):
         return page(
             heading("Office is installed"),
             words("The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you "
-                  "open an Office app, which takes a minute or so, and rests when you're not using it.\n\n"
+                  "first open an Office app. That takes a minute or so, and asks for your password. It then keeps running, and keeps "
+                  "some of the memory, until you turn it off here or shut down the computer.\n\n"
                   "To open a document in Word, right-click it in Files and choose Open With."),
             action("vatayana-word", "Word", "Open it and sign in.", "Open", lambda: start("vatayana-office", "word")),
             action("vatayana-windows", "Windows", "The whole Windows desktop. Enter your Windows Pro licence here: "
@@ -491,6 +515,8 @@ class Window(QWidget):
             result = meanwhile(self, lambda: box("remove"))
             if result.returncode:
                 QApplication.restoreOverrideCursor()
+                if result.returncode == 126:    # changed their mind when it asked for the password
+                    return
                 QMessageBox.warning(self, "Office", _("Windows couldn't be removed.") + "\n\n" + result.stderr.strip()[-600:])
                 return
         for app in (*APPS, "windows"):

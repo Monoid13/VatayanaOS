@@ -1,0 +1,14 @@
+#!/bin/sh
+# userdel runs this after deleting an account. The account's PIN goes too: a new one can get the same name and number.
+# It always ends well, or userdel would say that the account couldn't be deleted.
+pins=/var/lib/vatayana/pins
+for pin in "$pins"/*; do
+    case ${pin##*/} in *[!0-9]*) continue ;; esac       # only the PINs themselves, called by the account's number
+    if grep -qs '"name": ' "$pin"; then
+        grep -qsF "\"name\": \"$SUBJECT\"" "$pin" || continue
+    elif getent passwd "${pin##*/}" > /dev/null; then   # an old one, without a name
+        continue
+    fi
+    rm -f "$pin"
+done
+exit 0

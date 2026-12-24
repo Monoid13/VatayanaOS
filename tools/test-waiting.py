@@ -7,6 +7,7 @@ import sys
 import tempfile
 import time
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,7 +158,7 @@ class Shortcuts(unittest.TestCase):
             for program in ("kdialog", "xdg-open", "kwrite"):
                 Path(top, program).write_text(f'#!/bin/sh\necho "{program} $*"\n')
                 Path(top, program).chmod(0o755)
-            Path(top, name).write_text(text)
+            Path(top, name).write_bytes(text if isinstance(text, bytes) else text.encode())
             return subprocess.run(["sh", OVERLAY / "usr/bin/vatayana-open-link", Path(top, name)], capture_output=True, text=True, check=True,
                                   env={**os.environ, "PATH": f"{top}:{os.environ['PATH']}", "LANGUAGE": "en"}).stdout
 
@@ -165,6 +166,23 @@ class Shortcuts(unittest.TestCase):
         self.assertEqual(self.open("a.URL", "[InternetShortcut]\r\nURL=https://example.org/\r\n"), "xdg-open https://example.org/\n")
         self.assertTrue(self.open("a.url", "URL=file:///usr/bin/true\n").startswith("kwrite "))
         self.assertIn("only a shortcut", self.open("Report.LNK", "L\nURL=https://example.org/\n"))
+
+    def test_files_that_only_windows_opens(self):
+        for name, said in (("a.one", "onenote.com"), ("A B.CHM", "KchmViewer"), ("a.accdb", "Excel files"), ("a.MDB", "Excel files")):
+            self.assertIn(said, self.open(name, "x"), name)
+        self.assertIn("forward you", self.open("a.msg", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1\0"))
+        self.assertTrue(self.open("de.msg", "::msgcat::mcset de Yes Ja\n").startswith("kwrite "))      # ordinary text
+
+    def test_an_app_for_them_wins(self):
+        """KDE asks an app for the exact type before one for the type above it. So we may only have the one above."""
+        ours = "application/x-vatayana-only-windows"
+        kinds = {kind.get("type"): kind for kind in ET.parse(OVERLAY / "usr/share/mime/packages/vatayana.xml").getroot()}
+        above = {name: [x.get("type") for x in kind if x.tag.endswith("sub-class-of")] for name, kind in kinds.items()}
+        self.assertEqual({name for name in above if ours in above[name]}, set(kinds) - {ours})
+        opened = (OVERLAY / "usr/share/applications/vatayana-only-windows.desktop").read_text().splitlines()
+        self.assertIn(f"MimeType={ours};", opened)
+        chosen = (OVERLAY / "etc/xdg/mimeapps.list").read_text()
+        self.assertEqual([name for name in kinds if name + "=" in chosen], [])
 
 
 class Manuals(unittest.TestCase):

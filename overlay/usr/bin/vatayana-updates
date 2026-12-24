@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QLocale, QProcess, QTimer
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_ui import _, action, heading, meanwhile, page, row, start, version, words  # noqa: E402
@@ -115,6 +115,10 @@ class Updates(QWidget):
         return []
 
     def change(self, how):
+        self.timer.stop()
+        self.say(_("Going back…") if how == "--undo" else _("Installing…"),
+                 _("This can take a few minutes. Please don't switch the computer off."), True)
+        self.findChild(QScrollArea).verticalScrollBar().setValue(0)
         code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/bin/vatayana-update", how], capture_output=True).returncode)
         if code == 0:
             QMessageBox.information(self, _("Updates"), _("Done. Sign out and in again to see it."))
@@ -123,6 +127,8 @@ class Updates(QWidget):
             QMessageBox.warning(self, _("Updates"), _(
                 "That didn't work. Check your internet connection and try again. "
                 "You can also open Restore Points and take the whole system back to an earlier day."))
+        if code:
+            self.look()
 
     def say(self, title, about, busy=False):
         self.title.setText(title)
@@ -132,6 +138,8 @@ class Updates(QWidget):
         self.restart.setVisible(not busy and RESTART.exists())
 
     def look(self):
+        if not self.isEnabled():                        # busy with going back
+            return
         self.tell_why()
         try:
             state = STATE.read_text().split()

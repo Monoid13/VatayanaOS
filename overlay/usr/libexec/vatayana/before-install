@@ -31,6 +31,9 @@ TEXTS = {
                "The manual shows where."),
     "unchecked": ("Windows wants to check its drive",
                   "Start Windows and let it finish. Then shut it down and come back."),
+    "unknown": ("A Windows drive can't be read",
+                "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that "
+                "it works, save your files elsewhere, and choose Shut down."),
     "full": ("The start-up partition is almost full",
              "Vatayana's start-up files need 10 MB on it. Without that, installing beside Windows stops before it's finished."),
     "four": ("No place for another partition",
@@ -87,7 +90,10 @@ def look(found, uefi):
             continue
         windows = [p for p in parts if p["fstype"] in ("ntfs", "BitLocker")]
         for part in windows:
-            problems.add(output("/usr/libexec/vatayana/windows-drive", part["path"]))
+            try:
+                problems.add(output("/usr/libexec/vatayana/windows-drive", part["path"]))
+            except subprocess.TimeoutExpired:
+                problems.add("unknown")
         if disk["pttype"] == "gpt" and any(p["parttype"] == RESERVED for p in parts) and any(p["parttype"] == EFI for p in parts):
             starts_new = True
             for part in parts:
@@ -109,14 +115,23 @@ def look(found, uefi):
 
 
 def main():
-    problems = look(disks(), (SYSTEM / "firmware/efi").exists())
-    if not problems:
+    try:
+        problems = look(disks(), (SYSTEM / "firmware/efi").exists())
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as problem:
+        print(f"before-install: {problem!r}", file=sys.stderr)
+        problems = None
+    if problems == []:
         return 0
     from PyQt6.QtWidgets import QApplication, QMessageBox
     sys.path.insert(0, "/usr/share/vatayana")
     from vatayana_ui import _
     app = QApplication(sys.argv[:1])
     app.setDesktopFileName("kubuntu-calamares")
+    if problems is None:                                    # nobody knows what's on them, so there's no "Go on"
+        QMessageBox.critical(None, _("Before you install"), "<b>" + _("The disks couldn't be checked") + "</b><p>" + _(
+            "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it "
+            "happens again, one of the disks may be broken.") + "</p>")
+        return 3
     box = QMessageBox(QMessageBox.Icon.Warning, _("Before you install"), "")
     box.setText("<b>" + _("Nothing has been changed yet. Please read this first:") + "</b>")
     box.setInformativeText("".join(f"<p><b>{_(title)}</b><br>{_(text)}</p>" for title, text in map(TEXTS.get, problems))

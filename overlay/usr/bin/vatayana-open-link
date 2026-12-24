@@ -1,14 +1,22 @@
 #!/bin/sh
 # Double-clicking a web shortcut from Windows (.url) comes here, and opens the page.
 # Only web pages: a link to a program or to anything else is shown as text instead.
-# A shortcut to a file or program (.lnk) comes here too, and gets an explanation.
+# A shortcut to a file or program (.lnk) comes here too, and so do files that only a Windows app can open (see
+# /usr/share/mime/packages/vatayana.xml). They get an explanation.
 set -eu
 [ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.url>" >&2; exit 2; }
-case $1 in
-    *.[Ll][Nn][Kk])
-        # English first means English, although there's no file for it.
-        t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }
-        exec kdialog --title "$(t "A shortcut from Windows")" --msgbox "$(t "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store.")" ;;
+# English first means English, although there's no file for it.
+t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }
+explain() { exec kdialog --title "$1" --msgbox "$2"; }
+case $(printf '%s' "$1" | tr '[:upper:]' '[:lower:]') in
+    *.lnk) explain "$(t "A shortcut from Windows")" "$(t "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store.")" ;;
+    *.one) explain "$(t "Notes from OneNote")" "$(t "This only opens in OneNote on Windows. There, save the notes as a PDF, or move them to a notebook in your OneDrive. Notebooks in OneDrive open in your browser, at onenote.com.")" ;;
+    *.chm) explain "$(t "A help file from Windows")" "$(t "Nothing on this computer opens it yet. Look for KchmViewer in the App Store and install it. Then double-click this file again.")" ;;
+    *.accdb | *.mdb) explain "$(t "A database from Access")" "$(t "This only opens in Access, which only runs on Windows. There, save its tables as Excel files. Those open here.")" ;;
+    *.msg)
+        # Some programs give this name to ordinary text.
+        [ "$(head -c 4 "$1" | od -An -tx1 | tr -d ' ')" = d0cf11e0 ] || exec kwrite "$1"
+        explain "$(t "An e-mail from Outlook")" "$(t "This only opens in Outlook on Windows. Ask whoever sent it to forward you the e-mail itself, or to save it as a PDF.")" ;;
 esac
 link=$(tr -d '\000\r' < "$1" | sed -n 's/^[Uu][Rr][Ll]=//p' | head -n 1)
 case $link in

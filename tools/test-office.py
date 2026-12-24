@@ -31,6 +31,19 @@ class OfficeTests(unittest.TestCase):
         self.program(self.home / ".local/share/vatayana-local-office/winapps/bin/winapps",
                      '. "$HOME/.config/winapps/winapps.conf"; printf "%s\\n" "$RDP_FLAGS" "$REMOVABLE_MEDIA" "$@"')
 
+        self.runs(True)
+        self.program(self.home / "bin/pkexec", 'echo "$@" >> "$HOME/asked"; exit "$(cat "$HOME/password" 2>/dev/null || echo 0)"')
+
+    def runs(self, yes):
+        """Does the box with Windows run? Docker answers at its port then."""
+        self.program(self.home / "bin/nc", f'[ "$*" = "-z -w 2 127.0.0.1 3389" ] || exit 9; exit {0 if yes else 1}')
+
+    def asked(self):
+        file = self.home / "asked"
+        said = file.read_text().splitlines() if file.exists() else []
+        file.unlink(missing_ok=True)
+        return [line.removeprefix("/usr/libexec/vatayana/office-box ") for line in said]
+
     def program(self, path, text):
         path.write_text("#!/bin/sh\n" + text + "\n")
         path.chmod(0o755)
@@ -64,13 +77,22 @@ class OfficeTests(unittest.TestCase):
             self.assertIn("Copy this one there first", (self.home / "said").read_text())
 
     def test_strange_or_hidden_folders(self):
-        """WinApps splits its settings at spaces, so a folder's name could turn into an option."""
-        for folder in ("Doku /drive:all,", "a*", "a,b", ".hidden"):
+        """WinApps splits its settings at spaces, so a folder's name could turn into an option. A link stands in for it."""
+        link = self.home / ".local/share/vatayana-local-office/folders/docs"
+        for folder in ("Doku /drive:all,", "a*", "a,b", "[x]", "My Documents", ".hidden", ".hid den"):
             target = self.home / folder
             target.mkdir(parents=True)
+            (target / "x y.docx").touch()
             (self.home / "Dokumente").rename(self.home / "old")
             (self.home / "Dokumente").symlink_to(target)
-            self.assertNotIn("docs", self.open()[1][0], folder)
+            code, said, _problems = self.open(self.home / "Dokumente/x y.docx")
+            if folder.startswith("."):
+                self.assertEqual((code, said), (1, []), folder)
+                self.assertNotIn("docs", self.open()[1][0], folder)
+            else:
+                self.assertEqual(said[0].split(), ["/sound", f"/drive:docs,{link}", f"/drive:loads,{self.home}/Downloads",
+                                                   f"/drive:cloud,{self.home}/OneDrive"], folder)
+                self.assertEqual((link.resolve(), said[-1]), (target, r"\\tsclient\docs\x y.docx"))
             (self.home / "Dokumente").unlink()
             (self.home / "old").rename(self.home / "Dokumente")
 
@@ -84,21 +106,46 @@ class OfficeTests(unittest.TestCase):
 
     def test_what_winapps_gets_instead_of_docker(self):
         """Only what the WinApps we install asks for, word for word, and only about our own box."""
-        self.program(self.home / "bin/pkexec", '[ "$1" = /usr/libexec/vatayana/office-box ] && echo "$2" >> "$HOME/asked"; echo running; echo done')
         docker = SCRIPT.parents[1] / "libexec/vatayana/winapps/docker"
         file = f"{self.home}/.config/winapps/compose.yaml"
 
         def ask(*words):
-            (self.home / "asked").unlink(missing_ok=True)
-            result = subprocess.run(["sh", docker, *words], capture_output=True, text=True,
-                                    env={"HOME": str(self.home), "PATH": f"{self.home}/bin:{os.environ['PATH']}"})
-            asked = self.home / "asked"
-            return result.returncode, asked.read_text().split() if asked.exists() else []
-        for words, asked in ((["start"], ["start"]), (["unpause"], ["start"]), (["up", "-d"], ["start"]), (["pause"], ["pause"]), (["down"], [])):
-            self.assertEqual(ask("compose", "--file", file, *words), (0, asked))
-        self.assertEqual(ask("inspect", "--format={{.State.Status}}", "WinApps"), (0, ["status"]))
-        for words in (["run", "-v", "/:/host", "alpine"], ["inspect", "--format={{.State.Status}}", "other"], ["compose", "--file", file, "exec", "x"], []):
-            self.assertEqual(ask(*words), (2, []))
+            # In a shell of its own, as WinApps is one: that's what gets stopped.
+            result = subprocess.run(["bash", "-c", 'sh "$@"; went=$?; echo "WinApps goes on"; exit $went', "bash", docker, *words], capture_output=True,
+                                    text=True, env={"HOME": str(self.home), "PATH": f"{self.home}/bin:{os.environ['PATH']}", "LANGUAGE": "en"})
+            return result.returncode, result.stdout.splitlines(), self.asked()
+        on = "WinApps goes on"
+        for words, asked in ((["start"], ["start"]), (["unpause"], ["start"]), (["up", "-d"], ["start"]), (["down"], [])):
+            self.assertEqual(ask("compose", "--file", file, *words), (0, [on], asked))
+        for runs, state in ((True, "running"), (False, "exited")):          # without a password
+            self.runs(runs)
+            self.assertEqual(ask("inspect", "--format={{.State.Status}}", "WinApps"), (0, [state, on], []))
+        for went, told in ((126, False), (1, True)):                        # no password typed, or it didn't work
+            (self.home / "password").write_text(str(went))
+            (self.home / "said").unlink(missing_ok=True)
+            self.assertEqual(ask("compose", "--file", file, "start"), (-15, [], ["start"]))
+            self.assertEqual((self.home / "said").exists(), told)
+        for words in (["compose", "--file", file, "pause"], ["run", "-v", "/:/host", "alpine"], ["inspect", "--format={{.State.Status}}", "other"], ["compose", "--file", file, "exec", "x"], []):
+            self.assertEqual(ask(*words), (2, [on], []))
+
+    def test_windows_stays_awake(self):
+        """An older set-up let it rest. It's woken up once, and doesn't rest again."""
+        self.conf.write_text(self.conf.read_text() + 'AUTOPAUSE="on"\nAUTOPAUSE_TIME="300"\n')
+        (self.home / "password").write_text("126")
+        self.assertEqual(self.open()[:2], (1, []))                          # no password typed: the same the next time
+        self.assertIn('AUTOPAUSE="on"', self.conf.read_text())
+        (self.home / "password").write_text("0")
+        self.asked()
+        self.assertEqual(self.open()[0], 0)
+        self.assertEqual(self.asked(), ["start"])
+        self.assertIn('\nAUTOPAUSE="off"\nAUTOPAUSE_TIME="300"\n', self.conf.read_text())
+        self.assertEqual(self.open()[0], 0)
+        self.assertEqual(self.asked(), [])
+        self.conf.write_text(self.conf.read_text().replace('AUTOPAUSE="off"', 'AUTOPAUSE="on"'))
+        self.runs(False)                                                    # WinApps starts it itself
+        self.assertEqual(self.open()[0], 0)
+        self.assertEqual(self.asked(), [])
+        self.assertIn('AUTOPAUSE="off"', self.conf.read_text())
 
     @unittest.skipUnless(os.access("/media", os.W_OK), "needs to write in /media")
     def test_usb_drive(self):

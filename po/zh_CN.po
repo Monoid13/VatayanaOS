@@ -484,8 +484,8 @@ msgstr "约 1 GB。"
 msgid "Finishing"
 msgstr "正在完成"
 
-msgid "Restarting Windows once."
-msgstr "正在重启一次 Windows。"
+msgid "Restarting Windows once. It may ask for your password."
+msgstr "正在重启一次 Windows。可能会要求输入密码。"
 
 msgid "Windows file"
 msgstr "Windows 文件"
@@ -535,8 +535,8 @@ msgstr "保存报告"
 msgid "That didn't work"
 msgstr "没有成功"
 
-msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you open an Office app, which takes a minute or so, and rests when you're not using it.\n\nTo open a document in Word, right-click it in Files and choose Open With."
-msgstr "首次使用时，Word 会要求你登录拥有 Microsoft 365 的账户。打开 Office 应用时 Windows 会启动，大约需要一分钟；不用时它会休息。\n\n要用 Word 打开文档，请在文件管理器中右键点击它，然后选择“打开方式”。"
+msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you first open an Office app. That takes a minute or so, and asks for your password. It then keeps running, and keeps some of the memory, until you turn it off here or shut down the computer.\n\nTo open a document in Word, right-click it in Files and choose Open With."
+msgstr "首次使用时，Word 会要求你登录拥有 Microsoft 365 的账户。首次打开 Office 应用时 Windows 会启动，大约需要一分钟，并会要求输入密码。之后它会一直运行，并占用一部分内存，直到你在这里关闭它或关闭电脑。\n\n要用 Word 打开文档，请在文件管理器中右键点击它，然后选择“打开方式”。"
 
 msgid "Open it and sign in."
 msgstr "打开并登录。"
@@ -628,8 +628,8 @@ msgstr "下载失败。请检查网络连接。"
 msgid "WinApps couldn't be downloaded. Check your internet connection."
 msgstr "无法下载 WinApps。请检查网络连接。"
 
-msgid "Windows stopped before it was ready."
-msgstr "Windows 在准备好之前停止了。"
+msgid "Windows stopped before it was ready. Save a report shows what it said last, and may ask for your password."
+msgstr "Windows 在准备好之前停止了。“保存报告”会显示它最后的消息，并可能要求输入密码。"
 
 msgid "Windows couldn't be removed."
 msgstr "无法移除 Windows。"
@@ -1624,8 +1624,8 @@ msgstr "输入密码以安装在本机运行 Office 所需的工具"
 msgid "Enter your password to let your phone reach this computer"
 msgstr "输入密码以允许手机连接这台电脑"
 
-msgid "Enter your password to start or stop the Windows that runs Office"
-msgstr "输入密码以启动或停止运行 Office 的 Windows"
+msgid "Enter your password to start, stop or check the Windows that runs Office"
+msgstr "输入密码以启动、停止或检查运行 Office 的 Windows"
 
 msgid "Enter your password to change your PIN"
 msgstr "输入密码以更改 PIN 码"
@@ -2109,3 +2109,66 @@ msgstr "这只是一个快捷方式，它指向的内容还在 Windows 电脑上
 
 msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
 msgstr "无法更改防火墙，因此手机无法连接到这台电脑。请重新启动电脑，然后再试一次。"
+
+msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
+msgstr "Microsoft 没有允许这台电脑访问你的 OneDrive。有些工作或学校账户不允许这样做。如果不是这种情况，请重试。"
+
+msgid "Microsoft couldn't be reached. Check your internet connection and try again."
+msgstr "无法连接到 Microsoft。请检查网络连接，然后重试。"
+
+msgid "A Windows drive can't be read"
+msgstr "无法读取一个 Windows 驱动器"
+
+msgid "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that it works, save your files elsewhere, and choose Shut down."
+msgstr "Vatayana 无法判断 Windows 是否已正常关机，也无法判断驱动器是否损坏。请启动 Windows，确认它能正常使用，把文件保存到别处，然后选择“关机”。"
+
+msgid "The disks couldn't be checked"
+msgstr "无法检查磁盘"
+
+msgid "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it happens again, one of the disks may be broken."
+msgstr "现在安装可能会损坏磁盘上的内容。请拔下不需要的驱动器，重新启动电脑后再试。如果再次出现，可能有一个磁盘已损坏。"
+
+msgid "Notes from OneNote"
+msgstr "OneNote 笔记"
+
+msgid "This only opens in OneNote on Windows. There, save the notes as a PDF, or move them to a notebook in your OneDrive. Notebooks in OneDrive open in your browser, at onenote.com."
+msgstr "这个文件只能在 Windows 上的 OneNote 中打开。请在那里把笔记保存为 PDF，或移到你 OneDrive 中的笔记本里。OneDrive 中的笔记本可以在浏览器中通过 onenote.com 打开。"
+
+msgid "A help file from Windows"
+msgstr "Windows 帮助文件"
+
+msgid "Nothing on this computer opens it yet. Look for KchmViewer in the App Store and install it. Then double-click this file again."
+msgstr "这台电脑上还没有能打开它的应用。请在应用商店中搜索并安装 KchmViewer，然后再次双击这个文件。"
+
+msgid "A database from Access"
+msgstr "Access 数据库"
+
+msgid "This only opens in Access, which only runs on Windows. There, save its tables as Excel files. Those open here."
+msgstr "这个文件只能在 Access 中打开，而 Access 只能在 Windows 上运行。请在那里把其中的表保存为 Excel 文件，这些文件可以在这里打开。"
+
+msgid "An e-mail from Outlook"
+msgstr "Outlook 电子邮件"
+
+msgid "This only opens in Outlook on Windows. Ask whoever sent it to forward you the e-mail itself, or to save it as a PDF."
+msgstr "这个文件只能在 Windows 上的 Outlook 中打开。请让发送者把电子邮件本身转发给你，或保存为 PDF。"
+
+msgid "What Is This File?"
+msgstr "这是什么文件？"
+
+msgid "File for a Windows app"
+msgstr "Windows 应用的文件"
+
+msgid "OneNote notes"
+msgstr "OneNote 笔记"
+
+msgid "Outlook message"
+msgstr "Outlook 邮件"
+
+msgid "This needs your password. Press Try again when you're ready."
+msgstr "这需要你的密码。准备好后，请点击“重试”。"
+
+msgid "Going back…"
+msgstr "正在恢复到以前的版本…"
+
+msgid "This can take a few minutes. Please don't switch the computer off."
+msgstr "这可能需要几分钟。请不要关闭电脑。"

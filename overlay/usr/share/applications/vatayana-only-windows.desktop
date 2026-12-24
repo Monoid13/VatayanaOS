@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=What Is This File?
+Exec=vatayana-open-link %f
+Icon=dialog-information
+MimeType=application/x-vatayana-only-windows;
+NoDisplay=true

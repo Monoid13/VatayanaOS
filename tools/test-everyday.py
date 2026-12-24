@@ -96,6 +96,16 @@ class WindowsPrograms(unittest.TestCase):
 
 
 class PasswordBoxes(unittest.TestCase):
+    def test_a_password_is_always_asked(self):
+        """The same as in check-system.sh, which only runs at the end of a build."""
+        for file in (OVERLAY / "usr/share/polkit-1/actions").glob("org.vatayana.*.policy"):
+            for action in ET.parse(file).iter("action"):
+                allowed = [action.find(f"defaults/{who}").text for who in ("allow_any", "allow_inactive", "allow_active")]
+                if file.name == "org.vatayana.windows-beside.policy":
+                    self.assertEqual(allowed[:2], ["no", "no"], file.name)
+                else:
+                    self.assertNotIn("yes", allowed, file.name)
+
     def test_each_asks_the_administrator_for_one_thing(self):
         for name, wanted in (("go-back", {("/usr/bin/vatayana-update", "--undo")}),
                              ("start-first", {("/usr/libexec/vatayana/windows-beside", "first")})):
@@ -107,6 +117,26 @@ class PasswordBoxes(unittest.TestCase):
                                  ["no", "no", "auth_admin"])
             self.assertLessEqual(wanted, found)
             self.assertLessEqual({a for _path, a in found}, {"--undo", "--again", "first"})
+
+
+class DeletedAccounts(unittest.TestCase):
+    def test_the_pin_goes_too(self):
+        """Or it would open a new account that gets the same name and number."""
+        with tempfile.TemporaryDirectory() as top:
+            for name, text in (("1001", '{"salt": "a", "name": "ann"}'), ("1002", '{"salt": "a", "name": "annette"}'), ("1003", '{"salt": "a", "name": "joann"}'),
+                               ("1001.lock", ""), ("0", '{"salt": "a"}'), ("987654", '{"salt": "a"}')):
+                Path(top, name).write_text(text)
+            script = (OVERLAY / "etc/shadow-maint/userdel-post.d/vatayana-pin").read_text().replace("/var/lib/vatayana/pins", top)
+            done = subprocess.run(["sh", "-c", script], env={"PATH": os.environ["PATH"], "ACTION": "userdel", "SUBJECT": "ann"}, capture_output=True, text=True)
+            self.assertEqual((done.returncode, done.stderr), (0, ""))
+            # Two are from before the name was written down. One of those belongs to somebody.
+            self.assertEqual(sorted(os.listdir(top)), ["0", "1001.lock", "1002", "1003"])
+            script = script.replace(top, top + "/none")
+            self.assertEqual(subprocess.run(["sh", "-c", script], env={"PATH": os.environ["PATH"], "SUBJECT": "ann"}).returncode, 0)
+
+    def test_userdel_can_run_it(self):
+        """If not, userdel would say that the account couldn't be deleted."""
+        self.assertTrue(os.access(OVERLAY / "etc/shadow-maint/userdel-post.d/vatayana-pin", os.X_OK))
 
 
 if __name__ == "__main__":

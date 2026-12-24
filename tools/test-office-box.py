@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Run as the administrator in a disposable system: python3 tools/test-office-box.py -v
 
-What can someone make office-box do, which runs as the administrator and asks for no password? Docker is a stand-in.
+What can someone make office-box do, which runs as the administrator? Docker is a stand-in.
 """
 import json
 import os
@@ -25,7 +25,6 @@ case "$*" in
     "compose --file "*" up --detach") cp "$3" "$top/used"; echo "$3" > "$top/label"; state running ;;
     "compose --file "*" down"*) rm -f "$top/state" ;;
     "start WinApps"|"unpause WinApps") state running ;;
-    "pause WinApps") state paused ;;
     "stop WinApps") state exited ;;
     ps*|logs*) echo "said $1" ;;
     *) echo "not expected: $*" >&2; exit 9 ;;
@@ -98,7 +97,11 @@ class OfficeBox(unittest.TestCase):
         return f" {self.run_dir}/custom.iso " in Path("/proc/self/mountinfo").read_text()
 
     def state(self):
-        return self.good("status").splitlines()[0]
+        return (self.top / "state").read_text().strip()
+
+    def rest(self):
+        """As Vatayana did before."""
+        (self.top / "state").write_text("paused\n")
 
     def install(self, **changed):
         return self.ask("install", wishes={**GOOD, "disc": str(self.disc), **changed})
@@ -117,9 +120,7 @@ class OfficeBox(unittest.TestCase):
             self.assertEqual(file.read(5), b"CD001")
         for name in ("wishes.json", "compose.yaml"):
             self.assertEqual((self.lib / name).stat().st_mode & 0o777, 0o600)
-        self.assertEqual(self.good("status"), "running\n\n")
-        (self.lib / "shared/status").write_text("done \r\n")
-        self.assertEqual(self.good("status"), "running\ndone\n")
+        self.assertEqual(self.state(), "running")
         self.good("finish")
         self.assertFalse(self.disc_in() or (self.lib / "oem").exists())
         self.assertNotIn("8006", (self.top / "used").read_text())
@@ -127,9 +128,11 @@ class OfficeBox(unittest.TestCase):
         self.good("finish")                             # again: Windows isn't disturbed
         self.good("start")
         self.assertEqual(self.asked(), [])
-        for what, now in (("pause", "paused"), ("start", "running"), ("pause", "paused"), ("stop", "exited"), ("start", "running")):
+        for what, now in (("start", "running"), ("stop", "exited"), ("start", "running")):
+            self.rest()
             self.good(what)
             self.assertEqual(self.state(), now)
+        self.assertEqual(self.asked(), ["unpause WinApps", "unpause WinApps", "stop WinApps", "unpause WinApps"])
         self.assertIn("said logs", self.good("log"))
         self.asked()
         self.good("remove")
@@ -140,14 +143,14 @@ class OfficeBox(unittest.TestCase):
     def test_someone_else(self):
         self.install()
         self.asked()
-        for what in ("install", "finish", "start", "pause", "stop", "status", "log", "remove"):
+        for what in ("install", "finish", "start", "stop", "log", "remove"):
             self.assertEqual(self.ask(what, who=self.ben).returncode, 3, what)
         (self.lib / "owner").unlink()
-        self.assertEqual(self.ask("status").returncode, 3)
+        self.assertEqual(self.ask("log").returncode, 3)
         self.assertEqual(self.asked(), [])
 
     def test_odd_questions(self):
-        for what in ([], ["status", "more"], ["exec"], ["--help"]):
+        for what in ([], ["log", "more"], ["exec"], ["pause"], ["status"], ["--help"]):
             self.assertEqual(self.ask(*what).returncode, 2)
         for changed in ({"password": 'x", "privileged": true, "a": "' + "b" * 9}, {"password": "short"}, {"region": "de-DE\n"}, {"region": 5},
                         {"keyboard": "../.."}, {"disc": "relative.iso"}, {"privileged": "true"}):
@@ -207,15 +210,18 @@ class OfficeBox(unittest.TestCase):
         self.assertNotEqual(self.install().returncode, 0)
         self.assertFalse((self.top / "used").exists())
 
-    def test_windows_says_something_odd(self):
-        """What runs in Windows is not to be trusted either."""
+    def test_what_the_person_can_read(self):
+        """How Windows is getting on, without a password. Not how the box is made: Windows' password is in there."""
+        self.lib.chmod(0o755)                           # as install-winapps-tools makes it
         self.install()
-        status = self.lib / "shared/status"
-        status.write_bytes(b"\x1b]0;x\x07 done\xff" * 9999)
-        self.assertEqual(self.good("status"), "running\n\n")
-        status.unlink()
-        status.symlink_to("/etc/shadow")
-        self.assertEqual(self.good("status"), "running\n\n")
+        (self.lib / "shared/status").write_text("done \r\n")
+
+        def read(name):
+            return subprocess.run(["setpriv", f"--reuid={self.ann}", f"--regid={self.ann}", "--clear-groups", "cat", self.lib / name],
+                                  capture_output=True, text=True, cwd="/")
+        self.assertIn("done", read("shared/status").stdout)
+        for name in ("wishes.json", "compose.yaml"):
+            self.assertNotEqual(read(name).returncode, 0, name)
 
     def test_no_internet(self):
         (self.top / "offline").touch()
@@ -241,7 +247,7 @@ class OfficeBox(unittest.TestCase):
 
     def test_two_at_once(self):
         self.install()
-        self.good("pause")
+        self.rest()
         jobs = [subprocess.Popen(["python3", "-I", self.program, "start"], env={"PATH": os.environ["PATH"], "PKEXEC_UID": str(self.ann)})
                 for _ in range(5)]
         self.assertEqual([job.wait() for job in jobs], [0] * 5)

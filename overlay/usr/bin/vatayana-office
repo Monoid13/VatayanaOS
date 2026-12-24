@@ -26,6 +26,7 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
         # Windows only sees these folders, not the whole home folder: a bad macro could read the passwords in there,
         # or change what starts when you sign in. The names are what Windows calls them (7 letters at most).
         home=$(realpath -- "$HOME")
+        links=$home/.local/share/vatayana-local-office/folders
         there= office_folders= office_usb=
         for name in docs desktop loads cloud; do
             case $name in
@@ -37,8 +38,15 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
             [ -d "$folder" ] || continue
             folder=$(realpath -- "$folder")
             case $home/ in "${folder%/}"/*) continue ;; esac                    # it's the home folder itself, or above it
-            case $folder in "$home"/.*|*[[:space:],*?]*|*\[*) continue ;; esac    # hidden, or a name that WinApps can't pass on
-            office_folders="$office_folders /drive:$name,$folder"
+            case $folder in "$home"/.*) continue ;; esac                        # hidden
+            shown=$folder
+            case $folder in *[[:space:],*?]*|*\[*)                              # WinApps can't pass that on, but a link to it
+                shown=$links/$name
+                mkdir -p "$links" || continue
+                [ "$(readlink "$shown")" = "$folder" ] || ln -sfn -- "$folder" "$shown" || continue ;;
+            esac
+            case $shown in *[[:space:],*?]*|*\[*) continue ;; esac
+            office_folders="$office_folders /drive:$name,$shown"
             case $file in "$folder"/*) [ -n "$there" ] || there=$name/${file#"$folder"/} ;; esac
         done
         case $file in
@@ -61,6 +69,11 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
         if grep -q '+home-drive' "$conf"; then
             sed -i -e 's|+home-drive|$office_folders|' \
                 -e 's|^REMOVABLE_MEDIA=.*|REMOVABLE_MEDIA="${office_usb:-$HOME/.local/share/vatayana-local-office/shared}"|' "$conf"
+        fi
+        # Windows used to rest when it wasn't used. Waking it needs a password now, so it stays awake. It may be resting still.
+        if grep -q '^AUTOPAUSE="on"' "$conf"; then
+            if nc -z -w 2 127.0.0.1 3389; then pkexec /usr/libexec/vatayana/office-box start || exit 1; fi
+            sed -i 's|^AUTOPAUSE="on"|AUTOPAUSE="off"|' "$conf"
         fi
         winapps=$HOME/.local/share/vatayana-local-office/winapps/bin/winapps
         export office_folders office_usb

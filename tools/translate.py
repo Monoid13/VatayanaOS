@@ -99,6 +99,11 @@ def password_boxes():
     return sorted((OVERLAY / "usr/share/polkit-1/actions").glob("*.policy"))
 
 
+def file_kinds():
+    """What Files calls the kinds of files we add."""
+    return [OVERLAY / "usr/share/mime/packages/vatayana.xml"]
+
+
 def visible(line):
     key, _, value = line.partition("=")
     return value if key in ("Name", "Comment", "GenericName") and value != "" else None
@@ -121,8 +126,8 @@ def all_words():
     found += re.findall(r"^(?:    )sys\.exit\(\"([^\"]+)\"\)", (OVERLAY / "usr/libexec/vatayana/set-pin").read_text(), re.M)
     for file in desktop_files():
         found += [visible(x) for x in file.read_text().splitlines() if visible(x)]
-    for file in password_boxes():
-        found += [unescape(w) for w in re.findall(r"<message>(.*?)</message>", file.read_text())]
+    for file in (*password_boxes(), *file_kinds()):
+        found += [unescape(w) for _tag, w in re.findall(r"<(message|comment)>(.*?)</\1>", file.read_text())]
     return [w for w in dict.fromkeys(found) if is_text(w)]
 
 
@@ -200,13 +205,13 @@ def install(system):
                 if visible(line) in said:
                     lines.append(f"{line.split('=')[0]}[{language}]={said[visible(line)]}")
         (system / original.relative_to(OVERLAY)).write_text("\n".join(lines) + "\n")
-    for original in password_boxes():
+    for original in (*password_boxes(), *file_kinds()):
         def in_every_language(found):
-            text = unescape(found[2])
-            return "".join([found[0], *(f'{found[1]}<message xml:lang="{language}">{escape(said[text])}</message>\n'
+            text = unescape(found[3])
+            return "".join([found[0], *(f'{found[1]}<{found[2]} xml:lang="{language}">{escape(said[text])}</{found[2]}>\n'
                                         for language, said in spoken.items() if text in said)])
         (system / original.relative_to(OVERLAY)).write_text(
-            re.sub(r"( *)<message>(.*?)</message>\n", in_every_language, original.read_text()))
+            re.sub(r"( *)<(message|comment)>(.*?)</\2>\n", in_every_language, original.read_text()))
     # The sign-in screen and the installer can't use the ordinary files, so they get their own.
     for folder, source in (("usr/share/sddm/themes/vatayana", "Main.qml"), ("etc/calamares/branding/vatayana", "show.qml")):
         text = (OVERLAY / folder / source).read_text()

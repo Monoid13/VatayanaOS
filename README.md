@@ -86,7 +86,7 @@ Good to know:
 - **It hasn't been tested with a real Windows yet.** The setup, the launcher and opening files were tested with a stand-in, because the test machine can't run Windows. The first run on a real computer may turn up problems.
 - Windows comes only from the file you download from Microsoft. Office comes from Microsoft too, and its signature is checked before it runs.
 - Windows sees Documents, Desktop, Downloads and OneDrive, and a USB drive when you open a file from it. Anything running in that Windows can read and change those. It doesn't see the rest of your home folder, where programs keep passwords and settings.
-- Only one account on a computer can set it up. Setting it up asks for your password. After that, Windows starts and rests without asking, through a helper that can do nothing else: your account doesn't get to use Docker, which would let any program take over the whole computer.
+- Only one account on a computer can set it up. Setting it up asks for your password. Windows starts when you first open an Office app after starting the computer, and asks for your password again. It keeps running, and keeps some of the memory, until you choose **Turn Windows off** or shut down. A helper that can do nothing else starts it: your account doesn't get to use Docker, which would let any program take over the whole computer.
 - The password of that Windows is kept in a file that only your account can read. It only opens that Windows, and only from this computer.
 - Other computers can't connect to that Windows.
 - If something goes wrong, **Save a report** puts everything a helper needs in one text file, without passwords or documents.

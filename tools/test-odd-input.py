@@ -188,7 +188,71 @@ class OddInput(unittest.TestCase):
             self.assertEqual(asked, ["office-box remove"])
             self.assertFalse(it.STARTED.exists() or it.CONF.exists() or it.DATA.exists())
 
+    def test_office_that_was_half_installed_before(self):
+        """Begun by Vatayana 2.0: Windows still says in the person's own folder that it's done."""
+        config, shared = self.home / ".config/winapps", self.home / ".local/share/vatayana-local-office/shared"
+        for folder in (config, shared):
+            folder.mkdir(parents=True)
+        (config / "vatayana-started").touch()
+        with patch.object(Path, "home", lambda: self.home):
+            it = self.load("local-office")
+        for old, new, installed in (("done \r\n", "", True), ("windows", "done", True), ("failed", "", False), ("failed", "done", True)):
+            (shared / "status").write_text(old)
+            (self.home / "status").write_text(new)
+            with patch.object(it, "STATUS", self.home / "status"), patch.object(it, "answers", lambda: True), patch.object(it, "box", self.fail):
+                job = it.Setup()
+                job.stop.set()                      # one look is enough
+                if installed:
+                    self.assertTrue(job.wait_for_office(), old)
+                else:
+                    self.assertRaises(it.Trouble, job.wait_for_office)
+
+    def test_looking_at_office_asks_for_no_password(self):
+        it = self.load("local-office")
+        status = self.home / "status"
+        with patch.object(it, "STATUS", status), patch.object(it, "SHARED", self.home / "none"), patch.object(it, "box", self.fail):
+            for said, heard in ((b"done \r\n", "done"), (b"windows", "windows"), (b"", ""), (b"\x1b]0;x\x07 done\xff" * 999, ""), (b" " * 100 + b"done", "")):
+                status.write_bytes(said)
+                self.assertEqual(it.said_last(), heard)
+            status.unlink()
+            self.assertEqual(it.said_last(), "")
+            (self.home / "elsewhere").write_text("done")
+            status.symlink_to(self.home / "elsewhere")
+            self.assertEqual(it.said_last(), "")
+            status.unlink()
+            os.mkfifo(status)
+            self.assertEqual(it.said_last(), "")
+            with patch.object(it, "answers", lambda: False), patch.object(it, "_", lambda text: text):
+                job = it.Setup()
+                with patch.object(job.stop, "wait", lambda _seconds: False), self.assertRaisesRegex(it.Trouble, "Save a report"):
+                    job.wait_for_office()
+
+    def test_no_password_typed_for_office(self):
+        it = self.load("local-office")
+        for code, said in ((126, "needs your password"), (127, "needs your password"), (1, "couldn't be started")):
+            with patch.object(it, "box", lambda *_a, code=code, **_k: subprocess.CompletedProcess([], code, "", "x")), self.assertRaisesRegex(it.Trouble, said):
+                it.must("start")
+
     # Backup
+
+    def test_a_list_that_cannot_be_made_again(self):
+        """The person hears of it, even if they heard of something else this week."""
+        it, told = self.load("backup"), []
+        log = self.home / "kup_plan1.log"
+        log.write_text("failed to index everything\nKup did not successfully complete")
+        known = {"Wrong": "gone", "Told wrong": str(int(time.time()) - 86400)}
+
+        def fail(*_):
+            raise it.Problem("the drive")
+        with patch.object(it, "LOGS", self.home), patch.object(it, "RUN", self.home), patch.object(it, "our_drive", lambda: {"path": "/x"}), \
+                patch.object(it, "opened", fail), patch.object(it, "remember", lambda key, value: known.update({key: str(value)})), \
+                patch.object(it, "remembered", lambda key: known.get(key, "")), patch.object(it, "notify", lambda title, *_a, **_k: told.append(title)):
+            it.finished()
+            self.assertEqual(told, ["Your files couldn't be backed up"])
+            it.finished()
+            os.utime(log, (1, 1))                   # the next day it's the same: that isn't news
+            it.finished()
+        self.assertEqual(len(told), 1)
 
     def test_a_name_from_an_old_computer(self):
         """Files unpacked from an old zip can have names that aren't in today's writing."""
@@ -221,6 +285,32 @@ class OddInput(unittest.TestCase):
         self.assertEqual(ui.setting("testrc", "Group", "Drive"), "-DISK, 64 GB")
 
     # OneDrive
+
+    def test_onedrive_without_the_internet(self):
+        it = self.load("onedrive")
+        for problem, said in ((it.urllib.error.URLError(OSError(-2, "Name or service not known")), "Check your internet connection"),
+                              (TimeoutError("timed out"), "Check your internet connection"), (it.http.client.IncompleteRead(b""), "Check your internet connection"),
+                              (it.urllib.error.HTTPError("https://x", 403, "Forbidden", {}, None), "Some work and school accounts"),
+                              (it.urllib.error.HTTPError("https://x", 503, "Busy", {}, None), "Check your internet connection"),
+                              (KeyError("driveType"), "Something unexpected")):
+            def fail(_job, problem=problem):
+                raise problem
+            answers = []
+            with patch.object(it.Connect, "work", fail):
+                job = it.Connect()
+                job.done.connect(lambda *answer, answers=answers: answers.append(answer))
+                job.run()
+            with patch.object(it, "connected", lambda: False):
+                window = it.OneDrive()
+                self.addCleanup(window.close)
+                self.assertTrue(window.more.isHidden())
+                window.refresh(*answers[0])
+            self.assertIn(said, window.state.text())
+            self.assertNotIn(str(problem), window.state.text())
+            self.assertFalse(window.more.isHidden())
+            self.told.clear()
+            window.more.click()
+            self.assertIn(str(problem), self.told[0])
 
     def mount(self, command, folder):
         job = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

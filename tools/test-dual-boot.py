@@ -1,15 +1,19 @@
 """Run with python3 tools/test-dual-boot.py. Windows on the same computer: pretend disks in files, and stand-ins for
 every program that would touch the computer's start-up list."""
+import contextlib
 import importlib.machinery
 import importlib.util
+import io
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -351,6 +355,27 @@ class BeforeInstall(Computer):
             self.states["/dev/x3"] = state
             self.assertEqual(self.look(self.windows()), [state])
         self.assertEqual(self.look(self.disk(self.part(3), tran="usb"), self.disk()), [], "a drive that's plugged in")
+
+    def test_a_drive_that_does_not_answer(self):
+        def slow(*command):
+            raise subprocess.TimeoutExpired(command, 60)
+        self.check.output = slow
+        self.assertEqual(self.look(self.windows()), ["unknown"])
+
+    def test_no_answer_at_all(self):
+        """It says so, and the installer doesn't open."""
+        said = []
+
+        class Box:
+            @staticmethod
+            def critical(_parent, _title, text):
+                said.append(text)
+        window = {"PyQt6": types.ModuleType("PyQt6"), "PyQt6.QtWidgets": types.SimpleNamespace(QApplication=lambda _: types.SimpleNamespace(
+            setDesktopFileName=lambda _: None), QMessageBox=Box), "vatayana_ui": types.SimpleNamespace(_=lambda text: text)}
+        for problem in (subprocess.TimeoutExpired("lsblk", 60), FileNotFoundError("lsblk"), ValueError("no JSON")):
+            with patch.dict(sys.modules, window), patch.object(self.check, "disks", side_effect=problem), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.check.main(), 3)
+            self.assertIn("couldn't be checked", said.pop())
 
     def test_hidden_disks(self):
         self.assertEqual(self.look(), ["nothing"])

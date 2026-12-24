@@ -348,8 +348,8 @@ def finished():
                 (place / name).unlink(missing_ok=True)
             back_up_now(drive)
             return
-        except (Problem, OSError):      # then the person has to know
-            pass
+        except (Problem, OSError):      # then the person has to know, even if something else was wrong this week
+            remember("Wrong", "")
     if not asked and remembered("Wrong") == went and now - number(remembered("Told wrong")) < 7 * DAY:
         return
     remember("Wrong", went)

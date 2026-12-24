@@ -20,5 +20,7 @@ if [ -e /usr/share/pam-configs/fprintd ]; then DEBIAN_FRONTEND=noninteractive pa
 for kind in odt ods odp odg; do
     dpkg-divert --quiet --local --rename --divert "/usr/share/templates/.soffice.$kind.desktop" --add "/usr/share/templates/soffice.$kind.desktop"
 done
+# The kinds of files that Vatayana adds (/usr/share/mime/packages/vatayana.xml).
+update-mime-database /usr/share/mime
 # Last, because it comes from Ubuntu and may not be there yet if the internet was down.
 systemctl enable -q earlyoom.service

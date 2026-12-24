@@ -484,8 +484,8 @@ msgstr "Etwa 1 GB."
 msgid "Finishing"
 msgstr "Wird abgeschlossen"
 
-msgid "Restarting Windows once."
-msgstr "Windows wird einmal neu gestartet."
+msgid "Restarting Windows once. It may ask for your password."
+msgstr "Windows wird einmal neu gestartet. Vielleicht wird nach Ihrem Passwort gefragt."
 
 msgid "Windows file"
 msgstr "Windows-Datei"
@@ -535,8 +535,8 @@ msgstr "Bericht speichern"
 msgid "That didn't work"
 msgstr "Das hat nicht geklappt"
 
-msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you open an Office app, which takes a minute or so, and rests when you're not using it.\n\nTo open a document in Word, right-click it in Files and choose Open With."
-msgstr "Beim ersten Mal bittet Word Sie, sich mit dem Konto Ihres Microsoft 365 anzumelden. Windows startet, wenn Sie eine Office-App öffnen, was etwa eine Minute dauert, und ruht, wenn Sie es nicht brauchen.\n\nUm ein Dokument in Word zu öffnen, klicken Sie es in Dateien mit der rechten Maustaste an und wählen Sie „Öffnen mit“."
+msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you first open an Office app. That takes a minute or so, and asks for your password. It then keeps running, and keeps some of the memory, until you turn it off here or shut down the computer.\n\nTo open a document in Word, right-click it in Files and choose Open With."
+msgstr "Beim ersten Mal bittet Word Sie, sich mit dem Konto Ihres Microsoft 365 anzumelden. Windows startet, wenn Sie zum ersten Mal eine Office-App öffnen. Das dauert etwa eine Minute, und Sie werden nach Ihrem Passwort gefragt. Danach läuft es weiter und belegt einen Teil des Arbeitsspeichers, bis Sie es hier ausschalten oder den Computer herunterfahren.\n\nUm ein Dokument in Word zu öffnen, klicken Sie es in Dateien mit der rechten Maustaste an und wählen Sie „Öffnen mit“."
 
 msgid "Open it and sign in."
 msgstr "Öffnen und anmelden."
@@ -628,8 +628,8 @@ msgstr "Das Herunterladen ist fehlgeschlagen. Prüfen Sie Ihre Internetverbindun
 msgid "WinApps couldn't be downloaded. Check your internet connection."
 msgstr "WinApps konnte nicht heruntergeladen werden. Prüfen Sie Ihre Internetverbindung."
 
-msgid "Windows stopped before it was ready."
-msgstr "Windows wurde beendet, bevor es bereit war."
+msgid "Windows stopped before it was ready. Save a report shows what it said last, and may ask for your password."
+msgstr "Windows wurde beendet, bevor es bereit war. „Bericht speichern“ zeigt, was es zuletzt gemeldet hat, und fragt vielleicht nach Ihrem Passwort."
 
 msgid "Windows couldn't be removed."
 msgstr "Windows konnte nicht entfernt werden."
@@ -1624,8 +1624,8 @@ msgstr "Geben Sie Ihr Passwort ein, um die Werkzeuge für Office auf diesem Comp
 msgid "Enter your password to let your phone reach this computer"
 msgstr "Geben Sie Ihr Passwort ein, damit Ihr Handy diesen Computer erreichen kann"
 
-msgid "Enter your password to start or stop the Windows that runs Office"
-msgstr "Geben Sie Ihr Passwort ein, um das Windows für Office zu starten oder zu beenden"
+msgid "Enter your password to start, stop or check the Windows that runs Office"
+msgstr "Geben Sie Ihr Passwort ein, um das Windows für Office zu starten, zu beenden oder zu prüfen"
 
 msgid "Enter your password to change your PIN"
 msgstr "Geben Sie Ihr Passwort ein, um Ihre PIN zu ändern"
@@ -2109,3 +2109,66 @@ msgstr "Das ist nur eine Verknüpfung. Worauf sie zeigt, ist auf dem Windows-Com
 
 msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
 msgstr "Die Firewall konnte nicht geändert werden, deshalb erreichen Handys diesen Computer nicht. Starten Sie den Computer neu und versuchen Sie es noch einmal."
+
+msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
+msgstr "Microsoft hat diesen Computer nicht auf Ihr OneDrive gelassen. Manche Konten von Firmen und Schulen erlauben das nicht. Sonst versuchen Sie es noch einmal."
+
+msgid "Microsoft couldn't be reached. Check your internet connection and try again."
+msgstr "Microsoft ist nicht erreichbar. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal."
+
+msgid "A Windows drive can't be read"
+msgstr "Ein Windows-Laufwerk lässt sich nicht lesen"
+
+msgid "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that it works, save your files elsewhere, and choose Shut down."
+msgstr "Vatayana konnte nicht erkennen, ob Windows richtig heruntergefahren wurde oder ob das Laufwerk defekt ist. Starten Sie Windows, prüfen Sie, ob es funktioniert, sichern Sie Ihre Dateien woanders und wählen Sie „Herunterfahren“."
+
+msgid "The disks couldn't be checked"
+msgstr "Die Laufwerke konnten nicht geprüft werden"
+
+msgid "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it happens again, one of the disks may be broken."
+msgstr "Eine Installation könnte jetzt beschädigen, was darauf ist. Ziehen Sie Laufwerke ab, die Sie nicht brauchen, starten Sie den Computer neu und versuchen Sie es noch einmal. Wenn es wieder passiert, ist vielleicht eines der Laufwerke defekt."
+
+msgid "Notes from OneNote"
+msgstr "Notizen aus OneNote"
+
+msgid "This only opens in OneNote on Windows. There, save the notes as a PDF, or move them to a notebook in your OneDrive. Notebooks in OneDrive open in your browser, at onenote.com."
+msgstr "Das lässt sich nur in OneNote unter Windows öffnen. Speichern Sie die Notizen dort als PDF, oder verschieben Sie sie in ein Notizbuch in Ihrem OneDrive. Notizbücher in OneDrive öffnen sich im Browser, auf onenote.com."
+
+msgid "A help file from Windows"
+msgstr "Eine Hilfedatei aus Windows"
+
+msgid "Nothing on this computer opens it yet. Look for KchmViewer in the App Store and install it. Then double-click this file again."
+msgstr "Auf diesem Computer kann es noch nichts öffnen. Suchen Sie im App Store nach KchmViewer und installieren Sie es. Doppelklicken Sie dann noch einmal auf diese Datei."
+
+msgid "A database from Access"
+msgstr "Eine Datenbank aus Access"
+
+msgid "This only opens in Access, which only runs on Windows. There, save its tables as Excel files. Those open here."
+msgstr "Das lässt sich nur in Access öffnen, und das gibt es nur für Windows. Speichern Sie die Tabellen dort als Excel-Dateien. Die öffnen sich hier."
+
+msgid "An e-mail from Outlook"
+msgstr "Eine E-Mail aus Outlook"
+
+msgid "This only opens in Outlook on Windows. Ask whoever sent it to forward you the e-mail itself, or to save it as a PDF."
+msgstr "Das lässt sich nur in Outlook unter Windows öffnen. Bitten Sie die Person, von der es kommt, Ihnen die E-Mail selbst weiterzuleiten oder sie als PDF zu speichern."
+
+msgid "What Is This File?"
+msgstr "Was ist das für eine Datei?"
+
+msgid "File for a Windows app"
+msgstr "Datei für eine Windows-App"
+
+msgid "OneNote notes"
+msgstr "OneNote-Notizen"
+
+msgid "Outlook message"
+msgstr "Outlook-Nachricht"
+
+msgid "This needs your password. Press Try again when you're ready."
+msgstr "Dafür wird Ihr Passwort gebraucht. Drücken Sie „Erneut versuchen“, wenn Sie so weit sind."
+
+msgid "Going back…"
+msgstr "Wird zurückgesetzt …"
+
+msgid "This can take a few minutes. Please don't switch the computer off."
+msgstr "Das kann einige Minuten dauern. Bitte schalten Sie den Computer nicht aus."
