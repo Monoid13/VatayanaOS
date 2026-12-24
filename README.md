@@ -128,7 +128,7 @@ To publish an update, raise the number in `overlay/usr/share/vatayana/version`. 
 
 Compared with the Kubuntu ISO it starts from, Vatayana:
 
-- **installs every available update** while the ISO is being built, including the kernel. When this was written, that was 369 packages, 295 of them security updates;
+- **installs every available update** while the ISO is being built, including the kernel. When this was written, that was 494 packages;
 - **turns the firewall on**, so nothing can connect in uninvited;
 - **turns off `cups-browsed`**, which listens to the network for printers and has had serious security holes. Modern printers are found without it;
 - **limits Microsoft's download source to Edge alone**, so it can't replace any other part of the system;
