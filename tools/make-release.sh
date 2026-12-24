@@ -7,6 +7,9 @@ set -eu
 iso=$1; update=$2; out=$3
 version=$(cat "$(dirname "$0")/../overlay/usr/share/vatayana/version")
 name=vatayana-$version.iso
+for about in "$update"/vatayana-update-*.json; do
+    [ -s "$about.sig" ] || { echo "The update isn't signed: run tools/make-update.py sign $update" >&2; exit 1; }
+done
 mkdir -p "$out"
 rm -f "$out"/*
 

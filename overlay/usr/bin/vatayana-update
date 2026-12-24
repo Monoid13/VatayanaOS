@@ -5,9 +5,9 @@
   vatayana-update --check     only say whether there is one
   vatayana-update --undo      go back to the version before (needs the administrator)
 
-An update is a file attached to a release on Vatayana's GitHub page. It's fetched over a secure
-connection and must match the checksum published beside it. So it's as trustworthy as that GitHub
-account, just like the ISO itself.
+An update is a file attached to a release on Vatayana's GitHub page. Beside it is a description, with its
+version and checksum, signed with a key that only Vatayana's maker has. Without a good signature
+nothing is unpacked, so someone who changes the files on that page can't change this computer.
 
 Files in /usr belong to Vatayana and are replaced. A file in /etc is only replaced if nobody has
 changed it, so your own settings stay.
@@ -22,12 +22,15 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 SOURCE = "https://github.com/Monoid13/VatayanaOS/releases/latest/download/"
 OTHER_SOURCE = Path("/etc/vatayana/update-source")      # for testing, or for running your own updates
 VERSION, MANIFEST = "usr/share/vatayana/version", "usr/share/vatayana/manifest"
+KEYS = "usr/share/vatayana/update-key.pub"               # who may sign updates, one on each line
 STATE = Path("/var/lib/vatayana")
 UNFINISHED = STATE / "unfinished"       # what was going on, in case the power goes off halfway
 PLACED = STATE / "placed"               # what unfinished updates have put in place so far, as in a manifest
@@ -63,10 +66,38 @@ def installed():
         return "0"
 
 
+def check_signature(data, signature):
+    """Stop, unless the data was signed with one of this computer's keys, and signed as a Vatayana update."""
+    keys = root() / KEYS
+    if not keys.is_file():
+        raise SystemExit("This Vatayana has no key to check updates with, so it can't be updated. Nothing was changed.")
+    if not os.access("/usr/bin/ssh-keygen", os.X_OK):
+        raise SystemExit("Checking updates needs the package openssh-client. Nothing was changed.")
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder, "signature")
+        file.write_bytes(signature)
+        good = subprocess.run(["/usr/bin/ssh-keygen", "-Y", "verify", "-f", keys, "-I", "vatayana", "-n", "vatayana-update", "-s", file],
+                              input=data, capture_output=True, timeout=60).returncode == 0
+    if not good:
+        raise SystemExit("The update isn't signed by Vatayana's maker. Nothing was changed.")
+
+
 def latest():
     # Each version of Ubuntu has its own updates, so a new one never lands on an old system.
-    news = json.loads(fetch(f"vatayana-update-{platform.freedesktop_os_release()['VERSION_ID']}.json", 10000))
+    ubuntu = platform.freedesktop_os_release()["VERSION_ID"]
+    name = f"vatayana-update-{ubuntu}.json"
+    data = fetch(name, 10000)
+    try:
+        signature = fetch(name + ".sig", 10000)
+    except urllib.error.HTTPError as problem:
+        if problem.code != 404:
+            raise
+        raise SystemExit("The update isn't signed. Nothing was changed.")
+    check_signature(data, signature)                    # before anything in it is read
+    news = json.loads(data)
     number(news["version"])
+    if news["ubuntu"] != ubuntu:
+        raise SystemExit("The update is for another version of Ubuntu. Nothing was changed.")
     if not re.fullmatch(r"[\w.-]+\.tar\.xz", news["file"]) or not re.fullmatch(r"[0-9a-f]{64}", news["sha256"]):
         raise SystemExit("The update's description is damaged. Nothing was changed.")
     return news
@@ -210,6 +241,9 @@ def update():
     news = latest()
     if stuck and number(news["version"]) <= number(installed()):
         raise stuck
+    if number(news["version"]) < number(installed()) and UNFINISHED.exists():
+        # An old update is well signed too, but its mistakes may be known by now.
+        raise SystemExit("Only an older version is offered, so the unfinished update can't be finished. To go back: sudo vatayana-update --undo")
     if number(news["version"]) <= number(installed()) and not UNFINISHED.exists():
         print("Vatayana is up to date.")
         return
@@ -242,6 +276,7 @@ def undo():
     # The person's own version (or lack) of a file in /etc was left alone by the update, so leave it now too. The list
     # keeps saying what Vatayana's was, or the next update would take the person's for ours and replace it.
     leave = {n for n in listed if n.startswith("etc/") and fingerprint(before / n) != listed[n]}
+    leave |= {KEYS} & listed.keys()         # going back mustn't trust a key again that was taken out since
     names = {n: listed[n] if n in leave else fingerprint(before / n) for n in listed if n in leave or (before / n).is_file()}
     (before / MANIFEST).write_text("".join(f"{checksum}  {n}\n" for n, checksum in names.items()))
     apply(before, STATE / "undone", leave)
@@ -271,5 +306,5 @@ def main():
 
 try:
     main()
-except (OSError, ValueError, KeyError, tarfile.TarError, subprocess.CalledProcessError) as problem:
+except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as problem:
     raise SystemExit(f"Vatayana couldn't be updated: {problem}")

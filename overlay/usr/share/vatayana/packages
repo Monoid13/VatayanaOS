@@ -13,6 +13,8 @@ exfatprogs unar
 libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly
 # Icons and letters
 papirus-icon-theme fonts-inter
+# Checking the signature on updates (ssh-keygen)
+openssh-client
 # Restore points
 timeshift
 # Vatayana's own apps, and the window frames

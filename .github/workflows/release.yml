@@ -19,12 +19,23 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    env:
-      GH_TOKEN: ${{ github.token }}
+    environment: release        # has the key for signing updates, and waits for the owner's approval. See README.md, Updates.
     steps:
-      - uses: actions/checkout@v5
+      # This exact version (5.1.0), so that nobody can put something else in its place.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false        # the build doesn't get the pass to this repository
+
+      - name: Check the key for signing updates
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          said=$(tools/make-update.py check-key 2>&1) || { echo "::error::$(echo "$said" | tr '\n' ' ')"; exit 1; }
+          echo "$said"
 
       - name: Check that this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(cat overlay/usr/share/vatayana/version)
           if ! [[ $version =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then
@@ -67,10 +78,17 @@ jobs:
           # A download can fail for a moment. What was already fetched is kept for the second try.
           build || { echo "::warning::The first try failed. Trying once more."; sleep 60; build; }
 
+      - name: Sign the update
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          sudo chown -R "$USER" work/update
+          tools/make-update.py sign work/update
+
       - name: Cut it into parts
         run: |
           sudo rm -f work/*.iso
-          sudo chown -R "$USER" vatayana-26.04-amd64.iso work/update
+          sudo chown "$USER" vatayana-26.04-amd64.iso
           tools/make-release.sh vatayana-26.04-amd64.iso work/update release
           rm vatayana-26.04-amd64.iso
           # Join them once, as people will, to be sure that it works.
@@ -78,6 +96,8 @@ jobs:
           rm release/vatayana-*.iso
 
       - name: Put it on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'NOTES'
           ## Download

@@ -120,9 +120,38 @@ Ubuntu's security fixes and your apps update every day. So do Vatayana's own par
 - Settings files you've changed yourself are left alone.
 - `sudo vatayana-update --undo` goes back to the version before.
 - `sudo systemctl disable --now vatayana-update.timer` switches it off.
-- An update runs as the administrator. It must match the checksum published beside it, but that doesn't help if someone takes over this project's GitHub account. You're trusting that account, just as you did when you downloaded the ISO.
+- An update runs as the administrator, so it's only installed if it's signed with this project's own key. Someone who changes the files on the Releases page can't get anything installed. Someone who takes over the whole GitHub account still could, by using the button that signs. You're trusting that account, just as you did when you downloaded the ISO.
 
-To publish an update, raise the number in `overlay/usr/share/vatayana/version`. Then, on GitHub, open **Actions, Build and release, Run workflow**. It builds the ISO, and puts it and the update on the Releases page.
+### Publishing an update
+
+Raise the number in `overlay/usr/share/vatayana/version`. Then, on GitHub, open **Actions, Build and release, Run workflow**, and approve it when GitHub asks. It builds the ISO, signs the update, and puts both on the Releases page.
+
+Once, before the first time, make the key. On Windows 11:
+
+1. Open **PowerShell** from the Start menu, paste this line, and press Enter. When it asks for a passphrase, press Enter twice: GitHub couldn't type one in.
+
+   ```
+   ssh-keygen -t ed25519 -C vatayana-updates -f "$HOME\vatayana-update-key"
+   ```
+
+2. Copy the public half, which anyone may see:
+
+   ```
+   "vatayana " + (Get-Content "$HOME\vatayana-update-key.pub") | Set-Clipboard
+   ```
+
+   On GitHub, choose **Add file, Create new file**. Name it `overlay/usr/share/vatayana/update-key.pub`, paste, and commit it to `main`.
+3. On GitHub, open **Settings, Environments, New environment**, and name it `release`. Tick **Required reviewers** and add yourself. Leave **Prevent self-review** off. Under **Deployment branches and tags**, choose **Selected branches and tags** and add `main`. Save.
+4. Copy the private half, which nobody else may ever see:
+
+   ```
+   Get-Content -Raw "$HOME\vatayana-update-key" | Set-Clipboard
+   ```
+
+   On the same page, under **Environment secrets**, add a secret named `UPDATE_SIGNING_KEY` and paste.
+5. Copy the file `vatayana-update-key` from your user folder to a USB stick, and keep that somewhere safe. Then delete the file from the computer, and copy something else so the key isn't on the clipboard. If clipboard history is on, clear it with **Windows+V, Clear all**. GitHub never shows a secret again, and without the key nobody's computer can get another update.
+
+**To change the key,** make a new one and add its public half as a second line to `update-key.pub`. Keep the old secret for some months of updates, so that every computer gets the new line. Then put the new private half in the secret, and take the old line out. A computer that missed all those months has to be installed again. If the old key was stolen, do it in days instead: publish one update with both lines, and the next with only the new one.
 
 ## Security
 
@@ -131,6 +160,8 @@ Compared with the Kubuntu ISO it starts from, Vatayana:
 - **installs every available update** while the ISO is being built, including the kernel. When this was written, that was 494 packages;
 - **turns the firewall on**, so nothing can connect in uninvited (your phone can, once you've pressed **Connect your phone** in Welcome);
 - **turns off `cups-browsed`**, which listens to the network for printers and has had serious security holes. Modern printers are found without it;
+- **switches a protection of Ubuntu's back on** that Kubuntu's installer leaves off by mistake: a program can't become a pretend administrator to look for holes in the kernel;
+- **checks a signature** on updates of its own parts, before anything in them is opened;
 - **limits Microsoft's download source to Edge alone**, so it can't replace any other part of the system;
 - **checks itself:** `tools/check-system.sh` looks for wrongly owned files, private keys left in the image, a shared machine identity and other mistakes, and stops the build if it finds any.
 

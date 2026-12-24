@@ -28,6 +28,7 @@ if [ "$(id -u)" != 0 ]; then
     echo "Please run this as root (the system's files must keep their owners)." >&2
     exit 1
 fi
+"$HERE/tools/make-update.py" check-public        # without it, nobody's computer would accept an update
 mkdir -p "$WORK"
 cd "$WORK"
 

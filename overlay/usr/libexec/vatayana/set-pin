@@ -16,8 +16,9 @@ PINS = Path("/var/lib/vatayana/pins")
 
 
 def easy(pin):
-    steps = {int(b) - int(a) for a, b in zip(pin, pin[1:])}
-    return len(set(pin)) == 1 or steps in ({1}, {-1})
+    """Always the same step (1111, 1234, 9630, as in Windows), the same two digits again (1212), or a known favourite."""
+    steps = {(int(b) - int(a)) % 10 for a, b in zip(pin, pin[1:])}
+    return len(steps) == 1 or pin == (pin[:2] * 6)[:len(pin)] or pin in ("1122", "1004", "2000", "2001", "2580", "112233", "123321")
 
 
 uid = int(os.environ["PKEXEC_UID"])                 # set by pkexec, not by the person

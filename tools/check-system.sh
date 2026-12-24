@@ -69,4 +69,13 @@ none "the installer has no donation or debug buttons" "$(grep -h '^showDonateUrl
 [ -e "$ROOT/usr/share/fcitx5/inputmethod/pinyin.conf" ] && [ -e "$ROOT/usr/share/applications/fcitx5-wayland-launcher.desktop" ] && [ -e "$ROOT/etc/xdg/plasma-workspace/env/vatayana-typing.sh" ]; check "Chinese can be typed" $?
 has "OneDrive can appear in Files" usr/bin/rclone
 none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); [ -x "$ROOT/usr/bin/$p" ] || echo "$f"; done)"
+# The last file by name wins, wherever it is.
+userns=$(for f in "$ROOT"/etc/sysctl.d/*.conf "$ROOT"/usr/lib/sysctl.d/*.conf; do echo "${f##*/} $f"; done | LC_ALL=C sort | while read -r _ f; do
+    sed -n 's/^kernel\.apparmor_restrict_unprivileged_userns *= *//p' "$f"; done | tail -n 1)
+[ "$userns" = 1 ]; check "programs can't pretend to be the administrator to attack the kernel" $?
+grep -q '^vatayana ssh-ed25519 ' "$ROOT/usr/share/vatayana/update-key.pub" 2>/dev/null && [ -x "$ROOT/usr/bin/ssh-keygen" ]; check "updates can be checked for their signature" $?
+none "nobody can sign in over the network" "$(ls "$ROOT/usr/sbin/sshd" 2>/dev/null)"
+none "no account comes with a password" "$(awk -F: '$2 !~ /^[!*]/ { print $1 }' "$ROOT/etc/shadow")"
+none "nothing runs as the administrator without a password" "$(grep -rs '^[^#]*NOPASSWD' "$ROOT/etc/sudoers" "$ROOT/etc/sudoers.d"; grep -ls '<allow_[a-z]*>yes' "$ROOT"/usr/share/polkit-1/actions/org.vatayana.*.policy | grep -v windows-beside)"
+none "all software sources are checked for their signature" "$(grep -rsiE '^[^#]*(trusted *[=:] *yes|allow-(insecure|weak)[^ ]* *[=:] *yes|AllowUnauthenticated.*(true|1))' "$ROOT/etc/apt")"
 exit $bad

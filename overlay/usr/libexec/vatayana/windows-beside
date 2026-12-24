@@ -16,7 +16,7 @@ if [ "${1:-}" = next ]; then
     exit
 fi
 
-grep -q 'boot=casper' /proc/cmdline && exit 0        # only trying it out: change nothing
+[ ! -e /cdrom/casper ] || exit 0        # only trying it out: change nothing
 number=$(firmware_entry)
 # Windows may have been put on this computer, or a drive plugged in, after Vatayana.
 if [ -n "$number" ] && ! grep -q 'Windows Boot Manager' "$menu"; then update-grub; fi

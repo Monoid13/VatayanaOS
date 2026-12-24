@@ -12,7 +12,8 @@ about() { t "$1" | sed "s/{app}/$app/g"; }
 file=$(realpath -- "$1")
 # The name is shown in messages, so take out anything that could disguise it.
 # That includes the invisible marks for writing from right to left: they can make "exe" look like "gpj" backwards.
-name=$(basename -- "$file" | tr -d '<>&\000-\037' | LC_ALL=C sed 's/\xe2\x80[\x8e\x8f\xaa-\xae]//g; s/\xe2\x81[\xa6-\xa9]//g')
+# And the backslash: kdialog turns \n into a new line, so a name could add its own reassuring words.
+name=$(basename -- "$file" | tr -d '<>&\\\000-\037' | LC_ALL=C sed 's/\xe2\x80[\x8e\x8f\xaa-\xae]//g; s/\xe2\x81[\xa6-\xa9]//g')
 
 # What the file is called -> the app, and how to get it (an app store page, or a command).
 app="" get=""

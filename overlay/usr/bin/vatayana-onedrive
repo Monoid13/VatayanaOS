@@ -106,11 +106,18 @@ class Connect(QThread):
                                           headers={"Authorization": "Bearer " + json.loads(token)["access_token"]})
         with urllib.request.urlopen(question, timeout=30) as answer:
             drive = json.load(answer)
-        # On standard input would be better, but rclone only takes this as an argument. Only you can see it, for a moment.
-        made = run("rclone", "config", "create", NAME, "onedrive", "token", token, "drive_id", drive["id"],
+        # Other people on this computer can see what a program is started with. So first without the pass, then add it.
+        made = run("rclone", "config", "create", NAME, "onedrive", "drive_id", drive["id"],
                    "drive_type", drive["driveType"], "--non-interactive")
         if made.returncode:
             return made.stderr.strip()[-400:]
+        file = Path(run("rclone", "config", "file").stdout.strip().splitlines()[-1])
+        before = file.read_text()
+        fresh = file.with_suffix(".vatayana")
+        fresh.unlink(missing_ok=True)
+        with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:      # only you can read it
+            f.write(before.replace(f"[{NAME}]\n", f"[{NAME}]\ntoken = {token}\n", 1))
+        os.replace(fresh, file)
         return switch_on()
 
 
