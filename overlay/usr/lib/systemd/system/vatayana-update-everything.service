@@ -1,0 +1,11 @@
+[Unit]
+Description=Update the system, the apps and Vatayana
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vatayana/update-everything now
+StateDirectory=vatayana
+# Stopping halfway through an update can break things, so shutting down waits for it.
+TimeoutStopSec=30min
+KillMode=process

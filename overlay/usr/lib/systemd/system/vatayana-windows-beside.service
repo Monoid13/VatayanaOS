@@ -1,0 +1,11 @@
+[Unit]
+Description=Get on with a Windows on the same computer
+After=local-fs.target dbus.socket
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vatayana/windows-beside
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

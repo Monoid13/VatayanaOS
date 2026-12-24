@@ -3,8 +3,6 @@
 # a "Try or Install" screen first; here the Welcome app offers that instead.
 export XDG_SESSION_CLASS=user XDG_SESSION_DESKTOP=KDE DESKTOP_SESSION=plasma
 if grep -q 'oem-config/enable=true' /proc/cmdline; then
-    kwin_x11 &
-    sudo -E /usr/bin/calamares-launch-oem
-    killall kwin_x11
+    QT_QPA_PLATFORMTHEME=kde kwin_wayland --xwayland --no-lockscreen /usr/bin/calamares-launch-oem
 fi
-exec startplasma-x11
+exec startplasma-wayland

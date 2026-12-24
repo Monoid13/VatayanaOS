@@ -1,0 +1,8 @@
+# How the sign-in screen and the lock screen decide who you are. In order:
+#   a PIN, if you've set one;
+#   a finger, if you've added one and pressed Enter without typing anything;
+#   your password, by Ubuntu's normal rules. It always works.
+auth  sufficient                    pam_exec.so quiet expose_authtok stdout /usr/libexec/vatayana/check-pin
+auth  [success=ignore default=1]    pam_exec.so quiet expose_authtok /usr/libexec/vatayana/check-pin empty
+-auth sufficient                    pam_fprintd.so max-tries=3 timeout=15
+@include common-auth

@@ -4,36 +4,44 @@
 Drag a box around the text and it's put on the clipboard. Everything happens on
 this computer; nothing is sent anywhere.
 """
+import html
 import os
 import subprocess
+import sys
 import tempfile
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QImage
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QImage
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _  # noqa: E402
 
 
 def tell(text):
-    subprocess.run(["notify-send", "--app-name=Copy Text", "--icon=vatayana-copy-text", "Copy Text", text])
+    subprocess.run(["notify-send", "--app-name=" + _("Copy Text"), "--icon=vatayana-copy-text", _("Copy Text"), html.escape(text, quote=False)])
 
 
 with tempfile.TemporaryDirectory() as folder:
     shot = os.path.join(folder, "shot.png")
-    subprocess.run(["spectacle", "--region", "--background", "--nonotify", "--output", shot],
+    # Its own instance: otherwise an open Snipping Tool would take over, and this would go on without a picture.
+    subprocess.run(["spectacle", "--new-instance", "--region", "--background", "--nonotify", "--output", shot],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     picture = QImage(shot)
     if picture.isNull():                      # Esc was pressed
         raise SystemExit
     # Reading works best on big, grey letters.
-    picture = picture.convertToFormat(QImage.Format_Grayscale8)
-    picture = picture.scaled(picture.size() * 3, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    picture = picture.convertToFormat(QImage.Format.Format_Grayscale8)
+    picture = picture.scaled(picture.size() * 3, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
     picture.save(shot)
     os.environ["OMP_THREAD_LIMIT"] = "1"      # on a busy computer, sharing the work between cores takes far longer
     known = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.splitlines()[1:]
-    languages = "+".join(sorted((x for x in known if x != "osd"), key=lambda x: x != "eng")) or "eng"
+    own = {"zh": "chi_sim", "es": "spa", "fr": "fra", "de": "deu"}.get(os.environ.get("LANG", "")[:2])
+    extra = [x for x in known if x not in ("osd", "eng", "chi_sim", "spa", "fra", "deu")]      # ones the person added
+    languages = "+".join(([own] if own in known else []) + ["eng"] + extra)
     text = subprocess.run(["tesseract", shot, "-", "-l", languages, "--psm", "6"], capture_output=True, text=True).stdout.strip()
 
 if text:
-    subprocess.run(["xclip", "-selection", "clipboard"], input=text, text=True, stdout=subprocess.DEVNULL)
-    tell("Copied: " + (text if len(text) < 90 else text[:90] + "…").replace("\n", " "))
+    subprocess.run(["wl-copy"], input=text, text=True, stdout=subprocess.DEVNULL)
+    tell(_("Copied: {text}").format(text=(text if len(text) < 90 else text[:90] + "…").replace("\n", " ")))
 else:
-    tell("No text was found there.")
+    tell(_("No text was found there."))

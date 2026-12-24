@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <!-- No password: like restarting, it's allowed for whoever is at the computer. -->
+  <action id="org.vatayana.windows-beside">
+    <description>Start Windows next time</description>
+    <message>Enter your password to restart into Windows</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/vatayana/windows-beside</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">next</annotate>
+  </action>
+</policyconfig>

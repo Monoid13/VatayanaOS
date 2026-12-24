@@ -17,5 +17,5 @@ SOURCE
 # Edge would otherwise add its key for *all* software sources. Ours is enough.
 printf 'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n' > /etc/default/microsoft-edge
 
-apt-get -o DPkg::Lock::Timeout=120 update
+apt-get -o DPkg::Lock::Timeout=120 update || true       # one broken source mustn't stop this
 apt-get -o DPkg::Lock::Timeout=120 install -y microsoft-edge-stable

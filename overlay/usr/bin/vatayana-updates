@@ -1,0 +1,135 @@
+#!/usr/bin/python3
+"""Updates: the system, the apps and Vatayana itself, with one button."""
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+from PyQt6.QtCore import QLocale, QProcess, QTimer
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication, QProgressBar, QPushButton, QVBoxLayout, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _, action, heading, page, row, start, version, words  # noqa: E402
+
+STATE = Path("/run/vatayana-updates")
+LAST = Path("/var/lib/vatayana/updated")
+STEPS = {"system": "Updating the system…", "apps": "Updating apps…", "vatayana": "Updating Vatayana…"}
+RESTART = Path("/run/reboot-required")
+
+
+def running():
+    return subprocess.run(["systemctl", "is-active", "vatayana-update-everything.service"],
+                          capture_output=True, text=True).stdout.strip() in ("active", "activating")
+
+
+class Updates(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("Updates"))
+        self.resize(680, 540)
+        self.title, self.about = heading(""), words("")
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 0)
+        self.go, self.restart = QPushButton(_("Update now")), QPushButton(_("Restart"))
+        for button, does in ((self.go, self.begin), (self.restart, self.start_again)):
+            button.setMinimumSize(150, 38)
+            button.clicked.connect(does)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(page(
+            self.title, self.about, self.bar, row(self.go, self.restart),
+            heading("What updates by itself", 13),
+            action("security-high", "Security fixes", "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."),
+            action("plasmadiscover", "Apps", "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."),
+            action("vatayana-welcome", _("Vatayana {version}").format(version=version()),
+                   "The Start menu, looks and apps like this one are checked every day."),
+            action("plasmadiscover", "Choose updates one by one", "See each update in the App Store, and what it changes.", "Open",
+                   lambda: start("plasma-discover", "--mode", "update"))))
+        self.job = None
+        self.count = QProcess(self)                     # how many are waiting, without needing a password
+        self.count.finished.connect(self.counted)
+        self.waiting, self.begun = None, -99
+        self.timer = QTimer(self, interval=1500)
+        self.timer.timeout.connect(self.look)
+        self.look()
+
+    def say(self, title, about, busy=False):
+        self.title.setText(title)
+        self.about.setText(about)
+        self.bar.setVisible(busy)
+        self.go.setVisible(not busy)
+        self.restart.setVisible(not busy and RESTART.exists())
+
+    def look(self):
+        state = STATE.read_text().split() if STATE.exists() else []
+        # Right after pressing Update now, it may not have started yet.
+        if running() or (state[:1] == ["system"] and time.monotonic() - self.begun < 20):
+            self.timer.start()
+            self.say(_(STEPS.get(state[0] if state else "", "Updating the system…")),
+                     _("You can keep working, or close this window. Please don't switch the computer off."), True)
+            return
+        self.timer.stop()
+        if state and state[0] == "failed":
+            self.say(_("Some updates didn't install"), _("Check your internet connection and try again.") if shutil.disk_usage("/").free > 10 ** 9
+                     else _("The disk is almost full. Make some room and try again."))
+        elif Path("/cdrom/casper").exists():
+            self.say(_("Updates"), _("They start once you've installed Vatayana."))
+            self.go.hide()
+        elif RESTART.exists():
+            self.say(_("Restart to finish updating"), _("Save your work first."))
+        elif self.waiting is None:
+            self.say(_("Looking for updates…"), "", True)
+            self.count.start("sh", ["-c", "all=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade) || exit 1; echo \"$all\" | grep -c ^Inst; exit 0"])
+        elif self.waiting < 0:
+            self.say(_("Couldn't look for updates"), _("Press Update now. That also repairs an update that was cut off."))
+        elif self.waiting:
+            self.say(_("Updates are ready"), _("Waiting to be installed: {count}").format(count=self.waiting))
+        else:
+            self.say(_("You're up to date"), self.last())
+
+    def last(self):
+        try:
+            when = datetime.fromtimestamp(int(LAST.read_text()))
+        except (OSError, ValueError):
+            return _("Press Update now to look again.")
+        return _("Everything was last checked: {when}").format(when=QLocale().toString(when, QLocale.FormatType.ShortFormat))
+
+    def counted(self):
+        found = self.count.readAllStandardOutput().data().strip()
+        self.waiting = int(found) if found.isdigit() else -1
+        self.look()
+
+    def begin(self):
+        self.job = QProcess(self)
+
+        def finished(code, _status):
+            self.go.setEnabled(True)
+            if code == 0:
+                self.waiting, self.begun = 0, time.monotonic()
+                self.look()
+        self.go.setEnabled(False)
+        self.job.finished.connect(finished)
+        self.job.start("pkexec", ["/usr/libexec/vatayana/update-everything"])
+
+    def closeEvent(self, event):
+        for process in (self.count, self.job):          # nobody needs their answers any more
+            if process:
+                process.blockSignals(True)
+        event.accept()
+
+    def start_again(self):
+        # They asked for it, so KDE doesn't ask again. Apps with unsaved work still do.
+        start("qdbus6", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logoutAndReboot")
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setApplicationName(_("Updates"))
+    app.setDesktopFileName("vatayana-updates")
+    app.setWindowIcon(QIcon.fromTheme("vatayana-updates"))
+    window = Updates()
+    window.show()
+    sys.exit(app.exec())

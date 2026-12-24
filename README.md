@@ -1,27 +1,43 @@
 # Vatayana
 
-**Vatayana** is Ubuntu set up to feel familiar to anyone who has used Windows. It's built on **Kubuntu 24.04 LTS**, which is Ubuntu with the KDE Plasma desktop.
+**Vatayana** is Ubuntu set up to feel familiar to anyone who has used Windows. It's built on **Kubuntu 26.04 LTS**, which is Ubuntu with the KDE Plasma 6 desktop.
 
 It copies the *layout and habits* of Windows, not Microsoft's name, logos or artwork. Its mark and wallpaper are original.
 
 ![The Vatayana desktop](docs/desktop.png)
 
+## Download
+
+Get it from the [Releases page](https://github.com/Monoid13/VatayanaOS/releases/latest), if there's a release there yet. It's cut into parts, because GitHub's limit is 2 GB per file:
+
+1. Download every file whose name has **.part** in it, and the **join** file for your computer, into one folder.
+2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`. It puts the parts together and checks them.
+3. [Write the .iso file to a USB stick, or start it in a virtual machine](#trying-it).
+
+You can also [build it yourself](#building-the-iso).
+
+**[Read the manual](overlay/usr/share/vatayana/manual.md)** ([简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)) for installing it, using it every day and fixing common problems. It's also in the Start menu, and works without the internet.
+
 ## What you get
 
-- **A desktop that looks the part.** Thin title bars with rounded corners, a frosted taskbar, and a Start menu with search, pinned apps, all apps and recent files. The sign-in screen shows the time over the sea, then asks for your password.
+- **A desktop that looks the part.** Thin title bars with rounded corners, a frosted taskbar, and a Start menu with search, pinned apps, all apps and recent files. The sign-in and lock screens show the time over the sea, then ask for your password or PIN.
 - **Three layouts, one click apart.** *Modern* (Start and apps in the middle), *Classic* (Start on the left, named windows) and *Dock* (a bar on top, apps in a dock).
 - **Light or dark**, with eight accent colours that apply everywhere at once. In dark, the golden sea turns to moonlight. A night light makes colours warmer after sunset.
-- **Its own icons and plain names.** A matching set of original app icons, and apps called what they do: *Files*, *Calculator*, *Photos*, *App Store*. Searching for the old names, like "Dolphin", still works.
+- **Its own icons and plain names.** A matching set of original app icons, and apps called what they do: *Files*, *Calculator*, *Text Editor*, *App Store*. Searching for the old names, like "Dolphin", still works.
 - **A Welcome app** that opens the first time, for choosing the look, setting up apps, connecting a phone and checking safety.
 - **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all. If it's the installer for something like Zoom, Spotify or Chrome, Vatayana offers the version made for this system instead.
-- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video.
-- **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Screen Recorder, Camera, Disk Space, Colour Picker and an on-screen keyboard.
-- **Restore points**, to go back if an update or a change to the system goes wrong, and scheduled backups of your own files.
+- **Beside Windows, or instead of it.** Keep Windows on the same computer and choose at each start. [See below](#windows-and-vatayana-on-one-computer).
+- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. Snips are also kept in Pictures → Screenshots. It records the screen too, with Windows+Shift+R. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video.
+- **No games, adverts or pop-ups.** Kubuntu's games and chat app are left out, and so are requests for donations, tips of the day and sponsored links in Firefox.
+- **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker, and an on-screen keyboard that works with a mouse or a touchscreen.
+- **Restore points:** make one before a change to the system, and go back to it if something goes wrong. There are also scheduled backups of your own files.
+- **A PIN or a fingerprint** instead of your password when you sign in or unlock the screen. [See below](#pin-and-fingerprint).
+- **Five languages:** English, Simplified Chinese (简体中文, with Pinyin typing), Spanish, French and German. [See below](#languages).
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
 - **Printers and spelling, ready to use.** Drivers for most printers and a British English spelling checker are already installed.
-- **Looks after itself.** Apps from Flathub update themselves every day. If memory runs out, the greediest program is closed instead of the whole computer freezing. If the wallpaper and icons don't appear after signing in, which can happen on a slow computer, the desktop is restarted for you, usually within a minute or two.
+- **Looks after itself.** Apps from Flathub, and [Vatayana's own parts](#updates), update themselves every day. If memory runs out, the greediest program is closed instead of the whole computer freezing.
 - **Safer from the start:** see [Security](#security).
 
 ![The Start menu](docs/start-menu.png)
@@ -47,7 +63,16 @@ The Welcome app's **Office** page puts every option in one place:
 | **Microsoft 365** web apps | The real Word, Excel, PowerPoint, Outlook, OneDrive and Teams | Internet and a Microsoft account (a free one covers Word, Excel and PowerPoint) |
 | **LibreOffice** (installed) | Working offline | Nothing |
 | **ONLYOFFICE** (app store) | Looking and working the most like Microsoft Office, offline | A free download |
-| **Office on this computer** | The full desktop Word, Excel, PowerPoint and Outlook, offline, with macros | Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better), 60 GB free, and a computer with virtualisation switched on |
+| **Office on this computer** | The full desktop Word, Excel, PowerPoint and Outlook, offline, with macros | Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better), 60 GB free, a computer with virtualisation switched on, and an administrator's account |
+
+### OneDrive in Files
+
+Open **OneDrive in Files** from the Start menu and sign in on Microsoft's page. You get a OneDrive folder that any app can use. Files are fetched when you open them, and changes are sent within a few seconds. [rclone](https://rclone.org) does the work.
+
+- **It hasn't been tested with a real OneDrive account yet**, only with a stand-in for it.
+- You need the internet. Files you used lately stay on the computer, but this isn't a full offline copy.
+- Microsoft's pass to your files is kept in a file that only your account can read. Programs you run could read it too.
+- Some work and school accounts don't allow it.
 
 ### Office on this computer
 
@@ -60,13 +85,50 @@ Good to know:
 - Office can open files in your home folder and on USB drives. That means anything running in that Windows can too.
 - Your account is allowed to use Docker, so programs you run could change the system without asking for your password. Skip this option if that worries you.
 - Other computers can't connect to that Windows.
+- If something goes wrong, **Save a report** puts everything a helper needs in one text file, without passwords or documents.
 - To undo it, open **Office on this computer** again and choose **Remove**. Docker and FreeRDP stay installed.
+
+## Windows and Vatayana on one computer
+
+You can keep Windows and choose which one to use at each start. **Copy your important files somewhere else first**, then follow [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together) in the manual: a few steps in Windows, then the installer.
+
+- A menu at each start offers both, and starts Vatayana after 10 seconds.
+- **Restart into Windows** is in Vatayana's Start menu, except on some older computers.
+- Your Windows files are in **Files**, under **Devices**.
+- Vatayana sets the computer's clock the way Windows does, so neither shows the wrong time after the other.
+- If Windows is installed or its drive is plugged in later, Vatayana notices at the next start.
+
+## PIN and fingerprint
+
+Open **Sign-in options** from the Start menu.
+
+- **A PIN** is 4 to 12 digits. It only works on this computer, and only for signing in and unlocking. Changing the system still needs your password. After 5 wrong tries the PIN stops for an hour, and after 10 in a row it's off until you set it again. It's stored scrambled, where only the administrator can read it. Like any short PIN, it could be worked out by someone who takes the disk out of the computer, unless you chose to encrypt the disk when you installed.
+- **A fingerprint** works with [readers that Linux supports](https://fprint.freedesktop.org/supported-devices.html). On the lock screen, just touch the reader. On the sign-in screen, first press Enter without typing anything. **It has been tested only with a pretend fingerprint reader.**
+- Your password always works.
+- After signing in either way, the computer may ask for your password once, to open your saved passwords.
+
+## Languages
+
+Choose one in **Settings, Region & Language**, or in the installer. Vatayana's own apps are translated, and so are most of the others. The manual is in English and Chinese.
+
+The translations haven't been checked by people who speak these languages every day. Corrections are welcome: each language is one file in `po/`. To add a language, copy a file there, translate it, and add its packages to `overlay/usr/share/vatayana/packages`.
+
+## Updates
+
+Ubuntu's security fixes and your apps update every day. So do Vatayana's own parts (the Start menu, looks, apps and settings), from this project's Releases page. On a laptop, security fixes and apps wait until it's plugged in. To get everything right away, open **Updates** from the Start menu and press **Update now**.
+
+- Settings files you've changed yourself are left alone.
+- `sudo vatayana-update --undo` goes back to the version before.
+- `sudo systemctl disable --now vatayana-update.timer` switches it off.
+- An update runs as the administrator. It must match the checksum published beside it, but that doesn't help if someone takes over this project's GitHub account. You're trusting that account, just as you did when you downloaded the ISO.
+
+To publish an update, raise the number in `overlay/usr/share/vatayana/version`. Then, on GitHub, open **Actions, Build and release, Run workflow**. It builds the ISO, and puts it and the update on the Releases page.
 
 ## Security
 
 Compared with the Kubuntu ISO it starts from, Vatayana:
 
-- **installs every available update** while the ISO is being built, including the kernel. When this was written, that was 369 packages, 295 of them security updates;
+- **installs every available update** while the ISO is being built, including the kernel. When this was written, that was 494 packages;
 - **turns the firewall on**, so nothing can connect in uninvited;
 - **turns off `cups-browsed`**, which listens to the network for printers and has had serious security holes. Modern printers are found without it;
 - **limits Microsoft's download source to Edge alone**, so it can't replace any other part of the system;
@@ -86,7 +148,7 @@ docker build -t vatayana-builder .
 docker run --rm --cap-add SYS_ADMIN --security-opt apparmor=unconfined -v "$PWD":/vatayana vatayana-builder
 ```
 
-The extra options let the build install software *inside* the unpacked system. You get `vatayana-24.04-amd64.iso` in this folder. Downloads are kept in `work/`, so building again is quicker.
+The extra options let the build install software *inside* the unpacked system. You get `vatayana-26.04-amd64.iso` in this folder. Downloads are kept in `work/`, so building again is quicker.
 
 ## Trying it
 
@@ -101,9 +163,10 @@ Everything so far was tested in virtual machines and test desktops, not on real 
 
 | | |
 |---|---|
-| **Works** | Starting from the ISO on old-style (BIOS) and modern (UEFI) firmware, the Start menu, layouts, dark mode, Snipping Tool, Copy Text, clipboard history and LibreOffice |
-| **Tested on an earlier build only** | Installing to a disk, then starting from it and signing in |
-| **Not tested yet** | Real Wi-Fi, Bluetooth, printers, graphics cards, sleep and Secure Boot; signing in to Microsoft 365; Office on this computer with a real Windows; going back to a restore point |
+| **Works on an installed system** | Installing to an empty disk, and next to a Windows disk without changing a file on it; starting either one; signing in with a password, PIN or on-screen keyboard; the lock screen; updating Vatayana, undoing an update, and updates cut off half-way; going back to a restore point; snips; the Start menu, layouts, dark mode, Copy Text and clipboard history |
+| **Works with a pretend device** | Wi-Fi (joining, a wrong password, sharing), Bluetooth, a network printer, a fingerprint reader, sound, and going to sleep and waking up |
+| **Tested with a stand-in only** | Windows on the same computer, OneDrive in Files, Office on this computer |
+| **Not tested yet** | Any real computer, with its own graphics card, battery and other parts; signing in to Microsoft 365 |
 
 ## How it compares with Zorin OS
 
@@ -130,6 +193,7 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | Print Screen | Picture of part of the screen |
 | Windows+Print Screen | Picture of the whole screen |
 | Alt+Print Screen | Picture of one window |
+| Windows+Shift+R | Record part of the screen |
 | Windows+Shift+T | Copy text from the screen |
 | Windows+Space | Next keyboard language |
 | Windows+Ctrl+O | On-screen keyboard |
@@ -141,9 +205,13 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | `build.sh` | Downloads Kubuntu, unpacks it, changes it, checks it, and makes the new ISO |
 | `customise.sh` | Runs inside the system: updates, extra software, security settings |
 | `overlay/` | Files copied into the system: layouts, the Welcome app, launchers, pictures, settings |
+| `po/` | The translations |
+| `.github/workflows/release.yml` | The button that builds the ISO on GitHub and publishes it |
+| `tools/translate.py` | Finds every visible text, checks that it's translated, and puts the translations in place |
+| `tools/make-update.py`, `tools/make-release.sh` | Pack the update, and cut the ISO into parts |
 | `tools/check-system.sh` | The checks described under Security |
 | `tools/vm.py` | Starts an ISO in QEMU, runs commands inside it and takes screenshots |
-| `tools/make-icons.py` | Draws the icon set |
+| `tools/make-icons.py`, `tools/make-spinner.py` | Draw the icon set, and the turning ring that shows while the computer starts |
 | `tools/make-theme.py` | Draws the taskbar, window frames and colours |
 | `tools/make-wallpaper.py` | Renders the golden sea wallpaper |
 

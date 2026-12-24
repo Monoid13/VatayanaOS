@@ -2,3 +2,7 @@
 Unattended-Upgrade::Origins-Pattern {
 	"origin=edge stable,label=edge stable,site=packages.microsoft.com";
 };
+
+// Vatayana changes a few settings files of other packages. Without this, updates to those packages
+// would wait for an answer, and the daily security updates would skip them.
+Dpkg::Options { "--force-confdef"; "--force-confold"; };

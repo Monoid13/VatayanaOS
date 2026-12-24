@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=On-screen keyboard for the lock screen
+Exec=/usr/libexec/vatayana/lock-screen-keyboard
+OnlyShowIn=KDE;
+NoDisplay=true

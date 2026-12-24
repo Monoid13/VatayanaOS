@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+"""Restarts the computer into the Windows beside Vatayana, once."""
+import subprocess
+import sys
+
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication, QMessageBox, QSpacerItem
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _, start  # noqa: E402
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName("vatayana-restart-windows")
+    app.setDesktopFileName("vatayana-restart-windows")
+    app.setWindowIcon(QIcon.fromTheme("vatayana-windows"))
+    question = QMessageBox()
+    question.setWindowTitle(_("Restart into Windows"))
+    question.setIconPixmap(QIcon.fromTheme("vatayana-windows").pixmap(48, 48))
+    question.setText(_("Restart into Windows?"))
+    question.setInformativeText(_("Save your work first. The start after that is the usual one again."))
+    go = question.addButton(_("Restart"), QMessageBox.ButtonRole.AcceptRole)
+    question.addButton(QMessageBox.StandardButton.Cancel)
+    question.layout().addItem(QSpacerItem(440, 0), question.layout().rowCount(), 0, 1, -1)      # wide enough for its title
+    question.exec()
+    if question.clickedButton() is not go:
+        return
+    if subprocess.run(["pkexec", "/usr/libexec/vatayana/windows-beside", "next"]).returncode:
+        QMessageBox.warning(None, _("Restart into Windows"), _("Windows couldn't be found. Restart, and choose it in the start-up menu."))
+        return
+    # KDE lets apps save their work first.
+    start("qdbus6", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logoutAndReboot")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,21 @@
+[Unit]
+Description=Check a PIN
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/libexec/vatayana/pin-service
+StandardInput=socket
+StandardOutput=journal
+RuntimeMaxSec=20
+StateDirectory=vatayana/pins
+StateDirectoryMode=0700
+# It only needs its own folder, so it gets nothing else
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+MemoryDenyWriteExecute=yes

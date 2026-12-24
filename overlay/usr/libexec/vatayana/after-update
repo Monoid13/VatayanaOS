@@ -1,0 +1,34 @@
+#!/bin/sh
+# Finishes an update of Vatayana's own parts. Runs as the administrator, from vatayana-update,
+# after the new files are in place. Everything here must be safe to do again and again.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH DEBIAN_FRONTEND=noninteractive
+
+# If one thing doesn't work, do the rest. The updater tries again the next day.
+failed=0
+missing=
+for package in $(sed 's/#.*//' /usr/share/vatayana/packages); do
+    dpkg-query -W -f '${db:Status-Status}' "$package" 2>/dev/null | grep -q '^installed' || missing="$missing $package"
+done
+if [ -n "$missing" ]; then
+    # Put right an installation that was cut off before. One broken source mustn't stop the others.
+    dpkg --force-confdef --force-confold --configure -a || true
+    apt-get -o DPkg::Lock::Timeout=600 -q update || true
+    # shellcheck disable=SC2086
+    apt-get -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold -q -y --no-install-recommends install $missing || failed=1
+fi
+/usr/libexec/vatayana/switch-on || failed=1
+systemctl daemon-reload || failed=1
+systemctl start vatayana-pin.socket vatayana-update.timer vatayana-app-updates.timer || failed=1
+gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
+update-desktop-database -q /usr/share/applications /usr/local/share/applications 2>/dev/null || true
+
+# The start-up menu and the start-up picture are kept in /boot, so they have to be made again if they changed.
+if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
+    update-grub || failed=1
+fi
+if [ -n "$(find /usr/share/plymouth/themes/vatayana -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
+    update-initramfs -u || failed=1
+fi
+exit $failed

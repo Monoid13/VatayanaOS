@@ -8,11 +8,9 @@
         "Id": "org.vatayana.start",
         "License": "GPL-2.0+",
         "Name": "Start",
-        "ServiceTypes": [ "Plasma/Applet" ],
         "Version": "1.0"
     },
     "KPackageStructure": "Plasma/Applet",
-    "X-Plasma-API": "declarativeappletscript",
-    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-API-Minimum-Version": "6.0",
     "X-Plasma-Provides": [ "org.kde.plasma.launchermenu" ]
 }

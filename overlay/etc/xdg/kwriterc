@@ -1,0 +1,10 @@
+[General]
+# Like Notepad: straight to an empty page, without the programmer's extras.
+Show welcome view for new window=false
+
+[KTextEditor View]
+Dynamic Word Wrap=true
+Folding Bar=false
+Icon Bar=false
+Line Numbers=false
+Scroll Bar MiniMap=false

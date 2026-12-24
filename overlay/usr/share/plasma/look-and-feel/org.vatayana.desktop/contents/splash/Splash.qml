@@ -1,5 +1,5 @@
 /* Shown for a moment while the desktop loads: the golden sea, our mark, and a quiet pulse. */
-import QtQuick 2.15
+import QtQuick
 
 Rectangle {
     id: root

@@ -1,0 +1,46 @@
+#!/bin/sh
+# Updates the system, the apps and Vatayana itself. The Updates app starts it:
+#   update-everything          (with the administrator's password) begin, and carry on even if the app is closed
+#   update-everything now      (from vatayana-update-everything.service) do the work
+# How it's going is in /run/vatayana-updates: the step it's on, then "done", or "failed" and the steps that didn't work.
+set -u
+PATH=/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+export PATH DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+state=/run/vatayana-updates
+if [ "${1:-}" != now ]; then
+    case $(systemctl is-active vatayana-update-everything.service) in
+        active|activating) ;;               # it's already busy
+        *) echo system > $state ;;
+    esac
+    exec systemctl start --no-block vatayana-update-everything.service
+fi
+
+# When the computer is shutting down: finish the step it's on, and leave the rest.
+stopping=
+trap 'stopping=1' TERM
+
+failed=
+step() {        # step <name> <command>
+    name=$1; shift
+    if [ -n "$stopping" ]; then failed="$failed $name"; return; fi
+    echo "$name" > $state
+    "$@" || failed="$failed $name"
+}
+apt() { apt-get -q -y -o DPkg::Lock::Timeout=900 -o Dpkg::Options::=--force-confold "$@"; }
+system() {
+    good=0
+    dpkg --force-confdef --force-confold --configure -a || apt -f install       # put right an update that was cut off
+    apt update || good=1                    # one broken source mustn't hold back the rest
+    apt --with-new-pkgs upgrade || good=1
+    return $good
+}
+apps() {
+    good=0
+    if command -v snap >/dev/null; then snap refresh || good=1; fi
+    if [ -e /var/lib/flatpak/repo ]; then flatpak update --system --noninteractive --assumeyes || good=1; fi
+    return $good
+}
+step system system
+step apps apps
+step vatayana vatayana-update
+if [ -n "$failed" ]; then echo "failed$failed" > $state; else date +%s > /var/lib/vatayana/updated; echo done > $state; fi

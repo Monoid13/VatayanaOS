@@ -1,42 +1,103 @@
-"""The parts Vatayana's own apps share, so they look and behave the same."""
+"""The parts Vatayana's own apps share, so they look and behave the same.
+
+The words given to heading(), words() and action() are translated here. Anything else visible needs _().
+The translations are in po/, and tools/translate.py puts them in place.
+"""
+import gettext
+import os
 import shutil
 import subprocess
+import time
+from pathlib import Path
 
-from PyQt5.QtCore import QProcess, QRectF, Qt
-from PyQt5.QtGui import QFont, QIcon, QPainter, QPalette
-from PyQt5.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtCore import QEventLoop, QProcess, QRectF, Qt, QThread, QTimer
+from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette
+from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+                             QScrollArea, QVBoxLayout, QWidget)
+
+translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
+# "English, then German" would give German, because there's no file for English.
+if next(filter(None, map(os.environ.get, ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"))), "").startswith("en"):
+    translation = gettext.NullTranslations()
+
+
+def _(text):
+    return translation.gettext(text) if text else ""        # gettext answers "" with facts about the translation
 
 
 def setting(file, group, key, default=""):
-    result = subprocess.run(["kreadconfig5", "--file", file, "--group", group, "--key", key, "--default", default],
+    result = subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key, "--default", default],
                             capture_output=True, text=True)
     return result.stdout.strip()
 
 
 def save(file, group, key, value):
-    subprocess.run(["kwriteconfig5", "--file", file, "--group", group, "--key", key, value])
+    subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, value])
+
+
+started = {}
 
 
 def start(*command):
-    if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
-        QMessageBox.warning(None, "Vatayana", f"Couldn't open {command[0]}.")
+    # Someone impatient clicks again before the window appears: that shouldn't open it twice.
+    if time.monotonic() - started.get(command, -9) < 4:
+        return
+    started[command] = time.monotonic()
+    if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:]))[0]:
+        QMessageBox.warning(None, "Vatayana", _("Couldn't open {app}.").format(app=command[0]))
+        return
+    # The pointer shows that something is on its way.
+    QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
+    QTimer.singleShot(4000, QApplication.restoreOverrideCursor)
+
+
+class Work(QThread):
+    def __init__(self, work):
+        super().__init__()
+        self.work, self.result, self.problem = work, None, None
+
+    def run(self):
+        try:
+            self.result = self.work()
+        except Exception as problem:            # it's raised again in meanwhile()
+            self.problem = problem
+
+
+def meanwhile(window, work):
+    """Do something slow without freezing the window, and give back its result. Nothing in the window can be pressed until then."""
+    job, wait = Work(work), QEventLoop()
+    job.finished.connect(wait.quit)
+    window.setEnabled(False)
+    job.start()
+    wait.exec()
+    job.wait()                                  # if the window was closed, the work is still finished
+    window.setEnabled(True)
+    if job.problem:
+        raise job.problem
+    return job.result
+
+
+def version():
+    try:
+        return Path("/usr/share/vatayana/version").read_text().strip()
+    except OSError:
+        return ""
 
 
 def heading(text, size=17):
-    label = QLabel(text)
+    label = QLabel(_(text))
     font = label.font()
     font.setPointSize(size)
-    font.setWeight(QFont.DemiBold)
+    font.setWeight(QFont.Weight.DemiBold)
     label.setFont(font)
     label.setWordWrap(True)
     return label
 
 
 def words(text):
-    label = QLabel(text)
+    label = QLabel(_(text))
     label.setWordWrap(True)
-    label.setTextFormat(Qt.PlainText)
+    label.setTextFormat(Qt.TextFormat.PlainText)
     return label
 
 
@@ -49,8 +110,8 @@ def page(*widgets):
         column.addLayout(w) if isinstance(w, (QHBoxLayout, QGridLayout)) else column.addWidget(w)
     column.addStretch()
     scroll = QScrollArea(widgetResizable=True)
-    scroll.setFrameShape(QFrame.NoFrame)
-    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     scroll.setWidget(inside)
     return scroll
 
@@ -67,15 +128,15 @@ def row(*widgets):
 class Box(QWidget):
     """A rounded panel. It draws itself, so it follows light, dark and accent colours as they change."""
 
-    def paintEvent(self, _):
+    def paintEvent(self, _event):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.setPen(self.palette().color(QPalette.Mid))
-        p.setBrush(self.palette().color(QPalette.Base))
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(self.palette().color(QPalette.ColorRole.Mid))
+        p.setBrush(self.palette().color(QPalette.ColorRole.Base))
         p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), 8, 8)
 
 
-def action(icon, title, about, button_text, run):
+def action(icon, title, about, button_text=None, run=None):
     """One line in a list: an icon, what it is, and a button."""
     box = Box()
     line = QHBoxLayout(box)
@@ -90,9 +151,9 @@ def action(icon, title, about, button_text, run):
     line.addWidget(picture)
     line.addLayout(text, 1)
     if button_text:
-        button = QPushButton(button_text)
+        button = QPushButton(_(button_text))
         button.setMinimumWidth(110)
-        button.setAccessibleName(f"{button_text}: {title}")
+        button.setAccessibleName(f"{_(button_text)}: {_(title)}")
         button.clicked.connect(run)
         line.addWidget(button)
     return box

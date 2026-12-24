@@ -23,6 +23,7 @@ function addClock(panel, date) {
 var bar = new Panel;
 bar.location = "top";
 bar.height = 2 * Math.floor(gridUnit * 1.6 / 2);
+bar.floating = false;
 addStart(bar);
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
@@ -32,7 +33,8 @@ var dock = new Panel;
 dock.location = "bottom";
 dock.height = 2 * Math.floor(gridUnit * 3.2 / 2);
 dock.alignment = "center";
-dock.lengthMode = "fit";                                   // newer Plasma
+dock.lengthMode = "fit";
+dock.floating = true;
 dock.minimumLength = gridUnit * 8;
 dock.maximumLength = gridUnit * 50;
 var apps = dock.addWidget("org.kde.plasma.icontasks");
@@ -45,4 +47,7 @@ for (var i = 0; i < desktops.length; i++) {
     desktops[i].wallpaperPlugin = "org.kde.image";
     desktops[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     desktops[i].writeConfig("Image", "file:///usr/share/wallpapers/Vatayana/");
+    // Icons run down the left side, as in Windows
+    desktops[i].currentConfigGroup = ["General"];
+    desktops[i].writeConfig("arrangement", 1);
 }

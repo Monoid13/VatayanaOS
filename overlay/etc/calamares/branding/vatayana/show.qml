@@ -1,5 +1,6 @@
 /* What the installer shows while it copies files: a few tips over the golden sea. */
-import QtQuick 2.15
+import QtQuick
+import "Words.js" as Words      // made by tools/translate.py
 
 Rectangle {
     id: show
@@ -24,11 +25,11 @@ Rectangle {
         Behavior on opacity { NumberAnimation { duration: 350 } }
         Text {
             width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-            text: show.tips[show.current][0]; color: "white"; font { family: "Inter"; pixelSize: 34; weight: Font.DemiBold }
+            text: Words.find(show.tips[show.current][0], Qt.locale().name); color: "white"; font { family: "Inter"; pixelSize: 34; weight: Font.DemiBold }
         }
         Text {
             width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; lineHeight: 1.25
-            text: show.tips[show.current][1]; color: "#fff0cf"; font { family: "Inter"; pixelSize: 18 }
+            text: Words.find(show.tips[show.current][1], Qt.locale().name); color: "#fff0cf"; font { family: "Inter"; pixelSize: 18 }
         }
     }
     Row {

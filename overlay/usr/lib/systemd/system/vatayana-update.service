@@ -1,0 +1,11 @@
+[Unit]
+Description=Update Vatayana's own parts
+Wants=network-online.target
+After=network-online.target
+# Not when running from the USB stick
+ConditionPathExists=!/cdrom/casper
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vatayana-update
+Nice=15

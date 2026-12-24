@@ -1,0 +1,1199 @@
+# Vatayana in Simplified Chinese. Corrections from people who speak it are very welcome.
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Modern"
+msgstr "现代"
+
+msgid "Start and apps in the middle"
+msgstr "开始菜单和应用居中"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Start on the left, named windows"
+msgstr "开始菜单在左侧，窗口带名称"
+
+msgid "Dock"
+msgstr "程序坞"
+
+msgid "Bar on top, apps in a dock"
+msgstr "顶部是栏，应用放在程序坞里"
+
+msgid "Start menu"
+msgstr "开始菜单"
+
+msgid "Switch windows"
+msgstr "切换窗口"
+
+msgid "Files"
+msgstr "文件"
+
+msgid "See all windows"
+msgstr "查看所有窗口"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Open that app on the taskbar"
+msgstr "打开任务栏上对应的应用"
+
+msgid "Run"
+msgstr "运行"
+
+msgid "Snap the window"
+msgstr "贴靠窗口"
+
+msgid "Lock"
+msgstr "锁定"
+
+msgid "Show the desktop"
+msgstr "显示桌面"
+
+msgid "Clipboard history"
+msgstr "剪贴板历史记录"
+
+msgid "Second screen"
+msgstr "第二屏幕"
+
+msgid "Emoji"
+msgstr "表情符号"
+
+msgid "System Monitor"
+msgstr "系统监视器"
+
+msgid "Picture of part of the screen"
+msgstr "截取部分屏幕"
+
+msgid "Picture of the whole screen"
+msgstr "截取整个屏幕"
+
+msgid "Picture of one window"
+msgstr "截取一个窗口"
+
+msgid "Copy text from the screen"
+msgstr "复制屏幕上的文字"
+
+msgid "Next keyboard language"
+msgstr "下一种键盘语言"
+
+msgid "On-screen keyboard"
+msgstr "屏幕键盘"
+
+msgid "Gold"
+msgstr "金色"
+
+msgid "Blue"
+msgstr "蓝色"
+
+msgid "Teal"
+msgstr "青色"
+
+msgid "Green"
+msgstr "绿色"
+
+msgid "Red"
+msgstr "红色"
+
+msgid "Pink"
+msgstr "粉色"
+
+msgid "Purple"
+msgstr "紫色"
+
+msgid "Graphite"
+msgstr "石墨色"
+
+msgid "Welcome"
+msgstr "欢迎"
+
+msgid "Look"
+msgstr "外观"
+
+msgid "Office"
+msgstr "Office"
+
+msgid "Apps"
+msgstr "应用"
+
+msgid "Keyboard"
+msgstr "键盘"
+
+msgid "Safety"
+msgstr "安全"
+
+msgid "Welcome to Vatayana"
+msgstr "欢迎使用 Vatayana"
+
+msgid "A familiar desktop, with a new view."
+msgstr "熟悉的桌面，全新的风景。"
+
+msgid "Make it yours"
+msgstr "打造你的风格"
+
+msgid "Choose a layout, light or dark, and a colour."
+msgstr "选择布局、浅色或深色，以及颜色。"
+
+msgid "Choose"
+msgstr "选择"
+
+msgid "Set up Office"
+msgstr "设置 Office"
+
+msgid "Word, Excel, PowerPoint and Outlook, and other ways to work on documents."
+msgstr "Word、Excel、PowerPoint 和 Outlook，以及处理文档的其他方式。"
+
+msgid "Set up"
+msgstr "设置"
+
+msgid "Find your apps"
+msgstr "查找应用"
+
+msgid "The app store, and Windows programs."
+msgstr "应用商店和 Windows 程序。"
+
+msgid "Browse"
+msgstr "浏览"
+
+msgid "Connect your phone"
+msgstr "连接手机"
+
+msgid "See its notifications here, and send files both ways."
+msgstr "在这里查看手机通知，并互传文件。"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Bright windows"
+msgstr "明亮的窗口"
+
+msgid "Easier on the eyes at night"
+msgstr "夜间更护眼"
+
+msgid "Night light:\nwarmer colours after\nsunset, easier on the eyes"
+msgstr "夜间模式：\n日落后颜色更暖，\n更护眼"
+
+msgid "Layout"
+msgstr "布局"
+
+msgid "Changing this rebuilds the taskbar, so any changes you made to it are lost."
+msgstr "更改布局会重建任务栏，你对任务栏所做的改动将会丢失。"
+
+msgid "Light or dark"
+msgstr "浅色或深色"
+
+msgid "Colour"
+msgstr "颜色"
+
+msgid "Microsoft's own apps, running on the web in windows of their own. You need the internet and a Microsoft account. A free one is enough for Word, Excel and PowerPoint."
+msgstr "微软自己的应用，在网页上运行，各有独立窗口。需要联网和微软账户。免费账户即可使用 Word、Excel 和 PowerPoint。"
+
+msgid "OneDrive in Files"
+msgstr "文件管理器中的 OneDrive"
+
+msgid "Your OneDrive as a folder on this computer, for any app."
+msgstr "把 OneDrive 变成这台电脑上的文件夹，任何应用都能使用。"
+
+msgid "Without the internet"
+msgstr "无需联网"
+
+msgid "Already installed. Opens and saves Word, Excel and PowerPoint files."
+msgstr "已安装。可以打开和保存 Word、Excel 和 PowerPoint 文件。"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store."
+msgstr "外观和操作最接近 Microsoft Office，对其文件的兼容性也很好。可在应用商店免费获取。"
+
+msgid "Get"
+msgstr "获取"
+
+msgid "The full desktop Office"
+msgstr "完整的桌面版 Office"
+
+msgid "Office on this computer"
+msgstr "本机 Office"
+
+msgid "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free."
+msgstr "真正的 Word、Excel、PowerPoint 和 Outlook，无需联网即可使用。你需要自备 Windows 11 专业版和 Microsoft 365 许可证、8 GB 内存（16 GB 更佳）以及 60 GB 可用空间。"
+
+msgid "App store"
+msgstr "应用商店"
+
+msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
+msgstr "数千款免费应用，包括 Spotify、Zoom、VLC 和 GIMP。搜索你想要的应用。"
+
+msgid "Windows programs"
+msgstr "Windows 程序"
+
+msgid "Double-click an .exe or .msi file to run it. Many work, but not all. For Microsoft Office, see the Office page."
+msgstr "双击 .exe 或 .msi 文件即可运行。很多程序可用，但不是全部。Microsoft Office 请见 Office 页面。"
+
+msgid "Handy tools"
+msgstr "实用工具"
+
+msgid "Press Windows+Shift+T and drag a box around words in a picture or video."
+msgstr "按 Windows+Shift+T，然后框选图片或视频中的文字。"
+
+msgid "Try it"
+msgstr "试一试"
+
+msgid "Network"
+msgstr "网络"
+
+msgid "Your connection, Wi-Fi, and help when the internet isn't working."
+msgstr "你的连接、Wi-Fi，以及无法上网时的帮助。"
+
+msgid "Snipping Tool"
+msgstr "截图工具"
+
+msgid "Press Print Screen or Windows+Shift+S and drag a box. The picture is copied, ready to paste."
+msgstr "按 Print Screen 或 Windows+Shift+S，然后拖动框选。截图会自动复制，可直接粘贴。"
+
+msgid "Record the screen"
+msgstr "录制屏幕"
+
+msgid "Press Windows+Shift+R and drag a box. The same keys stop it."
+msgstr "按 Windows+Shift+R 并拖出一个方框。再按一次即可停止。"
+
+msgid "Clock"
+msgstr "时钟"
+
+msgid "Alarms, timers and a stopwatch."
+msgstr "闹钟、计时器和秒表。"
+
+msgid "Language of the system"
+msgstr "系统语言"
+
+msgid "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change."
+msgstr "简体中文、西班牙语、法语和德语均可直接使用。注销并重新登录后生效。"
+
+msgid "Language and layout"
+msgstr "语言和键盘布局"
+
+msgid "Add other languages. Windows+Space switches between them."
+msgstr "添加其他语言。按 Windows+空格键切换。"
+
+msgid "Type with the mouse or a touchscreen. Windows+Ctrl+O."
+msgstr "用鼠标或触摸屏打字。Windows+Ctrl+O。"
+
+msgid "Easier typing"
+msgstr "更轻松地打字"
+
+msgid "Sticky keys, slow keys, and a flash instead of a beep."
+msgstr "粘滞键、慢速键，以及用闪烁代替提示音。"
+
+msgid "Change the shortcuts"
+msgstr "更改快捷键"
+
+msgid "Choose your own keys for anything."
+msgstr "为任何操作设置自己的按键。"
+
+msgid "Handy keys"
+msgstr "常用按键"
+
+msgid "Firewall: on"
+msgstr "防火墙：已开启"
+
+msgid "Firewall: off"
+msgstr "防火墙：已关闭"
+
+msgid "Other computers can't connect to yours unless you allow it."
+msgstr "除非你允许，否则其他电脑无法连接到你的电脑。"
+
+msgid "Turn it on, so other computers can't connect to yours without asking."
+msgstr "请开启它，这样其他电脑就不能擅自连接到你的电脑。"
+
+msgid "They start once you've installed Vatayana."
+msgstr "安装 Vatayana 后就会开始更新。"
+
+msgid "Sign-in options"
+msgstr "登录选项"
+
+msgid "Use a PIN or a fingerprint instead of your password."
+msgstr "用 PIN 码或指纹代替密码。"
+
+msgid "Restore points"
+msgstr "还原点"
+
+msgid "Save a copy of the system, and go back to it if an update or a change goes wrong. Your own files aren't touched."
+msgstr "保存系统的副本，如果更新或改动出了问题，可以还原。不会影响你自己的文件。"
+
+msgid "Back up your files"
+msgstr "备份你的文件"
+
+msgid "Copy your documents and pictures to a USB drive or another computer, on a schedule."
+msgstr "按计划把文档和图片复制到 U 盘或另一台电脑。"
+
+msgid "Get apps from the app store"
+msgstr "从应用商店获取应用"
+
+msgid "It's the safest place. Be careful with programs from websites, and with anything that asks for your password."
+msgstr "这是最安全的地方。请小心网站上的程序，以及任何要求你输入密码的东西。"
+
+msgid "Install Vatayana"
+msgstr "安装 Vatayana"
+
+msgid "You're trying it out: nothing is saved when you shut down. Install it to keep it. The installer asks before it changes any disk."
+msgstr "你正在试用：关机后不会保存任何内容。安装后即可保留。安装程序在更改任何磁盘之前都会先询问你。"
+
+msgid "Install"
+msgstr "安装"
+
+msgid "The layout couldn't be changed."
+msgstr "无法更改布局。"
+
+msgid "Vatayana {version}"
+msgstr "Vatayana {version}"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Cable"
+msgstr "有线"
+
+msgid "Mobile"
+msgstr "移动网络"
+
+msgid "This computer reaches your network, but the network can't reach the internet."
+msgstr "这台电脑能连到你的网络，但该网络无法连到互联网。"
+
+msgid "Switch the router off for 30 seconds and on again. If other devices have the same problem, it may be your internet company."
+msgstr "关闭路由器 30 秒后再打开。如果其他设备也有同样的问题，可能是网络运营商的问题。"
+
+msgid "Networking is switched off."
+msgstr "网络功能已关闭。"
+
+msgid "Press Restart the connection."
+msgstr "请按“重新连接”。"
+
+msgid "Wi-Fi is switched off, or the computer is in flight mode."
+msgstr "Wi-Fi 已关闭，或电脑处于飞行模式。"
+
+msgid "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
+msgstr "请点击任务栏上的网络图标将其打开。有些笔记本电脑也有专门的按键。"
+
+msgid "You're not connected to any network."
+msgstr "你没有连接到任何网络。"
+
+msgid "Choose your Wi-Fi from the network icon on the taskbar, or check that the cable is plugged in at both ends."
+msgstr "请点击任务栏上的网络图标选择 Wi-Fi，或检查网线两端是否插好。"
+
+msgid "You're connected, but the router hasn't given this computer an address."
+msgstr "你已连接，但路由器没有给这台电脑分配地址。"
+
+msgid "Restart the connection. If that doesn't help, switch the router off for 30 seconds and on again."
+msgstr "请重新连接。如果没有用，请关闭路由器 30 秒后再打开。"
+
+msgid "This network wants you to sign in first, as hotels and cafés often do."
+msgstr "此网络要求你先登录，酒店和咖啡馆常常如此。"
+
+msgid "Open your web browser. The sign-in page should appear."
+msgstr "请打开网页浏览器，应该会出现登录页面。"
+
+msgid "Your internet is working."
+msgstr "你的网络工作正常。"
+
+msgid "If one website doesn't open, the problem is probably that website."
+msgstr "如果某个网站打不开，问题很可能出在那个网站上。"
+
+msgid "The internet works, but looking up website names doesn't."
+msgstr "网络可用，但无法查询网站名称。"
+
+msgid "Restart the connection. If it keeps happening, restart the router."
+msgstr "请重新连接。如果一直这样，请重启路由器。"
+
+msgid "This computer's address"
+msgstr "这台电脑的地址"
+
+msgid "Router's address"
+msgstr "路由器地址"
+
+msgid "Name lookup (DNS)"
+msgstr "域名解析 (DNS)"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Checking your connection…"
+msgstr "正在检查你的连接…"
+
+msgid "Check again"
+msgstr "重新检查"
+
+msgid "Restart the connection"
+msgstr "重新连接"
+
+msgid "Your connection"
+msgstr "你的连接"
+
+msgid "Wi-Fi and other networks"
+msgstr "Wi-Fi 和其他网络"
+
+msgid "Choose a network, change a password, or add a VPN."
+msgstr "选择网络、更改密码或添加 VPN。"
+
+msgid "Firewall"
+msgstr "防火墙"
+
+msgid "Choose what other computers can reach."
+msgstr "选择其他电脑可以访问的内容。"
+
+msgid "Not connected."
+msgstr "未连接。"
+
+msgid "No text was found there."
+msgstr "那里没有找到文字。"
+
+msgid "Copy Text"
+msgstr "复制文字"
+
+msgid "Copied: {text}"
+msgstr "已复制：{text}"
+
+msgid "Microsoft 365 Personal or Family"
+msgstr "Microsoft 365 个人版或家庭版"
+
+msgid "Microsoft 365 Business (Apps or Standard)"
+msgstr "Microsoft 365 商业版（应用版或标准版）"
+
+msgid "Microsoft 365 for a large company, school or university"
+msgstr "适用于大型公司、学校或大学的 Microsoft 365"
+
+msgid "Virtualisation"
+msgstr "虚拟化"
+
+msgid "Switched on."
+msgstr "已开启。"
+
+msgid "It's off or missing. It can often be switched on in the computer's start-up settings: look for VT-x, AMD-V or SVM."
+msgstr "已关闭或不支持。通常可以在电脑的启动设置中开启：请查找 VT-x、AMD-V 或 SVM。"
+
+msgid "Memory"
+msgstr "内存"
+
+msgid "It'll work, but close other big apps while using Office."
+msgstr "可以使用，但使用 Office 时请关闭其他大型应用。"
+
+msgid "This needs at least 8 GB, and 16 GB is comfortable."
+msgstr "至少需要 8 GB，16 GB 会比较流畅。"
+
+msgid "Disk space"
+msgstr "磁盘空间"
+
+msgid "{gb} GB free."
+msgstr "{gb} GB 可用。"
+
+msgid "{gb} GB free. This needs 60 GB."
+msgstr "{gb} GB 可用。需要 60 GB。"
+
+msgid "Remote desktop"
+msgstr "远程桌面"
+
+msgid "Another program is using the connection this needs (port 3389)."
+msgstr "另一个程序正在使用所需的连接（端口 3389）。"
+
+msgid "WinApps is already set up here, and this won't change it."
+msgstr "这里已经设置过 WinApps，不会对其进行更改。"
+
+msgid "Installing the tools"
+msgstr "正在安装工具"
+
+msgid "Docker and FreeRDP, from Ubuntu. It asks for your password."
+msgstr "来自 Ubuntu 的 Docker 和 FreeRDP。会要求输入你的密码。"
+
+msgid "Getting WinApps"
+msgstr "正在获取 WinApps"
+
+msgid "From the WinApps project on GitHub."
+msgstr "来自 GitHub 上的 WinApps 项目。"
+
+msgid "Getting the box for Windows"
+msgstr "正在获取运行 Windows 的容器"
+
+msgid "About 1 GB."
+msgstr "约 1 GB。"
+
+msgid "Finishing"
+msgstr "正在完成"
+
+msgid "Restarting Windows once."
+msgstr "正在重启一次 Windows。"
+
+msgid "Windows file"
+msgstr "Windows 文件"
+
+msgid "Choose…"
+msgstr "选择…"
+
+msgid "Your Office licence"
+msgstr "你的 Office 许可证"
+
+msgid "Install Office"
+msgstr "安装 Office"
+
+msgid "Word, Excel, PowerPoint and Outlook, installed here and working without the internet. Office only runs on Windows, so a real Windows runs hidden in the background, and the Office apps open as ordinary windows."
+msgstr "Word、Excel、PowerPoint 和 Outlook 安装在本机，无需联网即可使用。Office 只能在 Windows 上运行，因此真正的 Windows 会在后台隐藏运行，Office 应用则以普通窗口打开。"
+
+msgid "1. Get Windows from Microsoft"
+msgstr "1. 从微软获取 Windows"
+
+msgid "On Microsoft's page, go to “Download Windows 11 Disk Image (ISO) for x64 devices”, then choose the file here."
+msgstr "在微软的页面上找到“下载适用于 x64 设备的 Windows 11 磁盘映像 (ISO)”，然后在这里选择该文件。"
+
+msgid "2. Choose your Office licence"
+msgstr "2. 选择你的 Office 许可证"
+
+msgid "Before you start"
+msgstr "开始之前"
+
+msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open the files in your home folder, and so can anything else that runs in that Windows.\n• Your account will be allowed to use Docker. Programs you run could then change the system without asking for your password."
+msgstr "• 你需要自备许可证：Windows 11 专业版（家庭版不支持）和 Microsoft 365。两者均适用微软的条款。\n• 大约需要一小时和 50 GB 空间。\n• Office 可以打开你主文件夹中的文件，在那个 Windows 中运行的其他程序也可以。\n• 你的账户将获准使用 Docker。之后你运行的程序可能无需你的密码就能更改系统。"
+
+msgid "Starting"
+msgstr "正在启动"
+
+msgid "Office is installed"
+msgstr "Office 已安装"
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "Cancel and remove"
+msgstr "取消并移除"
+
+msgid "Save a report"
+msgstr "保存报告"
+
+msgid "That didn't work"
+msgstr "没有成功"
+
+msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you open an Office app, which takes a minute or so, and rests when you're not using it.\n\nTo open a document in Word, right-click it in Files and choose Open With."
+msgstr "首次使用时，Word 会要求你登录拥有 Microsoft 365 的账户。打开 Office 应用时 Windows 会启动，大约需要一分钟；不用时它会休息。\n\n要用 Word 打开文档，请在文件管理器中右键点击它，然后选择“打开方式”。"
+
+msgid "Open it and sign in."
+msgstr "打开并登录。"
+
+msgid "The whole Windows desktop. Enter your Windows Pro licence here: Settings, System, Activation."
+msgstr "完整的 Windows 桌面。在这里输入你的 Windows 专业版许可证：设置 > 系统 > 激活。"
+
+msgid "Turn Windows off"
+msgstr "关闭 Windows"
+
+msgid "Gives its memory back. Save your documents first. It starts again when you open an Office app."
+msgstr "释放其占用的内存。请先保存文档。打开 Office 应用时它会再次启动。"
+
+msgid "Turn off"
+msgstr "关闭"
+
+msgid "Something wrong?"
+msgstr "出问题了？"
+
+msgid "Save a report for whoever helps you. It has no passwords or documents in it."
+msgstr "保存一份报告，交给帮助你的人。其中不含密码或文档。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Remove Windows and Office"
+msgstr "移除 Windows 和 Office"
+
+msgid "Frees the space. The Office icons go back to the web versions."
+msgstr "释放空间。Office 图标会恢复为网页版。"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Something unexpected went wrong."
+msgstr "出现了意外错误。"
+
+msgid "The Windows file you downloaded (.iso)"
+msgstr "你下载的 Windows 文件 (.iso)"
+
+msgid "Choose the Windows file"
+msgstr "选择 Windows 文件"
+
+msgid "Disc images (*.iso)"
+msgstr "光盘映像 (*.iso)"
+
+msgid "That isn't a Windows disc file. Download it from Microsoft's page, wait for it to finish, then choose it here."
+msgstr "这不是 Windows 光盘文件。请从微软的页面下载，等下载完成后再在这里选择。"
+
+msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on. Open this again to see how it's going."
+msgstr "Windows 开始安装后，你可以关闭此窗口。只要电脑开着，它就会自行继续。再次打开此窗口可查看进度。"
+
+msgid "Have you saved your documents? Office will close."
+msgstr "文档保存了吗？Office 将会关闭。"
+
+msgid "Remove this Windows, with Office and everything saved inside it?\n\nDocuments in your own folders stay."
+msgstr "要移除这个 Windows，连同 Office 以及其中保存的所有内容吗？\n\n你自己文件夹中的文档会保留。"
+
+msgid "Windows couldn't be started."
+msgstr "无法启动 Windows。"
+
+msgid "Windows is installed, but Office isn't. Press “Watch Windows” to see why. You can also install Office there yourself, from office.com, then press Office is installed."
+msgstr "Windows 已安装，但 Office 没有。点击“查看 Windows”了解原因。你也可以在其中从 office.com 自行安装 Office，然后点击“Office 已安装”。"
+
+msgid "Installing Office"
+msgstr "正在安装 Office"
+
+msgid "Straight from Microsoft. This often takes 10 to 30 minutes."
+msgstr "直接来自微软。通常需要 10 到 30 分钟。"
+
+msgid "Installing Windows"
+msgstr "正在安装 Windows"
+
+msgid "This often takes 20 to 40 minutes, and needs nothing from you."
+msgstr "通常需要 20 到 40 分钟，你无需做任何事。"
+
+msgid "The report is on your desktop: {file}"
+msgstr "报告已放在桌面上：{file}"
+
+msgid "Please wait until Windows is installing. Then you can close this."
+msgstr "请等到 Windows 开始安装，之后就可以关闭了。"
+
+msgid "The tools weren't installed."
+msgstr "工具没有安装。"
+
+msgid "The download failed. Check your internet connection."
+msgstr "下载失败。请检查网络连接。"
+
+msgid "WinApps couldn't be downloaded. Check your internet connection."
+msgstr "无法下载 WinApps。请检查网络连接。"
+
+msgid "Windows stopped before it was ready."
+msgstr "Windows 在准备好之前停止了。"
+
+msgid "Windows couldn't be removed."
+msgstr "无法移除 Windows。"
+
+msgid "There's already a folder called OneDrive with files in it. Rename it first, then try again."
+msgstr "已经有一个名为 OneDrive 的文件夹，里面有文件。请先将其重命名，然后重试。"
+
+msgid "Signing in didn't finish."
+msgstr "登录没有完成。"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Puts a OneDrive folder in your home folder. Open and save files there with any app."
+msgstr "在你的主文件夹中放一个 OneDrive 文件夹。任何应用都可以在其中打开和保存文件。"
+
+msgid "• You sign in on Microsoft's page, in your browser. Vatayana never sees your password.\n• Files are fetched when you open them, so you need the internet. The ones you used lately stay on this computer.\n• Changes are sent within a few seconds. Wait a moment before you shut down.\n• Some work and school accounts don't allow this."
+msgstr "• 你在浏览器中的微软页面上登录。Vatayana 看不到你的密码。\n• 打开文件时才会下载，因此需要联网。最近用过的文件会留在这台电脑上。\n• 改动会在几秒内上传。关机前请稍等片刻。\n• 某些工作或学校账户不允许这样做。"
+
+msgid "Sign in to Microsoft in your browser…"
+msgstr "请在浏览器中登录微软账户…"
+
+msgid "OneDrive is connected"
+msgstr "OneDrive 已连接"
+
+msgid "OneDrive isn't working right now"
+msgstr "OneDrive 目前无法使用"
+
+msgid "It's in Files, on the left, and in your home folder."
+msgstr "它在文件管理器的左侧，也在你的主文件夹中。"
+
+msgid "Check your internet connection, then press Try again."
+msgstr "请检查网络连接，然后点击“重试”。"
+
+msgid "Disconnect"
+msgstr "断开连接"
+
+msgid "Your files stay in OneDrive. The folder here goes away."
+msgstr "你的文件会留在 OneDrive 中。这里的文件夹会消失。"
+
+msgid "Your OneDrive folder"
+msgstr "你的 OneDrive 文件夹"
+
+msgid "Have your last changes been sent? Then OneDrive can be disconnected."
+msgstr "最后的改动都上传了吗？确认后即可断开 OneDrive。"
+
+msgid "A PIN is 4 to 12 digits."
+msgstr "PIN 码为 4 到 12 位数字。"
+
+msgid "Your PIN is ready. Try it with Windows+L."
+msgstr "PIN 码已设置好。按 Windows+L 试试。"
+
+msgid "Your PIN is removed."
+msgstr "PIN 码已移除。"
+
+msgid "New PIN"
+msgstr "新 PIN 码"
+
+msgid "The same PIN again"
+msgstr "再次输入 PIN 码"
+
+msgid "Save PIN"
+msgstr "保存 PIN 码"
+
+msgid "Remove PIN"
+msgstr "移除 PIN 码"
+
+msgid "4 to 12 digits, to use instead of your password when you sign in or unlock the screen. It only works on this computer. After 5 wrong tries it stops working for an hour. Your password always works, and is still needed for changing the system."
+msgstr "4 到 12 位数字，登录或解锁屏幕时可代替密码。只在这台电脑上有效。输错 5 次后将停用一小时。你的密码始终有效，更改系统时仍然需要密码。"
+
+msgid "After signing in with a PIN, the computer may ask for your password once, to open your saved passwords."
+msgstr "用 PIN 码登录后，电脑可能会要求输入一次密码，以打开你保存的密码。"
+
+msgid "Other ways"
+msgstr "其他方式"
+
+msgid "Fingerprint"
+msgstr "指纹"
+
+msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader. On the lock screen, just touch it."
+msgstr "在“配置指纹身份验证”中添加手指。之后登录时，不输入任何内容直接按回车键，然后触摸指纹读取器。在锁屏界面，直接触摸即可。"
+
+msgid "This computer doesn't have a fingerprint reader that works here."
+msgstr "这台电脑没有可在此使用的指纹读取器。"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Choose a new one, or change your picture."
+msgstr "设置新密码，或更换头像。"
+
+msgid "Change"
+msgstr "更改"
+
+msgid "The two PINs aren't the same."
+msgstr "两次输入的 PIN 码不一致。"
+
+msgid "Couldn't open {app}."
+msgstr "无法打开 {app}。"
+
+msgid "Office can only open files in your home folder or on a USB drive. Copy this one there first."
+msgstr "Office 只能打开主文件夹或 U 盘中的文件。请先把这个文件复制到那里。"
+
+msgid "Install Edge"
+msgstr "安装 Edge"
+
+msgid "Use Firefox"
+msgstr "使用 Firefox"
+
+msgid "Not now"
+msgstr "以后再说"
+
+msgid "Microsoft 365 runs here as web apps. You need a Microsoft account, and an internet connection."
+msgstr "Microsoft 365 在这里以网页应用的形式运行。你需要微软账户并连接互联网。"
+
+msgid "Microsoft's Edge browser gives each app its own window, like an ordinary program. It's about 200 MB, comes straight from Microsoft, and its licence and privacy terms apply."
+msgstr "微软的 Edge 浏览器可以让每个应用拥有自己的窗口，就像普通程序一样。它约 200 MB，直接来自微软，并适用其许可和隐私条款。"
+
+msgid "Install Edge now?"
+msgstr "现在安装 Edge 吗？"
+
+msgid "Edge wasn't installed, so this will open in Firefox instead. You can try again next time."
+msgstr "Edge 没有安装，因此将改用 Firefox 打开。你可以下次再试。"
+
+msgid "Microsoft's desktop Office doesn't run here, but Word, Excel, PowerPoint and Outlook do, as web apps."
+msgstr "微软的桌面版 Office 不能在这里运行，但 Word、Excel、PowerPoint 和 Outlook 可以作为网页应用运行。"
+
+msgid "Open {app}"
+msgstr "打开 {app}"
+
+msgid "Teams runs here as a web app."
+msgstr "Teams 在这里以网页应用的形式运行。"
+
+msgid "{app} is already installed."
+msgstr "{app} 已安装。"
+
+msgid "There's a version of {app} made for this system. It works better than the Windows one, and keeps itself up to date."
+msgstr "{app} 有专为本系统制作的版本。它比 Windows 版更好用，并会自动更新。"
+
+msgid "Get {app}"
+msgstr "获取 {app}"
+
+msgid "Run the Windows file anyway"
+msgstr "仍然运行 Windows 文件"
+
+msgid "Run a Windows program?"
+msgstr "运行 Windows 程序？"
+
+msgid "Windows programs run through Wine, which works for many programs but not all. A program can read and change your files, so only run it if you trust where it came from."
+msgstr "Windows 程序通过 Wine 运行，很多程序可用，但不是全部。程序可以读取和更改你的文件，因此只运行来源可信的程序。"
+
+msgid "Show desktop"
+msgstr "显示桌面"
+
+msgid "Search for apps, settings and files"
+msgstr "搜索应用、设置和文件"
+
+msgid "Pinned"
+msgstr "已固定"
+
+msgid "All apps"
+msgstr "所有应用"
+
+msgid "Recent files"
+msgstr "最近的文件"
+
+msgid "Files you open will show up here."
+msgstr "你打开的文件会显示在这里。"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Best matches"
+msgstr "最佳匹配"
+
+msgid "Nothing found yet"
+msgstr "还没有找到结果"
+
+msgid "Power"
+msgstr "电源"
+
+msgid "Move to front"
+msgstr "移到最前"
+
+msgid "Unpin from Start"
+msgstr "从“开始”取消固定"
+
+msgid "Pin to Start"
+msgstr "固定到“开始”"
+
+msgid "Pin to taskbar"
+msgstr "固定到任务栏"
+
+msgid "Start"
+msgstr "开始"
+
+msgid "Edit the list of apps..."
+msgstr "编辑应用列表..."
+
+msgid "Your PIN is off after too many wrong tries. Use your password."
+msgstr "错误次数过多，PIN 已停用。请使用密码。"
+
+msgid "That isn't right. Try again."
+msgstr "不正确，请重试。"
+
+msgid "Press Enter to unlock"
+msgstr "按回车键解锁"
+
+msgid "Password or PIN"
+msgstr "密码或 PIN 码"
+
+msgid "Show the password while held"
+msgstr "按住以显示密码"
+
+msgid "Unlock"
+msgstr "解锁"
+
+msgid "Caps Lock is on"
+msgstr "大写锁定已开启"
+
+msgid "Keyboard language"
+msgstr "键盘语言"
+
+msgid "Another person"
+msgstr "其他用户"
+
+msgid "Sleep"
+msgstr "睡眠"
+
+msgid "User name"
+msgstr "用户名"
+
+msgid "Sign in"
+msgstr "登录"
+
+msgid "Kind of desktop"
+msgstr "桌面类型"
+
+msgid "Shut down"
+msgstr "关机"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "Almost there"
+msgstr "就快好了"
+
+msgid "Vatayana is being copied to your computer. This takes a few minutes."
+msgstr "正在将 Vatayana 复制到你的电脑，需要几分钟。"
+
+msgid "Your desktop, your way"
+msgstr "你的桌面，由你做主"
+
+msgid "Choose from three layouts, light or dark, and your own colour in the Welcome app."
+msgstr "在“欢迎”应用中，可以选择三种布局、浅色或深色，以及自己喜欢的颜色。"
+
+msgid "Your documents just open"
+msgstr "文档直接打开"
+
+msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away in the Start menu."
+msgstr "LibreOffice 可以打开和保存 Word、Excel 和 PowerPoint 文件。在开始菜单中点一下就能打开 Microsoft 365。"
+
+msgid "Safe from the start"
+msgstr "从一开始就安全"
+
+msgid "The firewall is on, and security updates install by themselves."
+msgstr "防火墙已开启，安全更新会自动安装。"
+
+msgid "Familiar keys"
+msgstr "熟悉的按键"
+
+msgid "Windows+E opens your files, Windows+L locks the screen, and Windows+Shift+S takes a screenshot."
+msgstr "Windows+E 打开文件，Windows+L 锁定屏幕，Windows+Shift+S 截图。"
+
+msgid "That PIN is too easy to guess."
+msgstr "这个 PIN 码太容易猜到。"
+
+msgid "This Computer"
+msgstr "此电脑"
+
+msgid "My Files"
+msgstr "我的文件"
+
+msgid "Your own folders: documents, pictures, downloads and more"
+msgstr "你自己的文件夹：文档、图片、下载等"
+
+msgid "Recycle Bin"
+msgstr "回收站"
+
+msgid "Copy Text from Screen"
+msgstr "复制屏幕文字"
+
+msgid "Copy the words out of a picture, video or message"
+msgstr "复制图片、视频或消息中的文字"
+
+msgid "Work with spreadsheets in Microsoft Excel on the web"
+msgstr "在网页上用 Microsoft Excel 处理表格"
+
+msgid "On-Screen Keyboard"
+msgstr "屏幕键盘"
+
+msgid "Type with the mouse or a touchscreen"
+msgstr "用鼠标或触摸屏打字"
+
+msgid "Your connection, and help when the internet isn't working"
+msgstr "你的连接，以及无法上网时的帮助"
+
+msgid "Your OneDrive as a folder on this computer"
+msgstr "把 OneDrive 变成这台电脑上的文件夹"
+
+msgid "Your files in Microsoft OneDrive"
+msgstr "你在 Microsoft OneDrive 中的文件"
+
+msgid "Email and calendar in Microsoft Outlook on the web"
+msgstr "网页版 Microsoft Outlook 中的邮件和日历"
+
+msgid "Make slides with Microsoft PowerPoint on the web"
+msgstr "在网页上用 Microsoft PowerPoint 制作幻灯片"
+
+msgid "Run Windows Program"
+msgstr "运行 Windows 程序"
+
+msgid "Use a PIN or a fingerprint instead of your password"
+msgstr "用 PIN 码或指纹代替密码"
+
+msgid "Chat and meetings in Microsoft Teams on the web"
+msgstr "在网页版 Microsoft Teams 中聊天和开会"
+
+msgid "Choose a layout and colours, set up your apps, and stay safe"
+msgstr "选择布局和颜色、设置应用并保障安全"
+
+msgid "Write documents with Microsoft Word on the web"
+msgstr "在网页上用 Microsoft Word 撰写文档"
+
+msgid "Watch Windows"
+msgstr "查看 Windows"
+
+msgid "Open Microsoft's page"
+msgstr "打开微软的页面"
+
+msgid "Updates: automatic"
+msgstr "更新：自动"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "The system, your apps and Vatayana update by themselves. You can also do it all right away."
+msgstr "系统、应用和 Vatayana 会自动更新。你也可以立即全部更新。"
+
+msgid "Updating the system…"
+msgstr "正在更新系统…"
+
+msgid "Updating apps…"
+msgstr "正在更新应用…"
+
+msgid "Updating Vatayana…"
+msgstr "正在更新 Vatayana…"
+
+msgid "Update now"
+msgstr "立即更新"
+
+msgid "What updates by itself"
+msgstr "自动更新的内容"
+
+msgid "Security fixes"
+msgstr "安全修复"
+
+msgid "The Start menu, looks and apps like this one are checked every day."
+msgstr "开始菜单、外观以及本应用这样的组件每天都会检查更新。"
+
+msgid "Choose updates one by one"
+msgstr "逐个选择更新"
+
+msgid "See each update in the App Store, and what it changes."
+msgstr "在应用商店中查看每个更新及其改动。"
+
+msgid "You can keep working, or close this window. Please don't switch the computer off."
+msgstr "你可以继续工作，或关闭此窗口。请不要关闭电脑。"
+
+msgid "Some updates didn't install"
+msgstr "部分更新没有安装"
+
+msgid "Check your internet connection and try again."
+msgstr "请检查网络连接，然后重试。"
+
+msgid "Press Update now to look again."
+msgstr "点击“立即更新”再次检查。"
+
+msgid "Everything was last checked: {when}"
+msgstr "上次全部检查：{when}"
+
+msgid "Restart to finish updating"
+msgstr "重启以完成更新"
+
+msgid "Save your work first."
+msgstr "请先保存你的工作。"
+
+msgid "Looking for updates…"
+msgstr "正在查找更新…"
+
+msgid "Updates are ready"
+msgstr "有可用更新"
+
+msgid "You're up to date"
+msgstr "已是最新版本"
+
+msgid "Waiting to be installed: {count}"
+msgstr "等待安装：{count}"
+
+msgid "Manual"
+msgstr "使用手册"
+
+msgid "Read"
+msgstr "阅读"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Contents"
+msgstr "目录"
+
+msgid "How to use Vatayana, and what to do when something goes wrong"
+msgstr "如何使用 Vatayana，以及出问题时怎么办"
+
+msgid "How to use Vatayana, and what to do when something goes wrong."
+msgstr "如何使用 Vatayana，以及出问题时怎么办。"
+
+msgid "Update the system, the apps and Vatayana"
+msgstr "更新系统、应用和 Vatayana"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Keeping Windows too?"
+msgstr "想保留 Windows？"
+
+msgid "You can have both, and choose at each start. Do a few things in Windows first."
+msgstr "可以同时安装两个系统，每次开机时选择。请先在 Windows 中做几项准备。"
+
+msgid "Restart into Windows"
+msgstr "重启到 Windows"
+
+msgid "Start the Windows on this computer."
+msgstr "启动这台电脑上的 Windows。"
+
+msgid "Start the Windows on this computer"
+msgstr "启动这台电脑上的 Windows"
+
+msgid "Restart into Windows?"
+msgstr "重启到 Windows？"
+
+msgid "Save your work first. The start after that is the usual one again."
+msgstr "请先保存工作。再下一次开机会恢复平常的启动方式。"
+
+msgid "Windows couldn't be found. Restart, and choose it in the start-up menu."
+msgstr "找不到 Windows。请重启，并在开机菜单中选择它。"
+
+msgid "Windows+arrows"
+msgstr "Windows+方向键"
+
+msgid "Windows+D or M"
+msgstr "Windows+D 或 M"
+
+msgid "Windows+1, 2, 3…"
+msgstr "Windows+1、2、3…"
+
+msgid "Ctrl+Shift+Esc"
+msgstr "Ctrl+Shift+Esc"
+
+msgid "Print Screen"
+msgstr "Print Screen"
+
+msgid "Windows+Print Screen"
+msgstr "Windows+Print Screen"
+
+msgid "Alt+Print Screen"
+msgstr "Alt+Print Screen"
+
+msgid "Windows+Shift+R"
+msgstr "Windows+Shift+R"
+
+msgid "Windows+Shift+T"
+msgstr "Windows+Shift+T"
+
+msgid "Windows+Space"
+msgstr "Windows+空格键"
+
+msgid "Windows+Ctrl+O"
+msgstr "Windows+Ctrl+O"
+
+msgid "Record part of the screen"
+msgstr "录制部分屏幕"
+
+msgid "Your account"
+msgstr "你的账户"
+
+msgid "Only an administrator can set this up. Sign in with an administrator's account, or ask an administrator to make yours one, in Settings, Users."
+msgstr "只有管理员才能进行此设置。请用管理员账户登录，或请管理员在“设置”的“用户”中把你的账户设为管理员。"
+
+msgid "The Windows that runs Office"
+msgstr "运行 Office 的 Windows"
+
+msgid "{app}, on this computer"
+msgstr "本机上的 {app}"
+
+msgid "The disk is almost full. Make some room and try again."
+msgstr "磁盘快满了。请腾出一些空间，然后重试。"
+
+msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
+msgstr "每天自动安装，涵盖整个系统。笔记本电脑要接通电源后才会安装。"
+
+msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
+msgstr "应用商店中的应用每天自动更新。笔记本电脑要接通电源后才会更新。"
+
+msgid "Couldn't look for updates"
+msgstr "无法查找更新"
+
+msgid "Press Update now. That also repairs an update that was cut off."
+msgstr "点击“立即更新”。这也会修复中断的更新。"
+
+msgid "Installing Microsoft Edge. This takes a few minutes."
+msgstr "正在安装 Microsoft Edge，需要几分钟。"
+
+msgid "Edge wasn't installed. Check your internet connection and try again."
+msgstr "Edge 没有安装。请检查网络连接，然后重试。"

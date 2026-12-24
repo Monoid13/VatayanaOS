@@ -6,9 +6,9 @@ export DEBIAN_FRONTEND=noninteractive LC_ALL=C
 
 # Ubuntu's main server carries the security updates too, so one server is enough here.
 cat > /tmp/build-sources.list <<'SOURCES'
-deb http://archive.ubuntu.com/ubuntu noble main restricted universe multiverse
-deb http://archive.ubuntu.com/ubuntu noble-updates main restricted universe multiverse
-deb http://archive.ubuntu.com/ubuntu noble-security main restricted universe multiverse
+deb http://archive.ubuntu.com/ubuntu resolute main restricted universe multiverse
+deb http://archive.ubuntu.com/ubuntu resolute-updates main restricted universe multiverse
+deb http://archive.ubuntu.com/ubuntu resolute-security main restricted universe multiverse
 SOURCES
 apt() {
     apt-get -y -o Dir::Etc::SourceList=/tmp/build-sources.list -o Dir::Etc::SourceParts=/dev/null \
@@ -21,34 +21,19 @@ chmod 755 /usr/sbin/policy-rc.d
 
 old_kernels=$(dpkg-query -W -f '${Package} ${db:Status-Status}\n' 'linux-image-[0-9]*' | awk '$2 == "installed" { print $1 }')
 
+echo "-- Taking out games and other distractions"
+apt-get -y -qq purge kpat kmines ksudoku kmahjongg neochat plasma-welcome \
+    kdegames-card-data kdegames-mahjongg-data-kf6 libkdegames6-6 libkdegames6-i18n
+
 echo "-- Installing updates"
 dpkg --add-architecture i386          # many Windows programs are 32-bit
 apt update -qq
 apt dist-upgrade -qq
 
 echo "-- Adding software"
-#   wine:         runs many Windows programs
-#   flatpak:      thousands more apps in Discover, the app store
-#   crosextra:    stand-ins for Calibri and Cambria, so Office documents keep their layout
-#   kclock...:    a clock, screen recorder, camera, disk space viewer and colour picker
-#   hplip...:     drivers for older printers;  hunspell...: British spelling
-#   earlyoom:     closes the biggest app when memory runs out, before everything freezes
-#   onboard:      a keyboard on the screen
-#   tesseract-ocr, xclip: read text off the screen, and copy it
-#   timeshift:    restore points, to undo a bad change to the system
-#   exfatprogs:   Windows-formatted USB sticks;  unar: .rar files;  the rest: video and music
-apt install -qq --no-install-recommends \
-    wine wine64 wine32:i386 \
-    flatpak plasma-discover-backend-flatpak \
-    fonts-crosextra-carlito fonts-crosextra-caladea \
-    exfatprogs unar \
-    libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly \
-    papirus-icon-theme fonts-inter \
-    timeshift \
-    kclock simplescreenrecorder kamoso filelight kcolorchooser \
-    tesseract-ocr xclip onboard \
-    printer-driver-all hplip \
-    earlyoom hunspell-en-gb hyphen-en-gb
+# The list says what each one is for.
+# shellcheck disable=SC2046
+apt install -qq --no-install-recommends $(sed 's/#.*//' /usr/share/vatayana/packages)
 
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
@@ -68,12 +53,13 @@ systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.serv
 echo "-- Keeping it running and up to date"
 # Never close the desktop itself, only the app that's using the memory.
 cat > /etc/default/earlyoom <<'OOM'
-EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_x11|kwin_wayland|Xorg|Xwayland|sddm|sddm-helper|kded5|systemd|dbus-daemon|qemu-system-x86)$'"
+EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_wayland|Xwayland|sddm|sddm-helper|kded6|systemd|dbus-daemon|qemu-system-x86)$'"
 OOM
-systemctl enable -q earlyoom.service vatayana-app-updates.timer
+/usr/libexec/vatayana/switch-on
 
 # New people start with their own first letter as a picture, not KDE's cogwheel.
 rm -f /etc/skel/.face /etc/skel/.face.icon
+rm -f /etc/skel/Desktop/org.kubuntu.web.home.desktop /etc/skel/Desktop/org.kfocus.web.howtos.desktop
 
 echo "-- Golden folders, to go with the golden sea"
 # Papirus has folders in many colours; "folder" is a shortcut to the blue one. Point it at yellow.
@@ -83,43 +69,92 @@ find /usr/share/icons/Papirus* -type l \( -lname 'folder-blue*' -o -lname 'user-
 done
 rm -f /usr/share/icons/Papirus*/icon-theme.cache
 
+echo "-- Keeping LibreOffice from announcing what's new"
+office=$(dpkg-query -W -f '${Version}' libreoffice-common | sed 's/^[0-9]*://; s/^\([0-9]*\.[0-9]*\).*/\1/')
+sed -i "s|<prop oor:name=\"ooSetupLastVersion\" oor:op=\"fuse\"><value>[0-9.]*<|<prop oor:name=\"ooSetupLastVersion\" oor:op=\"fuse\"><value>$office<|" \
+    /usr/lib/libreoffice/share/registry/vatayana.xcd
+
+echo "-- The installer's software page"
+# Kubuntu's "minimal" takes out LibreOffice, the app store's parts and phone connection, which Vatayana's own
+# apps count on. Ours leaves out what nothing else needs. The words are inside the program: same length, or shorter.
+page=/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodule_pkgselect.so
+modules=/etc/calamares/modules/pkgselect_context.conf
+perl -0pi -e 's/Web browser, utilities, office software, games, and media players/Web browser, utilities, office software and media players\0\0\0\0\0\0\0\0/; s/Only the desktop environment/Without music and video apps/' "$page"
+sed -i 's/--purge remove kmahjongg .*"$/--purge remove elisa haruna"/; /apt-get -y autoremove/d; s/--force-confnew/--force-confold/' "$modules"
+if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa haruna"' "$modules" || grep -q 'confnew' "$modules"; then
+    echo "The installer's software page has changed: look at it again." >&2; exit 1
+fi
+
 echo "-- Plain names for the everyday apps"
 # "Files" says more than "Dolphin". These copies are found before the originals, so updates don't
-# undo them. Searching for the old name still works, and other languages keep their own names.
+# undo them. Searching for the old name still works.
 mkdir -p /usr/local/share/applications
-while IFS='|' read -r app name; do
+while IFS='|' read -r app name zh es fr de; do
     original=/usr/share/applications/$app.desktop
     [ -f "$original" ] || { echo "No $original to rename" >&2; exit 1; }
     old=$(sed -n 's/^Name=//p' "$original" | head -1)
-    awk -v name="$name" -v old="$old" '
+    awk -v name="$name" -v old="$old" -v names="[zh_CN]=$zh|[es]=$es|[fr]=$fr|[de]=$de" '
         /^\[/ { main = ($0 == "[Desktop Entry]"); print; if (main) print "X-KDE-Keywords=" old; next }
-        main && /^Name=/ { print "Name=" name; next }
-        main && /^Name\[en/ { next }
+        main && /^Name=/ { print "Name=" name; n = split(names, all, "|"); for (i = 1; i <= n; i++) print "Name" all[i]; next }
+        main && /^Name\[(en|zh_CN|es|fr|de)/ { next }
         main && /^X-KDE-Keywords=/ { next }
         main && /^Keywords=/ { sub(/^Keywords=/, "Keywords=" old ";"); keywords = 1 }
         { print }' "$original" > "/usr/local/share/applications/$app.desktop"
 done <<'NAMES'
-org.kde.dolphin|Files
-org.kde.discover|App Store
-systemsettings|Settings
-org.kde.kcalc|Calculator
-org.kde.konsole|Terminal
-org.kde.kate|Text Editor
-org.kde.gwenview|Photos
-org.kde.okular|PDF Reader
-org.kde.spectacle|Snipping Tool
-org.kde.elisa|Music
-org.kde.haruna|Videos
-org.kde.ark|Zip Files
-org.kde.kdeconnect.app|Phone Connect
-org.kde.partitionmanager|Disks
-timeshift-gtk|Restore Points
-org.kde.kclock|Clock
-simplescreenrecorder|Screen Recorder
-org.kde.kamoso|Camera
-org.kde.filelight|Disk Space
-org.kde.kcolorchooser|Colour Picker
+org.kde.dolphin|Files|文件|Archivos|Fichiers|Dateien
+org.kde.discover|App Store|应用商店|Tienda de aplicaciones|Boutique d'applications|App Store
+systemsettings|Settings|设置|Configuración|Paramètres|Einstellungen
+org.kde.kcalc|Calculator|计算器|Calculadora|Calculatrice|Rechner
+org.kde.konsole|Terminal|终端|Terminal|Terminal|Terminal
+org.kde.kwrite|Text Editor|文本编辑器|Editor de texto|Éditeur de texte|Texteditor
+org.kde.gwenview|Photos|照片|Fotos|Photos|Fotos
+org.kde.okular|PDF Reader|PDF 阅读器|Lector de PDF|Lecteur PDF|PDF-Reader
+org.kde.spectacle|Snipping Tool|截图工具|Recortes|Outil Capture d'écran|Snipping Tool
+org.kde.elisa|Music|音乐|Música|Musique|Musik
+org.kde.haruna|Videos|视频|Vídeos|Vidéos|Videos
+org.kde.ark|Zip Files|压缩文件|Archivos ZIP|Fichiers ZIP|ZIP-Dateien
+org.kde.kdeconnect.app|Phone Connect|手机连接|Conectar el móvil|Connexion au téléphone|Handy verbinden
+org.kde.partitionmanager|Disks|磁盘|Discos|Disques|Datenträger
+timeshift-gtk|Restore Points|还原点|Puntos de restauración|Points de restauration|Wiederherstellungspunkte
+org.kde.kclock|Clock|时钟|Reloj|Horloge|Uhr
+org.kde.kamoso|Camera|相机|Cámara|Appareil photo|Kamera
+org.kde.filelight|Disk Space|磁盘空间|Espacio en disco|Espace disque|Speicherplatz
+org.kde.kcolorchooser|Colour Picker|取色器|Selector de color|Pipette à couleurs|Farbwähler
+org.kde.kcharselect|Character Map|字符映射表|Mapa de caracteres|Table des caractères|Zeichentabelle
+org.kde.kinfocenter|System Information|系统信息|Información del sistema|Informations système|Systeminformationen
+org.kde.kwalletmanager|Saved Passwords|已保存的密码|Contraseñas guardadas|Mots de passe enregistrés|Gespeicherte Passwörter
+org.kde.kdeconnect.sms|Text Messages|短信|Mensajes de texto|SMS|SMS
+org.kde.skanpage|Scanner|扫描仪|Escáner|Scanner|Scanner
+org.kde.qrca|QR Code Scanner|二维码扫描|Lector de códigos QR|Lecteur de QR codes|QR-Code-Scanner
+org.kde.plasma.emojier|Emoji|表情符号|Emojis|Émojis|Emojis
+org.remmina.Remmina|Remote Desktop|远程桌面|Escritorio remoto|Bureau à distance|Remotedesktop
 NAMES
+# Tools for experts and leftovers from Kubuntu. They still work, but don't crowd the Start menu.
+while read -r app; do
+    original=/usr/share/applications/$app.desktop
+    [ -f "$original" ] || continue
+    awk '/^NoDisplay=/ { next } { print } $0 == "[Desktop Entry]" { print "NoDisplay=true" }' "$original" > "/usr/local/share/applications/$app.desktop"
+done <<'HIDDEN'
+apport-kde
+calamares
+calamares-launch-oem
+htop
+im-config
+info
+kde_wacom_tabletfinder
+org.fcitx.Fcitx5
+org.kde.drkonqi.coredump.gui
+org.kde.kate
+org.kde.khelpcenter
+org.kde.kmenuedit
+org.kde.ksystemlog
+org.kfocus.web.howtos
+org.kubuntu.manage-software
+org.kubuntu.restore-desktop-links
+org.kubuntu.web.home
+synaptic
+vim
+HIDDEN
 
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana

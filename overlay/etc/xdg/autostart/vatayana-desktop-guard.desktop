@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Desktop guard
-Comment=Brings the desktop back if it did not appear after signing in
-Exec=/usr/libexec/vatayana/desktop-guard
-OnlyShowIn=KDE;
-NoDisplay=true
-X-KDE-autostart-phase=2

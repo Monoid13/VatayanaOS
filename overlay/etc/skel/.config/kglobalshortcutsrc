@@ -1,29 +1,33 @@
 # Familiar keyboard shortcuts. (The Windows-logo key is called "Meta" here.)
-# Each line is: what it's set to, what it was by default, and its name.
 
-[org.kde.dolphin.desktop]
-_k_friendly_name=Dolphin
-_launch=Meta+E,none,Dolphin
+# Apps: just the keys, or several with a tab between them.
+[services][org.kde.dolphin.desktop]
+_launch=Meta+E
 
-[org.kde.plasma-systemmonitor.desktop]
-_k_friendly_name=System Monitor
-_launch=Ctrl+Shift+Esc,none,System Monitor
+[services][org.kde.plasma-systemmonitor.desktop]
+_launch=Ctrl+Shift+Esc
 
-[org.kde.krunner.desktop]
-_k_friendly_name=KRunner
-_launch=Meta+R\tAlt+Space\tAlt+F2,Alt+Space\tAlt+F2\tSearch,KRunner
+[services][org.kde.krunner.desktop]
+_launch=Meta+R\tAlt+Space\tAlt+F2\tSearch
 
-[org.kde.spectacle.desktop]
-_k_friendly_name=Spectacle
-RectangularRegionScreenShot=Meta+Shift+S\tPrint,Meta+Shift+Print,Capture Rectangular Region
-ActiveWindowScreenShot=Alt+Print,Meta+Print,Capture Active Window
-FullScreenScreenShot=Meta+Print,Shift+Print,Capture Entire Desktop
-_launch=Shift+Print,Print,Spectacle
+[services][org.kde.spectacle.desktop]
+RectangularRegionScreenShot=Meta+Shift+S\tPrint
+ActiveWindowScreenShot=Alt+Print
+FullScreenScreenShot=Meta+Print
+CurrentMonitorScreenShot=none
+RecordRegion=Meta+Shift+R
+_launch=Shift+Print
 
-[systemsettings.desktop]
-_k_friendly_name=System Settings
-_launch=Meta+I,Tools,System Settings
+[services][systemsettings.desktop]
+_launch=Meta+I
 
+[services][vatayana-keyboard.desktop]
+_launch=Meta+Ctrl+O
+
+[services][vatayana-copy-text.desktop]
+_launch=Meta+Shift+T
+
+# The desktop itself: what it's set to, what it was by default, and its name.
 [kwin]
 Show Desktop=Meta+D\tMeta+M,Meta+D,Peek at Desktop
 Overview=Meta+Tab,Meta+W,Toggle Overview
@@ -31,13 +35,11 @@ Window Maximize=Meta+Up,Meta+PgUp,Maximize Window
 Window Minimize=Meta+Down,Meta+PgDown,Minimize Window
 Window Quick Tile Left=Meta+Left,Meta+Left,Quick Tile Window to the Left
 Window Quick Tile Right=Meta+Right,Meta+Right,Quick Tile Window to the Right
+Window Quick Tile Top=none,Meta+Up,Quick Tile Window to the Top
+Window Quick Tile Bottom=none,Meta+Down,Quick Tile Window to the Bottom
+
 [plasmashell]
-next activity=none,Meta+Tab,Walk through activities
+next activity=none,Meta+A,Walk through activities
+
 [KDE Keyboard Layout Switcher]
 Switch to Next Keyboard Layout=Meta+Space,Meta+Alt+K,Switch to Next Keyboard Layout
-[vatayana-keyboard.desktop]
-_k_friendly_name=On-Screen Keyboard
-_launch=Meta+Ctrl+O,none,On-Screen Keyboard
-[vatayana-copy-text.desktop]
-_k_friendly_name=Copy Text from Screen
-_launch=Meta+Shift+T,none,Copy Text from Screen

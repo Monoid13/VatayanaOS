@@ -1,0 +1,17 @@
+[Unit]
+Description=OneDrive in Files
+After=network-online.target
+
+[Service]
+Type=notify
+# If it stopped suddenly, the folder is stuck until it's let go.
+ExecStartPre=-/usr/bin/fusermount3 -uzq %h/OneDrive
+ExecStartPre=/usr/bin/mkdir -p %h/OneDrive
+# Files are fetched when you open them, and up to 10 GB of them stay on this computer for speed.
+ExecStart=/usr/bin/rclone mount vatayana-onedrive: %h/OneDrive --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 720h --dir-cache-time 24h --poll-interval 1m --umask 077
+ExecStop=/bin/fusermount3 -u %h/OneDrive
+Restart=on-failure
+RestartSec=20
+
+[Install]
+WantedBy=default.target

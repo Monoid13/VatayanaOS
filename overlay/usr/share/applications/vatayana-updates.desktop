@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+Comment=Update the system, the apps and Vatayana
+Exec=vatayana-updates
+Icon=vatayana-updates
+Categories=Settings;
+Keywords=update;upgrade;security;version;new;

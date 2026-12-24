@@ -1,0 +1,26 @@
+#!/usr/bin/python3 -I
+"""Used by the sign-in and lock screens (see /etc/pam.d/vatayana-sign-in).
+
+  check-pin          is what was typed this person's PIN?
+  check-pin empty    was nothing typed at all? (then a finger is wanted)
+"""
+import os
+import socket
+import sys
+
+typed = sys.stdin.buffer.read(300).rstrip(b"\0").decode(errors="replace")
+if sys.argv[1:] == ["empty"]:
+    sys.exit(0 if typed == "" else 1)
+if not (typed.isascii() and typed.isdigit() and 4 <= len(typed) <= 12):
+    sys.exit(1)                                     # a password, so no need to ask
+try:
+    with socket.socket(socket.AF_UNIX) as line:
+        line.settimeout(10)
+        line.connect("/run/vatayana-pin.sock")
+        line.sendall(f"{os.environ['PAM_USER']}\t{typed}\n".encode())
+        answer = line.recv(10)
+        if answer == b"off":
+            print("PIN_OFF")                        # both screens know this word, and say it in your language
+        sys.exit(0 if answer == b"yes" else 1)
+except OSError:
+    sys.exit(1)

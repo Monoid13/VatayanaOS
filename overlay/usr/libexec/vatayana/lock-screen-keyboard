@@ -1,0 +1,21 @@
+#!/bin/sh
+# With Chinese typing on, KDE's one helper for typing is Fcitx, which has no keyboard to show. While the screen is
+# locked, give its place to the on-screen keyboard, so that a password can be typed without a real one.
+fcitx=/usr/share/applications/fcitx5-wayland-launcher.desktop
+helper() { kwriteconfig6 --notify --file kwinrc --group Wayland --key InputMethod "$1"; }
+current() { kreadconfig6 --file kwinrc --group Wayland --key InputMethod; }
+[ "$(current)" = "$fcitx" ] || exit 0
+swapped=
+gdbus monitor --session --dest org.freedesktop.ScreenSaver --object-path /org/freedesktop/ScreenSaver |
+while read -r line; do
+    case $line in
+        *"ActiveChanged (true"*)
+            if [ "$(current)" = "$fcitx" ]; then swapped=1; helper /usr/share/applications/org.kde.plasma.keyboard.desktop; fi ;;
+        *"ActiveChanged (false"*)
+            if [ -n "$swapped" ]; then
+                swapped=
+                helper "$fcitx"
+                qdbus6 org.kde.KWin /VirtualKeyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKeyboard enabled true
+            fi ;;
+    esac
+done
