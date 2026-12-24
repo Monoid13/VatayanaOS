@@ -1,0 +1,339 @@
+/* The sign-in screen. First the golden sea with the time; a click or any key brings up the password. */
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Window 2.15
+import QtGraphicalEffects 1.15
+import org.kde.kirigami 2.15 as Kirigami
+
+Item {
+    id: root
+    width: 1280; height: 800
+
+    property bool covered: true
+    property int session: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+    property int person: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
+    readonly property bool typeName: people.count === 0 || otherPerson
+    property bool otherPerson: false
+    readonly property var who: people.count > 0 && people.itemAt(person) ? people.itemAt(person) : null
+    property string trouble: ""
+    property bool busy: false
+
+    function uncover() { covered = false; (typeName ? nameBox : password).forceActiveFocus(); }
+    function signIn() {
+        if (busy) { return; }
+        trouble = "";
+        busy = true;
+        sddm.login(typeName ? nameBox.text : who.login, password.text, session);
+    }
+    function choose(index) {
+        person = index; otherPerson = false; trouble = ""; password.text = ""; password.forceActiveFocus();
+    }
+
+    Connections {
+        target: sddm
+        function onLoginFailed() {
+            root.busy = false;
+            root.covered = false;
+            root.trouble = "That password isn't right. Try again.";
+            password.text = "";
+            password.forceActiveFocus();
+            shake.restart();
+        }
+        function onLoginSucceeded() { goodbye.start(); }
+    }
+
+    //-- Behind everything ----------------------------------------------------------------------------------
+    Rectangle { anchors.fill: parent; color: "#2a1604" }
+    Image {
+        id: sea
+        anchors.fill: parent
+        source: config.background
+        sourceSize: Qt.size(Math.max(root.width, 1280), 0)
+        fillMode: Image.PreserveAspectCrop
+    }
+    FastBlur {
+        anchors.fill: parent
+        source: sea
+        radius: 64
+        opacity: root.covered ? 0 : 1
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 260 } }
+    }
+    Rectangle {
+        anchors.fill: parent
+        color: "#1c1004"
+        opacity: root.covered ? 0.12 : 0.38
+        Behavior on opacity { NumberAnimation { duration: 260 } }
+    }
+
+    //-- The time ----------------------------------------------------------------------------------------------
+    Item {
+        id: cover
+        width: parent.width; height: parent.height
+        y: root.covered ? 0 : -height * 0.35
+        opacity: root.covered ? 1 : 0
+        visible: opacity > 0
+        Behavior on y { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+
+        property date now: new Date()
+        Timer { interval: 1000; running: true; repeat: true; onTriggered: cover.now = new Date() }
+        layer.enabled: true
+        layer.effect: DropShadow { radius: 14; samples: 29; color: "#80000000"; verticalOffset: 1 }
+        Column {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: parent.height * 0.13
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Qt.formatTime(cover.now, /ap/i.test(Qt.locale().timeFormat(Locale.ShortFormat)) ? "h:mm ap" : "HH:mm").replace(/\s?[ap]\.?m\.?$/i, "")
+                color: "white"
+                font { pixelSize: Math.round(root.height * 0.15); weight: Font.DemiBold; letterSpacing: -2 }
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: cover.now.toLocaleDateString(Qt.locale(), "dddd d MMMM")
+                color: "white"
+                font { pixelSize: Math.round(root.height * 0.032); weight: Font.Medium }
+            }
+        }
+    }
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.covered
+        onClicked: root.uncover()
+        onWheel: root.uncover()
+    }
+    Item {
+        id: anyKey
+        focus: true
+        Keys.onPressed: event => {
+            if (!root.covered) { return; }
+            // If someone starts typing their password straight away, keep the first letter.
+            const letter = event.text.length === 1 && event.text >= "!" ? event.text : "";
+            root.uncover();
+            if (letter) { (root.typeName ? nameBox : password).insert(0, letter); }
+            event.accepted = true;
+        }
+    }
+
+    //-- Signing in ----------------------------------------------------------------------------------------------
+    component Box: TextField {
+        id: field
+        width: 296; height: 38
+        leftPadding: 14; rightPadding: 14
+        color: "white"
+        placeholderTextColor: "#c8ffffff"
+        selectionColor: "#a66a00"
+        selectedTextColor: "white"
+        font.pixelSize: 14
+        verticalAlignment: TextInput.AlignVCenter
+        selectByMouse: true
+        background: Rectangle {
+            radius: 6
+            color: field.activeFocus ? "#a01c1004" : "#5a1c1004"
+            border { width: 1; color: "#66ffffff" }
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }
+                height: 2; radius: 1
+                color: field.activeFocus ? "#ffd27a" : "#88ffffff"
+            }
+        }
+    }
+    component Corner: MouseArea {
+        id: corner
+        property string icon
+        property string label
+        width: 44; height: 44
+        hoverEnabled: true
+        activeFocusOnTab: true
+        Accessible.name: label
+        Accessible.role: Accessible.Button
+        Keys.onReturnPressed: corner.clicked(null)
+        Keys.onSpacePressed: corner.clicked(null)
+        Rectangle { anchors.fill: parent; radius: 6; color: "white"; opacity: corner.pressed ? 0.12 : corner.containsMouse || corner.activeFocus ? 0.2 : 0 }
+        Kirigami.Icon { anchors.centerIn: parent; width: 22; height: 22; source: corner.icon; color: "white"; isMask: true }
+        ToolTip.visible: containsMouse
+        ToolTip.delay: 600
+        ToolTip.text: label
+    }
+
+    Item {
+        id: form
+        anchors.fill: parent
+        opacity: root.covered ? 0 : 1
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 260 } }
+
+        Column {
+            id: middle
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.round((screenKeys.visible ? parent.height - screenKeys.height : parent.height) * 0.46 - height / 2)
+            spacing: 20
+
+            SequentialAnimation {
+                id: shake
+                NumberAnimation { target: middle; property: "anchors.horizontalCenterOffset"; to: 12; duration: 50 }
+                NumberAnimation { target: middle; property: "anchors.horizontalCenterOffset"; to: -10; duration: 80 }
+                NumberAnimation { target: middle; property: "anchors.horizontalCenterOffset"; to: 0; duration: 60 }
+            }
+            Face {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 172; height: 172
+                visible: !screenKeys.visible        // makes room for the on-screen keyboard
+                picture: !root.typeName && root.who ? root.who.picture : ""
+                name: !root.typeName && root.who ? root.who.shownName : nameBox.text
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: !root.typeName
+                text: root.who ? root.who.shownName : ""
+                textFormat: Text.PlainText
+                color: "white"
+                font { pixelSize: 28; weight: Font.DemiBold }
+            }
+            Box {
+                id: nameBox
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.typeName
+                placeholderText: "User name"
+                KeyNavigation.tab: password
+                onAccepted: password.forceActiveFocus()
+            }
+            Box {
+                id: password
+                anchors.horizontalCenter: parent.horizontalCenter
+                placeholderText: "Password"
+                echoMode: eye.pressed ? TextInput.Normal : TextInput.Password
+                passwordCharacter: "●"
+                rightPadding: 76
+                enabled: !root.busy
+                onAccepted: root.signIn()
+                Keys.onEscapePressed: { text = ""; root.covered = true; anyKey.forceActiveFocus(); }
+
+                MouseArea {
+                    id: eye
+                    anchors { right: go.left; verticalCenter: parent.verticalCenter }
+                    width: 34; height: 32
+                    visible: password.text !== ""
+                    cursorShape: Qt.ArrowCursor
+                    Accessible.name: "Show the password while held"
+                    Kirigami.Icon { anchors.centerIn: parent; width: 16; height: 16; source: "view-visible"; color: "white"; isMask: true }
+                }
+                MouseArea {
+                    id: go
+                    anchors { right: parent.right; rightMargin: 3; verticalCenter: parent.verticalCenter }
+                    width: 36; height: 32
+                    hoverEnabled: true
+                    cursorShape: Qt.ArrowCursor
+                    Accessible.name: "Sign in"
+                    Accessible.role: Accessible.Button
+                    onClicked: root.signIn()
+                    Rectangle { anchors.fill: parent; radius: 4; color: "white"; opacity: go.containsMouse ? 0.22 : 0 }
+                    Text { anchors.centerIn: parent; text: root.busy ? "…" : "→"; color: "white"; font.pixelSize: 18 }
+                }
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.trouble !== "" ? root.trouble : root.keys && root.keys.capsLock ? "Caps Lock is on" : " "
+                color: "white"
+                font.pixelSize: 14
+            }
+        }
+
+        // Everyone who has an account here, bottom left.
+        Column {
+            anchors { left: parent.left; bottom: parent.bottom; margins: 24 }
+            visible: !screenKeys.visible
+            Repeater {
+                id: people
+                model: userModel
+                delegate: MouseArea {
+                    id: entry
+                    readonly property string login: model.name
+                    readonly property string shownName: model.realName || model.name
+                    readonly property string picture: model.icon || ""
+                    readonly property bool current: index === root.person && !root.otherPerson
+                    width: 240; height: people.count > 1 ? 56 : 0
+                    visible: people.count > 1
+                    hoverEnabled: true
+                    onClicked: root.choose(index)
+                    Rectangle { anchors { fill: parent; margins: 2 } radius: 6; color: entry.current ? "#c08a2c" : "white"; opacity: entry.current ? 0.75 : entry.containsMouse ? 0.18 : 0 }
+                    Face { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 38; height: 38; picture: entry.picture; name: entry.shownName }
+                    Text {
+                        anchors { left: parent.left; leftMargin: 60; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        text: entry.shownName; textFormat: Text.PlainText; elide: Text.ElideRight; color: "white"; font.pixelSize: 14
+                    }
+                }
+            }
+        }
+
+        Row {
+            anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
+            visible: !screenKeys.visible
+            spacing: 6
+            MouseArea {
+                visible: root.keys && root.keys.layouts.length > 1
+                width: 52; height: 44
+                hoverEnabled: true
+                Accessible.name: "Keyboard language"
+                Accessible.role: Accessible.Button
+                onClicked: { root.keys.currentLayout = (root.keys.currentLayout + 1) % root.keys.layouts.length; password.forceActiveFocus(); }
+                Rectangle { anchors.fill: parent; radius: 6; color: "white"; opacity: parent.containsMouse ? 0.2 : 0 }
+                Text {
+                    anchors.centerIn: parent
+                    text: parent.visible ? root.keys.layouts[root.keys.currentLayout].shortName.toUpperCase() : ""
+                    color: "white"; font { pixelSize: 14; weight: Font.DemiBold }
+                }
+            }
+            Corner { icon: "input-keyboard-symbolic"; label: "On-screen keyboard"; onClicked: { screenKeys.wanted = true; password.focus = false; password.forceActiveFocus(); Qt.inputMethod.show(); } }
+            Corner {
+                icon: "video-display-symbolic"; label: "Kind of desktop"
+                visible: sessions.count > 1
+                onClicked: sessionMenu.popup(0, -sessionMenu.height)
+                Menu {
+                    id: sessionMenu
+                    Instantiator {
+                        id: sessions
+                        model: sessionModel
+                        delegate: MenuItem { text: model.name; checkable: true; checked: index === root.session; onTriggered: root.session = index }
+                        onObjectAdded: (index, object) => sessionMenu.insertItem(index, object)
+                        onObjectRemoved: (index, object) => sessionMenu.removeItem(object)
+                    }
+                }
+            }
+            Corner {
+                icon: "system-shutdown-symbolic"; label: "Power"
+                onClicked: powerMenu.popup(width - powerMenu.width, -powerMenu.height)
+                Menu {
+                    id: powerMenu
+                    MenuItem { text: "Sleep"; enabled: sddm.canSuspend; onTriggered: sddm.suspend() }
+                    MenuItem { text: "Shut down"; enabled: sddm.canPowerOff; onTriggered: sddm.powerOff() }
+                    MenuItem { text: "Restart"; enabled: sddm.canReboot; onTriggered: sddm.reboot() }
+                }
+            }
+        }
+    }
+    // SDDM's own object for the real keyboard: which language it types, and Caps Lock.
+    readonly property var keys: typeof keyboard !== "undefined" ? keyboard : null
+
+    // Always loaded, or Qt would open a keyboard of its own; only shown when asked for. It's in a separate
+    // file so that signing in still works if it's missing.
+    Loader {
+        id: screenKeys
+        property bool wanted: false
+        source: "Keys.qml"
+        width: Math.min(parent.width, 1100)
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
+        visible: wanted && !root.covered && status === Loader.Ready && item.shown
+        height: visible ? item.height : 0
+    }
+
+    Rectangle {
+        id: curtain
+        anchors.fill: parent
+        color: "black"
+        opacity: 0
+        NumberAnimation on opacity { id: goodbye; running: false; to: 1; duration: 250 }
+    }
+    Component.onCompleted: anyKey.forceActiveFocus()
+}

@@ -1,0 +1,5 @@
+# As on Windows: drag a box, let go, and it's on the clipboard.
+[General]
+clipboardGroup=PostScreenshotCopyImage
+useReleaseToCapture=true
+showCaptureInstructions=false

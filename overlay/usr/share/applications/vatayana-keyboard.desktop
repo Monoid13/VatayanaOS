@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=On-Screen Keyboard
+Comment=Type with the mouse or a touchscreen
+Exec=onboard
+Icon=vatayana-keyboard
+Categories=Utility;Accessibility;
+Keywords=osk;touch;keyboard;type;

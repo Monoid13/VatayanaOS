@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+"""Copies text out of anything on the screen: a picture, a video, an error message.
+
+Drag a box around the text and it's put on the clipboard. Everything happens on
+this computer; nothing is sent anywhere.
+"""
+import os
+import subprocess
+import tempfile
+
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QImage
+
+
+def tell(text):
+    subprocess.run(["notify-send", "--app-name=Copy Text", "--icon=vatayana-copy-text", "Copy Text", text])
+
+
+with tempfile.TemporaryDirectory() as folder:
+    shot = os.path.join(folder, "shot.png")
+    subprocess.run(["spectacle", "--region", "--background", "--nonotify", "--output", shot],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    picture = QImage(shot)
+    if picture.isNull():                      # Esc was pressed
+        raise SystemExit
+    # Reading works best on big, grey letters.
+    picture = picture.convertToFormat(QImage.Format_Grayscale8)
+    picture = picture.scaled(picture.size() * 3, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    picture.save(shot)
+    os.environ["OMP_THREAD_LIMIT"] = "1"      # on a busy computer, sharing the work between cores takes far longer
+    known = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.splitlines()[1:]
+    languages = "+".join(sorted((x for x in known if x != "osd"), key=lambda x: x != "eng")) or "eng"
+    text = subprocess.run(["tesseract", shot, "-", "-l", languages, "--psm", "6"], capture_output=True, text=True).stdout.strip()
+
+if text:
+    subprocess.run(["xclip", "-selection", "clipboard"], input=text, text=True, stdout=subprocess.DEVNULL)
+    tell("Copied: " + (text if len(text) < 90 else text[:90] + "…").replace("\n", " "))
+else:
+    tell("No text was found there.")

@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Vatayana" } ],
+        "Category": "Application Launchers",
+        "Description": "Search, pinned apps, all apps and recent files",
+        "EnabledByDefault": true,
+        "Icon": "vatayana-start",
+        "Id": "org.vatayana.start",
+        "License": "GPL-2.0+",
+        "Name": "Start",
+        "ServiceTypes": [ "Plasma/Applet" ],
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-Provides": [ "org.kde.plasma.launchermenu" ]
+}

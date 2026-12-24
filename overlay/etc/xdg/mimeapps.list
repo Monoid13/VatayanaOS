@@ -1,0 +1,6 @@
+[Default Applications]
+application/x-ms-dos-executable=vatayana-run-exe.desktop
+application/x-msdos-program=vatayana-run-exe.desktop
+application/x-msdownload=vatayana-run-exe.desktop
+application/vnd.microsoft.portable-executable=vatayana-run-exe.desktop
+application/x-msi=vatayana-run-exe.desktop

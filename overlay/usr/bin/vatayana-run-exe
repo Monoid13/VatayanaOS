@@ -1,0 +1,65 @@
+#!/bin/sh
+# Double-clicking a Windows program (.exe or .msi) comes here. If it's the
+# installer of an app that exists for this system too, it offers that instead:
+# it works better and keeps itself updated. Otherwise it asks before running it,
+# because a Windows program can read and change your files, just as on Windows.
+set -eu
+[ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.exe or file.msi>" >&2; exit 2; }
+file=$(realpath -- "$1")
+# The name is shown in messages, so take out anything that could disguise it.
+name=$(basename -- "$file" | tr -d '<>&\000-\037')
+
+# What the file is called -> the app, and how to get it (an app store page, or a command).
+app="" get=""
+case $(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -d ' _.-') in
+    officesetup*|setupprof*|o365*|microsoft365*|setupo365*) app="Microsoft 365" get=office ;;
+    msteams*|teams*setup*)              app="Microsoft Teams" get=teams ;;
+    chromesetup*|googlechrome*)         app="Google Chrome" get=com.google.Chrome ;;
+    microsoftedge*)                     app="Microsoft Edge" get=edge ;;
+    firefox*)                           app="Firefox" get=firefox ;;
+    spotify*)                           app="Spotify" get=com.spotify.Client ;;
+    zoominstaller*|zoom*installer*)     app="Zoom" get=us.zoom.Zoom ;;
+    discord*)                           app="Discord" get=com.discordapp.Discord ;;
+    steamsetup*)                        app="Steam" get=com.valvesoftware.Steam ;;
+    vlc*)                               app="VLC" get=org.videolan.VLC ;;
+    gimp*)                              app="GIMP" get=org.gimp.GIMP ;;
+    vscode*)                            app="Visual Studio Code" get=com.visualstudio.code ;;
+    telegram*|tsetup*)                  app="Telegram" get=org.telegram.desktop ;;
+    slacksetup*)                        app="Slack" get=com.slack.Slack ;;
+    obsstudio*)                         app="OBS Studio" get=com.obsproject.Studio ;;
+    audacity*)                          app="Audacity" get=org.audacityteam.Audacity ;;
+    blender*)                           app="Blender" get=org.blender.Blender ;;
+    libreoffice*)                       app="LibreOffice" get=libreoffice ;;
+esac
+
+if [ -n "$app" ]; then
+    case $get in
+        office) say="Microsoft's desktop Office doesn't run here, but Word, Excel, PowerPoint and Outlook do, as web apps." button="Open Microsoft 365" ;;
+        teams)  say="Teams runs here as a web app." button="Open Teams" ;;
+        firefox|libreoffice) say="$app is already installed." button="Open $app" ;;
+        *)      say="There's a version of $app made for this system. It works better than the Windows one, and keeps itself up to date." button="Get $app" ;;
+    esac
+    answer=0
+    kdialog --title "$app" --yes-label "$button" --no-label "Run the Windows file anyway" --cancel-label "Cancel" \
+        --yesnocancel "$name
+
+$say" || answer=$?
+    case $answer in
+        0) case $get in
+               office)      exec vatayana-office home ;;
+               teams)       exec vatayana-office teams ;;
+               edge)        exec pkexec /usr/libexec/vatayana/install-edge ;;
+               firefox)     exec firefox ;;
+               libreoffice) exec libreoffice ;;
+               *)           exec plasma-discover --application "appstream://$get" ;;
+           esac ;;
+        1) ;;
+        *) exit 0 ;;
+    esac
+fi
+
+kdialog --title "Run a Windows program?" --warningcontinuecancel \
+"$name
+
+Windows programs run through Wine, which works for many programs but not all. A program can read and change your files, so only run it if you trust where it came from." || exit 0
+exec wine start /unix "$file"

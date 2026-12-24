@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PowerPoint
+GenericName=Microsoft 365
+Comment=Make slides with Microsoft PowerPoint on the web
+Exec=vatayana-office powerpoint
+Icon=vatayana-powerpoint
+Categories=Office;
+Keywords=Microsoft;Office;365;
+StartupWMClass=powerpoint.cloud.microsoft

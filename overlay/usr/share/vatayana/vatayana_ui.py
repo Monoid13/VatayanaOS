@@ -1,0 +1,98 @@
+"""The parts Vatayana's own apps share, so they look and behave the same."""
+import shutil
+import subprocess
+
+from PyQt5.QtCore import QProcess, QRectF, Qt
+from PyQt5.QtGui import QFont, QIcon, QPainter, QPalette
+from PyQt5.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea,
+                             QVBoxLayout, QWidget)
+
+
+def setting(file, group, key, default=""):
+    result = subprocess.run(["kreadconfig5", "--file", file, "--group", group, "--key", key, "--default", default],
+                            capture_output=True, text=True)
+    return result.stdout.strip()
+
+
+def save(file, group, key, value):
+    subprocess.run(["kwriteconfig5", "--file", file, "--group", group, "--key", key, value])
+
+
+def start(*command):
+    if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
+        QMessageBox.warning(None, "Vatayana", f"Couldn't open {command[0]}.")
+
+
+def heading(text, size=17):
+    label = QLabel(text)
+    font = label.font()
+    font.setPointSize(size)
+    font.setWeight(QFont.DemiBold)
+    label.setFont(font)
+    label.setWordWrap(True)
+    return label
+
+
+def words(text):
+    label = QLabel(text)
+    label.setWordWrap(True)
+    label.setTextFormat(Qt.PlainText)
+    return label
+
+
+def page(*widgets):
+    inside = QWidget()
+    column = QVBoxLayout(inside)
+    column.setContentsMargins(32, 28, 32, 28)
+    column.setSpacing(14)
+    for w in widgets:
+        column.addLayout(w) if isinstance(w, (QHBoxLayout, QGridLayout)) else column.addWidget(w)
+    column.addStretch()
+    scroll = QScrollArea(widgetResizable=True)
+    scroll.setFrameShape(QFrame.NoFrame)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    scroll.setWidget(inside)
+    return scroll
+
+
+def row(*widgets):
+    line = QHBoxLayout()
+    line.setSpacing(12)
+    for w in widgets:
+        line.addWidget(w)
+    line.addStretch()
+    return line
+
+
+class Box(QWidget):
+    """A rounded panel. It draws itself, so it follows light, dark and accent colours as they change."""
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(self.palette().color(QPalette.Mid))
+        p.setBrush(self.palette().color(QPalette.Base))
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), 8, 8)
+
+
+def action(icon, title, about, button_text, run):
+    """One line in a list: an icon, what it is, and a button."""
+    box = Box()
+    line = QHBoxLayout(box)
+    line.setContentsMargins(14, 12, 14, 12)
+    line.setSpacing(14)
+    picture = QLabel()
+    picture.setPixmap(QIcon.fromTheme(icon).pixmap(40, 40))
+    text = QVBoxLayout()
+    text.setSpacing(2)
+    text.addWidget(heading(title, 11))
+    text.addWidget(words(about))
+    line.addWidget(picture)
+    line.addLayout(text, 1)
+    if button_text:
+        button = QPushButton(button_text)
+        button.setMinimumWidth(110)
+        button.setAccessibleName(f"{button_text}: {title}")
+        button.clicked.connect(run)
+        line.addWidget(button)
+    return box

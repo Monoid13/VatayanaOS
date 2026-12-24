@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Outlook
+GenericName=Microsoft 365
+Comment=Email and calendar in Microsoft Outlook on the web
+Exec=vatayana-office outlook
+Icon=vatayana-outlook
+Categories=Office;
+Keywords=Microsoft;Office;365;
+StartupWMClass=outlook.office.com

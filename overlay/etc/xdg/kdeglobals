@@ -1,11 +1,19 @@
 [KDE]
-LookAndFeelPackage=org.fenestra.desktop
+LookAndFeelPackage=org.vatayana.desktop
 # Open files and folders with a double-click, not a single click.
 SingleClick=false
 widgetStyle=Breeze
 
 [General]
-ColorScheme=BreezeLight
+ColorScheme=VatayanaLight
+AccentColor=166,106,0
+font=Inter,10,-1,5,50,0,0,0,0,0
+menuFont=Inter,10,-1,5,50,0,0,0,0,0
+toolBarFont=Inter,10,-1,5,50,0,0,0,0,0
+smallestReadableFont=Inter,8,-1,5,50,0,0,0,0,0
+
+[WM]
+activeFont=Inter,10,-1,5,50,0,0,0,0,0
 
 [Icons]
-Theme=breeze
+Theme=Vatayana

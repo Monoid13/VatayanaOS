@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OneDrive
+GenericName=Microsoft 365
+Comment=Your files in Microsoft OneDrive
+Exec=vatayana-office onedrive
+Icon=vatayana-onedrive
+Categories=Office;
+Keywords=Microsoft;Office;365;
+StartupWMClass=onedrive.live.com

@@ -1,0 +1,11 @@
+[Unit]
+Description=Update apps from Flathub every day
+
+[Timer]
+OnBootSec=20min
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

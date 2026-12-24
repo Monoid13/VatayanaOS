@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Vatayana"
+            }
+        ],
+        "Category": "",
+        "Description": "Taskbar along the bottom, Start button on the left, windows shown with their names",
+        "Id": "org.vatayana.classic",
+        "License": "GPLv2+",
+        "Name": "Vatayana Classic",
+        "Version": "1.1"
+    },
+    "X-Plasma-APIVersion": "2",
+    "KPackageStructure": "Plasma/LookAndFeel"
+}

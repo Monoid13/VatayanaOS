@@ -1,0 +1,21 @@
+#!/bin/sh
+# Installs Microsoft Edge from Microsoft's own download server. Runs as the
+# administrator (through pkexec, which asks for a password), so it takes no
+# input at all: nothing a program passes to it can change what it does.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH DEBIAN_FRONTEND=noninteractive
+umask 022
+
+[ "$(id -u)" = 0 ] || { echo "This needs to run as the administrator." >&2; exit 1; }
+
+# Only accept packages signed with Microsoft's key, which came with the system.
+cat > /etc/apt/sources.list.d/vatayana-edge.list <<'SOURCE'
+deb [arch=amd64 signed-by=/usr/share/vatayana/microsoft.gpg] https://packages.microsoft.com/repos/edge stable main
+SOURCE
+
+# Edge would otherwise add its key for *all* software sources. Ours is enough.
+printf 'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n' > /etc/default/microsoft-edge
+
+apt-get -o DPkg::Lock::Timeout=120 update
+apt-get -o DPkg::Lock::Timeout=120 install -y microsoft-edge-stable
