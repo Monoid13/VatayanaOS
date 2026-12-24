@@ -29,6 +29,7 @@ SOURCE = "https://github.com/Monoid13/VatayanaOS/releases/latest/download/"
 OTHER_SOURCE = Path("/etc/vatayana/update-source")      # for testing, or for running your own updates
 VERSION, MANIFEST = "usr/share/vatayana/version", "usr/share/vatayana/manifest"
 STATE = Path("/var/lib/vatayana")
+UNFINISHED = STATE / "unfinished"       # what was going on, in case the power goes off halfway
 LIMIT = 300 * 1000 ** 2
 
 
@@ -103,8 +104,10 @@ def apply(new, before):
     for name, checksum in wanted.items():
         if (new / name).is_symlink() or fingerprint(new / name) != checksum:
             raise SystemExit(f"The update is damaged ({name}). Nothing was changed.")
-    shutil.rmtree(before, ignore_errors=True)
-    before.mkdir(parents=True)
+    again = UNFINISHED.exists()                         # then the files from before are already safe
+    if not again:
+        shutil.rmtree(before, ignore_errors=True)
+        before.mkdir(parents=True)
     kept = []
 
     def mine(name):
@@ -119,9 +122,12 @@ def apply(new, before):
             (before / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(base / name, before / name)
 
-    for name in old:                                    # the list itself comes along, for --undo
-        remember(name)
-    remember(MANIFEST)
+    if not again:
+        for name in old:                                # the list itself comes along, for --undo
+            remember(name)
+        remember(MANIFEST)
+        os.sync()
+        UNFINISHED.write_text("files")
     for name, checksum in wanted.items():
         if fingerprint(base / name) == checksum:
             continue
@@ -133,6 +139,8 @@ def apply(new, before):
         if mine(name):
             (base / name).unlink(missing_ok=True)
     put(new / MANIFEST, base / MANIFEST)
+    os.sync()
+    UNFINISHED.write_text("finish")
     for name in kept:
         print(f"Kept your own version of /{name}")
 
@@ -140,11 +148,15 @@ def apply(new, before):
 def finish():
     if root() == Path("/"):
         subprocess.run(["/usr/libexec/vatayana/after-update"], check=True)
+    UNFINISHED.unlink(missing_ok=True)
 
 
 def update():
+    if UNFINISHED.exists() and UNFINISHED.read_text() != "files":
+        print("Finishing the last update")
+        finish()
     news = latest()
-    if number(news["version"]) <= number(installed()):
+    if number(news["version"]) <= number(installed()) and not UNFINISHED.exists():
         print("Vatayana is up to date.")
         return
     print(f"Updating Vatayana from {installed()} to {news['version']}")
@@ -169,6 +181,7 @@ def update():
 
 def undo():
     before = STATE / "previous"
+    UNFINISHED.unlink(missing_ok=True)
     if not (before / MANIFEST).is_file():
         raise SystemExit("There's no earlier version to go back to.")
     # A file that was changed by hand differs from the list, so make the list match what was saved.
