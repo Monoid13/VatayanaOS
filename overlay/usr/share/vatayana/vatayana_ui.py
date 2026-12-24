@@ -6,6 +6,7 @@ The translations are in po/, and tools/translate.py puts them in place.
 import gettext
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 from PyQt6.QtCore import QProcess, QRectF, Qt
@@ -30,7 +31,14 @@ def save(file, group, key, value):
     subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, value])
 
 
+started = {}
+
+
 def start(*command):
+    # Someone impatient clicks again before the window appears: that shouldn't open it twice.
+    if time.monotonic() - started.get(command, -9) < 4:
+        return
+    started[command] = time.monotonic()
     if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
         QMessageBox.warning(None, "Vatayana", _("Couldn't open {app}.").format(app=command[0]))
 

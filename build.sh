@@ -100,6 +100,11 @@ sed -i 's/^LookAndFeelPackage=.*/LookAndFeelPackage=org.vatayana.desktop/' \
 # The installer: Vatayana's name and pictures, and straight to the desktop when trying it.
 sed -i 's/^branding: .*/branding: vatayana/' root/etc/calamares/settings.conf
 sed -i 's/"kubuntu_boot"/"vatayana_boot"/; s/"kubuntu_2604"/"vatayana"/' root/etc/calamares/modules/partition.conf
+sed -i '/^showDonateUrl/d; s/requiredStorage:.*/requiredStorage:    25/; s/requiredRam:.*/requiredRam:        2/' \
+    root/etc/calamares/modules/welcome.conf
+# No "Debug" button, and only one installer at a time however often it's clicked.
+sed -i 's/^calamares -D8;*$/pgrep -x calamares > \/dev\/null || calamares/' root/usr/bin/calamares-launch-normal
+grep -q '^pgrep -x calamares' root/usr/bin/calamares-launch-normal
 sed -i '/^\(Name\|GenericName\|Comment\)/s/Kubuntu 26.04/Vatayana/; s/Kubuntu/Vatayana/g; s/^Icon=.*/Icon=system-software-install/' \
     root/usr/share/applications/kubuntu-calamares.desktop
 sed -i 's|^Exec=.*|Exec=/usr/libexec/vatayana/start-live|' root/usr/share/wayland-sessions/kubuntu-live-environment.desktop
@@ -174,7 +179,7 @@ xorriso -indev "$KUBUNTU_ISO" -outdev "$OUT" \
     -map iso-files/initrd /casper/initrd \
     -map iso-files/casper-uuid /.disk/casper-uuid-generic \
     -map iso-files/grub.cfg /boot/grub/grub.cfg \
-    -map "$HERE/iso/boot/grub/vatayana" /boot/grub/vatayana \
+    -map "$HERE/overlay/usr/share/grub/themes/vatayana" /boot/grub/vatayana \
     -map iso-files/loopback.cfg /boot/grub/loopback.cfg \
     -map iso-files/md5sum.txt /md5sum.txt \
     -boot_image any replay

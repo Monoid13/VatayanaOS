@@ -1,4 +1,4 @@
-# The ISO's boot menu: Vatayana's mark and a few choices over the golden sea.
+# The start-up menu, on the USB stick and on an installed system that has another system beside it.
 title-text: ""
 desktop-image: "background.jpg"
 desktop-image-scale-method: "crop"

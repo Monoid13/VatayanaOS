@@ -203,7 +203,7 @@ class Welcome(QWidget):
         self.menu.setIconSize(QSize(22, 22))
         self.menu.setFrameShape(QFrame.Shape.NoFrame)
         self.menu.setSpacing(2)
-        for icon, name in (("go-home", "Welcome"), ("preferences-desktop-theme", "Look"),
+        for icon, name in (("vatayana-welcome", "Welcome"), ("preferences-desktop-theme", "Look"),
                            ("vatayana-word", "Office"), ("applications-all", "Apps"), ("input-keyboard", "Keyboard"), ("security-high", "Safety")):
             entry = QListWidgetItem(QIcon.fromTheme(icon), _(name))
             entry.setSizeHint(QSize(170, 40))
