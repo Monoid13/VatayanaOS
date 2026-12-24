@@ -29,6 +29,8 @@ has "local Office can be set up" usr/bin/vatayana-local-office
 has "older printers have drivers" usr/bin/hp-info
 has "a full memory won't freeze the computer" etc/systemd/system/multi-user.target.wants/earlyoom.service
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
+[ -x "$ROOT/usr/libexec/vatayana/desktop-guard" ] && [ -e "$ROOT/etc/xdg/autostart/vatayana-desktop-guard.desktop" ] && [ -x "$ROOT/usr/bin/xwininfo" ]; check "a desktop that doesn't appear gets restarted" $?
+none "slow computers get time to start every desktop helper" "$(for f in $(grep -l '^TimeoutSec=5' "$ROOT"/usr/lib/systemd/user/*.service); do [ -e "$f.d/50-vatayana.conf" ] || basename "$f"; done)"
 has "the Network app is there" usr/bin/vatayana-network
 has "there's an on-screen keyboard" usr/bin/onboard
 has "the Start menu is there" usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/Menu.qml
