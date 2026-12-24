@@ -319,8 +319,8 @@ msgstr "用 PIN 码或指纹代替密码。"
 msgid "Restore points"
 msgstr "还原点"
 
-msgid "Save a copy of the system, and go back to it if an update or a change goes wrong. Your own files aren't touched."
-msgstr "保存系统的副本，如果更新或改动出了问题，可以还原。不会影响你自己的文件。"
+msgid "If the disk has room, a copy of the system is saved every week. Go back to it if an update or a change goes wrong. Your own files aren't touched."
+msgstr "如果磁盘空间足够，系统每周会保存一份副本。更新或更改出问题时，可以还原到它。你自己的文件不会受影响。"
 
 msgid "Back up your files"
 msgstr "备份你的文件"
@@ -1215,3 +1215,6 @@ msgstr "新文件的名称："
 
 msgid "Open Disc Image"
 msgstr "打开光盘映像"
+
+msgid "Security fixes for this version end in April 2029. Install the newest Vatayana before then."
+msgstr "此版本的安全修复将于 2029 年 4 月结束。请在此之前安装最新的 Vatayana。"

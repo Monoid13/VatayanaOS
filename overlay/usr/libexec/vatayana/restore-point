@@ -1,0 +1,125 @@
+#!/usr/bin/python3 -I
+"""Saves a restore point each week, and keeps the last two. Points that people made themselves are never touched.
+
+  restore-point          once a day: make one if it's time, or take ours away if the disk is filling up
+  restore-point room     take ours away, to make room for updates
+"""
+import fcntl
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+GB = 1000 ** 3
+POINTS = Path("/timeshift/snapshots")
+SETTINGS = Path("/etc/timeshift/timeshift.json")
+DPKG = Path("/var/lib/dpkg")
+NAME = "Vatayana, every week"           # how we know our own
+KEEP, DAYS = 2, 7
+SMALLEST_DISK = 100 * GB
+LEAVE_FREE = .2                         # a fifth of the disk stays free, and at least this much:
+LEAST_FREE = 20 * GB
+FULL = 10 * GB                          # with less than this left, our points go
+
+
+def ask(*command):
+    return subprocess.run(command, capture_output=True, text=True).stdout.strip()
+
+
+def free():
+    return shutil.disk_usage("/").free
+
+
+def ours():
+    """[(when, name)], oldest first"""
+    found = []
+    for file in POINTS.glob("*/info.json"):
+        try:
+            about = json.loads(file.read_text())
+            if about["comments"] == NAME:
+                found.append((int(about["created"]), file.parent.name))
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    return sorted(found)
+
+
+def timeshift(*what):          # its own diary is in /var/log/timeshift
+    subprocess.run(["timeshift", *what, "--scripted"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+
+
+def remove(name):
+    timeshift("--delete", "--snapshot", name)
+
+
+def looked_after():
+    """True if someone has set up Timeshift in their own way."""
+    try:
+        chosen = json.loads(SETTINGS.read_text())
+    except (OSError, ValueError):
+        return False
+    disk = chosen.get("backup_device_uuid", "")
+    return (any(chosen.get("schedule_" + often) == "true" for often in ("monthly", "weekly", "daily", "hourly", "boot"))
+            or chosen.get("btrfs_mode") == "true" or disk not in ("", ask("findmnt", "-no", "UUID", "/")))
+
+
+def suitable():
+    """A big enough disk inside the computer, with a file system that can share files between points."""
+    device = ask("findmnt", "-no", "SOURCE", "/")
+    return (ask("findmnt", "-no", "FSTYPE", "/") in ("ext4", "xfs") and shutil.disk_usage("/").total >= SMALLEST_DISK
+            and "usb" not in ask("lsblk", "-sno", "TRAN", device).split())
+
+
+def busy():
+    """True while software is being installed: a copy made then might not start."""
+    if Path("/var/lib/vatayana/unfinished").exists() or any((DPKG / "updates").iterdir()):
+        return True
+    with open(DPKG / "lock-frontend", "a") as lock:
+        try:
+            fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return True
+    return False
+
+
+def system_size():
+    leave = ("home", "root", "timeshift", "swapfile", "var/lib/docker", "mnt", "media")
+    # Timeshift copies a file once for each of its names, so count them all (l).
+    size = ask("du", "-slx", "--block-size=1", *(f"--exclude=/{place}" for place in leave), "/").split()
+    return int(size[0]) if size else 2 ** 62
+
+
+def main():
+    # One that was cut off takes room and can't be used. Looking at its schedule makes Timeshift throw it away.
+    if POINTS.is_dir() and any(not (point / "info.json").exists() for point in POINTS.iterdir()):
+        timeshift("--check")
+    points = ours()
+    if sys.argv[1:] == ["room"] or free() < FULL:
+        for _when, name in points:
+            remove(name)
+        return
+    if looked_after() or not suitable() or busy():
+        return
+    if points and 0 <= time.time() - points[-1][0] < DAYS * 86400 - 7200:
+        return
+    needed = max(LEAST_FREE, int(shutil.disk_usage("/").total * LEAVE_FREE)) + (0 if points else system_size())
+    if free() < needed:
+        print(f"No restore point: that needs {needed // GB} GB free, and there is {free() // GB} GB.")
+        return
+    before = os.stat(DPKG / "status").st_mtime_ns
+    timeshift("--create", "--rsync", "--comments", NAME, "--tags", "W", "--snapshot-device", ask("findmnt", "-no", "SOURCE", "/"))
+    made = [name for when, name in ours() if (when, name) not in points]
+    if not made:
+        raise SystemExit("The restore point couldn't be made.")
+    if busy() or os.stat(DPKG / "status").st_mtime_ns != before:
+        print("Software was being installed at the same time. Trying again tomorrow.")
+        for name in made:
+            remove(name)
+        return
+    for _when, name in ours()[:-KEEP]:
+        remove(name)
+
+
+main()

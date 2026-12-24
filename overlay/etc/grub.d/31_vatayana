@@ -1,0 +1,8 @@
+#!/bin/sh
+# The start-up menu stays hidden, but F4, Esc or Shift opens it. Ubuntu waits no time at all for that key,
+# so it's easily missed. This waits two seconds. After a failed start, or with Windows, the menu shows anyway.
+cat <<'MENU'
+if [ "${timeout}" = 0 ]; then
+  set timeout=2
+fi
+MENU

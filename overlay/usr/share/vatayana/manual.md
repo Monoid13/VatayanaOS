@@ -117,9 +117,11 @@ On a laptop, security fixes and apps wait until it's plugged in.
 
 To get everything right away, open **Updates** from the Start menu and press **Update now**. If it asks for a restart afterwards, save your work and restart when it suits you.
 
+This version of Vatayana gets security fixes until **April 2029**. It doesn't offer to move to the next Ubuntu by itself, because that could break it.
+
 ## Keeping your things safe
 
-- **Restore Points** saves a copy of the *system*, to go back to if a change goes wrong. Make one before any big change. It doesn't cover your own files.
+- **Restore Points** holds copies of the *system*, to go back to if a change goes wrong. If the disk has 100 GB or more and plenty of room, Vatayana saves one every week and keeps the last two. If the disk fills up, it takes them away again. Make one yourself before any big change. They don't cover your own files.
 - **Your own files** need a backup too: open **Settings**, search for **Backups**, and choose a USB drive.
 - Get apps from the App Store. Be careful with anything else that asks for your password.
 
@@ -129,14 +131,27 @@ To get everything right away, open **Updates** from the Start menu and press **U
 |---|---|
 | **The internet doesn't work** | Open **Network**. It says what's wrong and how to fix it. |
 | **An app is stuck** | Press Ctrl+Shift+Esc, choose **Applications**, click the app, then **Quit Application**. |
-| **The desktop or taskbar is gone** | Wait a minute. If it doesn't come back, press Ctrl+Alt+Delete, sign out and sign in again. |
-| **The screen is black or garbled at the start** | Start from the USB stick and choose **Vatayana (safe graphics)**. |
+| **The desktop or taskbar is gone** | Wait a minute. If it doesn't come back, press Ctrl+Alt+Delete, sign out and sign in again. If it's still gone, press Windows+R, open **Terminal** and run `mv ~/.config/plasma-org.kde.plasma.desktop-appletsrc ~/old-taskbar`. Then sign out and in: you get a new taskbar. |
+| **Everything is frozen** | Wait a minute. Then hold the power button for ten seconds, and start again. What you had saved is still there. |
+| **An app closed by itself** | The memory may have been full. Use fewer apps or browser tabs at the same time. |
+| **The disk is almost full** | Open **Disk Space** to see what takes the room. Empty the Recycle Bin, and remove apps you don't use. |
+| **The screen is black or garbled with the USB stick** | Start from it again and choose **Vatayana (safe graphics)**. |
 | **No Wi-Fi at all** | Connect a cable, or share your phone's internet over USB. Then open **Settings**, search for **Driver Manager**, and install what it suggests. |
 | **An NVIDIA graphics card is slow** | Open **Settings**, search for **Driver Manager**, and choose the recommended NVIDIA driver. |
 | **No sound** | Click the speaker on the taskbar and choose another output. |
 | **The printer isn't found** | Switch it on and connect it to the same Wi-Fi. Then open **Settings**, search for **Printers**, and press **Add Printer**. |
-| **An update broke something** | If you made a restore point, open **Restore Points** and go back to it. If Vatayana's own parts are the problem, open **Terminal** and run `sudo vatayana-update --undo`. |
-| **It doesn't start at all** | Start from the USB stick. The desktop works from there, so you can copy your files off with **Files**. |
+| **An update broke something** | Open **Restore Points** and go back to one from before. If Vatayana's own parts are the problem, open **Terminal** and run `sudo vatayana-update --undo`. |
+| **It doesn't start, or the screen stays black** | See below. |
+
+### If it doesn't start any more
+
+Try these one after the other:
+
+1. **Start again.** Hold the power button for ten seconds, then switch on. After a power cut, checking the disk can take some minutes.
+2. **Use the version from before the last update.** Switch on, and keep tapping F4 (or hold Shift) until a menu appears. Choose the line that starts with **Advanced options**, and then the second version number, without "recovery mode". If that works, use it until an update puts things right.
+3. **Start with simple graphics.** In the same menu, choose a line with **recovery mode**, and then **resume**. If you get the desktop, search **Settings** for **Driver Manager** and choose another graphics driver.
+4. **Go back to a restore point.** Start from the USB stick, open **Restore Points**, choose this computer's disk, and then a point.
+5. **Save your files.** The desktop on the USB stick works, so you can copy them to another disk with **Files**.
 
 If that doesn't help, [describe the problem here](https://github.com/Monoid13/VatayanaOS/issues). Say what you did, what happened, and which computer it is.
 

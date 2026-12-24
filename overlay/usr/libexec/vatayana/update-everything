@@ -30,10 +30,14 @@ step() {        # step <name> <command>
     "$@" || failed="$failed $name"
 }
 apt() { apt-get -q -y -o DPkg::Lock::Timeout=900 -o Dpkg::Options::=--force-confold "$@"; }
+# apt only warns when the disk is too small for an update, and then stops halfway through it.
+room() { [ "$(df -B1 --output=avail / | tail -n 1)" -gt 2000000000 ]; }
 system() {
     good=0
     dpkg --force-confdef --force-confold --configure -a || apt -f install       # put right an update that was cut off
     apt update || good=1                    # one broken source mustn't hold back the rest
+    room || { apt-get clean; /usr/libexec/vatayana/restore-point room; }
+    room || return 1
     apt --with-new-pkgs upgrade || good=1
     return $good
 }

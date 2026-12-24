@@ -1,0 +1,11 @@
+[Unit]
+Description=See every day whether it's time for a restore point
+
+[Timer]
+OnBootSec=45min
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

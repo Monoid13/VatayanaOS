@@ -319,8 +319,8 @@ msgstr "Usa un PIN o una huella en lugar de tu contraseña."
 msgid "Restore points"
 msgstr "Puntos de restauración"
 
-msgid "Save a copy of the system, and go back to it if an update or a change goes wrong. Your own files aren't touched."
-msgstr "Guarda una copia del sistema y vuelve a ella si una actualización o un cambio sale mal. Tus archivos no se tocan."
+msgid "If the disk has room, a copy of the system is saved every week. Go back to it if an update or a change goes wrong. Your own files aren't touched."
+msgstr "Si hay espacio en el disco, cada semana se guarda una copia del sistema. Vuelve a ella si una actualización o un cambio sale mal. Tus propios archivos no se tocan."
 
 msgid "Back up your files"
 msgstr "Haz copias de seguridad de tus archivos"
@@ -1215,3 +1215,6 @@ msgstr "Nombre del archivo nuevo:"
 
 msgid "Open Disc Image"
 msgstr "Abrir imagen de disco"
+
+msgid "Security fixes for this version end in April 2029. Install the newest Vatayana before then."
+msgstr "Las correcciones de seguridad de esta versión terminan en abril de 2029. Instala antes el Vatayana más reciente."

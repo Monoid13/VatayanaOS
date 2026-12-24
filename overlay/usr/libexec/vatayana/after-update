@@ -20,12 +20,12 @@ if [ -n "$missing" ]; then
 fi
 /usr/libexec/vatayana/switch-on || failed=1
 systemctl daemon-reload || failed=1
-systemctl start vatayana-pin.socket vatayana-update.timer vatayana-app-updates.timer || failed=1
+systemctl start vatayana-pin.socket vatayana-update.timer vatayana-app-updates.timer vatayana-restore-point.timer || failed=1
 gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
 update-desktop-database -q /usr/share/applications /usr/local/share/applications 2>/dev/null || true
 
 # The start-up menu and the start-up picture are kept in /boot, so they have to be made again if they changed.
-if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
+if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /etc/grub.d/31_vatayana /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
     update-grub || failed=1
 fi
 if [ -n "$(find /usr/share/plymouth/themes/vatayana -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then

@@ -423,7 +423,7 @@ class Welcome(QWidget):
             action("vatayana-sign-in", "Sign-in options", "Use a PIN or a fingerprint instead of your password.", "Choose",
                    lambda: start("vatayana-sign-in")),
             action("vatayana-restore", "Restore points",
-                   "Save a copy of the system, and go back to it if an update or a change goes wrong. "
+                   "If the disk has room, a copy of the system is saved every week. Go back to it if an update or a change goes wrong. "
                    "Your own files aren't touched.", "Open", lambda: start("timeshift-launcher")),
             action("vatayana-backup", "Back up your files",
                    "Copy your documents and pictures to a USB drive or another computer, on a schedule.", "Set up",
