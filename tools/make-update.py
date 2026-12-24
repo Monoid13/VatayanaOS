@@ -2,13 +2,14 @@
 """Lists Vatayana's own files in a finished system, and packs them up as an update.
 
   tools/make-update.py list <system folder>            write the list the updater compares with
-  tools/make-update.py pack <system folder> <folder>   make vatayana-update.json and the update itself
+  tools/make-update.py pack <system folder> <folder>   make vatayana-update-<Ubuntu version>.json and the update itself
 
 build.sh runs both. Attach the two files to a GitHub release, and computers with an older Vatayana
 fetch them within a day.
 """
 import hashlib
 import json
+import re
 import sys
 import tarfile
 from pathlib import Path
@@ -17,7 +18,7 @@ HERE = Path(__file__).resolve().parent.parent
 MANIFEST = "usr/share/vatayana/manifest"
 # Made while building, so not in overlay/
 MADE = ["usr/local/share/applications/*.desktop", "etc/xdg/kcm-about-distrorc", "etc/default/earlyoom",
-        "usr/share/locale/*/LC_MESSAGES/vatayana.mo", "usr/share/sddm/themes/vatayana/Words.js", "usr/share/plasma/look-and-feel/org.vatayana.*/contents/lockscreen/*"]
+        "usr/share/locale/*/LC_MESSAGES/vatayana.mo", "usr/share/sddm/themes/vatayana/Words.js"]
 # Belongs to the installer or to one computer
 SKIP = ("etc/calamares/", "etc/skel/")
 
@@ -39,7 +40,8 @@ def main():
     out = Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
     version = (system / "usr/share/vatayana/version").read_text().strip()
-    package = out / f"vatayana-update-{version}.tar.xz"
+    ubuntu = re.search(r'^VERSION_ID="?([0-9.]+)', (system / "usr/lib/os-release").read_text(), re.M)[1]
+    package = out / f"vatayana-update-{version}-for-{ubuntu}.tar.xz"
 
     def plain(entry):
         entry.uid = entry.gid = entry.mtime = 0
@@ -48,7 +50,7 @@ def main():
     with tarfile.open(package, "w:xz") as tar:
         for name in [*files(system), MANIFEST]:
             tar.add(system / name, name, recursive=False, filter=plain)
-    (out / "vatayana-update.json").write_text(json.dumps(
+    (out / f"vatayana-update-{ubuntu}.json").write_text(json.dumps(
         {"version": version, "file": package.name, "sha256": hashlib.sha256(package.read_bytes()).hexdigest()}, indent=1) + "\n")
 
 

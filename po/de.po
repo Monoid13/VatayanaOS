@@ -256,8 +256,8 @@ msgstr "Drücken Sie Druck oder Windows+Umschalt+S und ziehen Sie einen Rahmen. 
 msgid "Record the screen"
 msgstr "Bildschirm aufnehmen"
 
-msgid "Make a video of what you're doing."
-msgstr "Machen Sie ein Video von dem, was Sie tun."
+msgid "Press Windows+Shift+R and drag a box. The same keys stop it."
+msgstr "Drücken Sie Windows+Umschalt+R und ziehen Sie einen Rahmen. Dieselben Tasten beenden die Aufnahme."
 
 msgid "Clock"
 msgstr "Uhr"

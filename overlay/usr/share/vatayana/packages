@@ -15,10 +15,12 @@ libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly
 papirus-icon-theme fonts-inter
 # Restore points
 timeshift
-# A clock, screen recorder, camera, disk space viewer and colour picker
-kclock simplescreenrecorder kamoso filelight kcolorchooser
+# Vatayana's own apps, and the window frames
+python3-pyqt6 kwin-style-aurorae
+# A clock, camera, disk space viewer and colour picker
+kclock kamoso filelight kcolorchooser
 # Reading text off the screen, and a keyboard on it
-tesseract-ocr xclip onboard
+tesseract-ocr wl-clipboard plasma-keyboard
 # Printers
 printer-driver-all hplip
 # Closes the biggest app when memory runs out, before everything freezes

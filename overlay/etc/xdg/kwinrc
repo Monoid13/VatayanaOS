@@ -2,7 +2,7 @@
 [org.kde.kdecoration2]
 ButtonsOnLeft=
 ButtonsOnRight=IAX
-library=org.kde.kwin.aurorae
+library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__VatayanaLight
 
 # Alt+Tab shows big previews of every open window.
@@ -12,3 +12,7 @@ LayoutName=thumbnail_grid
 # Double-clicking a title bar maximises the window.
 [Windows]
 TitlebarDoubleClickCommand=Maximize
+
+# The on-screen keyboard, for touchscreens and Windows+Ctrl+O.
+[Wayland]
+InputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop

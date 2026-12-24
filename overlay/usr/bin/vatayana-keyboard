@@ -1,0 +1,10 @@
+#!/bin/sh
+# Shows the on-screen keyboard, or puts it away if it's already there.
+keyboard() { qdbus6 org.kde.KWin /VirtualKeyboard "$@"; }
+if [ "$(keyboard org.kde.kwin.VirtualKeyboard.visible)" = true ]; then
+    keyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKeyboard active false
+else
+    keyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKeyboard enabled true
+    sleep 0.3                 # let the Start menu close, so the keyboard types into the app behind it
+    keyboard org.kde.kwin.VirtualKeyboard.forceActivate
+fi

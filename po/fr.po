@@ -256,8 +256,8 @@ msgstr "Appuyez sur Impr. écran ou Windows+Maj+S et tracez un cadre. L'image es
 msgid "Record the screen"
 msgstr "Enregistrer l'écran"
 
-msgid "Make a video of what you're doing."
-msgstr "Faites une vidéo de ce que vous faites."
+msgid "Press Windows+Shift+R and drag a box. The same keys stop it."
+msgstr "Appuyez sur Windows+Maj+R et tracez un cadre. Les mêmes touches arrêtent l’enregistrement."
 
 msgid "Clock"
 msgstr "Horloge"

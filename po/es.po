@@ -256,8 +256,8 @@ msgstr "Pulsa Impr Pant o Windows+Mayús+S y dibuja un recuadro. La imagen se co
 msgid "Record the screen"
 msgstr "Grabar la pantalla"
 
-msgid "Make a video of what you're doing."
-msgstr "Haz un vídeo de lo que estás haciendo."
+msgid "Press Windows+Shift+R and drag a box. The same keys stop it."
+msgstr "Pulsa Windows+Mayús+R y arrastra un recuadro. Las mismas teclas la detienen."
 
 msgid "Clock"
 msgstr "Reloj"

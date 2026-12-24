@@ -1,5 +1,5 @@
 /* What the installer shows while it copies files: a few tips over the golden sea. */
-import QtQuick 2.15
+import QtQuick
 import "Words.js" as Words      // made by tools/translate.py
 
 Rectangle {

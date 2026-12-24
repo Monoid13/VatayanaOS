@@ -8,10 +8,10 @@ windowPlacement:    center
 strings:
     productName:         Vatayana
     shortProductName:    Vatayana
-    version:             "24.04"
-    shortVersion:        "24.04"
-    versionedName:       Vatayana 24.04
-    shortVersionedName:  Vatayana 24.04
+    version:             "26.04"
+    shortVersion:        "26.04"
+    versionedName:       Vatayana 26.04
+    shortVersionedName:  Vatayana 26.04
     # The boot files keep Ubuntu's name: its signed start-up files, which Secure Boot needs, expect it.
     bootloaderEntryName: ubuntu
     productUrl:          https://github.com/Monoid13/Practice-OS-1

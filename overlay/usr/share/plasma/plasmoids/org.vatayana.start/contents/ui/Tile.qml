@@ -1,7 +1,7 @@
 /* One app or file, in any part of the Start menu: a tile (icon above) or a line (icon beside). */
-import QtQuick 2.15
-import org.kde.plasma.core 2.0 as PlasmaCore
-import org.kde.plasma.components 3.0 as PC3
+import QtQuick
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.components as PC3
 
 MouseArea {
     id: tile
@@ -26,17 +26,16 @@ MouseArea {
     Rectangle {
         anchors { fill: parent; margins: 2 }
         radius: 6
-        color: PlasmaCore.Theme.textColor
+        color: Kirigami.Theme.textColor
         opacity: tile.pressed ? 0.05 : tile.chosen ? 0.12 : tile.containsMouse ? 0.08 : 0
     }
-    PlasmaCore.IconItem {
+    Kirigami.Icon {
         id: icon
         width: tile.iconSize; height: width
         x: tile.line ? 14 : (tile.width - width) / 2
         y: tile.line ? (tile.height - height) / 2 : 12
         source: tile.picture
         animated: false
-        usesPlasmaTheme: false
         scale: tile.pressed ? 0.88 : 1
         Behavior on scale { NumberAnimation { duration: 90 } }
     }

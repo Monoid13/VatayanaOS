@@ -3,9 +3,9 @@
 import subprocess
 import sys
 
-from PyQt5.QtCore import QRegularExpression, Qt
-from PyQt5.QtGui import QIcon, QRegularExpressionValidator
-from PyQt5.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import QRegularExpression, Qt
+from PyQt6.QtGui import QIcon, QRegularExpressionValidator
+from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
@@ -42,17 +42,17 @@ class SignIn(QWidget):
             action("fingerprint" if reader else "dialog-information", "Fingerprint",
                    "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing "
                    "anything and touch the reader." if reader else "This computer doesn't have a fingerprint reader that works here.",
-                   "Add" if reader else None, lambda: start("systemsettings5", "kcm_users")),
+                   "Add" if reader else None, lambda: start("systemsettings", "kcm_users")),
             action("dialog-password", "Password", "Choose a new one, or change your picture.", "Change",
-                   lambda: start("systemsettings5", "kcm_users"))))
+                   lambda: start("systemsettings", "kcm_users"))))
 
     @staticmethod
     def box(hint):
-        line = QLineEdit(placeholderText=hint, echoMode=QLineEdit.Password)
+        line = QLineEdit(placeholderText=hint, echoMode=QLineEdit.EchoMode.Password)
         line.setAccessibleName(hint)
         line.setMaxLength(12)
         line.setFixedWidth(200)
-        line.setInputMethodHints(Qt.ImhDigitsOnly)
+        line.setInputMethodHints(Qt.InputMethodHint.ImhDigitsOnly)
         line.setValidator(QRegularExpressionValidator(QRegularExpression("[0-9]*"), line))
         return line
 
@@ -85,4 +85,4 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-sign-in"))
     window = SignIn()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

@@ -3,8 +3,8 @@
 import sys
 from pathlib import Path
 
-from PyQt5.QtGui import QIcon, QTextCursor
-from PyQt5.QtWidgets import QApplication, QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
+from PyQt6.QtGui import QIcon, QTextCursor
+from PyQt6.QtWidgets import QApplication, QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_ui import _, translation  # noqa: E402
@@ -77,7 +77,7 @@ class Manual(QWidget):
             self.page.setTextCursor(cursor)
         words = self.search.text()
         if words and not self.page.find(words):
-            self.page.moveCursor(QTextCursor.Start)
+            self.page.moveCursor(QTextCursor.MoveOperation.Start)
             self.page.find(words)
 
 
@@ -88,4 +88,4 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-manual"))
     window = Manual()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

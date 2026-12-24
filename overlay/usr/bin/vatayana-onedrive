@@ -12,9 +12,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from PyQt5.QtCore import QThread, pyqtSignal
-from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
@@ -162,7 +162,7 @@ class OneDrive(QWidget):
         self.refresh()
 
     def disconnect_drive(self):
-        if QMessageBox.question(self, "OneDrive", _("Have your last changes been sent? Then OneDrive can be disconnected.")) != QMessageBox.Yes:
+        if QMessageBox.question(self, "OneDrive", _("Have your last changes been sent? Then OneDrive can be disconnected.")) != QMessageBox.StandardButton.Yes:
             return
         run("systemctl", "--user", "disable", "--now", SERVICE)
         run("rclone", "config", "delete", NAME)
@@ -185,4 +185,4 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-onedrive"))
     window = OneDrive()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

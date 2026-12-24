@@ -23,6 +23,7 @@ function addClock(panel, date) {
 var panel = new Panel;
 panel.location = "bottom";
 panel.height = 40;
+panel.floating = false;                                // right to the edges
 addStart(panel);
 var apps = panel.addWidget("org.kde.plasma.taskmanager");
 apps.currentConfigGroup = ["General"];

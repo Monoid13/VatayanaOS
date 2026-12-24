@@ -6,9 +6,9 @@ export DEBIAN_FRONTEND=noninteractive LC_ALL=C
 
 # Ubuntu's main server carries the security updates too, so one server is enough here.
 cat > /tmp/build-sources.list <<'SOURCES'
-deb http://archive.ubuntu.com/ubuntu noble main restricted universe multiverse
-deb http://archive.ubuntu.com/ubuntu noble-updates main restricted universe multiverse
-deb http://archive.ubuntu.com/ubuntu noble-security main restricted universe multiverse
+deb http://archive.ubuntu.com/ubuntu resolute main restricted universe multiverse
+deb http://archive.ubuntu.com/ubuntu resolute-updates main restricted universe multiverse
+deb http://archive.ubuntu.com/ubuntu resolute-security main restricted universe multiverse
 SOURCES
 apt() {
     apt-get -y -o Dir::Etc::SourceList=/tmp/build-sources.list -o Dir::Etc::SourceParts=/dev/null \
@@ -49,7 +49,7 @@ systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.serv
 echo "-- Keeping it running and up to date"
 # Never close the desktop itself, only the app that's using the memory.
 cat > /etc/default/earlyoom <<'OOM'
-EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_x11|kwin_wayland|Xorg|Xwayland|sddm|sddm-helper|kded5|systemd|dbus-daemon|qemu-system-x86)$'"
+EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_wayland|Xwayland|sddm|sddm-helper|kded6|systemd|dbus-daemon|qemu-system-x86)$'"
 OOM
 /usr/libexec/vatayana/switch-on
 
@@ -96,7 +96,6 @@ org.kde.kdeconnect.app|Phone Connect
 org.kde.partitionmanager|Disks
 timeshift-gtk|Restore Points
 org.kde.kclock|Clock
-simplescreenrecorder|Screen Recorder
 org.kde.kamoso|Camera
 org.kde.filelight|Disk Space
 org.kde.kcolorchooser|Colour Picker

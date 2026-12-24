@@ -16,6 +16,7 @@ import fcntl
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -59,7 +60,8 @@ def installed():
 
 
 def latest():
-    news = json.loads(fetch("vatayana-update.json", 10000))
+    # Each version of Ubuntu has its own updates, so a new one never lands on an old system.
+    news = json.loads(fetch(f"vatayana-update-{platform.freedesktop_os_release()['VERSION_ID']}.json", 10000))
     number(news["version"])
     if not re.fullmatch(r"[\w.-]+\.tar\.xz", news["file"]) or not re.fullmatch(r"[0-9a-f]{64}", news["sha256"]):
         raise SystemExit("The update's description is damaged. Nothing was changed.")

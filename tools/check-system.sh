@@ -29,10 +29,9 @@ has "local Office can be set up" usr/bin/vatayana-local-office
 has "older printers have drivers" usr/bin/hp-info
 has "a full memory won't freeze the computer" etc/systemd/system/multi-user.target.wants/earlyoom.service
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
-[ -x "$ROOT/usr/libexec/vatayana/desktop-guard" ] && [ -e "$ROOT/etc/xdg/autostart/vatayana-desktop-guard.desktop" ] && [ -x "$ROOT/usr/bin/xwininfo" ]; check "a desktop that doesn't appear gets restarted" $?
 none "slow computers get time to start every desktop helper" "$(for f in $(grep -l '^TimeoutSec=5' "$ROOT"/usr/lib/systemd/user/*.service); do [ -e "$f.d/50-vatayana.conf" ] || basename "$f"; done)"
 has "the Network app is there" usr/bin/vatayana-network
-has "there's an on-screen keyboard" usr/bin/onboard
+has "there's an on-screen keyboard" usr/bin/plasma-keyboard
 has "the Start menu is there" usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/Menu.qml
 has "the window frames are there" usr/share/aurorae/themes/VatayanaDark/decoration.svg
 has "the taskbar style is there" usr/share/plasma/desktoptheme/vatayana/widgets/panel-background.svg
@@ -57,7 +56,9 @@ none "only the administrator can change what runs as the administrator" "$(for f
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
 has "Vatayana updates itself" etc/systemd/system/timers.target.wants/vatayana-update.timer
 none "the list for updates matches the files" "$(cd "$ROOT" && sha256sum --quiet -c usr/share/vatayana/manifest 2>&1)"
-none "every layout has the lock screen" "$(for l in desktop classic dock; do [ -e "$ROOT/usr/share/plasma/look-and-feel/org.vatayana.$l/contents/lockscreen/LockScreen.qml" ] || echo "$l"; done)"
+shell=usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+grep -q vatayana "$ROOT/$shell/LockScreen.qml" && [ -e "$ROOT/$shell/LockScreen.kde.qml" ] && grep -q "^/$shell/LockScreen.qml$" "$ROOT/var/lib/dpkg/diversions"; check "the lock screen is Vatayana's, and stays so after updates" $?
+none "nothing from the older KDE is still used" "$(grep -rlE 'PyQt5|QtGraphicalEffects|k(read|write)config5|systemsettings5|import org\.kde\.[a-z.]* 2\.[0-9]' "$ROOT"/usr/bin/vatayana-* "$ROOT/usr/share/vatayana" "$ROOT"/usr/share/plasma/plasmoids/org.vatayana.* "$ROOT/usr/share/sddm/themes/vatayana" "$ROOT/$shell")"
 none "every language is there" "$(for l in zh_CN es fr de; do [ -e "$ROOT/usr/share/locale/$l/LC_MESSAGES/vatayana.mo" ] || echo "$l"; done)"
 has "Chinese can be typed" usr/share/fcitx5/inputmethod/pinyin.conf
 has "OneDrive can appear in Files" usr/bin/rclone

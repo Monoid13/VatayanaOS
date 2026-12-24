@@ -43,8 +43,8 @@ jobs:
       - name: Cut it into parts
         run: |
           sudo rm -f work/*.iso
-          sudo chown -R "$USER" vatayana-24.04-amd64.iso work/update
-          tools/make-release.sh vatayana-24.04-amd64.iso work/update release
+          sudo chown -R "$USER" vatayana-26.04-amd64.iso work/update
+          tools/make-release.sh vatayana-26.04-amd64.iso work/update release
 
       - name: Put it on the Releases page
         env:
@@ -63,6 +63,6 @@ jobs:
 
           **Back up first** if the computer has anything on it you want to keep. The README says what has and hasn't been tested.
 
-          Already have Vatayana 1.1 or newer? It fetches the small update file by itself, so there's nothing to download.
+          Already have this version of Vatayana, on Kubuntu 26.04? It fetches the small update file by itself, so there's nothing to download.
           NOTES
           gh release create "v$version" release/* --target "$GITHUB_SHA" --title "Vatayana $version" --notes-file notes.md

@@ -1,12 +1,12 @@
 /* The lock screen: the same as the sign-in screen, for the person who is already signed in.
    First the picture with the time; a click or any key brings up the password. */
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtGraphicalEffects 1.15
-import org.kde.kirigami 2.15 as Kirigami
-import org.kde.plasma.core 2.0 as PlasmaCore
-import org.kde.plasma.workspace.components 2.0 as Workspace
-import org.kde.plasma.private.sessions 2.0
+import QtQuick
+import QtQuick.Controls
+import Qt5Compat.GraphicalEffects
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.workspace.components as Workspace
+import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
+import org.kde.plasma.private.sessions
 
 Item {
     id: root
@@ -16,6 +16,7 @@ Item {
     property bool debug: false
     property string notification
     signal clearPassword()
+    signal notificationRepeated()
     property bool viewVisible: false
     property bool suspendToRamSupported: false
     property bool suspendToDiskSupported: false
@@ -24,14 +25,13 @@ Item {
 
     property bool covered: true
     property bool busy: false
-    property bool asked: false          // was a password (or finger) wanted at all?
     property bool open: false
     property bool begun: false
 
     function uncover() {
         covered = false;
         password.forceActiveFocus();
-        if (!begun) { begun = true; authenticator.tryUnlock(); }
+        if (!begun) { begun = true; authenticator.startAuthenticating(); }
     }
     function cover() { password.text = ""; covered = true; anyKey.forceActiveFocus(); }
     function unlock() {
@@ -45,29 +45,31 @@ Item {
 
     Connections {
         target: authenticator
-        function onPromptForSecret(message) { root.asked = true; root.busy = false; password.forceActiveFocus(); }
-        function onPrompt(message) { root.asked = true; root.busy = false; root.notification = message; password.forceActiveFocus(); }
-        function onInfoMessage(message) { root.asked = true; root.notification = message; }      // "Place your finger on the reader"
-        function onErrorMessage(message) { root.notification = message; }
-        function onFailed() {
+        function onPromptForSecretChanged() { root.busy = false; password.forceActiveFocus(); }
+        function onPromptChanged() { root.busy = false; root.notification = authenticator.prompt; password.forceActiveFocus(); }
+        function onInfoMessageChanged() { root.notification = authenticator.infoMessage; }
+        function onErrorMessageChanged() { root.notification = authenticator.errorMessage; }
+        function onNoninteractiveInfo(kind, from) { root.notification = from.infoMessage; }     // "Place your finger on the reader"
+        function onNoninteractiveError(kind, from) { root.notification = from.errorMessage; }
+        function onFailed(kind) {
+            if (kind !== 0) { return; }     // a finger wasn't recognised: the password still works
             root.notification = i18nd("vatayana", "That isn't right. Try again.");
             password.text = "";
             shake.restart();
             again.restart();
         }
         function onSucceeded() {
-            if (root.asked) { Qt.quit(); } else { root.open = true; root.busy = false; }
+            if (authenticator.hadPrompt) { Qt.quit(); } else { root.open = true; root.busy = false; }
         }
     }
-    Timer { id: again; interval: 1500; onTriggered: authenticator.tryUnlock() }
+    Timer { id: again; interval: 1500; onTriggered: { root.busy = false; authenticator.startAuthenticating(); } }
     Timer {     // nobody is typing: go back to the time
         interval: 20000
         running: !root.covered && password.text === "" && !root.busy
         onTriggered: root.cover()
     }
     SessionManagement { id: sessions; onAboutToSuspend: root.cover() }
-    SessionsModel { id: people; showNewSessionEntry: false }
-    PlasmaCore.DataSource { id: capsLock; engine: "keystate"; connectedSources: "Caps Lock" }
+    KeyboardIndicator.KeyState { id: capsLock; key: Qt.Key_CapsLock }
 
     //-- Behind everything: the person's own lock screen picture, which Plasma provides ---------------------
     FastBlur {
@@ -119,7 +121,7 @@ Item {
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 60 }
             width: 420; height: item ? item.implicitHeight : 0
             active: typeof config === "undefined" || config.showMediaControls !== false
-            source: "../../../org.kde.breeze.desktop/contents/lockscreen/MediaControls.qml"
+            source: "MediaControls.qml"
         }
     }
     MouseArea {
@@ -245,7 +247,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.notification !== "" ? root.notification
-                    : capsLock.data["Caps Lock"] && capsLock.data["Caps Lock"]["Locked"] ? i18nd("vatayana", "Caps Lock is on") : " "
+                    : capsLock.locked ? i18nd("vatayana", "Caps Lock is on") : " "
                 textFormat: Text.PlainText
                 color: "white"
                 font.pixelSize: 14
@@ -270,12 +272,12 @@ Item {
             Corner {
                 icon: "input-keyboard-symbolic"; label: i18nd("vatayana", "On-screen keyboard")
                 visible: screenKeys.status === Loader.Ready
-                onClicked: { screenKeys.wanted = true; password.focus = false; password.forceActiveFocus(); Qt.inputMethod.show(); }
+                onClicked: { password.forceActiveFocus(); screenKeys.item.show(); }
             }
             Corner {
                 icon: "system-switch-user-symbolic"; label: i18nd("vatayana", "Another person")
-                visible: people.canStartNewSession && people.canSwitchUser
-                onClicked: people.startNewSession(true)
+                visible: sessions.canSwitchUser
+                onClicked: sessions.switchUser()
             }
             Corner { icon: "system-suspend-symbolic"; label: i18nd("vatayana", "Sleep"); visible: root.suspendToRamSupported; onClicked: root.suspendToRam() }
         }
@@ -283,11 +285,10 @@ Item {
 
     Loader {
         id: screenKeys
-        property bool wanted: false
         source: "Keys.qml"
         width: Math.min(parent.width, 1100)
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
-        visible: wanted && !root.covered && status === Loader.Ready && item.shown
+        visible: !root.covered && status === Loader.Ready && item.shown
         height: visible ? item.height : 0
     }
     Component.onCompleted: anyKey.forceActiveFocus()

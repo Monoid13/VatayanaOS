@@ -23,9 +23,9 @@ import sys
 import time
 from pathlib import Path
 
-from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import (QApplication, QComboBox, QFileDialog, QHBoxLayout, QLineEdit, QMessageBox, QProgressBar,
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import (QApplication, QComboBox, QFileDialog, QHBoxLayout, QLineEdit, QMessageBox, QProgressBar,
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
@@ -442,7 +442,7 @@ class Window(QWidget):
         self.cancel.setVisible(CONF.exists())
 
     def save_report(self):
-        QApplication.setOverrideCursor(Qt.WaitCursor)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         file = report()
         QApplication.restoreOverrideCursor()
         QMessageBox.information(self, "Office", _("The report is on your desktop: {file}").format(file=file.name))
@@ -480,18 +480,18 @@ class Window(QWidget):
                    "Remove", self.remove))
 
     def turn_off(self):
-        if QMessageBox.question(self, "Office", _("Have you saved your documents? Office will close.")) != QMessageBox.Yes:
+        if QMessageBox.question(self, "Office", _("Have you saved your documents? Office will close.")) != QMessageBox.StandardButton.Yes:
             return
-        QApplication.setOverrideCursor(Qt.WaitCursor)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         docker("unpause", "WinApps")
         docker("stop", "WinApps")
         QApplication.restoreOverrideCursor()
 
     def remove(self):
         if QMessageBox.question(self, "Office", _("Remove this Windows, with Office and everything saved inside it?\n\n"
-                                                         "Documents in your own folders stay.")) != QMessageBox.Yes:
+                                                         "Documents in your own folders stay.")) != QMessageBox.StandardButton.Yes:
             return
-        QApplication.setOverrideCursor(Qt.WaitCursor)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         if COMPOSE.exists() and shutil.which("docker"):
             docker("unpause", "WinApps")
             result = docker("compose", "--file", COMPOSE, "down", "--volumes")
@@ -525,4 +525,4 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-word"))
     window = Window()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

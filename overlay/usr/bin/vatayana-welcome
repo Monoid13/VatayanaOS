@@ -10,9 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PyQt5.QtCore import QPoint, QProcess, QRectF, QSize, Qt, QTimer
-from PyQt5.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
-from PyQt5.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
+from PyQt6.QtCore import QPoint, QProcess, QRectF, QSize, Qt, QTimer
+from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
+from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSizePolicy,
                              QStackedWidget, QVBoxLayout, QWidget)
 
@@ -57,41 +57,41 @@ class Card(QAbstractButton):
         super().__init__(checkable=True)
         self.title, self.about, self.draw = _(title), _(about), draw
         self.setFixedSize(size)
-        self.setCursor(Qt.PointingHandCursor)
-        self.setFocusPolicy(Qt.StrongFocus)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setAccessibleName(f"{self.title}: {self.about}")
 
     def paintEvent(self, _event):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
         colours = self.palette()
         box = QRectF(self.rect()).adjusted(2, 2, -2, -2)
         strong = self.isChecked() or self.hasFocus()
-        border = colours.color(QPalette.Highlight) if strong or self.underMouse() else colours.color(QPalette.Mid)
+        border = colours.color(QPalette.ColorRole.Highlight) if strong or self.underMouse() else colours.color(QPalette.ColorRole.Mid)
         pen = p.pen()
         pen.setColor(border)
         pen.setWidthF(3 if self.isChecked() else 1.5)
         p.setPen(pen)
-        p.setBrush(colours.color(QPalette.Base))
+        p.setBrush(colours.color(QPalette.ColorRole.Base))
         p.drawRoundedRect(box, 10, 10)
         picture = QRectF(box.x() + 12, box.y() + 12, box.width() - 24, box.height() - 68)
         p.save()
         self.draw(p, picture)
         p.restore()
-        p.setPen(colours.color(QPalette.Text))
+        p.setPen(colours.color(QPalette.ColorRole.Text))
         font = QFont(self.font())
         font.setBold(True)
         p.setFont(font)
-        p.drawText(QRectF(box.x() + 8, box.bottom() - 50, box.width() - 16, 20), Qt.AlignCenter, self.title)
+        p.drawText(QRectF(box.x() + 8, box.bottom() - 50, box.width() - 16, 20), Qt.AlignmentFlag.AlignCenter, self.title)
         font.setBold(False)
         font.setPointSizeF(max(font.pointSizeF() - 1.5, 7.5))
         p.setFont(font)
-        p.drawText(QRectF(box.x() + 6, box.bottom() - 31, box.width() - 12, 26), Qt.AlignHCenter | Qt.TextWordWrap, self.about)
+        p.drawText(QRectF(box.x() + 6, box.bottom() - 31, box.width() - 12, 26), Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap, self.about)
 
 
 def draw_layout(kind):
     def draw(p, r):
-        p.setPen(Qt.NoPen)
+        p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor("#d99a35"))
         p.drawRoundedRect(r, 5, 5)
         p.setBrush(QColor("#7d450b"))
@@ -126,7 +126,7 @@ def draw_layout(kind):
 
 def draw_mode(dark):
     def draw(p, r):
-        p.setPen(Qt.NoPen)
+        p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor("#d99a35"))
         p.drawRoundedRect(r, 5, 5)
         window = QRectF(r.x() + 26, r.y() + 10, r.width() - 52, r.height() - 20)
@@ -145,16 +145,16 @@ class Swatch(QAbstractButton):
         self.setFixedSize(40, 40)
         self.setToolTip(_(name))
         self.setAccessibleName(_(name))
-        self.setCursor(Qt.PointingHandCursor)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
 
     def paintEvent(self, _event):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.setPen(Qt.NoPen)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
         if self.isChecked() or self.hasFocus():
-            p.setBrush(self.palette().color(QPalette.WindowText))
+            p.setBrush(self.palette().color(QPalette.ColorRole.WindowText))
             p.drawEllipse(self.rect().adjusted(1, 1, -1, -1))
-            p.setBrush(self.palette().color(QPalette.Window))
+            p.setBrush(self.palette().color(QPalette.ColorRole.Window))
             p.drawEllipse(self.rect().adjusted(3, 3, -3, -3))
         p.setBrush(self.colour)
         p.drawEllipse(self.rect().adjusted(6, 6, -6, -6))
@@ -167,27 +167,27 @@ class Banner(QLabel):
         super().__init__()
         self.photo = QPixmap(WALLPAPER)
         self.setMinimumHeight(190)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setAccessibleName(_("Welcome to Vatayana"))
 
     def paintEvent(self, _event):
         p = QPainter(self)
-        p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
+        p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
         if not self.photo.isNull():
-            scaled = self.photo.scaledToWidth(self.width(), Qt.SmoothTransformation)
+            scaled = self.photo.scaledToWidth(self.width(), Qt.TransformationMode.SmoothTransformation)
             p.drawPixmap(0, -int(scaled.height() * .30), scaled)
         p.fillRect(self.rect(), QColor(40, 20, 0, 95))
         QIcon.fromTheme("vatayana-start").paint(p, 32, 55, 80, 80)
-        p.setPen(Qt.white)
+        p.setPen(Qt.GlobalColor.white)
         font = self.font()
         font.setPointSize(23)
-        font.setWeight(QFont.DemiBold)
+        font.setWeight(QFont.Weight.DemiBold)
         p.setFont(font)
-        p.drawText(self.rect().adjusted(134, 0, -20, -26), Qt.AlignVCenter, _("Welcome to Vatayana"))
+        p.drawText(self.rect().adjusted(134, 0, -20, -26), Qt.AlignmentFlag.AlignVCenter, _("Welcome to Vatayana"))
         font.setPointSize(11)
-        font.setWeight(QFont.Normal)
+        font.setWeight(QFont.Weight.Normal)
         p.setFont(font)
-        p.drawText(self.rect().adjusted(136, 52, -20, 0), Qt.AlignVCenter, _("A familiar desktop, with a new view."))
+        p.drawText(self.rect().adjusted(136, 52, -20, 0), Qt.AlignmentFlag.AlignVCenter, _("A familiar desktop, with a new view."))
 
 
 class Welcome(QWidget):
@@ -200,7 +200,7 @@ class Welcome(QWidget):
         self.menu = QListWidget()
         self.menu.setFixedWidth(190)
         self.menu.setIconSize(QSize(22, 22))
-        self.menu.setFrameShape(QFrame.NoFrame)
+        self.menu.setFrameShape(QFrame.Shape.NoFrame)
         self.menu.setSpacing(2)
         for icon, name in (("go-home", "Welcome"), ("preferences-desktop-theme", "Look"),
                            ("vatayana-word", "Office"), ("applications-all", "Apps"), ("input-keyboard", "Keyboard"), ("security-high", "Safety")):
@@ -285,7 +285,7 @@ class Welcome(QWidget):
     def use_layout(self, i):
         package = LAYOUTS[i][0]
         self.setEnabled(False)
-        QApplication.setOverrideCursor(Qt.WaitCursor)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         job = QProcess(self)
 
         def finished(code, _status):
@@ -299,7 +299,7 @@ class Welcome(QWidget):
 
     def use_night_light(self, on):
         save("kwinrc", "NightColor", "Active", "true" if on else "false")
-        subprocess.run(["qdbus", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
+        subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
 
     def use_colours(self, *_):
         dark = self.modes.checkedId() == 1
@@ -312,7 +312,7 @@ class Welcome(QWidget):
         used = setting("kdeglobals", "General", "ColorScheme", "VatayanaLight")
         subprocess.run(["plasma-apply-colorscheme", look + "2" if used == look else look], capture_output=True)
         save("kwinrc", "org.kde.kdecoration2", "theme", "__aurorae__svg__" + look)
-        subprocess.run(["qdbus", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
+        subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
 
     def office_page(self):
         apps = []
@@ -358,8 +358,8 @@ class Welcome(QWidget):
                    lambda: start("vatayana-network")),
             action("spectacle", "Snipping Tool", "Press Print Screen or Windows+Shift+S and drag a box. The picture is copied, "
                    "ready to paste.", "Open", lambda: start("spectacle")),
-            action("simplescreenrecorder", "Record the screen", "Make a video of what you're doing.", "Open",
-                   lambda: start("simplescreenrecorder")),
+            action("media-record", "Record the screen", "Press Windows+Shift+R and drag a box. The same keys stop it.", "Start",
+                   lambda: start("spectacle", "-R", "region")),
             action("kclock", "Clock", "Alarms, timers and a stopwatch.", "Open", lambda: start("kclock")))
 
     def keyboard_page(self):
@@ -377,17 +377,17 @@ class Welcome(QWidget):
             heading("Keyboard"),
             action("preferences-desktop-locale", "Language of the system",
                    "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change.", "Choose",
-                   lambda: start("systemsettings5", "kcm_regionandlang")),
+                   lambda: start("systemsettings", "kcm_regionandlang")),
             action("preferences-desktop-keyboard", "Language and layout",
                    "Add other languages. Windows+Space switches between them.", "Choose",
-                   lambda: start("systemsettings5", "kcm_keyboard")),
+                   lambda: start("systemsettings", "kcm_keyboard")),
             action("vatayana-keyboard", "On-screen keyboard", "Type with the mouse or a touchscreen. Windows+Ctrl+O.", "Open",
-                   lambda: start("onboard")),
+                   lambda: start("vatayana-keyboard")),
             action("preferences-desktop-accessibility", "Easier typing",
                    "Sticky keys, slow keys, and a flash instead of a beep.", "Choose",
-                   lambda: start("systemsettings5", "kcm_access")),
+                   lambda: start("systemsettings", "kcm_access")),
             action("preferences-desktop-keyboard-shortcuts", "Change the shortcuts", "Choose your own keys for anything.", "Choose",
-                   lambda: start("systemsettings5", "kcm_keys")),
+                   lambda: start("systemsettings", "kcm_keys")),
             heading("Handy keys", 13), table)
 
     def safety_page(self):
@@ -404,7 +404,7 @@ class Welcome(QWidget):
             action("security-high" if firewall else "security-low", "Firewall: on" if firewall else "Firewall: off",
                    "Other computers can't connect to yours unless you allow it." if firewall else
                    "Turn it on, so other computers can't connect to yours without asking.", "Settings",
-                   lambda: start("systemsettings5", "kcm_firewall")),
+                   lambda: start("systemsettings", "kcm_firewall")),
             action("vatayana-updates", "Updates: automatic" if updates and not live else "Updates",
                    "They start once you've installed Vatayana." if live else
                    "The system, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
@@ -416,7 +416,7 @@ class Welcome(QWidget):
                    "Your own files aren't touched.", "Open", lambda: start("timeshift-launcher")),
             action("vatayana-backup", "Back up your files",
                    "Copy your documents and pictures to a USB drive or another computer, on a schedule.", "Set up",
-                   lambda: start("systemsettings5", "kcm_kup")),
+                   lambda: start("systemsettings", "kcm_kup")),
             action("plasmadiscover", "Get apps from the app store",
                    "It's the safest place. Be careful with programs from websites, and with anything that asks for your password.",
                    None, None))

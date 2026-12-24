@@ -1,14 +1,14 @@
 /* The Start menu: search, pinned apps, recent files, and you and the power button at the bottom. */
-import QtQuick 2.15
-import QtQuick.Window 2.15
-import QtQuick.Layouts 1.15
-import QtQml 2.15
-import org.kde.plasma.plasmoid 2.0
-import org.kde.plasma.core 2.0 as PlasmaCore
-import org.kde.plasma.components 2.0 as PC2
-import org.kde.plasma.components 3.0 as PC3
-import org.kde.kcoreaddons 1.0 as KCoreAddons
-import org.kde.kirigami 2.20 as Kirigami
+import QtQuick
+import QtQuick.Window
+import QtQuick.Layouts
+import QtQml
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.extras as PlasmaExtras
+import org.kde.plasma.components as PC3
+import org.kde.coreaddons as KCoreAddons
+import org.kde.kirigami as Kirigami
 
 PlasmaCore.Dialog {
     id: menu
@@ -32,12 +32,12 @@ PlasmaCore.Dialog {
         pinned.currentIndex = -1;
         source.recent.refresh();
         // In the middle above a middle button, at the edge above an edge button; below a bar at the top.
-        const screen = plasmoid.screenGeometry;
+        const screen = Plasmoid.containment.screenGeometry;
         const at = button.mapToGlobal(0, 0);
         const w = body.width + margins.left + margins.right, h = body.height + margins.top + margins.bottom;
         const atEdge = at.x - screen.x < screen.width / 5;
         x = atEdge ? screen.x + gap : screen.x + Math.round((screen.width - w) / 2);
-        y = plasmoid.location === PlasmaCore.Types.TopEdge ? at.y + button.height + gap : at.y - h - gap;
+        y = Plasmoid.location === PlasmaCore.Types.TopEdge ? at.y + button.height + gap : at.y - h - gap;
         visible = true;
         requestActivate();
         search.forceActiveFocus();
@@ -59,12 +59,12 @@ PlasmaCore.Dialog {
     mainItem: FocusScope {
         id: body
 
-        readonly property int roomForIt: plasmoid.screenGeometry.height - menu.button.height - 60
+        readonly property int roomForIt: Plasmoid.containment.screenGeometry.height - menu.button.height - 60
         width: 624
         height: Math.min(700, roomForIt)
         focus: true
 
-        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+        LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
         Keys.onEscapePressed: menu.searching ? search.text = "" : menu.showAll ? menu.showAll = false : menu.close()
 
@@ -74,13 +74,15 @@ PlasmaCore.Dialog {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
             height: 38
             radius: 19
-            color: PlasmaCore.Theme.viewBackgroundColor
-            border { width: 1; color: Qt.rgba(PlasmaCore.Theme.textColor.r, PlasmaCore.Theme.textColor.g, PlasmaCore.Theme.textColor.b, 0.16) }
+            color: Kirigami.Theme.backgroundColor
+            border { width: 1; color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.16) }
 
+            Kirigami.Theme.inherit: false
+            Kirigami.Theme.colorSet: Kirigami.Theme.View
             Kirigami.Icon {
                 id: glass
                 isMask: true
-                color: PlasmaCore.Theme.viewTextColor
+                color: Kirigami.Theme.textColor
                 anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                 width: 16; height: 16
                 source: "search"
@@ -92,9 +94,9 @@ PlasmaCore.Dialog {
                 focus: true
                 clip: true
                 selectByMouse: true
-                color: PlasmaCore.Theme.viewTextColor
-                selectionColor: PlasmaCore.Theme.highlightColor
-                selectedTextColor: PlasmaCore.Theme.highlightedTextColor
+                color: Kirigami.Theme.textColor
+                selectionColor: Kirigami.Theme.highlightColor
+                selectedTextColor: Kirigami.Theme.highlightedTextColor
                 font.pixelSize: 14
                 Accessible.name: hint.text
                 onTextChanged: { menu.source.found.query = text; results.currentIndex = 0; }
@@ -261,7 +263,7 @@ PlasmaCore.Dialog {
             id: bottomBar
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 58
-            Rectangle { width: parent.width; height: 1; color: PlasmaCore.Theme.textColor; opacity: 0.1 }
+            Rectangle { width: parent.width; height: 1; color: Kirigami.Theme.textColor; opacity: 0.1 }
 
             KCoreAddons.KUser { id: person }
             MouseArea {
@@ -272,18 +274,18 @@ PlasmaCore.Dialog {
                 Accessible.name: name.text
                 Accessible.role: Accessible.Button
                 onClicked: { menu.source.openSettings("kcm_users"); menu.close(); }
-                Rectangle { anchors.fill: parent; radius: 6; color: PlasmaCore.Theme.textColor; opacity: you.containsMouse ? 0.08 : 0 }
+                Rectangle { anchors.fill: parent; radius: 6; color: Kirigami.Theme.textColor; opacity: you.containsMouse ? 0.08 : 0 }
                 Row {
                     id: faceRow
                     x: 10; anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
                     Rectangle {
                         width: 30; height: 30; radius: 15
-                        color: PlasmaCore.Theme.highlightColor
+                        color: Kirigami.Theme.highlightColor
                         PC3.Label {
                             anchors.centerIn: parent
                             text: name.text.charAt(0).toUpperCase()
-                            color: PlasmaCore.Theme.highlightedTextColor
+                            color: Kirigami.Theme.highlightedTextColor
                             font { pixelSize: 14; weight: Font.DemiBold }
                         }
                     }
@@ -298,17 +300,17 @@ PlasmaCore.Dialog {
                 Accessible.name: i18nd("vatayana", "Power")
                 Accessible.role: Accessible.ButtonMenu
                 onClicked: powerMenu.openRelative()
-                Rectangle { anchors.fill: parent; radius: 6; color: PlasmaCore.Theme.textColor; opacity: powerButton.containsMouse ? 0.08 : 0 }
-                Kirigami.Icon { anchors.centerIn: parent; width: 20; height: 20; source: "system-shutdown-symbolic"; isMask: true; color: PlasmaCore.Theme.textColor }
+                Rectangle { anchors.fill: parent; radius: 6; color: Kirigami.Theme.textColor; opacity: powerButton.containsMouse ? 0.08 : 0 }
+                Kirigami.Icon { anchors.centerIn: parent; width: 20; height: 20; source: "system-shutdown-symbolic"; isMask: true; color: Kirigami.Theme.textColor }
             }
-            PC2.ContextMenu {
+            PlasmaExtras.Menu {
                 id: powerMenu
                 visualParent: powerButton
-                placement: PlasmaCore.Types.TopPosedLeftAlignedPopup
+                placement: PlasmaExtras.Menu.TopPosedLeftAlignedPopup
             }
             Instantiator {
                 model: menu.source.power
-                delegate: PC2.MenuItem {
+                delegate: PlasmaExtras.MenuItem {
                     text: model.display
                     icon: model.decoration
                     onClicked: menu.run(menu.source.power, index)
@@ -319,7 +321,7 @@ PlasmaCore.Dialog {
         }
 
         //-- Right-click -----------------------------------------------------------------------------------
-        PC2.ContextMenu {
+        PlasmaExtras.Menu {
             id: options
 
             function item(text, icon, act) {
@@ -349,6 +351,6 @@ PlasmaCore.Dialog {
                 open(tile.mouseX, tile.mouseY);
             }
         }
-        Component { id: maker; PC2.MenuItem {} }
+        Component { id: maker; PlasmaExtras.MenuItem {} }
     }
 }

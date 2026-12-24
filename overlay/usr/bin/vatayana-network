@@ -4,9 +4,9 @@ import socket
 import subprocess
 import sys
 
-from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import QApplication, QGridLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication, QGridLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
@@ -128,9 +128,9 @@ class Network(QWidget):
             heading("Network"), self.answer, self.advice, row(self.check, self.fix),
             heading("Your connection", 13), self.details,
             action("vatayana-network", "Wi-Fi and other networks", "Choose a network, change a password, or add a VPN.", "Open",
-                   lambda: start("systemsettings5", "kcm_networkmanagement")),
+                   lambda: start("systemsettings", "kcm_networkmanagement")),
             action("security-high", "Firewall", "Choose what other computers can reach.", "Open",
-                   lambda: start("systemsettings5", "kcm_firewall"))))
+                   lambda: start("systemsettings", "kcm_firewall"))))
         self.begin(diagnose, "Checking your connection…")
 
     def begin(self, work, text):
@@ -160,7 +160,7 @@ class Network(QWidget):
                                 ("Device", device)):
                 if value:
                     shown = words(value)
-                    shown.setTextInteractionFlags(Qt.TextSelectableByMouse)
+                    shown.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                     table.addWidget(words(name), line, 0)
                     table.addWidget(shown, line, 1)
                     line += 1
@@ -184,4 +184,4 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-network"))
     window = Network()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

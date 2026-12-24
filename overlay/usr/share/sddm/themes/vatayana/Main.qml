@@ -1,9 +1,10 @@
 /* The sign-in screen. First the golden sea with the time; a click or any key brings up the password. */
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Window 2.15
-import QtGraphicalEffects 1.15
-import org.kde.kirigami 2.15 as Kirigami
+import QtQuick
+import QtQml
+import QtQuick.Controls
+import QtQuick.Window
+import Qt5Compat.GraphicalEffects
+import org.kde.kirigami as Kirigami
 import "Words.js" as Words      // made by tools/translate.py
 
 Item {
@@ -288,7 +289,7 @@ Item {
                     color: "white"; font { pixelSize: 14; weight: Font.DemiBold }
                 }
             }
-            Corner { icon: "input-keyboard-symbolic"; label: root.tr("On-screen keyboard"); onClicked: { screenKeys.wanted = true; password.focus = false; password.forceActiveFocus(); Qt.inputMethod.show(); } }
+            Corner { icon: "input-keyboard-symbolic"; label: root.tr("On-screen keyboard"); visible: screenKeys.status === Loader.Ready; onClicked: { password.forceActiveFocus(); screenKeys.item.show(); } }
             Corner {
                 icon: "video-display-symbolic"; label: root.tr("Kind of desktop")
                 visible: sessions.count > 1
@@ -319,15 +320,13 @@ Item {
     // SDDM's own object for the real keyboard: which language it types, and Caps Lock.
     readonly property var keys: typeof keyboard !== "undefined" ? keyboard : null
 
-    // Always loaded, or Qt would open a keyboard of its own; only shown when asked for. It's in a separate
-    // file so that signing in still works if it's missing.
+    // In a separate file, so that signing in still works if it's missing.
     Loader {
         id: screenKeys
-        property bool wanted: false
         source: "Keys.qml"
         width: Math.min(parent.width, 1100)
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
-        visible: wanted && !root.covered && status === Loader.Ready && item.shown
+        visible: !root.covered && status === Loader.Ready && item.shown
         height: visible ? item.height : 0
     }
 

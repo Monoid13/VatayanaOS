@@ -256,8 +256,8 @@ msgstr "按 Print Screen 或 Windows+Shift+S，然后拖动框选。截图会自
 msgid "Record the screen"
 msgstr "录制屏幕"
 
-msgid "Make a video of what you're doing."
-msgstr "把你的操作录成视频。"
+msgid "Press Windows+Shift+R and drag a box. The same keys stop it."
+msgstr "按 Windows+Shift+R 并拖出一个方框。再按一次即可停止。"
 
 msgid "Clock"
 msgstr "时钟"

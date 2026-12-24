@@ -8,9 +8,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from PyQt5.QtCore import QProcess, QRectF, Qt
-from PyQt5.QtGui import QFont, QIcon, QPainter, QPalette
-from PyQt5.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea,
+from PyQt6.QtCore import QProcess, QRectF, Qt
+from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette
+from PyQt6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea,
                              QVBoxLayout, QWidget)
 
 translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
@@ -21,13 +21,13 @@ def _(text):
 
 
 def setting(file, group, key, default=""):
-    result = subprocess.run(["kreadconfig5", "--file", file, "--group", group, "--key", key, "--default", default],
+    result = subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key, "--default", default],
                             capture_output=True, text=True)
     return result.stdout.strip()
 
 
 def save(file, group, key, value):
-    subprocess.run(["kwriteconfig5", "--file", file, "--group", group, "--key", key, value])
+    subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, value])
 
 
 def start(*command):
@@ -46,7 +46,7 @@ def heading(text, size=17):
     label = QLabel(_(text))
     font = label.font()
     font.setPointSize(size)
-    font.setWeight(QFont.DemiBold)
+    font.setWeight(QFont.Weight.DemiBold)
     label.setFont(font)
     label.setWordWrap(True)
     return label
@@ -55,7 +55,7 @@ def heading(text, size=17):
 def words(text):
     label = QLabel(_(text))
     label.setWordWrap(True)
-    label.setTextFormat(Qt.PlainText)
+    label.setTextFormat(Qt.TextFormat.PlainText)
     return label
 
 
@@ -68,8 +68,8 @@ def page(*widgets):
         column.addLayout(w) if isinstance(w, (QHBoxLayout, QGridLayout)) else column.addWidget(w)
     column.addStretch()
     scroll = QScrollArea(widgetResizable=True)
-    scroll.setFrameShape(QFrame.NoFrame)
-    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     scroll.setWidget(inside)
     return scroll
 
@@ -88,9 +88,9 @@ class Box(QWidget):
 
     def paintEvent(self, _event):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.setPen(self.palette().color(QPalette.Mid))
-        p.setBrush(self.palette().color(QPalette.Base))
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(self.palette().color(QPalette.ColorRole.Mid))
+        p.setBrush(self.palette().color(QPalette.ColorRole.Base))
         p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), 8, 8)
 
 

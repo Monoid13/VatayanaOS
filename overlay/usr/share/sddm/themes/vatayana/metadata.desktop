@@ -9,4 +9,4 @@ MainScript=Main.qml
 ConfigFile=theme.conf
 Theme-Id=vatayana
 Theme-API=2.0
-QtVersion=5
+QtVersion=6

@@ -23,6 +23,7 @@ function addClock(panel, date) {
 var panel = new Panel;
 panel.location = "bottom";
 panel.height = 48;
+panel.floating = false;                                // right to the edges
 panel.addWidget("org.kde.plasma.panelspacer");
 addStart(panel);
 var apps = panel.addWidget("org.kde.plasma.icontasks");
