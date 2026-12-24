@@ -20,6 +20,8 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 - **Restore points**, to go back if an update or a change to the system goes wrong, and scheduled backups of your own files.
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
+- **Printers and spelling, ready to use.** Drivers for most printers and a British English spelling checker are already installed.
+- **Looks after itself.** Apps from Flathub update themselves every day. If memory runs out, the greediest program is closed instead of the whole computer freezing. If the wallpaper and icons don't appear after signing in, which can happen on a slow computer, the desktop is restarted for you, usually within a minute or two.
 - **Safer from the start:** see [Security](#security).
 
 ![The Start menu](docs/start-menu.png)
@@ -70,7 +72,7 @@ Compared with the Kubuntu ISO it starts from, Vatayana:
 - **limits Microsoft's download source to Edge alone**, so it can't replace any other part of the system;
 - **checks itself:** `tools/check-system.sh` looks for wrongly owned files, private keys left in the image, a shared machine identity and other mistakes, and stops the build if it finds any.
 
-An ISO gets out of date from the day it's made. Installed computers fetch security updates by themselves, and building the ISO again picks up everything new.
+An ISO gets out of date from the day it's made. Installed computers fetch security updates by themselves, including Edge's if you added it, and building the ISO again picks up everything new.
 
 ## Building the ISO
 
@@ -92,6 +94,16 @@ The extra options let the build install software *inside* the unpacked system. Y
 - **On a real computer:** write the ISO to a USB stick of 8 GB or more with a tool like [balenaEtcher](https://etcher.balena.io/), then start the computer from it.
 
 It goes straight to the desktop, where the Welcome app has an **Install** button. **Back up first** if there's anything on the computer you want to keep.
+
+## What has been tested
+
+Everything so far was tested in virtual machines and test desktops, not on real computers.
+
+| | |
+|---|---|
+| **Works** | Starting from the ISO on old-style (BIOS) and modern (UEFI) firmware, the Start menu, layouts, dark mode, Snipping Tool, Copy Text, clipboard history and LibreOffice |
+| **Tested on an earlier build only** | Installing to a disk, then starting from it and signing in |
+| **Not tested yet** | Real Wi-Fi, Bluetooth, printers, graphics cards, sleep and Secure Boot; signing in to Microsoft 365; Office on this computer with a real Windows; going back to a restore point |
 
 ## How it compares with Zorin OS
 
@@ -132,6 +144,7 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | `tools/check-system.sh` | The checks described under Security |
 | `tools/vm.py` | Starts an ISO in QEMU, runs commands inside it and takes screenshots |
 | `tools/make-icons.py` | Draws the icon set |
+| `tools/make-theme.py` | Draws the taskbar, window frames and colours |
 | `tools/make-wallpaper.py` | Renders the golden sea wallpaper |
 
 ## Credits
