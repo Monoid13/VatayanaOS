@@ -1,0 +1,11 @@
+[Unit]
+Description=Use a drive that was plugged in for backups
+Requisite=graphical-session.target
+After=graphical-session.target
+ConditionUser=!@system
+
+[Service]
+Type=exec
+# The disk service hears about the drive at the same moment.
+ExecStartPre=/usr/bin/sleep 3
+ExecStart=/usr/bin/vatayana-backup --plugged

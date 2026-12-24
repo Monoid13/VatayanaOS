@@ -1,0 +1,113 @@
+"""Run with python3 tools/test-everyday.py. Plain app names, what a Windows installer leads to, and the password boxes."""
+import os
+import re
+import subprocess
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OVERLAY = ROOT / "overlay"
+
+
+class PlainNames(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.top = Path(folder.name)
+        (self.top / "from").mkdir()
+        text = (OVERLAY / "usr/libexec/vatayana/plain-names").read_text()
+        self.apps = re.findall(r"^([\w.-]+)\|", text, re.M)
+        text = text.replace("from=/usr/share/applications", f"from={self.top}/from").replace(
+            "to=/usr/local/share/applications", f"to={self.top}/to")
+        self.script = self.top / "plain-names"
+        self.script.write_text(text)
+        for app in self.apps:
+            (self.top / "from" / f"{app}.desktop").write_text(
+                "[Desktop Entry]\nName=Old\nName[de]=Alt\nName[nl]=Oud\nExec=old\nKeywords=one;two\nKeywords[de]=eins;\n"
+                "\n[Desktop Action new]\nName=New window\nName[de]=Neues Fenster\n")
+
+    def run_it(self, *args):
+        return subprocess.run(["sh", self.script, *args], capture_output=True, text=True)
+
+    def made(self, app):
+        return (self.top / "to" / f"{app}.desktop").read_text()
+
+    def test_names_and_words(self):
+        self.assertEqual(self.run_it("install").returncode, 0)
+        lines = self.made("org.kde.dolphin").splitlines()
+        for line in ("Name=Files", "Name[de]=Dateien", "Name[zh_CN]=文件", "Name[nl]=Oud", "Name=New window", "Name[de]=Neues Fenster"):
+            self.assertEqual(lines.count(line), 1, line)
+        self.assertNotIn("Name[de]=Alt", lines)
+        for start in ("Keywords=one;two;", "Keywords[de]=eins;"):
+            words = next(x for x in lines if x.startswith(start)).split("=")[1].split(";")
+            for word in ("Old", "File Explorer", "Explorer", "This", "PC", "此电脑"):
+                self.assertIn(word, words)
+
+    def test_an_app_without_words_gets_them(self):
+        file = self.top / "from/org.kde.kwrite.desktop"
+        file.write_text("[Desktop Entry]\nName=KWrite\nExec=kwrite\n\n[Desktop Action new]\nName=New\n")
+        self.run_it("install")
+        main, action = self.made("org.kde.kwrite").split("[Desktop Action new]")
+        self.assertIn("Keywords=KWrite;Notepad;", main)
+        self.assertNotIn("Keywords", action)
+
+    def test_a_missing_app(self):
+        (self.top / "from/org.kde.kolourpaint.desktop").unlink()
+        self.assertNotEqual(self.run_it("install").returncode, 0)       # a mistake while building
+        self.assertEqual(self.run_it().returncode, 0)                   # taken off by its owner
+        self.assertFalse((self.top / "to/org.kde.kolourpaint.desktop").exists())
+        self.assertTrue((self.top / "to/org.kde.dolphin.desktop").exists())
+
+    def test_twice_is_the_same_as_once(self):
+        self.run_it()
+        once = {p.name: p.read_text() for p in (self.top / "to").iterdir()}
+        self.run_it()
+        self.assertEqual(once, {p.name: p.read_text() for p in (self.top / "to").iterdir()})
+
+
+class WindowsPrograms(unittest.TestCase):
+    def ask(self, name, answer):
+        """Opens a file of that name, gives that answer, and returns what was run."""
+        with tempfile.TemporaryDirectory() as top:
+            Path(top, name).touch()
+            for program in ("kdialog", "plasma-discover", "wine", "firefox", "vatayana-office", "libreoffice"):
+                Path(top, "bin").mkdir(exist_ok=True)
+                file = Path(top, "bin", program)
+                file.write_text(f'#!/bin/sh\necho "{program} $*" >> "{top}/log"\n' + (f"exit {answer}\n" if program == "kdialog" else ""))
+                file.chmod(0o755)
+            subprocess.run(["sh", OVERLAY / "usr/bin/vatayana-run-exe", Path(top, name)], check=True, timeout=20,
+                           env={**os.environ, "PATH": f"{top}/bin:{os.environ['PATH']}", "LANGUAGE": "en"})
+            return Path(top, "log").read_text()
+
+    def test_the_version_for_this_system(self):
+        for name, page in (("ChromeSetup.exe", "com.google.Chrome"), ("SpotifySetup.exe", "com.spotify.Client"),
+                           ("ZoomInstallerFull.exe", "us.zoom.Zoom"), ("vlc-3.0.21-win64.exe", "org.videolan.VLC"),
+                           ("Thunderbird Setup 140.0.exe", "org.mozilla.thunderbird"), ("BraveBrowserSetup-ABC123.exe", "com.brave.Browser"),
+                           ("inkscape-1.4.2.msi", "org.inkscape.Inkscape"), ("krita-x64-5.2.9-setup.exe", "org.kde.krita")):
+            self.assertIn(f"plasma-discover --application appstream://{page}\n", self.ask(name, 0), name)
+
+    def test_the_windows_one_anyway(self):
+        said = self.ask("krita-x64-5.2.9-setup.exe", 2)
+        self.assertNotIn("wine", said)
+        self.assertIn("wine start /unix", self.ask("setup.exe", 0))
+        self.assertNotIn("discover", self.ask("setup.exe", 0))
+
+
+class PasswordBoxes(unittest.TestCase):
+    def test_each_asks_the_administrator_for_one_thing(self):
+        for name, wanted in (("go-back", {("/usr/bin/vatayana-update", "--undo")}),
+                             ("start-first", {("/usr/libexec/vatayana/windows-beside", "first")})):
+            found = set()
+            for action in ET.parse(OVERLAY / f"usr/share/polkit-1/actions/org.vatayana.{name}.policy").iter("action"):
+                notes = {a.get("key").rsplit(".", 1)[1]: a.text for a in action.iter("annotate")}
+                found.add((notes["path"], notes["argv1"]))
+                self.assertEqual([action.find(f"defaults/{who}").text for who in ("allow_any", "allow_inactive", "allow_active")],
+                                 ["no", "no", "auth_admin"])
+            self.assertLessEqual(wanted, found)
+            self.assertLessEqual({a for _path, a in found}, {"--undo", "--again", "first"})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -97,6 +97,8 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - The installer makes a Windows drive smaller with `--force`, even while Windows is only asleep. `ntfsresize` in `libexec/vatayana` stands in front of it and refuses.
 - Check that a KDE setting exists in the source of the version in use before adding it. Plasma 5 names often do nothing now.
 - `Nice` doesn't make a system service give way to the desktop: they're in separate groups that share the processor equally. `updates.slice` does.
+- KDE compares a drive's number (UUID) in small letters, but Windows' drives have capital ones. Kup never found the drive until `vatayana-backup` wrote it down in small letters.
+- A key is only taken off an encrypted disk after another one has been tried and opens it. `disk-password` does that; don't call `cryptsetup luksKillSlot` elsewhere.
 - After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.

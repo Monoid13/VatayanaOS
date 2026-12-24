@@ -13,13 +13,42 @@ import re
 import struct
 import sys
 from pathlib import Path
+from xml.sax.saxutils import escape, unescape
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages"]
-CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card"}
-TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS"}
+APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows"]
+CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step"}
+TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE"}
 RETURNS = {"checks", "diagnose", "connections"}
+
+
+# The installer's own words that we say more plainly. Each is (where it's used, its own text, ours).
+CHOICE = " What would you like to do?<br/>You will be able to review and confirm your choices before any change is made to the storage device."
+ENCRYPT = ("To protect your files if this computer is lost or stolen, tick “Encrypt this computer” below. You then type a disk "
+           "password at every start. Without it, nobody can get your files back.")
+INSTALLER = (
+    ("EncryptWidget", "En&crypt system", ("Encrypt this computer",)),
+    ("EncryptWidget", "Passphrase", ("Disk password",)),
+    ("EncryptWidget", "Confirm passphrase", ("Disk password again",)),
+    ("EncryptWidget", "Please enter the same passphrase in both boxes.", ("Type the same disk password in both boxes.",)),
+    ("ChoicePage", "This storage device does not seem to have an operating system on it." + CHOICE,
+     ("This drive looks empty.", "What would you like to do? Nothing is changed until you confirm it.", ENCRYPT)),
+    ("ChoicePage", "This storage device has %1 on it." + CHOICE,
+     ("%1 is on this drive.", "What would you like to do? Nothing is changed until you confirm it.", ENCRYPT)),
+    ("ChoicePage", "This storage device already has an operating system on it." + CHOICE,
+     ("This drive already has a system on it.", "What would you like to do? Nothing is changed until you confirm it.", ENCRYPT)),
+    ("ChoicePage", "This storage device has multiple operating systems on it." + CHOICE,
+     ("This drive has several systems on it.", "What would you like to do? Nothing is changed until you confirm it.", ENCRYPT)),
+    # Shown for an encrypted system without its own /boot, which GRUB can't open. build.sh sets the rule.
+    ("PartitionViewStep", "Filesystem conflicts found", ("This wouldn't start",)),
+    ("PartitionViewStep", "The chosen manual partitioning layout does not comply with the filesystem restrictions set by the distro. "
+     "The following issues were found:", ("Go back and change this first:",)),
+    ("PartitionViewStep", "The %1 directory uses filesystem %2, but the %3 directory must use one of the following filesystems: %4.",
+     ("%1 uses %2, and the computer can't start from that. Make a separate partition for %3, without encryption, with one of these: %4.",)),
+    ("PartitionViewStep", "You can continue without setting up filesystems properly, but your system may fail to start.",
+     ("If you go on without it, this computer won't start.",)),
+)
 
 
 def is_text(s):
@@ -65,6 +94,11 @@ def desktop_files():
                   for f in (OVERLAY / folder).glob("*.desktop"))
 
 
+def password_boxes():
+    """The files that say what a password box asks."""
+    return sorted((OVERLAY / "usr/share/polkit-1/actions").glob("*.policy"))
+
+
 def visible(line):
     key, _, value = line.partition("=")
     return value if key in ("Name", "Comment", "GenericName") and value != "" else None
@@ -78,13 +112,17 @@ def all_words():
     found += python_words(OVERLAY / "usr/libexec/vatayana/before-install")
     for script in ("office", "run-exe"):
         found += re.findall(r'\$\((?:t|about) "([^"]+)"\)', (OVERLAY / f"usr/bin/vatayana-{script}").read_text())
+    found += re.findall(r'\$\(say "([^"]+)"\)', (OVERLAY / "usr/share/initramfs-tools/hooks/vatayana-disk-password").read_text())
     for file in (*(OVERLAY / "usr/share/plasma").rglob("*.qml"), *(OVERLAY / "usr/share/sddm").rglob("*.qml")):
         found += re.findall(r'(?:i18nd\("vatayana", |root\.tr\()"([^"]+)"\)', file.read_text())
     tips = (OVERLAY / "etc/calamares/branding/vatayana/show.qml").read_text().split("tips: [")[1].split("\n    ]")[0]
     found += re.findall(r'"([^"]+)"', tips)
+    found += [part for _where, _text, parts in INSTALLER for part in parts]
     found += re.findall(r"^(?:    )sys\.exit\(\"([^\"]+)\"\)", (OVERLAY / "usr/libexec/vatayana/set-pin").read_text(), re.M)
     for file in desktop_files():
         found += [visible(x) for x in file.read_text().splitlines() if visible(x)]
+    for file in password_boxes():
+        found += [unescape(w) for w in re.findall(r"<message>(.*?)</message>", file.read_text())]
     return [w for w in dict.fromkeys(found) if is_text(w)]
 
 
@@ -123,10 +161,37 @@ def write_mo(language, said, file):
     file.chmod(0o644)
 
 
+def write_qm(language, said, file):
+    """Our words for the installer, in Qt's form. For all others it names the installer's own file, which is inside the program."""
+    def hashed(text):
+        h = 0
+        for byte in text.encode():
+            h = (h << 4) + byte
+            g = h & 0xF0000000
+            h = (h ^ g >> 24 if g else h) & ~g
+        return h or 1
+
+    def section(tag, data):
+        return struct.pack(">BI", tag, len(data)) + data
+
+    messages, places = b"", []
+    for where, text, parts in INSTALLER:
+        ours = "<br/>".join(said.get(part, part) for part in parts).encode("utf-16-be")
+        places.append((hashed(text), len(messages)))
+        messages += section(3, ours) + section(6, text.encode()) + section(7, where.encode()) + b"\1"
+    rest = f":/lang/calamares_{language}".encode("utf-16-be")
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(bytes.fromhex("3cb86418caef9c95cd211cbf60a1bddd") + section(0x96, struct.pack(">I", len(rest)) + rest)
+                     + section(0x42, b"".join(struct.pack(">II", *place) for place in sorted(places))) + section(0x69, messages))
+    file.chmod(0o644)
+
+
 def install(system):
     spoken = languages()
     for language, said in spoken.items():
         write_mo(language, said, system / f"usr/share/locale/{language}/LC_MESSAGES/vatayana.mo")
+    for language, said in {"en": {}, **spoken}.items():
+        write_qm(language, said, system / f"usr/share/calamares/lang/calamares_{language}.qm")
     for original in desktop_files():            # programs' names and descriptions
         lines = []
         for line in original.read_text().splitlines():
@@ -135,6 +200,13 @@ def install(system):
                 if visible(line) in said:
                     lines.append(f"{line.split('=')[0]}[{language}]={said[visible(line)]}")
         (system / original.relative_to(OVERLAY)).write_text("\n".join(lines) + "\n")
+    for original in password_boxes():
+        def in_every_language(found):
+            text = unescape(found[2])
+            return "".join([found[0], *(f'{found[1]}<message xml:lang="{language}">{escape(said[text])}</message>\n'
+                                        for language, said in spoken.items() if text in said)])
+        (system / original.relative_to(OVERLAY)).write_text(
+            re.sub(r"( *)<message>(.*?)</message>\n", in_every_language, original.read_text()))
     # The sign-in screen and the installer can't use the ordinary files, so they get their own.
     for folder, source in (("usr/share/sddm/themes/vatayana", "Main.qml"), ("etc/calamares/branding/vatayana", "show.qml")):
         text = (OVERLAY / folder / source).read_text()

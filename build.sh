@@ -122,6 +122,13 @@ sed -i 's/^LookAndFeelPackage=.*/LookAndFeelPackage=org.vatayana.desktop/' \
 # The installer: Vatayana's name and pictures, and straight to the desktop when trying it.
 sed -i 's/^branding: .*/branding: vatayana/' root/etc/calamares/settings.conf
 sed -i 's/"kubuntu_boot"/"vatayana_boot"/; s/"kubuntu_2604"/"vatayana"/' root/etc/calamares/modules/partition.conf
+# An encrypted system can only start from a separate /boot that isn't. The installer makes that by itself, but not for
+# someone who divides the disk by hand: this makes it say so. tools/translate.py has the words.
+cat >> root/etc/calamares/modules/partition.conf <<'EOF'
+directoryFilesystemRestrictions:
+    - directory: "/boot"
+      allowedFilesystemTypes: ["ext4", "ext3", "ext2", "btrfs", "xfs"]
+EOF
 sed -i '/^showDonateUrl/d; s/requiredStorage:.*/requiredStorage:    25/; s/requiredRam:.*/requiredRam:        2/' \
     root/etc/calamares/modules/welcome.conf
 # No "Debug" button, and only one installer at a time however often it's clicked. First it says what could go wrong

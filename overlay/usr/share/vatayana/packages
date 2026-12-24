@@ -21,6 +21,10 @@ timeshift
 python3-pyqt6 kwin-style-aurorae
 # A text editor as simple as Notepad
 kwrite
+# A drawing app as simple as Paint
+kolourpaint
+# Lets older .AppImage files open. Without it, double-clicking one does nothing at all
+libfuse2t64
 # A clock, camera, disk space viewer and colour picker
 kclock kamoso filelight kcolorchooser
 # Reading text off the screen, and a keyboard on it

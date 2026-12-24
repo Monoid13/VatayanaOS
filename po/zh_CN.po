@@ -61,9 +61,6 @@ msgstr "第二屏幕"
 msgid "Emoji"
 msgstr "表情符号"
 
-msgid "System Monitor"
-msgstr "系统监视器"
-
 msgid "Picture of part of the screen"
 msgstr "截取部分屏幕"
 
@@ -136,20 +133,11 @@ msgstr "选择布局、浅色或深色，以及颜色。"
 msgid "Choose"
 msgstr "选择"
 
-msgid "Set up Office"
-msgstr "设置 Office"
-
 msgid "Word, Excel, PowerPoint and Outlook, and other ways to work on documents."
 msgstr "Word、Excel、PowerPoint 和 Outlook，以及处理文档的其他方式。"
 
 msgid "Set up"
 msgstr "设置"
-
-msgid "Find your apps"
-msgstr "查找应用"
-
-msgid "The app store, and Windows programs."
-msgstr "应用商店和 Windows 程序。"
 
 msgid "Browse"
 msgstr "浏览"
@@ -202,7 +190,7 @@ msgstr "已安装。可以打开和保存 Word、Excel 和 PowerPoint 文件。"
 msgid "Open"
 msgstr "打开"
 
-msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store."
+msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the App Store."
 msgstr "外观和操作最接近 Microsoft Office，对其文件的兼容性也很好。可在应用商店免费获取。"
 
 msgid "Get"
@@ -216,9 +204,6 @@ msgstr "本机 Office"
 
 msgid "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free."
 msgstr "真正的 Word、Excel、PowerPoint 和 Outlook，无需联网即可使用。你需要自备 Windows 11 专业版和 Microsoft 365 许可证、8 GB 内存（16 GB 更佳）以及 60 GB 可用空间。"
-
-msgid "App store"
-msgstr "应用商店"
 
 msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
 msgstr "数千款免费应用，包括 Spotify、Zoom、VLC 和 GIMP。搜索你想要的应用。"
@@ -310,10 +295,7 @@ msgstr "如果磁盘空间足够，系统每周会保存一份副本。更新或
 msgid "Back up your files"
 msgstr "备份你的文件"
 
-msgid "Copy your documents and pictures to a USB drive or another computer, on a schedule."
-msgstr "按计划把文档和图片复制到 U 盘或另一台电脑。"
-
-msgid "Get apps from the app store"
+msgid "Get apps from the App Store"
 msgstr "从应用商店获取应用"
 
 msgid "It's the safest place. Be careful with programs from websites, and with anything that asks for your password."
@@ -327,9 +309,6 @@ msgstr "你正在试用：关机后不会保存任何内容。安装后即可保
 
 msgid "Install"
 msgstr "安装"
-
-msgid "The layout couldn't be changed."
-msgstr "无法更改布局。"
 
 msgid "Vatayana {version}"
 msgstr "Vatayana {version}"
@@ -414,12 +393,6 @@ msgstr "重新连接"
 
 msgid "Your connection"
 msgstr "你的连接"
-
-msgid "Wi-Fi and other networks"
-msgstr "Wi-Fi 和其他网络"
-
-msgid "Choose a network, change a password, or add a VPN."
-msgstr "选择网络、更改密码或添加 VPN。"
 
 msgid "Firewall"
 msgstr "防火墙"
@@ -753,9 +726,6 @@ msgstr "更改"
 
 msgid "The two PINs aren't the same."
 msgstr "两次输入的 PIN 码不一致。"
-
-msgid "Couldn't open {app}."
-msgstr "无法打开 {app}。"
 
 msgid "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first."
 msgstr "Office 只能打开“文档”“桌面”“下载”和 OneDrive 中或 U 盘上的文件。请先把这个文件复制到其中一处。"
@@ -1446,3 +1416,657 @@ msgstr "语言和打字"
 
 msgid "Add a language, type in it, and choose the desktop's language"
 msgstr "添加语言、用它打字，并选择桌面使用的语言"
+
+msgid "Task Manager"
+msgstr "任务管理器"
+
+msgid "Control Panel"
+msgstr "控制面板"
+
+msgid "Settings. Windows+I opens it too."
+msgstr "设置。按 Windows+I 也可以打开。"
+
+msgid "It has the same name. Press Ctrl+Shift+Esc, or right-click Start."
+msgstr "名称相同。按 Ctrl+Shift+Esc，或右键点击“开始”。"
+
+msgid "File Explorer, This PC"
+msgstr "文件资源管理器、此电脑"
+
+msgid "Files. Windows+E opens it too."
+msgstr "文件。按 Windows+E 也可以打开。"
+
+msgid "C: and D:"
+msgstr "C: 盘和 D: 盘"
+
+msgid "There are no drive letters. Other disks and USB sticks are on the left in Files."
+msgstr "这里没有盘符。其他磁盘和 U 盘显示在“文件”的左侧。"
+
+msgid "On the desktop, and on the left in Files."
+msgstr "在桌面上，也在“文件”的左侧。"
+
+msgid "Add or remove programs"
+msgstr "添加或删除程序"
+
+msgid "App Store, under Installed."
+msgstr "应用商店的“已安装”中。"
+
+msgid "Windows Update"
+msgstr "Windows 更新"
+
+msgid "Updates. Most of them install by themselves."
+msgstr "更新。大多数会自动安装。"
+
+msgid "Windows Security"
+msgstr "Windows 安全中心"
+
+msgid "The Safety page, on the left here."
+msgstr "这里左侧的“安全”页面。"
+
+msgid "Device Manager"
+msgstr "设备管理器"
+
+msgid "Drivers. What's inside the computer is in System Information."
+msgstr "驱动程序。电脑的硬件信息在“系统信息”中。"
+
+msgid "Disk Management"
+msgstr "磁盘管理"
+
+msgid "Disks."
+msgstr "磁盘。"
+
+msgid "Disk Cleanup"
+msgstr "磁盘清理"
+
+msgid "Disk Space."
+msgstr "磁盘空间。"
+
+msgid "System Restore"
+msgstr "系统还原"
+
+msgid "Restore Points."
+msgstr "还原点。"
+
+msgid "Notepad"
+msgstr "记事本"
+
+msgid "Text Editor."
+msgstr "文本编辑器。"
+
+msgid "Paint"
+msgstr "画图"
+
+msgid "It has the same name."
+msgstr "名称相同。"
+
+msgid "The same key. Drag a box, and the picture is ready to paste."
+msgstr "同一个按键。拖动框选后，截图可以直接粘贴。"
+
+msgid "The same keys. Restart, shut down or sign out there."
+msgstr "按键相同。在那里可以重启、关机或注销。"
+
+msgid "Command Prompt, PowerShell"
+msgstr "命令提示符、PowerShell"
+
+msgid "Terminal. It has other commands than Windows."
+msgstr "终端。命令与 Windows 不同。"
+
+msgid "Where is it?"
+msgstr "在哪里？"
+
+msgid "Get online"
+msgstr "连接网络"
+
+msgid "Choose your Wi-Fi and type its password. With a cable, there's nothing to do."
+msgstr "选择你的 Wi-Fi 并输入密码。如果使用网线，则无需操作。"
+
+msgid "Add your languages"
+msgstr "添加语言"
+
+msgid "Only if you also type in another language."
+msgstr "仅在你还要用其他语言打字时需要。"
+
+msgid "Get your apps"
+msgstr "获取应用"
+
+msgid "Word, Excel and PowerPoint, the App Store, and Windows programs."
+msgstr "Word、Excel 和 PowerPoint，应用商店，以及 Windows 程序。"
+
+msgid "First steps"
+msgstr "开始使用"
+
+msgid "Good to know"
+msgstr "实用信息"
+
+msgid "What you know from Windows, and where to find it here."
+msgstr "你熟悉的 Windows 功能在这里的位置。"
+
+msgid "App Store"
+msgstr "应用商店"
+
+msgid "The Start menu knows these names too: press the Windows key and type one."
+msgstr "开始菜单也认识这些名称：按 Windows 键，然后输入其中一个。"
+
+msgid "Done. At the next start, the menu asks again which one you want."
+msgstr "完成。下次开机时，菜单会再次让你选择系统。"
+
+msgid "This computer didn't accept it. Open the manual and read Windows and Vatayana together: there are other ways."
+msgstr "这台电脑没有接受更改。请打开使用手册，阅读“同时使用 Windows 和 Vatayana”：还有其他方法。"
+
+msgid "It starts Windows without asking?"
+msgstr "不询问就直接启动 Windows？"
+
+msgid "This brings back the menu where you choose. A big Windows update can take it away."
+msgstr "这会恢复开机选择菜单。Windows 大更新可能会让它消失。"
+
+msgid "Bring it back"
+msgstr "恢复"
+
+msgid "Choose a Wi-Fi network"
+msgstr "选择 Wi-Fi 网络"
+
+msgid "The same list as behind the network icon on the taskbar."
+msgstr "与任务栏网络图标中的列表相同。"
+
+msgid "Saved networks"
+msgstr "已保存的网络"
+
+msgid "Change a password, forget a network, or add a VPN."
+msgstr "更改密码、忘记网络或添加 VPN。"
+
+msgid "If an update made something worse"
+msgstr "如果更新后出现问题"
+
+msgid "Go back to the Vatayana from before"
+msgstr "恢复到之前的 Vatayana"
+
+msgid "For the Start menu, looks and apps like this one. Your own files and settings stay."
+msgstr "适用于开始菜单、外观以及本应用等组件。你自己的文件和设置会保留。"
+
+msgid "Go back"
+msgstr "恢复"
+
+msgid "You went back to an earlier Vatayana"
+msgstr "你已恢复到较早的 Vatayana"
+
+msgid "Install the newest one after all"
+msgstr "还是安装最新版本"
+
+msgid "Otherwise, the next one installs itself as usual."
+msgstr "否则，下一个版本会照常自动安装。"
+
+msgid "Done. Sign out and in again to see it."
+msgstr "完成。注销并重新登录后即可看到变化。"
+
+msgid "That didn't work. Check your internet connection and try again. You can also open Restore Points and take the whole system back to an earlier day."
+msgstr "操作没有成功。请检查网络连接后重试。你也可以打开“还原点”，把整个系统还原到之前的某一天。"
+
+msgid "Couldn't open {app}. Restart the computer and try again. If it still doesn't open, look for it in the App Store and install it again."
+msgstr "无法打开 {app}。请重启电脑后重试。如果仍然打不开，请在应用商店中找到它并重新安装。"
+
+msgid "The layout couldn't be changed. Sign out and in again, then try once more."
+msgstr "无法更改布局。请注销并重新登录，然后再试一次。"
+
+msgid "Enter your password to go back to the Vatayana from before"
+msgstr "输入密码以恢复到之前的 Vatayana"
+
+msgid "Enter your password to install the newest Vatayana"
+msgstr "输入密码以安装最新的 Vatayana"
+
+msgid "Enter your password to install Microsoft Edge"
+msgstr "输入密码以安装 Microsoft Edge"
+
+msgid "Enter your password to add or remove a language"
+msgstr "输入密码以添加或移除语言"
+
+msgid "Enter your password to install the tools that run Office on this computer"
+msgstr "输入密码以安装在本机运行 Office 所需的工具"
+
+msgid "Enter your password to let your phone reach this computer"
+msgstr "输入密码以允许手机连接这台电脑"
+
+msgid "Enter your password so that your account can no longer use Docker"
+msgstr "输入密码以取消你的账户使用 Docker 的权限"
+
+msgid "Enter your password to change your PIN"
+msgstr "输入密码以更改 PIN 码"
+
+msgid "Enter your password to bring back the menu where you choose"
+msgstr "输入密码以恢复开机选择菜单"
+
+msgid "Enter your password to install updates"
+msgstr "输入密码以安装更新"
+
+msgid "Enter your password to restart into Windows"
+msgstr "输入密码以重启到 Windows"
+
+msgid "Remove one"
+msgstr "移除程序"
+
+msgid "Copy them to a USB drive whenever it's plugged in, and get back what you deleted or changed."
+msgstr "插入 U 盘或移动硬盘时自动复制，并可取回你删除或改动过的文件。"
+
+msgid "Encryption"
+msgstr "加密"
+
+msgid "Nobody can read this computer's files if it's lost or stolen. Change the disk password, make a recovery key, or lock a folder."
+msgstr "电脑丢失或被盗时，别人读不到里面的文件。可以更改磁盘密码、创建恢复密钥，或给文件夹加锁。"
+
+msgid "Backup"
+msgstr "备份"
+
+msgid "Try once more. If it happens again, check the drive or use another one."
+msgstr "请再试一次。如果再次出现，请检查驱动器或换一个。"
+
+msgid "USB drive"
+msgstr "USB 驱动器"
+
+msgid "There isn't enough room on this drive for your files. Use a bigger one, or make room on it."
+msgstr "这个驱动器上没有足够的空间存放你的文件。请换一个更大的，或腾出空间。"
+
+msgid "The backup couldn't be started. Sign out and in again, and try once more."
+msgstr "无法开始备份。请注销后重新登录，再试一次。"
+
+msgid "Use this drive to back up your files?"
+msgstr "用这个驱动器备份你的文件吗？"
+
+msgid "Your files couldn't be backed up"
+msgstr "无法备份你的文件"
+
+msgid "Get files back"
+msgstr "取回文件"
+
+msgid "Bring back something you deleted or changed, as it was on an earlier day."
+msgstr "取回你删除或改动过的内容，恢复到之前某一天的样子。"
+
+msgid "Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it."
+msgstr "你个人文件夹中的所有内容都会复制：文档、图片、桌面、音乐、视频、下载，以及你创建的文件夹。OneDrive、应用及其设置不会复制。拿到这个驱动器的人都能读取上面的内容。"
+
+msgid "your backup drive"
+msgstr "你的备份驱动器"
+
+msgid "Not finished yet."
+msgstr "尚未完成。"
+
+msgid "Your files are backed up to a drive"
+msgstr "你的文件会备份到一个驱动器"
+
+msgid "It's plugged in."
+msgstr "它已插入。"
+
+msgid "Plug it in, and the next one starts by itself."
+msgstr "插入后，下一次备份会自动开始。"
+
+msgid "Back up now"
+msgstr "立即备份"
+
+msgid "The backup has started."
+msgstr "备份已开始。"
+
+msgid "More settings"
+msgstr "更多设置"
+
+msgid "Choose other folders, another drive, or stop."
+msgstr "选择其他文件夹或驱动器，或停止备份。"
+
+msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
+msgstr "每次插入驱动器时，都会把你的文件复制到上面，并保留旧版本。驱动器上已有的内容不会删除。"
+
+msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
+msgstr "在左侧选择文件或文件夹，在右侧选择日期，然后点击“恢复”：可以放回原处，也可以放到别处。"
+
+msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
+msgstr "无法打开这个驱动器。请拔出后重新插入，再试一次。"
+
+msgid "Vatayana can't write to this drive. If it was last used in Windows, plug it in there once and eject it properly. Otherwise use another drive."
+msgstr "Vatayana 无法写入这个驱动器。如果它上次是在 Windows 中使用的，请在 Windows 中插入一次并正确弹出。否则请换一个驱动器。"
+
+msgid "My files"
+msgstr "我的文件"
+
+msgid "Your documents, pictures and other files are copied to it whenever it's plugged in, and older versions are kept. What's already on the drive stays."
+msgstr "每次插入时，都会把你的文档、图片和其他文件复制到上面，并保留旧版本。驱动器上已有的内容不变。"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "Your files haven't been backed up for a month"
+msgstr "你的文件已经一个月没有备份了"
+
+msgid "Your files are backed up"
+msgstr "你的文件已备份"
+
+msgid "If you want to take the drive with you, eject it first."
+msgstr "如果要带走驱动器，请先弹出。"
+
+msgid "The drive is full. Make room on it, or use a bigger one."
+msgstr "驱动器已满。请腾出空间，或换一个更大的。"
+
+msgid "The drive was unplugged before it was finished. Plug it in again, and wait until Vatayana says it's done."
+msgstr "备份完成之前驱动器被拔出了。请重新插入，并等到 Vatayana 提示已完成。"
+
+msgid "One of the folders to copy isn't there any more. Open Backup in the Start menu and choose More settings."
+msgstr "要复制的某个文件夹已经不在了。请在开始菜单中打开“备份”，然后选择“更多设置”。"
+
+msgid "Details"
+msgstr "详细信息"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Use it"
+msgstr "使用"
+
+msgid "Vatayana is copying your files now. You can go on working."
+msgstr "Vatayana 正在复制你的文件。你可以继续工作。"
+
+msgid "Plug in a drive"
+msgstr "插入一个驱动器"
+
+msgid "An external disk or a big USB stick. It should have room for all your files."
+msgstr "移动硬盘或大容量 U 盘。它应能容纳你的所有文件。"
+
+msgid "Look again"
+msgstr "重新查找"
+
+msgid "Plug in the drive with your backup, and try again."
+msgstr "请插入存有备份的驱动器，然后重试。"
+
+msgid "Whose files?"
+msgstr "谁的文件？"
+
+msgid "The backup isn't set up yet"
+msgstr "备份尚未设置"
+
+msgid "Last time: {time}."
+msgstr "上次：{time}。"
+
+msgid "Use this drive for your backups."
+msgstr "用这个驱动器备份。"
+
+msgid "Then open Backup in the Start menu."
+msgstr "然后在开始菜单中打开“备份”。"
+
+msgid "Plug in {drive}, and it happens by itself."
+msgstr "插入 {drive}，备份就会自动进行。"
+
+msgid "Locked folder"
+msgstr "加锁的文件夹"
+
+msgid "Make a folder that only opens with a password of its own. You open and lock it with the vault icon at the right of the taskbar, behind the arrow. If that password is lost, so is what's inside."
+msgstr "创建一个只能用单独的密码打开的文件夹。用任务栏右侧箭头后面的保险库图标来打开和锁上它。如果忘记这个密码，里面的内容也就找不回来了。"
+
+msgid "Make one"
+msgstr "创建"
+
+msgid "Your recovery key"
+msgstr "你的恢复密钥"
+
+msgid "I've kept it somewhere outside this computer"
+msgstr "我已把它保存在这台电脑以外的地方"
+
+msgid "Write it down, print it or save it to a USB drive now. It's shown only this once, and this computer doesn't keep it. Anyone who has it and this computer can read your files, so don't keep the two together."
+msgstr "请现在就抄下来、打印出来或保存到 U 盘。它只显示这一次，这台电脑不会保留。同时拿到它和这台电脑的人可以读取你的文件，所以不要把两者放在一起。"
+
+msgid "Choose a USB drive"
+msgstr "选择一个 U 盘"
+
+msgid "This computer is encrypted"
+msgstr "这台电脑已加密"
+
+msgid "It asks for the disk password at every start. Without it, nobody can read what's on this disk, not even in another computer."
+msgstr "每次启动时都会要求输入磁盘密码。没有它，谁也读不到这个磁盘上的内容，装到另一台电脑上也不行。"
+
+msgid "Disk password"
+msgstr "磁盘密码"
+
+msgid "It isn't the password you sign in with. Forgotten? The recovery key works in the first box too. Other encrypted drives keep their own password."
+msgstr "它不是你的登录密码。忘记了？第一个框中也可以输入恢复密钥。其他加密的驱动器仍使用各自的密码。"
+
+msgid "Recovery key"
+msgstr "恢复密钥"
+
+msgid "48 digits that open the disk if you forget the disk password. Without either of the two, nobody can get your files back, so keep it outside this computer."
+msgstr "48 位数字，忘记磁盘密码时可以用它打开磁盘。如果两者都没有，谁也无法取回你的文件，所以请把它保存在这台电脑以外的地方。"
+
+msgid "For single folders"
+msgstr "只针对个别文件夹"
+
+msgid "This computer isn't encrypted"
+msgstr "这台电脑没有加密"
+
+msgid "Someone who takes it, or only its disk, can read your files without your password."
+msgstr "拿走电脑或只拿走磁盘的人，不需要你的密码就能读取你的文件。"
+
+msgid "Encrypt the whole computer"
+msgstr "加密整台电脑"
+
+msgid "That's only possible while installing, so Vatayana has to be installed again:"
+msgstr "只能在安装时进行，因此需要重新安装 Vatayana："
+
+msgid "1. Back up your files"
+msgstr "1. 备份你的文件"
+
+msgid "Installing deletes everything on the disk. Look at the backup before you go on."
+msgstr "安装会删除磁盘上的所有内容。继续之前请先检查备份。"
+
+msgid "Back up"
+msgstr "备份"
+
+msgid "2. Install again"
+msgstr "2. 重新安装"
+
+msgid "Start from the USB stick with Vatayana, choose Erase disk, and tick “Encrypt this computer”. Beside Windows, choose Replace a partition, and Vatayana's own."
+msgstr "从装有 Vatayana 的 U 盘启动，选择“抹除磁盘”，并勾选“加密这台电脑”。如果与 Windows 共存，请选择“取代一个分区”，并选中 Vatayana 自己的分区。"
+
+msgid "3. Get your files back"
+msgstr "3. 取回你的文件"
+
+msgid "Plug in the drive with the backup, and open Back up your files again."
+msgstr "插入存有备份的驱动器，再次打开“备份”。"
+
+msgid "Or only some files"
+msgstr "或只加密部分文件"
+
+msgid "That isn't the disk password. Nothing was changed."
+msgstr "这不是磁盘密码。没有做任何改动。"
+
+msgid "Type the disk password you have now first."
+msgstr "请先输入现在的磁盘密码。"
+
+msgid "The older recovery key couldn't be taken away, so it still works too."
+msgstr "无法移除旧的恢复密钥，所以它仍然有效。"
+
+msgid "Recovery key for {computer}"
+msgstr "{computer} 的恢复密钥"
+
+msgid "If you've forgotten the disk password, type these digits at the start-up question instead, with or without the spaces. Then open Encryption and choose a new disk password."
+msgstr "如果忘记了磁盘密码，请在启动时改为输入这些数字，有没有空格都可以。然后打开“加密”，设置新的磁盘密码。"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Save to a USB drive"
+msgstr "保存到 U 盘"
+
+msgid "Print"
+msgstr "打印"
+
+msgid "That's inside this computer, where you couldn't read the key when you need it. Choose a USB drive."
+msgstr "这个位置在这台电脑里面，需要密钥时你读不到它。请选择一个 U 盘。"
+
+msgid "Disk password now"
+msgstr "现在的磁盘密码"
+
+msgid "New disk password"
+msgstr "新的磁盘密码"
+
+msgid "The new one again"
+msgstr "再次输入新密码"
+
+msgid "Make a recovery key"
+msgstr "创建恢复密钥"
+
+msgid "Use at least 8 letters, digits or signs, without accents: others can't always be typed at start-up."
+msgstr "请使用至少 8 个英文字母、数字或符号：其他字符在启动时不一定能输入。"
+
+msgid "The two new passwords aren't the same."
+msgstr "两次输入的新密码不一致。"
+
+msgid "Close without keeping the key? You can't see it again, only make a new one."
+msgstr "不保存密钥就关闭吗？之后无法再次查看，只能创建新的。"
+
+msgid "The key couldn't be saved there."
+msgstr "无法把密钥保存到那里。"
+
+msgid "Saved as “{file}”. Remove the drive safely, and keep it away from this computer."
+msgstr "已保存为“{file}”。请安全移除 U 盘，并与这台电脑分开存放。"
+
+msgid "You made one on {date}. A new one replaces it."
+msgstr "你在 {date} 创建过一个。新的会取代它。"
+
+msgid "At the start-up question, the keyboard is set to: {layout}"
+msgstr "启动时输入密码所用的键盘布局：{layout}"
+
+msgid "That didn't work. The disk password you have still opens the disk."
+msgstr "操作没有成功。你现有的磁盘密码仍然可以打开磁盘。"
+
+msgid "The disk password is changed. The computer asks for the new one at the next start."
+msgstr "磁盘密码已更改。下次启动时，电脑会要求输入新密码。"
+
+msgid "Disk password:"
+msgstr "磁盘密码："
+
+msgid "That didn't open the disk. Disk password or recovery key:"
+msgstr "磁盘没有打开。请输入磁盘密码或恢复密钥："
+
+msgid "Encrypt this computer"
+msgstr "加密这台电脑"
+
+msgid "Disk password again"
+msgstr "再次输入磁盘密码"
+
+msgid "Type the same disk password in both boxes."
+msgstr "请在两个框中输入相同的磁盘密码。"
+
+msgid "This drive looks empty."
+msgstr "这个驱动器看起来是空的。"
+
+msgid "What would you like to do? Nothing is changed until you confirm it."
+msgstr "你想做什么？在你确认之前不会做任何改动。"
+
+msgid "To protect your files if this computer is lost or stolen, tick “Encrypt this computer” below. You then type a disk password at every start. Without it, nobody can get your files back."
+msgstr "为了在电脑丢失或被盗时保护你的文件，请勾选下面的“加密这台电脑”。之后每次启动都要输入磁盘密码。没有它，谁也无法取回你的文件。"
+
+msgid "%1 is on this drive."
+msgstr "%1 在这个驱动器上。"
+
+msgid "This drive already has a system on it."
+msgstr "这个驱动器上已经有一个系统。"
+
+msgid "This drive has several systems on it."
+msgstr "这个驱动器上有多个系统。"
+
+msgid "This wouldn't start"
+msgstr "这样将无法启动"
+
+msgid "Go back and change this first:"
+msgstr "请返回并先更改这一项："
+
+msgid "%1 uses %2, and the computer can't start from that. Make a separate partition for %3, without encryption, with one of these: %4."
+msgstr "%1 使用的是 %2，电脑无法从那里启动。请为 %3 创建一个单独的分区，不要加密，并使用以下其中一种：%4。"
+
+msgid "If you go on without it, this computer won't start."
+msgstr "如果不改就继续，这台电脑将无法启动。"
+
+msgid "Copy your files to a drive, and get them back"
+msgstr "把文件复制到驱动器，并取回它们"
+
+msgid "Protect the files on this computer if it's lost or stolen"
+msgstr "在电脑丢失或被盗时保护里面的文件"
+
+msgid "Enter the password you sign in with, to change how the encrypted disk opens"
+msgstr "输入你的登录密码，以更改加密磁盘的打开方式"
+
+msgid "Files from Windows"
+msgstr "来自 Windows 的文件"
+
+msgid "Copy your documents, pictures and bookmarks from the Windows drive."
+msgstr "从 Windows 驱动器复制你的文档、图片和书签。"
+
+msgid "Some files or folders belong to OneDrive, and only OneDrive can open them. Get those with OneDrive in Files, or from onedrive.com."
+msgstr "有些文件或文件夹由 OneDrive 管理，只有 OneDrive 能打开。请用“文件管理器中的 OneDrive”或在 onedrive.com 获取。"
+
+msgid "Copy your documents, pictures, music, videos, desktop, downloads and bookmarks from Windows. The Windows drive is only read, and nothing you have here is replaced. Passwords aren't copied. You may be asked for your password to open the drive."
+msgstr "从 Windows 复制你的文档、图片、音乐、视频、桌面、下载和书签。Windows 驱动器只会被读取，你在这里的内容不会被替换。密码不会复制。打开驱动器时可能会要求输入你的密码。"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Copying your files. You can go on working."
+msgstr "正在复制你的文件。你可以继续工作。"
+
+msgid "Look at your files"
+msgstr "查看你的文件"
+
+msgid "They open in Files."
+msgstr "在文件管理器中打开。"
+
+msgid "No Windows drive found"
+msgstr "未找到 Windows 驱动器"
+
+msgid "Plug in the disk with your Windows files."
+msgstr "请插入存有 Windows 文件的磁盘。"
+
+msgid "Nobody's files were found on this drive. You can look yourself in Files."
+msgstr "在这个驱动器上没有找到任何人的文件。你可以自己在文件管理器中查看。"
+
+msgid "That isn't enough room. Copy the most important folders yourself, in Files."
+msgstr "空间不够。请自己在文件管理器中复制最重要的文件夹。"
+
+msgid "(from Windows)"
+msgstr "（来自 Windows）"
+
+msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
+msgstr "Windows 已锁定这个驱动器，所以无法在这里读取。请启动 Windows 并关闭设备加密或 BitLocker，或在那里把文件复制到 U 盘。"
+
+msgid "{count} files, {size} GB. There's room for {free} GB."
+msgstr "{count} 个文件，{size} GB。可用空间 {free} GB。"
+
+msgid "{count} files were copied. They're in the same folders as in Windows."
+msgstr "已复制 {count} 个文件。它们所在的文件夹与 Windows 中相同。"
+
+msgid "This computer is full, so not everything was copied."
+msgstr "这台电脑已满，所以没有全部复制。"
+
+msgid "You stopped it. Start again to copy the rest: what's here already isn't copied twice."
+msgstr "你停止了复制。重新开始即可复制其余文件：已在这里的不会重复复制。"
+
+msgid "Stop copying?"
+msgstr "要停止复制吗？"
+
+msgid "Windows drive"
+msgstr "Windows 驱动器"
+
+msgid "Look for your files on this drive."
+msgstr "在这个驱动器上查找你的文件。"
+
+msgid "The drive couldn't be opened. Start Windows, shut it down properly, and try again."
+msgstr "无法打开驱动器。请启动 Windows 并正常关机，然后重试。"
+
+msgid "Copy these files to your own folders here."
+msgstr "把这些文件复制到你在这里的文件夹中。"
+
+msgid "Your bookmarks are in Documents, as “{file}”. To get them into Firefox, press Ctrl+Shift+O there, then Import and Backup, and Import Bookmarks from HTML."
+msgstr "你的书签在“文档”中，文件名为“{file}”。要导入 Firefox，请在其中按 Ctrl+Shift+O，然后选择“导入和备份”和“从 HTML 文件导入书签”。"
+
+msgid "Bookmarks from Windows"
+msgstr "来自 Windows 的书签"
+
+msgid "Files that couldn't be read: {count}"
+msgstr "无法读取的文件数：{count}"
+
+msgid "Copy your files and bookmarks from a Windows drive"
+msgstr "从 Windows 驱动器复制文件和书签"

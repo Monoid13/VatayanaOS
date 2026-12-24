@@ -54,10 +54,17 @@ grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the in
 has "Vatayana's icons are there" usr/share/icons/Vatayana/scalable/apps/vatayana-word.svg
 none "every setting has its own picture" "$(for t in Vatayana Vatayana-Dark; do l=$ROOT/usr/share/icons/$t/scalable/links; [ -n "$(find "$l" -type l -print -quit 2>/dev/null)" ] || echo "no links in $t"; find "$l" -xtype l 2>/dev/null; done)"
 grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "the everyday apps have plain names" $?
+for pair in "org.kde.dolphin;File Explorer" "systemsettings;Control Panel" "org.kde.plasma-systemmonitor;Ctrl+Alt+Del" "org.kde.kwrite;Notepad" "org.kde.okular;Okular" "org.kubuntu.driver-manager;Device Manager"; do
+    grep -q "^Keywords=.*;${pair#*;};\|^Keywords=${pair#*;};" "$ROOT/usr/local/share/applications/${pair%%;*}.desktop"; check "search finds ${pair#*;}" $?
+done
+none "everything under Where is it? can be opened" "$(sed -n '/^WHERE = \[/,/^\]/s/.*, ("\([a-z-]*\)".*/\1/p' "$ROOT/usr/bin/vatayana-welcome" | grep -vx safety | while read -r p; do [ -e "$ROOT/usr/bin/$p" ] || echo "$p"; done)"
+has "Wi-Fi can be chosen from Welcome" usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/org.kde.plasma.networkmanagement.so
+[ -n "$(find "$ROOT/usr/lib" -name 'libfuse.so.2*')" ]; check "older AppImage files can be opened" $?
+grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana.go-back.policy"; check "password boxes speak the person's language" $?
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
 has "Vatayana updates itself" etc/systemd/system/timers.target.wants/vatayana-update.timer
 none "the list for updates matches the files" "$(cd "$ROOT" && sha256sum --quiet -c usr/share/vatayana/manifest 2>&1)"
@@ -82,6 +89,19 @@ none "every language that can be added has its locale and its keyboard" "$(grep 
     base=${locale%@*}; case $locale in *@*) at=@${locale#*@} ;; *) at= ;; esac
     grep -qE "^$base(\.UTF-8)?$at UTF-8" "$ROOT/usr/share/i18n/SUPPORTED" && grep -qE "^  ${keys%:*} " "$ROOT/usr/share/X11/xkb/rules/evdev.lst" &&
     { [ "$keys" = "${keys#*:}" ] || grep -qE "^  ${keys#*:} +${keys%:*}: " "$ROOT/usr/share/X11/xkb/rules/evdev.lst"; } || echo "$code"; done)"
+has "a drive is offered for backups when it's plugged in" usr/lib/udev/rules.d/90-vatayana-backup.rules
+has "backups go on by themselves" etc/systemd/user/timers.target.wants/vatayana-backup-check.timer
+[ -x "$ROOT/usr/bin/kup-daemon" ] && [ -x "$ROOT/usr/bin/kup-filedigger" ] && [ -x "$ROOT/usr/bin/bup" ]; check "files can be backed up and brought back" $?
+conf=$ROOT/etc/calamares/modules/partition.conf
+awk '/"vatayana_boot"/ { b = 1 } b && /noEncrypt: true/ { n = 1 } b && /onlyPresentWithEncryption: true/ { o = 1 } /"vatayana"$/ { exit } END { exit !(b && n && o) }' "$conf"; check "an encrypted system gets its own /boot that isn't encrypted" $?
+[ "$(grep -c '^directoryFilesystemRestrictions:' "$conf")" = 1 ] && grep -q 'directory: "/boot"' "$conf"; check "the installer warns about an encrypted system without its own /boot" $?
+! grep -q '^preCheckEncryption: *true' "$conf" && ! grep -q '^enableLuksAutomatedPartitioning: *false' "$conf"; check "encryption is offered, and not ticked" $?
+none "the installer explains encryption in every language" "$(for l in en de es fr zh_CN; do [ -s "$ROOT/usr/share/calamares/lang/calamares_$l.qm" ] || echo "$l"; done)"
+LC_ALL=C grep -qa 'En&crypt system' "$ROOT/usr/lib/x86_64-linux-gnu/calamares/modules/partition/libcalamares_viewmodule_partition.so" &&
+    LC_ALL=C grep -qa 'This storage device has %1 on it. What would you like to do?<br/>You will be able' "$ROOT/usr/lib/x86_64-linux-gnu/calamares/modules/partition/libcalamares_viewmodule_partition.so"; check "the installer still says what we translate" $?
+[ -x "$ROOT/usr/share/initramfs-tools/hooks/vatayana-disk-password" ] && [ -x "$ROOT/usr/share/initramfs-tools/hooks/cryptroot" ] && [ -x "$ROOT/usr/lib/cryptsetup/askpass" ]; check "the disk password is asked for in plain words" $?
+has "files can be copied from Windows" usr/bin/vatayana-from-windows
+none "folders can be locked" "$(for f in usr/bin/gocryptfs usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/plasmavault.so usr/bin/dbus-send; do [ -e "$ROOT/$f" ] || echo "$f"; done)"
 page=$ROOT/usr/share/plasma/systemsettings/externalmodules/vatayana-languages.desktop
 [ -x "$ROOT$(sed -n 's|^Exec=|/usr/bin/|p' "$page")" ] && grep -q '^Name\[zh_CN\]=' "$page" &&
     grep -qx "X-KDE-System-Settings-Category=$(sed -n 's/^X-KDE-System-Settings-Parent-Category=//p' "$page")" "$ROOT"/usr/share/systemsettings/categories/*.desktop &&

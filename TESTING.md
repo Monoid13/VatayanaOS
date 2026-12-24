@@ -13,7 +13,8 @@ Results count only for the build named here. Mark each line **passed**, **failed
 | Start with Secure Boot on, also after installing | not yet |
 | Try it without installing: stays awake, changes no disk | not yet |
 | Install to an empty disk without internet, start without the ISO | not yet |
-| Install with disk encryption, unlock, restart | not yet |
+| Install with **Encrypt this computer**, unlock, restart. Also with a French or German keyboard, and beside a stand-in Windows | not yet |
+| Divide the disk by hand with an encrypted `/` and no `/boot`: the installer says that it wouldn't start | not yet |
 | Install to an external drive: internal disk unchanged, starts from the drive alone | not yet |
 | Cancel the installer: disk unchanged | not yet |
 
@@ -24,6 +25,7 @@ Results count only for the build named here. Mark each line **passed**, **failed
 | Install beside a stand-in Windows, its files unchanged | not yet |
 | Start each from the menu, and Restart into Windows | not yet |
 | A disk locked with BitLocker, and a Windows that is only half shut down | not yet |
+| **Files from Windows** beside a stand-in Windows: asks for the password, copies, leaves the drive unchanged | not yet |
 | A real Windows | not yet: needs a real computer |
 
 ## 3. Signing in and safety
@@ -43,7 +45,9 @@ Results count only for the build named here. Mark each line **passed**, **failed
 | Switched off in the middle of an update, then started again | not yet |
 | Undo, and the undone version stays away | not yet |
 | Make a restore point and go back to it | not yet |
-| Back up files, delete them, bring them back | not yet |
+| Plug in an empty drive: asked once, backs up. Delete and change files, bring them back | not yet |
+| Encryption: change the disk password, make a recovery key, start with each | not yet |
+| Make a locked folder, lock and open it | not yet |
 
 ## 5. Languages
 

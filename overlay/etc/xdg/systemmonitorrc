@@ -1,0 +1,3 @@
+# Task Manager opens with the list of apps, each with a button to end it. (KDE would show graphs first.)
+[General]
+startPage=applications.page

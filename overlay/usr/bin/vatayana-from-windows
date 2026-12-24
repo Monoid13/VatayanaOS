@@ -1,0 +1,389 @@
+#!/usr/bin/python3
+"""Copies someone's files and bookmarks from a Windows drive. The drive is opened only to read, and nothing here is overwritten."""
+import html
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PyQt6.QtCore import QStandardPaths, Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _, action, heading, meanwhile, page, start, words  # noqa: E402
+
+DISKS = "org.freedesktop.UDisks2"
+WHERE = QStandardPaths.StandardLocation
+# Windows keeps these names in every language, and only shows other ones.
+FOLDERS = {"Documents": WHERE.DocumentsLocation, "Pictures": WHERE.PicturesLocation, "Music": WHERE.MusicLocation,
+           "Videos": WHERE.MoviesLocation, "Desktop": WHERE.DesktopLocation, "Downloads": WHERE.DownloadLocation}
+NOT_PEOPLE = {"public", "default", "default user", "all users", "defaultapppool"}
+USELESS = re.compile(r"desktop\.ini$|thumbs\.db$|~\$.*|.*\.lnk$", re.I)     # shortcuts lead to Windows programs
+# ntfs-3g shows a file that OneDrive looks after like this, whether it's on the disk or only online.
+ONEDRIVE = re.compile(r"unsupported reparse tag 0x9000.01a$", re.I)
+OTHER = re.compile(r"unsupported reparse tag ", re.I)
+SPARE = 2e9                             # room that stays free
+
+
+class Problem(Exception):
+    """Something to tell the person, in their language."""
+
+
+def windows_drives():
+    """All drives that Windows could be on, as lsblk describes them. It needs no password."""
+    found = subprocess.run(["lsblk", "--json", "--bytes", "--output", "PATH,FSTYPE,LABEL,SIZE,MOUNTPOINT"], capture_output=True, text=True)
+
+    def inside(devices):
+        for device in devices:
+            yield device
+            yield from inside(device.get("children", []))
+    return [d for d in inside(json.loads(found.stdout or "{}").get("blockdevices", [])) if d["fstype"] in ("ntfs", "BitLocker")]
+
+
+def disk_service(device, what, *options):
+    done = subprocess.run(["busctl", "--system", "--json=short", "--timeout=600", "call", DISKS,
+                           "/org/freedesktop/UDisks2/block_devices/" + re.sub(r"[^A-Za-z0-9]", lambda c: f"_{ord(c[0]):02x}", Path(device).name),
+                           DISKS + ".Filesystem", what, "a{sv}", *options], capture_output=True, text=True)
+    return json.loads(done.stdout)["data"] if done.returncode == 0 and done.stdout.strip() else None
+
+
+def people_on(top):
+    """Everyone with files on this Windows drive."""
+    try:
+        users = next(entry for entry in Path(top).iterdir() if entry.name.lower() == "users" and entry.is_dir())
+        return sorted((entry for entry in users.iterdir() if entry.name.lower() not in NOT_PEOPLE and not entry.is_symlink()
+                       and entry.is_dir() and any((entry / folder).is_dir() or (entry / folder).is_symlink() for folder in FOLDERS)),
+                      key=lambda entry: entry.name.lower())
+    except (OSError, StopIteration):
+        return []
+
+
+def look_over(person):
+    """What there is to copy: (folder, path inside it, size), and how many files OneDrive keeps, and can't be read at all."""
+    files, online, unreadable = [], 0, 0
+
+    def trouble(_problem):
+        nonlocal unreadable
+        unreadable += 1
+
+    def look_at_link(path):
+        nonlocal online, unreadable
+        try:
+            leads = os.readlink(path)
+        except OSError:
+            leads = "unsupported reparse tag "
+        if ONEDRIVE.match(leads):
+            online += 1
+        elif OTHER.match(leads):
+            unreadable += 1
+        # Other links, like My Music inside Documents, lead to what is copied anyway.
+
+    # Windows often keeps Documents, Pictures and the desktop inside OneDrive.
+    for folder in [*FOLDERS, *(entry.name for entry in person.glob("OneDrive*"))]:
+        top = person / folder
+        if top.is_symlink():
+            look_at_link(top)
+            continue
+        for here, inside, names in os.walk(top, onerror=trouble):
+            for name in [*inside, *names]:
+                path = Path(here, name)
+                if path.is_symlink():
+                    look_at_link(path)
+                elif name in names and not USELESS.match(name):
+                    try:
+                        files.append((folder, path.relative_to(top), path.stat().st_size))
+                    except OSError:
+                        unreadable += 1
+    return files, online, unreadable
+
+
+def fitting(name, more=""):
+    """The name with `more` before its ending, no longer than Linux allows. Chinese letters count three times."""
+    stem, ending = os.path.splitext(name)
+    if len(ending.encode()) > 40:
+        stem, ending = name, ""
+    room = 255 - len((more + ending).encode())
+    return stem.encode()[:room].decode(errors="ignore") + more + ending
+
+
+def the_same(one, other):
+    a, b = one.stat(), other.stat()
+    return a.st_size == b.st_size and abs(a.st_mtime - b.st_mtime) < 2
+
+
+def copy(source, place, stopped):
+    """Copy one file. What's there already stays: the new one gets a longer name, unless it's the same file."""
+    for number in range(1, 1000):
+        more = "" if number == 1 else " " + _("(from Windows)") + ("" if number == 2 else f" {number - 1}")
+        wanted = place.with_name(fitting(place.name, more))
+        if not os.path.lexists(wanted):
+            break
+        if wanted.is_file() and the_same(source, wanted):
+            return
+    place.parent.mkdir(parents=True, exist_ok=True)
+    part = place.parent / ".vatayana-copying"
+    part.unlink(missing_ok=True)
+    try:
+        with source.open("rb") as old, part.open("xb") as new:
+            while piece := old.read(1 << 20):
+                if stopped():
+                    return
+                new.write(piece)
+        times = source.stat()
+        os.utime(part, ns=(times.st_atime_ns, times.st_mtime_ns))
+        os.link(part, wanted)           # it never replaces a file, not even one made this very moment
+    finally:
+        part.unlink(missing_ok=True)
+
+
+# Bookmarks, as the page that every browser can read
+
+def from_chrome(file):
+    def lines(entry):
+        if entry.get("type") == "folder":
+            yield entry.get("name", ""), None
+            for child in entry.get("children", []):
+                yield from lines(child)
+            yield None, None
+        elif entry.get("type") == "url":
+            yield entry.get("name", ""), entry.get("url", "")
+    for root in json.loads(file.read_text(encoding="utf-8")).get("roots", {}).values():
+        if isinstance(root, dict) and root.get("children"):
+            yield from lines(root)
+
+
+def from_firefox(file):
+    with tempfile.TemporaryDirectory() as folder:       # Firefox's file can only be opened where writing is possible
+        for part in (file, file.with_name(file.name + "-wal")):
+            if part.exists():
+                shutil.copyfile(part, Path(folder, part.name))
+        with sqlite3.connect(Path(folder, file.name)) as base:
+            rows = base.execute("SELECT b.id, b.parent, b.type, b.title, p.url, b.guid FROM moz_bookmarks b LEFT JOIN moz_places p ON b.fk = p.id "
+                                "ORDER BY b.parent, b.position").fetchall()
+        base.close()
+    inside = {}
+    for row in rows:
+        inside.setdefault(row[1], []).append(row)
+
+    def lines(parent):
+        for number, _parent, kind, title, url, guid in inside.get(parent, []):
+            if kind == 2 and guid != "tags________":
+                if inside.get(number):
+                    yield title or "", None
+                    yield from lines(number)
+                    yield None, None
+            elif kind == 1 and url and not url.startswith("place:"):
+                yield title or url, url
+    yield from lines(next(number for number, parent, *_rest in rows if not parent))
+
+
+BROWSERS = [("Edge", "Local/Microsoft/Edge/User Data/*/Bookmarks", from_chrome),
+            ("Chrome", "Local/Google/Chrome/User Data/*/Bookmarks", from_chrome),
+            ("Firefox", "Roaming/Mozilla/Firefox/Profiles/*/places.sqlite", from_firefox)]
+
+
+def bookmarks(person):
+    """Everyone's own browser: the lines of the page, and how many bookmarks are in it."""
+    found, count = [], 0
+    for name, files, read in BROWSERS:
+        for file in sorted((person / "AppData").glob(files)):
+            try:
+                lines = list(read(file))
+            except (OSError, ValueError, AttributeError, TypeError, StopIteration, sqlite3.Error):
+                continue
+            here = sum(url is not None for _title, url in lines)
+            if here:
+                count += here
+                found += [(name, None), *lines, (None, None)]
+    return found, count
+
+
+def bookmark_page(lines):
+    text = ['<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<DL><p>']
+    for title, url in lines:
+        text.append("</DL><p>" if title is None else f"<DT><H3>{html.escape(title)}</H3>\n<DL><p>" if url is None else
+                    f'<DT><A HREF="{html.escape(url)}">{html.escape(title)}</A>')
+    return "\n".join([*text, "</DL><p>", ""])
+
+
+class Copying(QThread):
+    went_on = pyqtSignal(int)
+
+    def __init__(self, person, files):
+        super().__init__()
+        self.person, self.files = person, files
+        self.copied, self.failed, self.full, self.marks = 0, [], False, 0
+        self.stop = False
+
+    def run(self):
+        done, total = 0, sum(size for *_which, size in self.files) or 1
+        try:
+            lines, self.marks = bookmarks(self.person)
+            if lines:
+                with tempfile.TemporaryDirectory() as folder:
+                    made = Path(folder, "bookmarks.html")
+                    made.write_text(bookmark_page(lines), encoding="utf-8")
+                    os.utime(made, (0, 0))              # so it counts as the same one next time
+                    copy(made, Path(QStandardPaths.writableLocation(WHERE.DocumentsLocation), _("Bookmarks from Windows") + ".html"), lambda: self.stop)
+        except OSError:
+            self.marks = 0
+        for folder, name, size in self.files:
+            if self.stop:
+                return
+            top = Path(QStandardPaths.writableLocation(FOLDERS.get(folder, WHERE.DocumentsLocation)))
+            place = (top if folder in FOLDERS else top / folder).joinpath(*map(fitting, name.parts))
+            try:
+                copy(self.person / folder / name, place, lambda: self.stop)
+                self.copied += not self.stop
+            except OSError as problem:
+                if problem.errno in (28, 122):          # no room left, or no more allowed
+                    self.full = True
+                    return
+                self.failed.append(f"{folder}/{name}")
+            done += size
+            self.went_on.emit(int(done * 1000 / total))
+
+
+class FromWindows(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("Files from Windows"))
+        self.resize(720, 520)
+        self.whole = QVBoxLayout(self)
+        self.whole.setContentsMargins(0, 0, 0, 0)
+        self.shown = self.job = None
+        self.opened = []                # what was opened here, and is closed again
+        self.choose_drive()
+
+    def show_page(self, *widgets):
+        new = page(heading("Files from Windows"), *widgets)
+        if self.shown:
+            self.whole.removeWidget(self.shown)
+            self.shown.deleteLater()
+        self.shown = new
+        self.whole.addWidget(new)
+
+    def choose_drive(self):
+        lines = [words("Copy your documents, pictures, music, videos, desktop, downloads and bookmarks from Windows. The Windows drive is only "
+                       "read, and nothing you have here is replaced. Passwords aren't copied. You may be asked for your password to open the drive.")]
+        for drive in windows_drives():
+            name = f"{drive['label'] or _('Windows drive')}, {int(drive['size']) / 1e9:.0f} GB"
+            if drive["fstype"] == "BitLocker":
+                lines.append(action("security-high", name, "Windows has locked this drive, so it can't be read here. Start Windows and switch off device "
+                                    "encryption or BitLocker, or copy your files to a USB drive there."))
+            elif int(drive["size"]) > 5e9:              # the small ones only help Windows to start
+                lines.append(action("vatayana-windows", name, "Look for your files on this drive.", "Look", lambda _on, drive=drive: self.look(drive)))
+        if len(lines) == 1:
+            lines.append(action("drive-harddisk", "No Windows drive found", "Plug in the disk with your Windows files.", "Look again", self.choose_drive))
+        self.show_page(*lines)
+
+    def look(self, drive):
+        def look():
+            top = drive["mountpoint"]
+            if not top:
+                answer = disk_service(drive["path"], "Mount", "1", "options", "s", "ro")
+                if not answer:
+                    raise Problem(_("The drive couldn't be opened. Start Windows, shut it down properly, and try again."))
+                top = answer[0]
+                self.opened.append(drive["path"])
+                drive["mountpoint"] = top
+            return people_on(top)
+        try:
+            people = meanwhile(self, look)
+        except Problem as problem:
+            QMessageBox.warning(self, _("Files from Windows"), str(problem))
+            return
+        if not people:
+            QMessageBox.information(self, _("Files from Windows"), _("Nobody's files were found on this drive. You can look yourself in Files."))
+            return
+        self.show_page(words("Whose files?"), *(action("user-identity", person.name, _("Copy these files to your own folders here."), "Choose",
+                                                       lambda _on, person=person: self.ask(person)) for person in people))
+
+    def ask(self, person):
+        files, online, unreadable = meanwhile(self, lambda: look_over(person))
+        size = sum(size for *_which, size in files)
+        free = shutil.disk_usage(Path.home()).free
+        about = [_("{count} files, {size} GB. There's room for {free} GB.").format(
+            count=f"{len(files):n}", size=f"{size / 1e9:.1f}", free=f"{max(0, free - SPARE) / 1e9:.1f}")]
+        if online:
+            about.append(self.about_onedrive())
+        if size + SPARE > free:
+            about.append(_("That isn't enough room. Copy the most important folders yourself, in Files."))
+            QMessageBox.warning(self, _("Files from Windows"), "\n\n".join(about))
+            return
+        box = QMessageBox(QMessageBox.Icon.Question, _("Files from Windows"), "\n\n".join(about), parent=self)
+        go = box.addButton(_("Copy"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(_("Not now"), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() is go:
+            self.copy(person, files, online, unreadable)
+
+    @staticmethod
+    def about_onedrive():
+        return _("Some files or folders belong to OneDrive, and only OneDrive can open them. Get those with OneDrive in Files, or from onedrive.com.")
+
+    def copy(self, person, files, online, unreadable):
+        bar = QProgressBar(maximum=1000)
+        stop = QPushButton(_("Stop"))
+        self.job = Copying(person, files)
+        self.job.went_on.connect(bar.setValue)
+        self.job.finished.connect(lambda: self.finished(online, unreadable))
+        stop.clicked.connect(self.stop)
+        self.show_page(words("Copying your files. You can go on working."), bar, stop)
+        self.awake = subprocess.Popen(["systemd-inhibit", "--what=sleep:idle", "--who=Vatayana", "--why=Copying files", "cat"], stdin=subprocess.PIPE,
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.job.start()
+
+    def stop(self):
+        self.job.stop = True
+
+    def finished(self, online, unreadable):
+        self.awake.stdin.close()
+        self.awake.wait()
+        job, self.job = self.job, None
+        job.wait()
+        lines = [_("{count} files were copied. They're in the same folders as in Windows.").format(count=f"{job.copied:n}")]
+        if job.stop or job.full:
+            lines.insert(0, _("This computer is full, so not everything was copied.") if job.full else
+                         _("You stopped it. Start again to copy the rest: what's here already isn't copied twice."))
+        if job.marks:
+            lines.append(_("Your bookmarks are in Documents, as “{file}”. To get them into Firefox, press Ctrl+Shift+O there, then Import and "
+                           "Backup, and Import Bookmarks from HTML.").format(file=_("Bookmarks from Windows") + ".html"))
+        if online:
+            lines.append(self.about_onedrive())
+        if job.failed or unreadable:
+            lines.append(_("Files that couldn't be read: {count}").format(count=f"{len(job.failed) + unreadable:n}") + "\n" + "\n".join(job.failed[:10]))
+        self.show_page(words("\n\n".join(lines)), action("system-file-manager", "Look at your files", "They open in Files.", "Open",
+                                                         lambda: start("dolphin", str(Path.home()))))
+
+    def closeEvent(self, event):
+        if self.job:
+            if QMessageBox.question(self, _("Files from Windows"), _("Stop copying?")) != QMessageBox.StandardButton.Yes:
+                event.ignore()
+                return
+            if self.job:
+                self.job.stop = True
+                self.job.wait()
+        for device in self.opened:
+            disk_service(device, "Unmount", "0")
+        event.accept()
+
+
+def main():
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName(_("Files from Windows"))
+    app.setDesktopFileName("vatayana-from-windows")
+    app.setWindowIcon(QIcon.fromTheme("vatayana-windows"))
+    window = FromWindows()
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

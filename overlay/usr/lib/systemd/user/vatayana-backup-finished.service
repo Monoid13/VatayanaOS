@@ -1,0 +1,8 @@
+[Unit]
+Description=Say how a backup went
+# Otherwise a few changes in a row would switch the watching off.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/vatayana-backup --finished

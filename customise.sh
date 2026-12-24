@@ -88,75 +88,7 @@ if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa h
 fi
 
 echo "-- Plain names for the everyday apps"
-# "Files" says more than "Dolphin". These copies are found before the originals, so updates don't
-# undo them. Searching for the old name still works.
-mkdir -p /usr/local/share/applications
-while IFS='|' read -r app name zh es fr de; do
-    original=/usr/share/applications/$app.desktop
-    [ -f "$original" ] || { echo "No $original to rename" >&2; exit 1; }
-    old=$(sed -n 's/^Name=//p' "$original" | head -1)
-    awk -v name="$name" -v old="$old" -v names="[zh_CN]=$zh|[es]=$es|[fr]=$fr|[de]=$de" '
-        /^\[/ { main = ($0 == "[Desktop Entry]"); print; if (main) print "X-KDE-Keywords=" old; next }
-        main && /^Name=/ { print "Name=" name; n = split(names, all, "|"); for (i = 1; i <= n; i++) print "Name" all[i]; next }
-        main && /^Name\[(en|zh_CN|es|fr|de)/ { next }
-        main && /^X-KDE-Keywords=/ { next }
-        main && /^Keywords=/ { sub(/^Keywords=/, "Keywords=" old ";"); keywords = 1 }
-        { print }' "$original" > "/usr/local/share/applications/$app.desktop"
-done <<'NAMES'
-org.kde.dolphin|Files|文件|Archivos|Fichiers|Dateien
-org.kde.discover|App Store|应用商店|Tienda de aplicaciones|Boutique d'applications|App Store
-systemsettings|Settings|设置|Configuración|Paramètres|Einstellungen
-org.kde.kcalc|Calculator|计算器|Calculadora|Calculatrice|Rechner
-org.kde.konsole|Terminal|终端|Terminal|Terminal|Terminal
-org.kde.kwrite|Text Editor|文本编辑器|Editor de texto|Éditeur de texte|Texteditor
-org.kde.gwenview|Photos|照片|Fotos|Photos|Fotos
-org.kde.okular|PDF Reader|PDF 阅读器|Lector de PDF|Lecteur PDF|PDF-Reader
-org.kde.spectacle|Snipping Tool|截图工具|Recortes|Outil Capture d'écran|Snipping Tool
-org.kde.elisa|Music|音乐|Música|Musique|Musik
-org.kde.haruna|Videos|视频|Vídeos|Vidéos|Videos
-org.kde.ark|Zip Files|压缩文件|Archivos ZIP|Fichiers ZIP|ZIP-Dateien
-org.kde.kdeconnect.app|Phone Connect|手机连接|Conectar el móvil|Connexion au téléphone|Handy verbinden
-org.kde.partitionmanager|Disks|磁盘|Discos|Disques|Datenträger
-timeshift-gtk|Restore Points|还原点|Puntos de restauración|Points de restauration|Wiederherstellungspunkte
-org.kde.kclock|Clock|时钟|Reloj|Horloge|Uhr
-org.kde.kamoso|Camera|相机|Cámara|Appareil photo|Kamera
-org.kde.filelight|Disk Space|磁盘空间|Espacio en disco|Espace disque|Speicherplatz
-org.kde.kcolorchooser|Colour Picker|取色器|Selector de color|Pipette à couleurs|Farbwähler
-org.kde.kcharselect|Character Map|字符映射表|Mapa de caracteres|Table des caractères|Zeichentabelle
-org.kde.kinfocenter|System Information|系统信息|Información del sistema|Informations système|Systeminformationen
-org.kde.kwalletmanager|Saved Passwords|已保存的密码|Contraseñas guardadas|Mots de passe enregistrés|Gespeicherte Passwörter
-org.kde.kdeconnect.sms|Text Messages|短信|Mensajes de texto|SMS|SMS
-org.kde.skanpage|Scanner|扫描仪|Escáner|Scanner|Scanner
-org.kde.qrca|QR Code Scanner|二维码扫描|Lector de códigos QR|Lecteur de QR codes|QR-Code-Scanner
-org.kde.plasma.emojier|Emoji|表情符号|Emojis|Émojis|Emojis
-org.remmina.Remmina|Remote Desktop|远程桌面|Escritorio remoto|Bureau à distance|Remotedesktop
-NAMES
-# Tools for experts and leftovers from Kubuntu. They still work, but don't crowd the Start menu.
-while read -r app; do
-    original=/usr/share/applications/$app.desktop
-    [ -f "$original" ] || continue
-    awk '/^NoDisplay=/ { next } { print } $0 == "[Desktop Entry]" { print "NoDisplay=true" }' "$original" > "/usr/local/share/applications/$app.desktop"
-done <<'HIDDEN'
-apport-kde
-calamares
-calamares-launch-oem
-htop
-im-config
-info
-kde_wacom_tabletfinder
-org.fcitx.Fcitx5
-org.kde.drkonqi.coredump.gui
-org.kde.kate
-org.kde.khelpcenter
-org.kde.kmenuedit
-org.kde.ksystemlog
-org.kfocus.web.howtos
-org.kubuntu.manage-software
-org.kubuntu.restore-desktop-links
-org.kubuntu.web.home
-synaptic
-vim
-HIDDEN
+/usr/libexec/vatayana/plain-names install
 
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana

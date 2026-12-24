@@ -1,0 +1,10 @@
+[Unit]
+Description=See whether it's time for a backup
+ConditionUser=!@system
+
+[Timer]
+OnStartupSec=4min
+OnCalendar=0/6:20
+
+[Install]
+WantedBy=timers.target

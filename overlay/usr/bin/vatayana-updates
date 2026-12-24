@@ -9,13 +9,15 @@ from pathlib import Path
 
 from PyQt6.QtCore import QLocale, QProcess, QTimer
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, row, start, version, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, row, start, version, words  # noqa: E402
 
 STATE = Path("/run/vatayana-updates")
 LAST = Path("/var/lib/vatayana/updated")
+BEFORE = Path("/var/lib/vatayana/previous")             # vatayana-update keeps the version before here
+UNDONE = Path("/var/lib/vatayana/undone-versions")      # and writes down here which one someone went back from
 STEPS = {"system": "Updating the system…", "apps": "Updating apps…", "vatayana": "Updating Vatayana…"}
 RESTART = Path("/run/reboot-required")
 NEARLY_OVER = date(2029, 1, 1)          # Kubuntu 26.04 gets fixes until April 2029
@@ -48,7 +50,8 @@ class Updates(QWidget):
             action("vatayana-welcome", _("Vatayana {version}").format(version=version()),
                    "The Start menu, looks and apps like this one are checked every day."),
             action("plasmadiscover", "Choose updates one by one", "See each update in the App Store, and what it changes.", "Open",
-                   lambda: start("plasma-discover", "--mode", "update"))))
+                   lambda: start("plasma-discover", "--mode", "update")),
+            *self.going_back()))
         self.job = None
         self.count = QProcess(self)                     # how many are waiting, without needing a password
         self.count.finished.connect(self.counted)
@@ -56,6 +59,28 @@ class Updates(QWidget):
         self.timer = QTimer(self, interval=1500)
         self.timer.timeout.connect(self.look)
         self.look()
+
+    def going_back(self):
+        if BEFORE.is_dir():
+            return [heading("If an update made something worse", 13),
+                    action("edit-undo", "Go back to the Vatayana from before",
+                           "For the Start menu, looks and apps like this one. Your own files and settings stay.", "Go back",
+                           lambda: self.change("--undo"))]
+        if UNDONE.exists() and UNDONE.read_text().strip():
+            return [heading("You went back to an earlier Vatayana", 13),
+                    action("vatayana-updates", "Install the newest one after all", "Otherwise, the next one installs itself as usual.",
+                           "Install", lambda: self.change("--again"))]
+        return []
+
+    def change(self, how):
+        code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/bin/vatayana-update", how], capture_output=True).returncode)
+        if code == 0:
+            QMessageBox.information(self, _("Updates"), _("Done. Sign out and in again to see it."))
+            self.close()            # this window is from the other version
+        elif code != 126:           # 126: they changed their mind
+            QMessageBox.warning(self, _("Updates"), _(
+                "That didn't work. Check your internet connection and try again. "
+                "You can also open Restore Points and take the whole system back to an earlier day."))
 
     def say(self, title, about, busy=False):
         self.title.setText(title)

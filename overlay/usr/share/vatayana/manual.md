@@ -8,7 +8,7 @@ How to install Vatayana, use it every day, and fix the common problems. In Vatay
 2. Put the stick in the computer you want to use, and restart it. If it starts the old system instead, restart and press the key for the boot menu. It's usually F12, F9, F8 or Esc, and often shown for a moment on the screen. Then choose the USB stick.
 3. Choose **Try or Install Vatayana**. You get a working desktop without changing anything on the computer, so check that the Wi-Fi, sound and touchpad work.
 4. **Copy anything you want to keep to another disk first.** Then open **Install Vatayana** from the Welcome app.
-5. Answer the questions. **Erase disk** replaces everything on that disk. To keep Windows, read **Windows and Vatayana together** below first. Tick **Encrypt system** on a laptop, so nobody can read the disk if it's stolen.
+5. Answer the questions. **Erase disk** replaces everything on that disk. To keep Windows, read **Windows and Vatayana together** below first. Tick **Encrypt this computer** on a laptop: see **Encryption** below.
 6. When it's finished, restart, and take out the stick when it asks.
 
 ### Installing it on an external drive
@@ -56,7 +56,7 @@ You can have both on one computer, and choose at each start.
 **If the computer starts Windows without asking,** often after a big Windows update:
 
 1. Open the computer's boot menu (F12, F9, F8 or Esc) and choose **ubuntu**: that's Vatayana. If it isn't there, choose the line with the name of the disk.
-2. To make it stay, open **Terminal** in Vatayana and run `sudo /usr/libexec/vatayana/windows-beside first`. Or put **ubuntu** first in the computer's firmware settings.
+2. To make it stay, open **Welcome** in Vatayana, choose **Apps**, and press **Bring it back**. Or put **ubuntu** first in the computer's firmware settings.
 3. On an Acer, press F2 while it starts. Under **Main**, turn on **F12 Boot Menu**. Some Acers only keep **ubuntu** after you've set a supervisor password, and then chosen `EFI/ubuntu/shimx64.efi` under **Security → Select an UEFI file as trusted**.
 
 **If the installer doesn't show the computer's disk:**
@@ -64,10 +64,35 @@ You can have both on one computer, and choose at each start.
 - The computer may hide it with Intel RST, also called RAID or Optane. Don't just switch it to AHCI: Windows then often doesn't start any more. Save the recovery key, and read [what Ubuntu says about RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) first.
 - If the firmware settings say **VMD**, leave it on. Vatayana can use disks behind it.
 
+## Where is it?
+
+What you know from Windows, and where to find it here. **Welcome → Where is it?** has the same list with buttons, and the Start menu's search knows the Windows names too.
+
+| In Windows | Here |
+|---|---|
+| Control Panel | **Settings** (Windows+I) |
+| Task Manager | **Task Manager** (Ctrl+Shift+Esc, or right-click Start) |
+| File Explorer, This PC | **Files** (Windows+E) |
+| C: and D: | There are no drive letters. Other disks and USB sticks are on the left in **Files** |
+| Recycle Bin | On the desktop, and on the left in **Files** |
+| Add or remove programs | **App Store**, under **Installed** |
+| Windows Update | **Updates** |
+| Windows Security | **Welcome → Safety** |
+| Device Manager | **Drivers**. What's inside the computer is in **System Information** |
+| Disk Management | **Disks** |
+| Disk Cleanup | **Disk Space** |
+| System Restore | **Restore Points** |
+| Notepad | **Text Editor** |
+| Paint | **Paint** |
+| Print Screen | The same key |
+| Ctrl+Alt+Del | The same keys: restart, shut down or sign out there |
+| Command Prompt, PowerShell | **Terminal**, with other commands than Windows |
+
 ## The desktop
 
 - **Start menu:** press the Windows key, and type to search for apps, settings and files.
 - **Pin an app:** right-click it in the Start menu.
+- **Right-click Start** for Task Manager, Settings, Files and a few more.
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right.
 - **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
 - **Write a quick note:** open **Text Editor**.
@@ -124,11 +149,24 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 - **Deleted files** go to the Recycle Bin. Right-click a file there to put it back.
 - **OneDrive:** open **OneDrive in Files** from the Start menu and sign in. You get a OneDrive folder that any app can use.
 
+### Your files from Windows
+
+- If Windows is on this computer, or you've plugged in its disk, open **Files from Windows** from the Start menu. It copies the documents, pictures, music, videos, desktop, downloads and bookmarks of the person you choose. The Windows drive is only read, and nothing you have here is replaced. If there's already another file of the same name, both stay.
+- Files that OneDrive looks after can't be opened from here. Get them with **OneDrive in Files**.
+- A drive locked with BitLocker or device encryption can't be read. Switch that off in Windows first, or copy your files to a USB drive there.
+- **Bookmarks** arrive as a file in Documents. In Firefox, press Ctrl+Shift+O, then **Import and Backup**, and **Import Bookmarks from HTML**. Passwords aren't copied: sign in to your browser's account, or type them again.
+
+### Other computers in your home
+
+- The firewall lets printers on the same network be found.
+- Windows computers don't appear under **Network** in Files: the firewall keeps them out, at home as well as on public Wi-Fi. To open a shared folder, press Ctrl+L in **Files** and type `smb://` and the other computer's address, like `smb://192.168.1.20`. In Windows, `ipconfig` in the Command Prompt shows it as the IPv4 address.
+
 ## Getting apps
 
 - **App Store:** search for the app you want, then press Install. Start here. Spotify, Zoom, VLC and thousands more are in it.
-- **Windows programs (.exe and .msi):** double-click the file. Many work, but not all. Games with anti-cheat, and programs that need their own drivers, usually don't.
-- **Remove an app** in the App Store, under **Installed**.
+- **Windows programs (.exe and .msi):** double-click the file. Many work, but not all. Games with anti-cheat, and programs that need their own drivers, usually don't. If there's a version made for this system, Vatayana offers that first.
+- **Files for Linux:** a website may offer several. Look in the App Store first: apps from there update themselves. If you need a file, take the one that ends in **.deb**. Double-click it, and the App Store installs it. A file that ends in **.AppImage** isn't installed: double-click it, and the app runs. Only open files from websites you trust.
+- **Remove an app** in the App Store, under **Installed**. Windows programs are removed in **Welcome → Apps**, next to **Windows programs**.
 
 ## Word, Excel and PowerPoint
 
@@ -161,25 +199,38 @@ This version of Vatayana gets security fixes until **April 2029**. It doesn't of
 ## Keeping your things safe
 
 - **Restore Points** holds copies of the *system*, to go back to if a change goes wrong. If the disk has 100 GB or more and plenty of room, Vatayana saves one every week and keeps the last two. If the disk fills up, it takes them away again. Make one yourself before any big change. They don't cover your own files.
-- **Your own files** need a backup too: open **Settings**, search for **Backups**, and choose a USB drive.
+- **Your own files** need a backup too. Plug in an external drive of 64 GB or more, and Vatayana asks once whether to use it. Later, open **Backup** from the Start menu. From then on, your files are copied whenever that drive is plugged in, at most once a day. Older versions are kept, and what else is on the drive stays. Hidden files, OneDrive and apps' own data aren't copied.
+- **To get files back,** open **Backup** with the drive plugged in, and press **Get files back**. That works on another computer with Vatayana too.
+- The backup itself isn't encrypted. Keep the drive somewhere safe, and not always plugged in.
 - Get apps from the App Store. Be careful with anything else that asks for your password.
+
+### Encryption
+
+An encrypted computer asks for a **disk password** at every start. Without it, nobody can read what's on the disk, not even in another computer. It doesn't protect the computer while it's on.
+
+- **It's switched on while installing:** tick **Encrypt this computer**. Vatayana can't encrypt a computer that's already in use. To do it later, back up your files, install again with the box ticked, and get your files back.
+- **Nobody can help if the disk password is lost.** So open **Encryption** from the Start menu after installing, and make a **recovery key**: 48 digits that open the disk too. Write them down, print them or save them to a USB drive, and don't keep them with the computer. A new recovery key replaces the old one.
+- **To change the disk password,** open **Encryption** too. It isn't the password you sign in with.
+- At the start-up question, the keyboard has the layout you chose while installing. Use only letters without accents, digits and signs.
+- **If you divide the disk by hand,** make a separate partition of 4 GB for `/boot`, as ext4 and not encrypted, and only then an encrypted one for `/`. The other ways of installing do that by themselves. The start-up files on `/boot` can be read, but nothing of yours is there.
+- **To encrypt only some files,** open **Encryption** and make a **locked folder**. It opens with a password of its own.
 
 ## When something goes wrong
 
 | Problem | Try this |
 |---|---|
 | **The internet doesn't work** | Open **Network**. It says what's wrong and how to fix it. |
-| **An app is stuck** | Press Ctrl+Shift+Esc, choose **Applications**, click the app, then **Quit Application**. |
-| **The desktop or taskbar is gone** | Wait a minute. If it doesn't come back, press Ctrl+Alt+Delete, sign out and sign in again. If it's still gone, press Windows+R, open **Terminal** and run `mv ~/.config/plasma-org.kde.plasma.desktop-appletsrc ~/old-taskbar`. Then sign out and in: you get a new taskbar. |
+| **An app is stuck** | Press Ctrl+Shift+Esc, click the app, then **Quit Application**. |
+| **The desktop or taskbar is gone** | Wait a minute. If it doesn't come back, press Ctrl+Alt+Delete, sign out and sign in again. If it's still gone, press Windows+R, open **Welcome to Vatayana**, choose **Look** and click your layout. That builds a new taskbar. |
 | **Everything is frozen** | Wait a minute. Then hold the power button for ten seconds, and start again. What you had saved is still there. |
 | **An app closed by itself** | The memory may have been full. Use fewer apps or browser tabs at the same time. |
 | **The disk is almost full** | Open **Disk Space** to see what takes the room. Empty the Recycle Bin, and remove apps you don't use. |
 | **The screen is black or garbled with the USB stick** | Start from it again and choose **Vatayana (safe graphics)**. |
-| **No Wi-Fi at all** | Connect a cable, or share your phone's internet over USB. Then open **Settings**, search for **Driver Manager**, and install what it suggests. |
-| **An NVIDIA graphics card is slow** | Open **Settings**, search for **Driver Manager**, and choose the recommended NVIDIA driver. |
+| **No Wi-Fi at all** | Connect a cable, or share your phone's internet over USB. Then open **Drivers** from the Start menu, and install what it suggests. |
+| **An NVIDIA graphics card is slow** | Open **Drivers** from the Start menu, and choose the recommended NVIDIA driver. |
 | **No sound** | Click the speaker on the taskbar and choose another output. |
 | **The printer isn't found** | Switch it on and connect it to the same Wi-Fi. Then open **Settings**, search for **Printers**, and press **Add Printer**. |
-| **An update broke something** | Open **Restore Points** and go back to one from before. If Vatayana's own parts are the problem, open **Terminal** and run `sudo vatayana-update --undo`. That version won't come back, but the next one will be installed as usual. To get it back after all, run `sudo vatayana-update --again`. |
+| **An update broke something** | Open **Restore Points** and go back to one from before. If Vatayana's own parts are the problem, open **Updates** and press **Go back**. That version won't come back by itself, but the next one will be installed as usual. To get it back after all, open **Updates** again and press **Install**. |
 | **It doesn't start, or the screen stays black** | See below. |
 
 ### If it doesn't start any more
@@ -188,8 +239,8 @@ Try these one after the other:
 
 1. **Start again.** Hold the power button for ten seconds, then switch on. After a power cut, checking the disk can take some minutes.
 2. **Use the version from before the last update.** Switch on, and keep tapping F4 (or hold Shift) until a menu appears. Choose the line that starts with **Advanced options**, and then the second version number, without "recovery mode". If that works, use it until an update puts things right.
-3. **Start with simple graphics.** In the same menu, choose a line with **recovery mode**, and then **resume**. If you get the desktop, search **Settings** for **Driver Manager** and choose another graphics driver.
-4. **Go back to a restore point.** Start from the USB stick, open **Restore Points**, choose this computer's disk, and then a point.
+3. **Start with simple graphics.** In the same menu, choose a line with **recovery mode**, and then **resume**. If you get the desktop, open **Drivers** from the Start menu and choose another graphics driver.
+4. **Go back to a restore point.** Start from the USB stick, open **Restore Points**, choose this computer's disk, and then a point. An encrypted disk asks for its password.
 5. **Save your files.** The desktop on the USB stick works, so you can copy them to another disk with **Files**.
 
 If that doesn't help, [describe the problem here](https://github.com/Monoid13/VatayanaOS/issues). Say what you did, what happened, and which computer it is.

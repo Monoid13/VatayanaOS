@@ -1,0 +1,252 @@
+#!/usr/bin/python3
+"""Encryption: the disk password, a recovery key, and folders with a password of their own."""
+import gettext
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from PyQt6.QtCore import QDate, QLocale, Qt
+from PyQt6.QtGui import QFont, QIcon, QTextDocument
+from PyQt6.QtPrintSupport import QPrintDialog, QPrinter
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QInputDialog, QLabel, QLineEdit, QMessageBox,
+                             QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, start, words  # noqa: E402
+
+MADE = Path("/var/lib/vatayana/recovery-key-made")
+LOCKED = ("dbus-send", "--session", "--dest=org.kde.kded6", "/modules/plasmavault", "org.kde.plasmavault.requestNewVault")
+
+
+def under(place, columns):
+    """The partitions and disks below a file system, as lsblk describes them."""
+    source = subprocess.run(["findmnt", "-nvo", "SOURCE", "--target", place], capture_output=True, text=True).stdout.strip()
+    if not source.startswith("/dev/"):
+        return []
+    found = subprocess.run(["lsblk", "-snJlo", columns, source], capture_output=True, text=True).stdout
+    return json.loads(found or '{"blockdevices": []}')["blockdevices"]
+
+
+def encrypted():
+    return any(part["fstype"] == "crypto_LUKS" for part in under("/", "FSTYPE"))
+
+
+def can_be_unplugged(folder):
+    return any(part["tran"] == "usb" or part["hotplug"] or part["rm"] for part in under(folder, "TRAN,HOTPLUG,RM"))
+
+
+def start_up_keyboard():
+    """The name of the keyboard layout at the start-up question: it's the one from the installer, not the desktop's."""
+    try:
+        code = re.search(r'^XKBLAYOUT="?([^",\n]+)', Path("/etc/default/keyboard").read_text(), re.M)[1]
+        names = Path("/usr/share/X11/xkb/rules/evdev.lst").read_text().split("! layout")[1].split("\n!")[0]
+        return gettext.dgettext("xkeyboard-config", re.search(rf"^\s+{re.escape(code)}\s+(.+)$", names, re.M)[1])
+    except (OSError, TypeError, IndexError):
+        return ""
+
+
+def helper(*lines, how):
+    """The helper reads secrets from its standard input, so no other program can see them."""
+    return subprocess.run(["pkexec", "/usr/libexec/vatayana/disk-password", how], input="".join(line + "\n" for line in lines),
+                          text=True, capture_output=True)
+
+
+def secret(hint):
+    line = QLineEdit(placeholderText=hint, echoMode=QLineEdit.EchoMode.Password)
+    line.setAccessibleName(hint)
+    line.setMaxLength(512)
+    line.setMinimumWidth(190)
+    return line
+
+
+class Key(QDialog):
+    """Shows the new recovery key, this one time."""
+
+    def __init__(self, parent, key):
+        super().__init__(parent)
+        self.setWindowTitle(_("Your recovery key"))
+        computer = Path("/etc/hostname").read_text().strip()
+        self.name = _("Recovery key for {computer}").format(computer=computer)
+        self.text = "\n\n".join((self.name, QLocale().toString(QDate.currentDate(), QLocale.FormatType.LongFormat), key, _(
+            "If you've forgotten the disk password, type these digits at the start-up question instead, with or without the spaces. "
+            "Then open Encryption and choose a new disk password.")))
+        numbers = QLabel(key[:27].replace(" ", "  ") + "\n" + key[28:].replace(" ", "  "), textInteractionFlags=Qt.TextInteractionFlag.TextSelectableByMouse)
+        font = QFont("monospace", 15)
+        font.setStyleHint(QFont.StyleHint.Monospace)
+        numbers.setFont(font)
+        numbers.setAccessibleName(_("Your recovery key"))
+        self.kept = QCheckBox(_("I've kept it somewhere outside this computer"))
+        done, stick, paper = QPushButton(_("Done")), QPushButton(_("Save to a USB drive")), QPushButton(_("Print"))
+        done.setEnabled(False)
+        self.kept.toggled.connect(done.setEnabled)
+        done.clicked.connect(self.accept)
+        stick.clicked.connect(self.save)
+        paper.clicked.connect(self.print)
+        column = QVBoxLayout(self)
+        column.setContentsMargins(28, 24, 28, 24)
+        column.setSpacing(14)
+        column.addWidget(heading("Your recovery key"))
+        column.addWidget(words("Write it down, print it or save it to a USB drive now. It's shown only this once, and this computer doesn't "
+                               "keep it. Anyone who has it and this computer can read your files, so don't keep the two together."))
+        column.addWidget(numbers)
+        column.addLayout(row(stick, paper))
+        column.addWidget(self.kept)
+        column.addLayout(row(done))
+
+    def reject(self):
+        if self.kept.isChecked() or QMessageBox.question(self, self.windowTitle(), _(
+                "Close without keeping the key? You can't see it again, only make a new one.")) == QMessageBox.StandardButton.Yes:
+            super().reject()
+
+    def save(self):
+        folder = QFileDialog.getExistingDirectory(self, _("Choose a USB drive"), "/media")
+        if not folder:
+            return
+        if not can_be_unplugged(folder):
+            QMessageBox.information(self, self.windowTitle(), _(
+                "That's inside this computer, where you couldn't read the key when you need it. Choose a USB drive."))
+            return
+        file = Path(folder) / (re.sub(r"[^\w -]", "", self.name) + time.strftime(" %Y-%m-%d") + ".txt")
+        try:
+            file.write_text(self.text + "\n", encoding="utf-8-sig", newline="\r\n")     # so it opens well in Windows too
+            subprocess.run(["sync", "-f", str(file)])
+        except OSError:
+            QMessageBox.warning(self, self.windowTitle(), _("The key couldn't be saved there."))
+            return
+        QMessageBox.information(self, self.windowTitle(), _("Saved as “{file}”. Remove the drive safely, and keep it away from this computer.")
+                                .format(file=file.name))
+
+    def print(self):
+        printer = QPrinter()
+        dialog = QPrintDialog(printer, self)
+        dialog.setOption(QPrintDialog.PrintDialogOption.PrintToFile, False)
+        if dialog.exec():
+            paper = QTextDocument()
+            paper.setDefaultFont(QFont("monospace", 12))
+            paper.setPlainText(self.text)
+            paper.print(printer)
+
+
+class Encryption(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("Encryption"))
+        self.resize(720, 640)
+        self.stack = QStackedWidget()
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(self.stack)
+        self.show_page()
+
+    def show_page(self):
+        replace_page(self.stack, self.disk_page() if encrypted() else self.open_page())
+
+    @staticmethod
+    def locked_folders():
+        return action("folder-locked", "Locked folder",
+                      "Make a folder that only opens with a password of its own. You open and lock it with the vault icon at the right of the "
+                      "taskbar, behind the arrow. If that password is lost, so is what's inside.", "Make one", lambda: start(*LOCKED))
+
+    def disk_page(self):
+        self.now, self.new, self.again = secret(_("Disk password now")), secret(_("New disk password")), secret(_("The new one again"))
+        change, make = QPushButton(_("Change")), QPushButton(_("Make a recovery key"))
+        change.clicked.connect(self.change)
+        self.again.returnPressed.connect(self.change)
+        make.clicked.connect(self.recover)
+        keyboard = start_up_keyboard()
+        made = ""
+        try:
+            day = QDate.fromString(MADE.read_text().strip(), "yyyy-MM-dd")
+            made = _("You made one on {date}. A new one replaces it.").format(date=QLocale().toString(day, QLocale.FormatType.LongFormat))
+        except OSError:
+            pass
+        layout, before = QLabel(wordWrap=True), QLabel(made, wordWrap=True)
+        layout.setText(_("At the start-up question, the keyboard is set to: {layout}").format(layout=keyboard))
+        layout.setVisible(bool(keyboard))
+        before.setVisible(bool(made))
+        return page(
+            heading("Encryption"),
+            action("security-high", "This computer is encrypted", "It asks for the disk password at every start. Without it, nobody can read "
+                   "what's on this disk, not even in another computer."),
+            heading("Disk password", 13),
+            words("It isn't the password you sign in with. Forgotten? The recovery key works in the first box too. "
+                  "Other encrypted drives keep their own password."),
+            row(self.now), row(self.new, self.again), layout, row(change),
+            heading("Recovery key", 13),
+            words("48 digits that open the disk if you forget the disk password. Without either of the two, nobody can get your files back, "
+                  "so keep it outside this computer."),
+            before, row(make),
+            heading("For single folders", 13), self.locked_folders())
+
+    def open_page(self):
+        return page(
+            heading("Encryption"),
+            action("security-low", "This computer isn't encrypted", "Someone who takes it, or only its disk, can read your files without your "
+                   "password."),
+            heading("Encrypt the whole computer", 13),
+            words("That's only possible while installing, so Vatayana has to be installed again:"),
+            action("vatayana-backup", "1. Back up your files", "Installing deletes everything on the disk. Look at the backup before you go on.",
+                   "Back up", lambda: start("vatayana-backup")),
+            action("system-software-install", "2. Install again", "Start from the USB stick with Vatayana, choose Erase disk, and tick "
+                   "“Encrypt this computer”. Beside Windows, choose Replace a partition, and Vatayana's own."),
+            action("folder-download", "3. Get your files back", "Plug in the drive with the backup, and open Back up your files again."),
+            heading("Or only some files", 13), self.locked_folders())
+
+    def tell(self, text):
+        QMessageBox.information(self, _("Encryption"), _(text))
+
+    def problem(self, result):
+        """Says what went wrong. Nothing for someone who closed the question for their password."""
+        if result.returncode == 3:
+            self.tell("That isn't the disk password. Nothing was changed.")
+        elif result.returncode == 5:
+            self.tell("Use at least 8 letters, digits or signs, without accents: others can't always be typed at start-up.")
+        elif result.returncode not in (126, 127):
+            self.tell("That didn't work. The disk password you have still opens the disk.")
+
+    def change(self):
+        now, new = self.now.text(), self.new.text()
+        if not now:
+            self.tell("Type the disk password you have now first.")
+        elif new != self.again.text():
+            self.tell("The two new passwords aren't the same.")
+        elif not re.fullmatch(r"[ -~]{8,512}", new) or new != new.strip():
+            self.tell("Use at least 8 letters, digits or signs, without accents: others can't always be typed at start-up.")
+        else:
+            result = meanwhile(self, lambda: helper(now, new, how="change"))
+            if result.returncode:
+                self.problem(result)
+                return
+            for line in (self.now, self.new, self.again):
+                line.clear()
+            self.tell("The disk password is changed. The computer asks for the new one at the next start.")
+
+    def recover(self):
+        now, sure = QInputDialog.getText(self, _("Recovery key"), _("Disk password") + ":", QLineEdit.EchoMode.Password)
+        if not sure or not now:
+            return
+        result = meanwhile(self, lambda: helper(now, how="recover"))
+        key = result.stdout.strip()
+        if not key:
+            self.problem(result)
+            return
+        Key(self, key).exec()
+        if result.returncode:
+            self.tell("The older recovery key couldn't be taken away, so it still works too.")
+        self.show_page()
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("vatayana-encryption")
+    app.setWindowIcon(QIcon.fromTheme("security-high"))
+    window = Encryption()
+    window.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

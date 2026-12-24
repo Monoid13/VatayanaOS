@@ -26,7 +26,6 @@ case $(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -d ' _.-') in
     spotify*)                           app="Spotify" get=com.spotify.Client ;;
     zoominstaller*|zoom*installer*)     app="Zoom" get=us.zoom.Zoom ;;
     discord*)                           app="Discord" get=com.discordapp.Discord ;;
-    steamsetup*)                        app="Steam" get=com.valvesoftware.Steam ;;
     vlc*)                               app="VLC" get=org.videolan.VLC ;;
     gimp*)                              app="GIMP" get=org.gimp.GIMP ;;
     vscode*)                            app="Visual Studio Code" get=com.visualstudio.code ;;
@@ -35,6 +34,10 @@ case $(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -d ' _.-') in
     obsstudio*)                         app="OBS Studio" get=com.obsproject.Studio ;;
     audacity*)                          app="Audacity" get=org.audacityteam.Audacity ;;
     blender*)                           app="Blender" get=org.blender.Blender ;;
+    bravebrowser*)                      app="Brave" get=com.brave.Browser ;;
+    thunderbird*)                       app="Thunderbird" get=org.mozilla.thunderbird ;;
+    inkscape*)                          app="Inkscape" get=org.inkscape.Inkscape ;;
+    krita*)                             app="Krita" get=org.kde.krita ;;
     libreoffice*)                       app="LibreOffice" get=libreoffice ;;
 esac
 

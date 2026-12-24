@@ -47,6 +47,19 @@ PlasmoidItem {
     readonly property Kicker.SystemModel power: Kicker.SystemModel {
         favoritesModel: everything.apps.systemFavoritesModel
     }
+    // What people look for with a right-click on Start in Windows. The names come from the apps themselves.
+    readonly property Kicker.SimpleFavoritesModel tools: Kicker.SimpleFavoritesModel {
+        favorites: ["org.kde.plasma-systemmonitor.desktop", "systemsettings.desktop", "org.kde.dolphin.desktop",
+            "vatayana-network.desktop", "org.kde.partitionmanager.desktop", "org.kde.konsole.desktop"]
+    }
+    component Tool: PlasmaCore.Action {
+        required property string app
+        readonly property int row: everything.tools.favorites.indexOf(app)      // -1 if it's not installed any more
+        visible: row >= 0
+        text: visible ? everything.tools.data(everything.tools.index(row, 0), Qt.DisplayRole) : ""
+        icon.name: visible ? everything.tools.data(everything.tools.index(row, 0), Qt.DecorationRole) : ""
+        onTriggered: everything.tools.trigger(row, "", null)
+    }
 
     Plasmoid.icon: "vatayana-start"
     toolTipMainText: i18nd("vatayana", "Start")
@@ -107,6 +120,12 @@ PlasmoidItem {
     function openSettings(page) { KCM.KCMLauncher.openSystemSettings(page); }
     Kicker.ProcessRunner { id: runner }
     Plasmoid.contextualActions: [
+        Tool { app: "org.kde.plasma-systemmonitor.desktop" },
+        Tool { app: "systemsettings.desktop" },
+        Tool { app: "org.kde.dolphin.desktop" },
+        Tool { app: "vatayana-network.desktop" },
+        Tool { app: "org.kde.partitionmanager.desktop" },
+        Tool { app: "org.kde.konsole.desktop" },
         PlasmaCore.Action {
             text: i18nd("vatayana", "Edit the list of apps...")
             icon.name: "kmenuedit"

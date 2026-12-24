@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QEventLoop, QProcess, QRectF, Qt, QThread, QTimer
 from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette
-from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QMessageBox, QPushButton,
                              QScrollArea, QVBoxLayout, QWidget)
 
 translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
@@ -44,7 +44,9 @@ def start(*command):
         return
     started[command] = time.monotonic()
     if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:]))[0]:
-        QMessageBox.warning(None, "Vatayana", _("Couldn't open {app}.").format(app=command[0]))
+        QMessageBox.warning(None, "Vatayana", _(
+            "Couldn't open {app}. Restart the computer and try again. If it still doesn't open, look for it in the App Store "
+            "and install it again.").format(app=command[0]))
         return
     # The pointer shows that something is on its way.
     QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
@@ -107,7 +109,7 @@ def page(*widgets):
     column.setContentsMargins(32, 28, 32, 28)
     column.setSpacing(14)
     for w in widgets:
-        column.addLayout(w) if isinstance(w, (QHBoxLayout, QGridLayout)) else column.addWidget(w)
+        column.addLayout(w) if isinstance(w, QLayout) else column.addWidget(w)
     column.addStretch()
     scroll = QScrollArea(widgetResizable=True)
     scroll.setFrameShape(QFrame.Shape.NoFrame)

@@ -31,7 +31,10 @@ You can also [build it yourself](#building-the-iso).
 - **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. Snips are also kept in Pictures → Screenshots. It records the screen too, with Windows+Shift+R. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video.
 - **No games, adverts or pop-ups.** Kubuntu's games and chat app are left out, and so are requests for donations, tips of the day and sponsored links in Firefox.
 - **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker, and an on-screen keyboard that works with a mouse or a touchscreen.
-- **Restore points:** make one before a change to the system, and go back to it if something goes wrong. There are also scheduled backups of your own files.
+- **Restore points:** make one before a change to the system, and go back to it if something goes wrong.
+- **Backups:** plug in an external drive, say yes once, and your files are copied whenever it's plugged in. Older versions are kept.
+- **Encryption:** one tick while installing. Later you can change the disk password and make a recovery key.
+- **Files from Windows:** copies someone's folders and bookmarks from a Windows drive, which is only read.
 - **A PIN or a fingerprint** instead of your password when you sign in or unlock the screen. [See below](#pin-and-fingerprint).
 - **Languages, as on Windows:** five are ready to use (English, Simplified Chinese with Pinyin, Spanish, French and German), and more than 130 more can be added in **Languages**: typing, the words on the screen, spelling, and Copy Text. Windows+Space goes from one to the next. [See below](#languages).
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.

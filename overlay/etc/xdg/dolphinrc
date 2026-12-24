@@ -13,3 +13,8 @@ DoubleClickViewAction=none
 ExpandableFolders=false
 IconSize=22
 PreviewSize=22
+
+# Fewer choices when you right-click. Files > Configure > Context Menu brings them back.
+[ContextMenu]
+ShowOpenInSplitView=false
+ShowOpenTerminal=false

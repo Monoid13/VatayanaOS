@@ -1,0 +1,6 @@
+# vatayana-backup says how a backup went, in plainer words
+[Event/BackupSucceeded]
+Action=
+
+[Event/BackupFailed]
+Action=

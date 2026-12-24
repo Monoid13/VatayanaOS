@@ -1,0 +1,4 @@
+# Right-clicking a file: leaves out tags and KDE's activities. Files > Configure > Context Menu brings them back.
+[Show]
+tagsfileitemaction=false
+kactivitymanagerd_fileitem_linking_plugin=false

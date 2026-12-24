@@ -61,9 +61,6 @@ msgstr "Zweiter Bildschirm"
 msgid "Emoji"
 msgstr "Emojis"
 
-msgid "System Monitor"
-msgstr "Systemmonitor"
-
 msgid "Picture of part of the screen"
 msgstr "Bild von einem Teil des Bildschirms"
 
@@ -136,20 +133,11 @@ msgstr "Wählen Sie eine Anordnung, hell oder dunkel, und eine Farbe."
 msgid "Choose"
 msgstr "Auswählen"
 
-msgid "Set up Office"
-msgstr "Office einrichten"
-
 msgid "Word, Excel, PowerPoint and Outlook, and other ways to work on documents."
 msgstr "Word, Excel, PowerPoint und Outlook sowie andere Wege, an Dokumenten zu arbeiten."
 
 msgid "Set up"
 msgstr "Einrichten"
-
-msgid "Find your apps"
-msgstr "Finden Sie Ihre Apps"
-
-msgid "The app store, and Windows programs."
-msgstr "Der App Store und Windows-Programme."
 
 msgid "Browse"
 msgstr "Stöbern"
@@ -202,7 +190,7 @@ msgstr "Bereits installiert. Öffnet und speichert Dateien von Word, Excel und P
 msgid "Open"
 msgstr "Öffnen"
 
-msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store."
+msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the App Store."
 msgstr "Ähnelt Microsoft Office am meisten und geht sorgfältig mit dessen Dateien um. Kostenlos im App Store."
 
 msgid "Get"
@@ -216,9 +204,6 @@ msgstr "Office auf diesem Computer"
 
 msgid "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free."
 msgstr "Das echte Word, Excel, PowerPoint und Outlook, auch ohne Internet. Sie brauchen eigene Lizenzen für Windows 11 Pro und Microsoft 365, 8 GB Arbeitsspeicher (besser 16) und 60 GB freien Platz."
-
-msgid "App store"
-msgstr "App Store"
 
 msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
 msgstr "Tausende kostenlose Apps, darunter Spotify, Zoom, VLC und GIMP. Suchen Sie die gewünschte."
@@ -310,10 +295,7 @@ msgstr "Wenn auf dem Datenträger Platz ist, wird jede Woche eine Kopie des Syst
 msgid "Back up your files"
 msgstr "Sichern Sie Ihre Dateien"
 
-msgid "Copy your documents and pictures to a USB drive or another computer, on a schedule."
-msgstr "Kopieren Sie Dokumente und Bilder nach Zeitplan auf einen USB-Stick oder einen anderen Computer."
-
-msgid "Get apps from the app store"
+msgid "Get apps from the App Store"
 msgstr "Holen Sie Apps aus dem App Store"
 
 msgid "It's the safest place. Be careful with programs from websites, and with anything that asks for your password."
@@ -327,9 +309,6 @@ msgstr "Sie probieren es nur aus: Beim Herunterfahren wird nichts gespeichert. I
 
 msgid "Install"
 msgstr "Installieren"
-
-msgid "The layout couldn't be changed."
-msgstr "Die Anordnung konnte nicht geändert werden."
 
 msgid "Vatayana {version}"
 msgstr "Vatayana {version}"
@@ -414,12 +393,6 @@ msgstr "Verbindung neu starten"
 
 msgid "Your connection"
 msgstr "Ihre Verbindung"
-
-msgid "Wi-Fi and other networks"
-msgstr "WLAN und andere Netzwerke"
-
-msgid "Choose a network, change a password, or add a VPN."
-msgstr "Wählen Sie ein Netzwerk, ändern Sie ein Passwort oder fügen Sie ein VPN hinzu."
 
 msgid "Firewall"
 msgstr "Firewall"
@@ -753,9 +726,6 @@ msgstr "Ändern"
 
 msgid "The two PINs aren't the same."
 msgstr "Die beiden PINs stimmen nicht überein."
-
-msgid "Couldn't open {app}."
-msgstr "{app} konnte nicht geöffnet werden."
 
 msgid "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first."
 msgstr "Office kann nur Dateien in Dokumente, Schreibtisch, Downloads und OneDrive oder auf einem USB-Stick öffnen. Kopieren Sie diese zuerst dorthin."
@@ -1446,3 +1416,657 @@ msgstr "Sprachen und Schreiben"
 
 msgid "Add a language, type in it, and choose the desktop's language"
 msgstr "Sprachen hinzufügen, darin schreiben und die Sprache des Desktops wählen"
+
+msgid "Task Manager"
+msgstr "Task-Manager"
+
+msgid "Control Panel"
+msgstr "Systemsteuerung"
+
+msgid "Settings. Windows+I opens it too."
+msgstr "Einstellungen. Windows+I öffnet sie auch."
+
+msgid "It has the same name. Press Ctrl+Shift+Esc, or right-click Start."
+msgstr "Heißt genauso. Drücken Sie Strg+Umschalt+Esc oder klicken Sie mit der rechten Maustaste auf Start."
+
+msgid "File Explorer, This PC"
+msgstr "Datei-Explorer, Dieser PC"
+
+msgid "Files. Windows+E opens it too."
+msgstr "Dateien. Windows+E öffnet sie auch."
+
+msgid "C: and D:"
+msgstr "C: und D:"
+
+msgid "There are no drive letters. Other disks and USB sticks are on the left in Files."
+msgstr "Es gibt keine Laufwerksbuchstaben. Andere Datenträger und USB-Sticks stehen links in Dateien."
+
+msgid "On the desktop, and on the left in Files."
+msgstr "Auf dem Desktop und links in Dateien."
+
+msgid "Add or remove programs"
+msgstr "Programme hinzufügen oder entfernen"
+
+msgid "App Store, under Installed."
+msgstr "App Store, unter Installiert."
+
+msgid "Windows Update"
+msgstr "Windows Update"
+
+msgid "Updates. Most of them install by themselves."
+msgstr "Updates. Die meisten installieren sich von selbst."
+
+msgid "Windows Security"
+msgstr "Windows-Sicherheit"
+
+msgid "The Safety page, on the left here."
+msgstr "Die Seite Sicherheit, hier links."
+
+msgid "Device Manager"
+msgstr "Geräte-Manager"
+
+msgid "Drivers. What's inside the computer is in System Information."
+msgstr "Treiber. Was im Computer steckt, steht in Systeminformationen."
+
+msgid "Disk Management"
+msgstr "Datenträgerverwaltung"
+
+msgid "Disks."
+msgstr "Datenträger."
+
+msgid "Disk Cleanup"
+msgstr "Datenträgerbereinigung"
+
+msgid "Disk Space."
+msgstr "Speicherplatz."
+
+msgid "System Restore"
+msgstr "Systemwiederherstellung"
+
+msgid "Restore Points."
+msgstr "Wiederherstellungspunkte."
+
+msgid "Notepad"
+msgstr "Editor"
+
+msgid "Text Editor."
+msgstr "Texteditor."
+
+msgid "Paint"
+msgstr "Paint"
+
+msgid "It has the same name."
+msgstr "Heißt genauso."
+
+msgid "The same key. Drag a box, and the picture is ready to paste."
+msgstr "Dieselbe Taste. Ziehen Sie einen Rahmen, dann können Sie das Bild einfügen."
+
+msgid "The same keys. Restart, shut down or sign out there."
+msgstr "Dieselben Tasten. Dort können Sie neu starten, herunterfahren oder sich abmelden."
+
+msgid "Command Prompt, PowerShell"
+msgstr "Eingabeaufforderung, PowerShell"
+
+msgid "Terminal. It has other commands than Windows."
+msgstr "Terminal. Die Befehle sind andere als in Windows."
+
+msgid "Where is it?"
+msgstr "Wo finde ich was?"
+
+msgid "Get online"
+msgstr "Mit dem Internet verbinden"
+
+msgid "Choose your Wi-Fi and type its password. With a cable, there's nothing to do."
+msgstr "Wählen Sie Ihr WLAN und geben Sie das Passwort ein. Mit Kabel ist nichts zu tun."
+
+msgid "Add your languages"
+msgstr "Ihre Sprachen hinzufügen"
+
+msgid "Only if you also type in another language."
+msgstr "Nur wenn Sie auch in einer anderen Sprache schreiben."
+
+msgid "Get your apps"
+msgstr "Ihre Apps holen"
+
+msgid "Word, Excel and PowerPoint, the App Store, and Windows programs."
+msgstr "Word, Excel und PowerPoint, der App Store und Windows-Programme."
+
+msgid "First steps"
+msgstr "Erste Schritte"
+
+msgid "Good to know"
+msgstr "Gut zu wissen"
+
+msgid "What you know from Windows, and where to find it here."
+msgstr "Was Sie aus Windows kennen, und wo Sie es hier finden."
+
+msgid "App Store"
+msgstr "App Store"
+
+msgid "The Start menu knows these names too: press the Windows key and type one."
+msgstr "Das Startmenü kennt diese Namen auch: Drücken Sie die Windows-Taste und tippen Sie einen ein."
+
+msgid "Done. At the next start, the menu asks again which one you want."
+msgstr "Fertig. Beim nächsten Start fragt das Menü wieder, welches System Sie möchten."
+
+msgid "This computer didn't accept it. Open the manual and read Windows and Vatayana together: there are other ways."
+msgstr "Dieser Computer hat das nicht angenommen. Öffnen Sie das Handbuch und lesen Sie „Windows and Vatayana together“: Es gibt andere Wege."
+
+msgid "It starts Windows without asking?"
+msgstr "Windows startet, ohne zu fragen?"
+
+msgid "This brings back the menu where you choose. A big Windows update can take it away."
+msgstr "Das holt das Auswahlmenü zurück. Ein großes Windows-Update kann es verdrängen."
+
+msgid "Bring it back"
+msgstr "Zurückholen"
+
+msgid "Choose a Wi-Fi network"
+msgstr "WLAN auswählen"
+
+msgid "The same list as behind the network icon on the taskbar."
+msgstr "Dieselbe Liste wie hinter dem Netzwerksymbol in der Taskleiste."
+
+msgid "Saved networks"
+msgstr "Gespeicherte Netzwerke"
+
+msgid "Change a password, forget a network, or add a VPN."
+msgstr "Ändern Sie ein Passwort, entfernen Sie ein Netzwerk oder fügen Sie ein VPN hinzu."
+
+msgid "If an update made something worse"
+msgstr "Wenn ein Update etwas verschlechtert hat"
+
+msgid "Go back to the Vatayana from before"
+msgstr "Zum vorherigen Vatayana zurückkehren"
+
+msgid "For the Start menu, looks and apps like this one. Your own files and settings stay."
+msgstr "Für das Startmenü, das Aussehen und Apps wie diese. Ihre eigenen Dateien und Einstellungen bleiben."
+
+msgid "Go back"
+msgstr "Zurückkehren"
+
+msgid "You went back to an earlier Vatayana"
+msgstr "Sie sind zu einem früheren Vatayana zurückgekehrt"
+
+msgid "Install the newest one after all"
+msgstr "Das neueste doch installieren"
+
+msgid "Otherwise, the next one installs itself as usual."
+msgstr "Sonst installiert sich das nächste wie gewohnt von selbst."
+
+msgid "Done. Sign out and in again to see it."
+msgstr "Fertig. Melden Sie sich ab und wieder an, um es zu sehen."
+
+msgid "That didn't work. Check your internet connection and try again. You can also open Restore Points and take the whole system back to an earlier day."
+msgstr "Das hat nicht geklappt. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal. Sie können auch Wiederherstellungspunkte öffnen und das ganze System auf einen früheren Tag zurücksetzen."
+
+msgid "Couldn't open {app}. Restart the computer and try again. If it still doesn't open, look for it in the App Store and install it again."
+msgstr "{app} konnte nicht geöffnet werden. Starten Sie den Computer neu und versuchen Sie es noch einmal. Wenn es immer noch nicht geht, suchen Sie es im App Store und installieren Sie es neu."
+
+msgid "The layout couldn't be changed. Sign out and in again, then try once more."
+msgstr "Die Anordnung konnte nicht geändert werden. Melden Sie sich ab und wieder an und versuchen Sie es dann noch einmal."
+
+msgid "Enter your password to go back to the Vatayana from before"
+msgstr "Geben Sie Ihr Passwort ein, um zum vorherigen Vatayana zurückzukehren"
+
+msgid "Enter your password to install the newest Vatayana"
+msgstr "Geben Sie Ihr Passwort ein, um das neueste Vatayana zu installieren"
+
+msgid "Enter your password to install Microsoft Edge"
+msgstr "Geben Sie Ihr Passwort ein, um Microsoft Edge zu installieren"
+
+msgid "Enter your password to add or remove a language"
+msgstr "Geben Sie Ihr Passwort ein, um eine Sprache hinzuzufügen oder zu entfernen"
+
+msgid "Enter your password to install the tools that run Office on this computer"
+msgstr "Geben Sie Ihr Passwort ein, um die Werkzeuge für Office auf diesem Computer zu installieren"
+
+msgid "Enter your password to let your phone reach this computer"
+msgstr "Geben Sie Ihr Passwort ein, damit Ihr Handy diesen Computer erreichen kann"
+
+msgid "Enter your password so that your account can no longer use Docker"
+msgstr "Geben Sie Ihr Passwort ein, damit Ihr Konto Docker nicht mehr benutzen kann"
+
+msgid "Enter your password to change your PIN"
+msgstr "Geben Sie Ihr Passwort ein, um Ihre PIN zu ändern"
+
+msgid "Enter your password to bring back the menu where you choose"
+msgstr "Geben Sie Ihr Passwort ein, um das Auswahlmenü zurückzuholen"
+
+msgid "Enter your password to install updates"
+msgstr "Geben Sie Ihr Passwort ein, um Updates zu installieren"
+
+msgid "Enter your password to restart into Windows"
+msgstr "Geben Sie Ihr Passwort ein, um mit Windows neu zu starten"
+
+msgid "Remove one"
+msgstr "Eines entfernen"
+
+msgid "Copy them to a USB drive whenever it's plugged in, and get back what you deleted or changed."
+msgstr "Kopiert sie auf ein USB-Laufwerk, sobald es eingesteckt wird, und holt zurück, was Sie gelöscht oder geändert haben."
+
+msgid "Encryption"
+msgstr "Verschlüsselung"
+
+msgid "Nobody can read this computer's files if it's lost or stolen. Change the disk password, make a recovery key, or lock a folder."
+msgstr "Niemand kann die Dateien dieses Computers lesen, wenn er verloren geht oder gestohlen wird. Ändern Sie das Festplattenpasswort, erstellen Sie einen Wiederherstellungsschlüssel oder sperren Sie einen Ordner."
+
+msgid "Backup"
+msgstr "Sicherung"
+
+msgid "Try once more. If it happens again, check the drive or use another one."
+msgstr "Versuchen Sie es noch einmal. Passiert es wieder, prüfen Sie das Laufwerk oder nehmen Sie ein anderes."
+
+msgid "USB drive"
+msgstr "USB-Laufwerk"
+
+msgid "There isn't enough room on this drive for your files. Use a bigger one, or make room on it."
+msgstr "Auf diesem Laufwerk ist nicht genug Platz für Ihre Dateien. Nehmen Sie ein größeres, oder schaffen Sie Platz darauf."
+
+msgid "The backup couldn't be started. Sign out and in again, and try once more."
+msgstr "Die Sicherung konnte nicht gestartet werden. Melden Sie sich ab und wieder an, und versuchen Sie es noch einmal."
+
+msgid "Use this drive to back up your files?"
+msgstr "Dieses Laufwerk zum Sichern Ihrer Dateien verwenden?"
+
+msgid "Your files couldn't be backed up"
+msgstr "Ihre Dateien konnten nicht gesichert werden"
+
+msgid "Get files back"
+msgstr "Dateien zurückholen"
+
+msgid "Bring back something you deleted or changed, as it was on an earlier day."
+msgstr "Holen Sie etwas zurück, das Sie gelöscht oder geändert haben, so wie es an einem früheren Tag war."
+
+msgid "Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it."
+msgstr "Alles in Ihrem eigenen Ordner wird kopiert: Dokumente, Bilder, Schreibtisch, Musik, Videos, Downloads und Ordner, die Sie angelegt haben. OneDrive, Apps und deren Einstellungen nicht. Wer das Laufwerk hat, kann lesen, was darauf ist."
+
+msgid "your backup drive"
+msgstr "Ihr Sicherungslaufwerk"
+
+msgid "Not finished yet."
+msgstr "Noch nicht fertig."
+
+msgid "Your files are backed up to a drive"
+msgstr "Ihre Dateien werden auf ein Laufwerk gesichert"
+
+msgid "It's plugged in."
+msgstr "Es ist eingesteckt."
+
+msgid "Plug it in, and the next one starts by itself."
+msgstr "Stecken Sie es ein, dann startet die nächste von selbst."
+
+msgid "Back up now"
+msgstr "Jetzt sichern"
+
+msgid "The backup has started."
+msgstr "Die Sicherung hat begonnen."
+
+msgid "More settings"
+msgstr "Weitere Einstellungen"
+
+msgid "Choose other folders, another drive, or stop."
+msgstr "Andere Ordner oder ein anderes Laufwerk wählen, oder aufhören."
+
+msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
+msgstr "Ihre Dateien werden auf ein Laufwerk kopiert, sobald es eingesteckt wird, und ältere Versionen bleiben erhalten. Nichts, was schon auf dem Laufwerk ist, wird gelöscht."
+
+msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
+msgstr "Wählen Sie links eine Datei oder einen Ordner und rechts einen Tag. Drücken Sie dann Wiederherstellen: Sie können sie an ihren alten Platz oder woandershin legen."
+
+msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
+msgstr "Das Laufwerk konnte nicht geöffnet werden. Ziehen Sie es ab, stecken Sie es wieder ein und versuchen Sie es noch einmal."
+
+msgid "Vatayana can't write to this drive. If it was last used in Windows, plug it in there once and eject it properly. Otherwise use another drive."
+msgstr "Vatayana kann auf dieses Laufwerk nicht schreiben. Wurde es zuletzt unter Windows benutzt, stecken Sie es dort einmal ein und werfen Sie es richtig aus. Sonst nehmen Sie ein anderes Laufwerk."
+
+msgid "My files"
+msgstr "Meine Dateien"
+
+msgid "Your documents, pictures and other files are copied to it whenever it's plugged in, and older versions are kept. What's already on the drive stays."
+msgstr "Ihre Dokumente, Bilder und anderen Dateien werden darauf kopiert, sobald es eingesteckt wird, und ältere Versionen bleiben erhalten. Was schon auf dem Laufwerk ist, bleibt."
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "Your files haven't been backed up for a month"
+msgstr "Ihre Dateien wurden seit einem Monat nicht gesichert"
+
+msgid "Your files are backed up"
+msgstr "Ihre Dateien sind gesichert"
+
+msgid "If you want to take the drive with you, eject it first."
+msgstr "Wenn Sie das Laufwerk mitnehmen möchten, werfen Sie es vorher aus."
+
+msgid "The drive is full. Make room on it, or use a bigger one."
+msgstr "Das Laufwerk ist voll. Schaffen Sie Platz darauf, oder nehmen Sie ein größeres."
+
+msgid "The drive was unplugged before it was finished. Plug it in again, and wait until Vatayana says it's done."
+msgstr "Das Laufwerk wurde abgezogen, bevor die Sicherung fertig war. Stecken Sie es wieder ein und warten Sie, bis Vatayana meldet, dass sie fertig ist."
+
+msgid "One of the folders to copy isn't there any more. Open Backup in the Start menu and choose More settings."
+msgstr "Einer der Ordner, die kopiert werden sollen, ist nicht mehr da. Öffnen Sie Sicherung im Startmenü und wählen Sie Weitere Einstellungen."
+
+msgid "Details"
+msgstr "Einzelheiten"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Use it"
+msgstr "Verwenden"
+
+msgid "Vatayana is copying your files now. You can go on working."
+msgstr "Vatayana kopiert jetzt Ihre Dateien. Sie können weiterarbeiten."
+
+msgid "Plug in a drive"
+msgstr "Ein Laufwerk einstecken"
+
+msgid "An external disk or a big USB stick. It should have room for all your files."
+msgstr "Eine externe Festplatte oder ein großer USB-Stick. Er sollte Platz für alle Ihre Dateien haben."
+
+msgid "Look again"
+msgstr "Noch einmal suchen"
+
+msgid "Plug in the drive with your backup, and try again."
+msgstr "Stecken Sie das Laufwerk mit Ihrer Sicherung ein, und versuchen Sie es noch einmal."
+
+msgid "Whose files?"
+msgstr "Wessen Dateien?"
+
+msgid "The backup isn't set up yet"
+msgstr "Die Sicherung ist noch nicht eingerichtet"
+
+msgid "Last time: {time}."
+msgstr "Zuletzt: {time}."
+
+msgid "Use this drive for your backups."
+msgstr "Dieses Laufwerk für Ihre Sicherungen verwenden."
+
+msgid "Then open Backup in the Start menu."
+msgstr "Öffnen Sie dann Sicherung im Startmenü."
+
+msgid "Plug in {drive}, and it happens by itself."
+msgstr "Stecken Sie {drive} ein, dann geschieht es von selbst."
+
+msgid "Locked folder"
+msgstr "Gesperrter Ordner"
+
+msgid "Make a folder that only opens with a password of its own. You open and lock it with the vault icon at the right of the taskbar, behind the arrow. If that password is lost, so is what's inside."
+msgstr "Erstellen Sie einen Ordner, der sich nur mit einem eigenen Passwort öffnet. Sie öffnen und sperren ihn mit dem Tresorsymbol rechts in der Taskleiste, hinter dem Pfeil. Geht dieses Passwort verloren, dann auch der Inhalt."
+
+msgid "Make one"
+msgstr "Erstellen"
+
+msgid "Your recovery key"
+msgstr "Ihr Wiederherstellungsschlüssel"
+
+msgid "I've kept it somewhere outside this computer"
+msgstr "Ich habe ihn außerhalb dieses Computers aufbewahrt"
+
+msgid "Write it down, print it or save it to a USB drive now. It's shown only this once, and this computer doesn't keep it. Anyone who has it and this computer can read your files, so don't keep the two together."
+msgstr "Schreiben Sie ihn jetzt auf, drucken Sie ihn oder speichern Sie ihn auf einem USB-Laufwerk. Er wird nur dieses eine Mal gezeigt, und dieser Computer behält ihn nicht. Wer ihn und diesen Computer hat, kann Ihre Dateien lesen. Bewahren Sie beides nicht zusammen auf."
+
+msgid "Choose a USB drive"
+msgstr "USB-Laufwerk auswählen"
+
+msgid "This computer is encrypted"
+msgstr "Dieser Computer ist verschlüsselt"
+
+msgid "It asks for the disk password at every start. Without it, nobody can read what's on this disk, not even in another computer."
+msgstr "Bei jedem Start fragt er nach dem Festplattenpasswort. Ohne es kann niemand lesen, was auf dieser Festplatte ist, auch nicht in einem anderen Computer."
+
+msgid "Disk password"
+msgstr "Festplattenpasswort"
+
+msgid "It isn't the password you sign in with. Forgotten? The recovery key works in the first box too. Other encrypted drives keep their own password."
+msgstr "Es ist nicht das Passwort, mit dem Sie sich anmelden. Vergessen? Im ersten Feld geht auch der Wiederherstellungsschlüssel. Andere verschlüsselte Laufwerke behalten ihr eigenes Passwort."
+
+msgid "Recovery key"
+msgstr "Wiederherstellungsschlüssel"
+
+msgid "48 digits that open the disk if you forget the disk password. Without either of the two, nobody can get your files back, so keep it outside this computer."
+msgstr "48 Ziffern, die die Festplatte öffnen, wenn Sie das Festplattenpasswort vergessen. Ohne eines von beiden kommt niemand mehr an Ihre Dateien. Bewahren Sie ihn deshalb außerhalb dieses Computers auf."
+
+msgid "For single folders"
+msgstr "Für einzelne Ordner"
+
+msgid "This computer isn't encrypted"
+msgstr "Dieser Computer ist nicht verschlüsselt"
+
+msgid "Someone who takes it, or only its disk, can read your files without your password."
+msgstr "Wer ihn oder nur seine Festplatte mitnimmt, kann Ihre Dateien ohne Ihr Passwort lesen."
+
+msgid "Encrypt the whole computer"
+msgstr "Den ganzen Computer verschlüsseln"
+
+msgid "That's only possible while installing, so Vatayana has to be installed again:"
+msgstr "Das geht nur bei der Installation. Vatayana muss also neu installiert werden:"
+
+msgid "1. Back up your files"
+msgstr "1. Dateien sichern"
+
+msgid "Installing deletes everything on the disk. Look at the backup before you go on."
+msgstr "Die Installation löscht alles auf der Festplatte. Sehen Sie sich die Sicherung an, bevor Sie weitermachen."
+
+msgid "Back up"
+msgstr "Sichern"
+
+msgid "2. Install again"
+msgstr "2. Neu installieren"
+
+msgid "Start from the USB stick with Vatayana, choose Erase disk, and tick “Encrypt this computer”. Beside Windows, choose Replace a partition, and Vatayana's own."
+msgstr "Starten Sie vom USB-Stick mit Vatayana, wählen Sie „Festplatte löschen“ und setzen Sie das Häkchen bei „Diesen Computer verschlüsseln“. Neben Windows wählen Sie „Ersetze eine Partition“, und zwar die von Vatayana."
+
+msgid "3. Get your files back"
+msgstr "3. Dateien zurückholen"
+
+msgid "Plug in the drive with the backup, and open Back up your files again."
+msgstr "Stecken Sie das Laufwerk mit der Sicherung ein, und öffnen Sie wieder Sicherung."
+
+msgid "Or only some files"
+msgstr "Oder nur einige Dateien"
+
+msgid "That isn't the disk password. Nothing was changed."
+msgstr "Das ist nicht das Festplattenpasswort. Es wurde nichts geändert."
+
+msgid "Type the disk password you have now first."
+msgstr "Geben Sie zuerst das jetzige Festplattenpasswort ein."
+
+msgid "The older recovery key couldn't be taken away, so it still works too."
+msgstr "Der ältere Wiederherstellungsschlüssel konnte nicht entfernt werden. Er funktioniert also auch noch."
+
+msgid "Recovery key for {computer}"
+msgstr "Wiederherstellungsschlüssel für {computer}"
+
+msgid "If you've forgotten the disk password, type these digits at the start-up question instead, with or without the spaces. Then open Encryption and choose a new disk password."
+msgstr "Wenn Sie das Festplattenpasswort vergessen haben, tippen Sie beim Start stattdessen diese Ziffern ein, mit oder ohne Leerzeichen. Öffnen Sie danach Verschlüsselung und wählen Sie ein neues Festplattenpasswort."
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Save to a USB drive"
+msgstr "Auf USB-Laufwerk speichern"
+
+msgid "Print"
+msgstr "Drucken"
+
+msgid "That's inside this computer, where you couldn't read the key when you need it. Choose a USB drive."
+msgstr "Das ist in diesem Computer. Dort könnten Sie den Schlüssel nicht lesen, wenn Sie ihn brauchen. Wählen Sie ein USB-Laufwerk."
+
+msgid "Disk password now"
+msgstr "Jetziges Festplattenpasswort"
+
+msgid "New disk password"
+msgstr "Neues Festplattenpasswort"
+
+msgid "The new one again"
+msgstr "Das neue noch einmal"
+
+msgid "Make a recovery key"
+msgstr "Wiederherstellungsschlüssel erstellen"
+
+msgid "Use at least 8 letters, digits or signs, without accents: others can't always be typed at start-up."
+msgstr "Verwenden Sie mindestens 8 Buchstaben, Ziffern oder Zeichen, ohne Umlaute und Akzente: Andere lassen sich beim Start nicht immer eintippen."
+
+msgid "The two new passwords aren't the same."
+msgstr "Die beiden neuen Passwörter sind nicht gleich."
+
+msgid "Close without keeping the key? You can't see it again, only make a new one."
+msgstr "Schließen, ohne den Schlüssel aufzubewahren? Sie können ihn nicht noch einmal sehen, nur einen neuen erstellen."
+
+msgid "The key couldn't be saved there."
+msgstr "Der Schlüssel konnte dort nicht gespeichert werden."
+
+msgid "Saved as “{file}”. Remove the drive safely, and keep it away from this computer."
+msgstr "Gespeichert als „{file}“. Werfen Sie das Laufwerk aus, und bewahren Sie es getrennt von diesem Computer auf."
+
+msgid "You made one on {date}. A new one replaces it."
+msgstr "Sie haben am {date} einen erstellt. Ein neuer ersetzt ihn."
+
+msgid "At the start-up question, the keyboard is set to: {layout}"
+msgstr "Bei der Frage beim Start ist die Tastatur eingestellt auf: {layout}"
+
+msgid "That didn't work. The disk password you have still opens the disk."
+msgstr "Das hat nicht geklappt. Ihr bisheriges Festplattenpasswort öffnet die Festplatte weiterhin."
+
+msgid "The disk password is changed. The computer asks for the new one at the next start."
+msgstr "Das Festplattenpasswort ist geändert. Beim nächsten Start fragt der Computer nach dem neuen."
+
+msgid "Disk password:"
+msgstr "Festplattenpasswort:"
+
+msgid "That didn't open the disk. Disk password or recovery key:"
+msgstr "Das hat nicht gepasst. Festplattenpasswort oder Wiederherstellungsschlüssel:"
+
+msgid "Encrypt this computer"
+msgstr "Diesen Computer verschlüsseln"
+
+msgid "Disk password again"
+msgstr "Festplattenpasswort wiederholen"
+
+msgid "Type the same disk password in both boxes."
+msgstr "Geben Sie in beide Felder dasselbe Festplattenpasswort ein."
+
+msgid "This drive looks empty."
+msgstr "Dieses Laufwerk scheint leer zu sein."
+
+msgid "What would you like to do? Nothing is changed until you confirm it."
+msgstr "Was möchten Sie tun? Nichts wird geändert, bevor Sie es bestätigen."
+
+msgid "To protect your files if this computer is lost or stolen, tick “Encrypt this computer” below. You then type a disk password at every start. Without it, nobody can get your files back."
+msgstr "Um Ihre Dateien zu schützen, falls dieser Computer verloren geht oder gestohlen wird, setzen Sie unten das Häkchen bei „Diesen Computer verschlüsseln“. Sie geben dann bei jedem Start ein Festplattenpasswort ein. Ohne es kommt niemand mehr an Ihre Dateien."
+
+msgid "%1 is on this drive."
+msgstr "%1 ist auf diesem Laufwerk."
+
+msgid "This drive already has a system on it."
+msgstr "Auf diesem Laufwerk ist schon ein System."
+
+msgid "This drive has several systems on it."
+msgstr "Auf diesem Laufwerk sind mehrere Systeme."
+
+msgid "This wouldn't start"
+msgstr "So würde es nicht starten"
+
+msgid "Go back and change this first:"
+msgstr "Gehen Sie zurück und ändern Sie zuerst dies:"
+
+msgid "%1 uses %2, and the computer can't start from that. Make a separate partition for %3, without encryption, with one of these: %4."
+msgstr "%1 verwendet %2, und davon kann der Computer nicht starten. Legen Sie eine eigene Partition für %3 an, ohne Verschlüsselung, mit einem von diesen: %4."
+
+msgid "If you go on without it, this computer won't start."
+msgstr "Wenn Sie ohne diese Änderung weitermachen, startet dieser Computer nicht."
+
+msgid "Copy your files to a drive, and get them back"
+msgstr "Ihre Dateien auf ein Laufwerk kopieren und zurückholen"
+
+msgid "Protect the files on this computer if it's lost or stolen"
+msgstr "Die Dateien auf diesem Computer schützen, falls er verloren geht oder gestohlen wird"
+
+msgid "Enter the password you sign in with, to change how the encrypted disk opens"
+msgstr "Geben Sie Ihr Anmeldepasswort ein, um zu ändern, wie sich die verschlüsselte Festplatte öffnet"
+
+msgid "Files from Windows"
+msgstr "Dateien aus Windows"
+
+msgid "Copy your documents, pictures and bookmarks from the Windows drive."
+msgstr "Kopieren Sie Ihre Dokumente, Bilder und Lesezeichen vom Windows-Laufwerk."
+
+msgid "Some files or folders belong to OneDrive, and only OneDrive can open them. Get those with OneDrive in Files, or from onedrive.com."
+msgstr "Einige Dateien oder Ordner gehören zu OneDrive, und nur OneDrive kann sie öffnen. Holen Sie diese mit „OneDrive in Dateien“ oder von onedrive.com."
+
+msgid "Copy your documents, pictures, music, videos, desktop, downloads and bookmarks from Windows. The Windows drive is only read, and nothing you have here is replaced. Passwords aren't copied. You may be asked for your password to open the drive."
+msgstr "Kopieren Sie Dokumente, Bilder, Musik, Videos, Desktop, Downloads und Lesezeichen aus Windows. Das Windows-Laufwerk wird nur gelesen, und nichts, was Sie hier haben, wird ersetzt. Passwörter werden nicht kopiert. Vielleicht werden Sie nach Ihrem Passwort gefragt, um das Laufwerk zu öffnen."
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Stop"
+msgstr "Anhalten"
+
+msgid "Copying your files. You can go on working."
+msgstr "Ihre Dateien werden kopiert. Sie können weiterarbeiten."
+
+msgid "Look at your files"
+msgstr "Ihre Dateien ansehen"
+
+msgid "They open in Files."
+msgstr "Sie öffnen sich in Dateien."
+
+msgid "No Windows drive found"
+msgstr "Kein Windows-Laufwerk gefunden"
+
+msgid "Plug in the disk with your Windows files."
+msgstr "Stecken Sie die Festplatte mit Ihren Windows-Dateien ein."
+
+msgid "Nobody's files were found on this drive. You can look yourself in Files."
+msgstr "Auf diesem Laufwerk wurden keine persönlichen Dateien gefunden. Sie können in Dateien selbst nachsehen."
+
+msgid "That isn't enough room. Copy the most important folders yourself, in Files."
+msgstr "Das ist nicht genug Platz. Kopieren Sie die wichtigsten Ordner selbst, in Dateien."
+
+msgid "(from Windows)"
+msgstr "(aus Windows)"
+
+msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
+msgstr "Windows hat dieses Laufwerk gesperrt, deshalb kann es hier nicht gelesen werden. Starten Sie Windows und schalten Sie die Geräteverschlüsselung oder BitLocker aus, oder kopieren Sie Ihre Dateien dort auf ein USB-Laufwerk."
+
+msgid "{count} files, {size} GB. There's room for {free} GB."
+msgstr "{count} Dateien, {size} GB. Es ist Platz für {free} GB."
+
+msgid "{count} files were copied. They're in the same folders as in Windows."
+msgstr "{count} Dateien wurden kopiert. Sie sind in denselben Ordnern wie in Windows."
+
+msgid "This computer is full, so not everything was copied."
+msgstr "Dieser Computer ist voll, deshalb wurde nicht alles kopiert."
+
+msgid "You stopped it. Start again to copy the rest: what's here already isn't copied twice."
+msgstr "Sie haben es angehalten. Starten Sie es noch einmal, um den Rest zu kopieren: Was schon hier ist, wird nicht doppelt kopiert."
+
+msgid "Stop copying?"
+msgstr "Kopieren anhalten?"
+
+msgid "Windows drive"
+msgstr "Windows-Laufwerk"
+
+msgid "Look for your files on this drive."
+msgstr "Auf diesem Laufwerk nach Ihren Dateien suchen."
+
+msgid "The drive couldn't be opened. Start Windows, shut it down properly, and try again."
+msgstr "Das Laufwerk konnte nicht geöffnet werden. Starten Sie Windows, fahren Sie es richtig herunter und versuchen Sie es noch einmal."
+
+msgid "Copy these files to your own folders here."
+msgstr "Diese Dateien in Ihre eigenen Ordner hier kopieren."
+
+msgid "Your bookmarks are in Documents, as “{file}”. To get them into Firefox, press Ctrl+Shift+O there, then Import and Backup, and Import Bookmarks from HTML."
+msgstr "Ihre Lesezeichen sind in Dokumente, als „{file}“. Um sie in Firefox zu übernehmen, drücken Sie dort Strg+Umschalt+O, dann „Importieren und Sichern“ und „Lesezeichen von HTML importieren“."
+
+msgid "Bookmarks from Windows"
+msgstr "Lesezeichen aus Windows"
+
+msgid "Files that couldn't be read: {count}"
+msgstr "Dateien, die nicht gelesen werden konnten: {count}"
+
+msgid "Copy your files and bookmarks from a Windows drive"
+msgstr "Ihre Dateien und Lesezeichen von einem Windows-Laufwerk kopieren"

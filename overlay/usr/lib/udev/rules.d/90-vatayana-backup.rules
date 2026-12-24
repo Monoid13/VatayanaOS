@@ -1,0 +1,2 @@
+# A drive was plugged in: vatayana-backup offers it once, or copies the files if it's the one for backups.
+ACTION!="remove", SUBSYSTEM=="block", SUBSYSTEMS=="usb", ENV{ID_FS_USAGE}=="filesystem", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="vatayana-backup-plugged.service"

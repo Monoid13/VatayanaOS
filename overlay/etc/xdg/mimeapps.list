@@ -11,6 +11,9 @@ application/json=org.kde.kwrite.desktop;
 application/x-yaml=org.kde.kwrite.desktop;
 text/x-cmake=org.kde.kwrite.desktop;
 application/x-docbook+xml=org.kde.kwrite.desktop;
+# A script opens as text, so nobody runs one by accident. (It would open in a programmer's editor.)
+application/x-shellscript=org.kde.kwrite.desktop
+application/x-bat=org.kde.kwrite.desktop
 application/rtf=libreoffice-writer.desktop
 application/vnd.efi.iso=vatayana-open-disc.desktop
 application/x-cd-image=vatayana-open-disc.desktop

@@ -59,6 +59,7 @@ python3 tools/test-update.py -v
 python3 tools/test-files.py
 python3 tools/test-office.py -v
 python3 tools/test-dual-boot.py -v
+python3 tools/test-everyday.py -v
 for file in po/*.po; do msgfmt -o /dev/null --check-format "$file"; done
 desktop-file-validate overlay/usr/share/applications/*.desktop overlay/etc/xdg/autostart/*.desktop
 find overlay -name '*.qml' -print > /tmp/qml
@@ -73,6 +74,14 @@ run vatayana-test:26.04 <<'LANGUAGES'
 export LC_ALL=C.UTF-8
 python3 tools/test-languages.py -v
 LANGUAGES
+
+# Their own container: they make a person, and pretend disks.
+run vatayana-test:26.04 <<'SAFE'
+export LC_ALL=C.UTF-8
+python3 tools/test-encryption.py -v
+python3 tools/test-backup.py -v
+python3 tools/test-from-windows.py -v
+SAFE
 
 run vatayana-test:26.04 <<'DESKTOP'
 export LC_ALL=C.UTF-8 QT_QPA_PLATFORM=offscreen

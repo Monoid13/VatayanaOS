@@ -5,7 +5,7 @@ import sys
 from unittest.mock import patch
 
 from PyQt6.QtCore import QCoreApplication, QEvent, Qt
-from PyQt6.QtWidgets import QApplication, QComboBox, QLineEdit, QListWidget, QWidget
+from PyQt6.QtWidgets import QApplication, QComboBox, QLabel, QLineEdit, QListWidget, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_ui as ui
@@ -17,7 +17,8 @@ if language != "en":
 print(language, ui._("Updates"))
 
 for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office", "Window"),
-                    ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("languages", "Languages"), ("updates", "Updates")]:
+                    ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("languages", "Languages"), ("updates", "Updates"),
+                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows")]:
     module = runpy.run_path("/usr/bin/vatayana-" + suffix)
     if suffix == "network":
         # The desktop can be translated, but the states we parse must stay in English.
@@ -35,6 +36,16 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
             app.processEvents()
             assert window.pages.currentIndex() == window.PAGES.index(name)
             assert not window.grab().isNull()
+        # The first steps get their ticks, and only then.
+        table = module["Welcome"].tick_steps.__globals__
+        done = {"FirstSteps": set()}
+        table["setting"] = lambda file, group, key, *default: "true" if key in done.get(group, ()) else ""
+        for connected, steps in ((False, set()), (True, {"languages"})):
+            table["online"], done["FirstSteps"] = (lambda answer=connected: answer), steps
+            window.tick_steps()
+            assert window.ticked == steps | ({"online"} if connected else set()) and window.steps.count() == 4
+            ticks = sum(label.text().startswith("✓") for i in range(4) for label in window.steps.itemAt(i).widget().findChildren(QLabel))
+            assert ticks == len(window.ticked)
     if suffix == "manual":
         assert window.contents.count() > 5
         for index in range(window.contents.count()):

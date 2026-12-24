@@ -137,7 +137,9 @@ class Network(QWidget):
         whole.addWidget(page(
             heading("Network"), self.answer, self.advice, row(self.check, self.fix),
             heading("Your connection", 13), self.details,
-            action("vatayana-network", "Wi-Fi and other networks", "Choose a network, change a password, or add a VPN.", "Open",
+            action("network-wireless", "Choose a Wi-Fi network", "The same list as behind the network icon on the taskbar.", "Choose",
+                   lambda: start("plasmawindowed", "org.kde.plasma.networkmanagement")),
+            action("vatayana-network", "Saved networks", "Change a password, forget a network, or add a VPN.", "Open",
                    lambda: start("systemsettings", "kcm_networkmanagement")),
             action("security-high", "Firewall", "Choose what other computers can reach.", "Open",
                    lambda: start("systemsettings", "kcm_firewall"))))
