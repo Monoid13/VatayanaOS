@@ -1,0 +1,6 @@
+# No pop-ups that ask for something: donations to KDE, and an add-on for the browser.
+[Module-donationmessage]
+autoload=false
+
+[Module-browserintegrationreminder]
+autoload=false

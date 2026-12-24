@@ -745,8 +745,8 @@ msgstr "Autres façons"
 msgid "Fingerprint"
 msgstr "Empreinte digitale"
 
-msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader."
-msgstr "Ajoutez un doigt dans Configurer l'authentification par empreinte. Ensuite, pour vous connecter, appuyez sur Entrée sans rien taper et touchez le lecteur."
+msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader. On the lock screen, just touch it."
+msgstr "Ajoutez un doigt dans Configurer l'authentification par empreinte. Ensuite, pour vous connecter, appuyez sur Entrée sans rien taper et touchez le lecteur. Sur l'écran de verrouillage, touchez-le simplement."
 
 msgid "This computer doesn't have a fingerprint reader that works here."
 msgstr "Cet ordinateur n'a pas de lecteur d'empreintes utilisable ici."

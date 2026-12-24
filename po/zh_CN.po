@@ -745,8 +745,8 @@ msgstr "其他方式"
 msgid "Fingerprint"
 msgstr "指纹"
 
-msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader."
-msgstr "在“配置指纹身份验证”中添加手指。之后登录时，不输入任何内容直接按回车键，然后触摸指纹读取器。"
+msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader. On the lock screen, just touch it."
+msgstr "在“配置指纹身份验证”中添加手指。之后登录时，不输入任何内容直接按回车键，然后触摸指纹读取器。在锁屏界面，直接触摸即可。"
 
 msgid "This computer doesn't have a fingerprint reader that works here."
 msgstr "这台电脑没有可在此使用的指纹读取器。"

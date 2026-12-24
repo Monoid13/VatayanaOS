@@ -63,6 +63,7 @@ none "every language is there" "$(for l in zh_CN es fr de; do [ -e "$ROOT/usr/sh
 has "Windows beside Vatayana is noticed" etc/systemd/system/multi-user.target.wants/vatayana-windows-beside.service
 grep -q '^GRUB_DISABLE_OS_PROBER=false' "$ROOT/etc/default/grub.d/50-vatayana.cfg" && [ -x "$ROOT/usr/bin/os-prober" ] && [ -x "$ROOT/usr/bin/efibootmgr" ]; check "the start-up menu looks for Windows" $?
 grep -q '^Name\[zh_CN\]=文件$' "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "everyday apps have plain names in other languages" $?
+none "there are no games" "$(ls "$ROOT/usr/games" 2>/dev/null; sed -n '/^Package: \(kpat\|kmines\|ksudoku\|kmahjongg\|neochat\)$/p' "$ROOT/var/lib/dpkg/status")"
 has "Chinese can be typed" usr/share/fcitx5/inputmethod/pinyin.conf
 has "OneDrive can appear in Files" usr/bin/rclone
 none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); [ -x "$ROOT/usr/bin/$p" ] || echo "$f"; done)"

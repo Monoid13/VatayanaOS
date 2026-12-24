@@ -745,8 +745,8 @@ msgstr "Otras formas"
 msgid "Fingerprint"
 msgstr "Huella digital"
 
-msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader."
-msgstr "Añade un dedo en Configurar la autenticación por huella digital. Después, para iniciar sesión, pulsa Intro sin escribir nada y toca el lector."
+msgid "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing anything and touch the reader. On the lock screen, just touch it."
+msgstr "Añade un dedo en Configurar la autenticación por huella digital. Después, para iniciar sesión, pulsa Intro sin escribir nada y toca el lector. En la pantalla de bloqueo, basta con tocarlo."
 
 msgid "This computer doesn't have a fingerprint reader that works here."
 msgstr "Este equipo no tiene un lector de huellas que funcione aquí."

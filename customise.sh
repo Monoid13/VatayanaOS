@@ -21,6 +21,10 @@ chmod 755 /usr/sbin/policy-rc.d
 
 old_kernels=$(dpkg-query -W -f '${Package} ${db:Status-Status}\n' 'linux-image-[0-9]*' | awk '$2 == "installed" { print $1 }')
 
+echo "-- Taking out games and other distractions"
+apt-get -y -qq purge kpat kmines ksudoku kmahjongg neochat plasma-welcome \
+    kdegames-card-data kdegames-mahjongg-data-kf6 libkdegames6-6 libkdegames6-i18n
+
 echo "-- Installing updates"
 dpkg --add-architecture i386          # many Windows programs are 32-bit
 apt update -qq
@@ -65,6 +69,22 @@ find /usr/share/icons/Papirus* -type l \( -lname 'folder-blue*' -o -lname 'user-
 done
 rm -f /usr/share/icons/Papirus*/icon-theme.cache
 
+echo "-- Keeping LibreOffice from announcing what's new"
+office=$(dpkg-query -W -f '${Version}' libreoffice-common | sed 's/^[0-9]*://; s/^\([0-9]*\.[0-9]*\).*/\1/')
+sed -i "s|<prop oor:name=\"ooSetupLastVersion\" oor:op=\"fuse\"><value>[0-9.]*<|<prop oor:name=\"ooSetupLastVersion\" oor:op=\"fuse\"><value>$office<|" \
+    /usr/lib/libreoffice/share/registry/vatayana.xcd
+
+echo "-- The installer's software page"
+# Kubuntu's "minimal" takes out LibreOffice, the app store's parts and phone connection, which Vatayana's own
+# apps count on. Ours leaves out what nothing else needs. The words are inside the program: same length, or shorter.
+page=/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodule_pkgselect.so
+modules=/etc/calamares/modules/pkgselect_context.conf
+perl -0pi -e 's/Web browser, utilities, office software, games, and media players/Web browser, utilities, office software and media players\0\0\0\0\0\0\0\0/; s/Only the desktop environment/Without music and video apps/' "$page"
+sed -i 's/--purge remove kmahjongg .*"$/--purge remove elisa haruna"/; /apt-get -y autoremove/d; s/--force-confnew/--force-confold/' "$modules"
+if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa haruna"' "$modules" || grep -q 'confnew' "$modules"; then
+    echo "The installer's software page has changed: look at it again." >&2; exit 1
+fi
+
 echo "-- Plain names for the everyday apps"
 # "Files" says more than "Dolphin". These copies are found before the originals, so updates don't
 # undo them. Searching for the old name still works.
@@ -100,7 +120,40 @@ org.kde.kclock|Clock|时钟|Reloj|Horloge|Uhr
 org.kde.kamoso|Camera|相机|Cámara|Appareil photo|Kamera
 org.kde.filelight|Disk Space|磁盘空间|Espacio en disco|Espace disque|Speicherplatz
 org.kde.kcolorchooser|Colour Picker|取色器|Selector de color|Pipette à couleurs|Farbwähler
+org.kde.kcharselect|Character Map|字符映射表|Mapa de caracteres|Table des caractères|Zeichentabelle
+org.kde.kinfocenter|System Information|系统信息|Información del sistema|Informations système|Systeminformationen
+org.kde.kwalletmanager|Saved Passwords|已保存的密码|Contraseñas guardadas|Mots de passe enregistrés|Gespeicherte Passwörter
+org.kde.kdeconnect.sms|Text Messages|短信|Mensajes de texto|SMS|SMS
+org.kde.skanpage|Scanner|扫描仪|Escáner|Scanner|Scanner
+org.kde.qrca|QR Code Scanner|二维码扫描|Lector de códigos QR|Lecteur de QR codes|QR-Code-Scanner
+org.kde.plasma.emojier|Emoji|表情符号|Emojis|Émojis|Emojis
+org.remmina.Remmina|Remote Desktop|远程桌面|Escritorio remoto|Bureau à distance|Remotedesktop
 NAMES
+# Tools for experts and leftovers from Kubuntu. They still work, but don't crowd the Start menu.
+while read -r app; do
+    original=/usr/share/applications/$app.desktop
+    [ -f "$original" ] || continue
+    awk '/^NoDisplay=/ { next } { print } $0 == "[Desktop Entry]" { print "NoDisplay=true" }' "$original" > "/usr/local/share/applications/$app.desktop"
+done <<'HIDDEN'
+apport-kde
+calamares
+calamares-launch-oem
+htop
+im-config
+info
+kde_wacom_tabletfinder
+org.fcitx.Fcitx5
+org.kde.drkonqi.coredump.gui
+org.kde.khelpcenter
+org.kde.kmenuedit
+org.kde.ksystemlog
+org.kfocus.web.howtos
+org.kubuntu.manage-software
+org.kubuntu.restore-desktop-links
+org.kubuntu.web.home
+synaptic
+vim
+HIDDEN
 
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana
