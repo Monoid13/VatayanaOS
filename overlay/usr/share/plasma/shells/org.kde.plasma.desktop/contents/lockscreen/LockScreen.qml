@@ -35,8 +35,9 @@ Item {
         if (!begun) { begun = true; authenticator.startAuthenticating(); }
     }
     function cover() { password.text = ""; covered = true; if (screenKeys.item) { screenKeys.item.putAway(); } anyKey.forceActiveFocus(); }
+    function leave() { if (screenKeys.item) { screenKeys.item.putAway(); } Qt.quit(); }
     function unlock() {
-        if (open) { Qt.quit(); return; }
+        if (open) { leave(); return; }
         if (busy) { return; }
         busy = true;
         pinOff = false;
@@ -61,13 +62,13 @@ Item {
             again.restart();
         }
         function onSucceeded() {
-            if (authenticator.hadPrompt) { Qt.quit(); } else { root.open = true; root.busy = false; }
+            if (authenticator.hadPrompt) { root.leave(); } else { root.open = true; root.busy = false; }
         }
     }
     Timer { id: again; interval: 3000; onTriggered: { root.busy = false; authenticator.startAuthenticating(); } }
     Timer {     // nobody is typing: go back to the time
         id: idle
-        interval: 20000
+        interval: screenKeys.item && screenKeys.item.used ? 60000 : 20000
         running: !root.covered && password.text === "" && !root.busy && !screenKeys.visible
         onTriggered: root.cover()
     }
@@ -297,5 +298,6 @@ Item {
         visible: !root.covered && status === Loader.Ready && item.shown
         height: visible ? item.height : 0
     }
+    Binding { target: screenKeys.item; property: "allowed"; value: !root.covered; when: screenKeys.item !== null }
     Component.onCompleted: anyKey.forceActiveFocus()
 }
