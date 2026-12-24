@@ -9,10 +9,10 @@ import subprocess
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QProcess, QRectF, Qt
+from PyQt6.QtCore import QProcess, QRectF, Qt, QTimer
 from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette
-from PyQt6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+                             QScrollArea, QVBoxLayout, QWidget)
 
 translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
 
@@ -41,6 +41,10 @@ def start(*command):
     started[command] = time.monotonic()
     if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
         QMessageBox.warning(None, "Vatayana", _("Couldn't open {app}.").format(app=command[0]))
+        return
+    # The pointer shows that something is on its way.
+    QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
+    QTimer.singleShot(4000, QApplication.restoreOverrideCursor)
 
 
 def version():
