@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtWidgets import QApplication, QMessageBox, QSpacerItem
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_ui import _, start  # noqa: E402
@@ -22,6 +22,7 @@ def main():
     question.setInformativeText(_("Save your work first. The start after that is the usual one again."))
     go = question.addButton(_("Restart"), QMessageBox.ButtonRole.AcceptRole)
     question.addButton(QMessageBox.StandardButton.Cancel)
+    question.layout().addItem(QSpacerItem(440, 0), question.layout().rowCount(), 0, 1, -1)      # wide enough for its title
     question.exec()
     if question.clickedButton() is not go:
         return

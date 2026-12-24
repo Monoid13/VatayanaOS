@@ -113,4 +113,16 @@ PlasmoidItem {
         }
     ]
     Component.onCompleted: Plasmoid.activationTogglesExpanded = false
+
+    // Searching pauses while everything it looks through is loaded. Do that now, not at the first letter typed.
+    Timer {
+        interval: 6000
+        running: true
+        onTriggered: {
+            if (everything.found.query === "") {
+                everything.found.query = "vatayana";
+                everything.found.query = "";
+            }
+        }
+    }
 }

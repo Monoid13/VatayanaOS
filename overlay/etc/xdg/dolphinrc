@@ -1,5 +1,11 @@
 [General]
-# Like a file explorer: folders open in a details list, with the path shown as text you can edit.
-EditableUrl=true
+# Like Windows' file explorer: folders open in a compact details list. The path is made of
+# folders you can click; click beside them, or press Ctrl+L, to type.
+EditableUrl=false
 GlobalViewProps=true
-ShowFullPath=true
+ShowFullPath=false
+
+[DetailsMode]
+ExpandableFolders=false
+IconSize=22
+PreviewSize=22
