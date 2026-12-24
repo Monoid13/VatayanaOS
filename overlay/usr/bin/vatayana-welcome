@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheck
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_typing import tell  # noqa: E402
+from vatayana_typing import tell as kde_rereads  # noqa: E402
 from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, words  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -309,7 +309,7 @@ class Welcome(QWidget):
     def use_night_light(self, on):
         # KWin only looks at this again when it's told about it.
         save("kwinrc", "NightColor", "Active", "true" if on else "false")
-        tell("kwinrc", "NightColor", "Active")
+        kde_rereads("kwinrc", "NightColor", "Active")
 
     def use_colours(self, *_):
         dark = self.modes.checkedId() == 1
