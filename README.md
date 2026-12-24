@@ -164,9 +164,9 @@ Everything so far was tested in virtual machines and test desktops, not on real 
 | | |
 |---|---|
 | **Works on an installed system** | Installing to an empty disk, and next to a Windows disk without changing a file on it; starting either one; signing in with a password, PIN or on-screen keyboard; the lock screen; updating Vatayana, undoing an update, and updates cut off half-way; going back to a restore point; snips; the Start menu, layouts, dark mode, Copy Text and clipboard history |
-| **Works with a pretend device** | Wi-Fi (joining, a wrong password, sharing), Bluetooth, a network printer and a fingerprint reader |
+| **Works with a pretend device** | Wi-Fi (joining, a wrong password, sharing), Bluetooth, a network printer, a fingerprint reader, sound, and going to sleep and waking up |
 | **Tested with a stand-in only** | Windows on the same computer, OneDrive in Files, Office on this computer |
-| **Not tested yet** | Any real computer: its graphics card, sound, sleep and battery; signing in to Microsoft 365 |
+| **Not tested yet** | Any real computer, with its own graphics card, battery and other parts; signing in to Microsoft 365 |
 
 ## How it compares with Zorin OS
 
