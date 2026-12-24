@@ -868,6 +868,9 @@ msgstr "开始"
 msgid "Edit the list of apps..."
 msgstr "编辑应用列表..."
 
+msgid "Your PIN is off after too many wrong tries. Use your password."
+msgstr "错误次数过多，PIN 已停用。请使用密码。"
+
 msgid "That isn't right. Try again."
 msgstr "不正确，请重试。"
 

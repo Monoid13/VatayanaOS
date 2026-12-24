@@ -31,7 +31,7 @@ def right(uid, pin):
         wrong, when = saved.get("wrong", 0), saved.get("when", 0)
         waited = time.time() - when
         if wrong >= LAST or (wrong == TRIES and 0 <= waited < WAIT):
-            return False
+            return None                             # switched off for now
         saved["wrong"], saved["when"] = wrong + 1, time.time()
         store(file, saved)                          # counted before checking, so pulling the plug doesn't help
         found = hashlib.scrypt(pin.encode(), salt=bytes.fromhex(saved["salt"]), n=2 ** 15, r=8, p=1, maxmem=2 ** 26)
@@ -64,7 +64,7 @@ def main():
     name, pin = text.decode().rstrip("\n").split("\t")
     uid = pwd.getpwnam(name).pw_uid
     allowed = asker in (0, uid) and pin.isascii() and pin.isdigit() and 4 <= len(pin) <= 12
-    line.sendall(b"yes" if allowed and right(uid, pin) else b"no")
+    line.sendall({True: b"yes", False: b"no", None: b"off"}[allowed and right(uid, pin)])
 
 
 try:

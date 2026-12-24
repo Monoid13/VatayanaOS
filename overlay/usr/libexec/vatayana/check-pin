@@ -18,6 +18,9 @@ try:
         line.settimeout(10)
         line.connect("/run/vatayana-pin.sock")
         line.sendall(f"{os.environ['PAM_USER']}\t{typed}\n".encode())
-        sys.exit(0 if line.recv(10) == b"yes" else 1)
+        answer = line.recv(10)
+        if answer == b"off":
+            print("PIN_OFF")                        # both screens know this word, and say it in your language
+        sys.exit(0 if answer == b"yes" else 1)
 except OSError:
     sys.exit(1)

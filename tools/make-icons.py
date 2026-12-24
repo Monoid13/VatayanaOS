@@ -155,10 +155,18 @@ APPS["org.kde.dolphin"] = APPS["system-file-manager"] = svg(
 
 PLACES["user-trash"], PLACES["user-trash-full"] = bin_icon(False), bin_icon(True)
 
+# The Shift key of the on-screen keyboard (off, on, locked). They take the colour of the text around them.
+ARROW, KEYS = '<path d="M12 4 4.5 12H8.5V17H15.5V12H19.5Z" fill="%s" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>', {}
+for state, drawing in (("disabled", ARROW % "none"), ("enabled", ARROW % "currentColor"), ("locked", ARROW % "currentColor"
+                       + '<path d="M8.5 20.5H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>')):
+    KEYS[f"keyboard-caps-{state}"] = KEYS[f"keyboard-caps-{state}-symbolic"] = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><style type="text/css" id="current-color-scheme">'
+        '.ColorScheme-Text { color: #232629; }</style><g class="ColorScheme-Text">' + drawing + "</g></svg>\n")
+
 for name, base, shown in (("Vatayana", "Papirus", "Vatayana"), ("Vatayana-Dark", "Papirus-Dark", "Vatayana Dark")):
     theme = ICONS / name
     shutil.rmtree(theme, ignore_errors=True)
-    for kind, icons in (("apps", APPS), ("places", PLACES)):
+    for kind, icons in (("apps", APPS), ("places", PLACES), ("devices", KEYS)):
         (theme / "scalable" / kind).mkdir(parents=True)
         for icon, drawing in icons.items():
             (theme / "scalable" / kind / f"{icon}.svg").write_text(drawing)
@@ -170,7 +178,7 @@ Example=system-file-manager
 FollowsColorScheme=true
 DesktopDefault=48
 ToolbarDefault=22
-Directories=scalable/apps,scalable/places
+Directories=scalable/apps,scalable/places,scalable/devices
 
 [scalable/apps]
 Context=Applications
@@ -183,6 +191,13 @@ Type=Scalable
 Context=Places
 Size=64
 MinSize=16
+MaxSize=512
+Type=Scalable
+
+[scalable/devices]
+Context=Devices
+Size=24
+MinSize=8
 MaxSize=512
 Type=Scalable
 """)

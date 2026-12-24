@@ -20,11 +20,13 @@ Item {
     readonly property var who: people.count > 0 && people.itemAt(person) ? people.itemAt(person) : null
     property string trouble: ""
     property bool busy: false
+    property bool pinOff: false
 
     function uncover() { covered = false; (typeName ? nameBox : password).forceActiveFocus(); }
     function signIn() {
         if (busy) { return; }
         trouble = "";
+        pinOff = false;
         busy = true;
         sddm.login(typeName ? nameBox.text : who.login, password.text, session);
     }
@@ -37,12 +39,12 @@ Item {
         function onLoginFailed() {
             root.busy = false;
             root.covered = false;
-            root.trouble = root.tr("That isn't right. Try again.");
+            root.trouble = root.pinOff ? root.tr("Your PIN is off after too many wrong tries. Use your password.") : root.tr("That isn't right. Try again.");
             password.text = "";
             password.forceActiveFocus();
             shake.restart();
         }
-        function onInformationMessage(message) { root.trouble = message; }      // "Place your finger on the reader"
+        function onInformationMessage(message) { if (/PIN_OFF/.test(message)) { root.pinOff = true; } else { root.trouble = message; } }      // "Place your finger on the reader"
         function onLoginSucceeded() { goodbye.start(); }
     }
 
@@ -54,11 +56,14 @@ Item {
         source: config.background
         sourceSize: Qt.size(Math.max(root.width, 1280), 0)
         fillMode: Image.PreserveAspectCrop
+        visible: blurred.opacity < 1
     }
     FastBlur {
+        id: blurred
         anchors.fill: parent
         source: sea
         radius: 64
+        cached: true        // worked out once, not for every picture: much lighter without a graphics chip
         opacity: root.covered ? 0 : 1
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 260 } }
@@ -156,7 +161,7 @@ Item {
         Keys.onSpacePressed: corner.clicked(null)
         Rectangle { anchors.fill: parent; radius: 6; color: "white"; opacity: corner.pressed ? 0.12 : corner.containsMouse || corner.activeFocus ? 0.2 : 0 }
         Kirigami.Icon { anchors.centerIn: parent; width: 22; height: 22; source: corner.icon; color: "white"; isMask: true }
-        ToolTip.visible: containsMouse
+        ToolTip.visible: containsMouse && !powerMenu.visible && !sessionMenu.visible
         ToolTip.delay: 600
         ToolTip.text: label
     }
@@ -209,6 +214,8 @@ Item {
                 placeholderText: root.tr("Password or PIN")
                 echoMode: eye.pressed ? TextInput.Normal : TextInput.Password
                 passwordCharacter: "●"
+                // A change here, once the on-screen keyboard is up, tells it that this is a password: no capital first letter.
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | (screenKeys.visible ? Qt.ImhPreferLatin : 0)
                 rightPadding: 76
                 enabled: !root.busy
                 onAccepted: root.signIn()
@@ -293,9 +300,10 @@ Item {
             Corner {
                 icon: "video-display-symbolic"; label: root.tr("Kind of desktop")
                 visible: sessions.count > 1
-                onClicked: sessionMenu.popup(0, -sessionMenu.height)
+                onClicked: sessionMenu.open()
                 Menu {
                     id: sessionMenu
+                    x: parent.width - width; y: -height - 6      // above the button, never under the pointer
                     Instantiator {
                         id: sessions
                         model: sessionModel
@@ -307,9 +315,10 @@ Item {
             }
             Corner {
                 icon: "system-shutdown-symbolic"; label: root.tr("Power")
-                onClicked: powerMenu.popup(width - powerMenu.width, -powerMenu.height)
+                onClicked: powerMenu.open()
                 Menu {
                     id: powerMenu
+                    x: parent.width - width; y: -height - 6
                     MenuItem { text: root.tr("Sleep"); enabled: sddm.canSuspend; onTriggered: sddm.suspend() }
                     MenuItem { text: root.tr("Shut down"); enabled: sddm.canPowerOff; onTriggered: sddm.powerOff() }
                     MenuItem { text: root.tr("Restart"); enabled: sddm.canReboot; onTriggered: sddm.reboot() }

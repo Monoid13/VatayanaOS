@@ -27,6 +27,7 @@ Item {
     property bool busy: false
     property bool open: false
     property bool begun: false
+    property bool pinOff: false
 
     function uncover() {
         covered = false;
@@ -38,6 +39,7 @@ Item {
         if (open) { Qt.quit(); return; }
         if (busy) { return; }
         busy = true;
+        pinOff = false;
         notification = "";
         authenticator.respond(password.text);
     }
@@ -47,13 +49,13 @@ Item {
         target: authenticator
         function onPromptForSecretChanged() { root.busy = false; password.forceActiveFocus(); }
         function onPromptChanged() { root.busy = false; root.notification = authenticator.prompt; password.forceActiveFocus(); }
-        function onInfoMessageChanged() { root.notification = authenticator.infoMessage; }
+        function onInfoMessageChanged() { if (/PIN_OFF/.test(authenticator.infoMessage)) { root.pinOff = true; } else { root.notification = authenticator.infoMessage; } }
         function onErrorMessageChanged() { root.notification = authenticator.errorMessage; }
         function onNoninteractiveInfo(kind, from) { root.notification = from.infoMessage; }     // "Place your finger on the reader"
         function onNoninteractiveError(kind, from) { root.notification = from.errorMessage; }
         function onFailed(kind) {
             if (kind !== 0) { return; }     // a finger wasn't recognised: the password still works
-            root.notification = i18nd("vatayana", "That isn't right. Try again.");
+            root.notification = root.pinOff ? i18nd("vatayana", "Your PIN is off after too many wrong tries. Use your password.") : i18nd("vatayana", "That isn't right. Try again.");
             password.text = "";
             shake.restart();
             again.restart();
@@ -76,6 +78,7 @@ Item {
         anchors.fill: parent
         source: wallpaper
         radius: 64
+        cached: true        // worked out once, not for every picture: much lighter without a graphics chip
         opacity: root.covered ? 0 : 1
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 260 } }
@@ -209,6 +212,8 @@ Item {
                 placeholderText: root.open ? i18nd("vatayana", "Press Enter to unlock") : i18nd("vatayana", "Password or PIN")
                 echoMode: eye.pressed ? TextInput.Normal : TextInput.Password
                 passwordCharacter: "●"
+                // A change here, once the on-screen keyboard is up, tells it that this is a password: no capital first letter.
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | (screenKeys.visible ? Qt.ImhPreferLatin : 0)
                 readOnly: root.busy
                 onAccepted: root.unlock()
                 Keys.onEscapePressed: root.cover()

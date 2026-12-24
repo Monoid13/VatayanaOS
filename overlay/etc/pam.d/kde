@@ -1,6 +1,6 @@
 # The lock screen: a PIN, if you've set one, or your password. It listens for a finger by itself,
 # through kde-fingerprint, so there's no finger here: two programs can't use the reader at once.
-auth  sufficient  pam_exec.so quiet expose_authtok /usr/libexec/vatayana/check-pin
+auth  sufficient  pam_exec.so quiet expose_authtok stdout /usr/libexec/vatayana/check-pin
 @include common-auth
 @include common-account
 @include common-password

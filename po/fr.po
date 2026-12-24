@@ -868,6 +868,9 @@ msgstr "Démarrer"
 msgid "Edit the list of apps..."
 msgstr "Modifier la liste des applis..."
 
+msgid "Your PIN is off after too many wrong tries. Use your password."
+msgstr "Le code PIN est bloqué après trop d'essais. Utilisez votre mot de passe."
+
 msgid "That isn't right. Try again."
 msgstr "Ce n'est pas ça. Réessayez."
 
