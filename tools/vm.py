@@ -73,8 +73,10 @@ def main():
             kind = ".ms" if secure else ""
             if not os.path.exists(memory):
                 shutil.copy(f"/usr/share/OVMF/OVMF_VARS_4M{kind}.fd", memory)
+            # A modern computer: under UEFI, the older pretend one's DVD drive isn't found.
+            command += ["-machine", "q35,smm=" + ("on" if secure else "off")]
             if secure:
-                command += ["-machine", "q35,smm=on", "-global", "driver=cfi.pflash01,property=secure,value=on"]
+                command += ["-global", "driver=cfi.pflash01,property=secure,value=on"]
             command += ["-drive", f"if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M{kind}.fd",
                         "-drive", f"if=pflash,format=raw,file={memory}"]
         if iso != "none" and (not uefi or "console" in args[2:]):
