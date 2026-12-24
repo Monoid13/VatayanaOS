@@ -88,4 +88,6 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-manual"))
     window = Manual()
     window.show()
+    if sys.argv[1:] == ["windows"]:        # the part about keeping Windows, right after installing
+        window.contents.setCurrentRow(1)
     sys.exit(app.exec())

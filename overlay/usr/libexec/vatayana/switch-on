@@ -1,7 +1,7 @@
 #!/bin/sh
 # Switches on Vatayana's background helpers. Used when the ISO is built and after each update.
 set -eu
-systemctl enable -q earlyoom.service vatayana-app-updates.timer vatayana-update.timer vatayana-pin.socket
+systemctl enable -q earlyoom.service vatayana-app-updates.timer vatayana-update.timer vatayana-pin.socket vatayana-windows-beside.service
 # The sign-in screen follows Vatayana's rules: PIN, finger or password.
 if [ -e /etc/pam.d/vatayana-sign-in ]; then sed -i 's/^@include common-auth$/@include vatayana-sign-in/' /etc/pam.d/sddm; fi
 # Our own sign-in rules ask for a finger only when it's wanted. Ubuntu's would make every password

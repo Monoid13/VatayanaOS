@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Restart into Windows
+Comment=Start the Windows on this computer
+Exec=vatayana-restart-windows
+Icon=vatayana-windows
+Categories=System;
+Keywords=windows;dual boot;reboot;switch;
+NoDisplay=true

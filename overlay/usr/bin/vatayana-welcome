@@ -40,6 +40,7 @@ KEYS = [
     ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+T", "Copy text from the screen"),
     ("Windows+Space", "Next keyboard language"), ("Windows+Ctrl+O", "On-screen keyboard"),
 ]
+WINDOWS_BESIDE = "/usr/local/share/applications/vatayana-restart-windows.desktop"     # made by windows-beside when there is one
 MODES = [("Light", "Bright windows"), ("Dark", "Easier on the eyes at night")]
 ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Green", "#3a7d2c"),
            ("Red", "#c0392b"), ("Pink", "#b83280"), ("Purple", "#7446b8"), ("Graphite", "#5a6370")]
@@ -228,6 +229,9 @@ class Welcome(QWidget):
                                 "You're trying it out: nothing is saved when you shut down. Install it to keep it. "
                                 "The installer asks before it changes any disk.",
                                 "Install", lambda: start("sudo", "-E", "/usr/bin/calamares-launch-normal")))
+            items.append(action("vatayana-windows", "Keeping Windows too?", "You can have both, and choose at each start. "
+                                "Do a few things in Windows first.",
+                                "Read", lambda: start("vatayana-manual", "windows")))
         items += [
             action("preferences-desktop-theme", "Make it yours", "Choose a layout, light or dark, and a colour.",
                    "Choose", self.go("look")),
@@ -251,7 +255,7 @@ class Welcome(QWidget):
 
     def look_page(self):
         self.layouts, self.modes, self.accents = QButtonGroup(self), QButtonGroup(self), QButtonGroup(self)
-        current = setting("kdeglobals", "KDE", "LookAndFeelPackage", LAYOUTS[0][0])
+        current = setting("vatayanarc", "Look", "Layout", setting("kdeglobals", "KDE", "LookAndFeelPackage", LAYOUTS[0][0]))
         cards = []
         for i, (package, name, about) in enumerate(LAYOUTS):
             card = Card(name, about, draw_layout(package))
@@ -292,7 +296,9 @@ class Welcome(QWidget):
             QApplication.restoreOverrideCursor()
             self.setEnabled(True)
             self.use_colours()          # a layout brings its own colours: put back the chosen ones
-            if code != 0:
+            if code == 0:
+                save("vatayanarc", "Look", "Layout", package)
+            else:
                 QMessageBox.warning(self, "Vatayana", _("The layout couldn't be changed."))
         job.finished.connect(finished)
         job.start("plasma-apply-lookandfeel", ["--apply", package, "--resetLayout"])
@@ -350,6 +356,8 @@ class Welcome(QWidget):
             action("wine", "Windows programs",
                    "Double-click an .exe or .msi file to run it. Many work, but not all. "
                    "For Microsoft Office, see the Office page.", None, None),
+            *([action("vatayana-windows", "Restart into Windows", "Start the Windows on this computer.", "Restart",
+                      lambda: start("vatayana-restart-windows"))] if os.path.exists(WINDOWS_BESIDE) else []),
             heading("Handy tools"),
             action("vatayana-copy-text", "Copy text from the screen",
                    "Press Windows+Shift+T and drag a box around words in a picture or video.", "Try it",
@@ -358,7 +366,7 @@ class Welcome(QWidget):
                    lambda: start("vatayana-network")),
             action("spectacle", "Snipping Tool", "Press Print Screen or Windows+Shift+S and drag a box. The picture is copied, "
                    "ready to paste.", "Open", lambda: start("spectacle")),
-            action("media-record", "Record the screen", "Press Windows+Shift+R and drag a box. The same keys stop it.", "Start",
+            action("vatayana-recorder", "Record the screen", "Press Windows+Shift+R and drag a box. The same keys stop it.", "Start",
                    lambda: start("spectacle", "-R", "region")),
             action("kclock", "Clock", "Alarms, timers and a stopwatch.", "Open", lambda: start("kclock")))
 

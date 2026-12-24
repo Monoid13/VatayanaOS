@@ -8,8 +8,45 @@ How to install Vatayana, use it every day, and fix the common problems. In Vatay
 2. Put the stick in the computer you want to use, and restart it. If it starts the old system instead, restart and press the key for the boot menu. It's usually F12, F9, F8 or Esc, and often shown for a moment on the screen. Then choose the USB stick.
 3. Choose **Try or Install Vatayana**. You get a working desktop without changing anything on the computer, so check that the Wi-Fi, sound and touchpad work.
 4. **Copy anything you want to keep to another disk first.** Then open **Install Vatayana** from the Welcome app.
-5. Answer the questions. **Erase disk** replaces everything on that disk. **Install alongside** keeps Windows, and asks at each start which one you want. Tick **Encrypt system** on a laptop, so nobody can read the disk if it's stolen.
+5. Answer the questions. **Erase disk** replaces everything on that disk. To keep Windows, read **Windows and Vatayana together** below first. Tick **Encrypt system** on a laptop, so nobody can read the disk if it's stolen.
 6. When it's finished, restart, and take out the stick when it asks.
+
+### Installing it on an external drive
+
+You can put all of Vatayana on an external SSD, and start different computers from it.
+
+1. Use an SSD, not a USB stick: a stick is slow and wears out. It needs at least 32 GB.
+2. Safest: unplug the computer's own drive first, if you can. Otherwise be careful with the next two steps.
+3. In the installer, choose the external drive at the top of the **Partitions** page. **Erase disk** erases all of it.
+4. Check that **Boot loader location**, if it's shown, is the external drive too.
+5. To start from it, plug it in and choose it in the boot menu, as you did with the USB stick.
+
+## Windows and Vatayana together
+
+You can have both on one computer, and choose at each start.
+
+**First, in Windows:**
+
+1. Copy your important files to another disk. Changing the size of a disk's parts is usually fine, but not always.
+2. Check for drive encryption: search Windows' Settings for **Device encryption** or **BitLocker**. If it's on, save the recovery key (from account.microsoft.com/devices/recoverykey) somewhere outside this computer. Then turn it off and wait until it has finished. You can turn it on again afterwards.
+3. Turn off Fast Startup: **Control Panel → Power Options → Choose what the power buttons do → Change settings that are currently unavailable**. Untick **Turn on fast startup**. With it on, Windows only half shuts down, and its files can't be changed safely from Vatayana.
+4. Make room: right-click Start, open **Disk Management**, right-click **C:** and choose **Shrink Volume**. Free at least 40 GB (40000 MB), or 100 GB if you want to use Vatayana every day. Leave the new space empty.
+5. Shut down Windows.
+
+**Then install Vatayana:**
+
+1. Start from the USB stick, and open **Install Vatayana**.
+2. On the **Partitions** page, choose **Replace a partition**, and click the empty space in the **Current** bar. Don't choose **Erase disk**: that deletes Windows.
+3. Read the **Summary** page before you go on. It should only create new partitions, and not delete any.
+
+**Using both:**
+
+- A menu at each start asks which one you want. After 10 seconds it starts Vatayana.
+- In Vatayana, search the Start menu for **Restart into Windows**. In Windows, just restart.
+- Your Windows files are in **Files**, under **Devices**. Windows can't open Vatayana's files without extra software.
+- Both show the right time. If one doesn't after the clocks change in spring or autumn, let it go online for a minute.
+- If the computer starts Windows without asking, often after a big Windows update, open the computer's boot menu (F12, F9, F8 or Esc) and choose **ubuntu**. To make it stay, put **ubuntu** first in the computer's firmware settings.
+- If Windows asks for a BitLocker recovery key, use the one you saved.
 
 ## The desktop
 

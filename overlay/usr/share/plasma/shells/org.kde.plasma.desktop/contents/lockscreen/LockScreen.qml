@@ -62,7 +62,7 @@ Item {
             if (authenticator.hadPrompt) { Qt.quit(); } else { root.open = true; root.busy = false; }
         }
     }
-    Timer { id: again; interval: 1500; onTriggered: { root.busy = false; authenticator.startAuthenticating(); } }
+    Timer { id: again; interval: 3000; onTriggered: { root.busy = false; authenticator.startAuthenticating(); } }
     Timer {     // nobody is typing: go back to the time
         interval: 20000
         running: !root.covered && password.text === "" && !root.busy

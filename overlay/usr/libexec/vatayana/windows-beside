@@ -1,0 +1,37 @@
+#!/bin/sh
+# Looks for a Windows on this computer at each start, and makes the two get on:
+# Windows is in the start-up menu, both clocks agree, and Start has "Restart into Windows".
+# "windows-beside next" makes the next start go to Windows, once.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+entry=vatayana-restart-windows.desktop
+menu=/boot/grub/grub.cfg
+
+firmware_entry() { efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} Windows Boot Manager.*/\1/p' | head -n 1; }
+
+if [ "${1:-}" = next ]; then
+    number=$(firmware_entry)
+    [ -n "$number" ] || { echo "This computer has no Windows to start." >&2; exit 1; }
+    efibootmgr -q --bootnext "$number"
+    exit
+fi
+
+grep -q 'boot=casper' /proc/cmdline && exit 0        # only trying it out: change nothing
+number=$(firmware_entry)
+# Windows may have been put on this computer, or a drive plugged in, after Vatayana.
+if [ -n "$number" ] && ! grep -q 'Windows Boot Manager' "$menu"; then update-grub; fi
+
+if [ -n "$number" ]; then
+    mkdir -p /usr/local/share/applications
+    grep -v '^NoDisplay=' "/usr/share/applications/$entry" > "/usr/local/share/applications/$entry"
+else
+    rm -f "/usr/local/share/applications/$entry"
+fi
+
+# Windows keeps local time in the computer's clock, and Vatayana would keep world time. Without this,
+# each would find the clock hours wrong after the other. Done once, so your own choice stays.
+if { [ -n "$number" ] || grep -q "menuentry 'Windows" "$menu"; } && [ ! -e /var/lib/vatayana/clock-like-windows ]; then
+    timedatectl set-local-rtc 1
+    mkdir -p /var/lib/vatayana
+    touch /var/lib/vatayana/clock-like-windows
+fi

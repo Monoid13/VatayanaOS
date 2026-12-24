@@ -1,0 +1,3 @@
+# Kubuntu puts its own list of pinned apps here. Vatayana's Start menu brings its own list.
+[General]
+IgnoreDefaults=false

@@ -1107,3 +1107,30 @@ msgstr "Claro"
 
 msgid "Dark"
 msgstr "Oscuro"
+
+msgid "Keeping Windows too?"
+msgstr "¿Conservar Windows?"
+
+msgid "You can have both, and choose at each start. Do a few things in Windows first."
+msgstr "Puede tener los dos y elegir en cada arranque. Antes hay que hacer algunas cosas en Windows."
+
+msgid "Restart into Windows"
+msgstr "Reiniciar en Windows"
+
+msgid "Start the Windows on this computer."
+msgstr "Inicia el Windows de este equipo."
+
+msgid "Start the Windows on this computer"
+msgstr "Iniciar el Windows de este equipo"
+
+msgid "Restart into Windows?"
+msgstr "¿Reiniciar en Windows?"
+
+msgid "Save your work first. The start after that is the usual one again."
+msgstr "Guarde antes su trabajo. El siguiente arranque volverá a ser el habitual."
+
+msgid "Windows couldn't be found. Restart, and choose it in the start-up menu."
+msgstr "No se encontró Windows. Reinicie y elíjalo en el menú de arranque."
+
+msgid "windows;dual boot;reboot;switch;"
+msgstr "windows;arranque dual;reiniciar;cambiar;"

@@ -1,5 +1,8 @@
 [KDE]
 LookAndFeelPackage=org.vatayana.desktop
+# The two choices on the first page of Settings
+DefaultLightLookAndFeel=org.vatayana.light
+DefaultDarkLookAndFeel=org.vatayana.dark
 # Open files and folders with a double-click, not a single click.
 SingleClick=false
 widgetStyle=Breeze

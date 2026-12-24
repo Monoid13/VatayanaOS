@@ -1107,3 +1107,30 @@ msgstr "Clair"
 
 msgid "Dark"
 msgstr "Sombre"
+
+msgid "Keeping Windows too?"
+msgstr "Garder Windows aussi ?"
+
+msgid "You can have both, and choose at each start. Do a few things in Windows first."
+msgstr "Vous pouvez avoir les deux et choisir à chaque démarrage. Faites d'abord quelques réglages dans Windows."
+
+msgid "Restart into Windows"
+msgstr "Redémarrer sous Windows"
+
+msgid "Start the Windows on this computer."
+msgstr "Démarre le Windows de cet ordinateur."
+
+msgid "Start the Windows on this computer"
+msgstr "Démarrer le Windows de cet ordinateur"
+
+msgid "Restart into Windows?"
+msgstr "Redémarrer sous Windows ?"
+
+msgid "Save your work first. The start after that is the usual one again."
+msgstr "Enregistrez d'abord votre travail. Le démarrage suivant sera de nouveau le démarrage habituel."
+
+msgid "Windows couldn't be found. Restart, and choose it in the start-up menu."
+msgstr "Windows est introuvable. Redémarrez et choisissez-le dans le menu de démarrage."
+
+msgid "windows;dual boot;reboot;switch;"
+msgstr "windows;double démarrage;redémarrer;changer;"

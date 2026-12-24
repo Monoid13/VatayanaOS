@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Drives a Vatayana ISO running in QEMU, for testing without a screen.
 
-  tools/vm.py start <iso> <folder> [uefi] [disk]   boot it (its console and screen are reached through <folder>)
+  tools/vm.py start <iso> <folder> [uefi] [console] [disk] [usbdisk]   boot it (its console and screen are reached through <folder>)
   tools/vm.py start none <folder> [uefi]          start from the pretend disk, after installing to it
   tools/vm.py run  <folder> '<command>'     run a command inside, as the administrator
   tools/vm.py shot <folder> <file.png>      save a picture of the screen
   tools/vm.py key  <folder> <key>...        press keys, such as meta_l or alt-f4
+  tools/vm.py type <folder> '<text>'        type some text
   tools/vm.py click <folder> <x> <y> [2]    click there (add 2 for a double click)
   tools/vm.py stop <folder>
 
 "start" boots the ISO's own kernel with one extra setting, which opens an
-administrator console on the pretend serial cable. "disk" adds an empty 40 GB pretend disk to install to. "uefi" instead starts from
-the ISO's boot menu on UEFI firmware, with no console, just as a real computer would.
+administrator console on the pretend serial cable. "disk" adds an empty 40 GB pretend disk to install to, and "usbdisk" one plugged
+in from outside. "uefi" instead starts from the ISO's boot menu on UEFI firmware, with no console, just as a real computer would.
+"uefi console" uses that firmware but starts the kernel directly, with the console.
 """
 import json, os, re, signal, socket, subprocess, sys, time
 
@@ -55,11 +57,17 @@ def main():
             subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disk, "40G"], check=True)
         if os.path.exists(disk):
             command += ["-drive", f"file={disk},if=virtio,cache=unsafe"]
+        outside = f"{folder}/usbdisk.qcow2"
+        if "usbdisk" in args[2:]:
+            subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", outside, "40G"], check=True)
+        if os.path.exists(outside):
+            command += ["-device", "qemu-xhci", "-drive", f"file={outside},if=none,id=outside,cache=unsafe",
+                        "-device", "usb-storage,drive=outside,removable=off"]
         if iso != "none":
             command += ["-cdrom", iso, "-boot", "d"]
         if uefi:
             command += ["-bios", "/usr/share/ovmf/OVMF.fd"]
-        elif iso != "none":
+        if iso != "none" and (not uefi or "console" in args[2:]):
             subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/casper/vmlinuz", f"{folder}/vmlinuz",
                             "-extract", "/casper/initrd", f"{folder}/initrd"], check=True, capture_output=True)
             command += ["-kernel", f"{folder}/vmlinuz", "-initrd", f"{folder}/initrd",
@@ -96,6 +104,11 @@ def main():
     elif action == "key":
         for key in args[1:]:
             monitor(args[0], f"sendkey {key}")
+    elif action == "type":
+        names = {" ": "spc", "-": "minus", ".": "dot", "/": "slash", "=": "equal", ",": "comma", ";": "semicolon", "'": "apostrophe",
+                 "_": "shift-minus", ":": "shift-semicolon", "@": "shift-2", "|": "shift-backslash", ">": "shift-dot", "\n": "ret"}
+        for letter in args[1]:
+            monitor(args[0], "sendkey " + names.get(letter, f"shift-{letter.lower()}" if letter.isupper() else letter))
     elif action == "click":
         from PIL import Image
         monitor(args[0], f"screendump {os.path.abspath(args[0])}/screen.ppm")

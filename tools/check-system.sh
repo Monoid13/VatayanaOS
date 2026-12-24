@@ -20,7 +20,7 @@ grep -q 'Unattended-Upgrade "1"' "$ROOT/etc/apt/apt.conf.d/20auto-upgrades"; che
 [ "$(readlink "$ROOT/etc/resolv.conf")" = ../run/systemd/resolve/stub-resolv.conf ]; check "network name lookup is set up normally" $?
 none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" "$ROOT/tmp/customise.sh" 2>/dev/null)"
 [ "$(ls "$ROOT"/boot/vmlinuz-* | wc -l)" = 1 ]; check "only the newest kernel is installed" $?
-[ -L "$ROOT/usr/lib/libreoffice/share/registry" ] && [ -e "$ROOT/etc/libreoffice/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
+[ -e "$ROOT/usr/lib/libreoffice/share/registry/main.xcd" ] && [ -e "$ROOT/usr/lib/libreoffice/share/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
 has "restore points are there" usr/bin/timeshift
 for f in install-winapps-tools; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
@@ -52,7 +52,7 @@ grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.deskto
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on update-everything; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on update-everything windows-beside; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
 has "Vatayana updates itself" etc/systemd/system/timers.target.wants/vatayana-update.timer
 none "the list for updates matches the files" "$(cd "$ROOT" && sha256sum --quiet -c usr/share/vatayana/manifest 2>&1)"
@@ -60,6 +60,9 @@ shell=usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
 grep -q vatayana "$ROOT/$shell/LockScreen.qml" && [ -e "$ROOT/$shell/LockScreen.kde.qml" ] && grep -q "^/$shell/LockScreen.qml$" "$ROOT/var/lib/dpkg/diversions"; check "the lock screen is Vatayana's, and stays so after updates" $?
 none "nothing from the older KDE is still used" "$(grep -rlE 'PyQt5|QtGraphicalEffects|k(read|write)config5|systemsettings5|import org\.kde\.[a-z.]* 2\.[0-9]' "$ROOT"/usr/bin/vatayana-* "$ROOT/usr/share/vatayana" "$ROOT"/usr/share/plasma/plasmoids/org.vatayana.* "$ROOT/usr/share/sddm/themes/vatayana" "$ROOT/$shell")"
 none "every language is there" "$(for l in zh_CN es fr de; do [ -e "$ROOT/usr/share/locale/$l/LC_MESSAGES/vatayana.mo" ] || echo "$l"; done)"
+has "Windows beside Vatayana is noticed" etc/systemd/system/multi-user.target.wants/vatayana-windows-beside.service
+grep -q '^GRUB_DISABLE_OS_PROBER=false' "$ROOT/etc/default/grub.d/50-vatayana.cfg" && [ -x "$ROOT/usr/bin/os-prober" ] && [ -x "$ROOT/usr/bin/efibootmgr" ]; check "the start-up menu looks for Windows" $?
+grep -q '^Name\[zh_CN\]=文件$' "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "everyday apps have plain names in other languages" $?
 has "Chinese can be typed" usr/share/fcitx5/inputmethod/pinyin.conf
 has "OneDrive can appear in Files" usr/bin/rclone
 none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); [ -x "$ROOT/usr/bin/$p" ] || echo "$f"; done)"

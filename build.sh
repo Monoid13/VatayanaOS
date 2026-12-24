@@ -57,7 +57,7 @@ xorriso -osirrox on -indev "$KUBUNTU_ISO" \
     -extract /boot/grub/loopback.cfg iso-files/loopback.cfg \
     -extract /md5sum.txt iso-files/md5sum.txt
 chmod u+w iso-files/*
-unsquashfs -q -d root iso-files/filesystem.squashfs
+unsquashfs -q -n -d root iso-files/filesystem.squashfs
 rm iso-files/filesystem.squashfs
 
 say "3. Updating the system and adding Vatayana"
@@ -88,8 +88,6 @@ rm -f root/tmp/customise.sh root/etc/resolv.conf
 mv resolv.conf.original root/etc/resolv.conf
 give_back
 
-# KDE's welcome tour would pop up at the first login. Vatayana starts quietly.
-rm -f root/etc/xdg/autostart/org.kde.plasma-welcome.desktop
 
 # Desktop icons that start programs must be marked as allowed to run.
 chmod 755 root/etc/skel/Desktop/home.desktop

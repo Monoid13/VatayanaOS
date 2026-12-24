@@ -38,4 +38,7 @@ for (var i = 0; i < desktops.length; i++) {
     desktops[i].wallpaperPlugin = "org.kde.image";
     desktops[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     desktops[i].writeConfig("Image", "file:///usr/share/wallpapers/Vatayana/");
+    // Icons run down the left side, as in Windows
+    desktops[i].currentConfigGroup = ["General"];
+    desktops[i].writeConfig("arrangement", 1);
 }

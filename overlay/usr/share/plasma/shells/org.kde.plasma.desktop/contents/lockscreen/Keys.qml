@@ -7,6 +7,7 @@ Item {
     height: Qt.inputMethod.keyboardRectangle.height
     function show() {
         Keyboards.KWinVirtualKeyboard.enabled = true;
-        Keyboards.KWinVirtualKeyboard.forceActivate();
+        Keyboards.KWinVirtualKeyboard.active = true;
+        Qt.inputMethod.show();
     }
 }

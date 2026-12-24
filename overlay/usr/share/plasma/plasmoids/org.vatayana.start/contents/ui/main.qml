@@ -22,7 +22,6 @@ PlasmoidItem {
         showAllAppsCategorized: false
         showRecentApps: false
         showRecentDocs: false
-        showRecentContacts: false
         showFavoritesPlaceholder: false
 
         Component.onCompleted: {

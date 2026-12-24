@@ -1107,3 +1107,30 @@ msgstr "浅色"
 
 msgid "Dark"
 msgstr "深色"
+
+msgid "Keeping Windows too?"
+msgstr "想保留 Windows？"
+
+msgid "You can have both, and choose at each start. Do a few things in Windows first."
+msgstr "可以同时安装两个系统，每次开机时选择。请先在 Windows 中做几项准备。"
+
+msgid "Restart into Windows"
+msgstr "重启到 Windows"
+
+msgid "Start the Windows on this computer."
+msgstr "启动这台电脑上的 Windows。"
+
+msgid "Start the Windows on this computer"
+msgstr "启动这台电脑上的 Windows"
+
+msgid "Restart into Windows?"
+msgstr "重启到 Windows？"
+
+msgid "Save your work first. The start after that is the usual one again."
+msgstr "请先保存工作。再下一次开机会恢复平常的启动方式。"
+
+msgid "Windows couldn't be found. Restart, and choose it in the start-up menu."
+msgstr "找不到 Windows。请重启，并在开机菜单中选择它。"
+
+msgid "windows;dual boot;reboot;switch;"
+msgstr "windows;双系统;重启;切换;"
