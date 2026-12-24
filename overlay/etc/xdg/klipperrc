@@ -1,0 +1,3 @@
+# Windows+V keeps copied pictures too, not only text.
+[General]
+IgnoreImages=false

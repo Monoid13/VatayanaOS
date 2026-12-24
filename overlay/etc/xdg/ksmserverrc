@@ -1,0 +1,3 @@
+# Signing in starts with an empty desktop. (KDE would open last time's apps again.)
+[General]
+loginMode=emptySession

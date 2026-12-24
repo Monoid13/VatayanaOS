@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Open Disc Image
+Exec=vatayana-open-disc %f
+Icon=media-optical
+MimeType=application/vnd.efi.iso;application/x-cd-image;application/x-iso9660-image;
+NoDisplay=true

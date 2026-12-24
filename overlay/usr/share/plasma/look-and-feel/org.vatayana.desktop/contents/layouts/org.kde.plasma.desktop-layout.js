@@ -30,6 +30,7 @@ var apps = panel.addWidget("org.kde.plasma.icontasks");
 apps.currentConfigGroup = ["General"];
 apps.writeConfig("fill", false);
 apps.writeConfig("launchers", pinnedToBar);
+apps.writeConfig("groupedTaskVisualization", 1);       // an app with several windows shows them all, to choose one
 panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.kde.plasma.systemtray");
 addClock(panel, true);

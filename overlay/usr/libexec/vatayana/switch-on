@@ -9,5 +9,10 @@ if [ -e /etc/pam.d/vatayana-sign-in ]; then sed -i 's/^@include common-auth$/@in
 if [ -e /usr/share/pam-configs/fprintd ]; then DEBIAN_FRONTEND=noninteractive pam-auth-update --package --disable fprintd; fi
 # The pictures our own icon set would otherwise hide.
 /usr/libexec/vatayana/link-icons
+# In Files, New offers Word, Excel and PowerPoint documents. LibreOffice's own four are tucked away
+# (a name that starts with a dot isn't shown), and stay so when LibreOffice is updated.
+for kind in odt ods odp odg; do
+    dpkg-divert --quiet --local --rename --divert "/usr/share/templates/.soffice.$kind.desktop" --add "/usr/share/templates/soffice.$kind.desktop"
+done
 # Last, because it comes from Ubuntu and may not be there yet if the internet was down.
 systemctl enable -q earlyoom.service

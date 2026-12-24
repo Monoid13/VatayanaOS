@@ -1,0 +1,10 @@
+#!/bin/sh
+# Double-clicking a web shortcut from Windows (.url) comes here, and opens the page.
+# Only web pages: a link to a program or to anything else is shown as text instead.
+set -eu
+[ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.url>" >&2; exit 2; }
+link=$(tr -d '\000\r' < "$1" | sed -n 's/^[Uu][Rr][Ll]=//p' | head -n 1)
+case $link in
+    [Hh][Tt][Tt][Pp]://* | [Hh][Tt][Tt][Pp][Ss]://*) exec xdg-open "$link" ;;
+    *) exec kwrite "$1" ;;
+esac

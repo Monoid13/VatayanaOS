@@ -220,6 +220,13 @@ class Welcome(QWidget):
         whole.addWidget(self.menu)
         whole.addWidget(self.pages, 1)
 
+    def connect_phone(self):
+        # The firewall keeps phones out too, until this has been pressed once.
+        if not os.path.exists("/var/lib/vatayana/phone-let-in"):
+            if meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/let-phone-in"]).returncode):
+                return
+        start("kdeconnect-app")
+
     def go(self, name):
         return lambda: self.menu.setCurrentRow(self.PAGES.index(name))
 
@@ -241,7 +248,7 @@ class Welcome(QWidget):
             action("plasmadiscover", "Find your apps", "The app store, and Windows programs.",
                    "Browse", self.go("apps")),
             action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
-                   "Connect", lambda: start("kdeconnect-app")),
+                   "Connect", self.connect_phone),
             action("vatayana-manual", "Manual", "How to use Vatayana, and what to do when something goes wrong.",
                    "Read", lambda: start("vatayana-manual")),
         ]

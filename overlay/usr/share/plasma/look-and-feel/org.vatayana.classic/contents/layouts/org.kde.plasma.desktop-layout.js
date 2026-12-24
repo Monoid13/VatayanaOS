@@ -28,6 +28,7 @@ addStart(panel);
 var apps = panel.addWidget("org.kde.plasma.taskmanager");
 apps.currentConfigGroup = ["General"];
 apps.writeConfig("launchers", pinnedToBar);
+apps.writeConfig("groupedTaskVisualization", 1);       // an app with several windows shows them all, to choose one
 panel.addWidget("org.kde.plasma.systemtray");
 addClock(panel, true);
 panel.addWidget("org.vatayana.peek");

@@ -16,6 +16,12 @@ TitlebarDoubleClickCommand=Maximize
 # The on-screen keyboard, for touchscreens and Windows+Ctrl+O.
 [Wayland]
 InputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop
+# The middle mouse button doesn't paste whatever was last selected.
+EnablePrimarySelection=false
+
+# Nothing jumps out when the mouse touches the top left corner. (9 means no corner.)
+[Effect-overview]
+BorderActivate=9
 
 # Night light follows the sun. (Kubuntu's own settings would keep it on all day.)
 [NightColor]

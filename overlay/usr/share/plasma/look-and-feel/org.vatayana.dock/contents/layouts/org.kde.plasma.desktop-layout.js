@@ -40,6 +40,7 @@ dock.maximumLength = gridUnit * 50;
 var apps = dock.addWidget("org.kde.plasma.icontasks");
 apps.currentConfigGroup = ["General"];
 apps.writeConfig("launchers", pinnedToBar);
+apps.writeConfig("groupedTaskVisualization", 1);       // an app with several windows shows them all, to choose one
 
 // The desktop: the golden sea, and icons you can double-click.
 var desktops = desktopsForActivity(currentActivity());

@@ -60,7 +60,8 @@ def python_words(file):
 
 
 def desktop_files():
-    return sorted([*(OVERLAY / "usr/share/applications").glob("*.desktop"), *(OVERLAY / "etc/skel/Desktop").glob("*.desktop")])
+    return sorted(f for folder in ("usr/share/applications", "usr/local/share/templates", "etc/skel/Desktop")
+                  for f in (OVERLAY / folder).glob("*.desktop"))
 
 
 def visible(line):

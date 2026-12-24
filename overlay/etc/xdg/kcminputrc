@@ -1,0 +1,3 @@
+# On a touchpad, the page follows your fingers, as on Windows. A mouse wheel works as it always did.
+[Libinput][Defaults][Touchpad]
+NaturalScroll=true

@@ -1197,3 +1197,21 @@ msgstr "Installation de Microsoft Edge. Cela prend quelques minutes."
 
 msgid "Edge wasn't installed. Check your internet connection and try again."
 msgstr "Edge n'a pas été installé. Vérifiez votre connexion Internet et réessayez."
+
+msgid "Open Web Link"
+msgstr "Ouvrir un lien web"
+
+msgid "Word Document..."
+msgstr "Document Word..."
+
+msgid "Excel Spreadsheet..."
+msgstr "Feuille de calcul Excel..."
+
+msgid "PowerPoint Presentation..."
+msgstr "Présentation PowerPoint..."
+
+msgid "Name of the new file:"
+msgstr "Nom du nouveau fichier :"
+
+msgid "Open Disc Image"
+msgstr "Ouvrir une image disque"
