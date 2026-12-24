@@ -40,6 +40,7 @@ give_back() {
 }
 delete_root() { give_back; rm -rf --one-file-system root; }
 trap give_back EXIT
+trap 'exit 1' HUP INT TERM          # Ctrl+C too
 
 say "1. Getting the Kubuntu ISO"
 if [ ! -f "$KUBUNTU_ISO" ] || ! echo "$KUBUNTU_SHA256  $KUBUNTU_ISO" | sha256sum -c --quiet 2>/dev/null; then
@@ -132,6 +133,7 @@ ABOUT
 say "4. Checking the system and packing it back up"
 "$HERE/tools/make-update.py" list root
 "$HERE/tools/check-system.sh" root
+rm -rf "$WORK/update"
 "$HERE/tools/make-update.py" pack root "$WORK/update"     # for computers that already have Vatayana
 
 # The ISO starts from its own copy of the kernel, so give it the updated one.
@@ -145,6 +147,7 @@ rm -rf unpacked-initrd
 
 rm -f filesystem.squashfs
 mksquashfs root filesystem.squashfs -comp zstd -Xcompression-level 12 -b 262144 -noappend -quiet -no-progress
+[ -n "${KEEP:-}" ] || delete_root        # makes room for the ISO
 
 # The boot menu says Vatayana, over the golden sea. If a computer can't show
 # pictures there, it falls back to the plain menu.
@@ -184,6 +187,6 @@ xorriso -indev "$KUBUNTU_ISO" -outdev "$OUT" \
     -map iso-files/md5sum.txt /md5sum.txt \
     -boot_image any replay
 
-[ -n "${KEEP:-}" ] || { delete_root; rm -f filesystem.squashfs; }
+[ -n "${KEEP:-}" ] || rm -f filesystem.squashfs
 say "Done: $OUT"
 ls -lh "$OUT"

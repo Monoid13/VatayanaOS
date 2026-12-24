@@ -3,9 +3,11 @@
 
 The new PIN comes in on standard input. Nothing at all means: remove it.
 """
+import fcntl
 import hashlib
 import json
 import os
+import pwd
 import secrets
 import sys
 from pathlib import Path
@@ -20,9 +22,12 @@ def easy(pin):
 
 uid = int(os.environ["PKEXEC_UID"])                 # set by pkexec, not by the person
 pin = sys.stdin.read(100).strip()
+os.umask(0o022)
 PINS.mkdir(mode=0o700, parents=True, exist_ok=True)
 PINS.chmod(0o700)
 file = PINS / str(uid)
+lock = open(PINS / f"{uid}.lock", "w")               # pin-service may be counting a try just now
+fcntl.flock(lock, fcntl.LOCK_EX)
 if not pin:
     file.unlink(missing_ok=True)
     sys.exit(0)
@@ -34,5 +39,7 @@ salt = secrets.token_bytes(16)
 key = hashlib.scrypt(pin.encode(), salt=salt, n=2 ** 15, r=8, p=1, maxmem=2 ** 26)
 fresh = file.with_suffix(".new")
 with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
-    json.dump({"salt": salt.hex(), "key": key.hex(), "wrong": 0}, f)
+    json.dump({"salt": salt.hex(), "key": key.hex(), "wrong": 0, "name": pwd.getpwuid(uid).pw_name}, f)
+    f.flush()
+    os.fsync(f.fileno())
 os.replace(fresh, file)

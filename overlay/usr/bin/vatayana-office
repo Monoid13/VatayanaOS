@@ -1,5 +1,5 @@
 #!/bin/sh
-# Opens a Microsoft 365 app: vatayana-office word|excel|powerpoint|outlook|onedrive|teams|home [file]
+# Opens a Microsoft 365 app: vatayana-office word|excel|powerpoint|outlook|onedrive|teams|home|edge [file]
 #
 # If Office is installed on this computer (see vatayana-local-office), Word,
 # Excel, PowerPoint and Outlook open there. Otherwise they open on the web.
@@ -9,7 +9,8 @@
 # in a window of its own. The first time, this offers to install Edge.
 set -eu
 
-t() { gettext -d vatayana "$1"; }        # in the person's own language
+# English first means English, although there's no file for it.
+t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }        # in the person's own language
 
 if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
     case "${1:-home}" in
@@ -35,6 +36,27 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
     fi
 fi
 
+EDGE=/usr/bin/microsoft-edge-stable
+install_edge() {
+    # This takes minutes without a sign of life, so show that it's going on.
+    shown=$(kdialog --title "Microsoft Edge" --progressbar "$(t "Installing Microsoft Edge. This takes a few minutes.")" 0) || shown=
+    # shellcheck disable=SC2086
+    [ -z "$shown" ] || qdbus6 $shown org.kde.kdialog.ProgressDialog.showCancelButton false >/dev/null 2>&1 || true
+    went=0
+    pkexec /usr/libexec/vatayana/install-edge || went=$?
+    # shellcheck disable=SC2086
+    [ -z "$shown" ] || qdbus6 $shown org.kde.kdialog.ProgressDialog.close >/dev/null 2>&1 || true
+    return $went
+}
+
+if [ "${1:-}" = edge ]; then            # from vatayana-run-exe
+    [ -x "$EDGE" ] || install_edge || {
+        kdialog --title "Microsoft Edge" --sorry "$(t "Edge wasn't installed. Check your internet connection and try again.")"
+        exit 1
+    }
+    exec "$EDGE"
+fi
+
 case "${1:-home}" in
     word)       url=https://word.cloud.microsoft/ ;;
     excel)      url=https://excel.cloud.microsoft/ ;;
@@ -46,7 +68,6 @@ case "${1:-home}" in
     *) echo "Usage: $0 word|excel|powerpoint|outlook|onedrive|teams|home [file]" >&2; exit 2 ;;
 esac
 
-EDGE=/usr/bin/microsoft-edge-stable
 settings=${XDG_CONFIG_HOME:-$HOME/.config}/vatayana-office
 
 if [ ! -x "$EDGE" ] && [ ! -e "$settings" ]; then
@@ -59,7 +80,7 @@ $(t "Microsoft's Edge browser gives each app its own window, like an ordinary pr
 
 $(t "Install Edge now?")" || answer=$?
     case $answer in
-        0) if pkexec /usr/libexec/vatayana/install-edge; then :; else
+        0) if install_edge; then :; else
                kdialog --title "Microsoft 365" --sorry "$(t "Edge wasn't installed, so this will open in Firefox instead. You can try again next time.")"
            fi ;;
         1) mkdir -p "$(dirname "$settings")"; echo "browser=default" > "$settings" ;;

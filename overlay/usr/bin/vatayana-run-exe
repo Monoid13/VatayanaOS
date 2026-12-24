@@ -5,12 +5,14 @@
 # because a Windows program can read and change your files, just as on Windows.
 set -eu
 
-t() { gettext -d vatayana "$1"; }        # in the person's own language
+# English first means English, although there's no file for it.
+t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }        # in the person's own language
 about() { t "$1" | sed "s/{app}/$app/g"; }
 [ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.exe or file.msi>" >&2; exit 2; }
 file=$(realpath -- "$1")
 # The name is shown in messages, so take out anything that could disguise it.
-name=$(basename -- "$file" | tr -d '<>&\000-\037')
+# That includes the invisible marks for writing from right to left: they can make "exe" look like "gpj" backwards.
+name=$(basename -- "$file" | tr -d '<>&\000-\037' | LC_ALL=C sed 's/\xe2\x80[\x8e\x8f\xaa-\xae]//g; s/\xe2\x81[\xa6-\xa9]//g')
 
 # What the file is called -> the app, and how to get it (an app store page, or a command).
 app="" get=""
@@ -51,7 +53,7 @@ $say" || answer=$?
         0) case $get in
                office)      exec vatayana-office home ;;
                teams)       exec vatayana-office teams ;;
-               edge)        exec pkexec /usr/libexec/vatayana/install-edge ;;
+               edge)        exec vatayana-office edge ;;
                firefox)     exec firefox ;;
                libreoffice) exec libreoffice ;;
                *)           exec plasma-discover --application "appstream://$get" ;;

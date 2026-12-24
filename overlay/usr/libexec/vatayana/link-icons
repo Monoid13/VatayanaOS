@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python3 -I
 """Shows the right picture where Vatayana's icon set has only a more general one.
 
 When KDE can't find "preferences-system-bluetooth" in an icon set, it looks there for
@@ -40,9 +40,8 @@ papirus, breeze = pictures("Papirus"), pictures("breeze")
 for theme in ("Vatayana", "Vatayana-Dark"):
     links = ICONS / theme / "scalable/links"
     links.mkdir(exist_ok=True)
-    for old in links.iterdir():
-        old.unlink()
-    ours = {f.stem for f in (ICONS / theme / "scalable").glob("*/*.svg")}
+    ours = {f.stem for f in (ICONS / theme / "scalable").glob("*/*.svg") if f.parent != links}
+    wanted = {}
     for name in sorted(papirus.keys() | breeze.keys()):
         if name in ours or name.endswith("-x-generic") or not shadowed(name, ours):
             continue
@@ -52,5 +51,15 @@ for theme in ("Vatayana", "Vatayana-Dark"):
             choices = [c for c in choices if os.path.exists(c[1])]
             if choices:
                 path = min(choices, key=lambda c: (abs(c[0] - (22 if plain else 64)), c[1]))[1]
-                (links / f"{name}{path[-4:]}").symlink_to(os.path.relpath(path, links))
+                wanted[f"{name}{path[-4:]}"] = os.path.relpath(path, links)
                 break
+    # Only change what's different, one at a time, so no picture goes missing if this is cut off.
+    for old in links.iterdir():
+        if old.name not in wanted:
+            old.unlink()
+    for name, target in wanted.items():
+        if not (links / name).is_symlink() or os.readlink(links / name) != target:
+            fresh = links / ".new"
+            fresh.unlink(missing_ok=True)
+            fresh.symlink_to(target)
+            fresh.replace(links / name)

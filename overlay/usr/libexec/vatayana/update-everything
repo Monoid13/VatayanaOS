@@ -8,18 +8,32 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
 export PATH DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 state=/run/vatayana-updates
 if [ "${1:-}" != now ]; then
-    systemctl is-active -q vatayana-update-everything.service || echo system > $state
+    case $(systemctl is-active vatayana-update-everything.service) in
+        active|activating) ;;               # it's already busy
+        *) echo system > $state ;;
+    esac
     exec systemctl start --no-block vatayana-update-everything.service
 fi
+
+# When the computer is shutting down: finish the step it's on, and leave the rest.
+stopping=
+trap 'stopping=1' TERM
 
 failed=
 step() {        # step <name> <command>
     name=$1; shift
+    if [ -n "$stopping" ]; then failed="$failed $name"; return; fi
     echo "$name" > $state
     "$@" || failed="$failed $name"
 }
 apt() { apt-get -q -y -o DPkg::Lock::Timeout=900 -o Dpkg::Options::=--force-confold "$@"; }
-system() { dpkg --configure -a && apt update && apt --with-new-pkgs upgrade; }
+system() {
+    good=0
+    dpkg --force-confdef --force-confold --configure -a || apt -f install       # put right an update that was cut off
+    apt update || good=1                    # one broken source mustn't hold back the rest
+    apt --with-new-pkgs upgrade || good=1
+    return $good
+}
 apps() {
     good=0
     if command -v snap >/dev/null; then snap refresh || good=1; fi

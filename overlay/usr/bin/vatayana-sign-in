@@ -8,11 +8,11 @@ from PyQt6.QtGui import QIcon, QRegularExpressionValidator
 from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, row, start, words  # noqa: E402
 
 
 def has_finger_reader():
-    found = subprocess.run(["busctl", "--system", "call", "net.reactivated.Fprint", "/net/reactivated/Fprint/Manager",
+    found = subprocess.run(["busctl", "--system", "--timeout=8", "call", "net.reactivated.Fprint", "/net/reactivated/Fprint/Manager",
                             "net.reactivated.Fprint.Manager", "GetDevices"], capture_output=True, text=True)
     return found.returncode == 0 and "/Device/" in found.stdout
 
@@ -69,7 +69,7 @@ class SignIn(QWidget):
             self.send(pin)
 
     def send(self, pin):
-        result = subprocess.run(["pkexec", "/usr/libexec/vatayana/set-pin"], input=pin, text=True, capture_output=True)
+        result = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/set-pin"], input=pin, text=True, capture_output=True))
         if result.returncode == 0:
             self.pin.clear()
             self.again.clear()

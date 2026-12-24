@@ -9,8 +9,10 @@ umask 022
 
 [ "$(id -u)" = 0 ] || { echo "This needs to run as the administrator." >&2; exit 1; }
 user=$(id -nu "${PKEXEC_UID:?start this with pkexec}")
+# Whoever can use Docker can do anything to the computer, so it's only for those who already may.
+id -nG "$user" | tr ' ' '\n' | grep -qxE 'sudo|admin' || { echo "Only an administrator's account can use this." >&2; exit 1; }
 
-apt-get -o DPkg::Lock::Timeout=120 update
+apt-get -o DPkg::Lock::Timeout=120 update || true       # one broken source mustn't stop this
 apt-get -o DPkg::Lock::Timeout=120 install -y docker.io docker-compose-v2 freerdp3-x11 git netcat-openbsd libnotify-bin
 
 # Windows' network needs these two parts of the kernel.

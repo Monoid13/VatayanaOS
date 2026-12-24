@@ -48,11 +48,12 @@ has "one button updates everything" usr/libexec/vatayana/update-everything
 [ "$(readlink "$ROOT/etc/alternatives/default.plymouth")" = /usr/share/plymouth/themes/vatayana/vatayana.plymouth ]; check "the start-up screen is Vatayana's" $?
 grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?
 has "Vatayana's icons are there" usr/share/icons/Vatayana/scalable/apps/vatayana-word.svg
+none "every setting has its own picture" "$(for t in Vatayana Vatayana-Dark; do l=$ROOT/usr/share/icons/$t/scalable/links; [ -n "$(find "$l" -type l -print -quit 2>/dev/null)" ] || echo "no links in $t"; find "$l" -xtype l 2>/dev/null; done)"
 grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "the everyday apps have plain names" $?
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on update-everything windows-beside; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything windows-beside; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
 has "Vatayana updates itself" etc/systemd/system/timers.target.wants/vatayana-update.timer
 none "the list for updates matches the files" "$(cd "$ROOT" && sha256sum --quiet -c usr/share/vatayana/manifest 2>&1)"

@@ -21,13 +21,21 @@ PINS = Path("/var/lib/vatayana/pins")
 TRIES, WAIT, LAST = 5, 3600, 10
 
 
-def right(uid, pin):
+def locked(name):
+    """Has the administrator locked this account? Then its PIN stops too, like its password."""
+    with open("/etc/shadow") as f:
+        return any(line.startswith(f"{name}:!") for line in f)
+
+
+def right(name, uid, pin):
     file = PINS / str(uid)
     if not file.exists():
         return False
     with open(PINS / f"{uid}.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)            # so that many guesses at once don't get extra tries
         saved = json.loads(file.read_text())
+        if saved.get("name", name) != name:         # left by a deleted account that had the same number
+            return False
         wrong, when = saved.get("wrong", 0), saved.get("when", 0)
         waited = time.time() - when
         if wrong >= LAST or (wrong == TRIES and 0 <= waited < WAIT):
@@ -37,7 +45,7 @@ def right(uid, pin):
         found = hashlib.scrypt(pin.encode(), salt=bytes.fromhex(saved["salt"]), n=2 ** 15, r=8, p=1, maxmem=2 ** 26)
         good = hmac.compare_digest(found, bytes.fromhex(saved["key"]))
         if good:
-            saved["wrong"] = 0
+            saved["wrong"], saved["name"] = 0, name
             store(file, saved)
         return good
 
@@ -62,9 +70,10 @@ def main():
             break
         text += piece
     name, pin = text.decode().rstrip("\n").split("\t")
-    uid = pwd.getpwnam(name).pw_uid
-    allowed = asker in (0, uid) and pin.isascii() and pin.isdigit() and 4 <= len(pin) <= 12
-    line.sendall({True: b"yes", False: b"no", None: b"off"}[allowed and right(uid, pin)])
+    person = pwd.getpwnam(name)
+    name, uid = person.pw_name, person.pw_uid
+    allowed = asker in (0, uid) and pin.isascii() and pin.isdigit() and 4 <= len(pin) <= 12 and not locked(name)
+    line.sendall({True: b"yes", False: b"no", None: b"off"}[allowed and right(name, uid, pin)])
 
 
 try:

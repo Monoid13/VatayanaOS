@@ -10,14 +10,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QPoint, QProcess, QRectF, QSize, Qt, QTimer
+from PyQt6.QtCore import QPoint, QRectF, QSize, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
 from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSizePolicy,
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, row, save, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, words  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 SEEN = CONFIG / "vatayana-welcome-seen"
@@ -37,7 +37,8 @@ KEYS = [
     ("Windows+V", "Clipboard history"), ("Windows+P", "Second screen"),
     ("Windows+.", "Emoji"), ("Ctrl+Shift+Esc", "System Monitor"),
     ("Print Screen", "Picture of part of the screen"), ("Windows+Print Screen", "Picture of the whole screen"),
-    ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+T", "Copy text from the screen"),
+    ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+R", "Record part of the screen"),
+    ("Windows+Shift+T", "Copy text from the screen"),
     ("Windows+Space", "Next keyboard language"), ("Windows+Ctrl+O", "On-screen keyboard"),
 ]
 WINDOWS_BESIDE = "/usr/local/share/applications/vatayana-restart-windows.desktop"     # made by windows-beside when there is one
@@ -288,30 +289,25 @@ class Welcome(QWidget):
 
     def use_layout(self, i):
         package = LAYOUTS[i][0]
-        self.setEnabled(False)
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        job = QProcess(self)
-
-        def finished(code, _status):
-            QApplication.restoreOverrideCursor()
-            self.setEnabled(True)
-            self.use_colours()          # a layout brings its own colours: put back the chosen ones
-            if code == 0:
-                save("vatayanarc", "Look", "Layout", package)
-            else:
-                QMessageBox.warning(self, "Vatayana", _("The layout couldn't be changed."))
-        job.finished.connect(finished)
-        job.start("plasma-apply-lookandfeel", ["--apply", package, "--resetLayout"])
+        code = meanwhile(self, lambda: subprocess.run(["plasma-apply-lookandfeel", "--apply", package, "--resetLayout"]).returncode)
+        QApplication.restoreOverrideCursor()
+        self.use_colours()              # a layout brings its own colours: put back the chosen ones
+        if code == 0:
+            save("vatayanarc", "Look", "Layout", package)
+        else:
+            QMessageBox.warning(self, "Vatayana", _("The layout couldn't be changed."))
 
     def use_night_light(self, on):
-        save("kwinrc", "NightColor", "Active", "true" if on else "false")
-        subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
+        # KWin only looks at this again when it's told about it, which --notify does.
+        subprocess.run(["kwriteconfig6", "--notify", "--file", "kwinrc", "--group", "NightColor", "--key", "Active", "true" if on else "false"])
 
     def use_colours(self, *_):
         dark = self.modes.checkedId() == 1
-        accent = QColor(ACCENTS[max(self.accents.checkedId(), 0)][1])
         save("kdeglobals", "Icons", "Theme", "Vatayana-Dark" if dark else "Vatayana")
-        save("kdeglobals", "General", "AccentColor", f"{accent.red()},{accent.green()},{accent.blue()}")
+        if self.accents.checkedId() >= 0:       # otherwise it's a colour chosen in Settings: leave it
+            accent = QColor(ACCENTS[self.accents.checkedId()][1])
+            save("kdeglobals", "General", "AccentColor", f"{accent.red()},{accent.green()},{accent.blue()}")
         # Everything takes on the saved accent when the colour scheme changes, and only then. So each
         # look comes as identical twins, and we switch to the one that isn't in use.
         look = "VatayanaDark" if dark else "VatayanaLight"

@@ -40,8 +40,7 @@ cat > join-on-linux-or-mac.sh <<EOF2
 set -e
 cd "\$(dirname "\$0")"
 echo "Joining the parts. This takes a few minutes."
-cat $parts > $name
-if [ "\$( (sha256sum $name 2>/dev/null || shasum -a 256 $name) | cut -d' ' -f1)" = $whole ]; then
+if cat $parts > $name && [ "\$( (sha256sum $name 2>/dev/null || shasum -a 256 $name) | cut -d' ' -f1)" = $whole ]; then
     echo "Done. $name is ready to write to a USB stick, and you can delete the parts."
 else
     rm -f $name

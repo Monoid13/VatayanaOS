@@ -23,15 +23,15 @@ You can also [build it yourself](#building-the-iso).
 - **A desktop that looks the part.** Thin title bars with rounded corners, a frosted taskbar, and a Start menu with search, pinned apps, all apps and recent files. The sign-in and lock screens show the time over the sea, then ask for your password or PIN.
 - **Three layouts, one click apart.** *Modern* (Start and apps in the middle), *Classic* (Start on the left, named windows) and *Dock* (a bar on top, apps in a dock).
 - **Light or dark**, with eight accent colours that apply everywhere at once. In dark, the golden sea turns to moonlight. A night light makes colours warmer after sunset.
-- **Its own icons and plain names.** A matching set of original app icons, and apps called what they do: *Files*, *Calculator*, *Photos*, *App Store*. Searching for the old names, like "Dolphin", still works.
+- **Its own icons and plain names.** A matching set of original app icons, and apps called what they do: *Files*, *Calculator*, *Text Editor*, *App Store*. Searching for the old names, like "Dolphin", still works.
 - **A Welcome app** that opens the first time, for choosing the look, setting up apps, connecting a phone and checking safety.
 - **Microsoft 365** in the Start menu. [See below](#microsoft-365) for what does and doesn't work.
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all. If it's the installer for something like Zoom, Spotify or Chrome, Vatayana offers the version made for this system instead.
 - **Beside Windows, or instead of it.** Keep Windows on the same computer and choose at each start. [See below](#windows-and-vatayana-on-one-computer).
-- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. Snips are also kept in Pictures → Screenshots. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video. Windows+Shift+R records the screen.
-- **No games, adverts or pop-ups.** Kubuntu's games are left out, and so are requests for donations, tips of the day and sponsored links in Firefox.
-- **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker and an on-screen keyboard.
-- **Restore points**, to go back if an update or a change to the system goes wrong, and scheduled backups of your own files.
+- **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. Snips are also kept in Pictures → Screenshots. It records the screen too, with Windows+Shift+R. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video.
+- **No games, adverts or pop-ups.** Kubuntu's games and chat app are left out, and so are requests for donations, tips of the day and sponsored links in Firefox.
+- **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker, and an on-screen keyboard that works with a mouse or a touchscreen.
+- **Restore points:** make one before a change to the system, and go back to it if something goes wrong. There are also scheduled backups of your own files.
 - **A PIN or a fingerprint** instead of your password when you sign in or unlock the screen. [See below](#pin-and-fingerprint).
 - **Five languages:** English, Simplified Chinese (简体中文, with Pinyin typing), Spanish, French and German. [See below](#languages).
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
@@ -63,7 +63,7 @@ The Welcome app's **Office** page puts every option in one place:
 | **Microsoft 365** web apps | The real Word, Excel, PowerPoint, Outlook, OneDrive and Teams | Internet and a Microsoft account (a free one covers Word, Excel and PowerPoint) |
 | **LibreOffice** (installed) | Working offline | Nothing |
 | **ONLYOFFICE** (app store) | Looking and working the most like Microsoft Office, offline | A free download |
-| **Office on this computer** | The full desktop Word, Excel, PowerPoint and Outlook, offline, with macros | Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better), 60 GB free, and a computer with virtualisation switched on |
+| **Office on this computer** | The full desktop Word, Excel, PowerPoint and Outlook, offline, with macros | Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better), 60 GB free, a computer with virtualisation switched on, and an administrator's account |
 
 ### OneDrive in Files
 
@@ -93,7 +93,7 @@ Good to know:
 You can keep Windows and choose which one to use at each start. **Copy your important files somewhere else first**, then follow [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together) in the manual: a few steps in Windows, then the installer.
 
 - A menu at each start offers both, and starts Vatayana after 10 seconds.
-- **Restart into Windows** is in Vatayana's Start menu.
+- **Restart into Windows** is in Vatayana's Start menu, except on some older computers.
 - Your Windows files are in **Files**, under **Devices**.
 - Vatayana sets the computer's clock the way Windows does, so neither shows the wrong time after the other.
 - If Windows is installed or its drive is plugged in later, Vatayana notices at the next start.
@@ -103,7 +103,7 @@ You can keep Windows and choose which one to use at each start. **Copy your impo
 Open **Sign-in options** from the Start menu.
 
 - **A PIN** is 4 to 12 digits. It only works on this computer, and only for signing in and unlocking. Changing the system still needs your password. After 5 wrong tries the PIN stops for an hour, and after 10 in a row it's off until you set it again. It's stored scrambled, where only the administrator can read it. Like any short PIN, it could be worked out by someone who takes the disk out of the computer, unless you chose to encrypt the disk when you installed.
-- **A fingerprint** works with [readers that Linux supports](https://fprint.freedesktop.org/supported-devices.html). Press Enter without typing anything, then touch the reader. **It hasn't been tested with a real reader.**
+- **A fingerprint** works with [readers that Linux supports](https://fprint.freedesktop.org/supported-devices.html). On the lock screen, just touch the reader. On the sign-in screen, first press Enter without typing anything. **It has been tested only with a pretend fingerprint reader.**
 - Your password always works.
 - After signing in either way, the computer may ask for your password once, to open your saved passwords.
 
@@ -115,7 +115,7 @@ The translations haven't been checked by people who speak these languages every 
 
 ## Updates
 
-Ubuntu's security fixes and your apps update every day. So do Vatayana's own parts (the Start menu, looks, apps and settings), from this project's Releases page. To get everything right away, open **Updates** from the Start menu and press **Update now**.
+Ubuntu's security fixes and your apps update every day. So do Vatayana's own parts (the Start menu, looks, apps and settings), from this project's Releases page. On a laptop, security fixes and apps wait until it's plugged in. To get everything right away, open **Updates** from the Start menu and press **Update now**.
 
 - Settings files you've changed yourself are left alone.
 - `sudo vatayana-update --undo` goes back to the version before.
@@ -163,10 +163,10 @@ Everything so far was tested in virtual machines and test desktops, not on real 
 
 | | |
 |---|---|
-| **Works** | Starting from the ISO on old-style (BIOS) and modern (UEFI) firmware, the Start menu, layouts, dark mode, Snipping Tool, Copy Text, clipboard history and LibreOffice |
-| **Tested on an earlier build only** | Installing to a disk, then starting from it and signing in |
-| **Tested with a stand-in only** | OneDrive in Files, Office on this computer |
-| **Not tested yet** | Real Wi-Fi, Bluetooth, printers, graphics cards, sleep and Secure Boot; signing in to Microsoft 365; fingerprint readers; going back to a restore point |
+| **Works on an installed system** | Installing to an empty disk, and next to a Windows disk without changing a file on it; starting either one; signing in with a password, PIN or on-screen keyboard; the lock screen; updating Vatayana, undoing an update, and updates cut off half-way; going back to a restore point; snips; the Start menu, layouts, dark mode, Copy Text and clipboard history |
+| **Works with a pretend device** | Wi-Fi (joining, a wrong password, sharing), Bluetooth, a network printer and a fingerprint reader |
+| **Tested with a stand-in only** | Windows on the same computer, OneDrive in Files, Office on this computer |
+| **Not tested yet** | Any real computer: its graphics card, sound, sleep and battery; signing in to Microsoft 365 |
 
 ## How it compares with Zorin OS
 
@@ -211,7 +211,7 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | `tools/make-update.py`, `tools/make-release.sh` | Pack the update, and cut the ISO into parts |
 | `tools/check-system.sh` | The checks described under Security |
 | `tools/vm.py` | Starts an ISO in QEMU, runs commands inside it and takes screenshots |
-| `tools/make-icons.py` | Draws the icon set |
+| `tools/make-icons.py`, `tools/make-spinner.py` | Draw the icon set, and the turning ring that shows while the computer starts |
 | `tools/make-theme.py` | Draws the taskbar, window frames and colours |
 | `tools/make-wallpaper.py` | Renders the golden sea wallpaper |
 

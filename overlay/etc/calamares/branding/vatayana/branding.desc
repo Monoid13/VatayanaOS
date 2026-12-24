@@ -14,7 +14,7 @@ strings:
     shortVersionedName:  Vatayana 26.04
     # The boot files keep Ubuntu's name: its signed start-up files, which Secure Boot needs, expect it.
     bootloaderEntryName: ubuntu
-    productUrl:          https://github.com/Monoid13/Practice-OS-1
+    productUrl:          https://github.com/Monoid13/VatayanaOS
 
 images:
     productLogo:         "logo.png"

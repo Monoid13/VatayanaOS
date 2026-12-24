@@ -10,9 +10,11 @@ Windows comes from a file the person downloads from Microsoft. The container
 could fetch one, but it falls back on unofficial copies if Microsoft's site fails.
 WinApps is downloaded rather than included because parts of it aren't free software.
 """
+import grp
 import json
 import locale
 import os
+import pwd
 import secrets
 import shlex
 import shutil
@@ -20,7 +22,7 @@ import socket
 import string
 import subprocess
 import sys
-import time
+import threading
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
@@ -29,7 +31,7 @@ from PyQt6.QtWidgets import (QApplication, QComboBox, QFileDialog, QHBoxLayout, 
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, row, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, row, setting, start, words  # noqa: E402
 
 # Exact versions, so what runs is what was looked at. Git and Docker both refuse anything that doesn't match.
 WINAPPS = "a8daa9046bb41d5182cd6790df49e041d6c9fc63"
@@ -60,6 +62,7 @@ TYPES = {
 KEYBOARDS = {"us": "en-US", "gb": "en-GB", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it-IT", "pt": "pt-PT",
              "br": "pt-BR", "nl": "nl-NL", "se": "sv-SE", "no": "nb-NO", "dk": "da-DK", "fi": "fi-FI", "pl": "pl-PL"}
 GB = 1000 ** 3
+OURS = "# Made by Vatayana's local Office setup.\n"
 
 
 class Trouble(Exception):
@@ -67,7 +70,7 @@ class Trouble(Exception):
 
 
 def run(*command, **options):
-    return subprocess.run([str(c) for c in command], capture_output=True, text=True, **options)
+    return subprocess.run([str(c) for c in command], capture_output=True, text=True, errors="replace", **options)
 
 
 def docker(*args):
@@ -92,6 +95,25 @@ def total_memory():
     return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
 
 
+def set_up_by_hand():
+    """Did someone set up WinApps without this app?"""
+    try:
+        return not CONF.read_text(errors="replace").startswith(OURS)
+    except OSError:
+        return False
+
+
+def is_administrator():
+    """The same rule as in install-winapps-tools."""
+    groups = set()
+    for number in os.getgrouplist(pwd.getpwuid(os.getuid()).pw_name, os.getgid()):
+        try:
+            groups.add(grp.getgrgid(number).gr_name)
+        except KeyError:                        # a group without a name
+            pass
+    return bool(groups & {"sudo", "admin"})
+
+
 def checks():
     """(name, good, what it means or how to fix it)"""
     free = shutil.disk_usage("/").free
@@ -108,9 +130,12 @@ def checks():
         ("Disk space", free > 60 * GB, _("{gb} GB free.").format(gb=round(free / GB)),
          _("{gb} GB free. This needs 60 GB.").format(gb=round(free / GB))),
     ]
+    if not is_administrator():
+        found.insert(0, ("Your account", False, "", "Only an administrator can set this up. Sign in with an administrator's account, "
+                         "or ask an administrator to make yours one, in Settings, Users."))
     if busy:
         found.append(("Remote desktop", False, "", "Another program is using the connection this needs (port 3389)."))
-    if CONF.exists() and not STARTED.exists():
+    if set_up_by_hand() and not STARTED.exists():
         found.append(("WinApps", False, "", "WinApps is already set up here, and this won't change it."))
     return found
 
@@ -214,14 +239,15 @@ class Setup(QThread):
     def __init__(self, iso=None, product=None):
         super().__init__()
         self.iso, self.product = iso, product
+        self.stop = threading.Event()           # set when the window closes
 
     def run(self):
         try:
             if not STARTED.exists():
                 self.prepare()
-            self.wait_for_office()
-            self.finish()
-            self.finished_well.emit()
+            if self.wait_for_office():
+                self.finish()
+                self.finished_well.emit()
         except Trouble as problem:
             self.trouble.emit(str(problem))
         except (OSError, subprocess.SubprocessError) as problem:
@@ -264,7 +290,7 @@ class Setup(QThread):
         write(PASSWORD, password)
         dpi = setting("kcmfonts", "General", "forceFontDPI", "96")
         scale = max(100, min(500, round(int(dpi) / 96 * 100))) if dpi.isdigit() and int(dpi) else 100
-        write(CONF, "# Made by Vatayana's local Office setup.\n"
+        write(CONF, OURS +
                     'RDP_USER="vatayana"\nRDP_PASS=""\n'
                     f'RDP_ASKPASS={shlex.quote("cat " + shlex.quote(str(PASSWORD)))}\n'
                     'RDP_IP="127.0.0.1"\nWAFLAVOR="docker"\nREMOVABLE_MEDIA="/media"\n'
@@ -280,14 +306,15 @@ class Setup(QThread):
         STARTED.write_text("")
 
     def wait_for_office(self):
+        """True once Office is there, False if the window was closed. Windows carries on without it."""
         told, down = None, 0
         while True:
             try:
-                status = (SHARED / "status").read_text().strip()
+                status = (SHARED / "status").read_text(errors="replace").strip()
             except OSError:
                 status = ""
             if status == "done":
-                return
+                return True
             if status == "failed":
                 raise Trouble(_("Windows is installed, but Office isn't. Press “Watch Windows” to see why. "
                                 "You can also install Office there yourself, from office.com, then press Office is installed."))
@@ -302,7 +329,8 @@ class Setup(QThread):
             if down == 6:           # half a minute: not just restarting
                 logs = docker("logs", "--tail", "12", "WinApps")
                 raise Trouble(_("Windows stopped before it was ready.") + "\n\n" + (logs.stdout + logs.stderr).strip()[-900:])
-            time.sleep(5)
+            if self.stop.wait(5):
+                return False
 
     def finish(self):
         self.stage.emit("Finishing", "Restarting Windows once.")
@@ -311,13 +339,13 @@ class Setup(QThread):
         MENU.mkdir(parents=True, exist_ok=True)
         for app, name in APPS.items():
             entry = Path(f"/usr/share/applications/vatayana-{app}.desktop").read_text()
-            lines = [x for x in entry.splitlines() if not x.startswith(("Exec=", "Comment=", "StartupWMClass=", "MimeType="))]
-            lines += [f"Exec=vatayana-office {app} %f", f"Comment={name}, on this computer", f"StartupWMClass={name}"]
+            lines = [x for x in entry.splitlines() if not x.startswith(("Exec=", "Comment=", "Comment[", "StartupWMClass=", "MimeType="))]
+            lines += [f"Exec=vatayana-office {app} %f", "Comment=" + _("{app}, on this computer").format(app=name), f"StartupWMClass={name}"]
             if TYPES[app]:
                 lines.append(f"MimeType={TYPES[app]}")
             (MENU / f"vatayana-{app}.desktop").write_text("\n".join(lines) + "\n")
         (MENU / "vatayana-windows.desktop").write_text(
-            "[Desktop Entry]\nType=Application\nName=Windows\nComment=The Windows that runs Office\n"
+            "[Desktop Entry]\nType=Application\nName=Windows\nComment=" + _("The Windows that runs Office") + "\n"
             "Exec=vatayana-office windows\nIcon=vatayana-windows\nCategories=Office;\nStartupWMClass=Microsoft Windows\n")
         run("update-desktop-database", MENU)
         READY.write_text("")
@@ -391,7 +419,7 @@ class Window(QWidget):
             self.iso.setText(name)
 
     def install(self):
-        iso = Path(self.iso.text().strip()).expanduser()
+        iso = Path(os.path.expanduser(self.iso.text().strip()))
         if not is_disc(iso):
             QMessageBox.warning(self, "Office", _("That isn't a Windows disc file. Download it from Microsoft's page, "
                                                         "wait for it to finish, then choose it here."))
@@ -455,7 +483,7 @@ class Window(QWidget):
     def retry(self):
         if STARTED.exists():
             try:
-                compose("up", "--detach")
+                meanwhile(self, lambda: compose("up", "--detach"))
             except Trouble as problem:
                 self.show_trouble(str(problem))
                 return
@@ -483,8 +511,7 @@ class Window(QWidget):
         if QMessageBox.question(self, "Office", _("Have you saved your documents? Office will close.")) != QMessageBox.StandardButton.Yes:
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        docker("unpause", "WinApps")
-        docker("stop", "WinApps")
+        meanwhile(self, lambda: (docker("unpause", "WinApps"), docker("stop", "WinApps")))
         QApplication.restoreOverrideCursor()
 
     def remove(self):
@@ -493,8 +520,8 @@ class Window(QWidget):
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         if COMPOSE.exists() and shutil.which("docker"):
-            docker("unpause", "WinApps")
-            result = docker("compose", "--file", COMPOSE, "down", "--volumes")
+            meanwhile(self, lambda: docker("unpause", "WinApps"))
+            result = meanwhile(self, lambda: docker("compose", "--file", COMPOSE, "down", "--volumes"))
             if result.returncode:
                 QApplication.restoreOverrideCursor()
                 QMessageBox.warning(self, "Office", _("Windows couldn't be removed.") + "\n\n" + result.stderr.strip()[-600:])
@@ -513,8 +540,7 @@ class Window(QWidget):
                 QMessageBox.information(self, "Office", _("Please wait until Windows is installing. Then you can close this."))
                 event.ignore()
                 return
-            self.job.terminate()    # it's only waiting; Windows carries on without it
-            self.job.wait()
+            self.job.stop.set()
         event.accept()
 
 
@@ -525,4 +551,7 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-word"))
     window = Window()
     window.show()
-    sys.exit(app.exec())
+    code = app.exec()
+    if window.job:
+        window.job.wait()
+    sys.exit(code)

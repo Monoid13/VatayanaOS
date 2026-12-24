@@ -17,11 +17,11 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, row, start, words  # noqa: E402
 
 NAME, SERVICE = "vatayana-onedrive", "vatayana-onedrive.service"
 FOLDER = Path.home() / "OneDrive"
-PLACES = Path.home() / ".local/share/user-places.xbel"
+PLACES = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "user-places.xbel"
 MARK = "http://www.kde.org"
 BOOKMARK = "http://www.freedesktop.org/standards/desktop-bookmarks"
 
@@ -41,8 +41,14 @@ def show_in_places(show):
         ET.register_namespace(prefix, address)
     try:
         tree = ET.parse(PLACES)
+    except FileNotFoundError:                           # Files hasn't been opened yet
+        if not show:
+            return
+        # It adds the usual places when it finds a list without a version, and in the person's language.
+        PLACES.parent.mkdir(parents=True, exist_ok=True)
+        tree = ET.ElementTree(ET.Element("xbel"))
     except (OSError, ET.ParseError):
-        return                                          # Files hasn't been opened yet, or keeps it differently
+        return                                          # it's kept differently
     top = tree.getroot()
     for old in [b for b in top.findall("bookmark") if b.get("href") == FOLDER.as_uri()]:
         top.remove(old)
@@ -62,8 +68,24 @@ def show_in_places(show):
     os.replace(fresh, PLACES)
 
 
+def in_the_way():
+    """OneDrive can only appear in an empty folder."""
+    try:
+        if not os.path.ismount(FOLDER) and FOLDER.exists() and any(FOLDER.iterdir()):
+            return _("There's already a folder called OneDrive with files in it. Rename it first, then try again.")
+    except OSError:
+        pass
+    return ""
+
+
 class Connect(QThread):
     done = pyqtSignal(str)
+    job, stopped = None, False
+
+    def stop(self):
+        self.stopped = True
+        if self.job:
+            self.job.terminate()
 
     def run(self):
         try:
@@ -73,6 +95,8 @@ class Connect(QThread):
 
     def work(self):
         self.job = subprocess.Popen(["rclone", "authorize", "onedrive"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        if self.stopped:
+            self.job.terminate()
         said = self.job.communicate()[0]
         lines = [x for x in said.splitlines() if x.startswith("{") and "access_token" in x]
         if not lines:
@@ -91,14 +115,22 @@ class Connect(QThread):
 
 
 def switch_on():
+    if in_the_way():
+        return in_the_way()
     FOLDER.mkdir(exist_ok=True)
-    if not os.path.ismount(FOLDER) and any(FOLDER.iterdir()):
-        return _("There's already a folder called OneDrive with files in it. Rename it first, then try again.")
     result = run("systemctl", "--user", "enable", "--now", SERVICE)
     if result.returncode:
         return result.stderr.strip()[-400:]
     show_in_places(True)
     return ""
+
+
+def switch_off():
+    run("systemctl", "--user", "disable", "--now", SERVICE)
+    run("rclone", "config", "delete", NAME)
+    show_in_places(False)
+    if FOLDER.is_dir() and not os.path.ismount(FOLDER) and not any(FOLDER.iterdir()):
+        FOLDER.rmdir()
 
 
 class OneDrive(QWidget):
@@ -127,7 +159,7 @@ class OneDrive(QWidget):
         self.bar.hide()
         self.stop = QPushButton(_("Cancel"))
         self.stop.hide()
-        self.stop.clicked.connect(lambda: self.job.job.terminate())
+        self.stop.clicked.connect(lambda: self.job.stop())
         self.state = words(trouble)
         return page(
             heading("OneDrive in Files"),
@@ -139,6 +171,9 @@ class OneDrive(QWidget):
             row(self.go, self.stop), self.bar, self.state)
 
     def connect_drive(self):
+        if in_the_way():
+            self.state.setText(in_the_way())
+            return
         self.go.setEnabled(False)
         self.stop.show()
         self.bar.show()
@@ -151,30 +186,31 @@ class OneDrive(QWidget):
         works = run("systemctl", "--user", "is-active", SERVICE).stdout.strip() == "active"
         return page(
             heading("OneDrive is connected" if works else "OneDrive isn't working right now"),
-            words("It's in Files, on the left, and in your home folder." if works else
+            words("It's in Files, on the left, and in your home folder." if works else in_the_way() or
                   "Check your internet connection, then press Try again."),
             action("vatayana-onedrive", "Your OneDrive folder", str(FOLDER), "Open", lambda: start("dolphin", str(FOLDER))) if works else
             action("vatayana-onedrive", "Your OneDrive folder", "", "Try again", self.again),
             action("edit-delete", "Disconnect", "Your files stay in OneDrive. The folder here goes away.", "Disconnect", self.disconnect_drive))
 
     def again(self):
-        run("systemctl", "--user", "restart", SERVICE)
+        try:
+            meanwhile(self, lambda: (run("systemctl", "--user", "stop", SERVICE), switch_on()))
+        except OSError:
+            pass                                            # the page says that it isn't working
         self.refresh()
 
     def disconnect_drive(self):
         if QMessageBox.question(self, "OneDrive", _("Have your last changes been sent? Then OneDrive can be disconnected.")) != QMessageBox.StandardButton.Yes:
             return
-        run("systemctl", "--user", "disable", "--now", SERVICE)
-        run("rclone", "config", "delete", NAME)
-        show_in_places(False)
-        if FOLDER.is_dir() and not os.path.ismount(FOLDER) and not any(FOLDER.iterdir()):
-            FOLDER.rmdir()
+        try:
+            meanwhile(self, switch_off)
+        except OSError:
+            pass                                            # only the empty folder is left
         self.refresh()
 
     def closeEvent(self, event):
         if self.job and self.job.isRunning():
-            self.job.job.terminate()
-            self.job.wait()
+            self.job.stop()
         event.accept()
 
 
@@ -185,4 +221,7 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-onedrive"))
     window = OneDrive()
     window.show()
-    sys.exit(app.exec())
+    code = app.exec()
+    if window.job:
+        window.job.wait()
+    sys.exit(code)

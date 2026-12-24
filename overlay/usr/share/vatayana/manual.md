@@ -18,7 +18,7 @@ You can put all of Vatayana on an external SSD, and start different computers fr
 1. Use an SSD, not a USB stick: a stick is slow and wears out. It needs at least 32 GB.
 2. Safest: unplug the computer's own drive first, if you can. Otherwise be careful with the next two steps.
 3. In the installer, choose the external drive at the top of the **Partitions** page. **Erase disk** erases all of it.
-4. Check that **Boot loader location**, if it's shown, is the external drive too.
+4. Check that **Bootloader location**, if it's shown, is the external drive too.
 5. To start from it, plug it in and choose it in the boot menu, as you did with the USB stick.
 
 ## Windows and Vatayana together
@@ -42,7 +42,7 @@ You can have both on one computer, and choose at each start.
 **Using both:**
 
 - A menu at each start asks which one you want. After 10 seconds it starts Vatayana.
-- In Vatayana, search the Start menu for **Restart into Windows**. In Windows, just restart.
+- In Vatayana, search the Start menu for **Restart into Windows**. Some older computers don't have it: restart, and choose Windows in the menu. In Windows, just restart.
 - Your Windows files are in **Files**, under **Devices**. Windows can't open Vatayana's files without extra software.
 - Both show the right time. If one doesn't after the clocks change in spring or autumn, let it go online for a minute.
 - If the computer starts Windows without asking, often after a big Windows update, open the computer's boot menu (F12, F9, F8 or Esc) and choose **ubuntu**. To make it stay, put **ubuntu** first in the computer's firmware settings.
@@ -53,6 +53,9 @@ You can have both on one computer, and choose at each start.
 - **Start menu:** press the Windows key, and type to search for apps, settings and files.
 - **Pin an app:** right-click it in the Start menu.
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right.
+- **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
+- **Write a quick note:** open **Text Editor**.
+- **Type without a keyboard:** open **On-Screen Keyboard**. It works with a mouse or a touchscreen, and there's a button for it on the sign-in and lock screens too.
 - **Change the look:** open **Welcome** and choose **Look**. There are three layouts, light and dark, and eight colours.
 - **Right-click** the desktop, the taskbar or a file to see what you can do with it.
 
@@ -67,11 +70,12 @@ You can have both on one computer, and choose at each start.
 | Windows+L | Lock the screen |
 | Windows+D | Show the desktop |
 | Windows+V | Things you copied earlier |
-| Windows+Shift+S | Picture of part of the screen |
+| Print Screen, or Windows+Shift+S | Picture of part of the screen |
 | Windows+Shift+R | Record part of the screen; the same keys stop it |
 | Windows+Shift+T | Copy text out of a picture or video |
 | Windows+. | Emoji |
 | Windows+Space | Switch the keyboard language |
+| Windows+Ctrl+O | On-screen keyboard |
 | Ctrl+Shift+Esc | See what's running, and close what's stuck |
 
 ## Files
@@ -92,13 +96,13 @@ You can have both on one computer, and choose at each start.
 Open **Welcome** and choose **Office** to compare the choices.
 
 - **LibreOffice** is already installed. It opens and saves Office files, without the internet.
-- **Microsoft 365** in the Start menu opens Microsoft's own web versions. You need the internet and a Microsoft account.
-- **Office on this computer** sets up the full desktop Office inside a hidden Windows. It needs your own Windows 11 Pro and Microsoft 365 licences, and a fairly strong computer.
+- **Word**, **Excel**, **PowerPoint** and **Outlook** in the Start menu open Microsoft's own web versions. You need the internet and a Microsoft account.
+- **Office on this computer** sets up the full desktop Office inside a hidden Windows. It needs your own Windows 11 Pro and Microsoft 365 licences, and a fairly strong computer. Only an administrator's account can set it up.
 
 ## Signing in
 
 - **PIN:** open **Sign-in options**. The PIN works for signing in and unlocking. Changing the system still needs your password.
-- **Fingerprint:** if the computer has a reader that works on Linux, add a finger there too. Then press Enter without typing anything, and touch the reader.
+- **Fingerprint:** if the computer has a reader that works on Linux, add a finger there too. On the lock screen, just touch the reader. If it doesn't react, press a key first. On the sign-in screen, press Enter without typing anything, then touch the reader.
 - **Your password always works**, also after too many wrong PINs.
 
 ## Updates
@@ -108,6 +112,8 @@ Vatayana updates itself:
 - **Security fixes** install every day.
 - **Apps** from the App Store update every day.
 - **Vatayana's own parts** (the Start menu, looks and apps like this one) are checked every day.
+
+On a laptop, security fixes and apps wait until it's plugged in.
 
 To get everything right away, open **Updates** from the Start menu and press **Update now**. If it asks for a restart afterwards, save your work and restart when it suits you.
 
@@ -122,14 +128,14 @@ To get everything right away, open **Updates** from the Start menu and press **U
 | Problem | Try this |
 |---|---|
 | **The internet doesn't work** | Open **Network**. It says what's wrong and how to fix it. |
-| **An app is stuck** | Press Ctrl+Shift+Esc, choose the app, then **End Process**. |
+| **An app is stuck** | Press Ctrl+Shift+Esc, choose **Applications**, click the app, then **Quit Application**. |
 | **The desktop or taskbar is gone** | Wait a minute. If it doesn't come back, press Ctrl+Alt+Delete, sign out and sign in again. |
 | **The screen is black or garbled at the start** | Start from the USB stick and choose **Vatayana (safe graphics)**. |
 | **No Wi-Fi at all** | Connect a cable, or share your phone's internet over USB. Then open **Settings**, search for **Driver Manager**, and install what it suggests. |
 | **An NVIDIA graphics card is slow** | Open **Settings**, search for **Driver Manager**, and choose the recommended NVIDIA driver. |
 | **No sound** | Click the speaker on the taskbar and choose another output. |
-| **The printer isn't found** | Switch it on and connect it to the same Wi-Fi. Then open **Settings**, search for **Printers**, and press **Add**. |
-| **An update broke something** | Open **Restore Points** and go back to an earlier one. If Vatayana's own parts are the problem, open **Terminal** and run `sudo vatayana-update --undo`. |
+| **The printer isn't found** | Switch it on and connect it to the same Wi-Fi. Then open **Settings**, search for **Printers**, and press **Add Printer**. |
+| **An update broke something** | If you made a restore point, open **Restore Points** and go back to it. If Vatayana's own parts are the problem, open **Terminal** and run `sudo vatayana-update --undo`. |
 | **It doesn't start at all** | Start from the USB stick. The desktop works from there, so you can copy your files off with **Files**. |
 
 If that doesn't help, [describe the problem here](https://github.com/Monoid13/VatayanaOS/issues). Say what you did, what happened, and which computer it is.

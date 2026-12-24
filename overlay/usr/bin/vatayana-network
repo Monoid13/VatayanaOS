@@ -3,6 +3,8 @@
 import socket
 import subprocess
 import sys
+import threading
+import time
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QIcon
@@ -58,40 +60,45 @@ def diagnose():
         return False, "Wi-Fi is switched off, or the computer is in flight mode.", \
             "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
     active = connections()
-    if not active:
+    if not active and not opens_a_site():       # it may be connected in a way that isn't listed, such as over Bluetooth
         return False, "You're not connected to any network.", \
             "Choose your Wi-Fi from the network icon on the taskbar, or check that the cable is plugged in at both ends."
-    if not any(facts["address"] for _, _, facts in active):
+    if not any(facts["address"] for _, _, facts in active) and not opens_a_site():       # or without an old-style address
         return False, "You're connected, but the router hasn't given this computer an address.", \
             "Restart the connection. If that doesn't help, switch the router off for 30 seconds and on again."
     if ask("nmcli", "networking", "connectivity", "check") == "portal":
         return False, "This network wants you to sign in first, as hotels and cafés often do.", \
             "Open your web browser. The sign-in page should appear."
-    names = QueryNames()
-    names.start()
-    out = reaches("1.1.1.1", 443) or reaches("8.8.8.8", 443)
-    names.wait(8000)
-    if names.good:                  # finding a site by name already needs the internet
+    if opens_a_site():              # finding a site by name already needs the internet
         return True, "Your internet is working.", "If one website doesn't open, the problem is probably that website."
-    if out:
+    if reaches("1.1.1.1", 443) or reaches("8.8.8.8", 443):
         return False, "The internet works, but looking up website names doesn't.", \
             "Restart the connection. If it keeps happening, restart the router."
     return False, "This computer reaches your network, but the network can't reach the internet.", \
         "Switch the router off for 30 seconds and on again. If other devices have the same problem, it may be your internet company."
 
 
-class QueryNames(QThread):
-    good = False
+def opens_a_site():
+    """Can a website be found by its name, and reached?"""
+    good = threading.Event()
 
-    def run(self):
-        for name in ("ubuntu.com", "wikipedia.org"):
-            try:
-                address = socket.getaddrinfo(name, 443, type=socket.SOCK_STREAM)[0][4]
-                self.good = self.good or reaches(address[0], 443)
-            except OSError:
-                pass
-            if self.good:
+    def look(name):
+        try:
+            found = socket.getaddrinfo(name, 443, type=socket.SOCK_STREAM)
+        except OSError:
+            return
+        for address in {kind: where[0] for kind, _, _, _, where in reversed(found)}.values():      # one new-style, one old-style
+            if reaches(address, 443):
+                good.set()
                 return
+    # Looking up a name can't be stopped, and may take a minute when it doesn't work. So nobody waits for it to end.
+    looks = [threading.Thread(target=look, args=[name], daemon=True) for name in ("ubuntu.com", "wikipedia.org")]
+    for each in looks:
+        each.start()
+    until = time.monotonic() + 10
+    while time.monotonic() < until and any(each.is_alive() for each in looks) and not good.wait(.1):
+        pass
+    return good.is_set()
 
 
 class Job(QThread):
@@ -172,10 +179,6 @@ class Network(QWidget):
         if old:
             self.details.removeWidget(old)
 
-    def closeEvent(self, event):
-        self.job.wait(30000)
-        event.accept()
-
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
@@ -184,4 +187,6 @@ if __name__ == "__main__":
     app.setWindowIcon(QIcon.fromTheme("vatayana-network"))
     window = Network()
     window.show()
-    sys.exit(app.exec())
+    code = app.exec()
+    window.job.wait()           # it may be switching the network on again
+    sys.exit(code)

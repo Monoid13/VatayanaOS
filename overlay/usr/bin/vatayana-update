@@ -30,7 +30,10 @@ OTHER_SOURCE = Path("/etc/vatayana/update-source")      # for testing, or for ru
 VERSION, MANIFEST = "usr/share/vatayana/version", "usr/share/vatayana/manifest"
 STATE = Path("/var/lib/vatayana")
 UNFINISHED = STATE / "unfinished"       # what was going on, in case the power goes off halfway
+PLACED = STATE / "placed"               # what unfinished updates have put in place so far, as in a manifest
+GONE = "gone"                           # in PLACED: a file that such an update took away
 LIMIT = 300 * 1000 ** 2
+SPARE = 500 * 1000 ** 2                 # room to leave on the disk, also for packages that an update adds
 
 
 def root():
@@ -85,37 +88,67 @@ def read_manifest(path):
     return files
 
 
+def read_placed():
+    """{file: every checksum that unfinished updates gave it}"""
+    files = {}
+    if PLACED.is_file():
+        for line in PLACED.read_text().splitlines():
+            checksum, _, name = line.partition("  ")
+            files.setdefault(name, set()).add(checksum)
+    return files
+
+
+def make_sure_of_room(needed):
+    free = min(shutil.disk_usage(place).free for place in (STATE, root() / "usr"))
+    missing = needed + SPARE - free
+    if missing > 0:
+        raise SystemExit(f"The disk is too full to update Vatayana. Make {missing // 1000 ** 2 + 1} MB of room, then try again.")
+
+
+def beside(target):
+    return target.with_name("." + target.name + ".vatayana-new")
+
+
 def put(source, target):
     """Replace a file in one step, so it's never half-written."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    fresh = target.with_name("." + target.name + ".vatayana-new")
+    fresh = beside(target)
     fresh.unlink(missing_ok=True)
     shutil.copyfile(source, fresh)
     os.chmod(fresh, 0o755 if source.stat().st_mode & 0o100 else 0o644)
     os.replace(fresh, target)
 
 
-def apply(new, before):
-    """Put the files from the folder "new" in place, keeping what was there in "before"."""
+def apply(new, before, leave=()):
+    """Put the files from the folder "new" in place, keeping what was there in "before".
+
+    The files in "leave" were changed by hand: they stay as they are, and stay known as changed."""
     base = root()
     old, wanted = read_manifest(base / MANIFEST), read_manifest(new / MANIFEST)
     if not wanted:
         raise SystemExit("The update is empty. Nothing was changed.")
     for name, checksum in wanted.items():
+        if name in leave:
+            continue
         if (new / name).is_symlink() or fingerprint(new / name) != checksum:
             raise SystemExit(f"The update is damaged ({name}). Nothing was changed.")
     again = UNFINISHED.exists()                         # then the files from before are already safe
+    make_sure_of_room(sum((new / n).stat().st_size for n in wanted if n not in leave)
+                      + (0 if again else sum((base / n).stat().st_size for n in old if (base / n).is_file())))
     if not again:
+        PLACED.unlink(missing_ok=True)
         shutil.rmtree(before, ignore_errors=True)
         before.mkdir(parents=True)
-    kept = []
+    placed = read_placed()
+    for name in placed:
+        beside(base / name).unlink(missing_ok=True)     # half-written when it was cut off
 
     def mine(name):
         """Has nobody changed this file since Vatayana put it there?"""
         if name.startswith("usr/"):
             return True
         now = fingerprint(base / name)
-        return now == old[name] if name in old else now is None
+        return now == old.get(name) or (now or GONE) in placed.get(name, ())
 
     def remember(name):
         if (base / name).is_file():
@@ -127,20 +160,32 @@ def apply(new, before):
             remember(name)
         remember(MANIFEST)
         os.sync()
-        UNFINISHED.write_text("files")
-    for name, checksum in wanted.items():
-        if fingerprint(base / name) == checksum:
-            continue
-        if mine(name):
-            put(new / name, base / name)
-        else:
-            kept.append(name)
-    for name in old.keys() - wanted.keys():
-        if mine(name):
-            (base / name).unlink(missing_ok=True)
+    # Decide everything first, and write it down: if this is cut off, the next try must know what was put there by us.
+    replace = [n for n, checksum in wanted.items() if n not in leave and fingerprint(base / n) != checksum]
+    kept = [n for n in replace if not mine(n)]
+    replace = [n for n in replace if n not in kept]
+    remove = [n for n in (old.keys() | placed.keys()) - wanted.keys() if mine(n) and (base / n).is_file()]
+    # The sign-in screen's rules may still ask for these, and without them nobody could sign in.
+    needed = [n for n in remove if n.startswith("etc/pam.d/")]
+    remove = [n for n in remove if n not in needed]
+    with open(new / MANIFEST, "a") as f:                # so they're still known as Vatayana's
+        f.writelines(f"{fingerprint(base / n)}  {n}\n" for n in needed)
+    fresh = PLACED.with_suffix(".new")
+    fresh.write_text((PLACED.read_text() if PLACED.is_file() else "")
+                     + "".join([f"{wanted[n]}  {n}\n" for n in replace] + [f"{GONE}  {n}\n" for n in remove]))
+    os.replace(fresh, PLACED)
+    os.sync()
+    UNFINISHED.write_text("files")
+    os.sync()
+    for name in replace:
+        put(new / name, base / name)
+    for name in remove:
+        (base / name).unlink(missing_ok=True)
     put(new / MANIFEST, base / MANIFEST)
     os.sync()
     UNFINISHED.write_text("finish")
+    os.sync()
+    PLACED.unlink()
     for name in kept:
         print(f"Kept your own version of /{name}")
 
@@ -152,10 +197,16 @@ def finish():
 
 
 def update():
-    if UNFINISHED.exists() and UNFINISHED.read_text() != "files":
+    stuck = None
+    if UNFINISHED.exists() and UNFINISHED.read_text() == "finish":
         print("Finishing the last update")
-        finish()
+        try:
+            finish()
+        except subprocess.CalledProcessError as problem:
+            stuck = problem                     # a newer version may put it right
     news = latest()
+    if stuck and number(news["version"]) <= number(installed()):
+        raise stuck
     if number(news["version"]) <= number(installed()) and not UNFINISHED.exists():
         print("Vatayana is up to date.")
         return
@@ -167,13 +218,14 @@ def update():
     shutil.rmtree(new, ignore_errors=True)
     new.mkdir(parents=True)
     package = STATE / "update.tar.xz"
-    package.write_bytes(data)
     try:
+        package.write_bytes(data)
         with tarfile.open(package) as tar:
+            make_sure_of_room(sum(entry.size for entry in tar))
             tar.extractall(new, filter="data")          # refuses links and paths that lead elsewhere
         apply(new, STATE / "previous")
     finally:
-        package.unlink()
+        package.unlink(missing_ok=True)
         shutil.rmtree(new, ignore_errors=True)
     finish()
     print("Done. You'll see the changes the next time you sign in.")
@@ -181,13 +233,15 @@ def update():
 
 def undo():
     before = STATE / "previous"
-    UNFINISHED.unlink(missing_ok=True)
     if not (before / MANIFEST).is_file():
         raise SystemExit("There's no earlier version to go back to.")
-    # A file that was changed by hand differs from the list, so make the list match what was saved.
-    names = [n for n in read_manifest(before / MANIFEST) if (before / n).is_file()]
-    (before / MANIFEST).write_text("".join(f"{fingerprint(before / n)}  {n}\n" for n in names))
-    apply(before, STATE / "undone")
+    listed = read_manifest(before / MANIFEST)
+    # The person's own version (or lack) of a file in /etc was left alone by the update, so leave it now too. The list
+    # keeps saying what Vatayana's was, or the next update would take the person's for ours and replace it.
+    leave = {n for n in listed if n.startswith("etc/") and fingerprint(before / n) != listed[n]}
+    names = {n: listed[n] if n in leave else fingerprint(before / n) for n in listed if n in leave or (before / n).is_file()}
+    (before / MANIFEST).write_text("".join(f"{checksum}  {n}\n" for n, checksum in names.items()))
+    apply(before, STATE / "undone", leave)
     shutil.rmtree(before)
     finish()
     print(f"Vatayana is back to version {installed()}. It will update again tomorrow, unless you switch that off:\n"

@@ -45,6 +45,7 @@ class Manual(QWidget):
             block = block.next()
         self.tidy_tables()
         self.contents.currentRowChanged.connect(self.show_part)
+        self.contents.itemClicked.connect(lambda: self.show_part(self.contents.currentRow()))     # the same one again
         self.search.textChanged.connect(lambda: self.find(True))
         self.search.returnPressed.connect(lambda: self.find(False))
         left = QVBoxLayout()

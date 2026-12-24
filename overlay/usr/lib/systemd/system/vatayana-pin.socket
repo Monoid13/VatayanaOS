@@ -6,6 +6,8 @@ ListenStream=/run/vatayana-pin.sock
 SocketMode=0666
 Accept=yes
 MaxConnections=16
+# So nobody can keep the others' PINs from being checked
+MaxConnectionsPerSource=4
 
 [Install]
 WantedBy=sockets.target

@@ -59,7 +59,7 @@ def main():
         if "disk" in args[2:]:
             subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disk, "40G"], check=True)
         if os.path.exists(disk):
-            command += ["-drive", f"file={disk},if=virtio,cache=unsafe"]
+            command += ["-drive", f"file={disk},if=virtio,cache=unsafe,discard=unmap,detect-zeroes=unmap"]
         outside = f"{folder}/usbdisk.qcow2"
         if "usbdisk" in args[2:]:
             subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", outside, "40G"], check=True)

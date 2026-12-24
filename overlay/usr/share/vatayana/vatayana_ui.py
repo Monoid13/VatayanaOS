@@ -4,17 +4,21 @@ The words given to heading(), words() and action() are translated here. Anything
 The translations are in po/, and tools/translate.py puts them in place.
 """
 import gettext
+import os
 import shutil
 import subprocess
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QProcess, QRectF, Qt, QTimer
+from PyQt6.QtCore import QEventLoop, QProcess, QRectF, Qt, QThread, QTimer
 from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette
 from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
                              QScrollArea, QVBoxLayout, QWidget)
 
 translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
+# "English, then German" would give German, because there's no file for English.
+if next(filter(None, map(os.environ.get, ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"))), "").startswith("en"):
+    translation = gettext.NullTranslations()
 
 
 def _(text):
@@ -39,12 +43,38 @@ def start(*command):
     if time.monotonic() - started.get(command, -9) < 4:
         return
     started[command] = time.monotonic()
-    if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
+    if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:]))[0]:
         QMessageBox.warning(None, "Vatayana", _("Couldn't open {app}.").format(app=command[0]))
         return
     # The pointer shows that something is on its way.
     QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
     QTimer.singleShot(4000, QApplication.restoreOverrideCursor)
+
+
+class Work(QThread):
+    def __init__(self, work):
+        super().__init__()
+        self.work, self.result, self.problem = work, None, None
+
+    def run(self):
+        try:
+            self.result = self.work()
+        except Exception as problem:            # it's raised again in meanwhile()
+            self.problem = problem
+
+
+def meanwhile(window, work):
+    """Do something slow without freezing the window, and give back its result. Nothing in the window can be pressed until then."""
+    job, wait = Work(work), QEventLoop()
+    job.finished.connect(wait.quit)
+    window.setEnabled(False)
+    job.start()
+    wait.exec()
+    job.wait()                                  # if the window was closed, the work is still finished
+    window.setEnabled(True)
+    if job.problem:
+        raise job.problem
+    return job.result
 
 
 def version():
