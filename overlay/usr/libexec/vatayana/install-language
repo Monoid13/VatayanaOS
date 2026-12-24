@@ -2,7 +2,8 @@
 """Adds a language to the system, or takes it away again.
 
   install-language plan <code>             what belongs to it, as JSON (anyone may ask)
-  install-language add <code> <parts>      with the administrator's password. Parts, with commas: words, typing, spelling, fonts, pictures
+  install-language add <code> <parts>      with the administrator's password. Parts, with commas: words, typing, spelling, fonts, pictures.
+                                          Another way to type is typing:<its name in the list>
   install-language remove <code>           with the administrator's password
 
 The code has to be in /usr/share/vatayana/languages. Which packages belong to it is worked out here, from Ubuntu's
@@ -26,7 +27,7 @@ PARTS = ("words", "typing", "spelling", "fonts", "pictures")
 UBUNTU = {"words": "tr", "spelling": "wa", "fonts": "fn"}       # its names for them, in language-selector's pkg_depends
 RECORD = Path("/var/lib/vatayana/languages.json")
 # The text recognition names its languages as ISO 639-3 does, but for these.
-PICTURES = {"zh_CN": "chi-sim", "zh_TW": "chi-tra", "zh_HK": "chi-tra", "nb": "nor", "nn": "nor", "sr@latin": "srp-latn", "ku": "kmr"}
+PICTURES = {"zh_CN": "chi-sim", "zh_TW": "chi-tra", "zh_HK": "chi-tra", "nb": "nor", "nn": "nor", "sr@latin": "srp-latn", "ku": "kmr", "yue": "chi-tra"}
 ROOM = 500_000_000
 os.environ.update(PATH="/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin", DEBIAN_FRONTEND="noninteractive", LC_ALL="C.UTF-8", HOME="/root")
 os.umask(0o022)
@@ -74,6 +75,11 @@ def shipped():
     return {word.split(":")[0] for line in lines for word in line.split("#")[0].split()}
 
 
+def typing_parts(language):
+    """"typing" is the usual way, and "typing:cangjie3" another one."""
+    return ["typing", *("typing:" + way for way in language.ways if way != language.engine)]
+
+
 def packages(cache, language):
     """{part: [packages]} for a language: those there are, whether installed or not."""
     import language_support_pkgs
@@ -85,7 +91,8 @@ def packages(cache, language):
                               for trigger, langs in everything.items()}
         found[part] = ubuntu.by_locale(code, True)
     found["spelling"] = [name for name in found["spelling"] if name != "poppler-data"]      # for PDF files, and always here
-    found["typing"] = [language.package] if language.package else []
+    for part in typing_parts(language):
+        found[part] = [language.ways[part.partition(":")[2] or language.engine][0]] if language.ways else []
     if language.code in PICTURES:
         short = PICTURES[language.code]
     else:
@@ -97,7 +104,7 @@ def packages(cache, language):
             short = ""
     found["pictures"] = [f"tesseract-ocr-{short}"] if short else []
     good = {}
-    for part in PARTS:
+    for part in (*PARTS, *typing_parts(language)[1:]):
         good[part] = []
         for name in sorted(set(found[part])):
             if name not in cache or not (cache[name].installed or cache[name].candidate):
@@ -212,7 +219,7 @@ def add(language, parts):
         names = [name for part in parts for name in wanted[part]]
         if updated and not lists():             # they've never been fetched, so it isn't known what there is
             raise reason(said)
-        if language.package and "typing" in parts and not wanted["typing"]:
+        if language.ways and any(x.startswith("typing") and not wanted[x] for x in parts):
             raise Stop(5)
     missing = sorted({name for name in names if not cache[name].installed})
     if missing:
@@ -236,7 +243,8 @@ def add(language, parts):
             run("locale-gen", language.locale)
     if set(missing) & set(wanted["spelling"]):
         dictionaries()
-    known["languages"][language.code] = sorted(set(parts) | set(known["languages"].get(language.code, ())), key=PARTS.index)
+    known["languages"][language.code] = sorted({*parts, *known["languages"].get(language.code, ())},
+                                                key=lambda x: (PARTS.index(x.partition(":")[0]), x))
     keep(known)
 
 
@@ -270,7 +278,7 @@ def main():
         plan(language)
         return 0
     parts = words[2].split(",") if task == "add" and len(words) == 3 else []
-    if not (parts and set(parts) <= set(PARTS)) and not (task == "remove" and len(words) == 2):
+    if not (parts and set(parts) <= {*PARTS, *typing_parts(language)}) and not (task == "remove" and len(words) == 2):
         print("Say what to do as described at the top of this file.", file=sys.stderr)
         return 2
     if os.geteuid():

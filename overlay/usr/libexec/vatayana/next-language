@@ -34,7 +34,7 @@ else:
     if base:
         bus(LAYOUTS, "setLayout", "u", names.index(base))
     bus(CONTROL, "SetCurrentIM", "s", engine[0])
-    shown = next((x.shown for x in table().values() if x.engine == engine[0]), engine[2] or engine[1])
+    shown = next((x.ways[engine[0]][1] for x in table().values() if engine[0] in x.ways), engine[2] or engine[1])
 # KDE says it by itself only when its own layout changes.
 bus(("org.kde.plasmashell", "/org/kde/osdService", "org.kde.osdService"), "kbdLayoutChanged", "s", shown)
 print(shown)

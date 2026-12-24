@@ -78,7 +78,7 @@ You can have both on one computer, and choose at each start.
 
 ## Languages
 
-Open **Languages** from the Start menu, or **Welcome → Keyboard → Languages**.
+Open **Languages** from the Start menu, **Settings → Language & Time → Languages and typing**, or **Welcome → Keyboard → Languages**.
 
 1. Press **Add a language** and search for it, for example "Chinese", "pinyin" or "中文".
 2. Tick what you want of it: typing, the words in menus and windows, spelling, reading it with Copy Text. The sizes show what has to be downloaded. You need the internet and your password for that.
@@ -87,7 +87,8 @@ Open **Languages** from the Start menu, or **Welcome → Keyboard → Languages*
 | To type | Do this |
 |---|---|
 | Chinese (simplified) | Type pinyin, such as `nihao`. Space takes the first word, and a number takes another |
-| Chinese (traditional) | Taiwan: the Zhuyin keys. Hong Kong: Cangjie |
+| Chinese (traditional) | Taiwan: the Zhuyin keys, Cangjie or Pinyin. Hong Kong: Cangjie, Quick or Jyutping. Choose when you add it |
+| Cantonese | Jyutping, such as `neihou` |
 | Japanese | Type `nihon`, press Space to choose, and Enter |
 | Korean | The keys are placed as on a Korean keyboard |
 | Vietnamese | Telex: `tieengs` gives "tiếng" |

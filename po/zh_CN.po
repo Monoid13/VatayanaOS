@@ -1431,3 +1431,18 @@ msgstr "切换到下一种输入语言"
 
 msgid "Sign out"
 msgstr "注销"
+
+msgid "Common"
+msgstr "常用"
+
+msgid "All others"
+msgstr "其他全部"
+
+msgid "Way of typing"
+msgstr "输入方式"
+
+msgid "Languages and typing"
+msgstr "语言和打字"
+
+msgid "Add a language, type in it, and choose the desktop's language"
+msgstr "添加语言、用它打字，并选择桌面使用的语言"

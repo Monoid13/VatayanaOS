@@ -7,6 +7,7 @@ import re
 # Chinese by its letters, as people choose it. (KDE's codes are countries.)
 ICU = {"zh_CN": "zh_Hans", "zh_TW": "zh_Hant", "zh_HK": "zh_Hant_HK", "sr@latin": "sr_Latn"}
 # ICU has the official names of places here, which are too long for a list.
+OWN = {"ht": "Kreyòl ayisyen", "crh": "Qırımtatarca", "dv": "ދިވެހި"}        # it doesn't know what these call themselves
 SHORT = [("中國香港特別行政區", "香港"), ("中国香港特别行政区", "香港"), ("Hong Kong SAR China", "Hong Kong"),
          ("Sonderverwaltungsregion Hongkong", "Hongkong"), ("R.A.S. chinoise de Hong Kong", "Hong Kong"), ("RAE de Hong Kong (China)", "Hong Kong")]
 
@@ -25,8 +26,8 @@ def library():
 @functools.cache
 def name(code, language):
     """The name of a language, as said in another: name("de", "fr") is "Allemand"."""
-    ask, text = library(), ""
-    if ask:
+    ask, text = library(), OWN.get(code, "") if code == language else ""
+    if ask and not text:
         room, problem = (ctypes.c_uint16 * 200)(), ctypes.c_int(0)
         tags = [ICU.get(x, x).split(".")[0].encode() for x in (code, language or "en")]
         length = ask(tags[0], tags[1], room, 200, ctypes.byref(problem))

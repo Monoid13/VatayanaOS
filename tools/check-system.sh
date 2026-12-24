@@ -82,6 +82,10 @@ none "every language that can be added has its locale and its keyboard" "$(grep 
     base=${locale%@*}; case $locale in *@*) at=@${locale#*@} ;; *) at= ;; esac
     grep -qE "^$base(\.UTF-8)?$at UTF-8" "$ROOT/usr/share/i18n/SUPPORTED" && grep -qE "^  ${keys%:*} " "$ROOT/usr/share/X11/xkb/rules/evdev.lst" &&
     { [ "$keys" = "${keys#*:}" ] || grep -qE "^  ${keys#*:} +${keys%:*}: " "$ROOT/usr/share/X11/xkb/rules/evdev.lst"; } || echo "$code"; done)"
+page=$ROOT/usr/share/plasma/systemsettings/externalmodules/vatayana-languages.desktop
+[ -x "$ROOT$(sed -n 's|^Exec=|/usr/bin/|p' "$page")" ] && grep -q '^Name\[zh_CN\]=' "$page" &&
+    grep -qx "X-KDE-System-Settings-Category=$(sed -n 's/^X-KDE-System-Settings-Parent-Category=//p' "$page")" "$ROOT"/usr/share/systemsettings/categories/*.desktop &&
+    LC_ALL=C grep -qaP 'e\x00x\x00t\x00e\x00r\x00n\x00a\x00l\x00m\x00o\x00d\x00u\x00l\x00e\x00s' "$ROOT/usr/bin/systemsettings"; check "Languages is a page in Settings" $?
 [ -e "$ROOT/usr/share/language-selector/data/pkg_depends" ] && [ -e "$ROOT/usr/lib/python3/dist-packages/language_support_pkgs.py" ] && [ -e "$ROOT/usr/share/iso-codes/json/iso_639-3.json" ]; check "it's known which packages belong to a language" $?
 has "OneDrive can appear in Files" usr/bin/rclone
 none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"

@@ -1431,3 +1431,18 @@ msgstr "Pasar al siguiente idioma en el que escribes"
 
 msgid "Sign out"
 msgstr "Cerrar sesión"
+
+msgid "Common"
+msgstr "Habituales"
+
+msgid "All others"
+msgstr "Todos los demás"
+
+msgid "Way of typing"
+msgstr "Forma de escribir"
+
+msgid "Languages and typing"
+msgstr "Idiomas y escritura"
+
+msgid "Add a language, type in it, and choose the desktop's language"
+msgstr "Añade un idioma, escribe en él y elige el idioma del escritorio"

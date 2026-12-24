@@ -10,7 +10,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QCollator, QLocale, QProcess, Qt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QProgressBar,
+from PyQt6.QtNetwork import QLocalServer, QLocalSocket
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QProgressBar,
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
@@ -21,8 +22,12 @@ from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, 
 HELPER = "/usr/libexec/vatayana/install-language"
 RECORD = Path("/var/lib/vatayana/languages.json")
 FORMATS = ("LC_NUMERIC", "LC_TIME", "LC_MONETARY", "LC_MEASUREMENT", "LC_PAPER", "LC_ADDRESS", "LC_NAME", "LC_TELEPHONE")
-ALSO = {"zh_CN": "mandarin pinyin simplified", "zh_TW": "mandarin taiwan zhuyin bopomofo chewing traditional",
-        "zh_HK": "cantonese hong kong cangjie traditional", "fa": "farsi", "ga": "gaelic", "es": "castilian", "my": "myanmar"}
+ALSO = {"zh_CN": "mandarin pinyin simplified", "zh_TW": "mandarin taiwan zhuyin bopomofo chewing cangjie pinyin traditional",
+        "zh_HK": "cantonese hong kong cangjie quick sucheng jyutping traditional", "yue": "chinese jyutping hong kong traditional",
+        "fa": "farsi", "ga": "gaelic", "es": "castilian", "my": "myanmar", "fil": "tagalog", "ckb": "sorani", "ku": "kurmanji", "fy": "frisian",
+        "ps": "pushto", "or": "oriya", "dv": "maldivian", "dz": "bhutanese", "si": "sinhalese", "nl_BE": "flemish", "om": "afaan"}
+# The most spoken ones, for the top of the list.
+COMMON = ("en_US", "en_GB", "zh_CN", "zh_TW", "hi", "es", "es_MX", "fr", "ar", "bn", "pt_BR", "ru", "ur", "id", "de", "ja", "ko", "vi", "tr", "it", "fil", "pl")
 
 
 def ours(code):
@@ -33,7 +38,7 @@ def ours(code):
 def for_desktop(code):
     """The translation KDE has for a language, or "". German in Switzerland has Germany's, Hong Kong has Taiwan's."""
     if code.startswith("en"):
-        return code
+        return "en_US" if code in ("en_US", "en_CA") else "en_GB"
     return next((x for x in (code, "zh_TW" if code == "zh_HK" else re.split("[_@]", code)[0])
                  if Path("/usr/share/locale", x, "LC_MESSAGES/plasmashell.mo").exists()), "")
 
@@ -79,8 +84,15 @@ class Person:
             fits = [x for x in kept if self.table[x].keyboard == pair and not self.table[x].engine]
             found += fits or [typing.spoken(pair, self.table)]
         for engine in typing.engines():
-            found += [x.code for x in self.table.values() if x.engine == engine]
+            # Pinyin, for example, can be for simplified or traditional Chinese.
+            fits = [x for x in kept if engine in self.ways(x)] or [x.code for x in self.table.values() if x.engine == engine]
+            found += fits
         return [x for x in dict.fromkeys(found) if x]
+
+    def ways(self, code):
+        """How this person types a language with Fcitx: ["chewing", "cangjie3"]."""
+        chosen = [x.partition(":")[2] for x in setting("vatayanarc", "Languages", "Ways").split(",") if x.startswith(code + ":")]
+        return [x for x in chosen if x in self.table[code].ways] or [x for x in [self.table[code].engine] if x]
 
     def kept(self, key):
         return [x for x in setting("vatayanarc", "Languages", key).split(",") if x in self.table]
@@ -89,12 +101,16 @@ class Person:
         """Added: shown in the list. Reading: for vatayana-copy-text. Typing: in the order chosen."""
         save("vatayanarc", "Languages", key, ",".join([x for x in self.kept(key) if x != code] + [code] * wanted))
 
-    def type_in(self, code):
+    def type_in(self, code, way=""):
         """Gives back False if there's no room for another keyboard."""
         language, before, pairs = self.table[code], self.typed(), typing.layouts()
-        if language.engine:
-            if language.engine not in typing.engines():
-                typing.set_engines([*typing.engines(), language.engine], self.table, pairs)
+        way = way or language.engine
+        if way:
+            ways = [*(self.ways(code) if code in before else []), way]
+            others = [x for x in setting("vatayanarc", "Languages", "Ways").split(",") if x and not x.startswith(code + ":")]
+            save("vatayanarc", "Languages", "Ways", ",".join([*others, *(f"{code}:{x}" for x in dict.fromkeys(ways))]))
+            save("vatayanarc", "Languages", "Typing", ",".join(dict.fromkeys([*before, code])))
+            self.set_engines([*typing.engines(), way], pairs)
         elif language.keyboard not in pairs:
             if len(pairs) >= typing.MOST:
                 return False
@@ -105,20 +121,32 @@ class Person:
 
     def stop_typing(self, code):
         language, left = self.table[code], [x for x in self.typed() if x != code]
+        going = self.ways(code) if code in self.typed() else []
         save("vatayanarc", "Languages", "Typing", ",".join(left))
+        save("vatayanarc", "Languages", "Ways", ",".join(x for x in setting("vatayanarc", "Languages", "Ways").split(",") if x and not x.startswith(code + ":")))
         if language.engine:
-            if language.engine in typing.engines():
-                typing.set_engines([x for x in typing.engines() if x != language.engine], self.table, typing.layouts())
+            needed = [way for x in left for way in self.ways(x)]
+            if going:
+                self.set_engines([x for x in typing.engines() if x not in going or x in needed], typing.layouts())
         elif not any(self.table[x].keyboard == language.keyboard and not self.table[x].engine for x in left):
             pairs = [x for x in typing.layouts() if x != language.keyboard]
             if pairs:
                 self.set_layouts(pairs)
 
+    def set_engines(self, engines, pairs):
+        typed = [x for x in self.kept("Typing") if "pinyin" in self.ways(x)]
+        characters = None
+        # Only touched if it was ever chosen here, so that someone's own choice in Fcitx stays.
+        if any(x != "zh_CN" for x in typed) or setting("vatayanarc", "Languages", "Traditional") == "true":
+            characters = bool(typed) and "zh_CN" not in typed
+            save("vatayanarc", "Languages", "Traditional", "true" if characters else "false")
+        typing.set_engines(list(dict.fromkeys(engines)), self.table, pairs, characters)
+
     def set_layouts(self, pairs):
         engines = typing.engines()
         typing.set_layouts(pairs)
         if engines:                         # Chinese and others are typed on one of these keyboards
-            typing.set_engines(engines, self.table, pairs)
+            self.set_engines(engines, pairs)
 
     def use(self, code, formats):
         """The desktop speaks this from the next sign-in. Written as KDE's own Settings does."""
@@ -201,7 +229,19 @@ class Languages(QWidget):
         search.setClearButtonEnabled(True)
         results.setMinimumHeight(340)
         order = QCollator()
-        for code in sorted(self.person.table, key=lambda x: order.sortKey(name(x, QLocale().name()))):
+        region = QLocale.system().name()[-3:]           # "_CA": all of Canada's languages are common there
+        common = list(dict.fromkeys([*(x for x in self.person.table if x.endswith(region) or self.person.table[x].locale.split(".")[0].endswith(region)), *COMMON]))
+        others = sorted((x for x in self.person.table if x not in common), key=lambda x: order.sortKey(name(x, QLocale().name())))
+        for code in (_("Common"), *common, _("All others"), *others):
+            if code not in self.person.table:
+                title = QListWidgetItem(code)
+                title.setFlags(Qt.ItemFlag.NoItemFlags)
+                title.setData(Qt.ItemDataRole.UserRole + 1, "")
+                bold = title.font()
+                bold.setBold(True)
+                title.setFont(bold)
+                results.addItem(title)
+                continue
             item = QListWidgetItem(said(code))
             item.setData(Qt.ItemDataRole.UserRole, code)
             item.setData(Qt.ItemDataRole.UserRole + 1, plain(f"{said(code)} {name(code, 'en')} {code} {ALSO.get(code, '')}"))
@@ -211,11 +251,11 @@ class Languages(QWidget):
             wanted = plain(text).split()
             for item in (results.item(i) for i in range(results.count())):
                 item.setHidden(not all(x in item.data(Qt.ItemDataRole.UserRole + 1) for x in wanted))
-            shown = [i for i in range(results.count()) if not results.item(i).isHidden()]
+            shown = [i for i in range(results.count()) if not results.item(i).isHidden() and results.item(i).flags()]
             results.setCurrentRow(shown[0] if shown and wanted else -1)
 
         def choose(*_from):
-            if results.currentItem() and not results.currentItem().isHidden():
+            if results.currentItem() and results.currentItem().flags() and not results.currentItem().isHidden():
                 self.show_choice(results.currentItem().data(Qt.ItemDataRole.UserRole))
         search.textChanged.connect(look)
         search.returnPressed.connect(choose)
@@ -230,6 +270,17 @@ class Languages(QWidget):
             done = subprocess.run([HELPER, "plan", code], capture_output=True, text=True)
             return json.loads(done.stdout) if done.returncode == 0 else None
         return meanwhile(self, work)
+
+    def size(self, facts):
+        if not facts["packages"]:
+            return _("size not known yet")
+        if not facts["missing"]:
+            return _("nothing to download")
+        return QLocale().formattedDataSize(facts["download"], 0, QLocale.DataSizeFormat.DataSizeSIFormat)
+
+    def typing_part(self, language):
+        """The part of install-language that belongs to the chosen way of typing."""
+        return "typing" if self.way == language.engine else f"typing:{self.way}"
 
     def show_choice(self, code):
         plan = self.ask(code)
@@ -246,12 +297,7 @@ class Languages(QWidget):
                 continue                            # there's nothing like it for this language
             if part == "fonts" and not facts["missing"]:
                 continue
-            if letters or (facts["packages"] and not facts["missing"]):
-                note = _("nothing to download")
-            elif not facts["packages"]:
-                note = _("size not known yet")
-            else:
-                note = QLocale().formattedDataSize(facts["download"], 0, QLocale.DataSizeFormat.DataSizeSIFormat)
+            note = _("nothing to download") if letters else self.size(facts)
             boxes[part] = QCheckBox(f"{_(text)}  ({note})")
             boxes[part].setChecked(part != "fonts")
         desktop = QCheckBox(_("Use it for the desktop, from the next time you sign in"))
@@ -259,6 +305,19 @@ class Languages(QWidget):
         formats.setEnabled(False)
         formats.setChecked(True)
         desktop.toggled.connect(formats.setEnabled)
+        ways, way_box = [], QComboBox()
+        self.way = language.engine
+        for way, (_package, shown) in language.ways.items():
+            way_box.addItem(shown, way)
+        if len(language.ways) > 1:
+            def other_way(_index):
+                self.way = way_box.currentData()
+                facts = plan["parts"][self.typing_part(language)]
+                boxes["typing"].setText(f"{_('Typing')}  ({self.size(facts)})")
+            way_box.currentIndexChanged.connect(other_way)
+            boxes["typing"].toggled.connect(way_box.setEnabled)
+            way_box.setAccessibleName(_("Way of typing"))
+            ways = [row(QLabel(_("Way of typing")), way_box)]
         about = []
         if code == self.person.desktop():
             desktop.hide()
@@ -272,22 +331,25 @@ class Languages(QWidget):
         if "words" in boxes:
             boxes["words"].toggled.connect(lambda on: on or desktop.setChecked(False))
         self.boxes, self.desktop_box, self.formats_box = boxes, desktop, formats
+        lines = []
+        for part, box in boxes.items():
+            lines += [box, *ways] if part == "typing" else [box]
         go = self.button(_("Add"), lambda: self.add(code, plan))
         go.setDefault(True)
-        replace_page(self.pages, page(heading(said(code)), words("Choose what you want of it."), *boxes.values(), desktop, formats, *about,
+        replace_page(self.pages, page(heading(said(code)), words("Choose what you want of it."), *lines, desktop, formats, *about,
                                       row(go, self.button(_("Back"), self.show_search))))
 
     def add(self, code, plan):
         parts = [x for x, box in self.boxes.items() if box.isChecked()]
         language = self.person.table[code]
-        self.wishes = (code, parts, self.desktop_box.isChecked(), self.formats_box.isChecked())
+        self.wishes = (code, parts, self.desktop_box.isChecked(), self.formats_box.isChecked(), self.way)
         if not parts:
             return
         if "typing" in parts and not language.engine:
             if language.keyboard not in typing.layouts() and len(typing.layouts()) >= typing.MOST:
                 self.full()
                 return
-        asked = [x for x in parts if x != "typing" or language.engine]
+        asked = [self.typing_part(language) if x == "typing" else x for x in parts if x != "typing" or language.engine]
         # The password is only needed if something has to be installed, or kept when another language goes.
         if asked and (any(plan["parts"][x]["missing"] or not plan["parts"][x]["packages"] for x in asked) or plan["shared"]
                       or ("words" in asked and not locale_ready(language))):
@@ -299,12 +361,12 @@ class Languages(QWidget):
         QMessageBox.information(self, "Vatayana", _("There's only room for {number} keyboards. Remove a language first.").format(number=typing.MOST))
 
     def added(self):
-        code, parts, desktop, formats = self.wishes
+        code, parts, desktop, formats, way = self.wishes
         types = "typing" in parts
         self.person.keep("Added", code)
         self.person.keep("Reading", code, "pictures" in parts)
         if types:
-            if not meanwhile(self, lambda: self.person.type_in(code)):
+            if not meanwhile(self, lambda: self.person.type_in(code, way)):
                 self.full()
         if desktop:
             self.use(code, formats)
@@ -413,12 +475,49 @@ class Languages(QWidget):
             self.hide()
 
 
+def only_one(window):
+    """Opened again, from Settings for example: the window that's there comes to the front."""
+    if not os.environ.get("XDG_RUNTIME_DIR"):
+        return False
+    place = os.environ["XDG_RUNTIME_DIR"] + "/vatayana-languages"
+    if window is None:
+        there = QLocalSocket()
+        there.connectToServer(place)
+        if not there.waitForConnected(1000):
+            return False
+        # KWin only lets a window come forward with this token, which belongs to the click.
+        there.write(os.environ.get("XDG_ACTIVATION_TOKEN", "").encode() + b"\n")
+        return there.waitForBytesWritten(1000)
+    server = QLocalServer(window)
+    server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+
+    def asked():
+        there = server.nextPendingConnection()
+
+        def forward():
+            if there.canReadLine():
+                os.environ["XDG_ACTIVATION_TOKEN"] = bytes(there.readLine()).decode(errors="replace").strip()
+                window.show()
+                window.raise_()
+                window.activateWindow()
+        there.readyRead.connect(forward)
+        there.disconnected.connect(there.deleteLater)
+        forward()
+    server.newConnection.connect(asked)
+    QLocalServer.removeServer(place)
+    server.listen(place)
+    return False
+
+
 def main():
     app = QApplication(sys.argv[:1])
     app.setApplicationName("vatayana-languages")
     app.setDesktopFileName("vatayana-languages")
     app.setWindowIcon(QIcon.fromTheme("preferences-desktop-locale"))
+    if only_one(None):
+        return 0
     window = Languages()
+    only_one(window)
     window.show()
     return app.exec()
 

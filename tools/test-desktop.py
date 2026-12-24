@@ -5,7 +5,7 @@ import sys
 from unittest.mock import patch
 
 from PyQt6.QtCore import QCoreApplication, QEvent, Qt
-from PyQt6.QtWidgets import QApplication, QLineEdit, QListWidget, QWidget
+from PyQt6.QtWidgets import QApplication, QComboBox, QLineEdit, QListWidget, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_ui as ui
@@ -48,9 +48,18 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
         assert window.person.table["ja"].engine == "mozc"
         window.show_search()
         search, results = window.findChildren(QLineEdit)[-1], window.findChildren(QListWidget)[-1]
-        for text, code in (("japanese", "ja"), ("日本", "ja"), ("pinyin", "zh_CN"), ("espan", "es"), ("french can", "fr_CA")):
+        for text, code in (("japanese", "ja"), ("日本", "ja"), ("pinyin", "zh_CN"), ("espan", "es"), ("french can", "fr_CA"),
+                           ("tagalog", "fil"), ("sucheng", "zh_HK"), ("common", None)):
             search.setText(text)
-            assert results.currentItem().data(Qt.ItemDataRole.UserRole) == code, text
+            assert (results.currentItem() and results.currentItem().data(Qt.ItemDataRole.UserRole)) == code, text
+        search.setText("")
+        order = [results.item(i).data(Qt.ItemDataRole.UserRole) for i in range(results.count())]
+        assert order[0] is None and order[1:].index(None) > 20 and {x for x in order if x} == set(window.person.table)
+        window.show_choice("zh_TW")
+        box = window.findChildren(QComboBox)[-1]
+        assert [box.itemData(i) for i in range(box.count())] == ["chewing", "cangjie3", "pinyin"]
+        box.setCurrentIndex(1)
+        assert window.typing_part(window.person.table["zh_TW"]) == "typing:cangjie3"
         window.show_choice("ja")
         assert {"typing", "words"} <= set(window.boxes) and window.boxes["typing"].isChecked()
         assert not window.desktop_box.isChecked()

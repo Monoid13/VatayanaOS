@@ -24,7 +24,7 @@ import vatayana_typing as typing  # noqa: E402
 
 typing.LIST = SHARE / "languages"
 PACKAGES = {"language-pack-it": "language-pack-it-base", "language-pack-it-base": "", "hunspell-it": "", "tesseract-ocr-ita": "",
-            "language-pack-ja": "", "fcitx5-mozc": "mozc-server", "mozc-server": "", "language-pack-pt": "", "hunspell-pt-br": "",
+            "language-pack-ja": "", "fcitx5-mozc": "mozc-server", "mozc-server": "", "fcitx5-chewing": "", "fcitx5-table-cangjie3": "", "language-pack-pt": "", "hunspell-pt-br": "",
             "hunspell-pt-pt": "", "language-pack-es": "", "hunspell-de-de": "", "hunspell-de-de-frami": "", "language-pack-de": "",
             "someone-elses-app": "tesseract-ocr-ita"}
 
@@ -45,9 +45,11 @@ def installed():
 class List(unittest.TestCase):
     def test_every_language_is_complete(self):
         table = typing.table()
-        self.assertGreater(len(table), 80)
-        engines = {"zh_CN": "pinyin", "zh_TW": "chewing", "zh_HK": "cangjie3", "ja": "mozc", "ko": "hangul", "vi": "unikey"}
-        self.assertEqual({x.code: x.engine for x in table.values() if x.engine}, engines)
+        self.assertGreater(len(table), 130)
+        ways = {"zh_CN": ["pinyin"], "zh_TW": ["chewing", "cangjie3", "pinyin"], "zh_HK": ["cangjie3", "quick-classic", "jyutping"],
+                "yue": ["jyutping"], "ja": ["mozc"], "ko": ["hangul"], "vi": ["unikey"]}
+        self.assertEqual({x.code: list(x.ways) for x in table.values() if x.ways}, ways)
+        self.assertEqual({x.code: x.engine for x in table.values() if x.engine}, {code: names[0] for code, names in ways.items()})
         for language in table.values():
             self.assertRegex(language.code, r"^[a-z]{2,3}(_[A-Z]{2}|@latin)?$")
             self.assertRegex(language.locale, r"^[a-z]{2,3}(_[A-Z]{2})?\.UTF-8(@latin)?$")
@@ -95,6 +97,26 @@ class Typing(unittest.TestCase):
         # With several keyboards, the group's own one mustn't be one that something is typed on.
         self.assertEqual(self.set(["pinyin"], "us", "ru"), [("keyboard-ru", ""), ("pinyin", "us")])
         self.assertEqual(self.set(["mozc", "hangul"], "fr", "us"), [("keyboard-gb", ""), ("mozc", "fr"), ("hangul", "us")])
+
+    def test_traditional_characters(self):
+        file = self.home / "fcitx5/conf/chttrans.conf"
+        for before in ("", "Engine=OpenCC\nEnabledIM=\nOther=1\n\n[Hotkey]\n0=F9\n", "[EnabledIM]\n0=wbx\n1=pinyin\n\n[Hotkey]\n0=F9\n"):
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(before)
+            for _ in range(2):
+                typing.traditional(True)
+                self.assertEqual(file.read_text().count("[EnabledIM]\n0=pinyin\n"), 1)
+            self.assertNotIn("EnabledIM=", file.read_text())
+            typing.traditional(False)
+            self.assertNotIn("EnabledIM", file.read_text())
+            self.assertEqual("0=F9" in file.read_text(), "F9" in before)
+
+    def test_shared_keyboards(self):
+        table = typing.table()
+        for pair, code in ((("us", ""), "en_US"), (("us", "intl"), "en_US"), (("za", ""), "en_ZA"), (("latam", ""), "es_MX"), (("ch", ""), "de_CH"),
+                           (("ng", "yoruba"), "yo"), (("de", ""), "de"), (("fr", ""), "fr"), (("de", "nodeadkeys"), "de"), (("in", ""), "hi"),
+                           (("cn", ""), ""), (("iq", ""), "")):
+            self.assertEqual(typing.spoken(pair, table), code, pair)
 
     def test_last_one_gone(self):
         self.set(["pinyin"], "us")
@@ -160,7 +182,8 @@ class Installing(unittest.TestCase):
     def test_wrong_questions(self):
         for words in ((), ("add",), ("add", "it"), ("add", "it", ""), ("add", "it", "words,rm"), ("add", "it", "words", "more"), ("remove", "it", "words"),
                       ("add", "../it", "words"), ("add", "it;id", "words"), ("add", "xx", "words"), ("add", "--help", "words"), ("purge", "it"),
-                      ("add", "language-pack-it", "words"), ("plan", "it", "words"), ("add", "IT", "words"), ("add", "it\n", "words")):
+                      ("add", "language-pack-it", "words"), ("plan", "it", "words"), ("add", "IT", "words"), ("add", "it\n", "words"),
+                      ("add", "zh_TW", "typing:mozc"), ("add", "zh_TW", "typing:chewing"), ("add", "zh_TW", "typing:"), ("add", "it", "typing:pinyin")):
             self.assertEqual(helper(*words).returncode, 2, words)
         self.assertEqual(run("setpriv", "--reuid=1000", "--clear-groups", str(HELPER), "add", "it", "words").returncode, 1)
         self.assertFalse(installed())
@@ -182,6 +205,14 @@ class Installing(unittest.TestCase):
         self.assertFalse(installed())
         self.assertEqual(self.record(), {"languages": {}, "added": []})
         self.assertEqual(helper("remove", "it").returncode, 0)
+
+    def test_another_way_to_type(self):
+        self.assertEqual(helper("add", "zh_TW", "typing:cangjie3").returncode, 0)
+        self.assertEqual(installed(), {"fcitx5-table-cangjie3"})
+        self.assertEqual(helper("add", "zh_TW", "typing").returncode, 0)
+        self.assertEqual(self.record()["languages"], {"zh_TW": ["typing", "typing:cangjie3"]})
+        self.assertEqual(helper("remove", "zh_TW").returncode, 0)
+        self.assertFalse(installed())
 
     def test_what_is_needed_stays(self):
         # It came with Vatayana.

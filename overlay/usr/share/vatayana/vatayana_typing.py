@@ -18,17 +18,23 @@ RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
 FCITX = "/usr/share/applications/fcitx5-wayland-launcher.desktop"
 CONTROL = ("org.fcitx.Fcitx5", "/controller", "org.fcitx.Fcitx.Controller1")
 LAYOUTS = ("org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts")
+BY_PLACE = ("hangul", "chewing", "cangjie3", "quick-classic")       # these go by the place of a key, not its letter
 MOST = 4            # keyboards a layout list can have: a limit of XKB's, and of KDE's Settings
 
 
 class Language:
     def __init__(self, line):
-        code, locale, keyboard, *rest = line.split(None, 5)
+        first, *others = line.split(" | ")
+        code, locale, keyboard, *rest = first.split(None, 5)
         self.code = code
         self.locale = re.sub(r"^([^@]+)", r"\1.UTF-8", locale)          # sr_RS@latin -> sr_RS.UTF-8@latin, as KDE writes it
         layout, _, variant = keyboard.partition(":")
         self.keyboard = (layout, variant)
-        self.engine, self.package, self.shown = rest if rest else ("", "", "")
+        # The ways to type it with Fcitx: {name: (package, what it's called)}. The first one is the usual one.
+        self.ways = {name: (package, shown) for name, package, shown in (x.split(None, 2) for x in others)}
+        if rest:
+            self.ways = {rest[0]: (rest[1], rest[2]), **self.ways}
+        self.engine = next(iter(self.ways), "")
 
 
 def table():
@@ -99,10 +105,13 @@ def set_layouts(wanted):
 
 def spoken(pair, languages):
     """The language a keyboard is for: ("it", "") -> "it". "" if it's one that isn't in the list."""
-    if pair[0] == "us" or pair == ("gb", ""):           # several languages share these
-        return "en_US" if pair[0] == "us" else "en_GB"
+    # Several languages share these.
+    shared = {"us": "en_US", "gb": "en_GB", "ie": "en_IE", "be": "nl_BE", "ch": "de_CH", "latam": "es_MX", "za": "en_ZA", "nz": "en_NZ", "ara": "ar",
+              "fr": "fr", "es": "es", "no": "nb", "in": "hi", "et": "am"}
+    if pair[0] in shared and pair[1] in ("", "intl"):
+        return shared[pair[0]]
     plain = [x for x in languages.values() if not x.engine]
-    return next((x.code for x in plain if x.keyboard == pair), "") or next((x.code for x in plain if x.keyboard[0] == pair[0]), "")
+    return next((x.code for x in plain if x.keyboard == pair), "") or next((x.code for x in plain if x.keyboard == (pair[0], "")), "")
 
 
 def latin(pair, languages):
@@ -156,8 +165,20 @@ def fcitx_runs():
     return done.returncode == 0
 
 
-def set_engines(wanted, languages, pairs):
-    """Type these with Fcitx from now on. pairs: KDE's layouts, so that the letters typed are the ones on the keys."""
+def traditional(on):
+    """Pinyin with traditional characters. Ctrl+Shift+F changes it while typing. Only while Fcitx isn't running: it writes this file when it ends."""
+    file = PROFILE.with_name("conf") / "chttrans.conf"
+    text = file.read_text(encoding="utf-8") if file.exists() else ""
+    text = re.sub(r"(?m)^(EnabledIM=.*\n|\[EnabledIM\]\n([^\[\n].*\n|\n)*)", "", text)
+    if on:
+        text += "\n[EnabledIM]\n0=pinyin\n"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text, encoding="utf-8")
+
+
+def set_engines(wanted, languages, pairs, characters=None):
+    """Type these with Fcitx from now on. pairs: KDE's layouts, so that the letters typed are the ones on the keys.
+    characters: True for traditional ones with Pinyin, False for simplified ones, None leaves it."""
     profile, group = read_profile(), None
     group = group_of(profile)
     old = {x.get("Name"): x for x in items(profile)}
@@ -172,6 +193,8 @@ def set_engines(wanted, languages, pairs):
             if not fcitx_runs():
                 break
             time.sleep(.1)
+    if characters is not None:
+        traditional(characters)
     if not wanted:
         PROFILE.unlink(missing_ok=True)
         set_helper(None)
@@ -180,8 +203,8 @@ def set_engines(wanted, languages, pairs):
         set_layouts(pairs)                  # until it's written down, KWin has no name for the keyboard, and next-language can't find it
     keys = {}                               # the keyboard each one is typed on
     for name in wanted:
-        # Korean and Zhuyin go by the place of a key, and nothing works from Cyrillic or Arabic letters.
-        keys[name] = "us" if name in ("hangul", "chewing", "cangjie3") or base is None else default
+        # Nothing works from Cyrillic or Arabic letters.
+        keys[name] = "us" if name in BY_PLACE or base is None else default
     if len(pairs) > 1:
         # KWin tells Fcitx of another layout only after the next key, which would lose the first letter. Fcitx works
         # out the letters by itself if the keyboard isn't the group's own one, so that has to be one that's not used.

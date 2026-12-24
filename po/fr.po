@@ -1431,3 +1431,18 @@ msgstr "Passer à la langue de saisie suivante"
 
 msgid "Sign out"
 msgstr "Fermer la session"
+
+msgid "Common"
+msgstr "Courantes"
+
+msgid "All others"
+msgstr "Toutes les autres"
+
+msgid "Way of typing"
+msgstr "Méthode de saisie"
+
+msgid "Languages and typing"
+msgstr "Langues et saisie"
+
+msgid "Add a language, type in it, and choose the desktop's language"
+msgstr "Ajoutez une langue, écrivez avec et choisissez la langue du bureau"

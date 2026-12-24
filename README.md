@@ -33,7 +33,7 @@ You can also [build it yourself](#building-the-iso).
 - **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker, and an on-screen keyboard that works with a mouse or a touchscreen.
 - **Restore points:** make one before a change to the system, and go back to it if something goes wrong. There are also scheduled backups of your own files.
 - **A PIN or a fingerprint** instead of your password when you sign in or unlock the screen. [See below](#pin-and-fingerprint).
-- **Languages, as on Windows:** five are ready to use (English, Simplified Chinese with Pinyin, Spanish, French and German), and about 85 more can be added in **Languages**: typing, the words on the screen, spelling, and Copy Text. Windows+Space goes from one to the next. [See below](#languages).
+- **Languages, as on Windows:** five are ready to use (English, Simplified Chinese with Pinyin, Spanish, French and German), and more than 130 more can be added in **Languages**: typing, the words on the screen, spelling, and Copy Text. Windows+Space goes from one to the next. [See below](#languages).
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
 - **Printers and spelling, ready to use.** Drivers for most printers and a British English spelling checker are already installed.
@@ -110,7 +110,7 @@ Open **Sign-in options** from the Start menu.
 
 ## Languages
 
-Open **Languages** from the Start menu to add one and to choose what to install of it, or to have the whole desktop in it. Chinese (Pinyin, Zhuyin, Cangjie), Japanese, Korean and Vietnamese are typed with Fcitx, and the others with a keyboard layout. Which packages belong to a language comes from Ubuntu's own list.
+Open **Languages** from the Start menu or Settings to add one and to choose what to install of it, or to have the whole desktop in it. Chinese (Pinyin, Zhuyin, Cangjie, Quick, Jyutping), Japanese, Korean and Vietnamese are typed with Fcitx, and the others with a keyboard layout. Which packages belong to a language comes from Ubuntu's own list.
 
 Vatayana's own few apps are in English, Simplified Chinese, Spanish, French and German. In any other language they stay in English, while KDE, Files, Firefox and LibreOffice change. KDE itself isn't translated into every language: **Languages** says so. The manual is in English and Chinese.
 

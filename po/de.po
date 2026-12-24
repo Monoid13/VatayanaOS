@@ -1431,3 +1431,18 @@ msgstr "Zur nächsten Sprache wechseln, in der geschrieben wird"
 
 msgid "Sign out"
 msgstr "Abmelden"
+
+msgid "Common"
+msgstr "Häufig"
+
+msgid "All others"
+msgstr "Alle anderen"
+
+msgid "Way of typing"
+msgstr "Eingabeart"
+
+msgid "Languages and typing"
+msgstr "Sprachen und Schreiben"
+
+msgid "Add a language, type in it, and choose the desktop's language"
+msgstr "Sprachen hinzufügen, darin schreiben und die Sprache des Desktops wählen"
