@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 docker build -t vatayana-builder:test .
 docker build -t vatayana-test:26.04 -f tools/Dockerfile.test .
 run() {
-    docker run --rm -i --network none -v "$PWD:/vatayana:ro" -w /vatayana "$1" sh -eu
+    image=$1; shift
+    docker run --rm -i --network none "$@" -v "$PWD:/vatayana:ro" -w /vatayana "$image" sh -eu
 }
 
 run vatayana-builder:test <<'BUILDER'
@@ -75,9 +76,11 @@ export LC_ALL=C.UTF-8
 python3 tools/test-languages.py -v
 LANGUAGES
 
-# Their own container: they make a person, and pretend disks.
-run vatayana-test:26.04 <<'SAFE'
+# Their own container: they make a person, and pretend disks. Without --privileged they couldn't use those, and would skip most tests.
+run vatayana-test:26.04 --privileged <<'SAFE'
 export LC_ALL=C.UTF-8
+tar -C overlay --mode='u+rwX,go+rX,go-w' -cf /tmp/overlay.tar usr/share/vatayana etc/xdg
+tar -C / --no-overwrite-dir -xpf /tmp/overlay.tar
 python3 tools/test-encryption.py -v
 python3 tools/test-backup.py -v
 python3 tools/test-from-windows.py -v

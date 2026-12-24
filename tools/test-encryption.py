@@ -191,11 +191,19 @@ class Encryption(unittest.TestCase):
         os.mknod(root / "dev/null", 0o20666, os.makedev(1, 3))
         os.mknod(root / "dev/urandom", 0o20666, os.makedev(1, 9))
         os.mknod(root / "dev/random", 0o20666, os.makedev(1, 8))
+        functions = root / "usr/lib/cryptsetup/functions"
+        shutil.copy("/usr/lib/cryptsetup/functions", functions)
         subprocess.run(["sh", HOOK], env={**os.environ, "DESTDIR": str(root)}, check=True)
         subprocess.run(["sh", HOOK], env={**os.environ, "DESTDIR": str(root)}, check=True)      # twice does no harm
         ask = (root / "usr/lib/cryptsetup/askpass").read_text()
         self.assertEqual(ask.count("askpass.own"), 1)
         self.assertNotRegex(ask, r"luks-|[`\\]")
+        # What Ubuntu's own function puts on the screen: real problems, but not the lines that only repeat it in technical words.
+        shown = re.search(r"^ *(case .*plymouth message.*esac)$", functions.read_text(), re.M)[1]
+        for words, seen in (("ERROR: luks-1: cryptsetup failed, bad password or options?", ""), ("luks-1: set up successfully", ""),
+                            ("ERROR: luks-1: maximum number of tries exceeded", "message --text=cryptsetup: ERROR: luks-1: maximum number of tries exceeded\n")):
+            said = subprocess.run(["sh", "-c", 'plymouth() { echo "$*"; }; ' + shown, "x", words], capture_output=True, text=True)
+            self.assertEqual((said.stdout, said.stderr), (seen, ""))
         key = self.run_it("recover", FIRST)[1]
         shutil.copy(self.disk, root / "disk")
         for typed, right in ((FIRST, True), (key, True), (key.replace(" ", ""), True), ("wrong password", False), (key[:-1], False)):
