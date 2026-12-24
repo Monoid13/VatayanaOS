@@ -307,23 +307,8 @@ msgstr "除非你允许，否则其他电脑无法连接到你的电脑。"
 msgid "Turn it on, so other computers can't connect to yours without asking."
 msgstr "请开启它，这样其他电脑就不能擅自连接到你的电脑。"
 
-msgid "Security updates: automatic"
-msgstr "安全更新：自动"
-
-msgid "Security updates"
-msgstr "安全更新"
-
 msgid "They start once you've installed Vatayana."
 msgstr "安装 Vatayana 后就会开始更新。"
-
-msgid "Security fixes install by themselves. Check here for everything else."
-msgstr "安全修复会自动安装。其他更新可在这里查看。"
-
-msgid "Check now"
-msgstr "立即检查"
-
-msgid "Vatayana's own parts update themselves every day too."
-msgstr "Vatayana 自己的组件也会每天自动更新。"
 
 msgid "Sign-in options"
 msgstr "登录选项"
@@ -360,15 +345,6 @@ msgstr "安装"
 
 msgid "The layout couldn't be changed."
 msgstr "无法更改布局。"
-
-msgid "Vatayana couldn't be updated. Check your internet connection and try again."
-msgstr "无法更新 Vatayana。请检查网络连接，然后重试。"
-
-msgid "You have the newest Vatayana."
-msgstr "你的 Vatayana 已是最新版本。"
-
-msgid "Vatayana is updated. Sign out and in again to see the changes."
-msgstr "Vatayana 已更新。注销并重新登录即可看到变化。"
 
 msgid "Vatayana {version}"
 msgstr "Vatayana {version}"
@@ -1029,3 +1005,105 @@ msgstr "查看 Windows"
 
 msgid "Open Microsoft's page"
 msgstr "打开微软的页面"
+
+msgid "Updates: automatic"
+msgstr "更新：自动"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "The system, your apps and Vatayana update by themselves. You can also do it all right away."
+msgstr "系统、应用和 Vatayana 会自动更新。你也可以立即全部更新。"
+
+msgid "Updating the system…"
+msgstr "正在更新系统…"
+
+msgid "Updating apps…"
+msgstr "正在更新应用…"
+
+msgid "Updating Vatayana…"
+msgstr "正在更新 Vatayana…"
+
+msgid "Update now"
+msgstr "立即更新"
+
+msgid "What updates by itself"
+msgstr "自动更新的内容"
+
+msgid "Security fixes"
+msgstr "安全修复"
+
+msgid "Installed every day. This includes Firefox and the rest of the system."
+msgstr "每天自动安装，包括 Firefox 和系统的其他部分。"
+
+msgid "Apps from the App Store are updated every day."
+msgstr "应用商店中的应用每天自动更新。"
+
+msgid "The Start menu, looks and apps like this one are checked every day."
+msgstr "开始菜单、外观以及本应用这样的组件每天都会检查更新。"
+
+msgid "Choose updates one by one"
+msgstr "逐个选择更新"
+
+msgid "See each update in the App Store, and what it changes."
+msgstr "在应用商店中查看每个更新及其改动。"
+
+msgid "You can keep working, or close this window. Please don't switch the computer off."
+msgstr "你可以继续工作，或关闭此窗口。请不要关闭电脑。"
+
+msgid "Some updates didn't install"
+msgstr "部分更新没有安装"
+
+msgid "Check your internet connection and try again."
+msgstr "请检查网络连接，然后重试。"
+
+msgid "Press Update now to look again."
+msgstr "点击“立即更新”再次检查。"
+
+msgid "Everything was last checked: {when}"
+msgstr "上次全部检查：{when}"
+
+msgid "Restart to finish updating"
+msgstr "重启以完成更新"
+
+msgid "Save your work first."
+msgstr "请先保存你的工作。"
+
+msgid "Looking for updates…"
+msgstr "正在查找更新…"
+
+msgid "Updates are ready"
+msgstr "有可用更新"
+
+msgid "You're up to date"
+msgstr "已是最新版本"
+
+msgid "Waiting to be installed: {count}"
+msgstr "等待安装：{count}"
+
+msgid "Manual"
+msgstr "使用手册"
+
+msgid "Read"
+msgstr "阅读"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Contents"
+msgstr "目录"
+
+msgid "How to use Vatayana, and what to do when something goes wrong"
+msgstr "如何使用 Vatayana，以及出问题时怎么办"
+
+msgid "How to use Vatayana, and what to do when something goes wrong."
+msgstr "如何使用 Vatayana，以及出问题时怎么办。"
+
+msgid "Update the system, the apps and Vatayana"
+msgstr "更新系统、应用和 Vatayana"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Dark"
+msgstr "深色"

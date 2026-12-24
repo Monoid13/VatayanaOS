@@ -29,7 +29,7 @@ def connections():
             continue
         facts = {"name": "", "address": "", "router": "", "dns": []}
         for fact in ask("nmcli", "-t", "-e", "no", "-f", "GENERAL.CONNECTION,IP4", "device", "show", device).splitlines():
-            key, _, value = fact.partition(":")
+            key, _colon, value = fact.partition(":")
             if key == "GENERAL.CONNECTION":
                 facts["name"] = value
             elif key.startswith("IP4.ADDRESS"):

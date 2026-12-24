@@ -16,9 +16,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in"]
-CALLS = {"_", "link", "heading", "words", "action", "tell", "emit", "Card"}
-TABLES = {"LAYOUTS", "KEYS", "ACCENTS", "LICENCES"}
+APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual"]
+CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card"}
+TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES"}
 RETURNS = {"checks", "diagnose", "connections"}
 
 
@@ -105,9 +105,9 @@ def languages():
     return {f.stem: read_po(f) for f in sorted((HERE / "po").glob("*.po"))}
 
 
-def write_mo(said, file):
+def write_mo(language, said, file):
     """The form that programs read: two tables of (length, place), then the texts."""
-    said = {"": "Content-Type: text/plain; charset=UTF-8\n", **said}
+    said = {"": f"Language: {language}\nContent-Type: text/plain; charset=UTF-8\n", **said}
     keys = sorted(k.encode() for k in said)
     values = [said[k.decode()].encode() for k in keys]
     place, tables, texts = 28 + 16 * len(keys), b"", b""
@@ -123,7 +123,7 @@ def write_mo(said, file):
 def install(system):
     spoken = languages()
     for language, said in spoken.items():
-        write_mo(said, system / f"usr/share/locale/{language}/LC_MESSAGES/vatayana.mo")
+        write_mo(language, said, system / f"usr/share/locale/{language}/LC_MESSAGES/vatayana.mo")
     for original in desktop_files():            # programs' names and descriptions
         lines = []
         for line in original.read_text().splitlines():

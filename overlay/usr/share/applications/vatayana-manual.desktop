@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Manual
+Comment=How to use Vatayana, and what to do when something goes wrong
+Exec=vatayana-manual
+Icon=vatayana-manual
+Categories=Utility;
+Keywords=help;guide;how;tips;problem;

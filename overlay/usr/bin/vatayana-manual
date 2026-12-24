@@ -1,0 +1,91 @@
+#!/usr/bin/python3
+"""The manual: how to use Vatayana. It works without the internet."""
+import sys
+from pathlib import Path
+
+from PyQt5.QtGui import QIcon, QTextCursor
+from PyQt5.QtWidgets import QApplication, QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _, translation  # noqa: E402
+
+FOLDER = Path("/usr/share/vatayana")
+
+
+def text():
+    own = FOLDER / f"manual.{translation.info().get('language', 'en')}.md"
+    return (own if own.exists() else FOLDER / "manual.md").read_text()
+
+
+class Manual(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("Manual"))
+        self.resize(980, 700)
+        self.search = QLineEdit(placeholderText=_("Search"), clearButtonEnabled=True)
+        self.search.setAccessibleName(_("Search"))
+        self.contents = QListWidget()
+        self.contents.setFixedWidth(240)
+        self.contents.setAccessibleName(_("Contents"))
+        self.page = QTextBrowser(openExternalLinks=True)
+        self.page.document().setDocumentMargin(24)
+        self.page.setMarkdown(text())
+        self.places = []
+        block = self.page.document().begin()
+        while block.isValid():
+            level = block.blockFormat().headingLevel()
+            shape = block.blockFormat()
+            shape.setBottomMargin(6 if level == 0 else 10)
+            if level:
+                shape.setTopMargin(26)
+            QTextCursor(block).setBlockFormat(shape)
+            if level == 2:
+                self.places.append(QTextCursor(block))
+                self.contents.addItem(block.text())
+            block = block.next()
+        self.tidy_tables()
+        self.contents.currentRowChanged.connect(self.show_part)
+        self.search.textChanged.connect(lambda: self.find(True))
+        self.search.returnPressed.connect(lambda: self.find(False))
+        left = QVBoxLayout()
+        left.addWidget(self.search)
+        left.addWidget(self.contents)
+        whole = QHBoxLayout(self)
+        whole.addLayout(left)
+        whole.addWidget(self.page, 1)
+        self.search.setFocus()
+
+    def tidy_tables(self):
+        for frame in self.page.document().rootFrame().childFrames():
+            shape = frame.format().toTableFormat() if hasattr(frame.format(), "toTableFormat") else None
+            if shape and shape.isValid():
+                shape.setCellPadding(7)
+                shape.setCellSpacing(0)
+                shape.setBorderCollapse(True)
+                frame.setFormat(shape)
+
+    def show_part(self, i):
+        if i >= 0:
+            bar = self.page.verticalScrollBar()
+            bar.setValue(int(self.page.document().documentLayout().blockBoundingRect(self.places[i].block()).top()) - 12)
+
+    def find(self, fresh):
+        """Go to the next place with these words, and start again at the top after the last one."""
+        cursor = self.page.textCursor()
+        if fresh:
+            cursor.setPosition(cursor.selectionStart())
+            self.page.setTextCursor(cursor)
+        words = self.search.text()
+        if words and not self.page.find(words):
+            self.page.moveCursor(QTextCursor.Start)
+            self.page.find(words)
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setApplicationName(_("Manual"))
+    app.setDesktopFileName("vatayana-manual")
+    app.setWindowIcon(QIcon.fromTheme("vatayana-manual"))
+    window = Manual()
+    window.show()
+    sys.exit(app.exec_())

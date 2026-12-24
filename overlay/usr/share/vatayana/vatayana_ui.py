@@ -6,6 +6,7 @@ The translations are in po/, and tools/translate.py puts them in place.
 import gettext
 import shutil
 import subprocess
+from pathlib import Path
 
 from PyQt5.QtCore import QProcess, QRectF, Qt
 from PyQt5.QtGui import QFont, QIcon, QPainter, QPalette
@@ -32,6 +33,13 @@ def save(file, group, key, value):
 def start(*command):
     if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:])):
         QMessageBox.warning(None, "Vatayana", _("Couldn't open {app}.").format(app=command[0]))
+
+
+def version():
+    try:
+        return Path("/usr/share/vatayana/version").read_text().strip()
+    except OSError:
+        return ""
 
 
 def heading(text, size=17):
@@ -78,7 +86,7 @@ def row(*widgets):
 class Box(QWidget):
     """A rounded panel. It draws itself, so it follows light, dark and accent colours as they change."""
 
-    def paintEvent(self, _):
+    def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(self.palette().color(QPalette.Mid))
@@ -86,7 +94,7 @@ class Box(QWidget):
         p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), 8, 8)
 
 
-def action(icon, title, about, button_text, run):
+def action(icon, title, about, button_text=None, run=None):
     """One line in a list: an icon, what it is, and a button."""
     box = Box()
     line = QHBoxLayout(box)

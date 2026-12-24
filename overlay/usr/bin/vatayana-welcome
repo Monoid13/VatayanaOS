@@ -40,6 +40,7 @@ KEYS = [
     ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+T", "Copy text from the screen"),
     ("Windows+Space", "Next keyboard language"), ("Windows+Ctrl+O", "On-screen keyboard"),
 ]
+MODES = [("Light", "Bright windows"), ("Dark", "Easier on the eyes at night")]
 ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Green", "#3a7d2c"),
            ("Red", "#c0392b"), ("Pink", "#b83280"), ("Purple", "#7446b8"), ("Graphite", "#5a6370")]
 
@@ -60,7 +61,7 @@ class Card(QAbstractButton):
         self.setFocusPolicy(Qt.StrongFocus)
         self.setAccessibleName(f"{self.title}: {self.about}")
 
-    def paintEvent(self, _):
+    def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         colours = self.palette()
@@ -146,7 +147,7 @@ class Swatch(QAbstractButton):
         self.setAccessibleName(_(name))
         self.setCursor(Qt.PointingHandCursor)
 
-    def paintEvent(self, _):
+    def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(Qt.NoPen)
@@ -169,7 +170,7 @@ class Banner(QLabel):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.setAccessibleName(_("Welcome to Vatayana"))
 
-    def paintEvent(self, _):
+    def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
         if not self.photo.isNull():
@@ -236,6 +237,8 @@ class Welcome(QWidget):
                    "Browse", self.go("apps")),
             action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
                    "Connect", lambda: start("kdeconnect-app")),
+            action("vatayana-manual", "Manual", "How to use Vatayana, and what to do when something goes wrong.",
+                   "Read", lambda: start("vatayana-manual")),
         ]
         content = page(*items)
         whole = QWidget()
@@ -257,8 +260,8 @@ class Welcome(QWidget):
             cards.append(card)
         dark = "Dark" in setting("kdeglobals", "General", "ColorScheme", "VatayanaLight")
         modes = []
-        for i, name in enumerate(("Light", "Dark")):
-            card = Card(name, "Bright windows" if i == 0 else "Easier on the eyes at night", draw_mode(i == 1))
+        for i, (name, about) in enumerate(MODES):
+            card = Card(name, about, draw_mode(i == 1))
             card.setChecked(dark == (i == 1))
             self.modes.addButton(card, i)
             modes.append(card)
@@ -317,7 +320,7 @@ class Welcome(QWidget):
             button = QPushButton(QIcon.fromTheme(f"vatayana-{app.lower()}"), f" {app}")
             button.setIconSize(QSize(24, 24))
             button.setMinimumSize(150, 40)
-            button.clicked.connect(lambda _, name=app.lower(): start("vatayana-office", name))
+            button.clicked.connect(lambda _on, name=app.lower(): start("vatayana-office", name))
             apps.append(button)
         return page(
             heading("Microsoft 365"),
@@ -387,25 +390,6 @@ class Welcome(QWidget):
                    lambda: start("systemsettings5", "kcm_keys")),
             heading("Handy keys", 13), table)
 
-    def update_vatayana(self):
-        self.setEnabled(False)
-        QApplication.setOverrideCursor(Qt.WaitCursor)
-        job = QProcess(self)
-
-        def finished(code, _status):
-            QApplication.restoreOverrideCursor()
-            self.setEnabled(True)
-            if code == 126:                 # the person changed their mind at the password
-                return
-            if code:
-                QMessageBox.warning(self, "Vatayana", _("Vatayana couldn't be updated. Check your internet connection and try again."))
-            elif b"up to date" in job.readAllStandardOutput().data():
-                QMessageBox.information(self, "Vatayana", _("You have the newest Vatayana."))
-            else:
-                QMessageBox.information(self, "Vatayana", _("Vatayana is updated. Sign out and in again to see the changes."))
-        job.finished.connect(finished)
-        job.start("pkexec", ["/usr/bin/vatayana-update"])
-
     def safety_page(self):
         def says(file, text):
             try:
@@ -421,13 +405,11 @@ class Welcome(QWidget):
                    "Other computers can't connect to yours unless you allow it." if firewall else
                    "Turn it on, so other computers can't connect to yours without asking.", "Settings",
                    lambda: start("systemsettings5", "kcm_firewall")),
-            action("system-software-update", "Security updates: automatic" if updates and not live else "Security updates",
+            action("vatayana-updates", "Updates: automatic" if updates and not live else "Updates",
                    "They start once you've installed Vatayana." if live else
-                   "Security fixes install by themselves. Check here for everything else.", "Check now",
-                   lambda: start("plasma-discover", "--mode", "update")),
-            action("vatayana-welcome", _("Vatayana {version}").format(version=version()),
-                   "Vatayana's own parts update themselves every day too.", None if live else "Check now", self.update_vatayana),
-            action("dialog-password", "Sign-in options", "Use a PIN or a fingerprint instead of your password.", "Choose",
+                   "The system, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
+                   lambda: start("vatayana-updates")),
+            action("vatayana-sign-in", "Sign-in options", "Use a PIN or a fingerprint instead of your password.", "Choose",
                    lambda: start("vatayana-sign-in")),
             action("vatayana-restore", "Restore points",
                    "Save a copy of the system, and go back to it if an update or a change goes wrong. "
@@ -438,13 +420,6 @@ class Welcome(QWidget):
             action("plasmadiscover", "Get apps from the app store",
                    "It's the safest place. Be careful with programs from websites, and with anything that asks for your password.",
                    None, None))
-
-
-def version():
-    try:
-        return Path("/usr/share/vatayana/version").read_text().strip()
-    except OSError:
-        return ""
 
 
 def main():
@@ -468,4 +443,5 @@ def main():
     return app.exec()
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

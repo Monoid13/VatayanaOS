@@ -16,6 +16,8 @@ Get it from the [Releases page](https://github.com/Monoid13/VatayanaOS/releases/
 
 You can also [build it yourself](#building-the-iso).
 
+**[Read the manual](overlay/usr/share/vatayana/manual.md)** ([简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)) for installing it, using it every day and fixing common problems. It's also in the Start menu, and works without the internet.
+
 ## What you get
 
 - **A desktop that looks the part.** Thin title bars with rounded corners, a frosted taskbar, and a Start menu with search, pinned apps, all apps and recent files. The sign-in and lock screens show the time over the sea, then ask for your password or PIN.
@@ -95,13 +97,13 @@ Open **Sign-in options** from the Start menu.
 
 ## Languages
 
-Choose one in **Settings, Region & Language**, or in the installer. Everything Vatayana adds is translated, and so are most of the other apps.
+Choose one in **Settings, Region & Language**, or in the installer. Vatayana's own apps are translated, and so are most of the others. The manual is in English and Chinese.
 
 The translations haven't been checked by people who speak these languages every day. Corrections are welcome: each language is one file in `po/`. To add a language, copy a file there, translate it, and add its packages to `overlay/usr/share/vatayana/packages`.
 
 ## Updates
 
-Ubuntu updates the system. Vatayana updates its own parts (the Start menu, looks, apps and settings) once a day from this project's Releases page. The Welcome app's **Safety** page shows your version and has a **Check now** button.
+Ubuntu's security fixes and your apps update every day. So do Vatayana's own parts (the Start menu, looks, apps and settings), from this project's Releases page. To get everything right away, open **Updates** from the Start menu and press **Update now**.
 
 - Settings files you've changed yourself are left alone.
 - `sudo vatayana-update --undo` goes back to the version before.

@@ -88,7 +88,7 @@ Item {
             y: parent.height * 0.13
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatTime(cover.now, /ap/i.test(Qt.locale().timeFormat(Locale.ShortFormat)) ? "h:mm ap" : "HH:mm").replace(/\s?[ap]\.?m\.?$/i, "")
+                text: Qt.formatTime(cover.now, /ap/i.test(Qt.locale().timeFormat(Locale.ShortFormat)) ? "h:mm ap" : "HH:mm").replace(/[^0-9:]/g, "")
                 color: "white"
                 font { pixelSize: Math.round(root.height * 0.15); weight: Font.DemiBold; letterSpacing: -2 }
             }

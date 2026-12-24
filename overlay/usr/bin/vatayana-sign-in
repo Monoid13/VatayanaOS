@@ -82,7 +82,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setApplicationName(_("Sign-in options"))
     app.setDesktopFileName("vatayana-sign-in")
-    app.setWindowIcon(QIcon.fromTheme("dialog-password"))
+    app.setWindowIcon(QIcon.fromTheme("vatayana-sign-in"))
     window = SignIn()
     window.show()
     sys.exit(app.exec_())

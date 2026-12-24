@@ -103,6 +103,10 @@ APPS = {
     "vatayana-restore": tile("#7fc6e8", "#24688f", line("M20 24a15.500 15.500 0 1 1-3 12M20 14v11h11", 4.6) + line("M33 24v10l7 4", 4)),
     "vatayana-backup": tile("#8fd3a0", "#27744a", box(15, 34, 34, 14, 4) + dot(42, 41, 2.6, "CUT") + line("M22 41h10", 3, "CUT")
                             + line("M32 28V14M25 20l7-7 7 7", 4.4)),
+    "vatayana-updates": tile("#8fd3a0", "#27744a", line("M17 30a15.500 15.500 0 0 1 28-7M47 34a15.500 15.500 0 0 1-28 7", 4.6) + line("M46 13v11H35M18 51V40h11", 4.6)),
+    "vatayana-sign-in": tile("#b7a3f2", "#5f45b0", box(17, 29, 30, 21, 4) + line("M23.500 29v-6a8.500 8.500 0 0 1 17 0v6", 4.4) + dot(32, 38, 3, "CUT") + line("M32 39v5", 3, "CUT")),
+    "vatayana-manual": tile("#ffb27a", "#b8541c", shape("M12 17q11-3 18.500 2v30Q23 44 12 47zM52 17q-11-3-18.500 2v30Q41 44 52 47z")
+                            + line("M17 25q5-.8 9 .8M17 32q5-.8 9 .8M47 25q-5-.8-9 .8M47 32q-5-.8-9 .8", 2.6, "CUT")),
     # Tools
     "vatayana-copy-text": tile("#a6b4ff", "#4450c0", line("M15 24v-5a4 4 0 0 1 4-4h5M40 15h5a4 4 0 0 1 4 4v5M49 40v5a4 4 0 0 1-4 4h-5M24 49h-5a4 4 0 0 1-4-4v-5", 4) + line("M24 25h16M32 25v15", 4.6)),
     "vatayana-windows": tile("#7fb6e8", "#2a5f9c", box(12, 15, 40, 27, 4) + box(17, 20, 30, 17, 1.5, "CUT") + line("M32 43v6M23 50h18", 4)),

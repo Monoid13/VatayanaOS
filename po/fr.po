@@ -307,23 +307,8 @@ msgstr "Les autres ordinateurs ne peuvent pas se connecter au vôtre sans votre 
 msgid "Turn it on, so other computers can't connect to yours without asking."
 msgstr "Activez-le pour que les autres ordinateurs ne puissent pas se connecter au vôtre sans demander."
 
-msgid "Security updates: automatic"
-msgstr "Mises à jour de sécurité : automatiques"
-
-msgid "Security updates"
-msgstr "Mises à jour de sécurité"
-
 msgid "They start once you've installed Vatayana."
 msgstr "Elles commencent une fois Vatayana installé."
-
-msgid "Security fixes install by themselves. Check here for everything else."
-msgstr "Les correctifs de sécurité s'installent tout seuls. Cherchez ici tout le reste."
-
-msgid "Check now"
-msgstr "Vérifier"
-
-msgid "Vatayana's own parts update themselves every day too."
-msgstr "Les éléments propres à Vatayana se mettent aussi à jour chaque jour."
 
 msgid "Sign-in options"
 msgstr "Options de connexion"
@@ -360,15 +345,6 @@ msgstr "Installer"
 
 msgid "The layout couldn't be changed."
 msgstr "La disposition n'a pas pu être changée."
-
-msgid "Vatayana couldn't be updated. Check your internet connection and try again."
-msgstr "Vatayana n'a pas pu être mis à jour. Vérifiez votre connexion Internet et réessayez."
-
-msgid "You have the newest Vatayana."
-msgstr "Vous avez la dernière version de Vatayana."
-
-msgid "Vatayana is updated. Sign out and in again to see the changes."
-msgstr "Vatayana est à jour. Déconnectez-vous puis reconnectez-vous pour voir les changements."
 
 msgid "Vatayana {version}"
 msgstr "Vatayana {version}"
@@ -1029,3 +1005,105 @@ msgstr "Voir Windows"
 
 msgid "Open Microsoft's page"
 msgstr "Ouvrir la page de Microsoft"
+
+msgid "Updates: automatic"
+msgstr "Mises à jour : automatiques"
+
+msgid "Updates"
+msgstr "Mises à jour"
+
+msgid "The system, your apps and Vatayana update by themselves. You can also do it all right away."
+msgstr "Le système, vos applis et Vatayana se mettent à jour tout seuls. Vous pouvez aussi tout faire tout de suite."
+
+msgid "Updating the system…"
+msgstr "Mise à jour du système…"
+
+msgid "Updating apps…"
+msgstr "Mise à jour des applis…"
+
+msgid "Updating Vatayana…"
+msgstr "Mise à jour de Vatayana…"
+
+msgid "Update now"
+msgstr "Mettre à jour"
+
+msgid "What updates by itself"
+msgstr "Ce qui se met à jour tout seul"
+
+msgid "Security fixes"
+msgstr "Correctifs de sécurité"
+
+msgid "Installed every day. This includes Firefox and the rest of the system."
+msgstr "Installés chaque jour, y compris pour Firefox et le reste du système."
+
+msgid "Apps from the App Store are updated every day."
+msgstr "Les applis de la boutique sont mises à jour chaque jour."
+
+msgid "The Start menu, looks and apps like this one are checked every day."
+msgstr "Le menu Démarrer, les apparences et les applis comme celle-ci sont vérifiés chaque jour."
+
+msgid "Choose updates one by one"
+msgstr "Choisir les mises à jour une par une"
+
+msgid "See each update in the App Store, and what it changes."
+msgstr "Voyez chaque mise à jour dans la boutique d'applis, et ce qu'elle change."
+
+msgid "You can keep working, or close this window. Please don't switch the computer off."
+msgstr "Vous pouvez continuer à travailler ou fermer cette fenêtre. N'éteignez pas l'ordinateur."
+
+msgid "Some updates didn't install"
+msgstr "Certaines mises à jour n'ont pas été installées"
+
+msgid "Check your internet connection and try again."
+msgstr "Vérifiez votre connexion Internet et réessayez."
+
+msgid "Press Update now to look again."
+msgstr "Appuyez sur Mettre à jour pour vérifier à nouveau."
+
+msgid "Everything was last checked: {when}"
+msgstr "Dernière vérification complète : {when}"
+
+msgid "Restart to finish updating"
+msgstr "Redémarrez pour terminer la mise à jour"
+
+msgid "Save your work first."
+msgstr "Enregistrez d'abord votre travail."
+
+msgid "Looking for updates…"
+msgstr "Recherche de mises à jour…"
+
+msgid "Updates are ready"
+msgstr "Des mises à jour sont prêtes"
+
+msgid "You're up to date"
+msgstr "Vous êtes à jour"
+
+msgid "Waiting to be installed: {count}"
+msgstr "En attente d'installation : {count}"
+
+msgid "Manual"
+msgstr "Manuel"
+
+msgid "Read"
+msgstr "Lire"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Contents"
+msgstr "Sommaire"
+
+msgid "How to use Vatayana, and what to do when something goes wrong"
+msgstr "Comment utiliser Vatayana, et que faire en cas de problème"
+
+msgid "How to use Vatayana, and what to do when something goes wrong."
+msgstr "Comment utiliser Vatayana, et que faire en cas de problème."
+
+msgid "Update the system, the apps and Vatayana"
+msgstr "Mettez à jour le système, les applis et Vatayana"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Dark"
+msgstr "Sombre"
