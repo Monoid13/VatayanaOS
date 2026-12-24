@@ -124,6 +124,7 @@ APPS = {
     "libreoffice-draw": paper("#f4d469", "#c08d10", dot(26.5, 34, 7) + box(30, 37, 15, 14, 2, W, 'fill-opacity=".8"')),
     "libreoffice-startcenter": paper("#a7b0ba", "#525d68", line("M20 30h24M20 40h24M20 50h14", 3)),
 }
+APPS["kwrite"] = APPS["kate"]
 FOLDER = (fade("b", "#f2a92b", "#c67d0c") + fade("f", "#ffd873", "#f3ab2c"))
 PLACES = {
     # The file manager: a golden folder with a wave from Vatayana's mark.

@@ -106,7 +106,7 @@ org.kde.discover|App Store|应用商店|Tienda de aplicaciones|Boutique d'applic
 systemsettings|Settings|设置|Configuración|Paramètres|Einstellungen
 org.kde.kcalc|Calculator|计算器|Calculadora|Calculatrice|Rechner
 org.kde.konsole|Terminal|终端|Terminal|Terminal|Terminal
-org.kde.kate|Text Editor|文本编辑器|Editor de texto|Éditeur de texte|Texteditor
+org.kde.kwrite|Text Editor|文本编辑器|Editor de texto|Éditeur de texte|Texteditor
 org.kde.gwenview|Photos|照片|Fotos|Photos|Fotos
 org.kde.okular|PDF Reader|PDF 阅读器|Lector de PDF|Lecteur PDF|PDF-Reader
 org.kde.spectacle|Snipping Tool|截图工具|Recortes|Outil Capture d'écran|Snipping Tool
@@ -144,6 +144,7 @@ info
 kde_wacom_tabletfinder
 org.fcitx.Fcitx5
 org.kde.drkonqi.coredump.gui
+org.kde.kate
 org.kde.khelpcenter
 org.kde.kmenuedit
 org.kde.ksystemlog

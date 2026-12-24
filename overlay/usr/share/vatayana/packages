@@ -17,6 +17,8 @@ papirus-icon-theme fonts-inter
 timeshift
 # Vatayana's own apps, and the window frames
 python3-pyqt6 kwin-style-aurorae
+# A text editor as simple as Notepad
+kwrite
 # A clock, camera, disk space viewer and colour picker
 kclock kamoso filelight kcolorchooser
 # Reading text off the screen, and a keyboard on it
