@@ -34,7 +34,7 @@ Item {
         password.forceActiveFocus();
         if (!begun) { begun = true; authenticator.startAuthenticating(); }
     }
-    function cover() { password.text = ""; covered = true; anyKey.forceActiveFocus(); }
+    function cover() { password.text = ""; covered = true; if (screenKeys.item) { screenKeys.item.putAway(); } anyKey.forceActiveFocus(); }
     function unlock() {
         if (open) { Qt.quit(); return; }
         if (busy) { return; }
@@ -66,8 +66,9 @@ Item {
     }
     Timer { id: again; interval: 3000; onTriggered: { root.busy = false; authenticator.startAuthenticating(); } }
     Timer {     // nobody is typing: go back to the time
+        id: idle
         interval: 20000
-        running: !root.covered && password.text === "" && !root.busy
+        running: !root.covered && password.text === "" && !root.busy && !screenKeys.visible
         onTriggered: root.cover()
     }
     SessionManagement { id: sessions; onAboutToSuspend: root.cover() }
@@ -277,7 +278,7 @@ Item {
             Corner {
                 icon: "input-keyboard-symbolic"; label: i18nd("vatayana", "On-screen keyboard")
                 visible: screenKeys.status === Loader.Ready
-                onClicked: { password.forceActiveFocus(); screenKeys.item.show(); }
+                onClicked: { idle.restart(); password.forceActiveFocus(); screenKeys.item.show(); }
             }
             Corner {
                 icon: "system-switch-user-symbolic"; label: i18nd("vatayana", "Another person")

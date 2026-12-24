@@ -12,6 +12,7 @@ Item {
         Keyboards.KWinVirtualKeyboard.active = true;
         Qt.inputMethod.show();
     }
+    function putAway() { hide.stop(); again.stop(); if (shown) { Keyboards.KWinVirtualKeyboard.active = false; } }
 
     // The first time, it opens before it has been told that this is for a password, and starts with a capital
     // letter. Opened again, it knows. So this closes and opens it once.
