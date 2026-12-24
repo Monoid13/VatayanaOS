@@ -1,0 +1,111 @@
+# Vatayana: guide for debugging
+
+Vatayana is Kubuntu 26.04 LTS made to look and work like Windows: Plasma 6.6, Qt 6, Wayland only, SDDM. It isn't a new kernel or distribution. `build.sh` takes the official Kubuntu ISO, updates it, adds what's in this repository and packs a new ISO.
+
+Goal: reliable for daily use, and as close to Windows as possible. **No junk features:** no "PC care", games, chat or distractions.
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `overlay/` | Copied onto the system as it is. `overlay/etc/xdg/kwinrc` becomes `/etc/xdg/kwinrc` |
+| `overlay/usr/bin/vatayana-*` | Vatayana's own apps (Python with PyQt6, or sh) |
+| `overlay/usr/share/vatayana/vatayana_ui.py` | What those apps share: `action`, `start`, `meanwhile`, `_` for translations |
+| `overlay/usr/libexec/vatayana/` | Helpers. Many run as the administrator |
+| `overlay/usr/share/vatayana/packages` | Extra software to install |
+| `overlay/usr/share/plasma/` | Start menu (`plasmoids`), lock screen (`shells`), the three layouts (`look-and-feel`) |
+| `overlay/usr/share/sddm/themes/vatayana/` | Sign-in screen |
+| `overlay/etc/pam.d/` | Password, PIN and fingerprint. **A mistake here can lock people out** |
+| `customise.sh` | Runs inside the unpacked system during the build |
+| `po/` | German, Spanish, French and Simplified Chinese |
+| `tools/` | Checks, drawing tools, and `vm.py`, which drives a virtual machine |
+
+Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`).
+
+## Quick checks, without a build
+
+```bash
+python3 tools/translate.py check
+```
+
+```bash
+for f in build.sh customise.sh tools/*.sh; do sh -n "$f" || echo "$f"; done
+```
+
+Check one Python app with `python3 -m py_compile <file>`, then delete the `__pycache__` folder it leaves: everything in `overlay/` ends up in the ISO.
+
+## Build
+
+As root, on Ubuntu or Debian, with about 30 GB free (the README has the Docker way):
+
+```bash
+WORK=/path/to/work OUT=/path/to/vatayana.iso ./build.sh
+```
+
+It runs `tools/check-system.sh` and stops on any `FAIL`. `KEEP=1` keeps the unpacked system in `$WORK/root`, so it can be checked again:
+
+```bash
+tools/check-system.sh /path/to/work/root
+```
+
+## Try it in a virtual machine
+
+`tools/vm.py` needs QEMU; its first lines list every command. `<folder>` holds that machine's disks and sockets.
+
+```bash
+python3 tools/vm.py start vatayana.iso /tmp/vm uefi console disk
+```
+
+```bash
+python3 tools/vm.py run /tmp/vm 'systemctl --failed; journalctl -b -p err --no-pager | tail -30'
+```
+
+```bash
+python3 tools/vm.py shot /tmp/vm screen.png
+```
+
+- `start none <folder> uefi console` starts what was installed to the pretend disk.
+- `run` is the administrator. For something in a person's desktop, use their session: `sudo -u <name> XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus <command>`.
+- `run` gives up after 50 seconds; the `LIMIT` environment variable changes that. A command that takes longer keeps the console busy.
+- Never start two machines in one folder.
+- To try a small change, copy the file to the same place in the running machine. Sign out and in for desktop settings.
+
+## Where to look
+
+| Problem | Look at |
+|---|---|
+| Desktop, taskbar, Start menu | `journalctl --user -b \| grep -iE 'plasmashell\|kwin\|qml'` |
+| Sign-in or lock screen | `journalctl -b -u sddm`; `journalctl -b \| grep -iE 'pam\|kscreenlocker'` |
+| Updating | `journalctl -u vatayana-update -u vatayana-update-everything`; `/run/vatayana-updates` |
+| A setting is ignored | `kreadconfig6 --file <file> --group <group> --key <key>`. A person's `~/.config` wins over `/etc/xdg` |
+| Wrong app opens a file | `xdg-mime query default <type>`; `overlay/etc/xdg/mimeapps.list` |
+| Installer | `/root/.cache/calamares/session.log` in the live system |
+
+## Things that have gone wrong before
+
+- KWin has room for **one** typing helper: the on-screen keyboard or Fcitx (Chinese). `vatayana-keyboard` and `lock-screen-keyboard` swap them.
+- `overlay/etc/xdg/plasma-workspace/env/vatayana-keyboard.sh` is also read by the sign-in screen. Things for a signed-in person only go in `vatayana-typing.sh`.
+- KDE shortens an icon's name at each dash inside one icon set before it asks the next set. A general icon can therefore hide better ones; `link-icons` puts that right.
+- KDE puts a real computer to sleep after 15 minutes, but never a virtual one. Long jobs must prevent it.
+- `vatayana-update` must survive being cut off at any point, keep files a person has edited in `/etc`, and be able to undo itself.
+- `update-everything` must receive the stop signal itself, so don't wrap it in another program in its service file.
+- Check that a KDE setting exists in the source of the version in use before adding it. Plasma 5 names often do nothing now.
+- X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
+- A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
+
+## Not tried yet
+
+- Any real computer, real Windows beside it, a real phone, or a real Microsoft account.
+- The "Build and release" button on GitHub.
+- On screen: keeping the live system awake, opening `.iso` and `.url` files, letting a phone through the firewall, **New > Word document**, laptop scrolling, and the on-screen keyboard on the lock screen while typing Chinese.
+
+## Rules for changes
+
+- Find the cause before changing anything, and make the smallest change that fixes it. Say what was tried and what was only read.
+- Keep comments short and in plain words, like the ones already there.
+- Text that people see goes through `_()` and into all four files in `po/`.
+- Helpers that run as the administrator take no input they don't check. Never store passwords or PINs as plain text.
+- Only original artwork: no Microsoft logos or pictures.
+- Don't skip or weaken a check to make it pass.
+- Commit messages say what changed, in one plain sentence. **No AI or tool names, co-author lines or "generated by" lines** in commits, pull requests, comments or files.
+- Don't push to `main` or publish a release without being asked.
