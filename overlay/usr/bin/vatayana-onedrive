@@ -17,7 +17,7 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, start, words  # noqa: E402
 
 NAME, SERVICE = "vatayana-onedrive", "vatayana-onedrive.service"
 FOLDER = Path.home() / "OneDrive"
@@ -71,10 +71,10 @@ def show_in_places(show):
 def in_the_way():
     """OneDrive can only appear in an empty folder."""
     try:
-        if not os.path.ismount(FOLDER) and FOLDER.exists() and any(FOLDER.iterdir()):
+        if FOLDER.is_symlink() or (not os.path.ismount(FOLDER) and FOLDER.exists() and any(FOLDER.iterdir())):
             return _("There's already a folder called OneDrive with files in it. Rename it first, then try again.")
     except OSError:
-        pass
+        return _("There's already a folder called OneDrive with files in it. Rename it first, then try again.")
     return ""
 
 
@@ -99,18 +99,20 @@ class Connect(QThread):
             self.job.terminate()
         said = self.job.communicate()[0]
         lines = [x for x in said.splitlines() if x.startswith("{") and "access_token" in x]
-        if not lines:
+        if self.stopped or not lines:
             return _("Signing in didn't finish.")
         token = lines[0]
         question = urllib.request.Request("https://graph.microsoft.com/v1.0/me/drive",
                                           headers={"Authorization": "Bearer " + json.loads(token)["access_token"]})
         with urllib.request.urlopen(question, timeout=30) as answer:
             drive = json.load(answer)
+        if self.stopped:
+            return _("Signing in didn't finish.")
         # Other people on this computer can see what a program is started with. So first without the pass, then add it.
         made = run("rclone", "config", "create", NAME, "onedrive", "drive_id", drive["id"],
                    "drive_type", drive["driveType"], "--non-interactive")
         if made.returncode:
-            return made.stderr.strip()[-400:]
+            return _("Signing in didn't finish.")
         file = Path(run("rclone", "config", "file").stdout.strip().splitlines()[-1])
         before = file.read_text()
         fresh = file.with_suffix(".vatayana")
@@ -133,11 +135,18 @@ def switch_on():
 
 
 def switch_off():
-    run("systemctl", "--user", "disable", "--now", SERVICE)
-    run("rclone", "config", "delete", NAME)
+    stopped = run("systemctl", "--user", "disable", "--now", SERVICE)
+    if stopped.returncode or os.path.ismount(FOLDER):
+        return False
+    if run("rclone", "config", "delete", NAME).returncode:
+        return False
     show_in_places(False)
-    if FOLDER.is_dir() and not os.path.ismount(FOLDER) and not any(FOLDER.iterdir()):
-        FOLDER.rmdir()
+    if not FOLDER.is_symlink() and FOLDER.is_dir() and not os.path.ismount(FOLDER):
+        try:
+            FOLDER.rmdir()  # Only removes an empty folder.
+        except OSError:
+            pass
+    return True
 
 
 class OneDrive(QWidget):
@@ -154,8 +163,7 @@ class OneDrive(QWidget):
 
     def refresh(self, trouble=""):
         new = self.connected_page() if connected() else self.first_page(trouble)
-        self.pages.addWidget(new)
-        self.pages.setCurrentWidget(new)
+        replace_page(self.pages, new)
 
     def first_page(self, trouble):
         self.go = QPushButton(_("Connect"))
@@ -210,9 +218,11 @@ class OneDrive(QWidget):
         if QMessageBox.question(self, "OneDrive", _("Have your last changes been sent? Then OneDrive can be disconnected.")) != QMessageBox.StandardButton.Yes:
             return
         try:
-            meanwhile(self, switch_off)
+            disconnected = meanwhile(self, switch_off)
         except OSError:
-            pass                                            # only the empty folder is left
+            disconnected = False
+        if not disconnected:
+            QMessageBox.warning(self, "OneDrive", _("Something unexpected went wrong."))
         self.refresh()
 
     def closeEvent(self, event):

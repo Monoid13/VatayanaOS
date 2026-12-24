@@ -11,7 +11,10 @@ for about in "$update"/vatayana-update-*.json; do
     [ -s "$about.sig" ] || { echo "The update isn't signed: run tools/make-update.py sign $update" >&2; exit 1; }
 done
 mkdir -p "$out"
-rm -f "$out"/*
+if [ -n "$(find "$out" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+    echo "Choose an empty folder for the release." >&2
+    exit 1
+fi
 
 split -b 1900M --numeric-suffixes=1 -a 1 "$iso" "$out/$name.part"
 whole=$(sha256sum "$iso" | cut -d' ' -f1)
@@ -21,7 +24,12 @@ parts=$(echo "$name".part*)
 
 sed 's/$/\r/' > join-on-windows.bat <<EOF2
 @echo off
-cd /d "%~dp0"
+cd /d "%~dp0" || exit /b 1
+if exist "$name" (
+    echo $name already exists. Move it before joining the parts again.
+    pause
+    exit /b 1
+)
 echo Joining the parts. This takes a few minutes.
 copy /y /b $(echo "$parts" | sed 's/ / + /g') $name
 if errorlevel 1 goto wrong
@@ -42,6 +50,10 @@ cat > join-on-linux-or-mac.sh <<EOF2
 # Run it with:  sh join-on-linux-or-mac.sh
 set -e
 cd "\$(dirname "\$0")"
+if [ -e "$name" ] || [ -L "$name" ]; then
+    echo "$name already exists. Move it before joining the parts again." >&2
+    exit 1
+fi
 echo "Joining the parts. This takes a few minutes."
 if cat $parts > $name && [ "\$( (sha256sum $name 2>/dev/null || shasum -a 256 $name) | cut -d' ' -f1)" = $whole ]; then
     echo "Done. $name is ready to write to a USB stick, and you can delete the parts."

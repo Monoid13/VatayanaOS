@@ -29,8 +29,20 @@ if [ "$(id -u)" != 0 ]; then
     exit 1
 fi
 "$HERE/tools/make-update.py" check-public        # without it, nobody's computer would accept an update
+case "$OUT" in /*) ;; *) OUT=$PWD/$OUT ;; esac
 mkdir -p "$WORK"
-cd "$WORK"
+cd -P "$WORK"
+WORK=$PWD
+exec 9<.
+flock -n 9 || { echo "Another build is using this folder." >&2; exit 1; }
+# Cleanup removes whole folders. Only reuse those made by our own builds.
+for folder in root iso-files unpacked-initrd update; do
+    if [ "$WORK" = / ] || [ -L "$folder" ] || { [ -e "$folder" ] && [ ! -d .vatayana-work ]; }; then
+        echo "Choose a dedicated build folder for WORK." >&2
+        exit 1
+    fi
+done
+mkdir -p .vatayana-work
 
 # Step 3 lends parts of this computer to the unpacked system. They must be
 # taken back before "root" is ever deleted, even if something goes wrong.

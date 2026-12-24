@@ -31,7 +31,7 @@ from PyQt6.QtWidgets import (QApplication, QComboBox, QFileDialog, QHBoxLayout, 
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, row, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, setting, start, words  # noqa: E402
 
 # Exact versions, so what runs is what was looked at. Git and Docker both refuse anything that doesn't match.
 WINAPPS = "a8daa9046bb41d5182cd6790df49e041d6c9fc63"
@@ -369,8 +369,7 @@ class Window(QWidget):
             self.show_page(self.first_page())
 
     def show_page(self, new):
-        self.pages.addWidget(new)
-        self.pages.setCurrentWidget(new)
+        replace_page(self.pages, new)
 
     def first_page(self):
         results = checks()

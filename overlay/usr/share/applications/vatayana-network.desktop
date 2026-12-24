@@ -4,5 +4,5 @@ Name=Network
 Comment=Your connection, and help when the internet isn't working
 Exec=vatayana-network
 Icon=vatayana-network
-Categories=Utility;Network;
+Categories=Network;
 Keywords=wifi;wi-fi;internet;ip;address;ipconfig;ethernet;hotspot;troubleshoot;connection;

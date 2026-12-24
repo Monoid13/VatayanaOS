@@ -1,0 +1,64 @@
+"""Offscreen checks for the disposable desktop in test-docker.sh."""
+import os
+import runpy
+import sys
+from unittest.mock import patch
+
+from PyQt6.QtCore import QCoreApplication, QEvent
+from PyQt6.QtWidgets import QApplication, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+import vatayana_ui as ui
+
+app = QApplication([])
+language = os.environ["LANGUAGE"]
+if language != "en":
+    assert ui.translation.info()["language"] == language
+print(language, ui._("Updates"))
+
+for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office", "Window"),
+                    ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("updates", "Updates")]:
+    module = runpy.run_path("/usr/bin/vatayana-" + suffix)
+    if suffix == "network":
+        # The desktop can be translated, but the states we parse must stay in English.
+        with patch("subprocess.run") as command:
+            module["ask"]("nmcli", "networking")
+            assert command.call_args.kwargs["env"]["LC_ALL"] == "C"
+        module["diagnose"].__globals__["ask"] = lambda *args: "disabled"
+    window = module[cls]()
+    window.show()
+    app.processEvents()
+    assert not window.grab().isNull()
+    if suffix == "welcome":
+        for name in window.PAGES:
+            window.go(name)()
+            app.processEvents()
+            assert window.pages.currentIndex() == window.PAGES.index(name)
+            assert not window.grab().isNull()
+    if suffix == "manual":
+        assert window.contents.count() > 5
+        for index in range(window.contents.count()):
+            window.contents.setCurrentRow(index)
+        window.search.setText("Windows")
+    if suffix == "updates":
+        window.count.waitForFinished(30000)
+        app.processEvents()
+        assert window.waiting is not None and window.waiting >= 0
+    if suffix == "network":
+        assert window.job.wait(5000)
+        app.processEvents()
+    if suffix in ("onedrive", "network", "local-office"):
+        start = len(window.findChildren(QWidget))
+        for _ in range(12):
+            if suffix == "onedrive":
+                window.refresh()
+            elif suffix == "network":
+                window.show_result(((True, "ok", ""), []))
+            else:
+                window.show_page(window.first_page())
+            QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        assert len(window.findChildren(QWidget)) == start, suffix
+    window.close()
+    window.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    print("Rendered", suffix)

@@ -116,6 +116,15 @@ def page(*widgets):
     return scroll
 
 
+def replace_page(stack, new):
+    old = stack.currentWidget()
+    stack.addWidget(new)
+    stack.setCurrentWidget(new)
+    if old is not None:
+        stack.removeWidget(old)
+        old.deleteLater()
+
+
 def row(*widgets):
     line = QHBoxLayout()
     line.setSpacing(12)

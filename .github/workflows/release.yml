@@ -33,6 +33,9 @@ jobs:
           said=$(tools/make-update.py check-key 2>&1) || { echo "::error::$(echo "$said" | tr '\n' ' ')"; exit 1; }
           echo "$said"
 
+      - name: Test updates and going back
+        run: python3 tools/test-update.py
+
       - name: Check that this version is new
         env:
           GH_TOKEN: ${{ github.token }}

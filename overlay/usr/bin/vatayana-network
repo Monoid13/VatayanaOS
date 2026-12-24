@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Network: what you're connected to, and what's wrong when the internet isn't working."""
+import os
 import socket
 import subprocess
 import sys
@@ -11,12 +12,14 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QGridLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, page, replace_page, row, start, words  # noqa: E402
 
 
 def ask(*command, wait=15):
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=wait)
+        # nmcli translates states such as "connected" unless we ask for stable output.
+        result = subprocess.run(command, capture_output=True, text=True, timeout=wait,
+                                env=dict(os.environ, LC_ALL="C", LANGUAGE="C"), errors="replace")
         return result.stdout.strip() if result.returncode == 0 else ""
     except (OSError, subprocess.TimeoutExpired):
         return ""
@@ -173,11 +176,7 @@ class Network(QWidget):
                     line += 1
         if not found:
             table.addWidget(words("Not connected."), 0, 0)
-        old = self.details.currentWidget()
-        self.details.addWidget(facts_box)
-        self.details.setCurrentWidget(facts_box)
-        if old:
-            self.details.removeWidget(old)
+        replace_page(self.details, facts_box)
 
 
 if __name__ == "__main__":

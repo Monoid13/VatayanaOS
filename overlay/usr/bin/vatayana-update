@@ -44,8 +44,8 @@ def root():
 
 
 def number(version):
-    if not re.fullmatch(r"\d+(\.\d+){0,3}", version):
-        raise SystemExit("That isn't a version number: " + version[:40])
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(\.[0-9]+){0,3}", version):
+        raise SystemExit("That isn't a version number: " + str(version)[:40])
     return tuple(int(x) for x in version.split("."))
 
 
@@ -107,13 +107,18 @@ def fingerprint(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
 
+def valid_name(name):
+    return (name.startswith(("usr/", "etc/")) and name != MANIFEST
+            and all(part not in ("", ".", "..") for part in name.split("/")))
+
+
 def read_manifest(path):
     """{file: checksum}. Refuses anything outside the places Vatayana keeps its files."""
     files = {}
     if path.is_file():
         for line in path.read_text().splitlines():
             checksum, name = line.split("  ", 1)
-            if not re.match(r"(usr|etc)/", name) or ".." in name.split("/"):
+            if not valid_name(name) or name in files or not re.fullmatch(r"[0-9a-f]{64}", checksum):
                 raise SystemExit("The update wants to change something it shouldn't. Nothing was changed.")
             files[name] = checksum
     return files
@@ -125,6 +130,8 @@ def read_placed():
     if PLACED.is_file():
         for line in PLACED.read_text().splitlines():
             checksum, _, name = line.partition("  ")
+            if not valid_name(name) or (checksum != GONE and not re.fullmatch(r"[0-9a-f]{64}", checksum)):
+                raise ValueError("Damaged update record")
             files.setdefault(name, set()).add(checksum)
     return files
 
@@ -150,12 +157,25 @@ def put(source, target):
     os.replace(fresh, target)
 
 
-def apply(new, before, leave=()):
+def backup_contents(folder, listed):
+    """Record the actual files, including local edits and deliberate deletions."""
+    contents = {}
+    for name in [*listed, MANIFEST]:
+        path = folder / name
+        if path.is_symlink():
+            raise ValueError("Unexpected link in backup")
+        contents[name] = [fingerprint(path), path.stat().st_mode & 0o777] if path.is_file() else None
+    return contents
+
+
+def apply(new, before, leave=(), wanted=None):
     """Put the files from the folder "new" in place, keeping what was there in "before".
 
     The files in "leave" were changed by hand: they stay as they are, and stay known as changed."""
     base = root()
-    old, wanted = read_manifest(base / MANIFEST), read_manifest(new / MANIFEST)
+    old = read_manifest(base / MANIFEST)
+    if wanted is None:
+        wanted = read_manifest(new / MANIFEST)
     if not wanted:
         raise SystemExit("The update is empty. Nothing was changed.")
     for name, checksum in wanted.items():
@@ -164,14 +184,23 @@ def apply(new, before, leave=()):
         if (new / name).is_symlink() or fingerprint(new / name) != checksum:
             raise SystemExit(f"The update is damaged ({name}). Nothing was changed.")
     again = UNFINISHED.exists()                         # then the files from before are already safe
-    cut_by_old = again and not PLACED.is_file()         # by an earlier updater, which didn't write that list
-    make_sure_of_room(sum((new / n).stat().st_size for n in wanted if n not in leave)
-                      + (0 if again else sum((base / n).stat().st_size for n in old if (base / n).is_file())))
+    cut_by_old = again and UNFINISHED.read_text() == "files" and not PLACED.is_file()         # by an earlier updater, which didn't write that list
+    placed = read_placed() if again else {}
+    for name in old.keys() | wanted.keys() | placed.keys() | {MANIFEST}:
+        target = base / name
+        if any(parent.is_symlink() for parent in target.parents if parent.is_relative_to(base)):
+            raise ValueError(f"Unexpected link in the path to /{name}")
+    needed = sum((new / n).stat().st_size for n in wanted if n not in leave)
+    if not again:
+        needed += sum((base / n).stat().st_size for n in old
+                      if not (base / n).is_symlink() and (base / n).is_file())
+    make_sure_of_room(needed)
     if not again:
         PLACED.unlink(missing_ok=True)
-        shutil.rmtree(before, ignore_errors=True)
-        before.mkdir(parents=True)
-    placed = read_placed()
+        # Keep the last good backup until the replacement is complete.
+        staging = STATE / "saving"
+        shutil.rmtree(staging, ignore_errors=True)
+        staging.mkdir(mode=0o700)
     for name in placed:
         beside(base / name).unlink(missing_ok=True)     # half-written when it was cut off
 
@@ -179,31 +208,42 @@ def apply(new, before, leave=()):
         """Has nobody changed this file since Vatayana put it there?"""
         if name.startswith("usr/"):
             return True
+        if (base / name).is_symlink():
+            return False
         now = fingerprint(base / name)
         if cut_by_old and name in old and fingerprint(before / name) == old[name]:
             return True
         return now == old.get(name) or (now or GONE) in placed.get(name, ())
 
     def remember(name):
-        if (base / name).is_file():
-            (before / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(base / name, before / name)
+        if not (base / name).is_symlink() and (base / name).is_file():
+            (staging / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(base / name, staging / name)
 
     if not again:
         for name in old:                                # the list itself comes along, for --undo
             remember(name)
         remember(MANIFEST)
+        (staging / "contents.json").write_text(json.dumps(backup_contents(staging, old)))
+        os.sync()
+        shutil.rmtree(before, ignore_errors=True)
+        staging.rename(before)
         os.sync()
     # Decide everything first, and write it down: if this is cut off, the next try must know what was put there by us.
-    replace = [n for n, checksum in wanted.items() if n not in leave and fingerprint(base / n) != checksum]
+    replace = [n for n, checksum in wanted.items() if n not in leave
+               and ((base / n).is_symlink() or fingerprint(base / n) != checksum)]
     kept = [n for n in replace if not mine(n)]
     replace = [n for n in replace if n not in kept]
-    remove = [n for n in (old.keys() | placed.keys()) - wanted.keys() if mine(n) and (base / n).is_file()]
+    remove = [n for n in (old.keys() | placed.keys()) - wanted.keys()
+              if mine(n) and ((base / n).is_symlink() or (base / n).is_file())]
     # The sign-in screen's rules may still ask for these, and without them nobody could sign in.
     needed = [n for n in remove if n.startswith("etc/pam.d/")]
     remove = [n for n in remove if n not in needed]
-    with open(new / MANIFEST, "a") as f:                # so they're still known as Vatayana's
-        f.writelines(f"{fingerprint(base / n)}  {n}\n" for n in needed)
+    # Keep the original checksum so later updates still recognise local edits.
+    for name in needed:
+        wanted[name] = old.get(name) or fingerprint(base / name)
+    fresh_manifest = STATE / "manifest.new"
+    fresh_manifest.write_text("".join(f"{checksum}  {name}\n" for name, checksum in wanted.items()))
     fresh = PLACED.with_suffix(".new")
     fresh.write_text((PLACED.read_text() if PLACED.is_file() else "")
                      + "".join([f"{wanted[n]}  {n}\n" for n in replace] + [f"{GONE}  {n}\n" for n in remove]))
@@ -215,7 +255,7 @@ def apply(new, before, leave=()):
         put(new / name, base / name)
     for name in remove:
         (base / name).unlink(missing_ok=True)
-    put(new / MANIFEST, base / MANIFEST)
+    put(fresh_manifest, base / MANIFEST)
     os.sync()
     UNFINISHED.write_text("finish")
     os.sync()
@@ -228,6 +268,23 @@ def finish():
     if root() == Path("/"):
         subprocess.run(["/usr/libexec/vatayana/after-update"], check=True)
     UNFINISHED.unlink(missing_ok=True)
+
+
+def unpack(package, new, version):
+    with tarfile.open(package, "r:xz") as tar:
+        names = set()
+        size = 0
+        for entry in tar:
+            size += entry.size
+            if (not entry.isfile() or entry.name in names or size > LIMIT or len(names) >= 50000
+                    or (entry.name != MANIFEST and not valid_name(entry.name))):
+                raise ValueError("Invalid update archive")
+            names.add(entry.name)
+        make_sure_of_room(size)
+        tar.extractall(new, filter="data")
+    listed = read_manifest(new / MANIFEST)
+    if names != listed.keys() | {MANIFEST} or VERSION not in listed or (new / VERSION).read_text().strip() != version:
+        raise ValueError("The update does not match its description")
 
 
 def update():
@@ -253,13 +310,11 @@ def update():
         raise SystemExit("The download doesn't match its checksum. Nothing was changed.")
     new = STATE / "new"
     shutil.rmtree(new, ignore_errors=True)
-    new.mkdir(parents=True)
+    new.mkdir(mode=0o700, parents=True)
     package = STATE / "update.tar.xz"
     try:
         package.write_bytes(data)
-        with tarfile.open(package) as tar:
-            make_sure_of_room(sum(entry.size for entry in tar))
-            tar.extractall(new, filter="data")          # refuses links and paths that lead elsewhere
+        unpack(package, new, news["version"])
         apply(new, STATE / "previous")
     finally:
         package.unlink(missing_ok=True)
@@ -273,13 +328,20 @@ def undo():
     if not (before / MANIFEST).is_file():
         raise SystemExit("There's no earlier version to go back to.")
     listed = read_manifest(before / MANIFEST)
+    record = before / "contents.json"
+    if record.exists():
+        damaged = json.loads(record.read_text()) != backup_contents(before, listed)
+    else:
+        # Older backups only have the original list of checksums.
+        damaged = any(fingerprint(before / n) != checksum for n, checksum in listed.items() if n.startswith("usr/"))
+    if damaged or VERSION not in listed or not (before / VERSION).is_file():
+        raise SystemExit("The backup is incomplete or damaged. Nothing was changed.")
     # The person's own version (or lack) of a file in /etc was left alone by the update, so leave it now too. The list
     # keeps saying what Vatayana's was, or the next update would take the person's for ours and replace it.
     leave = {n for n in listed if n.startswith("etc/") and fingerprint(before / n) != listed[n]}
     leave |= {KEYS} & listed.keys()         # going back mustn't trust a key again that was taken out since
     names = {n: listed[n] if n in leave else fingerprint(before / n) for n in listed if n in leave or (before / n).is_file()}
-    (before / MANIFEST).write_text("".join(f"{checksum}  {n}\n" for n, checksum in names.items()))
-    apply(before, STATE / "undone", leave)
+    apply(before, STATE / "undone", leave, names)
     shutil.rmtree(before)
     finish()
     print(f"Vatayana is back to version {installed()}. It will update again tomorrow, unless you switch that off:\n"
@@ -301,10 +363,14 @@ def main():
     STATE.mkdir(mode=0o755, parents=True, exist_ok=True)
     with open(STATE / "lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        for folder in (STATE / "previous", STATE / "undone"):
+            if folder.is_dir() and not folder.is_symlink():
+                folder.chmod(0o700)
         undo() if what == ["--undo"] else update()
 
 
-try:
-    main()
-except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as problem:
-    raise SystemExit(f"Vatayana couldn't be updated: {problem}")
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, TypeError, KeyError, EOFError, tarfile.TarError, subprocess.SubprocessError) as problem:
+        raise SystemExit(f"Vatayana couldn't be updated: {problem}")

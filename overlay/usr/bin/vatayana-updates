@@ -23,7 +23,7 @@ NEARLY_OVER = date(2029, 1, 1)          # Kubuntu 26.04 gets fixes until April 2
 
 def running():
     return subprocess.run(["systemctl", "is-active", "vatayana-update-everything.service"],
-                          capture_output=True, text=True).stdout.strip() in ("active", "activating")
+                          capture_output=True, text=True).stdout.strip() in ("active", "activating", "deactivating")
 
 
 class Updates(QWidget):
@@ -65,7 +65,12 @@ class Updates(QWidget):
         self.restart.setVisible(not busy and RESTART.exists())
 
     def look(self):
-        state = STATE.read_text().split() if STATE.exists() else []
+        try:
+            state = STATE.read_text().split()
+        except FileNotFoundError:
+            state = []
+        except OSError:
+            state = ["failed"]
         # Right after pressing Update now, it may not have started yet.
         if running() or (state[:1] == ["system"] and time.monotonic() - self.begun < 20):
             self.timer.start()
@@ -73,7 +78,7 @@ class Updates(QWidget):
                      _("You can keep working, or close this window. Please don't switch the computer off."), True)
             return
         self.timer.stop()
-        if state and state[0] == "failed":
+        if state and state[0] != "done":
             self.say(_("Some updates didn't install"), _("Check your internet connection and try again.") if shutil.disk_usage("/").free > 2 * 10 ** 9
                      else _("The disk is almost full. Make some room and try again."))
         elif Path("/cdrom/casper").exists():
@@ -95,7 +100,7 @@ class Updates(QWidget):
     def last(self):
         try:
             when = datetime.fromtimestamp(int(LAST.read_text()))
-        except (OSError, ValueError):
+        except (OSError, ValueError, OverflowError):
             return _("Press Update now to look again.")
         return _("Everything was last checked: {when}").format(when=QLocale().toString(when, QLocale.FormatType.ShortFormat))
 
@@ -110,7 +115,7 @@ class Updates(QWidget):
         def finished(code, _status):
             self.go.setEnabled(True)
             if code == 0:
-                self.waiting, self.begun = 0, time.monotonic()
+                self.waiting, self.begun = None, time.monotonic()
                 self.look()
         self.go.setEnabled(False)
         self.job.finished.connect(finished)

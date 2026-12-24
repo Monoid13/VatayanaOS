@@ -167,6 +167,12 @@ Compared with the Kubuntu ISO it starts from, Vatayana:
 
 An ISO gets out of date from the day it's made. Installed computers fetch security updates by themselves, including Edge's if you added it, and building the ISO again picks up everything new.
 
+## Testing before a build
+
+Run `tools/test-docker.sh` from Linux with Docker. It builds two test images and mounts this checkout read-only. The containers run offline once the images are built. They check the updater, rollback, package dependencies, desktop apps in five languages, and packing and joining a small test ISO.
+
+The test ISO contains only the overlay. Booting, installing and testing hardware still need the full ISO. For a boot test in a virtual machine, see `tools/test-boot.sh`.
+
 ## Building the ISO
 
 You need [Docker](https://www.docker.com/), about **30 GB** of free space, and an internet connection.

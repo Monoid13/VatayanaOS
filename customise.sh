@@ -55,7 +55,7 @@ echo "-- Keeping it running and up to date"
 cat > /etc/default/earlyoom <<'OOM'
 EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_wayland|Xwayland|sddm|sddm-helper|kded6|systemd|dbus-daemon|qemu-system-x86)$'"
 OOM
-/usr/libexec/vatayana/switch-on
+/usr/libexec/vatayana/switch-on install
 
 # New people start with their own first letter as a picture, not KDE's cogwheel.
 rm -f /etc/skel/.face /etc/skel/.face.icon
