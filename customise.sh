@@ -27,7 +27,7 @@ apt-get -y -qq purge kpat kmines ksudoku kmahjongg neochat plasma-welcome \
 
 echo "-- Installing updates"
 dpkg --add-architecture i386          # many Windows programs are 32-bit
-apt update -qq
+apt -o APT::Update::Error-Mode=any update -qq
 apt dist-upgrade -qq
 
 echo "-- Adding software"

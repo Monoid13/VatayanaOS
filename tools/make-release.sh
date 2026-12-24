@@ -20,7 +20,7 @@ sed 's/$/\r/' > join-on-windows.bat <<EOF2
 @echo off
 cd /d "%~dp0"
 echo Joining the parts. This takes a few minutes.
-copy /b $(echo "$parts" | sed 's/ / + /g') $name
+copy /y /b $(echo "$parts" | sed 's/ / + /g') $name
 if errorlevel 1 goto wrong
 certutil -hashfile $name SHA256 | findstr /i $whole >nul
 if errorlevel 1 goto wrong

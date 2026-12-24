@@ -11,7 +11,7 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 Get it from the [Releases page](https://github.com/Monoid13/VatayanaOS/releases/latest), if there's a release there yet. It's cut into parts, because GitHub's limit is 2 GB per file:
 
 1. Download every file whose name has **.part** in it, and the **join** file for your computer, into one folder.
-2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`. It puts the parts together and checks them.
+2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`. It puts the parts together and checks them. If Windows blocks the .bat file, the release page has two commands that do the same.
 3. [Write the .iso file to a USB stick, or start it in a virtual machine](#trying-it).
 
 You can also [build it yourself](#building-the-iso).
@@ -129,7 +129,7 @@ To publish an update, raise the number in `overlay/usr/share/vatayana/version`. 
 Compared with the Kubuntu ISO it starts from, Vatayana:
 
 - **installs every available update** while the ISO is being built, including the kernel. When this was written, that was 494 packages;
-- **turns the firewall on**, so nothing can connect in uninvited;
+- **turns the firewall on**, so nothing can connect in uninvited (your phone can, once you've pressed **Connect your phone** in Welcome);
 - **turns off `cups-browsed`**, which listens to the network for printers and has had serious security holes. Modern printers are found without it;
 - **limits Microsoft's download source to Edge alone**, so it can't replace any other part of the system;
 - **checks itself:** `tools/check-system.sh` looks for wrongly owned files, private keys left in the image, a shared machine identity and other mistakes, and stops the build if it finds any.

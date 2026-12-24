@@ -43,10 +43,15 @@ trap give_back EXIT
 trap 'exit 1' HUP INT TERM          # Ctrl+C too
 
 say "1. Getting the Kubuntu ISO"
-if [ ! -f "$KUBUNTU_ISO" ] || ! echo "$KUBUNTU_SHA256  $KUBUNTU_ISO" | sha256sum -c --quiet 2>/dev/null; then
-    # Carry on from a part-finished download. If that can't work, start again.
-    curl -fL --retry 5 -C - -o "$KUBUNTU_ISO" "$KUBUNTU_URL" ||
-        { rm -f "$KUBUNTU_ISO"; curl -fL --retry 5 -o "$KUBUNTU_ISO" "$KUBUNTU_URL"; }
+genuine() { echo "$KUBUNTU_SHA256  $KUBUNTU_ISO" | sha256sum -c --status 2>/dev/null; }
+# Carries on from a part-finished download, and gives up on a connection that has stalled for a minute.
+download() { curl -fL --retry 5 --speed-limit 1000 --speed-time 60 -C - -o "$KUBUNTU_ISO" "$KUBUNTU_URL"; }
+if ! genuine; then
+    for wait in 5 15 30 60 60; do
+        if download; then break; fi
+        sleep "$wait"
+    done
+    genuine || { rm -f "$KUBUNTU_ISO"; download; }      # carrying on didn't work, so start again
 fi
 echo "$KUBUNTU_SHA256  $KUBUNTU_ISO" | sha256sum -c
 
