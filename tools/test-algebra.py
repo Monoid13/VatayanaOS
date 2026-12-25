@@ -240,8 +240,11 @@ class Window(unittest.TestCase):
         helper.write_text((OVERLAY / "usr/libexec/vatayana/algebra").read_text().replace("#!/usr/bin/python3 -I", f"#!{sys.executable} -B").replace('"/usr/share/vatayana"', repr(str(SHARE))))
         helper.chmod(0o755)
         cls.it = {"__name__": "calculator"}
-        source = (OVERLAY / "usr/bin/vatayana-calculator").read_text().replace('"/usr/share/vatayana"', repr(str(SHARE))).replace('"/usr/libexec/vatayana/algebra"', repr(str(helper)))
+        source = (OVERLAY / "usr/bin/vatayana-calculator").read_text().replace('"/usr/share/vatayana"', repr(str(SHARE)))
         exec(compile(source, "vatayana-calculator", "exec"), cls.it)
+        import vatayana_ask
+        vatayana_ask.ALGEBRA = str(helper)
+        cls.it |= {"Card": vatayana_ask.Card, "Plot": vatayana_ask.Plot}
 
     def open(self, where="en_GB"):
         QLocale.setDefault(QLocale(where))
@@ -328,7 +331,7 @@ class Window(unittest.TestCase):
         page = window.page
         self.answer(page, "x² − 4")
         page.graph("x² − 4")
-        self.assertIn("x² − 4", [f.text.text() for f in window.page.functions])
+        self.assertIn("x² − 4", [row.text.text() for row in window.page.rows])
 
 
 if __name__ == "__main__":

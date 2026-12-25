@@ -13,6 +13,7 @@ from fractions import Fraction
 import sympy as s
 
 import vatayana_calculator as sums
+import vatayana_graph as graph
 import vatayana_symbols as more
 from vatayana_calculator import Problem, flat
 
@@ -1566,7 +1567,7 @@ def answers(text, style=sums.Style()):
         letter = next(iter(work.graph.free_symbols))
         line = flat(work.shape(work.graph.subs(letter, s.Symbol("x"))))
         try:
-            sums.curve(line, style)
+            graph.curve(line, style)
         except Problem:
             return
         yield {"graph": line, "letter": letter.name} | ({"view": work.view} if work.view else {})

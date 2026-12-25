@@ -2434,14 +2434,8 @@ msgstr "Gráfica"
 msgid "Show this curve"
 msgstr "Mostrar esta curva"
 
-msgid "Remove this function"
-msgstr "Quitar esta función"
-
 msgid "Angles"
 msgstr "Ángulos"
-
-msgid "Add a function"
-msgstr "Añadir una función"
 
 msgid "From"
 msgstr "De"
@@ -2466,9 +2460,6 @@ msgstr "Pegar"
 
 msgid "Steps so far"
 msgstr "Pasos hasta ahora"
-
-msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
-msgstr "Arrastra la gráfica para moverla y gira la rueda del ratón para acercar o alejar. Señala una curva para leer sus valores."
 
 msgid "Between two dates"
 msgstr "Entre dos fechas"
@@ -2502,9 +2493,6 @@ msgstr "Cuentas anteriores y la memoria"
 
 msgid "Angles in: {unit}"
 msgstr "Ángulos en: {unit}"
-
-msgid "Function {n}"
-msgstr "Función {n}"
 
 msgid "for example {sum}"
 msgstr "por ejemplo {sum}"
@@ -3523,9 +3511,6 @@ msgstr "Esto tarda demasiado."
 msgid "The rest takes too long."
 msgstr "El resto tarda demasiado."
 
-msgid "All six curves are in use. Clear one of them first."
-msgstr "Las seis curvas están en uso. Borra una primero."
-
 msgid "Highest point nearby"
 msgstr "Punto más alto cercano"
 
@@ -4230,3 +4215,360 @@ msgstr "altura"
 
 msgid "undefined"
 msgstr "no definido"
+
+msgid "The graph is full. Remove a line there first."
+msgstr "La gráfica está llena. Quita primero una línea allí."
+
+msgid "Say from where to where, for example: {example}"
+msgstr "Di desde dónde hasta dónde, por ejemplo: {example}"
+
+msgid "Which number is {letters}?"
+msgstr "¿Qué número es {letters}?"
+
+msgid "This needs at least {n} points with different x"
+msgstr "Hacen falta al menos {n} puntos con x diferentes"
+
+msgid "This only works when every x is more than 0"
+msgstr "Solo funciona si todas las x son mayores que 0"
+
+msgid "No good fit was found"
+msgstr "No se encontró ninguna curva que se ajuste bien"
+
+msgid "Write a condition in {{ }}, such as {{x > 0}}"
+msgstr "Escribe una condición entre {{ }}, por ejemplo {{x > 0}}"
+
+msgid "This is too much to draw"
+msgstr "Es demasiado para dibujarlo"
+
+msgid "{name} would need itself to be worked out"
+msgstr "{name} se necesitaría a sí misma para calcularse"
+
+msgid "Write one equation at a time"
+msgstr "Escribe una sola ecuación cada vez"
+
+msgid "Only a point has a {letter} of its own"
+msgstr "Solo un punto tiene su propia {letter}"
+
+msgid "This doesn't work with points or lists"
+msgstr "Esto no funciona con puntos ni listas"
+
+msgid "This needs a number that doesn't change"
+msgstr "Aquí hace falta un número que no cambie"
+
+msgid "This list is too long"
+msgstr "Esta lista es demasiado larga"
+
+msgid "{name} needs {n} values"
+msgstr "{name} necesita {n} valores"
+
+msgid "′ only works with one letter"
+msgstr "′ solo funciona con una letra"
+
+msgid "≠ can't be drawn"
+msgstr "≠ no se puede dibujar"
+
+msgid "There's already a line for {name}"
+msgstr "Ya hay una línea para {name}"
+
+msgid "This area can't be measured"
+msgstr "Esta área no se puede medir"
+
+msgid "Write it like this: {example}"
+msgstr "Escríbelo así: {example}"
+
+msgid "There's nothing at that place in the list"
+msgstr "No hay nada en ese lugar de la lista"
+
+msgid "Every letter in the brackets can only be there once"
+msgstr "Cada letra solo puede estar una vez entre los paréntesis"
+
+msgid "A point needs three values here"
+msgstr "Aquí un punto necesita tres valores"
+
+msgid "A point needs two values here"
+msgstr "Aquí un punto necesita dos valores"
+
+msgid "Write points like this: {example}"
+msgstr "Escribe los puntos así: {example}"
+
+msgid "A point has two or three values"
+msgstr "Un punto tiene dos o tres valores"
+
+msgid "This needs two points"
+msgstr "Hacen falta dos puntos"
+
+msgid "This takes too long"
+msgstr "Esto tarda demasiado"
+
+msgid "This only works in the flat graph"
+msgstr "Esto solo funciona en la gráfica plana"
+
+msgid "Write it as an equation, such as x² + y² = 25"
+msgstr "Escríbelo como ecuación, por ejemplo x² + y² = 25"
+
+msgid "Orange"
+msgstr "Naranja"
+
+msgid "Yellow"
+msgstr "Amarillo"
+
+msgid "Dark green"
+msgstr "Verde oscuro"
+
+msgid "Violet"
+msgstr "Violeta"
+
+msgid "Brown"
+msgstr "Marrón"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Solid"
+msgstr "Continua"
+
+msgid "Dashes"
+msgstr "A trazos"
+
+msgid "Dots"
+msgstr "Punteada"
+
+msgid "Thin"
+msgstr "Fina"
+
+msgid "Thick"
+msgstr "Gruesa"
+
+msgid "No curve through them"
+msgstr "Ninguna curva entre ellos"
+
+msgid "Straight line"
+msgstr "Recta"
+
+msgid "Parabola"
+msgstr "Parábola"
+
+msgid "Curve with x³"
+msgstr "Curva con x³"
+
+msgid "Curve with x⁴"
+msgstr "Curva con x⁴"
+
+msgid "Exponential curve"
+msgstr "Curva exponencial"
+
+msgid "Power curve"
+msgstr "Curva de potencia"
+
+msgid "Wave"
+msgstr "Onda"
+
+msgid "S-shaped curve"
+msgstr "Curva en forma de S"
+
+msgid "Only where this is true"
+msgstr "Solo donde esto se cumple"
+
+msgid "List of numbers"
+msgstr "Lista de números"
+
+msgid "From here to there"
+msgstr "De aquí hasta allí"
+
+msgid "A line can be a curve, an equation, an inequality, a point or a value: y = x², x² + y² = 25, y > x, r = θ, (cos t, sin t), a = 2. Drag the graph to move it, and turn the mouse wheel to zoom."
+msgstr "Una línea puede ser una curva, una ecuación, una desigualdad, un punto o un valor: y = x², x² + y² = 25, y > x, r = θ, (cos t; sin t), a = 2. Arrastra la gráfica para moverla y gira la rueda del ratón para acercarla o alejarla."
+
+msgid "Zoom to a box that you draw"
+msgstr "Acercar a un recuadro que dibujes"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Redo"
+msgstr "Rehacer"
+
+msgid "View"
+msgstr "Vista"
+
+msgid "Axes and grid"
+msgstr "Ejes y cuadrícula"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Open, save, pictures"
+msgstr "Abrir, guardar, imágenes"
+
+msgid "One more column"
+msgstr "Una columna más"
+
+msgid "One column less"
+msgstr "Una columna menos"
+
+msgid "Open…"
+msgstr "Abrir…"
+
+msgid "Save…"
+msgstr "Guardar…"
+
+msgid "Squares"
+msgstr "Cuadros"
+
+msgid "Circles"
+msgstr "Círculos"
+
+msgid "None"
+msgstr "Ninguna"
+
+msgid "Ordinary"
+msgstr "Normales"
+
+msgid "With π"
+msgstr "Con π"
+
+msgid "Colour and more"
+msgstr "Color y más"
+
+msgid "Remove this line"
+msgstr "Quitar esta línea"
+
+msgid "Another colour"
+msgstr "Otro color"
+
+msgid "Make a copy"
+msgstr "Hacer una copia"
+
+msgid "Another colour…"
+msgstr "Otro color…"
+
+msgid "Thickness"
+msgstr "Grosor"
+
+msgid "Line"
+msgstr "Línea"
+
+msgid "Let it move by itself"
+msgstr "Dejar que se mueva solo"
+
+msgid "Slider"
+msgstr "Control deslizante"
+
+msgid "Step"
+msgstr "Paso"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "Your note"
+msgstr "Tu nota"
+
+msgid "Table"
+msgstr "Tabla"
+
+msgid "Curve through the points"
+msgstr "Curva por los puntos"
+
+msgid "Join the points"
+msgstr "Unir los puntos"
+
+msgid "Use this curve in a line"
+msgstr "Usar esta curva en una línea"
+
+msgid "Show the numbers"
+msgstr "Mostrar los números"
+
+msgid "Add a line"
+msgstr "Añadir una línea"
+
+msgid "Add a note"
+msgstr "Añadir una nota"
+
+msgid "New graph"
+msgstr "Gráfica nueva"
+
+msgid "Save as a picture…"
+msgstr "Guardar como imagen…"
+
+msgid "Lines behind the graph"
+msgstr "Líneas detrás de la gráfica"
+
+msgid "Numbers on the axes"
+msgstr "Números en los ejes"
+
+msgid "Same scale for both"
+msgstr "La misma escala para ambos"
+
+msgid "Move up"
+msgstr "Subir"
+
+msgid "Move down"
+msgstr "Bajar"
+
+msgid "Kind of line"
+msgstr "Tipo de línea"
+
+msgid "This takes too long to draw"
+msgstr "Tarda demasiado en dibujarse"
+
+msgid "Smallest value"
+msgstr "Valor más pequeño"
+
+msgid "Largest value"
+msgstr "Valor más grande"
+
+msgid "Show its slope"
+msgstr "Mostrar su pendiente"
+
+msgid "Area under it"
+msgstr "Área bajo ella"
+
+msgid "Table of its values"
+msgstr "Tabla de sus valores"
+
+msgid "Take its labels away"
+msgstr "Quitar sus etiquetas"
+
+msgid "Add a table"
+msgstr "Añadir una tabla"
+
+msgid "Graphs"
+msgstr "Gráficas"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Steps ×10"
+msgstr "Pasos ×10"
+
+msgid "1, 10, 100, 1000 are the same distance apart"
+msgstr "1, 10, 100, 1000 están a la misma distancia"
+
+msgid "Copy as a picture"
+msgstr "Copiar como imagen"
+
+msgid "Pictures"
+msgstr "Imágenes"
+
+msgid "This couldn't be saved there. Choose another folder."
+msgstr "No se pudo guardar ahí. Elige otra carpeta."
+
+msgid "This file isn't a graph from the calculator."
+msgstr "Este archivo no es una gráfica de la calculadora."
+
+msgid "Add a slider for {letters}"
+msgstr "Añadir un control deslizante para {letters}"
+
+msgid "This is always true"
+msgstr "Esto siempre es verdad"
+
+msgid "This is never true"
+msgstr "Esto nunca es verdad"
+
+msgid "Zero"
+msgstr "Cero"
+
+msgid "Where it meets the y-axis"
+msgstr "Donde corta el eje y"
+
+msgid "Where they cross"
+msgstr "Donde se cruzan"

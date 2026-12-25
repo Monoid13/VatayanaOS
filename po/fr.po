@@ -2434,14 +2434,8 @@ msgstr "Graphique"
 msgid "Show this curve"
 msgstr "Afficher cette courbe"
 
-msgid "Remove this function"
-msgstr "Supprimer cette fonction"
-
 msgid "Angles"
 msgstr "Angles"
-
-msgid "Add a function"
-msgstr "Ajouter une fonction"
 
 msgid "From"
 msgstr "De"
@@ -2466,9 +2460,6 @@ msgstr "Coller"
 
 msgid "Steps so far"
 msgstr "Étapes jusqu'ici"
-
-msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
-msgstr "Faites glisser le graphique pour le déplacer, et tournez la molette pour zoomer. Pointez une courbe pour lire ses valeurs."
 
 msgid "Between two dates"
 msgstr "Entre deux dates"
@@ -2502,9 +2493,6 @@ msgstr "Calculs précédents et mémoire"
 
 msgid "Angles in: {unit}"
 msgstr "Angles en : {unit}"
-
-msgid "Function {n}"
-msgstr "Fonction {n}"
 
 msgid "for example {sum}"
 msgstr "par exemple {sum}"
@@ -3523,9 +3511,6 @@ msgstr "Cela prend trop de temps."
 msgid "The rest takes too long."
 msgstr "Le reste prend trop de temps."
 
-msgid "All six curves are in use. Clear one of them first."
-msgstr "Les six courbes sont utilisées. Effacez-en d'abord une."
-
 msgid "Highest point nearby"
 msgstr "Point le plus haut à proximité"
 
@@ -4230,3 +4215,360 @@ msgstr "hauteur"
 
 msgid "undefined"
 msgstr "non défini"
+
+msgid "The graph is full. Remove a line there first."
+msgstr "Le graphique est plein. Supprimez-y d’abord une ligne."
+
+msgid "Say from where to where, for example: {example}"
+msgstr "Indiquez de où à où, par exemple : {example}"
+
+msgid "Which number is {letters}?"
+msgstr "Quel nombre est {letters} ?"
+
+msgid "This needs at least {n} points with different x"
+msgstr "Il faut au moins {n} points avec des x différents"
+
+msgid "This only works when every x is more than 0"
+msgstr "Cela ne marche que si tous les x sont supérieurs à 0"
+
+msgid "No good fit was found"
+msgstr "Aucune courbe adaptée n’a été trouvée"
+
+msgid "Write a condition in {{ }}, such as {{x > 0}}"
+msgstr "Écrivez une condition entre {{ }}, par exemple {{x > 0}}"
+
+msgid "This is too much to draw"
+msgstr "C’est trop à dessiner"
+
+msgid "{name} would need itself to be worked out"
+msgstr "{name} aurait besoin d’elle-même pour être calculée"
+
+msgid "Write one equation at a time"
+msgstr "Écrivez une équation à la fois"
+
+msgid "Only a point has a {letter} of its own"
+msgstr "Seul un point a son propre {letter}"
+
+msgid "This doesn't work with points or lists"
+msgstr "Cela ne marche pas avec des points ou des listes"
+
+msgid "This needs a number that doesn't change"
+msgstr "Il faut ici un nombre qui ne change pas"
+
+msgid "This list is too long"
+msgstr "Cette liste est trop longue"
+
+msgid "{name} needs {n} values"
+msgstr "{name} a besoin de {n} valeurs"
+
+msgid "′ only works with one letter"
+msgstr "′ ne marche qu’avec une seule lettre"
+
+msgid "≠ can't be drawn"
+msgstr "≠ ne peut pas être dessiné"
+
+msgid "There's already a line for {name}"
+msgstr "Il y a déjà une ligne pour {name}"
+
+msgid "This area can't be measured"
+msgstr "Cette aire ne peut pas être mesurée"
+
+msgid "Write it like this: {example}"
+msgstr "Écrivez-le ainsi : {example}"
+
+msgid "There's nothing at that place in the list"
+msgstr "Il n’y a rien à cet endroit de la liste"
+
+msgid "Every letter in the brackets can only be there once"
+msgstr "Chaque lettre ne peut être qu’une fois entre les parenthèses"
+
+msgid "A point needs three values here"
+msgstr "Un point a besoin ici de trois valeurs"
+
+msgid "A point needs two values here"
+msgstr "Un point a besoin ici de deux valeurs"
+
+msgid "Write points like this: {example}"
+msgstr "Écrivez les points ainsi : {example}"
+
+msgid "A point has two or three values"
+msgstr "Un point a deux ou trois valeurs"
+
+msgid "This needs two points"
+msgstr "Il faut deux points"
+
+msgid "This takes too long"
+msgstr "Cela prend trop de temps"
+
+msgid "This only works in the flat graph"
+msgstr "Cela ne marche que dans le graphique plan"
+
+msgid "Write it as an equation, such as x² + y² = 25"
+msgstr "Écrivez-le comme une équation, par exemple x² + y² = 25"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Yellow"
+msgstr "Jaune"
+
+msgid "Dark green"
+msgstr "Vert foncé"
+
+msgid "Violet"
+msgstr "Violet"
+
+msgid "Brown"
+msgstr "Marron"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Solid"
+msgstr "Continu"
+
+msgid "Dashes"
+msgstr "Tirets"
+
+msgid "Dots"
+msgstr "Pointillés"
+
+msgid "Thin"
+msgstr "Fin"
+
+msgid "Thick"
+msgstr "Épais"
+
+msgid "No curve through them"
+msgstr "Aucune courbe entre les points"
+
+msgid "Straight line"
+msgstr "Droite"
+
+msgid "Parabola"
+msgstr "Parabole"
+
+msgid "Curve with x³"
+msgstr "Courbe avec x³"
+
+msgid "Curve with x⁴"
+msgstr "Courbe avec x⁴"
+
+msgid "Exponential curve"
+msgstr "Courbe exponentielle"
+
+msgid "Power curve"
+msgstr "Courbe de puissance"
+
+msgid "Wave"
+msgstr "Onde"
+
+msgid "S-shaped curve"
+msgstr "Courbe en S"
+
+msgid "Only where this is true"
+msgstr "Seulement là où c’est vrai"
+
+msgid "List of numbers"
+msgstr "Liste de nombres"
+
+msgid "From here to there"
+msgstr "D’ici à là"
+
+msgid "A line can be a curve, an equation, an inequality, a point or a value: y = x², x² + y² = 25, y > x, r = θ, (cos t, sin t), a = 2. Drag the graph to move it, and turn the mouse wheel to zoom."
+msgstr "Une ligne peut être une courbe, une équation, une inégalité, un point ou une valeur : y = x², x² + y² = 25, y > x, r = θ, (cos t; sin t), a = 2. Faites glisser le graphique pour le déplacer et tournez la molette pour zoomer."
+
+msgid "Zoom to a box that you draw"
+msgstr "Zoomer sur un cadre que vous tracez"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Redo"
+msgstr "Rétablir"
+
+msgid "View"
+msgstr "Affichage"
+
+msgid "Axes and grid"
+msgstr "Axes et quadrillage"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "Open, save, pictures"
+msgstr "Ouvrir, enregistrer, images"
+
+msgid "One more column"
+msgstr "Une colonne de plus"
+
+msgid "One column less"
+msgstr "Une colonne de moins"
+
+msgid "Open…"
+msgstr "Ouvrir…"
+
+msgid "Save…"
+msgstr "Enregistrer…"
+
+msgid "Squares"
+msgstr "Carrés"
+
+msgid "Circles"
+msgstr "Cercles"
+
+msgid "None"
+msgstr "Aucune"
+
+msgid "Ordinary"
+msgstr "Ordinaires"
+
+msgid "With π"
+msgstr "Avec π"
+
+msgid "Colour and more"
+msgstr "Couleur et plus"
+
+msgid "Remove this line"
+msgstr "Supprimer cette ligne"
+
+msgid "Another colour"
+msgstr "Autre couleur"
+
+msgid "Make a copy"
+msgstr "Faire une copie"
+
+msgid "Another colour…"
+msgstr "Autre couleur…"
+
+msgid "Thickness"
+msgstr "Épaisseur"
+
+msgid "Line"
+msgstr "Ligne"
+
+msgid "Let it move by itself"
+msgstr "Laisser bouger tout seul"
+
+msgid "Slider"
+msgstr "Curseur"
+
+msgid "Step"
+msgstr "Pas"
+
+msgid "Note"
+msgstr "Note"
+
+msgid "Your note"
+msgstr "Votre note"
+
+msgid "Table"
+msgstr "Tableau"
+
+msgid "Curve through the points"
+msgstr "Courbe par les points"
+
+msgid "Join the points"
+msgstr "Relier les points"
+
+msgid "Use this curve in a line"
+msgstr "Utiliser cette courbe dans une ligne"
+
+msgid "Show the numbers"
+msgstr "Afficher les nombres"
+
+msgid "Add a line"
+msgstr "Ajouter une ligne"
+
+msgid "Add a note"
+msgstr "Ajouter une note"
+
+msgid "New graph"
+msgstr "Nouveau graphique"
+
+msgid "Save as a picture…"
+msgstr "Enregistrer comme image…"
+
+msgid "Lines behind the graph"
+msgstr "Lignes derrière le graphique"
+
+msgid "Numbers on the axes"
+msgstr "Nombres sur les axes"
+
+msgid "Same scale for both"
+msgstr "Même échelle pour les deux"
+
+msgid "Move up"
+msgstr "Monter"
+
+msgid "Move down"
+msgstr "Descendre"
+
+msgid "Kind of line"
+msgstr "Type de ligne"
+
+msgid "This takes too long to draw"
+msgstr "Le dessin prend trop de temps"
+
+msgid "Smallest value"
+msgstr "Plus petite valeur"
+
+msgid "Largest value"
+msgstr "Plus grande valeur"
+
+msgid "Show its slope"
+msgstr "Afficher sa pente"
+
+msgid "Area under it"
+msgstr "Aire en dessous"
+
+msgid "Table of its values"
+msgstr "Tableau de ses valeurs"
+
+msgid "Take its labels away"
+msgstr "Retirer ses étiquettes"
+
+msgid "Add a table"
+msgstr "Ajouter un tableau"
+
+msgid "Graphs"
+msgstr "Graphiques"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Steps ×10"
+msgstr "Pas ×10"
+
+msgid "1, 10, 100, 1000 are the same distance apart"
+msgstr "1, 10, 100, 1000 sont à la même distance"
+
+msgid "Copy as a picture"
+msgstr "Copier comme image"
+
+msgid "Pictures"
+msgstr "Images"
+
+msgid "This couldn't be saved there. Choose another folder."
+msgstr "Impossible d’enregistrer à cet endroit. Choisissez un autre dossier."
+
+msgid "This file isn't a graph from the calculator."
+msgstr "Ce fichier n’est pas un graphique de la calculatrice."
+
+msgid "Add a slider for {letters}"
+msgstr "Ajouter un curseur pour {letters}"
+
+msgid "This is always true"
+msgstr "C’est toujours vrai"
+
+msgid "This is never true"
+msgstr "Ce n’est jamais vrai"
+
+msgid "Zero"
+msgstr "Zéro"
+
+msgid "Where it meets the y-axis"
+msgstr "Là où elle coupe l’axe y"
+
+msgid "Where they cross"
+msgstr "Là où elles se croisent"

@@ -2434,14 +2434,8 @@ msgstr "Grafik"
 msgid "Show this curve"
 msgstr "Diese Kurve anzeigen"
 
-msgid "Remove this function"
-msgstr "Diese Funktion entfernen"
-
 msgid "Angles"
 msgstr "Winkel"
-
-msgid "Add a function"
-msgstr "Funktion hinzufügen"
 
 msgid "From"
 msgstr "Von"
@@ -2466,9 +2460,6 @@ msgstr "Einfügen"
 
 msgid "Steps so far"
 msgstr "Bisherige Schritte"
-
-msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
-msgstr "Ziehen Sie die Grafik, um sie zu verschieben, und drehen Sie das Mausrad zum Zoomen. Zeigen Sie auf eine Kurve, um ihre Werte abzulesen."
 
 msgid "Between two dates"
 msgstr "Zwischen zwei Daten"
@@ -2502,9 +2493,6 @@ msgstr "Frühere Rechnungen und der Speicher"
 
 msgid "Angles in: {unit}"
 msgstr "Winkel in: {unit}"
-
-msgid "Function {n}"
-msgstr "Funktion {n}"
 
 msgid "for example {sum}"
 msgstr "zum Beispiel {sum}"
@@ -3523,9 +3511,6 @@ msgstr "Das dauert zu lange."
 msgid "The rest takes too long."
 msgstr "Der Rest dauert zu lange."
 
-msgid "All six curves are in use. Clear one of them first."
-msgstr "Alle sechs Kurven sind belegt. Löschen Sie zuerst eine davon."
-
 msgid "Highest point nearby"
 msgstr "Höchster Punkt in der Nähe"
 
@@ -4230,3 +4215,360 @@ msgstr "Höhe"
 
 msgid "undefined"
 msgstr "nicht definiert"
+
+msgid "The graph is full. Remove a line there first."
+msgstr "Der Graph ist voll. Entfernen Sie dort zuerst eine Zeile."
+
+msgid "Say from where to where, for example: {example}"
+msgstr "Geben Sie an, von wo bis wo, zum Beispiel: {example}"
+
+msgid "Which number is {letters}?"
+msgstr "Welche Zahl ist {letters}?"
+
+msgid "This needs at least {n} points with different x"
+msgstr "Dafür braucht es mindestens {n} Punkte mit verschiedenem x"
+
+msgid "This only works when every x is more than 0"
+msgstr "Das geht nur, wenn jedes x größer als 0 ist"
+
+msgid "No good fit was found"
+msgstr "Es wurde keine passende Kurve gefunden"
+
+msgid "Write a condition in {{ }}, such as {{x > 0}}"
+msgstr "Schreiben Sie eine Bedingung in {{ }}, zum Beispiel {{x > 0}}"
+
+msgid "This is too much to draw"
+msgstr "Das ist zu viel zum Zeichnen"
+
+msgid "{name} would need itself to be worked out"
+msgstr "{name} bräuchte sich selbst, um berechnet zu werden"
+
+msgid "Write one equation at a time"
+msgstr "Schreiben Sie eine Gleichung nach der anderen"
+
+msgid "Only a point has a {letter} of its own"
+msgstr "Nur ein Punkt hat ein eigenes {letter}"
+
+msgid "This doesn't work with points or lists"
+msgstr "Das geht nicht mit Punkten oder Listen"
+
+msgid "This needs a number that doesn't change"
+msgstr "Hier braucht es eine Zahl, die sich nicht ändert"
+
+msgid "This list is too long"
+msgstr "Diese Liste ist zu lang"
+
+msgid "{name} needs {n} values"
+msgstr "{name} braucht {n} Werte"
+
+msgid "′ only works with one letter"
+msgstr "′ geht nur mit einem Buchstaben"
+
+msgid "≠ can't be drawn"
+msgstr "≠ lässt sich nicht zeichnen"
+
+msgid "There's already a line for {name}"
+msgstr "Für {name} gibt es schon eine Zeile"
+
+msgid "This area can't be measured"
+msgstr "Diese Fläche lässt sich nicht messen"
+
+msgid "Write it like this: {example}"
+msgstr "Schreiben Sie es so: {example}"
+
+msgid "There's nothing at that place in the list"
+msgstr "An dieser Stelle der Liste steht nichts"
+
+msgid "Every letter in the brackets can only be there once"
+msgstr "Jeder Buchstabe darf nur einmal in der Klammer stehen"
+
+msgid "A point needs three values here"
+msgstr "Ein Punkt braucht hier drei Werte"
+
+msgid "A point needs two values here"
+msgstr "Ein Punkt braucht hier zwei Werte"
+
+msgid "Write points like this: {example}"
+msgstr "Schreiben Sie Punkte so: {example}"
+
+msgid "A point has two or three values"
+msgstr "Ein Punkt hat zwei oder drei Werte"
+
+msgid "This needs two points"
+msgstr "Dafür braucht es zwei Punkte"
+
+msgid "This takes too long"
+msgstr "Das dauert zu lange"
+
+msgid "This only works in the flat graph"
+msgstr "Das geht nur im flachen Graphen"
+
+msgid "Write it as an equation, such as x² + y² = 25"
+msgstr "Schreiben Sie es als Gleichung, zum Beispiel x² + y² = 25"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Yellow"
+msgstr "Gelb"
+
+msgid "Dark green"
+msgstr "Dunkelgrün"
+
+msgid "Violet"
+msgstr "Violett"
+
+msgid "Brown"
+msgstr "Braun"
+
+msgid "Grey"
+msgstr "Grau"
+
+msgid "Solid"
+msgstr "Durchgezogen"
+
+msgid "Dashes"
+msgstr "Gestrichelt"
+
+msgid "Dots"
+msgstr "Gepunktet"
+
+msgid "Thin"
+msgstr "Dünn"
+
+msgid "Thick"
+msgstr "Dick"
+
+msgid "No curve through them"
+msgstr "Keine Kurve hindurch"
+
+msgid "Straight line"
+msgstr "Gerade"
+
+msgid "Parabola"
+msgstr "Parabel"
+
+msgid "Curve with x³"
+msgstr "Kurve mit x³"
+
+msgid "Curve with x⁴"
+msgstr "Kurve mit x⁴"
+
+msgid "Exponential curve"
+msgstr "Exponentialkurve"
+
+msgid "Power curve"
+msgstr "Potenzkurve"
+
+msgid "Wave"
+msgstr "Welle"
+
+msgid "S-shaped curve"
+msgstr "S-förmige Kurve"
+
+msgid "Only where this is true"
+msgstr "Nur wo das zutrifft"
+
+msgid "List of numbers"
+msgstr "Liste von Zahlen"
+
+msgid "From here to there"
+msgstr "Von hier bis dort"
+
+msgid "A line can be a curve, an equation, an inequality, a point or a value: y = x², x² + y² = 25, y > x, r = θ, (cos t, sin t), a = 2. Drag the graph to move it, and turn the mouse wheel to zoom."
+msgstr "Eine Zeile kann eine Kurve, eine Gleichung, eine Ungleichung, ein Punkt oder ein Wert sein: y = x², x² + y² = 25, y > x, r = θ, (cos t; sin t), a = 2. Ziehen Sie den Graphen, um ihn zu verschieben, und drehen Sie das Mausrad zum Zoomen."
+
+msgid "Zoom to a box that you draw"
+msgstr "Auf einen Rahmen zoomen, den Sie ziehen"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Redo"
+msgstr "Wiederholen"
+
+msgid "View"
+msgstr "Ansicht"
+
+msgid "Axes and grid"
+msgstr "Achsen und Gitter"
+
+msgid "File"
+msgstr "Datei"
+
+msgid "Open, save, pictures"
+msgstr "Öffnen, speichern, Bilder"
+
+msgid "One more column"
+msgstr "Eine Spalte mehr"
+
+msgid "One column less"
+msgstr "Eine Spalte weniger"
+
+msgid "Open…"
+msgstr "Öffnen…"
+
+msgid "Save…"
+msgstr "Speichern…"
+
+msgid "Squares"
+msgstr "Quadrate"
+
+msgid "Circles"
+msgstr "Kreise"
+
+msgid "None"
+msgstr "Keine"
+
+msgid "Ordinary"
+msgstr "Gewöhnlich"
+
+msgid "With π"
+msgstr "Mit π"
+
+msgid "Colour and more"
+msgstr "Farbe und mehr"
+
+msgid "Remove this line"
+msgstr "Diese Zeile entfernen"
+
+msgid "Another colour"
+msgstr "Andere Farbe"
+
+msgid "Make a copy"
+msgstr "Kopie anlegen"
+
+msgid "Another colour…"
+msgstr "Andere Farbe…"
+
+msgid "Thickness"
+msgstr "Dicke"
+
+msgid "Line"
+msgstr "Zeile"
+
+msgid "Let it move by itself"
+msgstr "Von selbst bewegen lassen"
+
+msgid "Slider"
+msgstr "Schieberegler"
+
+msgid "Step"
+msgstr "Schritt"
+
+msgid "Note"
+msgstr "Notiz"
+
+msgid "Your note"
+msgstr "Ihre Notiz"
+
+msgid "Table"
+msgstr "Tabelle"
+
+msgid "Curve through the points"
+msgstr "Kurve durch die Punkte"
+
+msgid "Join the points"
+msgstr "Punkte verbinden"
+
+msgid "Use this curve in a line"
+msgstr "Diese Kurve in eine Zeile übernehmen"
+
+msgid "Show the numbers"
+msgstr "Zahlen anzeigen"
+
+msgid "Add a line"
+msgstr "Zeile hinzufügen"
+
+msgid "Add a note"
+msgstr "Notiz hinzufügen"
+
+msgid "New graph"
+msgstr "Neuer Graph"
+
+msgid "Save as a picture…"
+msgstr "Als Bild speichern…"
+
+msgid "Lines behind the graph"
+msgstr "Linien hinter dem Graphen"
+
+msgid "Numbers on the axes"
+msgstr "Zahlen an den Achsen"
+
+msgid "Same scale for both"
+msgstr "Gleicher Maßstab für beide"
+
+msgid "Move up"
+msgstr "Nach oben"
+
+msgid "Move down"
+msgstr "Nach unten"
+
+msgid "Kind of line"
+msgstr "Art der Linie"
+
+msgid "This takes too long to draw"
+msgstr "Das Zeichnen dauert zu lange"
+
+msgid "Smallest value"
+msgstr "Kleinster Wert"
+
+msgid "Largest value"
+msgstr "Größter Wert"
+
+msgid "Show its slope"
+msgstr "Ihre Steigung zeigen"
+
+msgid "Area under it"
+msgstr "Fläche darunter"
+
+msgid "Table of its values"
+msgstr "Tabelle ihrer Werte"
+
+msgid "Take its labels away"
+msgstr "Ihre Beschriftungen entfernen"
+
+msgid "Add a table"
+msgstr "Tabelle hinzufügen"
+
+msgid "Graphs"
+msgstr "Graphen"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Steps ×10"
+msgstr "Schritte ×10"
+
+msgid "1, 10, 100, 1000 are the same distance apart"
+msgstr "1, 10, 100, 1000 haben denselben Abstand"
+
+msgid "Copy as a picture"
+msgstr "Als Bild kopieren"
+
+msgid "Pictures"
+msgstr "Bilder"
+
+msgid "This couldn't be saved there. Choose another folder."
+msgstr "Dort konnte nicht gespeichert werden. Wählen Sie einen anderen Ordner."
+
+msgid "This file isn't a graph from the calculator."
+msgstr "Diese Datei ist kein Graph aus dem Rechner."
+
+msgid "Add a slider for {letters}"
+msgstr "Schieberegler für {letters} hinzufügen"
+
+msgid "This is always true"
+msgstr "Das ist immer wahr"
+
+msgid "This is never true"
+msgstr "Das ist nie wahr"
+
+msgid "Zero"
+msgstr "Null"
+
+msgid "Where it meets the y-axis"
+msgstr "Wo sie die y-Achse trifft"
+
+msgid "Where they cross"
+msgstr "Wo sie sich schneiden"

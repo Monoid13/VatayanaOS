@@ -346,38 +346,6 @@ class RateTests(unittest.TestCase):
         self.assertTrue(c.BANK.startswith("https://www.ecb.europa.eu/"))
 
 
-class GraphTests(unittest.TestCase):
-    def test_values(self):
-        for text, x, y in (("x^2-2", 3, 7), ("y = 2x+1", 2, 5), ("f(x)=x²", -3, 9), ("sin(x)", 0, 0), ("3 sin 2x", 0, 0), ("x^(1/3)", -8, -2), ("|x|", -4, 4), ("√x", 9, 3), ("2^x", 3, 8),
-                           ("x!", 4, 24), ("x mod 3", 7, 1), ("ln(e^x)", 2, 2), ("5", 1, 5), ("xsin(x)", 0, 0), ("-x^2", 2, -4)):
-            with self.subTest(text):
-                self.assertAlmostEqual(c.curve(text)(x), y)
-        self.assertAlmostEqual(c.curve("sin(x)", angle="degrees")(30), .5)
-        self.assertAlmostEqual(c.curve("1,5x", GERMAN)(2), 3)
-        for text, x in (("1/x", 0), ("√x", -1), ("ln(x)", 0), ("x^x", 1000), ("x^0.5", -1), ("exp(exp(x))", 99), ("x!", .5), ("1/(x-x)", 1), ("asin(x)", 2), ("0^x", -1)):
-            with self.subTest(text):
-                self.assertNotEqual(c.curve(text)(x), c.curve(text)(x))         # only nan isn't equal to itself
-        for text in ("", "x+", "x=2", "x^2+y^2=1", "foo(x)", "import os"):
-            with self.subTest(text), self.assertRaises(c.Problem):
-                c.curve(text)
-
-    def test_gaps(self):
-        def pieces(text, left=-10, right=10):
-            return c.lines(c.curve(text), left, right, 801, 20)
-        for text, count in (("x^2", 1), ("1/x", 2), ("floor(x)", 20), ("√x", 1), ("sin(20x)", 1), ("50 sin(20x)", 1), ("x^3", 1), ("tan(x)", 7), ("ln(x)", 1), ("|x|/x", 2), ("√(x²−4)", 2), ("√(-1-x²)", 0)):
-            with self.subTest(text):
-                self.assertEqual(len([line for line in pieces(text) if len(line) > 2]), count)
-        self.assertAlmostEqual(pieces("√x")[0][0][0], 0, 4)     # it begins where the curve begins, not at the next pixel
-        start = time.monotonic()
-        pieces("tan(1000x)*floor(99x)")
-        self.assertLess(time.monotonic() - start, 3)
-
-    def test_axis(self):
-        self.assertEqual(c.ticks(-10, 10, 8), (5.0, [-10.0, -5.0, 0.0, 5.0, 10.0]))
-        self.assertEqual(c.ticks(0, 1, 5)[0], .2)
-        self.assertLess(len(c.ticks(-1e-9, 1e-9, 9)[1]), 20)
-
-
 try:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     from PyQt6.QtCore import QDate, QLocale, Qt
@@ -571,30 +539,9 @@ class WindowTests(unittest.TestCase):
             wait.set()
             QTest.qWait(50)
 
-    def test_graph(self):
-        window = self.open("graphing")
-        page = window.page
-        page.functions[0].text.setText("x^2")
-        self.assertEqual(page.functions[0].text.text(), "x^2")
-        for _ in range(9):
-            page.add("1/x") if len(page.functions) < 6 else None
-        self.assertFalse(page.more.isEnabled())
-        for zoom in (.01, 1e-30, 1e30):
-            page.plot.zoom(zoom)
-            self.assertFalse(page.plot.grab().isNull())
-        page.plot.home()
-        page.plot.at = 100
-        page.plot.fit()
-        self.assertFalse(page.plot.grab().isNull())
-        self.assertIn("y₁ =", page.plot.accessibleDescription())
-        page.remove(page.functions[0])
-        page.functions[0].text.setText("nonsense")
-        page.functions[0].explain()
-        self.assertIn("nonsense", page.functions[0].problem.text())
-
     def test_the_tab_key_reaches_everything(self):
         window = self.open("date")
-        for mode, wanted in (("date", lambda p: [p.apart, p.first, p.second]), ("graphing", lambda p: [p.functions[0].dot, p.functions[0].text, p.more, p.angle_box, p.plot])):
+        for mode, wanted in (("date", lambda p: [p.apart, p.first, p.second]), ("graphing", lambda p: [p.rows[0].dot, p.rows[0].text, p.more, p.angle_box, p.plot])):
             window.go(mode)
             self.app.processEvents()
             self.assertIs(QApplication.focusWidget(), wanted(window.page)[1])

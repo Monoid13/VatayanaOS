@@ -2434,14 +2434,8 @@ msgstr "图像"
 msgid "Show this curve"
 msgstr "显示这条曲线"
 
-msgid "Remove this function"
-msgstr "删除这个函数"
-
 msgid "Angles"
 msgstr "角度单位"
-
-msgid "Add a function"
-msgstr "添加函数"
 
 msgid "From"
 msgstr "从"
@@ -2466,9 +2460,6 @@ msgstr "粘贴"
 
 msgid "Steps so far"
 msgstr "已输入的步骤"
-
-msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
-msgstr "拖动图像可以移动，滚动鼠标滚轮可以缩放。把指针放在曲线上可以读取数值。"
 
 msgid "Between two dates"
 msgstr "两个日期之间"
@@ -2502,9 +2493,6 @@ msgstr "以前的计算和存储的数字"
 
 msgid "Angles in: {unit}"
 msgstr "角度单位：{unit}"
-
-msgid "Function {n}"
-msgstr "函数 {n}"
 
 msgid "for example {sum}"
 msgstr "例如 {sum}"
@@ -3523,9 +3511,6 @@ msgstr "计算时间过长。"
 msgid "The rest takes too long."
 msgstr "其余部分计算时间过长。"
 
-msgid "All six curves are in use. Clear one of them first."
-msgstr "六条曲线都已使用。请先清除一条。"
-
 msgid "Highest point nearby"
 msgstr "附近的最高点"
 
@@ -4230,3 +4215,360 @@ msgstr "高度"
 
 msgid "undefined"
 msgstr "未定义"
+
+msgid "The graph is full. Remove a line there first."
+msgstr "图形已满，请先在那里删除一行。"
+
+msgid "Say from where to where, for example: {example}"
+msgstr "请说明从哪里到哪里，例如：{example}"
+
+msgid "Which number is {letters}?"
+msgstr "{letters} 是多少？"
+
+msgid "This needs at least {n} points with different x"
+msgstr "至少需要 {n} 个 x 不同的点"
+
+msgid "This only works when every x is more than 0"
+msgstr "只有所有 x 都大于 0 时才可以"
+
+msgid "No good fit was found"
+msgstr "没有找到合适的曲线"
+
+msgid "Write a condition in {{ }}, such as {{x > 0}}"
+msgstr "请在 {{ }} 里写一个条件，例如 {{x > 0}}"
+
+msgid "This is too much to draw"
+msgstr "内容太多，无法绘制"
+
+msgid "{name} would need itself to be worked out"
+msgstr "计算 {name} 时又要用到它自己"
+
+msgid "Write one equation at a time"
+msgstr "请一次只写一个方程"
+
+msgid "Only a point has a {letter} of its own"
+msgstr "只有点才有自己的 {letter}"
+
+msgid "This doesn't work with points or lists"
+msgstr "这不能用于点或列表"
+
+msgid "This needs a number that doesn't change"
+msgstr "这里需要一个固定的数"
+
+msgid "This list is too long"
+msgstr "这个列表太长了"
+
+msgid "{name} needs {n} values"
+msgstr "{name} 需要 {n} 个值"
+
+msgid "′ only works with one letter"
+msgstr "′ 只能用于一个字母的函数"
+
+msgid "≠ can't be drawn"
+msgstr "≠ 无法绘制"
+
+msgid "There's already a line for {name}"
+msgstr "已经有一行定义了 {name}"
+
+msgid "This area can't be measured"
+msgstr "无法求出这个面积"
+
+msgid "Write it like this: {example}"
+msgstr "请这样写：{example}"
+
+msgid "There's nothing at that place in the list"
+msgstr "列表的这个位置没有内容"
+
+msgid "Every letter in the brackets can only be there once"
+msgstr "括号里的每个字母只能出现一次"
+
+msgid "A point needs three values here"
+msgstr "这里的点需要三个值"
+
+msgid "A point needs two values here"
+msgstr "这里的点需要两个值"
+
+msgid "Write points like this: {example}"
+msgstr "请这样写点：{example}"
+
+msgid "A point has two or three values"
+msgstr "一个点有两个或三个值"
+
+msgid "This needs two points"
+msgstr "这需要两个点"
+
+msgid "This takes too long"
+msgstr "这花的时间太长了"
+
+msgid "This only works in the flat graph"
+msgstr "这只能用于平面图形"
+
+msgid "Write it as an equation, such as x² + y² = 25"
+msgstr "请写成方程，例如 x² + y² = 25"
+
+msgid "Orange"
+msgstr "橙色"
+
+msgid "Yellow"
+msgstr "黄色"
+
+msgid "Dark green"
+msgstr "深绿色"
+
+msgid "Violet"
+msgstr "紫色"
+
+msgid "Brown"
+msgstr "棕色"
+
+msgid "Grey"
+msgstr "灰色"
+
+msgid "Solid"
+msgstr "实线"
+
+msgid "Dashes"
+msgstr "虚线"
+
+msgid "Dots"
+msgstr "点线"
+
+msgid "Thin"
+msgstr "细"
+
+msgid "Thick"
+msgstr "粗"
+
+msgid "No curve through them"
+msgstr "不加拟合曲线"
+
+msgid "Straight line"
+msgstr "直线"
+
+msgid "Parabola"
+msgstr "抛物线"
+
+msgid "Curve with x³"
+msgstr "含 x³ 的曲线"
+
+msgid "Curve with x⁴"
+msgstr "含 x⁴ 的曲线"
+
+msgid "Exponential curve"
+msgstr "指数曲线"
+
+msgid "Power curve"
+msgstr "幂函数曲线"
+
+msgid "Wave"
+msgstr "波形曲线"
+
+msgid "S-shaped curve"
+msgstr "S 形曲线"
+
+msgid "Only where this is true"
+msgstr "仅在满足此条件处"
+
+msgid "List of numbers"
+msgstr "数字列表"
+
+msgid "From here to there"
+msgstr "从这里到那里"
+
+msgid "A line can be a curve, an equation, an inequality, a point or a value: y = x², x² + y² = 25, y > x, r = θ, (cos t, sin t), a = 2. Drag the graph to move it, and turn the mouse wheel to zoom."
+msgstr "一行可以是曲线、方程、不等式、点或数值：y = x²、x² + y² = 25、y > x、r = θ、(cos t, sin t)、a = 2。拖动图形可以移动，转动鼠标滚轮可以缩放。"
+
+msgid "Zoom to a box that you draw"
+msgstr "放大到你框选的区域"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "View"
+msgstr "视图"
+
+msgid "Axes and grid"
+msgstr "坐标轴和网格"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Open, save, pictures"
+msgstr "打开、保存、图片"
+
+msgid "One more column"
+msgstr "增加一列"
+
+msgid "One column less"
+msgstr "减少一列"
+
+msgid "Open…"
+msgstr "打开…"
+
+msgid "Save…"
+msgstr "保存…"
+
+msgid "Squares"
+msgstr "方格"
+
+msgid "Circles"
+msgstr "圆圈"
+
+msgid "None"
+msgstr "无"
+
+msgid "Ordinary"
+msgstr "普通"
+
+msgid "With π"
+msgstr "用 π 表示"
+
+msgid "Colour and more"
+msgstr "颜色等选项"
+
+msgid "Remove this line"
+msgstr "删除这一行"
+
+msgid "Another colour"
+msgstr "其他颜色"
+
+msgid "Make a copy"
+msgstr "复制一份"
+
+msgid "Another colour…"
+msgstr "其他颜色…"
+
+msgid "Thickness"
+msgstr "粗细"
+
+msgid "Line"
+msgstr "行"
+
+msgid "Let it move by itself"
+msgstr "让它自动变化"
+
+msgid "Slider"
+msgstr "滑块"
+
+msgid "Step"
+msgstr "步长"
+
+msgid "Note"
+msgstr "备注"
+
+msgid "Your note"
+msgstr "你的备注"
+
+msgid "Table"
+msgstr "表格"
+
+msgid "Curve through the points"
+msgstr "穿过这些点的曲线"
+
+msgid "Join the points"
+msgstr "连接各点"
+
+msgid "Use this curve in a line"
+msgstr "把这条曲线写成一行"
+
+msgid "Show the numbers"
+msgstr "显示数值"
+
+msgid "Add a line"
+msgstr "添加一行"
+
+msgid "Add a note"
+msgstr "添加备注"
+
+msgid "New graph"
+msgstr "新建图形"
+
+msgid "Save as a picture…"
+msgstr "保存为图片…"
+
+msgid "Lines behind the graph"
+msgstr "图形背后的线"
+
+msgid "Numbers on the axes"
+msgstr "坐标轴上的数字"
+
+msgid "Same scale for both"
+msgstr "两轴比例相同"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Kind of line"
+msgstr "线型"
+
+msgid "This takes too long to draw"
+msgstr "绘制花的时间太长"
+
+msgid "Smallest value"
+msgstr "最小值"
+
+msgid "Largest value"
+msgstr "最大值"
+
+msgid "Show its slope"
+msgstr "显示它的斜率"
+
+msgid "Area under it"
+msgstr "它下方的面积"
+
+msgid "Table of its values"
+msgstr "它的数值表"
+
+msgid "Take its labels away"
+msgstr "去掉它的标签"
+
+msgid "Add a table"
+msgstr "添加表格"
+
+msgid "Graphs"
+msgstr "图形"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Steps ×10"
+msgstr "每格 ×10"
+
+msgid "1, 10, 100, 1000 are the same distance apart"
+msgstr "1、10、100、1000 之间的距离相同"
+
+msgid "Copy as a picture"
+msgstr "复制为图片"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "This couldn't be saved there. Choose another folder."
+msgstr "无法保存到那里，请选择其他文件夹。"
+
+msgid "This file isn't a graph from the calculator."
+msgstr "这个文件不是计算器的图形。"
+
+msgid "Add a slider for {letters}"
+msgstr "为 {letters} 添加滑块"
+
+msgid "This is always true"
+msgstr "这总是成立"
+
+msgid "This is never true"
+msgstr "这永远不成立"
+
+msgid "Zero"
+msgstr "零点"
+
+msgid "Where it meets the y-axis"
+msgstr "与 y 轴的交点"
+
+msgid "Where they cross"
+msgstr "它们的交点"
