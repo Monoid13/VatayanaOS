@@ -142,7 +142,7 @@ sed -i '/^showDonateUrl/d; s/requiredStorage:.*/requiredStorage:    25/; s/requi
 # No "Debug" button, and only one installer at a time however often it's clicked. First it says what could go wrong
 # with Windows. Only a "Not now" there (3) keeps the installer from opening, never a mistake in our check.
 # Without a graphics chip, the installer would draw its window non-stop, and copy far slower. See sddm.conf.d/zz-vatayana.conf.
-sed -i 's#^calamares -D8;*$#if pgrep -x "calamares|before-install" > /dev/null; then exit; fi\n/usr/libexec/vatayana/before-install || [ $? != 3 ] || exit 0\nQT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000 calamares#' root/usr/bin/calamares-launch-normal
+sed -i 's#^calamares -D8;*$#if pgrep -x "calamares|before-install" > /dev/null; then exit; fi\n/usr/libexec/vatayana/before-install || [ $? != 3 ] || exit 0\nQT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000 QT_QUICK_BACKEND=software calamares#' root/usr/bin/calamares-launch-normal
 grep -q '^/usr/libexec/vatayana/before-install' root/usr/bin/calamares-launch-normal
 # An external drive gets all of its own start-up files. And the installer must not put its own over Ubuntu's in
 # EFI/BOOT: with Secure Boot, computers refuse those.
