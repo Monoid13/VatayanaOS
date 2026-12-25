@@ -155,8 +155,8 @@ APPS = {
     "libreoffice-math": paper("#a7b0ba", "#1d57b8", line("M18 39h4l4 10 6-22h13", 3.2)),
     "libreoffice-startcenter": paper("#a7b0ba", "#525d68", line("M20 30h24M20 40h24M20 50h14", 3)),
 }
-# The two buttons at the start of the taskbar: a window with a pointed arch, and two windows behind each other
-APPS["vatayana-start"] = tile("#5b9df5", "#1d57b8", line("M17 50V31Q17 20 32 12.500 47 20 47 31V50z", 4.4) + line("M32 14V50M18 34h28", 3.6))
+# The two buttons at the start of the taskbar (the big logo, "vatayana-start", comes from make-mark.py): a window with a pointed arch, and two windows behind each other
+APPS["vatayana-start-button"] = tile("#5b9df5", "#1d57b8", line("M17 50V31Q17 20 32 12.500 47 20 47 31V50z", 4.4) + line("M32 14V50M18 34h28", 3.6))
 APPS["vatayana-all-windows"] = tile("#5b9df5", "#1d57b8", box(26, 27, 25, 20, 3.5, W, 'fill-opacity=".6"') + box(11.5, 14.5, 31, 24, 5, "CUT") + box(13.5, 16.5, 27, 20, 3.5))
 # The browser: a globe
 APPS["firefox"] = tile("#5b9df5", "#1d57b8", '<g fill="none" stroke="#ffffff" stroke-width="3.400"><circle cx="32" cy="32" r="18"/>'

@@ -4,7 +4,7 @@
         "Category": "Application Launchers",
         "Description": "Search, pinned apps, all apps and recent files",
         "EnabledByDefault": true,
-        "Icon": "vatayana-start",
+        "Icon": "vatayana-start-button",
         "Id": "org.vatayana.start",
         "License": "GPL-2.0+",
         "Name": "Start",
