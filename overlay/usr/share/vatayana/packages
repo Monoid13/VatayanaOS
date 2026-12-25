@@ -19,6 +19,8 @@ openssh-client
 timeshift
 # Vatayana's own apps, and the window frames
 python3-pyqt6 kwin-style-aurorae
+# The mathematics of the calculator's Algebra
+python3-sympy
 # A text editor as simple as Notepad
 kwrite
 # A drawing app as simple as Paint

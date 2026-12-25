@@ -91,6 +91,31 @@ def python_words(file):
             yield from constants(node.iter)     # the menu, and the rows of a table
 
 
+def algebra_words(file):
+    """The titles and notes of the calculator's answers."""
+    for node in ast.walk(ast.parse(file.read_text())):
+        if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", "")) in {"card", "result", "show", "Problem", "many", "roots", "together"}:
+            for part in (*node.args[:3], *(extra.value for extra in node.keywords if extra.arg == "note")):
+                if isinstance(part, (ast.Constant, ast.IfExp)):
+                    yield from constants(part)
+        elif isinstance(node, ast.List) and len(node.elts) == 2 and getattr(node.elts[0], "value", None) == "word":
+            yield from constants(node.elts[1])
+        elif isinstance(node, ast.For) and isinstance(node.iter, ast.Tuple) or isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "note":
+            yield from (text for text in constants(node.iter if isinstance(node, ast.For) else node.value) if text[:1].isupper())
+
+
+def symbol_words(file):
+    """The names of the calculator's symbols, and of their groups. What they type stays."""
+    groups = next(node.value for node in ast.walk(ast.parse(file.read_text())) if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "GROUPS")
+    for group in groups.elts:
+        yield group.elts[0].value
+        for node in ast.walk(group):
+            if isinstance(node, ast.Tuple) and len(node.elts) == 5 and isinstance(node.elts[3], ast.Constant):
+                yield node.elts[3].value
+            elif isinstance(node, ast.Tuple) and len(node.elts) == 3 and all(isinstance(part, ast.Constant) for part in node.elts):
+                yield node.elts[1].value
+
+
 def desktop_files():
     return sorted(f for folder in ("usr/share/applications", "usr/local/share/templates", "etc/skel/Desktop",
                                  "usr/share/kglobalaccel")
@@ -118,6 +143,9 @@ def all_words():
         found += python_words(OVERLAY / f"usr/bin/vatayana-{app}")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_calculator.py")
+    found += [*algebra_words(OVERLAY / "usr/share/vatayana/vatayana_algebra.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_symbols.py")]
+    found += symbol_words(OVERLAY / "usr/bin/vatayana-calculator")
+    found += python_words(OVERLAY / "usr/libexec/vatayana/algebra")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_settings.py")
     for helper in ("before-install", "closed-unexpectedly"):
         found += python_words(OVERLAY / f"usr/libexec/vatayana/{helper}")
@@ -137,7 +165,8 @@ def all_words():
         found += [visible(x) for x in file.read_text().splitlines() if visible(x)]
     for file in (*password_boxes(), *file_kinds()):
         found += [unescape(w) for _tag, w in re.findall(r"<(message|comment)>(.*?)</\1>", file.read_text())]
-    return [w for w in dict.fromkeys(found) if is_text(w)]
+    inside = ["and", "or", "if", "otherwise", "vector", "height", "undefined"]              # words inside a formula
+    return [w for w in dict.fromkeys(found) if is_text(w)] + inside
 
 
 def read_po(file):

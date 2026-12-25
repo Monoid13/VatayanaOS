@@ -2215,8 +2215,8 @@ msgstr "密码已更改。PIN 码或指纹仍和以前一样可用。\n\nKDE 保
 msgid "Calculator"
 msgstr "计算器"
 
-msgid "Sums, graphs, dates, units and currencies"
-msgstr "计算、函数图像、日期、单位和货币"
+msgid "Sums, equations, graphs, dates, units and currencies"
+msgstr "计算、方程、函数图像、日期、单位和货币"
 
 msgid "Standard"
 msgstr "标准"
@@ -3492,3 +3492,741 @@ msgstr "半透明的任务栏和菜单"
 
 msgid "Couldn't show this page. Open {app} from the Start menu instead."
 msgstr "无法显示此页面。请从开始菜单打开{app}。"
+
+msgid "Algebra"
+msgstr "代数"
+
+msgid "Your question"
+msgstr "您的问题"
+
+msgid "Type an equation, a formula, numbers…"
+msgstr "输入方程、公式或数字…"
+
+msgid "Work it out"
+msgstr "计算"
+
+msgid "Working it out…"
+msgstr "正在计算…"
+
+msgid "Open in Graphing"
+msgstr "在绘图中打开"
+
+msgid "This was too much for the computer. Try something smaller."
+msgstr "这对电脑来说太难了。请试试更小的问题。"
+
+msgid "The part for algebra isn't installed yet. It comes with the next update."
+msgstr "代数部分尚未安装，会随下次更新一起安装。"
+
+msgid "This takes too long."
+msgstr "计算时间过长。"
+
+msgid "The rest takes too long."
+msgstr "其余部分计算时间过长。"
+
+msgid "All six curves are in use. Clear one of them first."
+msgstr "六条曲线都已使用。请先清除一条。"
+
+msgid "Highest point nearby"
+msgstr "附近的最高点"
+
+msgid "Lowest point nearby"
+msgstr "附近的最低点"
+
+msgid "There may be more."
+msgstr "可能还有更多。"
+
+msgid "Write one equation at a time, with a comma between them"
+msgstr "请逐个写出方程，并用逗号隔开"
+
+msgid "No answer was found for this"
+msgstr "没有找到答案"
+
+msgid "As a fraction"
+msgstr "分数形式"
+
+msgid "If you meant degrees"
+msgstr "如果您指的是角度"
+
+msgid "Without the sign °, angles are in radians."
+msgstr "没有 ° 符号时，角度以弧度计算。"
+
+msgid "You typed"
+msgstr "您输入的"
+
+msgid "There's no {letter} in it"
+msgstr "其中没有 {letter}"
+
+msgid "This only works with one letter"
+msgstr "这只适用于一个字母"
+
+msgid "Solution"
+msgstr "解"
+
+msgid "True for every value"
+msgstr "对任何值都成立"
+
+msgid "There's no solution"
+msgstr "无解"
+
+msgid "Simplified"
+msgstr "化简"
+
+msgid "Multiplied out"
+msgstr "展开"
+
+msgid "This only works with whole numbers"
+msgstr "这只适用于整数"
+
+msgid "From the left"
+msgstr "从左侧"
+
+msgid "From the right"
+msgstr "从右侧"
+
+msgid "Product"
+msgstr "乘积"
+
+msgid "There's no letter in it"
+msgstr "其中没有字母"
+
+msgid "This needs vectors with three values"
+msgstr "这需要三个值的向量"
+
+msgid "This needs one formula, such as x² + y²"
+msgstr "这需要一个公式，例如 x² + y²"
+
+msgid "Gradient"
+msgstr "梯度"
+
+msgid "Divergence"
+msgstr "散度"
+
+msgid "Curl"
+msgstr "旋度"
+
+msgid "Laplacian"
+msgstr "拉普拉斯算子"
+
+msgid "Hessian matrix"
+msgstr "黑塞矩阵"
+
+msgid "Determinant"
+msgstr "行列式"
+
+msgid "Jacobian matrix"
+msgstr "雅可比矩阵"
+
+msgid "Say from where to where, for example: ∬ x y dx dy, x=0…1, y=0…2"
+msgstr "请说明范围，例如：∬ x y dx dy, x=0…1, y=0…2"
+
+msgid "Say where, for example: tangent x² at x = 3"
+msgstr "请说明位置，例如：tangent x² at x = 3"
+
+msgid "Slope"
+msgstr "斜率"
+
+msgid "Point"
+msgstr "点"
+
+msgid "Write it like this: P(X ≤ 70), X ~ N(60, 10)"
+msgstr "请这样写：P(X ≤ 70), X ~ N(60, 10)"
+
+msgid "In per cent"
+msgstr "百分比"
+
+msgid "How many"
+msgstr "数量"
+
+msgid "Truth table"
+msgstr "真值表"
+
+msgid "1 means true, 0 means false"
+msgstr "1 表示真，0 表示假"
+
+msgid "Write two lists like this: [1, 2, 3], [2, 4, 7]"
+msgstr "请这样写两个列表：[1, 2, 3], [2, 4, 7]"
+
+msgid "Line of best fit"
+msgstr "最佳拟合直线"
+
+msgid "The true average is between"
+msgstr "真实平均值介于"
+
+msgid "How sure"
+msgstr "置信水平"
+
+msgid "Average"
+msgstr "平均值"
+
+msgid "t value"
+msgstr "t 值"
+
+msgid "Degrees of freedom"
+msgstr "自由度"
+
+msgid "p value"
+msgstr "p 值"
+
+msgid "How likely a difference this big would be by chance alone"
+msgstr "仅凭偶然出现这么大差异的可能性"
+
+msgid "Polar form"
+msgstr "极坐标形式"
+
+msgid "Distance from zero"
+msgstr "到零的距离"
+
+msgid "Angle in degrees"
+msgstr "角度（度）"
+
+msgid "Characteristic polynomial"
+msgstr "特征多项式"
+
+msgid "This matrix can't be made diagonal"
+msgstr "此矩阵无法对角化"
+
+msgid "Taken apart"
+msgstr "分解"
+
+msgid "Write a matrix like this: [[1, 2], [3, 4]]"
+msgstr "请这样写矩阵：[[1, 2], [3, 4]]"
+
+msgid "This needs as many rows as columns"
+msgstr "行数和列数必须相同"
+
+msgid "Rows and columns swapped"
+msgstr "行列互换（转置）"
+
+msgid "This matrix has no inverse, because its determinant is 0"
+msgstr "此矩阵没有逆矩阵，因为行列式为 0"
+
+msgid "Rank"
+msgstr "秩"
+
+msgid "Row-reduced"
+msgstr "行最简形"
+
+msgid "Write numbers with commas between them"
+msgstr "请写出用逗号隔开的数字"
+
+msgid "Median"
+msgstr "中位数"
+
+msgid "Lowest and highest"
+msgstr "最小值和最大值"
+
+msgid "Standard deviation of a sample"
+msgstr "样本标准差"
+
+msgid "Standard deviation of everything"
+msgstr "总体标准差"
+
+msgid "Variance of a sample"
+msgstr "样本方差"
+
+msgid "Write two or more whole numbers, with commas between them"
+msgstr "请写出两个或更多整数，用逗号隔开"
+
+msgid "Greatest common divisor"
+msgstr "最大公约数"
+
+msgid "Least common multiple"
+msgstr "最小公倍数"
+
+msgid "Every row of a matrix needs the same number of values, 12 at most"
+msgstr "矩阵每行的值数量必须相同，最多 12 个"
+
+msgid "As a decimal number"
+msgstr "小数形式"
+
+msgid "Prime factors"
+msgstr "质因数"
+
+msgid "Zero when"
+msgstr "为零时"
+
+msgid "Derivative"
+msgstr "导数"
+
+msgid "Integral"
+msgstr "积分"
+
+msgid "The other letters can be anything."
+msgstr "其他字母可取任意值。"
+
+msgid "C₁ and C₂ can be any number"
+msgstr "C₁ 和 C₂ 可以是任意数"
+
+msgid "Partial fractions"
+msgstr "部分分式"
+
+msgid "Prime number?"
+msgstr "是质数吗？"
+
+msgid "Up to the ninth derivative"
+msgstr "最多到九阶导数"
+
+msgid "This integral has no formula that could be found. Add “from 0 to 1” for a number."
+msgstr "找不到此积分的公式。加上“from 0 to 1”可得到数值。"
+
+msgid "Series"
+msgstr "级数"
+
+msgid "Say from where to where, for example: sum 1/n² for n from 1 to ∞"
+msgstr "请说明范围，例如：sum 1/n² for n from 1 to ∞"
+
+msgid "Laplace transform"
+msgstr "拉普拉斯变换"
+
+msgid "Inverse Laplace transform"
+msgstr "拉普拉斯逆变换"
+
+msgid "Probability"
+msgstr "概率"
+
+msgid "Standard deviation"
+msgstr "标准差"
+
+msgid "Is it true?"
+msgstr "是否成立？"
+
+msgid "Correlation"
+msgstr "相关系数"
+
+msgid "How much the line explains"
+msgstr "直线的解释程度"
+
+msgid "Singular value"
+msgstr "奇异值"
+
+msgid "Trace"
+msgstr "迹"
+
+msgid "Inverse"
+msgstr "逆矩阵"
+
+msgid "Most frequent"
+msgstr "众数"
+
+msgid "Quartiles"
+msgstr "四分位数"
+
+msgid "There are too many values in {name}"
+msgstr "{name} 中的值太多"
+
+msgid "Mixed number"
+msgstr "带分数"
+
+msgid "It's a prime number"
+msgstr "这是质数"
+
+msgid "Divisors"
+msgstr "约数"
+
+msgid "Number of divisors"
+msgstr "约数个数"
+
+msgid "Near zero"
+msgstr "零附近"
+
+msgid "There are more."
+msgstr "还有更多。"
+
+msgid "Found by trying numbers. There may be more."
+msgstr "通过试算得到，可能还有更多。"
+
+msgid "Factorised"
+msgstr "因式分解"
+
+msgid "No"
+msgstr "否"
+
+msgid "Say where it goes, for example: limit sin(x)/x, x→0"
+msgstr "请说明趋向，例如：limit sin(x)/x, x→0"
+
+msgid "Limit"
+msgstr "极限"
+
+msgid "Level at"
+msgstr "驻点"
+
+msgid "Always true"
+msgstr "恒真"
+
+msgid "Never true"
+msgstr "恒假"
+
+msgid "Becomes zero with"
+msgstr "零空间向量"
+
+msgid "Eigenvalue"
+msgstr "特征值"
+
+msgid "Far away"
+msgstr "远处"
+
+msgid "n is any whole number"
+msgstr "n 为任意整数"
+
+msgid "n is any whole number except 0"
+msgstr "n 为除 0 以外的任意整数"
+
+msgid "n is any whole number, unless something is divided by zero"
+msgstr "n 为任意整数，但不能出现除以零"
+
+msgid "There's no limit: it keeps going up and down"
+msgstr "没有极限：一直上下波动"
+
+msgid "Write a vector like this: [1, 2, 3]"
+msgstr "请这样写向量：[1, 2, 3]"
+
+msgid "Both vectors need the same length"
+msgstr "两个向量的长度必须相同"
+
+msgid "Up to six letters, please"
+msgstr "最多六个字母"
+
+msgid "Basics"
+msgstr "基础"
+
+msgid "Any root"
+msgstr "任意次方根"
+
+msgid "Infinity"
+msgstr "无穷大"
+
+msgid "Absolute value"
+msgstr "绝对值"
+
+msgid "Isn't"
+msgstr "不等于"
+
+msgid "Less than"
+msgstr "小于"
+
+msgid "More than"
+msgstr "大于"
+
+msgid "At most"
+msgstr "小于等于"
+
+msgid "At least"
+msgstr "大于等于"
+
+msgid "Between several equations"
+msgstr "用于分隔多个方程"
+
+msgid "Largest"
+msgstr "最大"
+
+msgid "Smallest"
+msgstr "最小"
+
+msgid "Sign of a number"
+msgstr "数的符号"
+
+msgid "Functions"
+msgstr "函数"
+
+msgid "Hyperbolic sine"
+msgstr "双曲正弦"
+
+msgid "Hyperbolic cosine"
+msgstr "双曲余弦"
+
+msgid "Hyperbolic tangent"
+msgstr "双曲正切"
+
+msgid "Exponential"
+msgstr "指数函数"
+
+msgid "Logarithm to base 10"
+msgstr "以 10 为底的对数"
+
+msgid "Logarithm to any base"
+msgstr "任意底的对数"
+
+msgid "Gamma function"
+msgstr "伽马函数"
+
+msgid "Beta function"
+msgstr "贝塔函数"
+
+msgid "Zeta function"
+msgstr "泽塔函数"
+
+msgid "Error function"
+msgstr "误差函数"
+
+msgid "Tangent of an angle"
+msgstr "正切"
+
+msgid "Secant"
+msgstr "正割"
+
+msgid "Cosecant"
+msgstr "余割"
+
+msgid "Cotangent"
+msgstr "余切"
+
+msgid "Calculus"
+msgstr "微积分"
+
+msgid "Second derivative"
+msgstr "二阶导数"
+
+msgid "Partial derivative"
+msgstr "偏导数"
+
+msgid "Mixed derivative"
+msgstr "混合偏导数"
+
+msgid "Integral from a to b"
+msgstr "从 a 到 b 的积分"
+
+msgid "Double integral"
+msgstr "二重积分"
+
+msgid "Triple integral"
+msgstr "三重积分"
+
+msgid "Differential equation"
+msgstr "微分方程"
+
+msgid "Second-order differential equation"
+msgstr "二阶微分方程"
+
+msgid "Taylor series"
+msgstr "泰勒级数"
+
+msgid "Matrices"
+msgstr "矩阵"
+
+msgid "Matrix with 2 rows"
+msgstr "2 行矩阵"
+
+msgid "Matrix with 3 rows"
+msgstr "3 行矩阵"
+
+msgid "Vector"
+msgstr "向量"
+
+msgid "Dot product"
+msgstr "点积"
+
+msgid "Cross product"
+msgstr "叉积"
+
+msgid "Length of a vector"
+msgstr "向量长度"
+
+msgid "Power of a matrix"
+msgstr "矩阵的幂"
+
+msgid "Identity matrix"
+msgstr "单位矩阵"
+
+msgid "Eigenvalues and eigenvectors"
+msgstr "特征值和特征向量"
+
+msgid "What becomes zero (null space)"
+msgstr "零空间"
+
+msgid "Diagonalise"
+msgstr "对角化"
+
+msgid "Taken apart into L and U"
+msgstr "LU 分解"
+
+msgid "Taken apart into Q and R"
+msgstr "QR 分解"
+
+msgid "Singular values"
+msgstr "奇异值分解的奇异值"
+
+msgid "Adjugate"
+msgstr "伴随矩阵"
+
+msgid "Angle between two vectors"
+msgstr "两向量的夹角"
+
+msgid "Projection onto a vector"
+msgstr "在向量上的投影"
+
+msgid "One unit long"
+msgstr "单位向量"
+
+msgid "Upright to each other (Gram-Schmidt)"
+msgstr "正交化（格拉姆-施密特）"
+
+msgid "Statistics"
+msgstr "统计"
+
+msgid "Sum of numbers"
+msgstr "数字之和"
+
+msgid "Variance of everything"
+msgstr "总体方差"
+
+msgid "Percentile"
+msgstr "百分位数"
+
+msgid "Standard score: value, average, standard deviation"
+msgstr "标准分数：数值、平均值、标准差"
+
+msgid "Covariance"
+msgstr "协方差"
+
+msgid "Choices without order"
+msgstr "组合数"
+
+msgid "Choices in order"
+msgstr "排列数"
+
+msgid "Normal distribution: average, standard deviation"
+msgstr "正态分布：平均值、标准差"
+
+msgid "Binomial distribution: tries, chance"
+msgstr "二项分布：次数、概率"
+
+msgid "Poisson distribution: average"
+msgstr "泊松分布：平均值"
+
+msgid "Student's t distribution: degrees of freedom"
+msgstr "t 分布：自由度"
+
+msgid "Chi-squared distribution: degrees of freedom"
+msgstr "卡方分布：自由度"
+
+msgid "F distribution: degrees of freedom"
+msgstr "F 分布：自由度"
+
+msgid "Exponential distribution: how often"
+msgstr "指数分布：发生率"
+
+msgid "Which border has this chance?"
+msgstr "哪个边界对应此概率？"
+
+msgid "Confidence interval"
+msgstr "置信区间"
+
+msgid "Compare two samples (t-test)"
+msgstr "比较两个样本（t 检验）"
+
+msgid "Numbers"
+msgstr "数"
+
+msgid "Imaginary unit"
+msgstr "虚数单位"
+
+msgid "Real part"
+msgstr "实部"
+
+msgid "Imaginary part"
+msgstr "虚部"
+
+msgid "Angle of a complex number"
+msgstr "复数的辐角"
+
+msgid "Complex conjugate"
+msgstr "共轭复数"
+
+msgid "Remainder"
+msgstr "余数"
+
+msgid "Inverse when counting round and round"
+msgstr "模逆元"
+
+msgid "Next prime number"
+msgstr "下一个质数"
+
+msgid "Euler's totient"
+msgstr "欧拉函数"
+
+msgid "Fibonacci number"
+msgstr "斐波那契数"
+
+msgid "Factorise a formula"
+msgstr "对公式因式分解"
+
+msgid "Multiply out"
+msgstr "展开公式"
+
+msgid "Simplify"
+msgstr "化简公式"
+
+msgid "Sets and logic"
+msgstr "集合与逻辑"
+
+msgid "Set"
+msgstr "集合"
+
+msgid "In one or the other"
+msgstr "并集"
+
+msgid "In both"
+msgstr "交集"
+
+msgid "In the first only"
+msgstr "差集"
+
+msgid "In exactly one"
+msgstr "对称差"
+
+msgid "Is in"
+msgstr "属于"
+
+msgid "Isn't in"
+msgstr "不属于"
+
+msgid "Is part of"
+msgstr "包含于"
+
+msgid "Is part of, but not all"
+msgstr "真包含于"
+
+msgid "Empty set"
+msgstr "空集"
+
+msgid "Not"
+msgstr "非"
+
+msgid "And"
+msgstr "且"
+
+msgid "Or"
+msgstr "或"
+
+msgid "Either, but not both"
+msgstr "异或"
+
+msgid "If … then"
+msgstr "如果…那么"
+
+msgid "Exactly when"
+msgstr "当且仅当"
+
+msgid "Greek"
+msgstr "希腊字母"
+
+msgid "and"
+msgstr "且"
+
+msgid "or"
+msgstr "或"
+
+msgid "if"
+msgstr "当"
+
+msgid "otherwise"
+msgstr "其他情况"
+
+msgid "vector"
+msgstr "向量"
+
+msgid "height"
+msgstr "高度"
+
+msgid "undefined"
+msgstr "未定义"

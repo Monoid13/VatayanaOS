@@ -2215,8 +2215,8 @@ msgstr "Le mot de passe est changé. Un code PIN ou un doigt marche toujours com
 msgid "Calculator"
 msgstr "Calculatrice"
 
-msgid "Sums, graphs, dates, units and currencies"
-msgstr "Calculs, courbes, dates, unités et devises"
+msgid "Sums, equations, graphs, dates, units and currencies"
+msgstr "Calculs, équations, courbes, dates, unités et devises"
 
 msgid "Standard"
 msgstr "Standard"
@@ -3492,3 +3492,741 @@ msgstr "Barre des tâches et menus translucides"
 
 msgid "Couldn't show this page. Open {app} from the Start menu instead."
 msgstr "Impossible d'afficher cette page. Ouvrez plutôt {app} depuis le menu Démarrer."
+
+msgid "Algebra"
+msgstr "Algèbre"
+
+msgid "Your question"
+msgstr "Votre question"
+
+msgid "Type an equation, a formula, numbers…"
+msgstr "Tapez une équation, une formule, des nombres…"
+
+msgid "Work it out"
+msgstr "Calculer"
+
+msgid "Working it out…"
+msgstr "Calcul en cours…"
+
+msgid "Open in Graphing"
+msgstr "Ouvrir dans Graphiques"
+
+msgid "This was too much for the computer. Try something smaller."
+msgstr "C'était trop pour l'ordinateur. Essayez quelque chose de plus petit."
+
+msgid "The part for algebra isn't installed yet. It comes with the next update."
+msgstr "La partie algèbre n'est pas encore installée. Elle arrive avec la prochaine mise à jour."
+
+msgid "This takes too long."
+msgstr "Cela prend trop de temps."
+
+msgid "The rest takes too long."
+msgstr "Le reste prend trop de temps."
+
+msgid "All six curves are in use. Clear one of them first."
+msgstr "Les six courbes sont utilisées. Effacez-en d'abord une."
+
+msgid "Highest point nearby"
+msgstr "Point le plus haut à proximité"
+
+msgid "Lowest point nearby"
+msgstr "Point le plus bas à proximité"
+
+msgid "There may be more."
+msgstr "Il peut y en avoir d'autres."
+
+msgid "Write one equation at a time, with a comma between them"
+msgstr "Écrivez les équations une par une, séparées par une virgule"
+
+msgid "No answer was found for this"
+msgstr "Aucune réponse trouvée"
+
+msgid "As a fraction"
+msgstr "En fraction"
+
+msgid "If you meant degrees"
+msgstr "Si vous pensiez en degrés"
+
+msgid "Without the sign °, angles are in radians."
+msgstr "Sans le signe °, les angles sont en radians."
+
+msgid "You typed"
+msgstr "Vous avez tapé"
+
+msgid "There's no {letter} in it"
+msgstr "Il n'y a pas de {letter}"
+
+msgid "This only works with one letter"
+msgstr "Cela ne marche qu'avec une seule lettre"
+
+msgid "Solution"
+msgstr "Solution"
+
+msgid "True for every value"
+msgstr "Vrai pour toute valeur"
+
+msgid "There's no solution"
+msgstr "Il n'y a pas de solution"
+
+msgid "Simplified"
+msgstr "Simplifié"
+
+msgid "Multiplied out"
+msgstr "Développé"
+
+msgid "This only works with whole numbers"
+msgstr "Cela ne marche qu'avec des nombres entiers"
+
+msgid "From the left"
+msgstr "Par la gauche"
+
+msgid "From the right"
+msgstr "Par la droite"
+
+msgid "Product"
+msgstr "Produit"
+
+msgid "There's no letter in it"
+msgstr "Il n'y a pas de lettre"
+
+msgid "This needs vectors with three values"
+msgstr "Il faut des vecteurs à trois valeurs"
+
+msgid "This needs one formula, such as x² + y²"
+msgstr "Il faut une formule, comme x² + y²"
+
+msgid "Gradient"
+msgstr "Gradient"
+
+msgid "Divergence"
+msgstr "Divergence"
+
+msgid "Curl"
+msgstr "Rotationnel"
+
+msgid "Laplacian"
+msgstr "Laplacien"
+
+msgid "Hessian matrix"
+msgstr "Matrice hessienne"
+
+msgid "Determinant"
+msgstr "Déterminant"
+
+msgid "Jacobian matrix"
+msgstr "Matrice jacobienne"
+
+msgid "Say from where to where, for example: ∬ x y dx dy, x=0…1, y=0…2"
+msgstr "Indiquez les bornes, par exemple : ∬ x y dx dy; x=0…1; y=0…2"
+
+msgid "Say where, for example: tangent x² at x = 3"
+msgstr "Indiquez l'endroit, par exemple : tangent x² at x = 3"
+
+msgid "Slope"
+msgstr "Pente"
+
+msgid "Point"
+msgstr "Point"
+
+msgid "Write it like this: P(X ≤ 70), X ~ N(60, 10)"
+msgstr "Écrivez-le ainsi : P(X ≤ 70); X ~ N(60; 10)"
+
+msgid "In per cent"
+msgstr "En pourcentage"
+
+msgid "How many"
+msgstr "Combien"
+
+msgid "Truth table"
+msgstr "Table de vérité"
+
+msgid "1 means true, 0 means false"
+msgstr "1 signifie vrai, 0 signifie faux"
+
+msgid "Write two lists like this: [1, 2, 3], [2, 4, 7]"
+msgstr "Écrivez deux listes ainsi : [1; 2; 3]; [2; 4; 7]"
+
+msgid "Line of best fit"
+msgstr "Droite de régression"
+
+msgid "The true average is between"
+msgstr "La vraie moyenne est entre"
+
+msgid "How sure"
+msgstr "Niveau de confiance"
+
+msgid "Average"
+msgstr "Moyenne"
+
+msgid "t value"
+msgstr "Valeur t"
+
+msgid "Degrees of freedom"
+msgstr "Degrés de liberté"
+
+msgid "p value"
+msgstr "Valeur p"
+
+msgid "How likely a difference this big would be by chance alone"
+msgstr "Probabilité d'une telle différence par le seul hasard"
+
+msgid "Polar form"
+msgstr "Forme polaire"
+
+msgid "Distance from zero"
+msgstr "Distance à zéro"
+
+msgid "Angle in degrees"
+msgstr "Angle en degrés"
+
+msgid "Characteristic polynomial"
+msgstr "Polynôme caractéristique"
+
+msgid "This matrix can't be made diagonal"
+msgstr "Cette matrice n'est pas diagonalisable"
+
+msgid "Taken apart"
+msgstr "Décomposé"
+
+msgid "Write a matrix like this: [[1, 2], [3, 4]]"
+msgstr "Écrivez une matrice ainsi : [[1; 2]; [3; 4]]"
+
+msgid "This needs as many rows as columns"
+msgstr "Il faut autant de lignes que de colonnes"
+
+msgid "Rows and columns swapped"
+msgstr "Lignes et colonnes échangées"
+
+msgid "This matrix has no inverse, because its determinant is 0"
+msgstr "Cette matrice n'a pas d'inverse, car son déterminant est 0"
+
+msgid "Rank"
+msgstr "Rang"
+
+msgid "Row-reduced"
+msgstr "Échelonnée réduite"
+
+msgid "Write numbers with commas between them"
+msgstr "Écrivez des nombres séparés par des points-virgules"
+
+msgid "Median"
+msgstr "Médiane"
+
+msgid "Lowest and highest"
+msgstr "Minimum et maximum"
+
+msgid "Standard deviation of a sample"
+msgstr "Écart type d'un échantillon"
+
+msgid "Standard deviation of everything"
+msgstr "Écart type de la population"
+
+msgid "Variance of a sample"
+msgstr "Variance d'un échantillon"
+
+msgid "Write two or more whole numbers, with commas between them"
+msgstr "Écrivez au moins deux nombres entiers séparés par des points-virgules"
+
+msgid "Greatest common divisor"
+msgstr "Plus grand commun diviseur"
+
+msgid "Least common multiple"
+msgstr "Plus petit commun multiple"
+
+msgid "Every row of a matrix needs the same number of values, 12 at most"
+msgstr "Chaque ligne d'une matrice doit avoir autant de valeurs, 12 au plus"
+
+msgid "As a decimal number"
+msgstr "En nombre décimal"
+
+msgid "Prime factors"
+msgstr "Facteurs premiers"
+
+msgid "Zero when"
+msgstr "Nul quand"
+
+msgid "Derivative"
+msgstr "Dérivée"
+
+msgid "Integral"
+msgstr "Intégrale"
+
+msgid "The other letters can be anything."
+msgstr "Les autres lettres peuvent valoir n'importe quoi."
+
+msgid "C₁ and C₂ can be any number"
+msgstr "C₁ et C₂ peuvent être n'importe quels nombres"
+
+msgid "Partial fractions"
+msgstr "Éléments simples"
+
+msgid "Prime number?"
+msgstr "Nombre premier ?"
+
+msgid "Up to the ninth derivative"
+msgstr "Jusqu'à la neuvième dérivée"
+
+msgid "This integral has no formula that could be found. Add “from 0 to 1” for a number."
+msgstr "Aucune formule trouvée pour cette intégrale. Ajoutez « from 0 to 1 » pour obtenir un nombre."
+
+msgid "Series"
+msgstr "Série"
+
+msgid "Say from where to where, for example: sum 1/n² for n from 1 to ∞"
+msgstr "Indiquez les bornes, par exemple : sum 1/n² for n from 1 to ∞"
+
+msgid "Laplace transform"
+msgstr "Transformée de Laplace"
+
+msgid "Inverse Laplace transform"
+msgstr "Transformée de Laplace inverse"
+
+msgid "Probability"
+msgstr "Probabilité"
+
+msgid "Standard deviation"
+msgstr "Écart type"
+
+msgid "Is it true?"
+msgstr "Est-ce vrai ?"
+
+msgid "Correlation"
+msgstr "Corrélation"
+
+msgid "How much the line explains"
+msgstr "Part expliquée par la droite"
+
+msgid "Singular value"
+msgstr "Valeur singulière"
+
+msgid "Trace"
+msgstr "Trace"
+
+msgid "Inverse"
+msgstr "Inverse"
+
+msgid "Most frequent"
+msgstr "Le plus fréquent"
+
+msgid "Quartiles"
+msgstr "Quartiles"
+
+msgid "There are too many values in {name}"
+msgstr "Il y a trop de valeurs dans {name}"
+
+msgid "Mixed number"
+msgstr "Nombre fractionnaire"
+
+msgid "It's a prime number"
+msgstr "C'est un nombre premier"
+
+msgid "Divisors"
+msgstr "Diviseurs"
+
+msgid "Number of divisors"
+msgstr "Nombre de diviseurs"
+
+msgid "Near zero"
+msgstr "Près de zéro"
+
+msgid "There are more."
+msgstr "Il y en a d'autres."
+
+msgid "Found by trying numbers. There may be more."
+msgstr "Trouvé en essayant des nombres. Il peut y en avoir d'autres."
+
+msgid "Factorised"
+msgstr "Factorisé"
+
+msgid "No"
+msgstr "Non"
+
+msgid "Say where it goes, for example: limit sin(x)/x, x→0"
+msgstr "Indiquez vers quoi, par exemple : limit sin(x)/x; x→0"
+
+msgid "Limit"
+msgstr "Limite"
+
+msgid "Level at"
+msgstr "Plat en"
+
+msgid "Always true"
+msgstr "Toujours vrai"
+
+msgid "Never true"
+msgstr "Jamais vrai"
+
+msgid "Becomes zero with"
+msgstr "S'annule avec"
+
+msgid "Eigenvalue"
+msgstr "Valeur propre"
+
+msgid "Far away"
+msgstr "Au loin"
+
+msgid "n is any whole number"
+msgstr "n est un entier quelconque"
+
+msgid "n is any whole number except 0"
+msgstr "n est un entier quelconque sauf 0"
+
+msgid "n is any whole number, unless something is divided by zero"
+msgstr "n est un entier quelconque, sauf en cas de division par zéro"
+
+msgid "There's no limit: it keeps going up and down"
+msgstr "Il n'y a pas de limite : cela monte et descend sans cesse"
+
+msgid "Write a vector like this: [1, 2, 3]"
+msgstr "Écrivez un vecteur ainsi : [1; 2; 3]"
+
+msgid "Both vectors need the same length"
+msgstr "Les deux vecteurs doivent avoir la même longueur"
+
+msgid "Up to six letters, please"
+msgstr "Six lettres au plus"
+
+msgid "Basics"
+msgstr "Bases"
+
+msgid "Any root"
+msgstr "Racine quelconque"
+
+msgid "Infinity"
+msgstr "Infini"
+
+msgid "Absolute value"
+msgstr "Valeur absolue"
+
+msgid "Isn't"
+msgstr "Différent de"
+
+msgid "Less than"
+msgstr "Inférieur à"
+
+msgid "More than"
+msgstr "Supérieur à"
+
+msgid "At most"
+msgstr "Au plus"
+
+msgid "At least"
+msgstr "Au moins"
+
+msgid "Between several equations"
+msgstr "Entre plusieurs équations"
+
+msgid "Largest"
+msgstr "Le plus grand"
+
+msgid "Smallest"
+msgstr "Le plus petit"
+
+msgid "Sign of a number"
+msgstr "Signe d'un nombre"
+
+msgid "Functions"
+msgstr "Fonctions"
+
+msgid "Hyperbolic sine"
+msgstr "Sinus hyperbolique"
+
+msgid "Hyperbolic cosine"
+msgstr "Cosinus hyperbolique"
+
+msgid "Hyperbolic tangent"
+msgstr "Tangente hyperbolique"
+
+msgid "Exponential"
+msgstr "Exponentielle"
+
+msgid "Logarithm to base 10"
+msgstr "Logarithme en base 10"
+
+msgid "Logarithm to any base"
+msgstr "Logarithme de base quelconque"
+
+msgid "Gamma function"
+msgstr "Fonction gamma"
+
+msgid "Beta function"
+msgstr "Fonction bêta"
+
+msgid "Zeta function"
+msgstr "Fonction zêta"
+
+msgid "Error function"
+msgstr "Fonction d'erreur"
+
+msgid "Tangent of an angle"
+msgstr "Tangente d'un angle"
+
+msgid "Secant"
+msgstr "Sécante"
+
+msgid "Cosecant"
+msgstr "Cosécante"
+
+msgid "Cotangent"
+msgstr "Cotangente"
+
+msgid "Calculus"
+msgstr "Analyse"
+
+msgid "Second derivative"
+msgstr "Dérivée seconde"
+
+msgid "Partial derivative"
+msgstr "Dérivée partielle"
+
+msgid "Mixed derivative"
+msgstr "Dérivée croisée"
+
+msgid "Integral from a to b"
+msgstr "Intégrale de a à b"
+
+msgid "Double integral"
+msgstr "Intégrale double"
+
+msgid "Triple integral"
+msgstr "Intégrale triple"
+
+msgid "Differential equation"
+msgstr "Équation différentielle"
+
+msgid "Second-order differential equation"
+msgstr "Équation différentielle du second ordre"
+
+msgid "Taylor series"
+msgstr "Série de Taylor"
+
+msgid "Matrices"
+msgstr "Matrices"
+
+msgid "Matrix with 2 rows"
+msgstr "Matrice à 2 lignes"
+
+msgid "Matrix with 3 rows"
+msgstr "Matrice à 3 lignes"
+
+msgid "Vector"
+msgstr "Vecteur"
+
+msgid "Dot product"
+msgstr "Produit scalaire"
+
+msgid "Cross product"
+msgstr "Produit vectoriel"
+
+msgid "Length of a vector"
+msgstr "Longueur d'un vecteur"
+
+msgid "Power of a matrix"
+msgstr "Puissance d'une matrice"
+
+msgid "Identity matrix"
+msgstr "Matrice identité"
+
+msgid "Eigenvalues and eigenvectors"
+msgstr "Valeurs et vecteurs propres"
+
+msgid "What becomes zero (null space)"
+msgstr "Ce qui s'annule (noyau)"
+
+msgid "Diagonalise"
+msgstr "Diagonaliser"
+
+msgid "Taken apart into L and U"
+msgstr "Décomposée en L et U"
+
+msgid "Taken apart into Q and R"
+msgstr "Décomposée en Q et R"
+
+msgid "Singular values"
+msgstr "Valeurs singulières"
+
+msgid "Adjugate"
+msgstr "Comatrice transposée"
+
+msgid "Angle between two vectors"
+msgstr "Angle entre deux vecteurs"
+
+msgid "Projection onto a vector"
+msgstr "Projection sur un vecteur"
+
+msgid "One unit long"
+msgstr "De longueur un"
+
+msgid "Upright to each other (Gram-Schmidt)"
+msgstr "Perpendiculaires entre eux (Gram-Schmidt)"
+
+msgid "Statistics"
+msgstr "Statistiques"
+
+msgid "Sum of numbers"
+msgstr "Somme de nombres"
+
+msgid "Variance of everything"
+msgstr "Variance de la population"
+
+msgid "Percentile"
+msgstr "Centile"
+
+msgid "Standard score: value, average, standard deviation"
+msgstr "Cote z : valeur, moyenne, écart type"
+
+msgid "Covariance"
+msgstr "Covariance"
+
+msgid "Choices without order"
+msgstr "Combinaisons sans ordre"
+
+msgid "Choices in order"
+msgstr "Arrangements ordonnés"
+
+msgid "Normal distribution: average, standard deviation"
+msgstr "Loi normale : moyenne, écart type"
+
+msgid "Binomial distribution: tries, chance"
+msgstr "Loi binomiale : essais, probabilité"
+
+msgid "Poisson distribution: average"
+msgstr "Loi de Poisson : moyenne"
+
+msgid "Student's t distribution: degrees of freedom"
+msgstr "Loi de Student : degrés de liberté"
+
+msgid "Chi-squared distribution: degrees of freedom"
+msgstr "Loi du khi-deux : degrés de liberté"
+
+msgid "F distribution: degrees of freedom"
+msgstr "Loi de Fisher : degrés de liberté"
+
+msgid "Exponential distribution: how often"
+msgstr "Loi exponentielle : fréquence"
+
+msgid "Which border has this chance?"
+msgstr "Quelle borne a cette probabilité ?"
+
+msgid "Confidence interval"
+msgstr "Intervalle de confiance"
+
+msgid "Compare two samples (t-test)"
+msgstr "Comparer deux échantillons (test t)"
+
+msgid "Numbers"
+msgstr "Nombres"
+
+msgid "Imaginary unit"
+msgstr "Unité imaginaire"
+
+msgid "Real part"
+msgstr "Partie réelle"
+
+msgid "Imaginary part"
+msgstr "Partie imaginaire"
+
+msgid "Angle of a complex number"
+msgstr "Argument d'un nombre complexe"
+
+msgid "Complex conjugate"
+msgstr "Conjugué complexe"
+
+msgid "Remainder"
+msgstr "Reste"
+
+msgid "Inverse when counting round and round"
+msgstr "Inverse modulo n"
+
+msgid "Next prime number"
+msgstr "Nombre premier suivant"
+
+msgid "Euler's totient"
+msgstr "Indicatrice d'Euler"
+
+msgid "Fibonacci number"
+msgstr "Nombre de Fibonacci"
+
+msgid "Factorise a formula"
+msgstr "Factoriser une formule"
+
+msgid "Multiply out"
+msgstr "Développer"
+
+msgid "Simplify"
+msgstr "Simplifier"
+
+msgid "Sets and logic"
+msgstr "Ensembles et logique"
+
+msgid "Set"
+msgstr "Ensemble"
+
+msgid "In one or the other"
+msgstr "Dans l'un ou l'autre (union)"
+
+msgid "In both"
+msgstr "Dans les deux (intersection)"
+
+msgid "In the first only"
+msgstr "Dans le premier seulement (différence)"
+
+msgid "In exactly one"
+msgstr "Dans un seul exactement"
+
+msgid "Is in"
+msgstr "Appartient à"
+
+msgid "Isn't in"
+msgstr "N'appartient pas à"
+
+msgid "Is part of"
+msgstr "Est inclus dans"
+
+msgid "Is part of, but not all"
+msgstr "Est strictement inclus dans"
+
+msgid "Empty set"
+msgstr "Ensemble vide"
+
+msgid "Not"
+msgstr "Non (négation)"
+
+msgid "And"
+msgstr "Et"
+
+msgid "Or"
+msgstr "Ou"
+
+msgid "Either, but not both"
+msgstr "L'un ou l'autre, mais pas les deux"
+
+msgid "If … then"
+msgstr "Si… alors"
+
+msgid "Exactly when"
+msgstr "Exactement quand"
+
+msgid "Greek"
+msgstr "Grec"
+
+msgid "and"
+msgstr "et"
+
+msgid "or"
+msgstr "ou"
+
+msgid "if"
+msgstr "si"
+
+msgid "otherwise"
+msgstr "sinon"
+
+msgid "vector"
+msgstr "vecteur"
+
+msgid "height"
+msgstr "hauteur"
+
+msgid "undefined"
+msgstr "non défini"
