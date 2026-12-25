@@ -38,13 +38,13 @@ grep -q 'include if exists <local/notify-send>' "$ROOT/etc/apparmor.d/notify-sen
 [ -x "$ROOT/usr/bin/orca" ] && [ -n "$(find "$ROOT/usr/lib" -name 'libespeak-ng.so.1*' -print -quit)" ]; check "the screen can still be read aloud" $?
 [ -x "$ROOT/usr/bin/nano" ] && [ -e "$ROOT/usr/share/wallpapers/Next/metadata.json" ] && [ -e "$ROOT/usr/share/wallpapers/Vatayana" ]; check "an editor for the terminal and the wallpapers are there" $?
 units=$ROOT/usr/lib/systemd/user
+lib=$ROOT/usr/lib/x86_64-linux-gnu
 none "the helpers for phones and alarms start when they're wanted" "$(for pair in "org.kde.kdeconnect.daemon org.kde.kdeconnect" "org.kde.kclockd-autostart org.kde.kclockd"; do file=${pair% *}
     [ -e "$ROOT/etc/xdg/autostart/$file.desktop" ] && ! grep -q '^X-systemd-skip=true' "$ROOT/etc/xdg/autostart/$file.desktop" &&
     grep -q '^Condition' "$units/app-$(echo "$file" | sed 's/-/\\x2d/g')@autostart.service.d/50-vatayana.conf" && grep -q '^Exec=' "$ROOT/usr/share/dbus-1/services/${pair#* }.service" || echo "$file"; done)"
 grep -qx '    export QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000 ;;' "$ROOT/etc/xdg/plasma-workspace/env/vatayana-lighter.sh" && LC_ALL=C grep -qa QT_WAYLAND_FRAME_CALLBACK_TIMEOUT "$lib/libQt6WaylandClient.so.6" &&
     grep -qx 'Environment=QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000' "$units/plasma-plasmashell.service.d/50-vatayana.conf" && [ -e "$units/plasma-plasmashell.service" ]; check "the desktop doesn't stay black on a busy or slow computer" $?
 none "slower computers get lighter settings" "$(for f in etc/xdg/plasma-workspace/env/vatayana-lighter.sh usr/share/vatayana/lighter/effects/kdeglobals usr/share/vatayana/lighter/effects/kwinrc usr/share/vatayana/lighter/still/kdeglobals; do [ -e "$ROOT/$f" ] || echo "$f"; done)"
-lib=$ROOT/usr/lib/x86_64-linux-gnu
 LC_ALL=C grep -qa AnimationDurationFactor "$lib/libkwin.so.6" && [ -e "$lib/qt6/plugins/kwin/effects/configs/kwin_blur_config.so" ]; check "KDE still knows those settings" $?
 [ "$(grep -c '^    - "-/usr/libexec/vatayana/trim-encrypted"$' "$ROOT/etc/calamares/modules/shellprocess_fixconkeys_part2.conf")" = 1 ] && grep -q '^dontChroot: false' "$ROOT/etc/calamares/modules/shellprocess_fixconkeys_part2.conf" &&
     awk '/^  - shellprocess@fixconkeys_part2/ { a = NR } /^  - fstab/ { f = NR } /^  - initramfs$/ { i = NR } END { exit !(f && f < a && a < i) }' "$ROOT/etc/calamares/settings.conf"; check "an encrypted SSD hears which parts are empty" $?
