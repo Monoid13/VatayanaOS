@@ -70,6 +70,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - `start none <folder> uefi console` starts what was installed to the pretend disk.
 - `run` is the administrator. For something in a person's desktop, use their session: `sudo -u <name> XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus <command>`.
 - `run` gives up after 50 seconds; the `LIMIT` environment variable changes that. A command that takes longer keeps the console busy.
+- For swipes, run `tools/pretend-touchpad.py` inside the machine, for example `pretend-touchpad.py 3 up 3 down`.
 - Never start two machines in one folder.
 - To try a small change, copy the file to the same place in the running machine. Sign out and in for desktop settings.
 
@@ -100,6 +101,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - KDE compares a drive's number (UUID) in small letters, but Windows' drives have capital ones. Kup never found the drive until `vatayana-backup` wrote it down in small letters.
 - A key is only taken off an encrypted disk after another one has been tried and opens it. `disk-password` does that; don't call `cryptsetup luksKillSlot` elsewhere.
 - After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
+- In a udev rule, `SUBSYSTEMS!="usb"` is true for USB devices too, because one of their parents is always something else. Only `==` works there.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 

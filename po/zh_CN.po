@@ -1099,6 +1099,9 @@ msgstr "Windows+方向键"
 msgid "Windows+D or M"
 msgstr "Windows+D 或 M"
 
+msgid "Windows+S or Q"
+msgstr "Windows+S 或 Q"
+
 msgid "Windows+1, 2, 3…"
 msgstr "Windows+1、2、3…"
 

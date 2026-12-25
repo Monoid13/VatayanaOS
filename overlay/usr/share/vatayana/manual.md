@@ -94,6 +94,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Pin an app:** right-click it in the Start menu.
 - **Right-click Start** for Task Manager, Settings, Files and a few more.
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right.
+- **Three fingers on a touchpad:** swipe up to see all windows, and down to go back or show the desktop.
 - **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
 - **Write a quick note:** open **Text Editor**.
 - **Type without a keyboard:** open **On-Screen Keyboard**. It works with a mouse or a touchscreen, and there's a button for it on the sign-in and lock screens too.
@@ -131,6 +132,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 | Alt+Tab | Switch windows |
 | Windows+E | Files |
 | Windows+I | Settings |
+| Windows+S, or Windows+Q | Search |
 | Windows+L | Lock the screen |
 | Windows+D | Show the desktop |
 | Windows+V | Things you copied earlier |
@@ -145,7 +147,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 ## Files
 
 - **Files** is where your documents, pictures and downloads are. Your own folders are under **Home**.
-- **USB sticks** appear on the left when you plug them in. Press the eject button beside the name before you pull one out.
+- **USB sticks** appear on the left when you plug them in. Press the eject button beside the name before you pull one out. When a copy says it's finished, the last bit may still be on its way.
 - **Deleted files** go to the Recycle Bin. Right-click a file there to put it back.
 - **OneDrive:** open **OneDrive in Files** from the Start menu and sign in. You get a OneDrive folder that any app can use.
 
@@ -236,6 +238,7 @@ An encrypted computer asks for a **disk password** at every start. Without it, n
 | **The screen is black or garbled with the USB stick** | Start from it again and choose **Vatayana (safe graphics)**. |
 | **No Wi-Fi at all** | Connect a cable, or share your phone's internet over USB. Then open **Drivers** from the Start menu, and install what it suggests. |
 | **An NVIDIA graphics card is slow** | Open **Drivers** from the Start menu, and choose the recommended NVIDIA driver. |
+| **Some letters type numbers** | On a small laptop, they double as a number pad. Press Num Lock, often together with Fn. To keep it off, open **Settings → Keyboard → NumLock on startup** and choose **Turn off**. |
 | **No sound** | Click the speaker on the taskbar and choose another output. |
 | **The printer isn't found** | Switch it on and connect it to the same Wi-Fi. Then open **Settings**, search for **Printers**, and press **Add Printer**. |
 | **An update broke something** | Open **Restore Points** and go back to one from before. If Vatayana's own parts are the problem, open **Updates** and press **Go back**. That version won't come back by itself, but the next one will be installed as usual. To get it back after all, open **Updates** again and press **Install**. |

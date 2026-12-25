@@ -1099,6 +1099,9 @@ msgstr "Windows+Pfeiltasten"
 msgid "Windows+D or M"
 msgstr "Windows+D oder M"
 
+msgid "Windows+S or Q"
+msgstr "Windows+S oder Q"
+
 msgid "Windows+1, 2, 3…"
 msgstr "Windows+1, 2, 3…"
 

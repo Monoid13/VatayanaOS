@@ -1,3 +1,7 @@
 # On a touchpad, the page follows your fingers, as on Windows. A mouse wheel works as it always did.
 [Libinput][Defaults][Touchpad]
 NaturalScroll=true
+
+# The number pad types numbers from the start, on the sign-in and lock screens too. (0 means on.)
+[Keyboard]
+NumLock=0

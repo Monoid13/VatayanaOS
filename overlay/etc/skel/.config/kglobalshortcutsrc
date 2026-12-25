@@ -41,7 +41,10 @@ Window Quick Tile Right=Meta+Right,Meta+Right,Quick Tile Window to the Right
 Window Quick Tile Top=none,Meta+Up,Quick Tile Window to the Top
 Window Quick Tile Bottom=none,Meta+Down,Quick Tile Window to the Bottom
 
+# Windows+S and Windows+Q open the Start menu too: that's where the search is.
 [plasmashell]
+activate application launcher=Meta\tAlt+F1\tMeta+S\tMeta+Q,Meta\tAlt+F1,Activate Application Launcher
+manage activities=none,Meta+Q,Show Activity Switcher
 next activity=none,Meta+A,Walk through activities
 
 [KDE Keyboard Layout Switcher]

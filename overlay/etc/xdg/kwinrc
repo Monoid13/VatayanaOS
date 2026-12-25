@@ -31,3 +31,5 @@ Mode=DarkLight
 [Plugins]
 wobblywindowsEnabled=false
 translucencyEnabled=false
+# Three fingers up on a touchpad shows all windows, and down shows the desktop. See /usr/share/kwin/scripts.
+vatayana-gesturesEnabled=true

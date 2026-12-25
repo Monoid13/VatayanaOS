@@ -1099,6 +1099,9 @@ msgstr "Windows+Flechas"
 msgid "Windows+D or M"
 msgstr "Windows+D o M"
 
+msgid "Windows+S or Q"
+msgstr "Windows+S o Q"
+
 msgid "Windows+1, 2, 3…"
 msgstr "Windows+1, 2, 3…"
 

@@ -94,6 +94,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - **Eine App anheften:** Klicken Sie sie im Startmenü mit der rechten Maustaste an.
 - **Rechtsklick auf Start** zeigt Task-Manager, Einstellungen, Dateien und ein paar weitere.
 - **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts.
+- **Drei Finger auf dem Touchpad:** Streichen Sie nach oben, um alle Fenster zu sehen, und nach unten, um zurückzugehen oder den Desktop anzuzeigen.
 - **Den Bildschirm fotografieren:** Drücken Sie Druck und ziehen Sie einen Rahmen. Das Bild kann gleich eingefügt werden und wird auch unter **Bilder → Bildschirmfotos** gespeichert. Dieselbe App, **Snipping Tool**, nimmt den Bildschirm als Video auf.
 - **Eine kurze Notiz schreiben:** Öffnen Sie **Texteditor**.
 - **Ohne Tastatur schreiben:** Öffnen Sie **Bildschirmtastatur**. Sie funktioniert mit Maus oder Touchscreen. Auch auf dem Anmelde- und dem Sperrbildschirm gibt es einen Knopf dafür.
@@ -131,6 +132,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 | Alt+Tab | Fenster wechseln |
 | Windows+E | Dateien |
 | Windows+I | Einstellungen |
+| Windows+S, oder Windows+Q | Suchen |
 | Windows+L | Bildschirm sperren |
 | Windows+D | Desktop anzeigen |
 | Windows+V | Was Sie vorher kopiert haben |
@@ -145,7 +147,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 ## Dateien
 
 - In **Dateien** sind Ihre Dokumente, Bilder und Downloads. Ihre eigenen Ordner stehen unter **Persönlicher Ordner**.
-- **USB-Sticks** erscheinen links, wenn Sie sie einstecken. Drücken Sie den Auswerfen-Knopf neben dem Namen, bevor Sie einen abziehen.
+- **USB-Sticks** erscheinen links, wenn Sie sie einstecken. Drücken Sie den Auswerfen-Knopf neben dem Namen, bevor Sie einen abziehen. Auch wenn das Kopieren fertig ist, kann der letzte Rest noch unterwegs sein.
 - **Gelöschte Dateien** kommen in den Papierkorb. Klicken Sie dort eine Datei mit der rechten Maustaste an, um sie zurückzulegen.
 - **OneDrive:** Öffnen Sie **OneDrive in Dateien** im Startmenü und melden Sie sich an. Sie bekommen einen OneDrive-Ordner, den jede App benutzen kann.
 
@@ -236,6 +238,7 @@ Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpass
 | **Mit dem USB-Stick bleibt der Bildschirm schwarz oder ist verzerrt** | Starten Sie noch einmal davon und wählen Sie **Vatayana (safe graphics)**. |
 | **Gar kein WLAN** | Schließen Sie ein Kabel an, oder teilen Sie das Internet Ihres Handys über USB. Öffnen Sie dann **Treiber** im Startmenü und installieren Sie, was es vorschlägt. |
 | **Eine NVIDIA-Grafikkarte ist langsam** | Öffnen Sie **Treiber** im Startmenü und wählen Sie den empfohlenen NVIDIA-Treiber. |
+| **Manche Buchstaben schreiben Zahlen** | Auf kleinen Laptops sind sie zugleich ein Ziffernblock. Drücken Sie Num, oft zusammen mit Fn. Damit es aus bleibt, wählen Sie unter **Einstellungen → Tastatur → Zahlenblock beim Plasma-Start** die Option **Ausschalten**. |
 | **Kein Ton** | Klicken Sie auf den Lautsprecher in der Taskleiste und wählen Sie einen anderen Ausgang. |
 | **Der Drucker wird nicht gefunden** | Schalten Sie ihn ein und verbinden Sie ihn mit demselben WLAN. Öffnen Sie dann **Einstellungen**, suchen Sie nach **Drucker** und drücken Sie **Drucker hinzufügen**. |
 | **Ein Update hat etwas kaputt gemacht** | Öffnen Sie **Wiederherstellungspunkte** und kehren Sie zu einem von vorher zurück. Liegt es an Vatayanas eigenen Teilen, öffnen Sie **Updates** und drücken Sie **Zurückkehren**. Diese Version kommt nicht von selbst wieder, aber die nächste wird wie gewohnt installiert. Möchten Sie sie doch wieder, öffnen Sie noch einmal **Updates** und drücken Sie **Installieren**. |

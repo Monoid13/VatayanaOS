@@ -121,4 +121,10 @@ none "nobody can sign in over the network" "$(ls "$ROOT/usr/sbin/sshd" 2>/dev/nu
 none "no account comes with a password" "$(awk -F: '$2 !~ /^[!*]/ { print $1 }' "$ROOT/etc/shadow")"
 none "nothing runs as the administrator without a password" "$(grep -rs '^[^#]*NOPASSWD' "$ROOT/etc/sudoers" "$ROOT/etc/sudoers.d"; grep -ls '<allow_[a-z]*>yes' "$ROOT"/usr/share/polkit-1/actions/org.vatayana.*.policy | grep -v windows-beside)"
 none "all software sources are checked for their signature" "$(grep -rsiE '^[^#]*(trusted *[=:] *yes|allow-(insecure|weak)[^ ]* *[=:] *yes|AllowUnauthenticated.*(true|1))' "$ROOT/etc/apt")"
+[ -e "$ROOT/usr/lib/udev/rules.d/91-vatayana-usb.rules" ] && [ -x "$ROOT/usr/bin/findmnt" ] && [ -x "$ROOT/usr/bin/lsblk" ] && [ -x "$ROOT/usr/bin/xargs" ]; check "a copy to a USB drive isn't called finished long before it is" $?
+grep -q '^NumLock=0$' "$ROOT/etc/xdg/kcminputrc"; check "the number pad types numbers from the start" $?
+grep -q '^activate application launcher=.*Meta+S.*Meta+Q,' "$ROOT/etc/skel/.config/kglobalshortcutsrc"; check "Windows+S and Windows+Q open the search" $?
+swipes=$ROOT/usr/share/kwin/scripts/vatayana-gestures
+grep -q '^vatayana-gesturesEnabled=true$' "$ROOT/etc/xdg/kwinrc" && [ -e "$swipes/metadata.json" ] && [ -e "$swipes/contents/ui/main.qml" ] &&
+    grep -qa SwipeGestureHandler "$ROOT"/usr/lib/x86_64-linux-gnu/libkwin.so.6; check "three fingers on a touchpad show the windows or the desktop" $?
 exit $bad

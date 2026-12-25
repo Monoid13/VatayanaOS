@@ -36,6 +36,7 @@ KEYS = [
     ("Windows+I", "Settings"), ("Windows+1, 2, 3…", "Open that app on the taskbar"),
     ("Windows+R", "Run"), ("Windows+arrows", "Snap the window"),
     ("Windows+L", "Lock"), ("Windows+D or M", "Show the desktop"),
+    ("Windows+S or Q", "Search"),
     ("Windows+V", "Clipboard history"), ("Windows+P", "Second screen"),
     ("Windows+.", "Emoji"), ("Ctrl+Shift+Esc", "Task Manager"),
     ("Print Screen", "Picture of part of the screen"), ("Windows+Print Screen", "Picture of the whole screen"),
