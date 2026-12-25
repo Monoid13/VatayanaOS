@@ -141,7 +141,49 @@ class OddInput(unittest.TestCase):
                 window.ask(ann)
             self.assertEqual((len(asked), len(self.told)), (1, 0 if enough else 1))
 
+    def test_copying_in_two_windows(self):
+        """Both would use the same name for the file they're halfway through, and one could end up with the other's contents."""
+        ann, it = self.person({"Documents/a.txt": "a"}), self.load("from-windows")
+        first, second, third = it.FromWindows(), it.FromWindows(), it.FromWindows()
+        files = it.look_over(ann)[0]
+        with patch.object(it.Copying, "start", lambda _job: None):
+            first.copy(ann, files, 0, 0)
+            second.copy(ann, files, 0, 0)
+            self.assertIsNone(second.job)
+            self.assertEqual(len(self.told), 1)
+            first.finished(0, 0)
+            third.copy(ann, files, 0, 0)
+            self.assertIsNotNone(third.job)
+            third.finished(0, 0)
+
+    def test_a_name_that_is_not_proper_text(self):
+        """Windows allows half an emoji in a file's name, and older drives have names in another writing."""
+        ann = self.person({"Documents/a.txt": "a"})
+        names = [os.fsencode(ann / "Documents") + b"/" + name for name in (b"caf\xe9.txt", b"cut \xed\xa0\xbd.txt", b"\xe9" * 100 + b".txt")]
+        for name in names:
+            Path(os.fsdecode(name)).write_text("b")
+        it, asked = self.load("from-windows"), []
+        window = it.FromWindows()
+        self.addCleanup(window.close)
+        with patch.object(QMessageBox, "exec", lambda _box: asked.append(1)):
+            window.ask(ann)
+        self.assertEqual(len(asked), 1)
+        window.show_page(it.words(os.fsdecode(names[0])))           # as in the list of what couldn't be read
+        for _again in range(2):
+            job = self.copy(it, ann)
+            self.assertEqual((job.copied, job.failed), (4, []))
+            self.assertEqual({os.path.basename(name) for name in names} | {b"a.txt"}, set(os.listdir(os.fsencode(self.home / "Documents"))))
+
     # Sign-in options
+
+    def test_a_pin_that_was_not_saved(self):
+        """126 means the question for the password was closed. Anything else must be said."""
+        it = self.load("sign-in")
+        window = it.SignIn()
+        for code, told in ((126, []), (127, ["Something unexpected went wrong."])):
+            with patch.object(it.subprocess, "run", lambda *_a, code=code, **_k: subprocess.CompletedProcess([], code, "", "Error executing command\n\nNot authorized\n")):
+                window.send("1379")
+            self.assertEqual(self.told, told)
 
     def test_a_pin_on_a_full_disk(self):
         it = self.load("sign-in")
@@ -150,6 +192,26 @@ class OddInput(unittest.TestCase):
             with patch.object(it.subprocess, "run", lambda *_a, said=said, **_k: subprocess.CompletedProcess([], 1, "", said)):
                 window.send("1379")
             self.assertEqual(self.told.pop(), told.strip())
+
+    # Updates
+
+    def test_updating_that_does_not_begin(self):
+        it = self.load("updates")
+        helpers = self.home / "bin"
+        helpers.mkdir()
+        nothing = lambda *_a, **_k: subprocess.CompletedProcess([], 1, "", "")  # noqa: E731
+        with patch.object(it.subprocess, "run", nothing), patch.object(it.Updates, "tell_why", lambda _window: None), \
+                patch.dict(os.environ, PATH=f"{helpers}:{os.environ['PATH']}"):
+            window = it.Updates()
+            self.addCleanup(window.close)
+            for code, told in ((126, 0), (1, 1), (127, 2)):             # 126: they closed the question for the password
+                (helpers / "pkexec").write_text(f"#!/bin/sh\nexit {code}\n")
+                (helpers / "pkexec").chmod(0o755)
+                window.begin()
+                self.assertTrue(window.job.waitForFinished(10000))
+                app.processEvents()
+                self.assertEqual(len(self.told), told, code)
+                self.assertTrue(window.go.isEnabled())
 
     # Office on this computer
 
@@ -232,6 +294,71 @@ class OddInput(unittest.TestCase):
         for code, said in ((126, "needs your password"), (127, "needs your password"), (1, "couldn't be started")):
             with patch.object(it, "box", lambda *_a, code=code, **_k: subprocess.CompletedProcess([], code, "", "x")), self.assertRaisesRegex(it.Trouble, said):
                 it.must("start")
+
+    def test_office_that_does_not_do_as_told(self):
+        it = self.load("local-office")
+        window = it.Window()
+        self.addCleanup(window.close)
+        for code, told in ((0, 1), (126, 1), (1, 2)):               # the first one is the question
+            self.told.clear()
+            with patch.object(it, "box", lambda *_a, code=code, **_k: subprocess.CompletedProcess([], code, "", "docker: no")):
+                window.turn_off()
+            self.assertEqual(len(self.told), told, code)
+            self.assertIsNone(QApplication.overrideCursor())
+        self.told.clear()
+        with patch.object(it, "report", lambda: open("/dev/full/x", "w")):
+            window.save_report()
+        self.assertEqual(len(self.told), 1)
+        self.assertIsNone(QApplication.overrideCursor())
+
+    def test_all_buttons_fit(self):
+        """In German they are long, and the page doesn't scroll sideways."""
+        it = self.load("local-office")
+        long = {"Watch Windows": "Windows ansehen", "Office is installed": "Office ist installiert", "Try again": "Erneut versuchen",
+                "Cancel and remove": "Abbrechen und entfernen", "Save a report": "Bericht speichern"}
+        with patch.object(it, "_", lambda text: long.get(text, text)), patch.object(it.Setup, "start", lambda _job: None):
+            window = it.Window()
+            window.begin()
+            window.show()
+            for button in (window.fixed, window.again, window.cancel, window.report):
+                button.show()
+            app.processEvents()
+            area = window.pages.currentWidget()
+            self.assertLessEqual(area.widget().minimumSizeHint().width(), area.viewport().width())
+            window.close()
+
+    # Languages
+
+    def languages(self):
+        it = self.load("languages")
+        it.typing.LIST = HERE / "overlay/usr/share/vatayana/languages"
+        it.RECORD = self.home / "languages.json"
+        window = it.Languages()
+        self.addCleanup(window.close)
+        return it, window
+
+    def test_a_way_of_typing_that_cannot_be_installed(self):
+        """Only half of the lists of packages came through."""
+        it, window = self.languages()
+        nothing, some = ({"packages": x, "missing": x, "download": 1} for x in ([], ["x"]))
+        parts = {"words": some, "typing": nothing, "spelling": nothing, "pictures": some, "fonts": nothing}
+        window.ask = lambda _code: {"parts": parts, "lists": True, "shared": False, "added": None}
+        window.show_search()
+        for kind in (it.QLineEdit, it.QListWidget):             # for a screen reader
+            self.assertTrue(window.findChildren(kind)[-1].accessibleName())
+        window.show_choice("zh_TW")
+        self.assertEqual(set(window.boxes), {"words", "pictures"})
+
+    def test_a_language_that_cannot_be_removed(self):
+        """Without an answer from the helper it isn't removed, so nobody says so."""
+        it, window = self.languages()
+        it.RECORD.write_text(json.dumps({"languages": {"it": ["words"]}, "added": ["x"]}))
+        window.ask = lambda _code: None
+        window.remove("it")
+        self.assertEqual(len(self.told), 2)
+        self.assertEqual(window.news, "")
+        window.remove("fr")                     # nothing was installed for this one
+        self.assertIn("was removed", window.news)
 
     # Backup
 

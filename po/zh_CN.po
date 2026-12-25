@@ -637,6 +637,9 @@ msgstr "Windows 在准备好之前停止了。“保存报告”会显示它最�
 msgid "Windows couldn't be removed."
 msgstr "无法移除 Windows。"
 
+msgid "Windows couldn't be turned off."
+msgstr "无法关闭 Windows。"
+
 msgid "There's already a folder called OneDrive with files in it. Rename it first, then try again."
 msgstr "已经有一个名为 OneDrive 的文件夹，里面有文件。请先将其重命名，然后重试。"
 
@@ -2049,6 +2052,9 @@ msgstr "你停止了复制。重新开始即可复制其余文件：已在这里
 
 msgid "Stop copying?"
 msgstr "要停止复制吗？"
+
+msgid "Files are already being copied in another window. Wait until it's done."
+msgstr "另一个窗口正在复制文件。请等它完成。"
 
 msgid "Windows drive"
 msgstr "Windows 驱动器"

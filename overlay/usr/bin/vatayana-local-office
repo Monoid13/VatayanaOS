@@ -437,7 +437,7 @@ class Window(QWidget):
         self.report.hide()
         self.report.clicked.connect(self.save_report)
         self.bar = bar
-        self.show_page(page(self.title, self.about, bar, row(self.watch, self.fixed, self.again, self.cancel, self.report),
+        self.show_page(page(self.title, self.about, bar, row(self.watch, self.fixed), row(self.again, self.cancel, self.report),
                             words("You can close this window once Windows is installing. It carries on by itself as long as the "
                                   "computer stays on. Open this again to see how it's going.")))
         self.job = Setup(iso, product)
@@ -464,8 +464,15 @@ class Window(QWidget):
 
     def save_report(self):
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        file = meanwhile(self, report)          # it may wait for the password
+        file = None
+        try:
+            file = meanwhile(self, report)      # it may wait for the password
+        except OSError as error:                # a full disk, for example
+            problem = str(error)
         QApplication.restoreOverrideCursor()
+        if not file:
+            QMessageBox.warning(self, "Office", _("Something unexpected went wrong.") + "\n\n" + problem)
+            return
         QMessageBox.information(self, "Office", _("The report is on your desktop: {file}").format(file=file.name))
 
     def office_is_there(self):
@@ -503,8 +510,10 @@ class Window(QWidget):
         if QMessageBox.question(self, "Office", _("Have you saved your documents? Office will close.")) != QMessageBox.StandardButton.Yes:
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        meanwhile(self, lambda: box("stop"))
+        result = meanwhile(self, lambda: box("stop"))
         QApplication.restoreOverrideCursor()
+        if result.returncode not in (0, 126):       # 126: they changed their mind
+            QMessageBox.warning(self, "Office", _("Windows couldn't be turned off.") + "\n\n" + result.stderr.strip()[-600:])
 
     def remove(self):
         if QMessageBox.question(self, "Office", _("Remove this Windows, with Office and everything saved inside it?\n\n"

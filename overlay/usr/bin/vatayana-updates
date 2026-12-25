@@ -193,6 +193,8 @@ class Updates(QWidget):
             if code == 0:
                 self.waiting, self.begun = None, time.monotonic()
                 self.look()
+            elif code != 126:                   # 126: they changed their mind
+                QMessageBox.warning(self, _("Updates"), _("Something unexpected went wrong."))
         self.go.setEnabled(False)
         self.job.finished.connect(finished)
         self.job.start("pkexec", ["/usr/libexec/vatayana/update-everything"])

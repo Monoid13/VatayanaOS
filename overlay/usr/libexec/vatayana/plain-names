@@ -13,8 +13,9 @@ mkdir -p "$to"
 while IFS='|' read -r app name zh es fr de words; do
     original=$from/$app.desktop
     if [ ! -f "$original" ]; then
-        [ "${1:-}" = install ] || continue          # someone took the app off
-        echo "No $original to rename" >&2; exit 1
+        if [ "${1:-}" = install ]; then echo "No $original to rename" >&2; exit 1; fi
+        rm -f "$to/$app.desktop"                    # someone took the app off
+        continue
     fi
     old=$(sed -n 's/^Name=//p' "$original" | head -n 1)
     awk -v name="$name" -v names="[zh_CN]=$zh|[es]=$es|[fr]=$fr|[de]=$de" -v words="$old;$words" '
@@ -72,7 +73,7 @@ NAMES
 # Tools for experts and leftovers from Kubuntu. They still work, but don't crowd the Start menu.
 while read -r app; do
     original=$from/$app.desktop
-    [ -f "$original" ] || continue
+    [ -f "$original" ] || { rm -f "$to/$app.desktop"; continue; }
     awk '/^NoDisplay=/ { next } { print } $0 == "[Desktop Entry]" { print "NoDisplay=true" }' "$original" > "$to/.$app.new"
     chmod 644 "$to/.$app.new"
     mv "$to/.$app.new" "$to/$app.desktop"

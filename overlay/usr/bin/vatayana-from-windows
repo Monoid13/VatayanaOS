@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Copies someone's files and bookmarks from a Windows drive. The drive is opened only to read, and nothing here is overwritten."""
+import fcntl
 import html
 import json
 import os
@@ -106,10 +107,11 @@ def look_over(person):
 def fitting(name, more=""):
     """The name with `more` before its ending, no longer than Linux allows. Chinese letters count three times."""
     stem, ending = os.path.splitext(name)
-    if len(ending.encode()) > 40:
+    if len(os.fsencode(ending)) > 40:
         stem, ending = name, ""
-    room = 255 - len((more + ending).encode())
-    return stem.encode()[:room].decode(errors="ignore") + more + ending
+    while len(os.fsencode(stem + more + ending)) > 255:     # some names from Windows aren't proper text, so encode() would fail
+        stem = stem[:-1]
+    return stem + more + ending
 
 
 def the_same(one, other):
@@ -355,6 +357,13 @@ class FromWindows(QWidget):
         return _("Some files or folders belong to OneDrive, and only OneDrive can open them. Get those with OneDrive in Files, or from onedrive.com.")
 
     def copy(self, person, files, online, unreadable):
+        # Two windows would mix up the files they're halfway through.
+        self.only = open(Path(os.environ.get("XDG_RUNTIME_DIR") or Path.home(), ".vatayana-from-windows"), "w")
+        try:
+            fcntl.flock(self.only, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            QMessageBox.information(self, _("Files from Windows"), _("Files are already being copied in another window. Wait until it's done."))
+            return
         bar = QProgressBar(maximum=1000)
         stop = QPushButton(_("Stop"))
         self.job = Copying(person, files)
@@ -370,6 +379,7 @@ class FromWindows(QWidget):
         self.job.stop = True
 
     def finished(self, online, unreadable):
+        self.only.close()
         self.awake.stdin.close()
         self.awake.wait()
         job, self.job = self.job, None

@@ -637,6 +637,9 @@ msgstr "Windows s'est arrêté avant d'être prêt. « Enregistrer un rapport »
 msgid "Windows couldn't be removed."
 msgstr "Windows n'a pas pu être supprimé."
 
+msgid "Windows couldn't be turned off."
+msgstr "Windows n'a pas pu être éteint."
+
 msgid "There's already a folder called OneDrive with files in it. Rename it first, then try again."
 msgstr "Il y a déjà un dossier OneDrive qui contient des fichiers. Renommez-le d'abord, puis réessayez."
 
@@ -2049,6 +2052,9 @@ msgstr "Vous avez arrêté la copie. Recommencez pour copier le reste : ce qui e
 
 msgid "Stop copying?"
 msgstr "Arrêter la copie ?"
+
+msgid "Files are already being copied in another window. Wait until it's done."
+msgstr "Des fichiers sont déjà en cours de copie dans une autre fenêtre. Attendez que ce soit terminé."
 
 msgid "Windows drive"
 msgstr "Disque Windows"

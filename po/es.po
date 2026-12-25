@@ -637,6 +637,9 @@ msgstr "Windows se detuvo antes de estar listo. «Guardar un informe» muestra l
 msgid "Windows couldn't be removed."
 msgstr "No se pudo quitar Windows."
 
+msgid "Windows couldn't be turned off."
+msgstr "No se pudo apagar Windows."
+
 msgid "There's already a folder called OneDrive with files in it. Rename it first, then try again."
 msgstr "Ya hay una carpeta llamada OneDrive con archivos dentro. Cámbiale el nombre e inténtalo de nuevo."
 
@@ -2049,6 +2052,9 @@ msgstr "Lo has detenido. Empieza de nuevo para copiar el resto: lo que ya está 
 
 msgid "Stop copying?"
 msgstr "¿Dejar de copiar?"
+
+msgid "Files are already being copied in another window. Wait until it's done."
+msgstr "Ya se están copiando archivos en otra ventana. Espera a que termine."
 
 msgid "Windows drive"
 msgstr "Unidad de Windows"

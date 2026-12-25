@@ -637,6 +637,9 @@ msgstr "Windows wurde beendet, bevor es bereit war. „Bericht speichern“ zeig
 msgid "Windows couldn't be removed."
 msgstr "Windows konnte nicht entfernt werden."
 
+msgid "Windows couldn't be turned off."
+msgstr "Windows konnte nicht ausgeschaltet werden."
+
 msgid "There's already a folder called OneDrive with files in it. Rename it first, then try again."
 msgstr "Es gibt schon einen Ordner namens OneDrive mit Dateien darin. Benennen Sie ihn zuerst um und versuchen Sie es erneut."
 
@@ -2049,6 +2052,9 @@ msgstr "Sie haben es angehalten. Starten Sie es noch einmal, um den Rest zu kopi
 
 msgid "Stop copying?"
 msgstr "Kopieren anhalten?"
+
+msgid "Files are already being copied in another window. Wait until it's done."
+msgstr "In einem anderen Fenster werden schon Dateien kopiert. Warten Sie, bis es fertig ist."
 
 msgid "Windows drive"
 msgstr "Windows-Laufwerk"

@@ -69,6 +69,14 @@ class PlainNames(unittest.TestCase):
         self.assertFalse((self.top / "to/org.kde.kolourpaint.desktop").exists())
         self.assertTrue((self.top / "to/org.kde.dolphin.desktop").exists())
 
+    def test_an_app_taken_off_later(self):
+        """Its entry goes too, or the Start menu would keep one that does nothing."""
+        self.run_it("install")
+        (self.top / "from/org.kde.kamoso.desktop").unlink()
+        self.assertEqual(self.run_it().returncode, 0)
+        self.assertFalse((self.top / "to/org.kde.kamoso.desktop").exists())
+        self.assertTrue((self.top / "to/org.kde.dolphin.desktop").exists())
+
     def test_kcalc_is_only_hidden_once(self):
         there, copy, ours = (self.top / x for x in ("from/org.kde.kcalc.desktop", "to/org.kde.kcalc.desktop", "from/vatayana-calculator.desktop"))
         ours.write_text((OVERLAY / "usr/share/applications/vatayana-calculator.desktop").read_text())
