@@ -440,11 +440,11 @@ class Menu(Computer):
     def test_otherwise_it_stays_hidden(self):
         text = self.menu("set timeout=0\n")
         self.assertNotIn("set timeout=10", text)
-        self.assertIn("set timeout=2", text)
+        self.assertIn("set timeout=1", text)
 
     def test_no_file_no_waiting(self):
         result = subprocess.run(["sh", ROOT / "overlay/etc/grub.d/31_vatayana"], capture_output=True, text=True, timeout=10)
-        self.assertIn("set timeout=2", result.stdout)
+        self.assertIn("set timeout=1", result.stdout)
 
 
 if __name__ == "__main__":

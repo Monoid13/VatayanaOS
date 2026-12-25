@@ -1,6 +1,6 @@
 [Unit]
 Description=Get on with a Windows on the same computer
-After=local-fs.target dbus.socket
+After=local-fs.target dbus.socket display-manager.service
 
 [Service]
 Type=oneshot

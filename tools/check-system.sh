@@ -255,4 +255,11 @@ every=$ROOT/usr/share/plasma/layout-templates/org.vatayana.everyscreen
 grep -q '"KPackageStructure": "Plasma/LayoutTemplate"' "$every/metadata.json" && [ -s "$every/contents/layout.js" ] && grep -q "loadTemplate('org.vatayana.everyscreen')" "$keys/contents/ui/main.qml" &&
     grep -q 'name="pinnedWith"' "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml" && ! grep -qs EveryScreen "$ROOT/etc/xdg/vatayanarc"; check "a taskbar on every screen can be chosen, and isn't at first" $?
 none "the firewall has no way in at first" "$(grep -hs '^### tuple' "$ROOT/etc/ufw/user.rules" "$ROOT/etc/ufw/user6.rules")"
+# A quicker start. The first compares ours with systemd's own file, in case that changes one day.
+ours=$ROOT/etc/systemd/system/systemd-user-sessions.service
+[ "$(grep -v '^#' "$ours" | grep .)" = "$(grep -v '^#' "$ROOT/usr/lib/systemd/system/systemd-user-sessions.service" | grep . | sed '/^After=/s/ network\.target//')" ]; check "the sign-in screen doesn't wait for the network" $?
+none "no helper starts for nothing" "$(for u in rsyslog lm-sensors e2scrub_reap; do ls "$ROOT/etc/systemd/system/multi-user.target.wants/$u.service" 2>/dev/null; done)"
+inside=$(chroot "$ROOT" lsinitramfs "/boot/$(ls "$ROOT/boot" | grep '^initrd.img-' | tail -1)" 2>/dev/null)
+none "the start-up file has all it needs to open a disk, and no network drivers" "$(for part in nvme/host/nvme.ko ata/ahci.ko usb/storage/uas.ko usb/storage/usb-storage.ko pci/controller/vmd.ko md/dm-crypt.ko mmc/host/sdhci-pci.ko sbin/cryptsetup askpass \
+    drivers/hid/usbhid/usbhid.ko watermark.png; do echo "$inside" | grep -q "$part" || grep -q "/$part" "$ROOT"/lib/modules/*/modules.builtin || echo "missing: $part"; done; echo "$inside" | grep -m3 'drivers/net/ethernet/.*\.ko')"
 exit $bad
