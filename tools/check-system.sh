@@ -40,6 +40,7 @@ units=$ROOT/usr/lib/systemd/user
 none "the helpers for phones and alarms start when they're wanted" "$(for pair in "org.kde.kdeconnect.daemon org.kde.kdeconnect" "org.kde.kclockd-autostart org.kde.kclockd"; do file=${pair% *}
     [ -e "$ROOT/etc/xdg/autostart/$file.desktop" ] && ! grep -q '^X-systemd-skip=true' "$ROOT/etc/xdg/autostart/$file.desktop" &&
     grep -q '^Condition' "$units/app-$(echo "$file" | sed 's/-/\\x2d/g')@autostart.service.d/50-vatayana.conf" && grep -q '^Exec=' "$ROOT/usr/share/dbus-1/services/${pair#* }.service" || echo "$file"; done)"
+grep -qx '    export QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000 ;;' "$ROOT/etc/xdg/plasma-workspace/env/vatayana-lighter.sh" && LC_ALL=C grep -qa QT_WAYLAND_FRAME_CALLBACK_TIMEOUT "$lib/libQt6WaylandClient.so.6"; check "the desktop isn't drawn non-stop without a graphics card" $?
 none "slower computers get lighter settings" "$(for f in etc/xdg/plasma-workspace/env/vatayana-lighter.sh usr/share/vatayana/lighter/effects/kdeglobals usr/share/vatayana/lighter/effects/kwinrc usr/share/vatayana/lighter/still/kdeglobals; do [ -e "$ROOT/$f" ] || echo "$f"; done)"
 lib=$ROOT/usr/lib/x86_64-linux-gnu
 LC_ALL=C grep -qa AnimationDurationFactor "$lib/libkwin.so.6" && [ -e "$lib/qt6/plugins/kwin/effects/configs/kwin_blur_config.so" ]; check "KDE still knows those settings" $?

@@ -64,6 +64,8 @@ class Lighter(Folder):
             self.assertNotIn("vatayana_", out.stdout)
             found = re.search("^XDG_CONFIG_DIRS=(.*)", out.stdout, re.M)
             found = found[1].split(":") if found else []
+            # Without a graphics card, Qt waits longer for a picture before it takes a window for hidden. Nowhere else.
+            self.assertEqual("QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000" in out.stdout.splitlines(), any(x.endswith("/still") for x in found))
         for folder in found:
             if "vatayana" in folder:
                 self.assertTrue((OVERLAY / folder[1:]).is_dir(), folder)
