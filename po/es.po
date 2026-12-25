@@ -3363,3 +3363,21 @@ msgstr "No se pudo cambiar la barra de tareas. Cierra la sesión, vuelve a entra
 
 msgid "The text couldn't be read, because something went wrong: {problem}"
 msgstr "No se pudo leer el texto porque algo salió mal: {problem}"
+
+msgid "Taskbar"
+msgstr "Barra de tareas"
+
+msgid "Start it again"
+msgstr "Iniciar de nuevo"
+
+msgid "The taskbar and the desktop stopped working. Your open programs are still there."
+msgstr "La barra de tareas y el escritorio han dejado de funcionar. Tus programas abiertos siguen ahí."
+
+msgid "Open again"
+msgstr "Abrir de nuevo"
+
+msgid "{program} closed unexpectedly"
+msgstr "{program} se cerró inesperadamente"
+
+msgid "What happened is noted on this computer. Nothing was sent to anyone."
+msgstr "Lo ocurrido queda anotado en este equipo. No se ha enviado nada a nadie."

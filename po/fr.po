@@ -3363,3 +3363,21 @@ msgstr "La barre des tâches n'a pas pu être changée. Déconnectez-vous, recon
 
 msgid "The text couldn't be read, because something went wrong: {problem}"
 msgstr "Le texte n'a pas pu être lu, car un problème est survenu : {problem}"
+
+msgid "Taskbar"
+msgstr "Barre des tâches"
+
+msgid "Start it again"
+msgstr "Redémarrer"
+
+msgid "The taskbar and the desktop stopped working. Your open programs are still there."
+msgstr "La barre des tâches et le bureau ont cessé de fonctionner. Vos programmes ouverts sont toujours là."
+
+msgid "Open again"
+msgstr "Rouvrir"
+
+msgid "{program} closed unexpectedly"
+msgstr "{program} s'est fermé de façon inattendue"
+
+msgid "What happened is noted on this computer. Nothing was sent to anyone."
+msgstr "Ce qui s'est passé est noté sur cet ordinateur. Rien n'a été envoyé à personne."

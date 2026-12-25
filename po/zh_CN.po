@@ -3363,3 +3363,21 @@ msgstr "无法更改任务栏。请注销并重新登录，然后再试一次。
 
 msgid "The text couldn't be read, because something went wrong: {problem}"
 msgstr "无法读取文字，因为出了问题：{problem}"
+
+msgid "Taskbar"
+msgstr "任务栏"
+
+msgid "Start it again"
+msgstr "重新启动"
+
+msgid "The taskbar and the desktop stopped working. Your open programs are still there."
+msgstr "任务栏和桌面已停止工作。您打开的程序仍在运行。"
+
+msgid "Open again"
+msgstr "重新打开"
+
+msgid "{program} closed unexpectedly"
+msgstr "{program} 意外关闭"
+
+msgid "What happened is noted on this computer. Nothing was sent to anyone."
+msgstr "发生的情况已记录在这台电脑上，没有发送给任何人。"
