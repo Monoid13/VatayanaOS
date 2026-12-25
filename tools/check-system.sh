@@ -124,6 +124,8 @@ has "Windows beside Vatayana is noticed" etc/systemd/system/multi-user.target.wa
 grep -q '^ntfs_drivers=ntfs$' "$ROOT/etc/udisks2/mount_options.conf"; check "a sleeping Windows is only opened to read" $?
 grep -q '^/usr/libexec/vatayana/before-install ' "$ROOT/usr/bin/calamares-launch-normal"; check "the installer looks at Windows first" $?
 grep -q '^QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000 QT_QUICK_BACKEND=software calamares$' "$ROOT/usr/bin/calamares-launch-normal" && grep -q '^GreeterEnvironment=.*QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000' "$ROOT/etc/sddm.conf.d/zz-vatayana.conf"; check "the installer and the sign-in screen don't draw non-stop" $?
+grep -q "target_env_call(\['locale-gen', '--keep-existing'\])" "$ROOT/usr/lib/x86_64-linux-gnu/calamares/modules/localecfg/main.py" && grep -q -- '--keep-existing)' "$ROOT/usr/sbin/locale-gen" &&
+    [ -s "$ROOT/usr/lib/locale/locale-archive" ]; check "the installer keeps the languages that are ready" $?
 grep -q '^grubInstall: "/usr/libexec/vatayana/start-up-files"' "$ROOT/etc/calamares/modules/bootloader.conf" && grep -q '^installEFIFallback: false' "$ROOT/etc/calamares/modules/bootloader.conf"; check "external drives get their own start-up files" $?
 [ -n "$(find "$ROOT"/usr/lib/modules/*/kernel/drivers/pci/controller -name 'vmd.ko*' 2>/dev/null)" ]; check "disks behind Intel VMD can be seen" $?
 grep -q '^GRUB_DISABLE_OS_PROBER=false' "$ROOT/etc/default/grub.d/50-vatayana.cfg" && [ -x "$ROOT/usr/bin/os-prober" ] && [ -x "$ROOT/usr/bin/efibootmgr" ]; check "the start-up menu looks for Windows" $?

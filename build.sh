@@ -139,6 +139,9 @@ EOF
 echo '    - "-/usr/libexec/vatayana/trim-encrypted"' >> root/etc/calamares/modules/shellprocess_fixconkeys_part2.conf
 sed -i '/^showDonateUrl/d; s/requiredStorage:.*/requiredStorage:    25/; s/requiredRam:.*/requiredRam:        2/' \
     root/etc/calamares/modules/welcome.conf
+# The languages in the image are ready to use. The installer only needs to make the chosen one if it's missing, not all 53 again.
+sed -i "s/target_env_call(\['locale-gen'\])/target_env_call(['locale-gen', '--keep-existing'])/" \
+    root/usr/lib/x86_64-linux-gnu/calamares/modules/localecfg/main.py
 # No "Debug" button, and only one installer at a time however often it's clicked. First it says what could go wrong
 # with Windows. Only a "Not now" there (3) keeps the installer from opening, never a mistake in our check.
 # Without a graphics chip, the installer would draw its window non-stop, and copy far slower. See sddm.conf.d/zz-vatayana.conf.
