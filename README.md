@@ -64,60 +64,6 @@ Take that version after all:
 sudo vatayana-update --again
 ```
 
-## For developers
-
-[AGENTS.md](AGENTS.md) explains the folders, testing and debugging. Translations are in `po/`.
-
-### Building the ISO
-
-You need Docker and 30 GB of space.
-
-```bash
-docker build -t vatayana-builder .
-```
-
-```bash
-docker run --rm --cap-add SYS_ADMIN --security-opt apparmor=unconfined -v "$PWD":/vatayana vatayana-builder
-```
-
-To run the tests without building it:
-
-```bash
-tools/test-docker.sh
-```
-
-### Publishing an update
-
-1. Raise the number in `overlay/usr/share/vatayana/version`.
-2. On GitHub, open **Actions, Build and release, Run workflow**, and approve it when asked.
-
-### The signing key
-
-Needed once, before the first release. On Windows, in **PowerShell**:
-
-1. Make the key. Press Enter twice when it asks for a passphrase.
-
-   ```
-   ssh-keygen -t ed25519 -C vatayana-updates -f "$HOME\vatayana-update-key"
-   ```
-
-2. Copy the public half, and save it on GitHub as `overlay/usr/share/vatayana/update-key.pub`.
-
-   ```
-   "vatayana " + (Get-Content "$HOME\vatayana-update-key.pub") | Set-Clipboard
-   ```
-
-3. In **Settings, Environments**, make one named `release`. Add yourself under **Required reviewers**, leave **Prevent self-review** off, and allow only the branch `main`.
-4. Copy the private half, and paste it there as a secret named `UPDATE_SIGNING_KEY`. **Never show it to anyone.**
-
-   ```
-   Get-Content -Raw "$HOME\vatayana-update-key" | Set-Clipboard
-   ```
-
-5. Move the file `vatayana-update-key` to a USB stick, and clear the clipboard with **Windows+V, Clear all**. Without this key, nobody's computer can get another update.
-
-**To change the key,** add the new public half as a second line in `update-key.pub`, and publish updates with the old key for some months. Then put the new key in the secret and remove the old line. If the old key was stolen, do this within days.
-
 ## Credits
 
 [Kubuntu](https://kubuntu.org), [KDE Plasma](https://kde.org/plasma-desktop/), [Wine](https://www.winehq.org), [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) icons, [Inter](https://rsms.me/inter/), [rclone](https://rclone.org), [WinApps](https://github.com/winapps-org/winapps) and [dockur/windows](https://github.com/dockur/windows).
