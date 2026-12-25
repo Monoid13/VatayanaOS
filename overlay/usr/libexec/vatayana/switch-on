@@ -20,6 +20,9 @@ if [ -e /usr/share/pam-configs/fprintd ]; then DEBIAN_FRONTEND=noninteractive pa
 for kind in odt ods odp odg; do
     dpkg-divert --quiet --local --rename --divert "/usr/share/templates/.soffice.$kind.desktop" --add "/usr/share/templates/soffice.$kind.desktop"
 done
+# Python works out what the apps share only once, instead of each time one opens. It compares the contents, so an old
+# answer is never used after an update. Without it, everything still works.
+python3 -I -m compileall -q --invalidation-mode checked-hash /usr/share/vatayana && sync -f /usr/share/vatayana || true
 # The kinds of files that Vatayana adds (/usr/share/mime/packages/vatayana.xml).
 update-mime-database /usr/share/mime
 # Last, because it comes from Ubuntu and may not be there yet if the internet was down.

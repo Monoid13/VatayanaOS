@@ -284,6 +284,33 @@ class PublicWifi(unittest.TestCase):
         self.assertNotIn("[Event/CaptivePortal]", text)
 
 
+class SharedPython(unittest.TestCase):
+    def test_a_changed_file_is_never_ignored(self):
+        """switch-on works out Python files ahead. After an update, or something odd, the file itself still counts."""
+        line = next(x for x in (OVERLAY / "usr/libexec/vatayana/switch-on").read_text().splitlines() if "compileall" in x)
+        with tempfile.TemporaryDirectory() as top:
+            file, line = Path(top, "part.py"), line.replace("/usr/share/vatayana", top)
+
+            def says():
+                return subprocess.run([sys.executable, "-I", "-B", "-c", f"import sys; sys.path.insert(0, {top!r}); import part; print(part.x)"],
+                                      capture_output=True, text=True, check=True).stdout.strip()
+            file.write_text("x = 1\n")
+            when = file.stat()
+            subprocess.run(["sh", "-euc", line], check=True)
+            ready, = Path(top, "__pycache__").iterdir()
+            self.assertEqual(says(), "1")
+            file.write_text("x = 2\n")                      # just as long, and as old
+            os.utime(file, ns=(when.st_atime_ns, when.st_mtime_ns))
+            self.assertEqual(says(), "2")
+            for odd in (b"", b"\0" * 5000):                 # after a power cut
+                ready.write_bytes(odd)
+                self.assertEqual(says(), "2")
+            subprocess.run(["sh", "-euc", line], check=True)
+            self.assertGreater(len(ready.read_bytes().strip(b"\0")), 16)
+            file.write_text("x = (\n")                      # a mistake doesn't keep the rest of switch-on from being done
+            self.assertEqual(subprocess.run(["sh", "-euc", line + "\necho more"], capture_output=True, text=True).stdout.splitlines()[-1], "more")
+
+
 class ForgottenPassword(unittest.TestCase):
     """The line in the recovery menu, with a pretend whiptail and passwd, and pretend accounts."""
 

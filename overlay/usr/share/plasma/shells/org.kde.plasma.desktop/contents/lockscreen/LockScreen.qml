@@ -149,11 +149,16 @@ Item {
 
         property date now: new Date()
         Timer { interval: 1000; running: true; repeat: true; onTriggered: cover.now = new Date() }
-        layer.enabled: true
-        layer.effect: DropShadow { radius: 14; samples: 29; color: "#80000000"; verticalOffset: 1 }
+        // The shadows are only as big as what they belong to, and made again only when that changes. Over the whole
+        // screen, one took most of the time for each picture.
+        component Shadow: DropShadow { radius: 14; samples: 29; color: "#80000000"; verticalOffset: 1; cached: true }
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.13
+            y: Math.round(parent.height * 0.13) - padding
+            padding: 30
+            width: Math.ceil(implicitWidth); height: Math.ceil(implicitHeight)      // whole pixels keep it sharp
+            layer.enabled: true
+            layer.effect: Shadow {}
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatTime(cover.now, /ap/i.test(Qt.locale().timeFormat(Locale.ShortFormat)) ? "h:mm ap" : "HH:mm").replace(/[^0-9:]/g, "")
@@ -167,13 +172,20 @@ Item {
                 font { pixelSize: Math.round(root.height * 0.032); weight: Font.Medium }
             }
         }
-        Loader {    // what's playing, with pause and skip
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 60 }
-            width: 420; height: item ? item.implicitHeight : 0
-            active: typeof config === "undefined" || config.showMediaControls !== false
-            source: "MediaControls.qml"
-            Kirigami.Theme.inherit: false       // white on the picture, with light colours too
-            Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+        Item {      // what's playing, with pause and skip
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 30 }
+            width: 480; height: Math.ceil(music.height) + 60
+            layer.enabled: music.item !== null && music.item.visible
+            layer.effect: Shadow {}
+            Loader {
+                id: music
+                anchors.centerIn: parent
+                width: 420; height: item ? item.implicitHeight : 0
+                active: typeof config === "undefined" || config.showMediaControls !== false
+                source: "MediaControls.qml"
+                Kirigami.Theme.inherit: false       // white on the picture, with light colours too
+                Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+            }
         }
     }
     Item {

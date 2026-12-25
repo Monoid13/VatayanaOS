@@ -31,11 +31,18 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
     app.processEvents()
     assert not window.grab().isNull()
     if suffix == "welcome":
+        assert set(window.unmade) == set(range(1, 7))           # the others wait until they're looked at
+        elsewhere = module[cls]("safety")                       # the first page hasn't been made here
+        elsewhere.show()
+        QCoreApplication.sendEvent(elsewhere, QEvent(QEvent.Type.WindowActivate))
+        assert elsewhere.pages.currentIndex() == 5 and 0 in elsewhere.unmade
+        elsewhere.close()
         for name in window.PAGES:
             window.go(name)()
             app.processEvents()
             assert window.pages.currentIndex() == window.PAGES.index(name)
             assert not window.grab().isNull()
+        assert not window.unmade and window.pages.count() == 7
         # The first steps get their ticks, and only then.
         table = module["Welcome"].tick_steps.__globals__
         done = {"FirstSteps": set()}
