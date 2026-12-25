@@ -16,8 +16,8 @@ for vatayana_name in $vatayana_light; do
     XDG_CONFIG_DIRS=/usr/share/vatayana/lighter/$vatayana_name:${XDG_CONFIG_DIRS:-/etc/xdg}
     export XDG_CONFIG_DIRS
 done
-# There, one picture can take over 0.1 seconds. Qt then takes the window for hidden, sees that it isn't, and draws everything
-# again: the desktop could stay black for ten minutes. Only there: elsewhere, it would hold up a window that's really hidden.
+# There, one picture can take over 0.1 seconds. Qt then takes a window for hidden, sees that it isn't, and draws everything
+# again, for ever. The desktop has this on every computer: see plasma-plasmashell.service.d.
 case $vatayana_light in *still*)
     export QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000 ;;
 esac
