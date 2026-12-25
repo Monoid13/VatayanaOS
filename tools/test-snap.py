@@ -36,7 +36,7 @@ QtObject {
     property bool onAllDesktops; property bool deleted; property bool minimized; property bool fullScreen; property bool maximized
     property bool normalWindow: true; property bool wantsInput: true; property bool skipTaskbar; property bool skipSwitcher
     property bool moveable: true; property bool resizeable: true; property bool move; property bool resize; property bool hidden
-    property bool notification; property bool criticalNotification; property bool inputMethod; property rect frameGeometry
+    property bool notification; property bool criticalNotification; property bool inputMethod; property bool dock; property rect frameGeometry
     signal requestedTileChanged(); signal interactiveMoveResizeStarted(); signal interactiveMoveResizeFinished(); signal closed()
 }""",
     "org/kde/kwin/Workspace.qml": """pragma Singleton
@@ -328,6 +328,27 @@ class Snapping(unittest.TestCase):
         self.shown()
         self.js("K.shut(c)")
         self.assertEqual(self.shown(), ["B"])
+
+    def test_a_taskbar_that_hides_itself(self):
+        """It would come out behind the previews."""
+        self.js("var bar = K.open({dock: true, normalWindow: false}); K.put(a, s.left)")
+        self.assertIsNotNone(self.shown())
+        self.js("bar.hidden = true")
+        self.assertIsNotNone(self.shown())
+        self.js("bar.hidden = false")
+        self.assertIsNone(self.shown())
+
+    def test_nothing_piles_up(self):
+        def all_windows():
+            return len([w for w in self.app.allWindows() if isinstance(w, QQuickWindow)])
+        before = all_windows()
+        for _ in range(20):
+            self.js("K.put(a, a.tile === s.left ? s.right : s.left)")
+            self.wait(0.3)
+        self.assertIsNotNone(self.now())
+        self.js("K.put(a, null)")
+        self.wait(0.3)
+        self.assertEqual(all_windows(), before)
 
     def test_when_not(self):
         for change in ("K.overview = true", "a.fullScreen = true", "K.open({notification: true, frameGeometry: Qt.rect(1500, 800, 400, 200)})",

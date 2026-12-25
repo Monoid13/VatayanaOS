@@ -13,6 +13,7 @@ Item {
     property var snapped: null      // the window the previews are for
     property var free: null         // the tile they fill
     property var choice: []
+    property var bars: []           // taskbars that could slide in below the previews
     property var previews: null
     property var panel: null
 
@@ -33,7 +34,7 @@ Item {
             panel.destroy();
             panel = null;
         }
-        snapped = null; free = null; choice = [];
+        snapped = null; free = null; choice = []; bars = [];
     }
     // Windows that go back to their tiles by themselves do so in the same moment as one of these signals.
     function disturbed() {
@@ -69,7 +70,7 @@ Item {
             console.warn(previews.errorString());
             return;
         }
-        snapped = w; free = tile; choice = found;
+        snapped = w; free = tile; choice = found; bars = windows.filter(x => x.dock);
         panel = previews.createObject(holder, { x: r.x, y: r.y, width: r.width, height: r.height, windows: Qt.binding(() => assist.choice) });
         if (panel) panel.visible = true;
     }
@@ -123,6 +124,14 @@ Item {
         function onMaximizedChanged() { assist.close(); }
         function onFullScreenChanged() { assist.close(); }
         function onClosed() { assist.close(); }
+    }
+    Instantiator {      // a taskbar that hides itself would come out behind the previews
+        model: assist.bars
+        delegate: Connections {
+            required property var modelData
+            target: modelData
+            function onHiddenChanged() { if (!modelData.hidden) Qt.callLater(assist.close); }
+        }
     }
     QtObject { id: holder }     // Qt never shows a window whose parent is an item without a window
     Timer {             // the snapped window is drawn first
