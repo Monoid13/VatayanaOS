@@ -111,6 +111,11 @@ if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa h
     echo "The installer's software page has changed: look at it again." >&2; exit 1
 fi
 
+# Ubuntu's copy of the installer reads this setting the wrong way round: with "false" it only warns, and lets someone
+# finish without any password. If they put that right one day, "true" asks for a good password just the same.
+users=/etc/calamares/modules/users.conf
+sed -i 's/^allowWeakPasswordsDefault: false$/allowWeakPasswordsDefault: true/; s/^\( *\)- badwords=linux$/&\n\1- dictcheck=0/' "$users"      # a word with digits is fine
+
 echo "-- Plain names for the everyday apps"
 /usr/libexec/vatayana/plain-names install
 
