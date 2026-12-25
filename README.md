@@ -1,4 +1,4 @@
-![Vatayana](overlay/etc/calamares/branding/vatayana/welcome.png)
+![VatayanaOS. Vatayana (वातायन) is Sanskrit for "window"](overlay/etc/calamares/branding/vatayana/welcome.png)
 
 Ubuntu that looks and works like Windows. It's built on **Kubuntu 26.04 LTS**, with a golden, magical look of its own.
 

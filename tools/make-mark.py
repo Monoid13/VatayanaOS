@@ -5,7 +5,7 @@ with lotus flowers under it.
 Run from the top folder:  python3 tools/make-mark.py [folder for a try-out]
 
 Each part is a shape with a height. The light is worked out from the slopes, as on real metal, and the view through the
-window is Vatayana's own wallpaper, with blue water. Needs numpy, scipy, Pillow and rsvg-convert.
+window is Vatayana's own wallpaper, with blue water. Needs numpy, scipy, Pillow, rsvg-convert, and the fonts Inter and Noto Sans Devanagari.
 """
 import base64, io, math, subprocess, sys
 from pathlib import Path
@@ -318,9 +318,12 @@ if len(sys.argv) == 1:          # the installer, and the start-up screen
     smaller(big, 160).save(branding / "logo.png", optimize=True)
     smaller(big, 180).save("overlay/usr/share/plymouth/themes/vatayana/watermark.png", optimize=True)
     sea = Image.open(SEA).convert("RGB").resize((1280, 720), Image.LANCZOS).crop((240, 220, 1040, 520)).point(lambda v: int(v * .62)).convert("RGBA")
-    words = subprocess.run(["rsvg-convert"], capture_output=True, check=True, input=b"""<svg xmlns="http://www.w3.org/2000/svg" width="800" height="300">
-        <g fill="#fff" font-family="Inter"><text x="262" y="150" font-size="62" font-weight="600">Vatayana</text>
-        <text x="265" y="190" font-size="22">A familiar desktop, with a new view</text></g></svg>""").stdout
+    words = subprocess.run(["rsvg-convert"], capture_output=True, check=True, input="""<svg xmlns="http://www.w3.org/2000/svg" width="800" height="300">
+        <filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+        <text x="262" y="152" font-family="Inter" font-size="62" font-weight="600" fill="#1c0f00" fill-opacity=".75" filter="url(#soft)">VatayanaOS</text>
+        <g fill="#fff" font-family="Inter"><text x="262" y="150" font-size="62" font-weight="600">Vatayana<tspan fill="#1f8cf2">OS</tspan></text>
+        <text x="265" y="190" font-size="22">A familiar desktop, with a new view</text></g>
+        <text x="265" y="268" font-family="Inter, Noto Sans Devanagari" font-size="15.500" fill="#ffe9b8">Vatayana (वातायन): Sanskrit for “window” (vāta: wind, ayana: path)</text></svg>""".encode()).stdout
     sea.alpha_composite(Image.open(io.BytesIO(words)).convert("RGBA"))
     sea.alpha_composite(smaller(big, 190), (48, 55))
     sea.convert("RGB").save(branding / "welcome.png", optimize=True)
