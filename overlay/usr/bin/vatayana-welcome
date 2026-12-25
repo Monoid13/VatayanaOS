@@ -473,6 +473,7 @@ class Welcome(QWidget):
         look = "VatayanaDark" if dark else "VatayanaLight"
         used = setting("kdeglobals", "General", "ColorScheme", "VatayanaLight")
         subprocess.run(["plasma-apply-colorscheme", look + "2" if used == look else look], capture_output=True)
+        subprocess.run(["plasma-apply-desktoptheme", "vatayana-dark" if dark else "vatayana"], capture_output=True)      # the taskbar's picture
         save("kwinrc", "org.kde.kdecoration2", "theme", "__aurorae__svg__" + look)
         subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)
 

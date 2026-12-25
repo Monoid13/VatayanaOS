@@ -23,7 +23,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `po/` | German, Spanish, French and Simplified Chinese |
 | `tools/` | Checks, drawing tools, and `vm.py`, which drives a virtual machine |
 
-Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
+Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`), the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
 
 ## Quick checks, without a build
 
@@ -117,6 +117,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - Qt never shows a QML `Window` whose parent is an `Item` without a window. Give it a `QtObject` as its parent.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
+- The taskbar has two pictures, one per mode: the styles `vatayana` and `vatayana-dark`. Whatever switches between light and dark must switch them as well.
 
 ## Not tried yet
 

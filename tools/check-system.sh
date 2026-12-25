@@ -104,6 +104,8 @@ sea=$ROOT/usr/share/plasma/wallpapers/org.vatayana.sea/contents/ui
 none "the sea can move" "$(for f in "$sea/main.qml" "$sea/sea.frag.qsb" "$sea/waves.png" "$ROOT/usr/share/wallpapers/Vatayana/contents/images_dark/3840x2160.jpg" "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma5support/dataengine/plasma_engine_powermanagement.so" "$ROOT/usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/plasma/plasma5support/qmldir"; do [ -s "$f" ] || echo "$f"; done)"
 has "the window frames are there" usr/share/aurorae/themes/VatayanaDark/decoration.svg
 has "the taskbar style is there" usr/share/plasma/desktoptheme/vatayana/widgets/panel-background.svg
+none "Firefox has Vatayana's picture" "$(grep -qx Icon=firefox "$ROOT/usr/share/applications/firefox_firefox.desktop" 2>/dev/null || echo "not in its entry")"
+has "dark mode has a taskbar of its own" usr/share/plasma/desktoptheme/vatayana-dark/widgets/panel-background.svg
 has "the sign-in screen is there" usr/share/sddm/themes/vatayana/Main.qml
 grep -q '^\[Colors:Window\]' "$ROOT/etc/xdg/kdeglobals"; check "programs know the colours" $?
 grep -q '^Icon=firefox$' "$ROOT/usr/local/share/applications/firefox_firefox.desktop"; check "Firefox always has its picture" $?

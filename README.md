@@ -1,3 +1,5 @@
+![Vatayana](overlay/etc/calamares/branding/vatayana/welcome.png)
+
 # Vatayana
 
 Ubuntu that looks and works like Windows. It's built on **Kubuntu 26.04 LTS**, with its own icons, wallpaper and settings.

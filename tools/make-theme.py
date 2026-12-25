@@ -5,7 +5,7 @@ Run from the top folder:  tools/make-theme.py <BreezeLight.colors> <BreezeDark.c
 
 Everything is cut into nine tiles (corners, edges, middle), so it stretches to any size and stays sharp.
 """
-import json, math, os, re, sys
+import base64, json, math, os, re, sys
 
 SHARE = "overlay/usr/share"
 LOOKS = {
@@ -24,16 +24,17 @@ def write(path, text):
 
 
 def svg(body, w, h):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{STYLE}{body}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{STYLE}{body}</svg>\n'
 
 
 class Sheet:
     """Puts tiles on a page, with space between them."""
     def __init__(self):
-        self.body, self.y = [], 4
+        self.body, self.y, self.w = [], 4, 500
 
     def tile(self, name, x, w, h, inner):
         """`inner` is drawn from 0,0. A clear box fixes the tile's exact size."""
+        self.w = max(self.w, x + w)
         self.body.append(f'<g id="{name}" transform="translate({x} {self.y})">'
                          f'<rect width="{w}" height="{h}" fill="#000" fill-opacity="0"/>{inner}</g>')
 
@@ -41,7 +42,7 @@ class Sheet:
         self.y += by + 6
 
     def save(self, path):
-        write(path, svg("\n".join(self.body), 500, self.y))
+        write(path, svg("\n".join(self.body), self.w, self.y))
 
 
 def paint(colour, alpha):
@@ -146,28 +147,25 @@ def popup_shadow(sheet, depth, r, strength):
     hints(sheet, "shadow-", top=depth, bottom=depth, left=depth, right=depth)
 
 
-def plasma_theme():
-    base = f"{SHARE}/plasma/desktoptheme/vatayana"
+def plasma_theme(ident, shown, time):
+    base = f"{SHARE}/plasma/desktoptheme/{ident}"
     write(base + "/metadata.json", json.dumps({"KPlugin": {
-        "Authors": [{"Name": "Vatayana"}], "Category": "", "Description": "Frosted taskbar and rounded pop-ups",
-        "EnabledByDefault": True, "Id": "vatayana", "License": "LGPL", "Name": "Vatayana", "Version": "1.0"},
+        "Authors": [{"Name": "Vatayana"}], "Category": "", "Description": "A golden world on the taskbar, and rounded pop-ups with a golden edge",
+        "EnabledByDefault": True, "Id": ident, "License": "LGPL", "Name": shown, "Version": "1.0"},
         "X-Plasma-API": "5.0"}, indent=4) + "\n")
     write(base + "/plasmarc", "[Wallpaper]\ndefaultWallpaperTheme=Vatayana\ndefaultFileSuffix=.jpg\ndefaultWidth=1920\ndefaultHeight=1080\n\n"
           "[ContrastEffect]\nenabled=true\ncontrast=0.9\nintensity=1.05\nsaturation=1.7\n\n[AdaptiveTransparency]\nenabled=false\n")
 
     # The see-through versions are for when the desktop can blur what's behind, the "opaque" ones for when it can't.
-    for folder, bar, popup in (("", .85, .975), ("opaque/", 1, 1)):
+    picture = base64.b64encode(open(f"tools/taskbar-{time}.jpg", "rb").read()).decode()
+    for folder, bar, popup in (("", .96, .975), ("opaque/", 1, 1)):
+        # The taskbar is a picture (tools/make-taskbar.cpp). It's repeated, not stretched, and its two ends fit together.
+        # A thin veil, golden by day and dark by night, calms it, so that the apps and the clock stand out.
         s = Sheet()
-        for tile, x, w, h, line in (("topleft", 0, 4, 4, 1), ("top", 10, 16, 4, 1), ("topright", 32, 4, 4, 1)):
-            s.tile(tile, x, w, h, f'<rect width="{w}" height="{h}" {paint("Background", bar)}/><rect width="{w}" height="1" {paint("Text", .1)}/>')
-        s.down(4)
-        for tile, x, w, h in (("left", 0, 4, 16), ("center", 10, 16, 16), ("right", 32, 4, 16)):
-            s.tile(tile, x, w, h, f'<rect width="{w}" height="{h}" {paint("Background", bar)}/>')
-        s.down(16)
-        for tile, x, w, h in (("bottomleft", 0, 4, 4), ("bottom", 10, 16, 4), ("bottomright", 32, 4, 4)):
-            s.tile(tile, x, w, h, f'<rect width="{w}" height="{h}" {paint("Background", bar)}/>')
-        s.down(4)
-        s.tile("hint-stretch-borders", 0, 4, 4, "")
+        s.tile("center", 0, 2560, 120, f'<image width="2560" height="120" preserveAspectRatio="none" opacity="{bar}" xlink:href="data:image/jpeg;base64,{picture}"/>'
+               f'<rect y="1.500" width="2560" height="118.500" {paint("#f8d483", .34) if time == "day" else paint("#0c1024", .16)}/>')
+        s.down(120)
+        s.tile("hint-tile-center", 0, 4, 4, "")
         s.down(4)
         hints(s, "", top=4, bottom=4, left=4, right=4)
         hints(s, "thick-", top=4, bottom=4, left=4, right=4)
@@ -175,7 +173,7 @@ def plasma_theme():
 
         for name, depth, strength, inner in (("dialogs/background", 22, .26, 8), ("widgets/tooltip", 10, .2, 6)):
             s = Sheet()
-            box(s, "", 8, "Background", popup, "Text", .16)
+            box(s, "", 8, "Background", popup, "#cf9226", .8)
             box(s, "mask", 8, "#000000", 1)
             s.tile("hint-stretch-borders", 0, 4, 4, "")
             s.down(4)
@@ -185,10 +183,10 @@ def plasma_theme():
 
     # Apps on the taskbar: a soft plate for the one in front, and a small mark under each one that's open.
     s = Sheet()
-    box(s, "normal", 5, "Text", 0, pill=("Text", .45, .2))
-    box(s, "minimized", 5, "Text", 0, pill=("Text", .45, .2))
-    box(s, "focus", 5, "Text", .09, pill=("Highlight", 1, .45))
-    box(s, "hover", 5, "Text", .07, pill=None)
+    box(s, "normal", 5, "Text", 0, pill=("Text", .6, .2))
+    box(s, "minimized", 5, "Text", 0, pill=("Text", .6, .2))
+    box(s, "focus", 5, "#ffffff", .46, pill=("#1f5bd0" if time == "day" else "#ffc94f", 1, .45))
+    box(s, "hover", 5, "#ffffff", .24, pill=None)
     box(s, "attention", 5, "NeutralText", .28, pill=("NeutralText", 1, .45))
     box(s, "progress", 5, "Highlight", .35)
     s.tile("hint-stretch-borders", 0, 4, 4, "")
@@ -374,7 +372,8 @@ def colours(look, breeze):
 
 if len(sys.argv) != 3:
     sys.exit(__doc__)
-plasma_theme()
+plasma_theme("vatayana", "Vatayana", "day")                 # with light mode
+plasma_theme("vatayana-dark", "Vatayana Dark", "night")     # with dark mode
 for look, source in zip(("Light", "Dark"), sys.argv[1:]):
     window_frame(look, LOOKS[look])
     colours(look, source)
