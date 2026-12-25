@@ -7,6 +7,14 @@ Results count only for the build named here. Mark each line **passed**, **failed
 - **Builds before it:** commit ad9c943 (B), commit 08afb2c (A). Results marked A or B were seen there, and not yet again on C. Everything ran in a slow, emulated virtual machine.
 - **Before it:** the automatic tests, `tools/test-docker.sh`, and `tools/check-system.sh` on the unpacked system.
 
+## Build F, 25 December 2026
+
+Commit e1d66e6, SHA-256 `1eb09c298d5863d6adfd7e06a688fefedd27656098ce983d448bc2cefee9f6ec`. `check-system.sh`: 177 passed, 0 failed. New: **Algebra** in the calculator.
+
+- **Started from the ISO** with UEFI and Secure Boot: the desktop is complete and nothing crashed. Firefox's service started without being stopped halfway, as in build E. `snapd.seeded` still gave up waiting for it on so slow a machine.
+- **Algebra** there: an equation typed with a symbol's key was solved, with its graph, and the groups of symbols change.
+- `test-algebra.py` checks the rest without a screen: known answers, solutions put back into their equations, the example of every symbol in two ways to write numbers, odd and random input, and questions that take too long.
+
 ## Build E, 25 December 2026
 
 Commit e9ab455, SHA-256 `b0d2a3549e7b90999e9c5b2379fe33f147824aed7cb9afab1f7f53a99bb7be7c`. `check-system.sh`: 176 passed, 0 failed. New: a faster start, clearer icons, and a ring around the Start button.
