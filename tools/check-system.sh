@@ -2,7 +2,7 @@
 # Checks an unpacked Vatayana system for mistakes and weak spots.
 # Usage: tools/check-system.sh <folder>     (build.sh runs this for you)
 set -u
-ROOT=$1
+ROOT=$(cd "$1" && pwd) || exit 1         # the whole path: some checks change to another folder
 bad=0
 check() { if [ "$2" = 0 ]; then echo "PASS: $1"; else echo "FAIL: $1"; bad=1; fi; }
 none() { [ -z "$2" ]; r=$?; check "$1" $r; [ $r = 0 ] || printf '%s\n' "$2" | head -5; }
