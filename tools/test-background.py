@@ -135,7 +135,7 @@ class WeeklyMessage(Folder):
     def tell(self, waiting=ORDINARY, answer="open", groups="ann sudo", held="", busy="inactive", kde="", look=0, told=None, updated=None, restart=False):
         for name, text in (("id", f'echo "{groups}"'), ("kreadconfig6", f'echo "{kde}"'), ("systemctl", f'echo {busy}'),
                            ("good-time", f'echo "{held}"; [ -z "{held}" ]'), ("apt-get", f"printf '%s' '{waiting}'; exit {look}"),
-                           ("notify-send", f'echo "$*" >> "{self.top}/said"; echo "{answer}"'), ("vatayana-updates", f'touch "{self.top}/opened"')):
+                           ("notify-send", f'echo "$*" >> "{self.top}/said"; echo "{answer}"'), ("kstart", f'[ "$*" = "--application vatayana-updates" ] && touch "{self.top}/opened"')):
             self.program(name, text + "\n")
         for name in ("said", "opened", "restart", "updated", "state/vatayana-told-updates"):
             (self.top / name).unlink(missing_ok=True)

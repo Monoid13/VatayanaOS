@@ -32,4 +32,5 @@ fi      # If apt can't even look, an update was cut off. Update now puts that ri
 mkdir -p "${told%/*}" && touch "$told" || exit 0        # or it would come back every few hours
 answer=$(notify-send -t 0 -a "$(t "Updates")" -i vatayana-updates -h string:desktop-entry:vatayana-updates \
     -A "default=$(t "Open Updates")" -A "open=$(t "Open Updates")" -- "$title" "$about") || exit 0
-[ -z "$answer" ] || exec vatayana-updates
+# As the taskbar does. Otherwise the App Store, opened from there, would be closed together with it.
+[ -z "$answer" ] || exec kstart --application vatayana-updates

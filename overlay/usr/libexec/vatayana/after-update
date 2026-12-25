@@ -48,6 +48,8 @@ if [ ! -e /var/lib/vatayana/sysstat-off ]; then
     fi
     touch /var/lib/vatayana/sysstat-off || failed=1
 fi
+# So that messages have their buttons at once.
+if aa-enabled -q 2>/dev/null; then apparmor_parser -r /etc/apparmor.d/notify-send || true; fi
 # An encrypted SSD hears which parts are empty.
 /usr/libexec/vatayana/trim-encrypted || failed=1
 

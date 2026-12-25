@@ -110,6 +110,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - Qt 6.10.2 can crash the taskbar on a slow computer while it cleans up memory. `vatayana-qml.sh` prevents it with `QV4_GC_TIMELIMIT=10000`. The often recommended `0` crashes in another place.
 - A black desktop for minutes after signing in, with `kwin_wayland` and `plasmashell` both busy: Qt gives up on a picture after 0.1 seconds and takes the window for hidden, and KDE loads the wallpaper from the beginning each time. `QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000` cures it: for the desktop everywhere (`plasma-plasmashell.service.d`), and for the sign-in screen, the installer and everything else without a graphics chip (`vatayana-lighter.sh`).
 - Ubuntu's AppArmor rules for `notify-send` leave out a message's buttons without a word. `overlay/etc/apparmor.d/local/notify-send` allows them. When a program does less than it should, look for `DENIED` in `journalctl -b`.
+- When a service ends, systemd closes everything it started, also in a new session. Start a program from one with `kstart --application <name>`.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 

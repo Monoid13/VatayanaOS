@@ -57,7 +57,7 @@ grep -q "^ExecStart=$notifier " "$kdes" && [ -x "$ROOT$notifier" ] && grep -q '^
     LC_ALL=C grep -qa UseUnattendedUpdates "$ROOT$notifier"; check "KDE's message about updates only comes to those who let it install them" $?
 [ -L "$ROOT/etc/systemd/user/timers.target.wants/vatayana-tell-updates.timer" ] && [ -e "$ROOT/usr/lib/systemd/user/vatayana-tell-updates.timer" ] &&
     grep -qx 'ExecStart=/usr/libexec/vatayana/tell-updates' "$ROOT/usr/lib/systemd/user/vatayana-tell-updates.service" && [ -x "$ROOT/usr/libexec/vatayana/tell-updates" ] &&
-    grep -q 'exec vatayana-updates$' "$ROOT/usr/libexec/vatayana/tell-updates" && [ -x "$ROOT/usr/bin/vatayana-updates" ] && [ -x "$ROOT/usr/bin/notify-send" ] &&
+    grep -q 'exec kstart --application vatayana-updates$' "$ROOT/usr/libexec/vatayana/tell-updates" && [ -x "$ROOT/usr/bin/kstart" ] && [ -e "$ROOT/usr/share/applications/vatayana-updates.desktop" ] && [ -x "$ROOT/usr/bin/vatayana-updates" ] && [ -x "$ROOT/usr/bin/notify-send" ] &&
     [ -x "$ROOT/usr/bin/kreadconfig6" ]; check "news of updates still shows, and opens Updates" $?
 # Without this, the taskbar can crash while it starts. The file says when it can go.
 env=$ROOT/etc/xdg/plasma-workspace/env/vatayana-qml.sh
