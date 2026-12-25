@@ -114,6 +114,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 - **Escribir sin teclado:** abre **Teclado en pantalla**. Funciona con ratón o con pantalla táctil, y también hay un botón para él en las pantallas de inicio de sesión y de bloqueo.
 - **Escribir en chino, japonés u otro idioma:** mira **Idiomas**, más abajo.
 - **Cambiar el aspecto:** abre **Bienvenida** y elige **Aspecto**. Hay tres diseños, claro y oscuro, y ocho colores. Si tienes dos pantallas o más, ahí está también **Barra de tareas en todas las pantallas**.
+- **Quitar o poner el agua en movimiento, las animaciones y los menús translúcidos:** abre **Configuración → Aspecto y estilo → Efectos gráficos**. Con la batería, el agua está quieta, a no ser que elijas otra cosa allí.
 - **Haz clic derecho** en el escritorio, la barra de tareas o un archivo para ver qué puedes hacer con él.
 
 ## Idiomas

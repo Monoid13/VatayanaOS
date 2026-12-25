@@ -114,6 +114,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Type without a keyboard:** open **On-Screen Keyboard**. It works with a mouse or a touchscreen, and there's a button for it on the sign-in and lock screens too.
 - **Type in Chinese, Japanese or another language:** see **Languages** below.
 - **Change the look:** open **Welcome** and choose **Look**. There are three layouts, light and dark, and eight colours. With two screens or more, **Taskbar on every screen** is there too.
+- **Stop or allow moving water, animations and see-through menus:** open **Settings → Appearance & Style → Graphics effects**. The water keeps still on battery, unless you choose otherwise there.
 - **Right-click** the desktop, the taskbar or a file to see what you can do with it.
 
 ## Languages

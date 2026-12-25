@@ -16,12 +16,14 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/usr/share/vatayana/lighter/` | Lighter settings for slower computers. `vatayana-lighter.sh` in `overlay/etc/xdg/plasma-workspace/env/` chooses among them |
 | `overlay/usr/share/plasma/` | Start menu (`plasmoids`), lock screen (`shells`), the three layouts (`look-and-feel`) |
 | `overlay/usr/share/sddm/themes/vatayana/` | Sign-in screen |
+| `tools/settings-pages/` | Shows eight of Vatayana's windows as pages inside Settings. After changing a page's name, description or translation, run `make.py` there again |
+| `overlay/usr/share/konsole/` | The Terminal's colours, tabs and font |
 | `overlay/etc/pam.d/` | Password, PIN and fingerprint. **A mistake here can lock people out** |
 | `customise.sh` | Runs inside the unpacked system during the build |
 | `po/` | German, Spanish, French and Simplified Chinese |
 | `tools/` | Checks, drawing tools, and `vm.py`, which drives a virtual machine |
 
-Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`).
+Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
 
 ## Quick checks, without a build
 
@@ -120,6 +122,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 
 - Any real computer, real Windows beside it, a real phone, or a real Microsoft account.
 - The "Build and release" button on GitHub.
+- The moving sea on a real graphics chip: how smooth it is, and how much power it takes.
 - Any laptop's special keys, and the Copilot key and mic light on real hardware.
 - **Teach a key** with a real laptop's special keys.
 - On screen: keeping the live system awake, opening `.iso` and `.url` files, letting a phone through the firewall, **New > Word document**, laptop scrolling, and the on-screen keyboard on the lock screen while typing Chinese.

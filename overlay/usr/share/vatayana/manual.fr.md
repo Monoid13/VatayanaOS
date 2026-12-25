@@ -114,6 +114,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 - **Écrire sans clavier :** ouvrez **Clavier à l'écran**. Il marche avec une souris ou un écran tactile, et il y a aussi un bouton pour lui sur les écrans de connexion et de verrouillage.
 - **Écrire en chinois, en japonais ou dans une autre langue :** voir **Langues**, plus bas.
 - **Changer l'apparence :** ouvrez **Bienvenue** et choisissez **Apparence**. Il y a trois dispositions, clair et sombre, et huit couleurs. Avec deux écrans ou plus, vous y trouvez aussi **Barre des tâches sur chaque écran**.
+- **Arrêter ou autoriser l'eau animée, les animations et les menus translucides :** ouvrez **Paramètres → Apparence & Style → Effets graphiques**. Sur batterie, l'eau reste immobile, sauf si vous en décidez autrement ici.
 - **Cliquez avec le bouton droit** sur le bureau, la barre des tâches ou un fichier pour voir ce que vous pouvez en faire.
 
 ## Langues

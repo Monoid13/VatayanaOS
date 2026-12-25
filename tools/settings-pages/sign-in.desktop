@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Sign-in options
+Comment=Use a PIN or a fingerprint instead of your password
+Icon=vatayana-sign-in
+Keywords=PIN;password;fingerprint;finger;login;lock;unlock;
+X-KDE-System-Settings-Parent-Category=security-privacy
+X-KDE-Weight=3

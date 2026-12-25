@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheck
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_typing import tell as kde_rereads  # noqa: E402
-from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, use_waves, waves, words  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 SEEN = CONFIG / "vatayana-welcome-seen"
@@ -58,7 +58,7 @@ WHERE = [
     ("C: and D:", "There are no drive letters. Other disks and USB sticks are on the left in Files.", ("dolphin",)),
     ("Recycle Bin", "On the desktop, and on the left in Files.", ("dolphin", "trash:/")),
     ("Add or remove programs", "App Store, under Installed.", ("plasma-discover", "--mode", "installed")),
-    ("Windows Update", "Updates. Most of them install by themselves.", ("vatayana-updates",)),
+    ("Windows Update", "Updates. Most of them install by themselves.", ("systemsettings", "vatayana_updates")),
     ("Windows Security", "The Safety page, on the left here.", ("safety",)),
     ("Device Manager", "Drivers. What's inside the computer is in System Information.", ("kubuntu-driver-manager",)),
     ("Disk Management", "Disks.", ("partitionmanager",)),
@@ -235,6 +235,15 @@ class Banner(QLabel):
         p.drawText(self.rect().adjusted(136, 52, -20, 0), Qt.AlignmentFlag.AlignVCenter, _("A familiar desktop, with a new view."))
 
 
+def column(*items):
+    whole = QWidget()
+    lines = QVBoxLayout(whole)
+    lines.setContentsMargins(0, 0, 0, 0)
+    for item in items:
+        lines.addWidget(item)
+    return whole
+
+
 class Welcome(QWidget):
     PAGES = ["welcome", "look", "office", "apps", "keyboard", "safety", "where"]
 
@@ -323,7 +332,7 @@ class Welcome(QWidget):
             self.step("look", "preferences-desktop-theme", "Make it yours", "Choose a layout, light or dark, and a colour.",
                       "Choose", self.go("look")),
             self.step("languages", "preferences-desktop-locale", "Add your languages", "Only if you also type in another language.",
-                      "Choose", lambda: start("vatayana-languages")),
+                      "Choose", lambda: start("systemsettings", "vatayana_languages")),
             self.step("apps", "plasmadiscover", "Get your apps", "Word, Excel and PowerPoint, the App Store, and Windows programs.",
                       "Browse", self.go("apps")),
         ]
@@ -406,13 +415,16 @@ class Welcome(QWidget):
         night = QCheckBox(_("Night light:\nwarmer colours after\nsunset, easier on the eyes"))
         night.setChecked(setting("kwinrc", "NightColor", "Active", "false") == "true")
         night.toggled.connect(self.use_night_light)
+        self.waves = QCheckBox(_("Moving water: the sea on your\ndesktop has waves. It keeps\nstill on battery."))
+        self.waves.setChecked(waves())
+        self.waves.clicked.connect(use_waves)
         self.every_screen = QCheckBox(_("Taskbar on every screen"))
         self.every_screen.setChecked(setting("vatayanarc", "Look", "EveryScreen", "false") == "true")
         self.every_screen.clicked.connect(self.use_every_screen)
         return page(heading("Layout"), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
                     row(*cards), self.every_screen,
                     words("For a computer with two screens or more. The notification area stays on the main one."),
-                    heading("Light or dark"), row(*modes, night), heading("Colour"), row(*swatches))
+                    heading("Light or dark"), row(*modes, column(night, self.waves)), heading("Colour"), row(*swatches))
 
     def use_layout(self, i):
         package = LAYOUTS[i][0]
@@ -521,7 +533,7 @@ class Welcome(QWidget):
                    "Press Windows+Shift+T and drag a box around words in a picture or video.", "Try it",
                    lambda: start("vatayana-copy-text")),
             action("vatayana-network", "Network", "Your connection, Wi-Fi, and help when the internet isn't working.", "Open",
-                   lambda: start("vatayana-network")),
+                   lambda: start("systemsettings", "vatayana_network")),
             action("spectacle", "Snipping Tool", "Press Print Screen or Windows+Shift+S and drag a box. The picture is copied, "
                    "ready to paste.", "Open", lambda: start("spectacle")),
             action("vatayana-recorder", "Record the screen", "Press Windows+Shift+R and drag a box. The same keys stop it.", "Start",
@@ -543,7 +555,7 @@ class Welcome(QWidget):
             heading("Keyboard"),
             action("preferences-desktop-locale", "Languages",
                    "Type in Chinese, Japanese and many others, or have the whole desktop in another language.", "Choose",
-                   lambda: start("vatayana-languages")),
+                   lambda: start("systemsettings", "vatayana_languages")),
             action("vatayana-keyboard", "On-screen keyboard", "Type with the mouse or a touchscreen. Windows+Ctrl+O.", "Open",
                    lambda: start("vatayana-keyboard")),
             action("preferences-desktop-accessibility", "Easier typing",
@@ -571,20 +583,20 @@ class Welcome(QWidget):
             action("vatayana-updates", "Updates: automatic" if updates and not live else "Updates",
                    "They start once you've installed Vatayana." if live else
                    "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
-                   lambda: start("vatayana-updates")),
+                   lambda: start("systemsettings", "vatayana_updates")),
             action("vatayana-sign-in", "Sign-in options", "Use a PIN or a fingerprint instead of your password.", "Choose",
-                   lambda: start("vatayana-sign-in")),
+                   lambda: start("systemsettings", "vatayana_sign_in")),
             action("vatayana-restore", "Restore points",
                    "If the disk has room, a copy of the system is saved every week. Go back to it if an update or a change goes wrong. "
                    "Your own files aren't touched.", "Open", lambda: start("timeshift-launcher")),
             action("vatayana-backup", "Back up your files",
                    "Copy them to a USB drive whenever it's plugged in, and get back what you deleted or changed.", "Open",
-                   lambda: start("vatayana-backup")),
+                   lambda: start("systemsettings", "vatayana_backup")),
             *([action("vatayana-windows", "Files from Windows", "Copy your documents, pictures and bookmarks from the Windows drive.", "Open",
                       lambda: start("vatayana-from-windows"))] if windows_files() and not live else []),
             action("security-high", "Encryption",
                    "Nobody can read this computer's files if it's lost or stolen. Change the disk password, make a recovery key, or "
-                   "lock a folder.", "Open", lambda: start("vatayana-encryption")),
+                   "lock a folder.", "Open", lambda: start("systemsettings", "vatayana_encryption")),
             action("plasmadiscover", "Get apps from the App Store",
                    "It's the safest place. Be careful with programs from websites, and with anything that asks for your password.",
                    None, None))

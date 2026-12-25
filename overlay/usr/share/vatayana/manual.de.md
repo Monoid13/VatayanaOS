@@ -114,6 +114,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - **Ohne Tastatur schreiben:** Öffnen Sie **Bildschirmtastatur**. Sie funktioniert mit Maus oder Touchscreen. Auch auf dem Anmelde- und dem Sperrbildschirm gibt es einen Knopf dafür.
 - **Chinesisch, Japanisch oder eine andere Sprache schreiben:** siehe **Sprachen** weiter unten.
 - **Das Aussehen ändern:** Öffnen Sie **Willkommen** und wählen Sie **Aussehen**. Es gibt drei Anordnungen, Hell und Dunkel und acht Farben. Bei zwei oder mehr Bildschirmen hilft dort auch **Taskleiste auf jedem Bildschirm**.
+- **Bewegtes Wasser, Animationen und durchscheinende Menüs aus- oder einschalten:** Öffnen Sie **Einstellungen → Erscheinungsbild & Stil → Grafikeffekte**. Im Akkubetrieb steht das Wasser still, außer Sie wählen es dort anders.
 - **Klicken Sie mit der rechten Maustaste** auf den Desktop, die Taskleiste oder eine Datei, um zu sehen, was Sie damit tun können.
 
 ## Sprachen

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Encryption
+Comment=Protect the files on this computer if it's lost or stolen
+Icon=security-high
+Keywords=BitLocker;encrypt;disk password;recovery key;vault;locked folder;device encryption;
+X-KDE-System-Settings-Parent-Category=security-privacy
+X-KDE-Weight=5

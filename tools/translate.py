@@ -17,7 +17,7 @@ from xml.sax.saxutils import escape, unescape
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email"]
+APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email", "graphics"]
 CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said"}
 TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE"}
 RETURNS = {"checks", "diagnose", "connections"}
@@ -57,7 +57,7 @@ def is_text(s):
         r"^(org\.|#|\.local|https?:|IP4|GENERAL|O365)|^\S*\+(?!arrows)\S*$|^[A-Z]\w+ScreenShot$", s) and s not in (
         "Windows", "OneDrive", "Vatayana", "Word", "Excel", "Teams", "PowerPoint", "Outlook", "Outlook.com", "Gmail", "LibreOffice", "ONLYOFFICE", "WinApps", "WinApps set up",
         "Microsoft 365", "PIN", "Alt+Tab", "DEVICE,TYPE,STATE", "GENERAL.CONNECTION,IP4", "VT-x", "Print Screen",
-        "Windows+1, 2, 3…", "Windows+Print Screen", "Alt+Print Screen")
+        "KDE", "AnimationDurationFactor", "Windows+1, 2, 3…", "Windows+Print Screen", "Alt+Print Screen")
 
 
 def constants(node):
@@ -93,7 +93,7 @@ def python_words(file):
 
 def desktop_files():
     return sorted(f for folder in ("usr/share/applications", "usr/local/share/templates", "etc/skel/Desktop",
-                                 "usr/share/plasma/systemsettings/externalmodules", "usr/share/kglobalaccel")
+                                 "usr/share/kglobalaccel")
                   for f in (OVERLAY / folder).glob("*.desktop"))
 
 
@@ -118,6 +118,7 @@ def all_words():
         found += python_words(OVERLAY / f"usr/bin/vatayana-{app}")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_calculator.py")
+    found += python_words(OVERLAY / "usr/share/vatayana/vatayana_settings.py")
     for helper in ("before-install", "closed-unexpectedly"):
         found += python_words(OVERLAY / f"usr/libexec/vatayana/{helper}")
     for script in ("office", "run-exe", "open-link"):
@@ -132,7 +133,7 @@ def all_words():
     found += re.findall(r'"([^"]+)"', tips)
     found += [part for _where, _text, parts in INSTALLER for part in parts]
     found += re.findall(r"^(?:    )sys\.exit\(\"([^\"]+)\"\)", (OVERLAY / "usr/libexec/vatayana/set-pin").read_text(), re.M)
-    for file in desktop_files():
+    for file in (*desktop_files(), *sorted((Path(__file__).parent / "settings-pages").glob("*.desktop"))):
         found += [visible(x) for x in file.read_text().splitlines() if visible(x)]
     for file in (*password_boxes(), *file_kinds()):
         found += [unescape(w) for _tag, w in re.findall(r"<(message|comment)>(.*?)</\1>", file.read_text())]

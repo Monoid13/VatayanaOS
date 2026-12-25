@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Graphics effects
+Comment=Moving water, animations and see-through menus
+Exec=systemsettings vatayana_graphics
+Icon=preferences-desktop-effects
+Categories=Settings;
+Keywords=graphics;effects;animation;moving water;waves;wallpaper;transparency;blur;performance;slow;battery;

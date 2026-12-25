@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Network
+Comment=Your connection, and help when the internet isn't working
+Icon=vatayana-network
+Keywords=wifi;wi-fi;internet;ip;address;ipconfig;ethernet;hotspot;troubleshoot;connection;troubleshooter;
+X-KDE-System-Settings-Parent-Category=network
+X-KDE-Weight=90

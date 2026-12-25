@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Teach a key
+Comment=Give a key that does nothing something to do
+Icon=preferences-desktop-keyboard-shortcut
+Keywords=key;keys;keyboard;fn;function keys;hotkey;special keys;remap;laptop;mute;brightness;copilot;
+X-KDE-System-Settings-Parent-Category=keyboard
+X-KDE-Weight=60

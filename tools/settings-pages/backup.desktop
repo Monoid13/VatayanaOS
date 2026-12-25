@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Backup
+Comment=Copy your files to a drive, and get them back
+Icon=vatayana-backup
+Keywords=backup;file history;restore;recover;deleted;versions;copy;USB;drive;
+X-KDE-System-Settings-Parent-Category=system-administration
+X-KDE-Weight=5

@@ -189,7 +189,7 @@ class Encryption(QWidget):
             heading("Encrypt the whole computer", 13),
             words("That's only possible while installing, so Vatayana has to be installed again:"),
             action("vatayana-backup", "1. Back up your files", "Installing deletes everything on the disk. Look at the backup before you go on.",
-                   "Back up", lambda: start("vatayana-backup")),
+                   "Back up", lambda: start("systemsettings", "vatayana_backup")),
             action("system-software-install", "2. Install again", "Start from the USB stick with Vatayana, choose Erase disk, and tick "
                    "“Encrypt this computer”. Beside Windows, choose Replace a partition, and Vatayana's own."),
             action("folder-download", "3. Get your files back", "Plug in the drive with the backup, and open Back up your files again."),

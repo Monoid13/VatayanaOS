@@ -1,0 +1,80 @@
+#!/usr/bin/python3
+"""Graphics effects: what looks nice, and can be stopped when speed or the battery matters more."""
+import subprocess
+import sys
+
+from PyQt6.QtCore import QEvent
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication, QCheckBox, QVBoxLayout, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_typing import tell  # noqa: E402
+from vatayana_ui import _, desktops, heading, only_one, page, save, setting, use_waves, waves, words  # noqa: E402
+
+
+class Graphics(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("Graphics effects"))
+        self.resize(620, 470)
+        self.water = self.box("Moving water on the desktop", waves(), self.use_water)
+        self.battery = self.box("Also when running on battery", "true" in desktops(
+            'd.currentConfigGroup = ["Wallpaper", "org.vatayana.sea", "General"]; print(d.readConfig("OnBattery"));'), self.use_battery)
+        self.battery.setEnabled(self.water.isChecked())
+        self.animations = self.box("Animations: windows and menus open and close smoothly",
+                                   setting("kdeglobals", "KDE", "AnimationDurationFactor", "1") not in ("0", "0.0"), self.use_animations)
+        self.blur = self.box("See-through taskbar and menus", setting("kwinrc", "Plugins", "blurEnabled", "true") == "true", self.use_blur)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(page(
+            heading("Graphics effects"), words("Switch these off if the computer feels slow, or to make the battery last longer."),
+            self.water, self.battery, words("Without a graphics chip, or without animations, the water always keeps still."),
+            self.animations, self.blur))
+
+    def changeEvent(self, event):
+        # The water can be switched in Welcome and on the desktop too: show how it is now.
+        if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow():
+            self.water.setChecked(waves())
+            self.battery.setEnabled(self.water.isChecked())
+        super().changeEvent(event)
+
+    @staticmethod
+    def box(text, on, use):
+        box = QCheckBox(_(text))
+        box.setChecked(on)
+        box.clicked.connect(use)
+        return box
+
+    def use_water(self, on):
+        use_waves(on)
+        self.battery.setEnabled(on)
+        if on:
+            self.use_battery(self.battery.isChecked())
+
+    def use_battery(self, on):
+        desktops(f"""d.currentConfigGroup = ["Wallpaper", "org.vatayana.sea", "General"]; d.writeConfig("OnBattery", {"true" if on else "false"});""")
+
+    def use_animations(self, on):
+        save("kdeglobals", "KDE", "AnimationDurationFactor", "1" if on else "0")
+        tell("kdeglobals", "KDE", "AnimationDurationFactor")
+
+    def use_blur(self, on):
+        save("kwinrc", "Plugins", "blurEnabled", "true" if on else "false")
+        subprocess.run(["qdbus6", "org.kde.KWin", "/Effects", "loadEffect" if on else "unloadEffect", "blur"], capture_output=True)
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName("vatayana-graphics")
+    app.setDesktopFileName("vatayana-graphics")
+    app.setWindowIcon(QIcon.fromTheme("preferences-desktop-effects"))
+    if only_one(None, "graphics"):
+        return 0
+    window = Graphics()
+    only_one(window, "graphics")
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
