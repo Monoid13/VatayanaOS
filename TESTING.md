@@ -17,7 +17,7 @@ Seen on the finished image, with UEFI and Secure Boot, except where another buil
 - A program was made to crash: one message, and **Open again** works. **Details**, and a crash of the taskbar (back by itself, without a message), were seen on the build before, with the same files copied in.
 - On that build too: a hard power cut (no damage), locking with Windows+L and unlocking, a pretend battery's icon, and Firefox without a data notice or sites chosen beforehand.
 - The desktop stayed black for over 8 minutes on a very busy computer. With the cure it took 3 and a half minutes under the same load.
-- `test-odd-input.py` passed inside it.
+- `test-odd-input.py` and the ten tests of `test-encryption.py` passed inside it.
 - Failed here, as expected: the updater refuses this network's own certificate. `snapd.seeded` gives up waiting on so slow a computer; the apps arrive anyway.
 
 ## 1. Starting and installing

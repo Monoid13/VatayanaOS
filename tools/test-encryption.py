@@ -46,7 +46,7 @@ def load(file):
 
 class Encryption(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
+        temp = tempfile.TemporaryDirectory(dir="/var/tmp")      # /tmp allows no devices, and one test makes some
         self.addCleanup(temp.cleanup)
         self.top = Path(temp.name)
         self.disk = self.top / "disk"
