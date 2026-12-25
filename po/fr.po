@@ -3381,3 +3381,66 @@ msgstr "{program} s'est fermé de façon inattendue"
 
 msgid "What happened is noted on this computer. Nothing was sent to anyone."
 msgstr "Ce qui s'est passé est noté sur cet ordinateur. Rien n'a été envoyé à personne."
+
+msgid "{program} was closed because the memory was full."
+msgstr "{program} a été fermé, car la mémoire était pleine."
+
+msgid "Close programs or tabs you don't need, then open it again."
+msgstr "Fermez les programmes ou les onglets dont vous n'avez pas besoin, puis rouvrez-le."
+
+msgid "Chosen"
+msgstr "Choisi"
+
+msgid "E-mail links"
+msgstr "Liens e-mail"
+
+msgid "Choose what opens when you click an e-mail address"
+msgstr "Choisir ce qui s'ouvre quand vous cliquez sur une adresse e-mail"
+
+msgid "Where do you have your e-mail?"
+msgstr "Où avez-vous vos e-mails ?"
+
+msgid "When you click an e-mail address, a new message starts there. To change this later, open “E-mail links” from the Start menu."
+msgstr "Quand vous cliquez sur une adresse e-mail, un nouveau message y est créé. Pour changer cela plus tard, ouvrez « Liens e-mail » dans le menu Démarrer."
+
+msgid "For your own address. Many end in outlook.com, hotmail.com or live.com. It opens in your browser."
+msgstr "Pour votre adresse personnelle. Beaucoup finissent par outlook.com, hotmail.com ou live.com. S'ouvre dans votre navigateur."
+
+msgid "Outlook for work or school"
+msgstr "Outlook pour le travail ou l'école"
+
+msgid "For an address that your company or school gave you. It opens in your browser."
+msgstr "Pour une adresse donnée par votre entreprise ou votre école. S'ouvre dans votre navigateur."
+
+msgid "For an address from Google. It opens in your browser."
+msgstr "Pour une adresse de Google. S'ouvre dans votre navigateur."
+
+msgid "A program on this computer."
+msgstr "Un programme de cet ordinateur."
+
+msgid "Another mail program"
+msgstr "Un autre programme de messagerie"
+
+msgid "Thunderbird works with almost every address. Install it from the App Store, and it opens when you click an e-mail address."
+msgstr "Thunderbird fonctionne avec presque toutes les adresses. Installez-le depuis la boutique, et il s'ouvrira quand vous cliquerez sur une adresse e-mail."
+
+msgid "Show it"
+msgstr "Afficher"
+
+msgid "Getting ready to run Windows programs. This can take a few minutes, but only the first time."
+msgstr "Préparation des programmes Windows. Cela peut prendre quelques minutes, mais seulement la première fois."
+
+msgid "Close the previews"
+msgstr "Fermer les aperçus"
+
+msgid "Only %1 MB is left. Delete files you don't need, then empty the Recycle Bin."
+msgstr "Il ne reste que %1 Mo. Supprimez les fichiers dont vous n’avez pas besoin, puis videz la corbeille."
+
+msgid "Disk Space"
+msgstr "Espace disque"
+
+msgid "Open Disk Space"
+msgstr "Ouvrir Espace disque"
+
+msgid "The disk is nearly full"
+msgstr "Le disque est presque plein"

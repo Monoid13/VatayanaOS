@@ -1,0 +1,3 @@
+# No previews of the other windows after snapping one: the processor would have to draw them
+[Plugins]
+vatayana-snapEnabled=false

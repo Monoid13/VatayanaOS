@@ -39,12 +39,23 @@ grep -q 'include if exists <local/notify-send>' "$ROOT/etc/apparmor.d/notify-sen
 [ -x "$ROOT/usr/bin/nano" ] && [ -e "$ROOT/usr/share/wallpapers/Next/metadata.json" ] && [ -e "$ROOT/usr/share/wallpapers/Vatayana" ]; check "an editor for the terminal and the wallpapers are there" $?
 units=$ROOT/usr/lib/systemd/user
 lib=$ROOT/usr/lib/x86_64-linux-gnu
+grep -q -- ' -P /usr/libexec/vatayana/memory-full ' "$ROOT/etc/default/earlyoom" && [ -x "$ROOT/usr/libexec/vatayana/memory-full" ] && LC_ALL=C grep -qa EARLYOOM_PID "$ROOT/usr/bin/earlyoom" &&
+    grep -qx 'RuntimeDirectory=vatayana-memory-full' "$ROOT/usr/lib/systemd/system/earlyoom.service.d/50-vatayana.conf" &&
+    [ -L "$ROOT/etc/systemd/user/paths.target.wants/vatayana-memory-full.path" ] && [ -e "$units/vatayana-memory-full.path" ] && [ -e "$units/vatayana-memory-full.service" ]; check "a program closed because the memory was full is told" $?
+grep -qx 'minimumSpace=2048' "$ROOT/etc/xdg/freespacenotifierrc" && LC_ALL=C grep -qa kcfg_minimumSpace "$lib/qt6/plugins/kf6/kded/freespacenotifier.so" && [ -x "$ROOT/usr/libexec/vatayana/disk-full" ] && [ -e "$units/vatayana-disk-full.service" ]; check "a full disk is noticed in time" $?
+snap=$ROOT/usr/share/kwin/scripts/vatayana-snap
+grep -q '^vatayana-snapEnabled=true$' "$ROOT/etc/xdg/kwinrc" && [ -e "$snap/metadata.json" ] && [ -e "$snap/contents/ui/main.qml" ] && [ -e "$snap/contents/ui/Panel.qml" ] && [ -e "$snap/contents/ui/snap.js" ] && [ "$(cat "$ROOT"/usr/share/vatayana/lighter/*/kwinrc | grep -c '^vatayana-snapEnabled=false$')" = 2 ]; check "the free side offers the other windows after snapping" $?
+indexer=$ROOT/etc/xdg/baloofilerc
+grep -qx 'Indexing-Enabled=true' "$indexer" && grep -qx 'only basic indexing=false' "$indexer" && grep -qF 'exclude folders[$e]=$HOME/OneDrive/,$HOME/Vaults/,' "$indexer" && [ -x "$lib/libexec/kf6/baloo_file_extractor" ]; check "search finds words in documents, but leaves OneDrive and locked folders alone" $?
+has "clicking an e-mail address leads somewhere" usr/bin/vatayana-email
+grep -q '^x-scheme-handler/mailto=thunderbird_thunderbird.desktop;.*vatayana-email.desktop;$' "$ROOT/etc/xdg/mimeapps.list"; check "an e-mail address opens a mail program, or asks" $?
+[ -e "$ROOT/etc/fonts/conf.d/30-vatayana-aptos.conf" ] && [ -e "$ROOT/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf" ]; check "Office's font Aptos has a stand-in" $?
 none "the helpers for phones and alarms start when they're wanted" "$(for pair in "org.kde.kdeconnect.daemon org.kde.kdeconnect" "org.kde.kclockd-autostart org.kde.kclockd"; do file=${pair% *}
     [ -e "$ROOT/etc/xdg/autostart/$file.desktop" ] && ! grep -q '^X-systemd-skip=true' "$ROOT/etc/xdg/autostart/$file.desktop" &&
     grep -q '^Condition' "$units/app-$(echo "$file" | sed 's/-/\\x2d/g')@autostart.service.d/50-vatayana.conf" && grep -q '^Exec=' "$ROOT/usr/share/dbus-1/services/${pair#* }.service" || echo "$file"; done)"
 grep -qx '    export QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000 ;;' "$ROOT/etc/xdg/plasma-workspace/env/vatayana-lighter.sh" && LC_ALL=C grep -qa QT_WAYLAND_FRAME_CALLBACK_TIMEOUT "$lib/libQt6WaylandClient.so.6" &&
     grep -qx 'Environment=QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000' "$units/plasma-plasmashell.service.d/50-vatayana.conf" && [ -e "$units/plasma-plasmashell.service" ]; check "the desktop doesn't stay black on a busy or slow computer" $?
-none "slower computers get lighter settings" "$(for f in etc/xdg/plasma-workspace/env/vatayana-lighter.sh usr/share/vatayana/lighter/effects/kdeglobals usr/share/vatayana/lighter/effects/kwinrc usr/share/vatayana/lighter/still/kdeglobals; do [ -e "$ROOT/$f" ] || echo "$f"; done)"
+none "slower computers get lighter settings" "$(for f in etc/xdg/plasma-workspace/env/vatayana-lighter.sh usr/share/vatayana/lighter/effects/kdeglobals usr/share/vatayana/lighter/effects/kwinrc usr/share/vatayana/lighter/still/kdeglobals usr/share/vatayana/lighter/still/kwinrc; do [ -e "$ROOT/$f" ] || echo "$f"; done)"
 LC_ALL=C grep -qa AnimationDurationFactor "$lib/libkwin.so.6" && [ -e "$lib/qt6/plugins/kwin/effects/configs/kwin_blur_config.so" ]; check "KDE still knows those settings" $?
 [ "$(grep -c '^    - "-/usr/libexec/vatayana/trim-encrypted"$' "$ROOT/etc/calamares/modules/shellprocess_fixconkeys_part2.conf")" = 1 ] && grep -q '^dontChroot: false' "$ROOT/etc/calamares/modules/shellprocess_fixconkeys_part2.conf" &&
     awk '/^  - shellprocess@fixconkeys_part2/ { a = NR } /^  - fstab/ { f = NR } /^  - initramfs$/ { i = NR } END { exit !(f && f < a && a < i) }' "$ROOT/etc/calamares/settings.conf"; check "an encrypted SSD hears which parts are empty" $?
@@ -117,7 +128,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key phone-icon start-phone-helper; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket

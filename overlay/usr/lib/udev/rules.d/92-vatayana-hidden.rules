@@ -1,0 +1,7 @@
+# An encrypted computer has a small part for starting up, and the locked disk around the open one. Files listed both beside
+# the disk itself. On a USB drive they stay, because someone may want to open it.
+SUBSYSTEM!="block", GOTO="end"
+ENV{ID_BUS}=="usb", GOTO="end"
+ENV{ID_PART_ENTRY_NAME}=="vatayana_boot", ENV{UDISKS_IGNORE}="1"
+ENV{ID_PART_ENTRY_NAME}=="vatayana", ENV{ID_FS_TYPE}=="crypto_LUKS", ENV{UDISKS_IGNORE}="1"
+LABEL="end"

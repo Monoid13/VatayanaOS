@@ -1,0 +1,30 @@
+#!/bin/sh
+# KDE says when a disk goes below 2 GB (see freespacenotifierrc), but nothing at all if it was below that already when
+# someone signed in. So this says it then, and again each time half of the rest is gone. It ends as
+# soon as there's room, because KDE notices from there on. Started by vatayana-disk-full.service.
+set -u
+# English first means English, although there's no file for it.
+t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }
+kdes() { kreadconfig6 --file "$1" --group "$2" --key "$3" --default "$4" 2>/dev/null; }
+
+least=$(kdes freespacenotifierrc General minimumSpace 200) percent=$(kdes freespacenotifierrc General minimumSpacePercentage 5)
+case $least$percent in ''|*[!0-9]*) exit 0 ;; esac
+last=
+while [ "$(kdes kded6rc Module-freespacenotifier autoload true)" = true ]; do         # not for those who switched it off
+    # What's left and the size, in MiB
+    read -r room size <<OUT
+$(df -B1M --output=avail,size / 2>/dev/null | tail -n 1)
+OUT
+    case $room$size in ''|*[!0-9]*) exit 0 ;; esac
+    limit=$((size * percent / 100))
+    [ "$limit" -lt "$least" ] || limit=$least
+    [ "$room" -lt "$limit" ] || exit 0
+    if [ -z "$last" ] || [ "$room" -lt $((last / 2)) ]; then
+        last=$room
+        text=$(t "Only %1 MB is left. Delete files you don't need, then empty the Recycle Bin." | sed "s/%1/$room/")
+        answer=$(notify-send -t 30000 -a "$(t "Disk Space")" -i drive-harddisk -A "open=$(t "Open Disk Space")" -- \
+            "$(t "The disk is nearly full")" "$text")
+        [ "$answer" != open ] || kstart --application org.kde.filelight
+    fi
+    sleep 60
+done

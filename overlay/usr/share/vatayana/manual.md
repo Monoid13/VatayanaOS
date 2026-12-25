@@ -105,7 +105,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Start menu:** press the Windows key, and type to search for apps, settings and files.
 - **Pin an app:** right-click it in the Start menu.
 - **Right-click Start** for Task Manager, Settings, Files and a few more.
-- **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right.
+- **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right. The free side then shows your other windows: click one to put it there.
 - **Three fingers on a touchpad:** swipe up to see all windows, and down to go back or show the desktop.
 - **More than one desktop:** press the button beside Start, or Windows+Tab, and then **+** at the top. Three fingers left or right go from one desktop to the next, and they're still there after a restart.
 - **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
@@ -202,6 +202,8 @@ Open **Welcome** and choose **Office** to compare the choices.
 
 - **LibreOffice** is already installed. It opens and saves Office files, without the internet.
 - **Word**, **Excel**, **PowerPoint** and **Outlook** in the Start menu open Microsoft's own web versions. You need the internet and a Microsoft account.
+- Click an e-mail address and a new message starts, in Thunderbird if it's installed. To use Outlook or Gmail instead, open **E-mail links** from the Start menu.
+- If a program closes by itself, a message says so. If the memory was full, close tabs and programs you don't need before you open it again.
 - **Office on this computer** sets up the full desktop Office inside a hidden Windows. It needs your own Windows 11 Pro and Microsoft 365 licences, and a fairly strong computer. Only an administrator's account can set it up.
 
 ## Signing in

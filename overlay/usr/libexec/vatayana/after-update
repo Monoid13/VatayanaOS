@@ -48,6 +48,10 @@ if [ ! -e /var/lib/vatayana/sysstat-off ]; then
     fi
     touch /var/lib/vatayana/sysstat-off || failed=1
 fi
+# Older versions closed a program without a word when the memory was full. A line someone changed stays as it is.
+if grep -q "^EARLYOOM_ARGS=\"-r 3600 -m 4 -s 10 --avoid '" /etc/default/earlyoom 2>/dev/null; then
+    sed -i '/^EARLYOOM_ARGS=/s| --avoid | -P /usr/libexec/vatayana/memory-full&|' /etc/default/earlyoom && systemctl try-restart earlyoom.service || failed=1
+fi
 # So that messages have their buttons at once.
 if aa-enabled -q 2>/dev/null; then apparmor_parser -r /etc/apparmor.d/notify-send || true; fi
 # An encrypted SSD hears which parts are empty.

@@ -1,0 +1,16 @@
+[Unit]
+Description=Say that the disk was nearly full before signing in
+After=graphical-session.target
+PartOf=graphical-session.target
+ConditionUser=!@system
+# Not when running from the USB stick
+ConditionPathExists=!/cdrom/casper
+
+[Service]
+Type=exec
+# When the desktop has settled
+ExecStartPre=/usr/bin/sleep 60
+ExecStart=/usr/libexec/vatayana/disk-full
+
+[Install]
+WantedBy=graphical-session.target
