@@ -213,7 +213,7 @@ class Disk(unittest.TestCase):
             return Path(top, "log").read_text().splitlines()
 
     def test_already_full(self):
-        self.assertEqual(self.said(1500, 1400, 9000), ["Your Root partition is running out of disk space; 1500 MiB of space remaining (1%).",
+        self.assertEqual(self.said(1500, 1400, 9000), ["Only 1500 MB is left. Delete files you don't need, then empty the Recycle Bin.",
                                                        "kstart --application org.kde.filelight"])
         self.assertEqual(len(self.said(1500, 800, 700, 300, 0, 0)), 8)      # again when half of it is gone
 

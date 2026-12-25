@@ -3432,3 +3432,15 @@ msgstr "正在为运行 Windows 程序做准备。可能需要几分钟，但只
 
 msgid "Close the previews"
 msgstr "关闭预览"
+
+msgid "Only %1 MB is left. Delete files you don't need, then empty the Recycle Bin."
+msgstr "仅剩 %1 MB。请删除不需要的文件，然后清空回收站。"
+
+msgid "Disk Space"
+msgstr "磁盘空间"
+
+msgid "Open Disk Space"
+msgstr "打开磁盘空间"
+
+msgid "The disk is nearly full"
+msgstr "磁盘快满了"

@@ -3432,3 +3432,15 @@ msgstr "Windows-Programme werden vorbereitet. Das kann ein paar Minuten dauern, 
 
 msgid "Close the previews"
 msgstr "Vorschau schließen"
+
+msgid "Only %1 MB is left. Delete files you don't need, then empty the Recycle Bin."
+msgstr "Nur noch %1 MB sind frei. Löschen Sie Dateien, die Sie nicht brauchen, und leeren Sie dann den Papierkorb."
+
+msgid "Disk Space"
+msgstr "Speicherplatz"
+
+msgid "Open Disk Space"
+msgstr "Speicherplatz öffnen"
+
+msgid "The disk is nearly full"
+msgstr "Der Datenträger ist fast voll"
