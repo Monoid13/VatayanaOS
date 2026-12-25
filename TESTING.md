@@ -2,10 +2,18 @@
 
 Results count only for the build named here. Mark each line **passed**, **failed**, **simulated** (a stand-in was used) or **not yet**, and say what was seen.
 
-- **Newest build (E):** see the next part.
+- **Newest build (G):** see the next part.
 - **Build C:** commit cf3ce58, 25 December 2026, SHA-256 `b424bb404be9f90b6ad53b8809efcdbf100ecaaaa00aaf3156b3c2c798ad2c25`. `check-system.sh`: 159 passed, 0 failed. What was seen on it is below.
 - **Builds before it:** commit ad9c943 (B), commit 08afb2c (A). Results marked A or B were seen there, and not yet again on C. Everything ran in a slow, emulated virtual machine.
 - **Before it:** the automatic tests, `tools/test-docker.sh`, and `tools/check-system.sh` on the unpacked system.
+
+## Build G, 25 December 2026
+
+Commit 218a2a4, SHA-256 `6df1be9539f63413e690b97fe2a39f40396f97d630b599081aaa4c04f1f1c430`. `check-system.sh`: 179 passed, 0 failed. New: Vatayana's own apps have the taskbar's world behind them.
+
+- **Started from the ISO** with UEFI and Secure Boot: the desktop is complete and nothing crashed. Welcome, Network and the calculator opened with the new look. Welcome changed at once when the colours went from light to dark.
+- **Without a virtual machine**, with KDE's own style: the other apps in light or dark, two of them in German, and Backup and Network inside Settings.
+- Not done again for this build: `test-encryption.py`. It didn't finish where it was run, and the part it tests hasn't changed.
 
 ## Build F, 25 December 2026
 
