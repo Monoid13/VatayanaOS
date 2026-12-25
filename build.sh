@@ -111,6 +111,7 @@ cp /etc/resolv.conf root/etc/resolv.conf
 cp "$HERE/customise.sh" root/tmp/customise.sh
 env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root ${http_proxy:+http_proxy="$http_proxy"} \
     chroot root /bin/sh /tmp/customise.sh
+chroot root python3 -I - < "$HERE/tools/check-keyboard.py"
 rm -f root/tmp/customise.sh root/etc/resolv.conf
 mv resolv.conf.original root/etc/resolv.conf
 give_back

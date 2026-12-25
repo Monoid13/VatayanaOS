@@ -95,6 +95,8 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - **Rechtsklick auf Start** zeigt Task-Manager, Einstellungen, Dateien und ein paar weitere.
 - **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts.
 - **Drei Finger auf dem Touchpad:** Streichen Sie nach oben, um alle Fenster zu sehen, und nach unten, um zurückzugehen oder den Desktop anzuzeigen.
+- **Mehrere Desktops:** Drücken Sie den Knopf neben Start, oder Windows+Tab, und dann oben auf **+**. Mit drei Fingern nach links oder rechts wechseln Sie den Desktop. Nach einem Neustart sind sie noch da.
+- **Eine Sondertaste tut nichts:** Öffnen Sie **Einstellungen → Tastatur → Kurzbefehle**, drücken Sie **Neu hinzufügen**, wählen Sie eine App, und drücken Sie die Taste, wenn danach gefragt wird. Erscheint sie dort nicht, behält die Tastatur sie für sich, oder KDE hat keinen Namen für sie.
 - **Den Bildschirm fotografieren:** Drücken Sie Druck und ziehen Sie einen Rahmen. Das Bild kann gleich eingefügt werden und wird auch unter **Bilder → Bildschirmfotos** gespeichert. Dieselbe App, **Snipping Tool**, nimmt den Bildschirm als Video auf.
 - **Eine kurze Notiz schreiben:** Öffnen Sie **Texteditor**.
 - **Rechnen:** Öffnen Sie **Rechner**, oder drücken Sie die Rechner-Taste der Tastatur. Der Knopf oben links führt zu wissenschaftlichem Rechnen, Kurven, Programmierer-Zahlen, Datum, Einheiten und Währungen. In **Standard** wird jeder Schritt sofort ausgerechnet, wie in Windows: 2 + 3 × 4 ergibt 20. In **Wissenschaftlich** gilt Punkt vor Strich, und es ergibt 14. Die Wechselkurse kommen von der Europäischen Zentralbank, und nur, wenn Sie **Währung** öffnen.
@@ -136,6 +138,18 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 | Windows+S, oder Windows+Q | Suchen |
 | Windows+L | Bildschirm sperren |
 | Windows+D | Desktop anzeigen |
+| Windows+Oben, Unten, Links oder Rechts | Fenster andocken, groß machen oder ablegen |
+| Windows+Strg+D | Neuer Desktop |
+| Windows+Strg+Links, oder Rechts | Nächster Desktop |
+| Windows+Strg+F4 | Diesen Desktop schließen. Seine Fenster kommen auf den daneben |
+| Windows+Pos1 | Alle anderen Fenster ablegen und wieder holen |
+| Windows+A | Schnelleinstellungen hinter dem kleinen Pfeil: Bildschirme, Drucker, USB-Laufwerke und mehr |
+| Windows+N | Benachrichtigungen |
+| Windows+X | Was ein Rechtsklick auf Start zeigt |
+| Windows+T | Zur Taskleiste. Weiter geht es mit den Pfeiltasten |
+| Windows+Plus, oder Minus | Bildschirmlupe. Windows+Esc beendet sie |
+| Windows+U | Barrierefreiheit |
+| Windows+Pause | Über diesen Computer |
 | Windows+V | Was Sie vorher kopiert haben |
 | Druck, oder Windows+Umschalt+S | Bild von einem Teil des Bildschirms |
 | Windows+Umschalt+R | Einen Teil des Bildschirms aufnehmen; dieselben Tasten beenden die Aufnahme |

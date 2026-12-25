@@ -1,0 +1,22 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Vatayana" } ],
+        "Description": "Snapping with the Windows key and the arrows, new desktops and other keys known from Windows",
+        "Description[de]": "Einrasten mit der Windows-Taste und den Pfeilen, neue Desktops und andere Tasten wie in Windows",
+        "Description[es]": "Acoplar con la tecla Windows y las flechas, escritorios nuevos y otras teclas conocidas de Windows",
+        "Description[fr]": "Ancrage avec la touche Windows et les flèches, nouveaux bureaux et autres touches connues de Windows",
+        "Description[zh_CN]": "用 Windows 键和方向键贴靠窗口、新建桌面，以及 Windows 中常用的其他按键",
+        "EnabledByDefault": false,
+        "Icon": "input-keyboard",
+        "Id": "vatayana-keys",
+        "License": "GPL-2.0+",
+        "Name": "Keys from Windows",
+        "Name[de]": "Tasten aus Windows",
+        "Name[es]": "Teclas de Windows",
+        "Name[fr]": "Touches de Windows",
+        "Name[zh_CN]": "Windows 按键",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-Plasma-API": "declarativescript"
+}

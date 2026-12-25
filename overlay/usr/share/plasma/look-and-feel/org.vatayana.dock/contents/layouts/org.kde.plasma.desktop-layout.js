@@ -19,12 +19,13 @@ function addClock(panel, date) {
     clock.writeConfig("fontWeight", 400);
 }
 
-// Top: [Start][menus of the open app        ][tray][clock]     Bottom: a dock
+// Top: [Start][all windows][menus of the open app        ][tray][clock]     Bottom: a dock
 var bar = new Panel;
 bar.location = "top";
 bar.height = 2 * Math.floor(gridUnit * 1.6 / 2);
 bar.floating = false;
 addStart(bar);
+bar.addWidget("org.vatayana.taskview");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");

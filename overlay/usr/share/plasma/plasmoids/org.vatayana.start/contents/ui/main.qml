@@ -3,6 +3,8 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.extras as PlasmaExtras
+import org.kde.plasma.workspace.dbus as DBus
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.kcmutils as KCM
@@ -115,6 +117,37 @@ PlasmoidItem {
             target: Plasmoid
             function onActivated() { menu.toggle(); }     // the Windows-logo key
         }
+        PlasmaExtras.Menu {     // Windows+X: what a right-click shows
+            id: toolMenu
+            visualParent: startButton
+            placement: PlasmaExtras.Menu.TopPosedLeftAlignedPopup
+            Component.onCompleted: {
+                for (const action of Plasmoid.contextualActions) addMenuItem(toolItem.createObject(toolMenu, { action: action }));
+            }
+        }
+        Component { id: toolItem; PlasmaExtras.MenuItem {} }
+        // KDE gives a part of the taskbar one key only. These come from KWin: see /usr/share/kwin/scripts/vatayana-keys.
+        DBus.SignalWatcher {
+            busType: DBus.BusType.Session
+            service: "org.kde.kglobalaccel"
+            path: "/component/kwin"
+            iface: "org.kde.kglobalaccel.Component"
+            function dbusglobalShortcutPressed(component, action, time) {
+                const name = String(action);        // it comes wrapped up
+                if (name === "Vatayana Quick Settings") everything.press("org.kde.plasma.systemtray");
+                else if (name === "Vatayana Notifications") everything.press("org.kde.plasma.notifications");
+                else if (name === "Vatayana Start Tools") toolMenu.openRelative();
+            }
+            function dbusglobalShortcutReleased() {}        // or it's logged each time that there's none
+        }
+    }
+
+    // The same as a click on it, in the taskbar or in its tray.
+    function press(plugin) {
+        const bar = Plasmoid.containment.applets;
+        const tray = bar.find(x => x.pluginName === "org.kde.plasma.systemtray");
+        const found = [...bar, ...(tray?.applets ?? [])].find(x => x.pluginName === plugin);
+        if (found) found.activated();
     }
 
     function openSettings(page) { KCM.KCMLauncher.openSystemSettings(page); }

@@ -457,6 +457,7 @@ class Shortcuts(unittest.TestCase):
             elif "=" in line and not line.startswith("#"):
                 name, value = line.split("=", 1)
                 if "[services]" not in group:       # "what it's set to,what it was,its name"
+                    value = value.replace("\\\\,", "comma")          # the key itself: Meta+\\,
                     self.assertEqual(value.count(","), 2, line)
                     value = value.split(",")[0]
                 self.keys[group, name] = [k for k in value.split("\\t") if k != "none"]
@@ -467,8 +468,115 @@ class Shortcuts(unittest.TestCase):
 
     def test_search(self):
         """KDE gives Windows+Q to something else, unless that's taken away."""
-        self.assertEqual(self.keys["[plasmashell]", "activate application launcher"], ["Meta", "Alt+F1", "Meta+S", "Meta+Q"])
+        self.assertEqual(self.keys["[plasmashell]", "activate application launcher"], ["Meta", "Alt+F1", "Meta+S", "Meta+Q", "Meta+Shift+F23"])
         self.assertEqual(self.keys["[plasmashell]", "manage activities"], [])
+
+
+    def test_keys_of_the_desktop_entry_are_free(self):
+        entry = (OVERLAY / "usr/share/kglobalaccel/vatayana-keys.desktop").read_text()
+        keys = [k for line in re.findall(r"^X-KDE-Shortcuts=(.*)$", entry, re.M) for k in line.split(",")]
+        script = (OVERLAY / "usr/share/kwin/scripts/vatayana-keys/contents/ui/main.qml").read_text()
+        keys += [k for name, k in re.findall(r'name: "(.*?)"; sequence: "(.*?)"', script) if ("[kwin]", name) not in self.keys]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual([k for k in keys if k in sum(self.keys.values(), [])], [])
+        actions = re.search(r"^Actions=(.*)$", entry, re.M)[1].split(";")
+        self.assertEqual(actions, re.findall(r"^\[Desktop Action (.*)\]$", entry, re.M))
+
+    def test_the_start_button_hears_the_keys(self):
+        """KWin only names these keys. The names have to be the same in both files."""
+        script = (OVERLAY / "usr/share/kwin/scripts/vatayana-keys/contents/ui/main.qml").read_text()
+        start = (OVERLAY / "usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/main.qml").read_text()
+        heard = re.findall(r'name === "(.*?)"', start)
+        self.assertEqual(len(heard), 3)
+        for name in heard:
+            self.assertIn(f'name: "{name}"', script)
+
+
+class NewShortcuts(unittest.TestCase):
+    """What an account from before the new shortcuts gets. Keys are kept as text here instead of KDE's numbers."""
+    def setUp(self):
+        qt = types.ModuleType("PyQt6.QtGui")
+        qt.QKeySequence = None
+        typing = types.ModuleType("vatayana_typing")
+        typing.CONFIG, typing.bus, typing.read = Path("/nowhere"), None, None
+        self.helper = types.ModuleType("new_shortcuts")
+        with patch.dict(sys.modules, {"PyQt6": types.ModuleType("PyQt6"), "PyQt6.QtGui": qt, "vatayana_typing": typing}), \
+                patch.object(sys, "path", list(sys.path)):
+            exec((OVERLAY / "usr/libexec/vatayana/new-shortcuts").read_text(), self.helper.__dict__)
+        self.helper.number = lambda key: key
+        # An account as Vatayana made it: (keys, KDE's own keys)
+        self.old = {(part, action): (list(earlier[0]) if earlier else ["free " + action], list(earlier[0]) if earlier else ["free " + action])
+                    for part, action, _, earlier in self.helper.CHANGES}
+        self.old["plasmashell", "next activity"] = (["Meta+A"], ["Meta+A"])
+        self.old["org_kde_powerdevil", "powerProfile"] = (["Battery", "Meta+B"], ["Battery", "Meta+B"])
+
+    def apply(self, now, steps=None):
+        for name, keys in list(self.helper.change(now).items())[:steps]:
+            for other, (held, default) in now.items():      # KDE takes a key from whatever had it
+                now[other] = ([k for k in held if k not in keys], default)
+            now[name] = (keys, now[name][1])
+        return now
+
+    def test_the_same_as_a_new_account(self):
+        new = Shortcuts()
+        new.setUp()
+        now = self.apply(dict(self.old))
+        for part, action, keys, _ in self.helper.CHANGES:
+            self.assertEqual(now[part, action][0], keys, action)
+            group = "[services][systemsettings.desktop]" if part == "systemsettings.desktop" else f"[{part}]"
+            self.assertEqual([k.replace("comma", ",") for k in new.keys[group, action]], keys, action)
+
+    def test_someones_own_choice_stays(self):
+        self.old["kwin", "Window Maximize"] = (["Meta+K"], ["Meta+PgUp"])
+        self.old["konsole", "_launch"] = (["Meta+T"], [])
+        self.old["files", "_launch"] = (["Meta+Up"], [])
+        now = self.apply(dict(self.old))
+        self.assertEqual(now["kwin", "Window Maximize"][0], ["Meta+K"])
+        self.assertEqual(now["konsole", "_launch"][0], ["Meta+T"])
+        self.assertEqual(now["files", "_launch"][0], ["Meta+Up"])
+        self.assertEqual(now["plasmashell", "cycle-panels"][0], ["Meta+Alt+P"])
+        self.assertEqual(now["kwin", "Vatayana Snap Up"][0], [])
+
+    def test_a_key_taken_off_stays_off(self):
+        """KDE's own choice isn't Vatayana's here, so it's a person's: Windows+M was taken off, or everything reset."""
+        self.old["kwin", "Show Desktop"] = (["Meta+D"], ["Meta+D"])
+        self.old["kwin", "Window Minimize"] = (["Meta+PgDown"], ["Meta+PgDown"])
+        self.old["kwin", "Switch to Desktop 1"] = ([], ["Meta+F1", "Ctrl+F1"])
+        now = self.apply(dict(self.old))
+        self.assertEqual(now["kwin", "Show Desktop"][0], ["Meta+D"])
+        self.assertEqual(now["kwin", "Window Minimize"][0], ["Meta+PgDown"])
+        self.assertEqual(now["kwin", "Switch to Desktop 1"][0], [])
+
+    def test_an_account_from_2_0(self):
+        """It had no Windows+S yet."""
+        name = ("plasmashell", "activate application launcher")
+        self.old[name] = (["Meta", "Alt+F1"], ["Meta", "Alt+F1"])
+        self.assertIn("Meta+S", self.apply(dict(self.old))[name][0])
+
+    def test_only_done_when_it_is_in_the_file(self):
+        """With a full disk, KDE's service has the new keys but the file doesn't."""
+        with tempfile.TemporaryDirectory() as top:
+            done = self.helper.DONE = Path(top, "done")
+            self.helper.time = types.SimpleNamespace(sleep=lambda _: None)
+            for written in (False, True):
+                states = iter([dict(self.old), self.apply(dict(self.old))])
+                self.helper.ready = self.helper.state = lambda: next(states)
+                self.helper.bus = lambda *args: None
+                self.helper.read = lambda file, part, action: "Meta+A\tMeta+B,none,x" if written else "Meta+A,none,x"
+                self.helper.main()
+                self.assertEqual(done.exists(), written)
+
+    def test_reading_the_file(self):
+        for text, keys in (("Meta+D\tMeta+\\,,Meta+D,Peek", ["Meta+D", "Meta+,"]), ("none,Meta+T,x", []), (",none,x", []), ("", [])):
+            self.helper.read = lambda *_: text
+            self.assertEqual(self.helper.saved(("kwin", "x")), keys)
+
+    def test_cut_off_anywhere(self):
+        whole = self.apply(dict(self.old))
+        for steps in range(len(self.helper.CHANGES)):
+            now = self.apply(self.apply(dict(self.old), steps))
+            self.assertEqual({k: v[0] for k, v in now.items()}, {k: v[0] for k, v in whole.items()}, steps)
+        self.assertEqual(self.helper.change(whole), {})
 
 
 class Swipes(unittest.TestCase):
@@ -481,6 +589,55 @@ class Swipes(unittest.TestCase):
         self.assertTrue((self.FOLDER / "contents/ui/main.qml").exists())
         plugins = (OVERLAY / "etc/xdg/kwinrc").read_text().split("[Plugins]")[1].split("\n[")[0]
         self.assertIn(f"\n{self.FOLDER.name}Enabled=true\n", plugins)
+
+
+class Keys(Swipes):
+    FOLDER = OVERLAY / "usr/share/kwin/scripts/vatayana-keys"
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_from_a_quarter_to_the_other_side(self):
+        """KDE stops at the whole upper or lower half on the way."""
+        text = (self.FOLDER / "contents/ui/main.qml").read_text()
+        moved = re.search(r"function moved\(\) \{\n.*?\n    \}\n", text, re.S)[0]
+        script = moved + """
+            let before, now, did;
+            const Workspace = { slotWindowQuickTileLeft: () => did = "left", slotWindowQuickTileRight: () => did = "right" };
+            const remember = () => before = now;
+            const at = (left, wide, top, bottom) => ({ left, wide, top, bottom });
+            const go = (a, b) => { before = a; now = b; did = ""; moved(); return did; };
+            console.log([
+                go(at(false, false, false, true), at(true, true, false, true)),     // right quarter, Windows+Left
+                go(at(true, false, true, false), at(true, true, true, false)),      // left quarter, Windows+Right
+                go(at(true, false, true, true), at(true, false, true, false)),      // left half, Windows+Up
+                go(null, at(true, true, true, false)),                              // someone's own key for the upper half
+                go(at(true, false, true, false), null),
+            ].join());"""
+        said = subprocess.run(["node", "-e", script], capture_output=True, text=True)
+        self.assertEqual(said.stdout.strip(), "left,right,,,", said.stderr)
+
+
+class CopilotKey(unittest.TestCase):
+    def test_the_option_is_there(self):
+        """With Windows and Shift held, F23 is something else in the usual layouts. Only our own option changes that."""
+        env = OVERLAY / "etc/xdg/plasma-workspace/env/vatayana-copilot.sh"
+        for before, after in (({}, ""), ({"XKB_DEFAULT_OPTIONS": "grp:alt_shift_toggle"}, "grp:alt_shift_toggle,")):
+            said = subprocess.run(["sh", "-euc", f'. "{env}"; printf %s "$XKB_DEFAULT_OPTIONS"'], env=before, capture_output=True, text=True)
+            self.assertEqual(said.stdout, after + "fkeys:basic_13-24,vatayana:copilot", said.stderr)
+        rules = (OVERLAY / "etc/xkb/rules/evdev").read_text()
+        self.assertLess(rules.index("! include %S/evdev"), rules.index("vatayana:copilot = +vatayana(copilot)"))
+        self.assertRegex((OVERLAY / "etc/xkb/symbols/vatayana").read_text(), r'"copilot" \{\n +replace key <FK23> \{ type\[Group1\] = "ONE_LEVEL", \[ F23 \]')
+
+
+class TaskView(unittest.TestCase):
+    def test_words(self):
+        """KDE shows this name in the button's menu, and only makes a tip by itself for a button with a pop-up."""
+        folder = OVERLAY / "usr/share/plasma/plasmoids/org.vatayana.taskview"
+        names = json.loads((folder / "metadata.json").read_text())["KPlugin"]
+        for language in ("de", "es", "fr", "zh_CN"):
+            self.assertTrue(names[f"Name[{language}]"] and names[f"Description[{language}]"])
+        text = (folder / "contents/ui/main.qml").read_text()
+        for part in ("PlasmaCore.ToolTipArea", 'toolTipSubText: "Windows+Tab"', 'internalAction("remove")'):
+            self.assertIn(part, text)
 
 
 class UsbDrives(unittest.TestCase):

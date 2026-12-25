@@ -103,6 +103,8 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - A key is only taken off an encrypted disk after another one has been tried and opens it. `disk-password` does that; don't call `cryptsetup luksKillSlot` elsewhere.
 - After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
 - In a udev rule, `SUBSYSTEMS!="usb"` is true for USB devices too, because one of their parents is always something else. Only `==` works there.
+- KDE gives a key to one action only, and drops it without a word from whatever gets it second. Clear a clash in `kglobalshortcutsrc` first. `/etc/skel` only helps new accounts: put the same change in `libexec/vatayana/new-shortcuts`, which goes through KDE's service. Never write that file while someone is signed in.
+- KDE can only use keys that Qt has a name for. The Copilot key had none until `vatayana-copilot.sh` made F13 to F24 ordinary keys, and `/etc/xkb` took away what F23 means with Windows and Shift held. A mistake in `/etc/xkb/rules/evdev` leaves everyone without a keyboard, also on the sign-in screen. The kernel itself switches Wi-Fi and Bluetooth off for their keys, so binding them would switch twice.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 
@@ -110,6 +112,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 
 - Any real computer, real Windows beside it, a real phone, or a real Microsoft account.
 - The "Build and release" button on GitHub.
+- Any laptop's special keys, the Copilot key and mic light on real hardware, and **+** for a new desktop in Windows+Tab.
 - On screen: keeping the live system awake, opening `.iso` and `.url` files, letting a phone through the firewall, **New > Word document**, laptop scrolling, and the on-screen keyboard on the lock screen while typing Chinese.
 
 ## Rules for changes

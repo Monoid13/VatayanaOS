@@ -3009,3 +3009,72 @@ msgstr "Erstes Datum"
 
 msgid "Second date"
 msgstr "Zweites Datum"
+
+msgid "All windows and desktops"
+msgstr "Alle Fenster und Desktops"
+
+msgid "Remove this button"
+msgstr "Diesen Knopf entfernen"
+
+msgid "Snap up or maximise"
+msgstr "Nach oben andocken oder maximieren"
+
+msgid "Snap down or minimise"
+msgstr "Nach unten andocken oder minimieren"
+
+msgid "New desktop"
+msgstr "Neuer Desktop"
+
+msgid "Next desktop"
+msgstr "Nächster Desktop"
+
+msgid "Windows+Ctrl+arrows"
+msgstr "Windows+Strg+Pfeiltasten"
+
+msgid "Close this desktop"
+msgstr "Diesen Desktop schließen"
+
+msgid "Minimise all other windows"
+msgstr "Alle anderen Fenster minimieren"
+
+msgid "Quick settings"
+msgstr "Schnelleinstellungen"
+
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+msgid "Tools of the Start button"
+msgstr "Werkzeuge des Startknopfs"
+
+msgid "To the taskbar"
+msgstr "Zur Taskleiste"
+
+msgid "Windows+Plus or Minus"
+msgstr "Windows+Plus oder Minus"
+
+msgid "Magnifier"
+msgstr "Bildschirmlupe"
+
+msgid "Accessibility"
+msgstr "Barrierefreiheit"
+
+msgid "About this computer"
+msgstr "Über diesen Computer"
+
+msgid "Other keys"
+msgstr "Andere Tasten"
+
+msgid "Web browser"
+msgstr "Webbrowser"
+
+msgid "Mail"
+msgstr "E-Mail"
+
+msgid "Turn the touchpad on or off"
+msgstr "Touchpad ein- oder ausschalten"
+
+msgid "Turn the touchpad on"
+msgstr "Touchpad einschalten"
+
+msgid "Turn the touchpad off"
+msgstr "Touchpad ausschalten"

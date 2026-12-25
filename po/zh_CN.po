@@ -3009,3 +3009,72 @@ msgstr "第一个日期"
 
 msgid "Second date"
 msgstr "第二个日期"
+
+msgid "All windows and desktops"
+msgstr "所有窗口和桌面"
+
+msgid "Remove this button"
+msgstr "移除这个按钮"
+
+msgid "Snap up or maximise"
+msgstr "向上贴靠或最大化"
+
+msgid "Snap down or minimise"
+msgstr "向下贴靠或最小化"
+
+msgid "New desktop"
+msgstr "新建桌面"
+
+msgid "Next desktop"
+msgstr "切换桌面"
+
+msgid "Windows+Ctrl+arrows"
+msgstr "Windows+Ctrl+方向键"
+
+msgid "Close this desktop"
+msgstr "关闭这个桌面"
+
+msgid "Minimise all other windows"
+msgstr "最小化其他所有窗口"
+
+msgid "Quick settings"
+msgstr "快速设置"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Tools of the Start button"
+msgstr "“开始”按钮的工具菜单"
+
+msgid "To the taskbar"
+msgstr "转到任务栏"
+
+msgid "Windows+Plus or Minus"
+msgstr "Windows+加号或减号"
+
+msgid "Magnifier"
+msgstr "放大镜"
+
+msgid "Accessibility"
+msgstr "辅助功能"
+
+msgid "About this computer"
+msgstr "关于这台电脑"
+
+msgid "Other keys"
+msgstr "其他按键"
+
+msgid "Web browser"
+msgstr "网页浏览器"
+
+msgid "Mail"
+msgstr "邮件"
+
+msgid "Turn the touchpad on or off"
+msgstr "打开或关闭触摸板"
+
+msgid "Turn the touchpad on"
+msgstr "打开触摸板"
+
+msgid "Turn the touchpad off"
+msgstr "关闭触摸板"

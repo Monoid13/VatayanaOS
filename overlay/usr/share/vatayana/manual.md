@@ -95,6 +95,8 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Right-click Start** for Task Manager, Settings, Files and a few more.
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right.
 - **Three fingers on a touchpad:** swipe up to see all windows, and down to go back or show the desktop.
+- **More than one desktop:** press the button beside Start, or Windows+Tab, and then **+** at the top. Three fingers left or right go from one desktop to the next, and they're still there after a restart.
+- **A special key does nothing:** open **Settings → Keyboard → Shortcuts**, press **Add New**, choose an app, and press the key when it asks for one. If the key doesn't appear there, your keyboard keeps it to itself or KDE has no name for it.
 - **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
 - **Write a quick note:** open **Text Editor**.
 - **Calculate:** open **Calculator**, or press the keyboard's calculator key. The button at the top left leads to scientific sums, graphs, programmer's numbers, dates, units and currencies. In **Standard**, each step is worked out right away, as in Windows, so 2 + 3 × 4 gives 20. In **Scientific**, × goes before +, and it gives 14. Exchange rates come from the European Central Bank, only when you open **Currency**.
@@ -136,6 +138,18 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 | Windows+S, or Windows+Q | Search |
 | Windows+L | Lock the screen |
 | Windows+D | Show the desktop |
+| Windows+Up, Down, Left or Right | Snap the window, make it big, or put it away |
+| Windows+Ctrl+D | New desktop |
+| Windows+Ctrl+Left, or Right | Next desktop |
+| Windows+Ctrl+F4 | Close this desktop. Its windows go to the one beside it |
+| Windows+Home | Put away all other windows, and bring them back |
+| Windows+A | Quick settings behind the small arrow: screens, printers, USB drives and more |
+| Windows+N | Notifications |
+| Windows+X | What a right-click on Start shows |
+| Windows+T | To the taskbar. The arrows go on from there |
+| Windows+Plus, or Minus | Magnifier. Windows+Esc ends it |
+| Windows+U | Accessibility |
+| Windows+Pause | About this computer |
 | Windows+V | Things you copied earlier |
 | Print Screen, or Windows+Shift+S | Picture of part of the screen |
 | Windows+Shift+R | Record part of the screen; the same keys stop it |

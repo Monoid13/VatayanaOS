@@ -3009,3 +3009,72 @@ msgstr "Première date"
 
 msgid "Second date"
 msgstr "Deuxième date"
+
+msgid "All windows and desktops"
+msgstr "Toutes les fenêtres et tous les bureaux"
+
+msgid "Remove this button"
+msgstr "Supprimer ce bouton"
+
+msgid "Snap up or maximise"
+msgstr "Ancrer en haut ou agrandir"
+
+msgid "Snap down or minimise"
+msgstr "Ancrer en bas ou réduire"
+
+msgid "New desktop"
+msgstr "Nouveau bureau"
+
+msgid "Next desktop"
+msgstr "Bureau suivant"
+
+msgid "Windows+Ctrl+arrows"
+msgstr "Windows+Ctrl+Flèches"
+
+msgid "Close this desktop"
+msgstr "Fermer ce bureau"
+
+msgid "Minimise all other windows"
+msgstr "Réduire toutes les autres fenêtres"
+
+msgid "Quick settings"
+msgstr "Paramètres rapides"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Tools of the Start button"
+msgstr "Outils du bouton Démarrer"
+
+msgid "To the taskbar"
+msgstr "Vers la barre des tâches"
+
+msgid "Windows+Plus or Minus"
+msgstr "Windows+Plus ou Moins"
+
+msgid "Magnifier"
+msgstr "Loupe"
+
+msgid "Accessibility"
+msgstr "Accessibilité"
+
+msgid "About this computer"
+msgstr "À propos de cet ordinateur"
+
+msgid "Other keys"
+msgstr "Autres touches"
+
+msgid "Web browser"
+msgstr "Navigateur web"
+
+msgid "Mail"
+msgstr "Courriel"
+
+msgid "Turn the touchpad on or off"
+msgstr "Activer ou désactiver le pavé tactile"
+
+msgid "Turn the touchpad on"
+msgstr "Activer le pavé tactile"
+
+msgid "Turn the touchpad off"
+msgstr "Désactiver le pavé tactile"

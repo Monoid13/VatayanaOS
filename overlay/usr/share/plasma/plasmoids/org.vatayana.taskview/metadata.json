@@ -1,0 +1,23 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Vatayana" } ],
+        "Category": "Windows and Tasks",
+        "Description": "Shows all windows and desktops, and makes new desktops",
+        "Description[de]": "Zeigt alle Fenster und Desktops und legt neue Desktops an",
+        "Description[es]": "Muestra todas las ventanas y escritorios, y crea escritorios nuevos",
+        "Description[fr]": "Affiche toutes les fenêtres et tous les bureaux, et crée de nouveaux bureaux",
+        "Description[zh_CN]": "显示所有窗口和桌面，并可新建桌面",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-windows-effect-overview",
+        "Id": "org.vatayana.taskview",
+        "License": "GPL-2.0+",
+        "Name": "All windows and desktops",
+        "Name[de]": "Alle Fenster und Desktops",
+        "Name[es]": "Todas las ventanas y escritorios",
+        "Name[fr]": "Toutes les fenêtres et tous les bureaux",
+        "Name[zh_CN]": "所有窗口和桌面",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

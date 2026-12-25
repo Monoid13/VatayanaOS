@@ -93,7 +93,7 @@ def python_words(file):
 
 def desktop_files():
     return sorted(f for folder in ("usr/share/applications", "usr/local/share/templates", "etc/skel/Desktop",
-                                 "usr/share/plasma/systemsettings/externalmodules")
+                                 "usr/share/plasma/systemsettings/externalmodules", "usr/share/kglobalaccel")
                   for f in (OVERLAY / folder).glob("*.desktop"))
 
 
@@ -123,7 +123,8 @@ def all_words():
         found += re.findall(r'\$\((?:t|about) "([^"]+)"\)', (OVERLAY / f"usr/bin/vatayana-{script}").read_text())
     found += re.findall(r'\$\(say "([^"]+)"\)', (OVERLAY / "usr/share/initramfs-tools/hooks/vatayana-disk-password").read_text())
     found += re.findall(r'\bsay "([^"]+)"', (OVERLAY / "usr/lib/recovery-mode/options/vatayana-password").read_text())
-    for file in (*(OVERLAY / "usr/share/plasma").rglob("*.qml"), *(OVERLAY / "usr/share/sddm").rglob("*.qml")):
+    for file in (*(OVERLAY / "usr/share/plasma").rglob("*.qml"), *(OVERLAY / "usr/share/sddm").rglob("*.qml"),
+                 *(OVERLAY / "usr/share/kwin").rglob("*.qml")):
         found += re.findall(r'(?:i18nd\("vatayana", |root\.tr\()"([^"]+)"\)', file.read_text())
     tips = (OVERLAY / "etc/calamares/branding/vatayana/show.qml").read_text().split("tips: [")[1].split("\n    ]")[0]
     found += re.findall(r'"([^"]+)"', tips)

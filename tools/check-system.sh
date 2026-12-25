@@ -153,8 +153,23 @@ none "all software sources are checked for their signature" "$(grep -rsiE '^[^#]
 grep -q '^NumLock=0$' "$ROOT/etc/xdg/kcminputrc"; check "the number pad types numbers from the start" $?
 grep -q '^VolumeStep=2$' "$ROOT/etc/xdg/plasmaparc" && grep -q '^RepeatDelay=500$' "$ROOT/etc/xdg/kcminputrc" && grep -q '^RepeatRate=30$' "$ROOT/etc/xdg/kcminputrc" && grep -q '^DoubleClickInterval=500$' "$ROOT/etc/xdg/kdeglobals" &&
     grep -qrsi VolumeStep "$ROOT/usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/plasma/private/volume"; check "volume, held keys and double-clicks go in Windows' steps" $?
-grep -q '^activate application launcher=.*Meta+S.*Meta+Q,' "$ROOT/etc/skel/.config/kglobalshortcutsrc"; check "Windows+S and Windows+Q open the search" $?
+grep -q '^activate application launcher=.*Meta+S.*Meta+Q.*,' "$ROOT/etc/skel/.config/kglobalshortcutsrc"; check "Windows+S and Windows+Q open the search" $?
 swipes=$ROOT/usr/share/kwin/scripts/vatayana-gestures
 grep -q '^vatayana-gesturesEnabled=true$' "$ROOT/etc/xdg/kwinrc" && [ -e "$swipes/metadata.json" ] && [ -e "$swipes/contents/ui/main.qml" ] &&
     grep -qa SwipeGestureHandler "$ROOT"/usr/lib/x86_64-linux-gnu/libkwin.so.6; check "three fingers on a touchpad show the windows or the desktop" $?
+keys=$ROOT/usr/share/kwin/scripts/vatayana-keys
+shortcuts=$ROOT/etc/skel/.config/kglobalshortcutsrc
+grep -q '^vatayana-keysEnabled=true$' "$ROOT/etc/xdg/kwinrc" && [ -e "$keys/metadata.json" ] && grep -q ShortcutHandler "$keys/contents/ui/main.qml" &&
+    grep -q '^Vatayana Snap Up=Meta+Up,' "$shortcuts" && ! grep -q '^Window M[a-z]*=Meta+\(Up\|Down\),' "$shortcuts"; check "Windows and the arrows snap windows as on Windows" $?
+grep -A1 '^\[Desktops\]$' "$ROOT/etc/xdg/kwinrc" | grep -qx 'Rows=1' && [ -e "$ROOT/usr/share/plasma/plasmoids/org.vatayana.taskview/contents/ui/main.qml" ] &&
+    [ "$(cat "$ROOT"/usr/share/plasma/look-and-feel/org.vatayana.*/contents/layouts/*.js | grep -c 'addWidget("org.vatayana.taskview")')" = 3 ]; check "new desktops stand side by side, and every taskbar has a button for them" $?
+[ -x "$ROOT/usr/libexec/vatayana/new-shortcuts" ] && [ -e "$ROOT/etc/skel/.config/vatayana-shortcuts" ] &&
+    [ -e "$ROOT/usr/lib/systemd/user/app-vatayana\\x2dshortcuts@autostart.service.d/once.conf" ] &&
+    grep -qx 'Exec=/usr/libexec/vatayana/new-shortcuts' "$ROOT/etc/xdg/autostart/vatayana-shortcuts.desktop"; check "older accounts get the new shortcuts once" $?
+# KDE asks the desktop entry for its keys. These programs are what the keys open.
+none "the keys for mail, the browser and Files open something" "$(for p in systemsettings gtk-launch xdg-settings vatayana-office dolphin dbus-send; do [ -x "$ROOT/usr/bin/$p" ] || echo "$p"; done
+    grep -q '^X-KDE-GlobalShortcutType=Service$' "$ROOT/usr/share/kglobalaccel/vatayana-keys.desktop" || echo vatayana-keys.desktop)"
+grep -q '^ *fkeys:basic_13-24' "$ROOT/usr/share/X11/xkb/rules/evdev" && grep -q 'fkeys:basic_13-24,vatayana:copilot' "$ROOT/etc/xdg/plasma-workspace/env/vatayana-copilot.sh" &&
+    grep -q 'vatayana:copilot = +vatayana(copilot)' "$ROOT/etc/xkb/rules/evdev" && [ -e "$ROOT/etc/xkb/symbols/vatayana" ] &&
+    grep -q '^activate application launcher=.*Meta+Shift+F23.*,' "$shortcuts"; check "the Copilot key opens the search" $?
 exit $bad

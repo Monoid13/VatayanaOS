@@ -95,6 +95,8 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 - **Clic droit sur Démarrer** pour le Gestionnaire des tâches, Paramètres, Fichiers et quelques autres.
 - **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite.
 - **Trois doigts sur le pavé tactile :** glissez vers le haut pour voir toutes les fenêtres, et vers le bas pour revenir ou afficher le bureau.
+- **Plusieurs bureaux :** appuyez sur le bouton à côté de Démarrer, ou sur Windows+Tab, puis sur **+** en haut. Trois doigts vers la gauche ou la droite passent d'un bureau à l'autre, et ils sont toujours là après un redémarrage.
+- **Une touche spéciale ne fait rien :** ouvrez **Paramètres → Clavier → Raccourcis**, appuyez sur **Ajouter un nouveau**, choisissez une appli, et appuyez sur la touche quand elle est demandée. Si elle n'y apparaît pas, le clavier la garde pour lui ou KDE n'a pas de nom pour elle.
 - **Capturer l'écran :** appuyez sur Impr. écran et tracez un cadre. L'image est prête à coller, et aussi enregistrée dans **Images → Copies d'écran**. La même appli, **Outil Capture d'écran**, filme l'écran.
 - **Écrire une note rapide :** ouvrez **Éditeur de texte**.
 - **Calculer :** ouvrez **Calculatrice**, ou appuyez sur la touche calculatrice du clavier. Le bouton en haut à gauche mène au calcul scientifique, aux courbes, aux nombres pour programmeurs, aux dates, aux unités et aux devises. En mode **Standard**, chaque étape est calculée aussitôt, comme dans Windows : 2 + 3 × 4 donne 20. En mode **Scientifique**, la multiplication passe avant l'addition, et cela donne 14. Les taux de change viennent de la Banque centrale européenne, et seulement quand vous ouvrez **Devise**.
@@ -136,6 +138,18 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 | Windows+S, ou Windows+Q | Rechercher |
 | Windows+L | Verrouiller l'écran |
 | Windows+D | Afficher le bureau |
+| Windows+Haut, Bas, Gauche ou Droite | Ancrer la fenêtre, l'agrandir ou la réduire |
+| Windows+Ctrl+D | Nouveau bureau |
+| Windows+Ctrl+Gauche, ou Droite | Bureau suivant |
+| Windows+Ctrl+F4 | Fermer ce bureau. Ses fenêtres passent sur celui d'à côté |
+| Windows+Origine | Réduire toutes les autres fenêtres, et les faire revenir |
+| Windows+A | Paramètres rapides, derrière la petite flèche : écrans, imprimantes, clés USB et plus |
+| Windows+N | Notifications |
+| Windows+X | Ce que montre un clic droit sur Démarrer |
+| Windows+T | Vers la barre des tâches. Continuez avec les flèches |
+| Windows+Plus, ou Moins | Loupe. Windows+Échap la ferme |
+| Windows+U | Accessibilité |
+| Windows+Pause | À propos de cet ordinateur |
 | Windows+V | Ce que vous avez copié avant |
 | Impr. écran, ou Windows+Maj+S | Capture d'une partie de l'écran |
 | Windows+Maj+R | Filmer une partie de l'écran ; les mêmes touches arrêtent |

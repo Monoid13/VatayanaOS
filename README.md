@@ -250,6 +250,17 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | Windows+arrows | Snap the window |
 | Windows+L | Lock |
 | Windows+D or M | Show the desktop |
+| Windows+Ctrl+D | New desktop |
+| Windows+Ctrl+arrows | Next desktop |
+| Windows+Ctrl+F4 | Close this desktop |
+| Windows+Home | Put away all other windows |
+| Windows+A | Quick settings |
+| Windows+N | Notifications |
+| Windows+X | What a right-click on Start shows |
+| Windows+T | To the taskbar |
+| Windows+Plus or Minus | Magnifier |
+| Windows+U | Accessibility |
+| Windows+Pause | About this computer |
 | Windows+V | Clipboard history |
 | Windows+P | Second screen |
 | Windows+. | Emoji |

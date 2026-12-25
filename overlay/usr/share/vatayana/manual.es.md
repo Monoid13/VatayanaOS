@@ -95,6 +95,8 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 - **Clic derecho en Inicio** para el Administrador de tareas, Configuración, Archivos y algunas más.
 - **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha.
 - **Tres dedos en el panel táctil:** deslízalos hacia arriba para ver todas las ventanas, y hacia abajo para volver o mostrar el escritorio.
+- **Más de un escritorio:** pulsa el botón junto a Inicio, o Windows+Tab, y luego **+** arriba. Con tres dedos a la izquierda o a la derecha pasas de un escritorio a otro, y siguen ahí después de reiniciar.
+- **Una tecla especial no hace nada:** abre **Configuración → Teclado → Atajos de teclado**, pulsa **Añadir nuevo**, elige una aplicación y pulsa la tecla cuando te la pida. Si no aparece ahí, el teclado no la comunica o KDE no tiene nombre para ella.
 - **Capturar la pantalla:** pulsa Impr Pant y dibuja un recuadro. La imagen queda lista para pegar y también se guarda en **Imágenes → Capturas de pantalla**. La misma aplicación, **Recortes**, graba la pantalla en vídeo.
 - **Escribir una nota rápida:** abre **Editor de texto**.
 - **Calcular:** abre **Calculadora**, o pulsa la tecla de calculadora del teclado. El botón de arriba a la izquierda lleva a los cálculos científicos, las gráficas, los números para programar, las fechas, las unidades y las monedas. En **Estándar**, cada paso se calcula al momento, como en Windows: 2 + 3 × 4 da 20. En **Científica**, la multiplicación va antes que la suma y da 14. Los tipos de cambio vienen del Banco Central Europeo, y solo cuando abres **Moneda**.
@@ -136,6 +138,18 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 | Windows+S, o Windows+Q | Buscar |
 | Windows+L | Bloquear la pantalla |
 | Windows+D | Mostrar el escritorio |
+| Windows+Arriba, Abajo, Izquierda o Derecha | Acoplar la ventana, agrandarla o guardarla |
+| Windows+Ctrl+D | Escritorio nuevo |
+| Windows+Ctrl+Izquierda, o Derecha | Escritorio siguiente |
+| Windows+Ctrl+F4 | Cerrar este escritorio. Sus ventanas pasan al de al lado |
+| Windows+Inicio | Minimizar todas las demás ventanas, y recuperarlas |
+| Windows+A | Configuración rápida, tras la flecha pequeña: pantallas, impresoras, unidades USB y más |
+| Windows+N | Notificaciones |
+| Windows+X | Lo que muestra un clic derecho en Inicio |
+| Windows+T | A la barra de tareas. Sigue con las flechas |
+| Windows+Más, o Menos | Lupa. Windows+Esc la cierra |
+| Windows+U | Accesibilidad |
+| Windows+Pausa | Acerca de este equipo |
 | Windows+V | Lo que copiaste antes |
 | Impr Pant, o Windows+Mayús+S | Captura de una parte de la pantalla |
 | Windows+Mayús+R | Grabar una parte de la pantalla; las mismas teclas paran la grabación |

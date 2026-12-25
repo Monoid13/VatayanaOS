@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=New shortcuts for an older account
+Exec=/usr/libexec/vatayana/new-shortcuts
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2
