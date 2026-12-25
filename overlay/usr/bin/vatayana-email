@@ -1,0 +1,238 @@
+#!/usr/bin/python3
+"""Clicking an e-mail address comes here, and starts a new message where the person has their e-mail.
+
+It asks once: Outlook or Gmail on the web, or a mail program. Opened from the Start menu, it lets them choose again.
+A link can come from anyone. Only the addresses, the subject and the text are taken out of it, and written anew.
+"""
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import quote, unquote
+
+OURS, MAILTO = "vatayana-email.desktop", "x-scheme-handler/mailto"
+THUNDERBIRD = "org.mozilla.thunderbird"
+CHOSEN = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "vatayana-email"
+WEB = {"outlook": "https://outlook.live.com/mail/0/deeplink/compose?",
+       "work": "https://outlook.office.com/mail/deeplink/compose?",
+       "gmail": "https://mail.google.com/mail/?extsrc=mailto&url="}
+PARTS = ("to", "cc", "bcc", "subject", "body")
+LONGEST = 8000                          # websites refuse much longer links
+MOST = 100_000                          # and Linux can't start a program with them
+
+
+def people(text):
+    """The addresses in it. A name before one is left out, and so is what isn't an address."""
+    found = [re.fullmatch(r'(?:[^<>]*<)?\s*([^\s@<>"]{1,64}@[^\s@<>"]{1,255})\s*>?', one.strip()) for one in re.split("[,;]", text)]
+    return [one[1] for one in found if one and one[1].isprintable()]
+
+
+def read(link):
+    """What a mailto: link asks for (RFC 6068), or None. Anything else in it is left out, such as files to attach."""
+    scheme, _colon, rest = link.encode("utf-8", "replace").decode().partition(":")
+    if scheme.lower() != "mailto":
+        return None
+    to, _mark, fields = rest.partition("#")[0].partition("?")
+    message = {"to": people(unquote(to)), "cc": [], "bcc": [], "subject": "", "body": ""}
+    for field in fields.split("&"):
+        name, _is, value = field.partition("=")
+        name, value = name.lower(), unquote(value)
+        if name in ("to", "cc", "bcc"):
+            message[name] += people(value)
+        elif name in ("subject", "body") and not message[name]:
+            value = re.sub(r"\r\n?", "\n", value)
+            # Without the invisible characters that control something.
+            message[name] = "".join(c for c in (value if name == "body" else value.replace("\n", " "))
+                                    if c in "\n\t" or (c >= " " and not "\x7f" <= c <= "\x9f"))
+    return message
+
+
+def written(message, first, between_people):
+    """The parts of a message for a link, with everything encoded that means something in one."""
+    said = {name: between_people.join(quote(x, safe="") for x in message[name]) for name in ("to", "cc", "bcc")}
+    said |= {name: quote(message[name].replace("\n", "\r\n"), safe="") for name in ("subject", "body")}
+    return first + said["to"], [f"{name}={said[name]}" for name in PARTS[1:] if said[name]]
+
+
+def mailto(message):
+    start, more = written(message, "mailto:", ",")
+    return start.replace("%40", "@") + ("?" + "&".join(more) if more else "")
+
+
+def web_page(where, message):
+    message = dict(message)
+    while True:
+        if where == "gmail":
+            page = WEB[where] + quote(mailto(message), safe="")
+        else:
+            start, more = written(message, "to=", "%2C")
+            page = WEB[where] + "&".join([start] + more)
+        if len(page) <= LONGEST:
+            return page
+        if message["body"]:                     # the end of a long text is left out, and that shows
+            shorter = message["body"][:len(message["body"]) * 9 // 10 - 1]
+            message["body"] = shorter and shorter + "…"
+        elif len(page) <= MOST:
+            return page
+        else:
+            message = {name: message[name][:len(message[name]) // 2] for name in PARTS}
+
+
+def chosen():
+    try:
+        found = re.search(r"^use=(\w+)$", CHOSEN.read_text(), re.M)
+    except (OSError, UnicodeError):
+        return ""
+    return found[1] if found and found[1] in WEB else ""
+
+
+def programs():
+    """The mail programs on this computer: {what its file is called: (name, icon, command)}"""
+    folders = [os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share"]
+    folders += (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+    mail, web, found = [], set(), {}
+    for folder in dict.fromkeys(Path(x, "applications") for x in folders if x):
+        try:
+            lines = (folder / "mimeinfo.cache").read_text(errors="replace").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            kind, _is, files = line.partition("=")
+            if kind == MAILTO:
+                mail += [(file, folder / file) for file in files.split(";") if file and "/" not in file]
+            elif kind in ("x-scheme-handler/http", "x-scheme-handler/https"):
+                web.update(files.split(";"))            # a browser only passes it on
+    for file, path in mail:
+        if file == OURS or file in web or file in found:
+            continue
+        try:
+            text = path.read_text(errors="replace").partition("[Desktop Entry]")[2].partition("\n[")[0]
+        except OSError:
+            continue
+        about = dict(re.findall(r"^(\w+)\s*=\s*(.*?)\s*$", text, re.M))
+        if about.get("Name") and command(about.get("Exec", ""), "") and "true" not in (about.get("Hidden"), about.get("NoDisplay")):
+            found[file] = about["Name"], about.get("Icon", ""), about["Exec"]
+    return found
+
+
+def command(line, link):
+    """How a program's file says to start it, with this link."""
+    try:
+        parts = shlex.split(line)
+    except ValueError:
+        return []
+    return [x for part in parts for x in ([link] if part in ("%u", "%U") else [] if re.fullmatch("%[a-zA-Z]|@@u?", part) else [part.replace("%%", "%")])]
+
+
+def show(message):
+    from PyQt6.QtCore import QEvent
+    from PyQt6.QtGui import QIcon
+    from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+    sys.path.insert(0, "/usr/share/vatayana")
+    from vatayana_ui import _, action, heading, meanwhile, only_one, page, replace_page, start, words
+
+    class Email(QWidget):
+        def __init__(self):
+            super().__init__()
+            self.setWindowTitle(_("E-mail links"))
+            self.resize(640, 600)
+            self.now = "" if message else self.used()
+            self.there = programs()
+            self.stack = QStackedWidget()
+            whole = QVBoxLayout(self)
+            whole.setContentsMargins(0, 0, 0, 0)
+            whole.addWidget(self.stack)
+            self.fill()
+
+        @staticmethod
+        def used():
+            asked = subprocess.run(["xdg-mime", "query", "default", MAILTO], capture_output=True, text=True)
+            return chosen() if asked.stdout.strip() in (OURS, "") else asked.stdout.strip()
+
+        def fill(self):
+            rows = [
+                self.one("outlook", "vatayana-outlook", "Outlook.com",
+                         _("For your own address. Many end in outlook.com, hotmail.com or live.com. It opens in your browser.")),
+                self.one("work", "vatayana-outlook", _("Outlook for work or school"),
+                         _("For an address that your company or school gave you. It opens in your browser.")),
+                self.one("gmail", "internet-mail", "Gmail", _("For an address from Google. It opens in your browser."))]
+            rows += [self.one(file, icon, name, _("A program on this computer.")) for file, (name, icon, _run) in self.there.items()]
+            if not any("thunderbird" in file.lower() for file in self.there):
+                rows.append(action("mail-client", "Another mail program",
+                                   "Thunderbird works with almost every address. Install it from the App Store, and it opens when you "
+                                   "click an e-mail address.", "Show it", self.get_thunderbird))
+            replace_page(self.stack, page(
+                heading("Where do you have your e-mail?"),
+                words("When you click an e-mail address, a new message starts there. To change this later, open “E-mail links” "
+                      "from the Start menu."), *rows))
+
+        def one(self, what, icon, name, about):
+            box = action(icon, name, about, "Chosen" if what == self.now else "Use this", lambda: self.choose(what))
+            box.findChild(QPushButton).setEnabled(what != self.now)
+            return box
+
+        def choose(self, what):
+            if message:                                 # first the message: the rest takes a moment
+                start(*(["xdg-open", web_page(what, message)] if what in WEB else command(self.there[what][2], mailto(message))))
+            self.remember(what)
+            if message:
+                self.close()
+            else:
+                self.now = what
+                self.fill()
+
+        def remember(self, what):
+            def save():
+                CHOSEN.parent.mkdir(parents=True, exist_ok=True)
+                CHOSEN.write_text(f"use={what}\n" if what in WEB else "")
+                subprocess.run(["xdg-mime", "default", OURS if what in WEB else what, MAILTO], check=True, capture_output=True)
+            try:
+                meanwhile(self, save)
+            except (OSError, subprocess.SubprocessError):
+                QMessageBox.warning(self, _("E-mail links"), _("Something unexpected went wrong."))
+
+        def get_thunderbird(self):
+            start("plasma-discover", "--application", f"appstream://{THUNDERBIRD}")
+            self.remember(f"{THUNDERBIRD}.desktop")     # until it's there, clicking an address asks again
+            if self.now:
+                self.now = ""
+                self.fill()
+
+        def changeEvent(self, event):
+            # Back from the App Store: what was installed there is in the list now.
+            if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow() and self.isEnabled():
+                there = programs()
+                if there != self.there:
+                    self.there = there
+                    self.fill()
+            super().changeEvent(event)
+
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName("vatayana-email")
+    app.setDesktopFileName("vatayana-email")
+    app.setWindowIcon(QIcon.fromTheme("internet-mail"))
+    if not message and only_one(None, "email"):
+        return 0
+    window = Email()
+    if not message:
+        only_one(window, "email")
+    window.show()
+    return app.exec()
+
+
+def main():
+    message = None
+    if len(sys.argv) > 1:
+        message = read(sys.argv[1])
+        if message is None or len(sys.argv) > 2:
+            sys.exit(f"Usage: {sys.argv[0]} [mailto:someone@example.com]")
+        if chosen():
+            page = web_page(chosen(), message)
+            os.execvp("xdg-open", ["xdg-open", page])
+    return show(message)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
