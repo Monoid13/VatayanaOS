@@ -124,6 +124,12 @@ for file in /usr/share/kconf_update/*.upd; do
     fi
 done > /etc/skel/.config/kconf_updaterc
 
+# Firefox comes with a picture of its own. This entry is found first and uses Vatayana's; it hides itself if Firefox is removed.
+firefox=/var/lib/snapd/desktop/applications/firefox_firefox.desktop
+if [ -e "$firefox" ]; then
+    sed 's|^Icon=.*default256.png$|Icon=firefox|; s|^Type=Application$|&\nTryExec=/snap/bin/firefox|' "$firefox" > /usr/share/applications/firefox_firefox.desktop
+fi
+
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana
 for picture in /usr/share/plymouth/themes/spinner/*.png; do      # the spinner, locks and arrows

@@ -3,12 +3,14 @@
 
 Usage: python3 tools/make-icons.py
 
-One rule keeps the set together: apps are rounded tiles with a white symbol and
-a colour of their own; places (files, computer, bin) are objects; LibreOffice's
+One rule keeps the set together: apps are plain tiles with a white symbol, blue in
+light mode and golden in dark mode (the colours below only choose how light or deep); places (files, computer, bin) are objects; LibreOffice's
 programs are sheets of paper. Any icon not drawn here comes from Papirus.
 The drawings are original and free to use (CC0). They avoid clipping, masks and
 filters, because some of the desktop's software ignores those.
 """
+import colorsys
+import re
 import shutil
 from pathlib import Path
 
@@ -26,23 +28,32 @@ def fade(name, top, bottom):
             f'<stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>')
 
 
+def blue(colour, light):
+    """The blue that stands for a colour: the same family for every app, a little nearer to the lagoon or to the night sky."""
+    red, green, b = (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    hue = colorsys.rgb_to_hls(red, green, b)[0]
+    shade = 203 + 22 * ((hue * 360 + 150) % 360) / 360
+    return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hls_to_rgb(shade / 360, light, .82))
+
+
 def tile(top, bottom, symbol, extra=""):
-    """An app: a coloured tile, a soft light along its top edge, and a symbol with a faint shadow."""
-    shadow = symbol.replace(W, "#000000").replace("CUT", bottom)
+    """An app: a plain blue tile with a white symbol. The white edge and the shadow set it off from any picture behind it."""
+    top, bottom = blue(bottom, .47), blue(bottom, .30)
     return svg(fade("t", top, bottom),
-               '<rect x="4" y="5.500" width="56" height="56" rx="14" fill="#000000" fill-opacity=".18"/>'
-               '<rect x="4" y="4" width="56" height="56" rx="14" fill="url(#t)"/>'
-               '<path d="M5 18.500a13.500 13.500 0 0 1 13.500-13.500h27a13.500 13.500 0 0 1 13.500 13.500" fill="none" '
-               f'stroke="{W}" stroke-opacity=".45" stroke-width="1.200"/>'
-               f'<g transform="translate(0 1.600)" opacity=".17">{shadow}</g>{symbol.replace("CUT", bottom)}{extra}')
+               '<rect x="2" y="4" width="60" height="59" rx="16" fill="#00102e" fill-opacity=".20"/>'
+               '<rect x="2.500" y="3" width="59" height="58.500" rx="15.500" fill="#00102e" fill-opacity=".28"/>'
+               f'<rect x="3" y="2.500" width="58" height="58" rx="15" fill="{W}"/>'
+               f'<rect x="5" y="4.500" width="54" height="54" rx="13" fill="url(#t)"/>{symbol.replace("CUT", bottom)}{extra}')
 
 
 def paper(top, bottom, symbol):
-    """A LibreOffice program: a sheet of paper with a turned corner."""
+    """A LibreOffice program: a sheet of blue paper with a turned corner."""
+    top, bottom = blue(bottom, .47), blue(bottom, .30)
+    sheet = "M16 4h23l13 13v37a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z"
     return svg(fade("t", top, bottom),
-               '<path d="M16 5.500h23l13 13v37a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5v-45a5 5 0 0 1 5-5z" fill="#000000" fill-opacity=".18"/>'
-               '<path d="M16 4h23l13 13v37a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z" fill="url(#t)"/>'
-               f'<path d="M39 4l13 13H43a4 4 0 0 1-4-4z" fill="{W}" fill-opacity=".55"/>{symbol}')
+               f'<path d="{sheet}" transform="translate(0 1)" fill="none" stroke="#00102e" stroke-opacity=".28" stroke-width="5" stroke-linejoin="round"/>'
+               f'<path d="{sheet}" fill="{W}" stroke="{W}" stroke-width="3.600" stroke-linejoin="round"/><path d="{sheet}" fill="url(#t)"/>'
+               f'<path d="M39 4l13 13H43a4 4 0 0 1-4-4z" fill="{W}" fill-opacity=".6"/>{symbol}')
 
 
 def line(d, width=4, colour=W):
@@ -85,7 +96,7 @@ APPS = {
                  + line("M37.500 20.500l6 6", 2.6, "CUT")),
     "utilities-system-monitor": tile("#7fd672", "#2c8a3b", line("M12 33h9l5-14 9 27 6-17 3 4h8", 4.2)),
     "gwenview": tile("#7cc7f2", "#2a7cc0", box(13, 16, 38, 32, 5) + shape("M16 43l10-13 7.500 9 5-6L48 43a2 2 0 0 1-1.500 2.500h-29A2 2 0 0 1 16 43z", "CUT")
-                     + dot(41, 25, 3.8, "#ffc247")),
+                     + dot(41, 25, 3.8, "CUT")),
     "okular": tile("#f28a86", "#b8302f", shape("M31 19c-5-3.500-11-4-17-3v28c6-1 12-.500 17 3zM33 19c5-3.500 11-4 17-3v28c-6-1-12-.500-17 3z")),
     "spectacle": tile("#c99af0", "#7540b0", line("M15 24v-5a4 4 0 0 1 4-4h5M40 15h5a4 4 0 0 1 4 4v5M49 40v5a4 4 0 0 1-4 4h-5M24 49h-5a4 4 0 0 1-4-4v-5", 4)
                       + dot(32, 32, 9) + dot(32, 32, 4.2, "CUT")),
@@ -96,7 +107,7 @@ APPS = {
     "partitionmanager": tile("#a9b4c0", "#58646f", dot(32, 32, 18) + shape("M32 32V14a18 18 0 0 1 15.600 27z", "CUT") + dot(32, 32, 4)),
     "system-software-install": tile("#f3b24a", "#a65f06", line("M32 14v20M23 26l9 9 9-9", 5) + line("M16 39v5a5 5 0 0 0 5 5h22a5 5 0 0 0 5-5v-5", 4.6)),
     "preferences-desktop-theme": tile("#f6a3c8", "#8f4bb8", shape("M32 13c-11 0-19 8-19 18.500S21 50 31 50c3 0 4-2 3-4.500-1.200-3 .800-5.500 4-5.500h5c5 0 8-3.500 8-9C51 20 43 13 32 13z")
-                                      + dot(23, 30, 3.2, "#e6533c") + dot(28.5, 21.5, 3.2, "#f0a81c") + dot(38, 21.5, 3.2, "#3f9c4a") + dot(44, 29, 3.2, "#2c7fd0")),
+                                      + dot(23, 30, 3.2, "CUT") + dot(28.5, 21.5, 3.2, "CUT") + dot(38, 21.5, 3.2, "CUT") + dot(44, 29, 3.2, "CUT")),
     "vatayana-welcome": tile("#ffcf70", "#b8690c", shape("M29 13q2.500 15.500 18 18-15.500 2.500-18 18-2.500-15.500-18-18 15.500-2.500 18-18z")
                              + shape("M46 38q1.200 6.800 8 8-6.800 1.200-8 8-1.200-6.800-8-8 6.800-1.200 8-8z", W, 'fill-opacity=".85"')),
     "vatayana-onlyoffice": tile("#ffb27a", "#c4502a", shape("M32 13l19 9-19 9-19-9z") + line("M14 32l18 8.500 18-8.500", 4) + line("M14 41l18 8.500 18-8.500", 4)),
@@ -117,14 +128,42 @@ APPS = {
     "kamoso": tile("#9fb0c4", "#465a72", shape("M24 19l3-4h10l3 4h7a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V23a4 4 0 0 1 4-4z") + dot(32, 32.5, 9, "CUT") + dot(32, 32.5, 4.5)),
     "filelight": tile("#b7a3f2", "#5f45b0", dot(32, 32, 18) + dot(32, 32, 6.5, "CUT") + line("M32 32V13M32 32l16 9M32 32L15 40", 3, "CUT")),
     "kcolorchooser": tile("#8ad6e6", "#23809a", shape("M41 14a6 6 0 0 1 8.500 8.500L43 29l2 2-4 4-12-12 4-4 2 2z") + shape("M28 26l10 10-14 13-8 2 2-8z")),
+    "kolourpaint": tile("#5b9df5", "#c98a10", shape("M46 13a4.500 4.500 0 0 1 5.500 6.500L36.500 38 28 30z") + shape("M25 33l8.500 8.500c1 8-6 9.500-19.500 8.500 5-3 1.500-15 11-17z")),
+    "internet-mail": tile("#5b9df5", "#1d57b8", line("M39.500 32a7.500 7.500 0 1 1-15 0 7.500 7.500 0 0 1 15 0v3a5 5 0 0 0 10 0v-3a17.500 17.500 0 1 0-7 14", 4)),
+    "security-high": tile("#5b9df5", "#157243", shape("M32 12l17 6v12c0 11-7 18-17 22-10-4-17-11-17-22V18z") + line("M24 32l6 6 11-12", 4.4, "CUT")),
+    "preferences-desktop-effects": tile("#5b9df5", "#b57a14", line("M15 49l19-19", 5.4) + shape("M42 11q1.600 9.400 11 11-9.400 1.600-11 11-1.600-9.400-11-11 9.400-1.600 11-11z")
+                                        + shape("M22 14q.9 5.100 6 6-5.100.9-6 6-.9-5.100-6-6 5.100-.9 6-6z") + shape("M46 38q.9 5.100 6 6-5.100.9-6 6-.9-5.100-6-6 5.100-.9 6-6z")),
+    "preferences-desktop-locale": tile("#5b9df5", "#2468c0", line("M13 45l9.500-26h1L33 45M16.500 36.500h13", 4.4) + line("M37 27h16M45 21.500V27M49.500 27C48 36 43 42 37 45M41 31c2 6 6 11 11.500 14", 3.4)),
+    "preferences-desktop-keyboard-shortcut": tile("#5b9df5", "#55616f", box(14, 14, 36, 36, 7) + line("M32 24v16M24 32h16", 4.4, "CUT")),
+    "skanpage": tile("#5b9df5", "#24688f", box(17, 12, 30, 17, 3) + box(11, 32, 42, 5, 2.5) + box(17, 40, 30, 11, 3, W, 'fill-opacity=".72"')),
+    "kwalletmanager": tile("#5b9df5", "#80552c", box(12, 18, 38, 29, 5) + box(36, 27.5, 18, 11, 4, "CUT") + box(38, 29.5, 16, 7, 3) + dot(43, 33, 1.8, "CUT")),
+    "help-browser": tile("#5b9df5", "#2468c0", line("M23.500 24.500a8.500 8.500 0 1 1 12.500 8c-3 1.600-4 3-4 6.500", 5) + dot(32, 47.5, 3.2)),
+    "hwinfo": tile("#5b9df5", "#24688f", dot(32, 18.5, 3.6) + line("M27 29h5.500v17M25.500 46.500h13", 5)),
+    "accessories-character-map": tile("#5b9df5", "#5148b8", line("M16 47h10v-4.500A15 15 0 1 1 38 42.500V47h10", 4.8)),
+    "usb-creator-kde": tile("#5b9df5", "#1472c4", box(20, 26, 24, 26, 5) + box(24, 12, 16, 12, 2) + box(27.5, 16, 3, 4, .5, "CUT") + box(33.5, 16, 3, 4, .5, "CUT")),
+    "org.remmina.Remmina": tile("#5b9df5", "#23809a", box(12, 15, 40, 27, 4) + line("M23 28.500h17M34 22.500l6 6-6 6", 3.6, "CUT") + line("M32 43v6M23 50h18", 4)),
+    "org.kde.qrca": tile("#5b9df5", "#4c5866", "".join(box(x, y, 14, 14, 3) + box(x + 4.5, y + 4.5, 5, 5, 1, "CUT") for x, y in ((15, 15), (35, 15), (15, 35)))
+                         + "".join(box(x, y, 5, 5, 1) for x, y in ((35, 35), (44, 35), (39.5, 39.5), (35, 44), (44, 44)))),
+    "preferences-desktop-emoticons": tile("#5b9df5", "#d07d08", dot(32, 32, 19) + dot(25, 27.5, 2.7, "CUT") + dot(39, 27.5, 2.7, "CUT") + line("M23 36.500a10.500 10.500 0 0 0 18 0", 3.4, "CUT")),
+    "utilities-log-viewer": tile("#5b9df5", "#465a72", line("M15 20h.1M15 32h.1M15 44h.1", 5) + line("M24 20h25M24 32h25M24 44h16", 4.4)),
+    "synaptic": tile("#5b9df5", "#80552c", shape("M32 11l18 9-18 9-18-9z") + shape("M13 24l17 8.500V53L13 44.500zM51 24l-17 8.500V53l17-8.500z", W, 'fill-opacity=".8"')),
     # LibreOffice: sheets of paper
     "libreoffice-writer": paper("#7db7ee", "#2a6fb5", line("M19 27h26M19 35h26M19 43h26M19 51h16", 3)),
     "libreoffice-calc": paper("#84cf8f", "#2f8a43", line("M19 27h26v24H19zM19 35h26M19 43h26M30 27v24", 2.8)),
     "libreoffice-impress": paper("#f6b27c", "#c2601c", line("M19 27h26v17H19zM32 44v7M26 51h12", 3)),
     "libreoffice-draw": paper("#f4d469", "#c08d10", dot(26.5, 34, 7) + box(30, 37, 15, 14, 2, W, 'fill-opacity=".8"')),
+    "libreoffice-math": paper("#a7b0ba", "#1d57b8", line("M18 39h4l4 10 6-22h13", 3.2)),
     "libreoffice-startcenter": paper("#a7b0ba", "#525d68", line("M20 30h24M20 40h24M20 50h14", 3)),
 }
-APPS["kwrite"] = APPS["kate"]
+# The two buttons at the start of the taskbar: a window with a pointed arch, and two windows behind each other
+APPS["vatayana-start"] = tile("#5b9df5", "#1d57b8", line("M17 50V31Q17 20 32 12.500 47 20 47 31V50z", 4.4) + line("M32 14V50M18 34h28", 3.6))
+APPS["vatayana-all-windows"] = tile("#5b9df5", "#1d57b8", box(26, 27, 25, 20, 3.5, W, 'fill-opacity=".6"') + box(11.5, 14.5, 31, 24, 5, "CUT") + box(13.5, 16.5, 27, 20, 3.5))
+# The browser: a globe
+APPS["firefox"] = tile("#5b9df5", "#1d57b8", '<g fill="none" stroke="#ffffff" stroke-width="3.400"><circle cx="32" cy="32" r="18"/>'
+                       '<ellipse cx="32" cy="32" rx="8" ry="18"/><path d="M14 32h36"/></g>')
+for same, as_ in (("kwrite", "kate"), ("timeshift", "vatayana-restore"), ("calamares", "system-software-install"), ("org.kde.haruna", "haruna"),
+                  ("org.kde.elisa", "elisa"), ("kmenuedit", "utilities-log-viewer"), ("internet-web-browser", "firefox")):
+    APPS[same] = APPS[as_]
 FOLDER = (fade("b", "#f2a92b", "#c67d0c") + fade("f", "#ffd873", "#f3ab2c"))
 PLACES = {
     # The file manager: a golden folder with a wave from Vatayana's mark.
@@ -145,13 +184,16 @@ def bin_icon(full):
                + ribs + box(9, 15, 46, 6.5, 3.2, "#c3ccd4"))
 
 
-# The Files app: an open golden folder, so it isn't mistaken for a folder on the desktop.
+# The Files app: an open blue folder, so it isn't mistaken for a folder on the desktop.
+WHOLE = "M11 11h12.500a5 5 0 0 1 3.600 1.500L31 16.500h22a5 5 0 0 1 5 5v5.700a4 4 0 0 1 2 4.400l-2.600 18.200a5 5 0 0 1-5 4.200H11.600a5 5 0 0 1-5-4.200L4 31.600a4 4 0 0 1 2-4.400V16a5 5 0 0 1 5-5z"
 APPS["org.kde.dolphin"] = APPS["system-file-manager"] = svg(
-    fade("b", "#d9901a", "#b06a06") + fade("f", "#ffe08a", "#f2a922"),
+    fade("b", "#1a56b8", "#0f3f94") + fade("f", "#2f86ee", "#0f4fb5"),
+    f'<path d="{WHOLE}" transform="translate(0 1)" fill="none" stroke="#00102e" stroke-opacity=".28" stroke-width="5" stroke-linejoin="round"/>'
+    f'<path d="{WHOLE}" fill="{W}" stroke="{W}" stroke-width="3.600" stroke-linejoin="round"/>'
     '<path d="M6 16a5 5 0 0 1 5-5h12.500a5 5 0 0 1 3.600 1.500L31 16.500h22a5 5 0 0 1 5 5V49a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill="url(#b)"/>'
-    + box(11, 20, 42, 20, 2.5, "#fff8e6")
+    + box(11, 20, 42, 20, 2.5)
     + '<path d="M8 27h48a4 4 0 0 1 4 4.600l-2.600 18.200a5 5 0 0 1-5 4.200H11.600a5 5 0 0 1-5-4.200L4 31.600A4 4 0 0 1 8 27z" fill="url(#f)"/>'
-    + line("M8 28.600h48", 1.2, "#fff3c8") + box(23, 42, 18, 5, 2.5, "#c47d0c"))
+    + box(23, 42, 18, 5, 2.5))
 
 PLACES["user-trash"], PLACES["user-trash-full"] = bin_icon(False), bin_icon(True)
 
@@ -163,13 +205,26 @@ for state, drawing in (("disabled", ARROW % "none"), ("enabled", ARROW % "curren
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><style type="text/css" id="current-color-scheme">'
         '.ColorScheme-Text { color: #232629; }</style><g class="ColorScheme-Text">' + drawing + "</g></svg>\n")
 
+def golden(drawing):
+    """The same icon for dark mode: gold in place of blue. Whatever was lighter blue becomes lighter gold."""
+    def gold(found):
+        red, green, b = (int(found[1][i:i + 2], 16) / 255 for i in (0, 2, 4))
+        hue, light, strength = colorsys.rgb_to_hls(red, green, b)
+        if light > .9 or light < .15 or strength < .5:              # white, shadows and grey stay
+            return found[0]
+        return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hls_to_rgb((48 - (1 - light) * 12) / 360, min(light * 1.06, 1), .84))
+    # The white edge would glare on a dark desktop: a dark one does the same there
+    drawing = drawing.replace(f'rx="15" fill="{W}"/>', 'rx="15" fill="#1a1206"/>').replace(f'fill="{W}" stroke="{W}" stroke-width="3.600"', 'fill="#1a1206" stroke="#1a1206" stroke-width="3.600"')
+    return re.sub("#([0-9a-f]{6})", gold, drawing)
+
+
 for name, base, shown in (("Vatayana", "Papirus", "Vatayana"), ("Vatayana-Dark", "Papirus-Dark", "Vatayana Dark")):
     theme = ICONS / name
     shutil.rmtree(theme, ignore_errors=True)
     for kind, icons in (("apps", APPS), ("places", PLACES), ("devices", KEYS)):
         (theme / "scalable" / kind).mkdir(parents=True)
         for icon, drawing in icons.items():
-            (theme / "scalable" / kind / f"{icon}.svg").write_text(drawing)
+            (theme / "scalable" / kind / f"{icon}.svg").write_text(golden(drawing) if kind == "apps" and "Dark" in name else drawing)
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name={shown}
 Comment=Vatayana's own app icons, with Papirus for everything else

@@ -107,7 +107,7 @@ PlasmoidItem {
         }
         Kirigami.Icon {
             anchors.centerIn: parent
-            width: Math.round(startButton.side * 0.6)
+            width: Math.round(startButton.side * 0.82)
             height: width
             source: "vatayana-start"
             scale: startButton.pressed ? 0.86 : 1
