@@ -1,6 +1,7 @@
 [Unit]
 Description=Update the system, the apps and Vatayana
 After=network-online.target
+ConditionPathExists=!/cdrom/casper
 
 [Service]
 Type=oneshot

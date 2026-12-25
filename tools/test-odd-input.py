@@ -1,0 +1,600 @@
+#!/usr/bin/python3
+"""Run in a disposable system: python3 tools/test-odd-input.py -v
+
+Strange names, drives that are pulled out, and windows closed at a bad moment. An app that doesn't expect them just
+disappears from the screen, so each test runs the real app, without a screen.
+"""
+import http.client
+import importlib.machinery
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.error
+from pathlib import Path
+from unittest.mock import patch
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parents[1]
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["LANGUAGE"] = "en"
+sys.path.insert(0, str(HERE / "overlay/usr/share/vatayana"))
+
+from PyQt6.QtCore import QTimer  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
+
+app = QApplication([])
+YES, NO = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
+
+
+class OddInput(unittest.TestCase):
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.home, ignore_errors=True)
+        changed = patch.dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.home / ".config"), XDG_CACHE_HOME=str(self.home / ".cache"),
+                             XDG_RUNTIME_DIR=str(self.home))
+        changed.start()
+        self.addCleanup(changed.stop)
+        self.told, self.answer = [], YES
+        for kind in ("information", "warning", "question"):
+            box = patch.object(QMessageBox, kind, lambda *said, **_more: (self.told.append(said[2]), self.answer)[1])
+            box.start()
+            self.addCleanup(box.stop)
+
+    @staticmethod
+    def load(name):
+        loader = importlib.machinery.SourceFileLoader(name.replace("-", "_"), str(HERE / f"overlay/usr/bin/vatayana-{name}"))
+        module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+        loader.exec_module(module)
+        return module
+
+    # Encryption
+
+    def test_closed_while_a_recovery_key_is_made(self):
+        """The older key is gone by then, so the new one must be seen."""
+        it, key, seen = self.load("encryption"), " ".join(["123456"] * 8), []
+
+        def helper(*_lines, how):
+            time.sleep(.6)
+            return subprocess.CompletedProcess([], 0, key + "\n", "")
+
+        def look(box):
+            seen.extend(label.text() for label in box.findChildren(QLabel))
+            return 1
+        with patch.object(it, "helper", helper), patch.object(it, "encrypted", lambda: True), patch.object(it.Key, "exec", look), \
+                patch.object(it.QInputDialog, "getText", lambda *_: ("password", True)):
+            window = it.Encryption()
+            window.show()
+            QTimer.singleShot(200, window.close)
+            window.recover()
+            self.assertTrue(window.isVisible())
+            self.assertTrue(any(text.startswith("123456") for text in seen))
+            window.close()
+            self.assertFalse(window.isVisible())
+
+    def test_a_computer_without_a_name(self):
+        it, read = self.load("encryption"), Path.read_text
+
+        def gone(path, *how, **more):
+            if str(path) == "/etc/hostname":
+                raise FileNotFoundError(path)
+            return read(path, *how, **more)
+        with patch.object(Path, "read_text", gone):
+            self.assertIn("123456", it.Key(None, " ".join(["123456"] * 8)).text)
+
+    # Files from Windows
+
+    def copy(self, it, person):
+        job = it.Copying(person, it.look_over(person)[0])
+        job.run()
+        return job
+
+    def person(self, files):
+        for name, text in files.items():
+            file = self.home / "Users/ann" / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text)
+        return self.home / "Users/ann"
+
+    def test_half_a_picture_in_a_bookmark(self):
+        """Chrome's file can hold half an emoji, where a long title was cut off."""
+        ann = self.person({"Documents/a.txt": "a", "AppData/Local/Google/Chrome/User Data/Default/Bookmarks": json.dumps(
+            {"roots": {"bar": {"type": "folder", "children": [{"type": "url", "name": "cut \ud83d", "url": "https://a.example/"}]}}})})
+        job = self.copy(self.load("from-windows"), ann)
+        self.assertEqual((job.copied, job.marks, job.failed), (1, 1, []))
+        self.assertIn("cut ?", (self.home / "Documents/Bookmarks from Windows.html").read_text())
+
+    @unittest.skipUnless(os.path.exists("/dev/fuse") and shutil.which("rclone") and os.getuid() == 0, "needs an administrator, FUSE and rclone")
+    def test_a_folder_that_cannot_link(self):
+        """Someone's Documents can be on a drive shared with Windows. rclone stands in for one: it can't link files either."""
+        real, there = self.home / "real", self.home / "Documents"
+        real.mkdir()
+        there.mkdir()
+        self.mount(["rclone", "mount", str(real), str(there), "--vfs-cache-mode", "full", "--vfs-write-back", "0s"], there)
+        (there / "a.txt").write_text("mine")
+        ann = self.person({"Documents/a.txt": "from Windows", "Documents/b.txt": "b"})
+        it = self.load("from-windows")
+        with self.assertRaises(OSError):
+            os.link(there / "a.txt", there / "c.txt")
+        for _again in range(2):
+            job = self.copy(it, ann)
+            self.assertEqual((job.copied, job.failed), (2, []))
+            self.assertEqual({file.name: file.read_text() for file in there.iterdir()},
+                             {"a.txt": "mine", "a (from Windows).txt": "from Windows", "b.txt": "b"})
+
+    def test_carrying_on_with_little_room(self):
+        """What was copied before it was stopped takes no more room."""
+        it = self.load("from-windows")
+        ann = self.person({"Documents/a.txt": "a" * 900, "Documents/b.txt": "b" * 100})
+        os.utime(ann / "Documents/a.txt", (1500000000, 1500000000))
+        (self.home / "Documents").mkdir()
+        shutil.copy2(ann / "Documents/a.txt", self.home / "Documents/a.txt")
+        window, asked = it.FromWindows(), []
+        self.addCleanup(window.close)
+        for free, enough in ((it.SPARE + 500, True), (it.SPARE + 50, False)):
+            self.told.clear()
+            with patch.object(it.shutil, "disk_usage", lambda _place, free=free: shutil._ntuple_diskusage(0, 0, free)), \
+                    patch.object(QMessageBox, "exec", lambda _box: asked.append(1)):
+                window.ask(ann)
+            self.assertEqual((len(asked), len(self.told)), (1, 0 if enough else 1))
+
+    def test_copying_in_two_windows(self):
+        """Both would use the same name for the file they're halfway through, and one could end up with the other's contents."""
+        ann, it = self.person({"Documents/a.txt": "a"}), self.load("from-windows")
+        first, second, third = it.FromWindows(), it.FromWindows(), it.FromWindows()
+        files = it.look_over(ann)[0]
+        with patch.object(it.Copying, "start", lambda _job: None):
+            first.copy(ann, files, 0, 0)
+            second.copy(ann, files, 0, 0)
+            self.assertIsNone(second.job)
+            self.assertEqual(len(self.told), 1)
+            first.finished(0, 0)
+            third.copy(ann, files, 0, 0)
+            self.assertIsNotNone(third.job)
+            third.finished(0, 0)
+
+    def test_a_name_that_is_not_proper_text(self):
+        """Windows allows half an emoji in a file's name, and older drives have names in another writing."""
+        ann = self.person({"Documents/a.txt": "a"})
+        names = [os.fsencode(ann / "Documents") + b"/" + name for name in (b"caf\xe9.txt", b"cut \xed\xa0\xbd.txt", b"\xe9" * 100 + b".txt")]
+        for name in names:
+            Path(os.fsdecode(name)).write_text("b")
+        it, asked = self.load("from-windows"), []
+        window = it.FromWindows()
+        self.addCleanup(window.close)
+        with patch.object(QMessageBox, "exec", lambda _box: asked.append(1)):
+            window.ask(ann)
+        self.assertEqual(len(asked), 1)
+        window.show_page(it.words(os.fsdecode(names[0])))           # as in the list of what couldn't be read
+        for _again in range(2):
+            job = self.copy(it, ann)
+            self.assertEqual((job.copied, job.failed), (4, []))
+            self.assertEqual({os.path.basename(name) for name in names} | {b"a.txt"}, set(os.listdir(os.fsencode(self.home / "Documents"))))
+
+    # Sign-in options
+
+    def test_a_pin_that_was_not_saved(self):
+        """126 means the question for the password was closed. Anything else must be said."""
+        it = self.load("sign-in")
+        window = it.SignIn()
+        for code, told in ((126, []), (127, ["Something unexpected went wrong."])):
+            with patch.object(it.subprocess, "run", lambda *_a, code=code, **_k: subprocess.CompletedProcess([], code, "", "Error executing command\n\nNot authorized\n")):
+                window.send("1379")
+            self.assertEqual(self.told, told)
+
+    def test_a_pin_on_a_full_disk(self):
+        it = self.load("sign-in")
+        window = it.SignIn()
+        for said, told in (("Traceback\n  File\nOSError: No space left", "Something unexpected went wrong."), ("That PIN is too easy to guess.\n",) * 2):
+            with patch.object(it.subprocess, "run", lambda *_a, said=said, **_k: subprocess.CompletedProcess([], 1, "", said)):
+                window.send("1379")
+            self.assertEqual(self.told.pop(), told.strip())
+
+    # Updates
+
+    def test_updating_that_does_not_begin(self):
+        it = self.load("updates")
+        helpers = self.home / "bin"
+        helpers.mkdir()
+        nothing = lambda *_a, **_k: subprocess.CompletedProcess([], 1, "", "")  # noqa: E731
+        with patch.object(it.subprocess, "run", nothing), patch.object(it.Updates, "tell_why", lambda _window: None), \
+                patch.dict(os.environ, PATH=f"{helpers}:{os.environ['PATH']}"):
+            window = it.Updates()
+            self.addCleanup(window.close)
+            for code, told in ((126, 0), (1, 1), (127, 2)):             # 126: they closed the question for the password
+                (helpers / "pkexec").write_text(f"#!/bin/sh\nexit {code}\n")
+                (helpers / "pkexec").chmod(0o755)
+                window.begin()
+                self.assertTrue(window.job.waitForFinished(10000))
+                app.processEvents()
+                self.assertEqual(len(self.told), told, code)
+                self.assertTrue(window.go.isEnabled())
+
+    # Office on this computer
+
+    def test_office_that_was_set_up_before(self):
+        """Vatayana 2.0 had no office-box. Its password is asked once, and the Windows that's there is kept."""
+        self.person({})
+        config = self.home / ".config/winapps"
+        config.mkdir(parents=True)
+        for name in ("vatayana-started", "vatayana-ready", "password", "winapps.conf"):
+            (config / name).write_text("# Made by Vatayana's local Office setup.\n")
+        with patch.object(Path, "home", lambda: self.home):
+            it = self.load("local-office")
+        it.OWNER, asked = self.home / "owner", []
+
+        def helper(*command, **_more):
+            asked.append(" ".join(str(part).removeprefix("/usr/libexec/vatayana/") for part in command[1:]))
+            if "install-winapps-tools" in str(command[1]):
+                it.OWNER.write_text(f"{os.getuid()}\n")
+            return subprocess.CompletedProcess(command, 0, "", "")
+        read = Path.read_text
+
+        def words(path, *how, **more):          # the entries for the Start menu aren't installed where this runs
+            return read(HERE / f"overlay{path}" if str(path).startswith("/usr/share/applications/") else path, *how, **more)
+        with patch.object(it, "run", helper), patch.object(it.Path, "read_text", words):
+            window = it.Window()
+            self.addCleanup(window.close)
+            window.job.wait()
+            app.processEvents()
+            self.assertEqual(asked[:2], ["install-winapps-tools", "office-box finish"])
+            self.assertEqual(window.windowTitle(), "Office on this computer")
+            self.assertTrue(any(label.text() == "Office is installed" for label in window.pages.currentWidget().findChildren(QLabel)))
+            asked.clear()
+            it.Window()                             # the next time nothing is asked
+            self.assertEqual(asked, [])
+            window.remove()
+            self.assertEqual(asked, ["office-box remove"])
+            self.assertFalse(it.STARTED.exists() or it.CONF.exists() or it.DATA.exists())
+
+    def test_office_that_was_half_installed_before(self):
+        """Begun by Vatayana 2.0: Windows still says in the person's own folder that it's done."""
+        config, shared = self.home / ".config/winapps", self.home / ".local/share/vatayana-local-office/shared"
+        for folder in (config, shared):
+            folder.mkdir(parents=True)
+        (config / "vatayana-started").touch()
+        with patch.object(Path, "home", lambda: self.home):
+            it = self.load("local-office")
+        for old, new, installed in (("done \r\n", "", True), ("windows", "done", True), ("failed", "", False), ("failed", "done", True)):
+            (shared / "status").write_text(old)
+            (self.home / "status").write_text(new)
+            with patch.object(it, "STATUS", self.home / "status"), patch.object(it, "answers", lambda: True), patch.object(it, "box", self.fail):
+                job = it.Setup()
+                job.stop.set()                      # one look is enough
+                if installed:
+                    self.assertTrue(job.wait_for_office(), old)
+                else:
+                    self.assertRaises(it.Trouble, job.wait_for_office)
+
+    def test_looking_at_office_asks_for_no_password(self):
+        it = self.load("local-office")
+        status = self.home / "status"
+        with patch.object(it, "STATUS", status), patch.object(it, "SHARED", self.home / "none"), patch.object(it, "box", self.fail):
+            for said, heard in ((b"done \r\n", "done"), (b"windows", "windows"), (b"", ""), (b"\x1b]0;x\x07 done\xff" * 999, ""), (b" " * 100 + b"done", "")):
+                status.write_bytes(said)
+                self.assertEqual(it.said_last(), heard)
+            status.unlink()
+            self.assertEqual(it.said_last(), "")
+            (self.home / "elsewhere").write_text("done")
+            status.symlink_to(self.home / "elsewhere")
+            self.assertEqual(it.said_last(), "")
+            status.unlink()
+            os.mkfifo(status)
+            self.assertEqual(it.said_last(), "")
+            with patch.object(it, "answers", lambda: False), patch.object(it, "_", lambda text: text):
+                job = it.Setup()
+                with patch.object(job.stop, "wait", lambda _seconds: False), self.assertRaisesRegex(it.Trouble, "Save a report"):
+                    job.wait_for_office()
+
+    def test_no_password_typed_for_office(self):
+        it = self.load("local-office")
+        for code, said in ((126, "needs your password"), (127, "needs your password"), (1, "couldn't be started")):
+            with patch.object(it, "box", lambda *_a, code=code, **_k: subprocess.CompletedProcess([], code, "", "x")), self.assertRaisesRegex(it.Trouble, said):
+                it.must("start")
+
+    def test_office_that_does_not_do_as_told(self):
+        it = self.load("local-office")
+        window = it.Window()
+        self.addCleanup(window.close)
+        for code, told in ((0, 1), (126, 1), (1, 2)):               # the first one is the question
+            self.told.clear()
+            with patch.object(it, "box", lambda *_a, code=code, **_k: subprocess.CompletedProcess([], code, "", "docker: no")):
+                window.turn_off()
+            self.assertEqual(len(self.told), told, code)
+            self.assertIsNone(QApplication.overrideCursor())
+        self.told.clear()
+        with patch.object(it, "report", lambda: open("/dev/full/x", "w")):
+            window.save_report()
+        self.assertEqual(len(self.told), 1)
+        self.assertIsNone(QApplication.overrideCursor())
+
+    def test_all_buttons_fit(self):
+        """In German they are long, and the page doesn't scroll sideways."""
+        it = self.load("local-office")
+        long = {"Watch Windows": "Windows ansehen", "Office is installed": "Office ist installiert", "Try again": "Erneut versuchen",
+                "Cancel and remove": "Abbrechen und entfernen", "Save a report": "Bericht speichern"}
+        with patch.object(it, "_", lambda text: long.get(text, text)), patch.object(it.Setup, "start", lambda _job: None):
+            window = it.Window()
+            window.begin()
+            window.show()
+            for button in (window.fixed, window.again, window.cancel, window.report):
+                button.show()
+            app.processEvents()
+            area = window.pages.currentWidget()
+            self.assertLessEqual(area.widget().minimumSizeHint().width(), area.viewport().width())
+            window.close()
+
+    # Languages
+
+    def languages(self):
+        it = self.load("languages")
+        it.typing.LIST = HERE / "overlay/usr/share/vatayana/languages"
+        it.RECORD = self.home / "languages.json"
+        window = it.Languages()
+        self.addCleanup(window.close)
+        return it, window
+
+    def test_a_way_of_typing_that_cannot_be_installed(self):
+        """Only half of the lists of packages came through."""
+        it, window = self.languages()
+        nothing, some = ({"packages": x, "missing": x, "download": 1} for x in ([], ["x"]))
+        parts = {"words": some, "typing": nothing, "spelling": nothing, "pictures": some, "fonts": nothing}
+        window.ask = lambda _code: {"parts": parts, "lists": True, "shared": False, "added": None}
+        window.show_search()
+        for kind in (it.QLineEdit, it.QListWidget):             # for a screen reader
+            self.assertTrue(window.findChildren(kind)[-1].accessibleName())
+        window.show_choice("zh_TW")
+        self.assertEqual(set(window.boxes), {"words", "pictures"})
+
+    def test_a_language_that_cannot_be_removed(self):
+        """Without an answer from the helper it isn't removed, so nobody says so."""
+        it, window = self.languages()
+        it.RECORD.write_text(json.dumps({"languages": {"it": ["words"]}, "added": ["x"]}))
+        window.ask = lambda _code: None
+        window.remove("it")
+        self.assertEqual(len(self.told), 2)
+        self.assertEqual(window.news, "")
+        window.remove("fr")                     # nothing was installed for this one
+        self.assertIn("was removed", window.news)
+
+    # Backup
+
+    def test_a_list_that_cannot_be_made_again(self):
+        """The person hears of it, even if they heard of something else this week."""
+        it, told = self.load("backup"), []
+        log = self.home / "kup_plan1.log"
+        log.write_text("failed to index everything\nKup did not successfully complete")
+        known = {"Wrong": "gone", "Told wrong": str(int(time.time()) - 86400)}
+
+        def fail(*_):
+            raise it.Problem("the drive")
+        with patch.object(it, "LOGS", self.home), patch.object(it, "RUN", self.home), patch.object(it, "our_drive", lambda: {"path": "/x"}), \
+                patch.object(it, "opened", fail), patch.object(it, "remember", lambda key, value: known.update({key: str(value)})), \
+                patch.object(it, "remembered", lambda key: known.get(key, "")), patch.object(it, "notify", lambda title, *_a, **_k: told.append(title)):
+            it.finished()
+            self.assertEqual(told, ["Your files couldn't be backed up"])
+            it.finished()
+            os.utime(log, (1, 1))                   # the next day it's the same: that isn't news
+            it.finished()
+        self.assertEqual(len(told), 1)
+
+    def test_a_name_from_an_old_computer(self):
+        """Files unpacked from an old zip can have names that aren't in today's writing."""
+        it = self.load("backup")
+        Path(os.fsdecode(os.fsencode(self.home) + b"/caf\xe9.zip")).write_bytes(b"x" * 1000)
+        with patch.object(it, "HOME", self.home):
+            self.assertGreaterEqual(it.needed([self.home]), 1000)
+
+    def test_a_drive_that_breaks(self):
+        it = self.load("backup")
+        for problem in (OSError(5, "Input/output error"), it.Problem("the drive")):
+            def fail(*_, problem=problem):
+                raise problem
+            with patch.object(it, "opened", fail), patch.object(it, "our_drive", lambda: {"path": "/x"}):
+                window = it.Backup()
+                for press in (window.get_back, lambda window=window: window.do(lambda: it.back_up_now({}), "done")):
+                    self.told.clear()
+                    press()
+                    self.assertEqual(self.told, ["the drive" if isinstance(problem, it.Problem) else
+                                                 "The drive couldn't be opened. Unplug it, plug it in again and try once more."])
+
+    def test_a_drives_name(self):
+        """It's shown as it is, and kept as it is."""
+        import vatayana_ui as ui
+        name = "<u>MY</u> <b>DISK</b>, 64 GB"
+        label = ui.heading(name)
+        label.setWordWrap(False)
+        self.assertGreaterEqual(label.sizeHint().width(), label.fontMetrics().horizontalAdvance(name))
+        ui.save("testrc", "Group", "Drive", "-DISK, 64 GB")
+        self.assertEqual(ui.setting("testrc", "Group", "Drive"), "-DISK, 64 GB")
+
+    # OneDrive
+
+    def test_onedrive_without_the_internet(self):
+        it = self.load("onedrive")
+        for problem, said in ((urllib.error.URLError(OSError(-2, "Name or service not known")), "Check your internet connection"),
+                              (TimeoutError("timed out"), "Check your internet connection"), (http.client.IncompleteRead(b""), "Check your internet connection"),
+                              (urllib.error.HTTPError("https://x", 403, "Forbidden", {}, None), "Some work and school accounts"),
+                              (urllib.error.HTTPError("https://x", 503, "Busy", {}, None), "Check your internet connection"),
+                              (KeyError("driveType"), "Something unexpected")):
+            def fail(_job, problem=problem):
+                raise problem
+            answers = []
+            with patch.object(it.Connect, "work", fail):
+                job = it.Connect()
+                job.done.connect(lambda *answer, answers=answers: answers.append(answer))
+                job.run()
+            with patch.object(it, "connected", lambda: False):
+                window = it.OneDrive()
+                self.addCleanup(window.close)
+                self.assertTrue(window.more.isHidden())
+                window.refresh(*answers[0])
+            self.assertIn(said, window.state.text())
+            self.assertNotIn(str(problem), window.state.text())
+            self.assertFalse(window.more.isHidden())
+            self.told.clear()
+            window.more.click()
+            self.assertIn(str(problem), self.told[0])
+
+    def mount(self, command, folder):
+        job = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(job.wait)
+        self.addCleanup(subprocess.run, ["fusermount3", "-uzq", str(folder)])
+        until = time.monotonic() + 20
+        while not os.path.ismount(folder) and time.monotonic() < until:
+            time.sleep(.1)
+        self.assertTrue(os.path.ismount(folder))
+
+    @unittest.skipUnless(os.path.exists("/dev/fuse") and shutil.which("rclone") and os.getuid() == 0, "needs an administrator, FUSE and rclone")
+    def test_disconnected_before_all_was_sent(self):
+        """Nothing is lost without a word, and nothing of one account ever reaches another."""
+        it, folder = self.load("onedrive"), self.home / "OneDrive"
+        folder.mkdir()
+        run = it.run
+        exec_start = next(line for line in (HERE / "overlay/usr/lib/systemd/user/vatayana-onedrive.service").read_text().splitlines()
+                          if line.startswith("ExecStart=")).removeprefix("ExecStart=").replace("%h", str(self.home)).split()
+
+        def service(*command, **more):          # stands in for systemd
+            if command[0] != "systemctl":
+                return run(*command, **more)
+            if "enable" in command:
+                self.mount(exec_start, folder)
+            elif "disable" in command:
+                subprocess.run(["fusermount3", "-u", str(folder)], check=True)
+                time.sleep(.5)
+            return subprocess.CompletedProcess(command, 0, "active", "")
+
+        def account(name):                      # a folder stands in for Microsoft
+            (self.home / name).mkdir(exist_ok=True)
+            secret = run("rclone", "obscure", "x").stdout.strip()
+            self.assertEqual(run("rclone", "config", "create", "vatayana-onedrive", "crypt", "remote", str(self.home / name),
+                                 "filename_encryption", "off", "directory_name_encryption", "false", "password", secret).returncode, 0)
+            self.mount(exec_start, folder)
+        with patch.object(it, "run", service):
+            window = it.OneDrive()
+            account("ann")
+            (folder / "thesis.txt").write_text("important")
+            self.answer = NO
+            window.disconnect_drive()
+            self.assertIn("1 files you changed haven't been sent", self.told[-1])
+            self.assertTrue(it.connected() and os.path.ismount(folder))
+            self.assertFalse(it.switch_off())           # changed after the question
+            self.assertTrue(it.connected() and os.path.ismount(folder))
+            until = time.monotonic() + 30
+            while it.unsent() and time.monotonic() < until:
+                time.sleep(.5)
+            self.assertEqual([file.name for file in (self.home / "ann").iterdir()], ["thesis.txt.bin"])
+            (folder / "last.txt").write_text("too late")
+            self.answer = YES
+            window.disconnect_drive()
+            self.assertFalse(it.connected() or folder.exists())
+            folder.mkdir()
+            account("ben")
+            time.sleep(8)                               # it sends what's waiting after five seconds
+            self.assertEqual(list((self.home / "ben").iterdir()), [])
+
+    # Welcome > Look
+
+    def test_a_look_that_could_not_be_changed(self):
+        """The card and the tick show what's there, not what was pressed."""
+        it, saved, code = self.load("welcome"), {}, 0
+        with patch.object(it, "save", lambda file, group, key, value: saved.update({key: value})), \
+                patch.object(it, "setting", lambda file, group, key, otherwise="": saved.get(key, otherwise)), \
+                patch.object(it, "meanwhile", lambda _window, _work: code), patch.object(it.Welcome, "use_colours", lambda *_: None):
+            window = it.Welcome()
+            looks = window.look_page()          # kept, or Qt takes it away  # noqa: F841
+
+            def chosen():
+                self.assertEqual(sum(card.isChecked() for card in window.layouts.buttons()), 1)
+                return window.layouts.checkedId()
+            first = chosen()
+            window.layouts.button(1).click()
+            self.assertEqual((chosen(), saved["Layout"], self.told), (1, it.LAYOUTS[1][0], []))
+            code = 1
+            for pressed in (2, 0, 2):
+                window.layouts.button(pressed).click()
+                self.assertEqual((chosen(), saved["Layout"]), (1, it.LAYOUTS[1][0]))
+            self.assertEqual((first, len(self.told)), (0, 3))
+            window.every_screen.click()
+            self.assertEqual((window.every_screen.isChecked(), saved["EveryScreen"], len(self.told)), (False, "false", 4))
+            code = 0
+            window.every_screen.click()
+            self.assertEqual((window.every_screen.isChecked(), saved["EveryScreen"], len(self.told)), (True, "true", 4))
+
+    def test_a_taskbar_on_every_screen(self):
+        """The script that adds them, with a pretend desktop: never two on a screen, nobody's own taskbar taken, and off is off."""
+        try:
+            from PyQt6.QtQml import QJSEngine
+        except ImportError:
+            self.skipTest("python3-pyqt6.qtqml isn't here")
+        engine = QJSEngine()
+
+        def run(code):
+            result = engine.evaluate(code)
+            self.assertFalse(result.isError(), result.toString())
+            return result.toVariant()
+        run(r"""
+            var all = [], next = 1, screenCount = 1, wanted = "true";
+            function Thing() { this.id = next++; this.kept = {}; this.currentConfigGroup = []; }
+            Thing.prototype = {
+                group: function () { var g = this.currentConfigGroup.join("/"); return this.kept[g] = this.kept[g] || {}; },
+                readConfig: function (key, other) { var g = this.group(); return key in g ? g[key] : other; },
+                writeConfig: function (key, value) { this.group()[key] = value; },
+                get configGroups() { return Object.keys(this.kept).filter(function (x) { return x; }); },
+                get configKeys() { return Object.keys(this.group()); }
+            };
+            function Panel() {
+                Thing.call(this); this.parts = []; this.at = -1; this.lengthMode = "fill"; this.location = "bottom"; all.push(this);
+            }
+            Panel.prototype = Object.create(Thing.prototype, {
+                screen: { get: function () { return this.at < screenCount ? this.at : -1; },
+                          set: function (n) { this.at = n; this.kept[""] = { lastScreen: String(n) }; } }
+            });
+            Panel.prototype.widgets = function () { return this.parts.slice(); };
+            Panel.prototype.addWidget = function (type) { var w = new Thing; w.type = type; this.parts.push(w); return w; };
+            Panel.prototype.remove = function () { all.splice(all.indexOf(this), 1); };
+            function panels() { return all.slice(); }
+            function ConfigFile() { return { readEntry: function () { return wanted; } }; }
+            function bar(screen, location) {
+                var panel = new Panel; panel.location = location || "bottom";
+                var start = panel.addWidget("org.vatayana.start");
+                start.currentConfigGroup = ["Shortcuts"]; start.writeConfig("global", "Alt+F1"); start.currentConfigGroup = [];
+                var apps = panel.addWidget("org.kde.plasma.icontasks");
+                apps.currentConfigGroup = ["General"];
+                apps.writeConfig("launchers", "applications:a.desktop,file:///b\\,c"); apps.writeConfig("groupingAppIdBlacklist", "");
+                apps.currentConfigGroup = [];
+                panel.addWidget("org.kde.plasma.systemtray");
+                panel.screen = screen;
+                return panel;
+            }
+            function where() { return all.map(function (p) { return p.at; }); }
+            var main = bar(0);
+        """)
+        script = (HERE / "overlay/usr/share/plasma/layout-templates/org.vatayana.everyscreen/contents/layout.js").read_text()
+
+        def bars(change=""):
+            run(change)
+            for _again in range(3):                 # it runs again whenever a taskbar comes
+                run("(function () {" + script + "\n})()")
+            return [int(x) for x in run("where()")]
+        self.assertEqual(bars(), [0])
+        self.assertEqual(bars("screenCount = 2"), [0, 1])
+        extra = "all[1].parts"
+        self.assertEqual(run(f"{extra}.map(function (w) {{ return w.type; }})"), ["org.vatayana.start", "org.kde.plasma.icontasks"])
+        self.assertEqual(run(f"{extra}[0].kept.General.pinnedWith === main.parts[0].id && !{extra}[0].kept.Shortcuts"), True)
+        self.assertEqual(run(f"{extra}[1].kept.General"), {"launchers": ["applications:a.desktop", "file:///b,c"], "groupingAppIdBlacklist": []})
+        self.assertEqual(bars("screenCount = 1"), [0, 1])           # unplugged: kept for when it comes back
+        self.assertEqual(bars("screenCount = 2"), [0, 1])
+        self.assertEqual(bars("screenCount = 3"), [0, 1, 2])
+        self.assertEqual(bars("screenCount = 1; wanted = 'false'"), [0])
+        self.assertEqual(bars("screenCount = 3; bar(1, 'left'); wanted = 'true'"), [0, 1, 2])       # their own stays the only one
+        self.assertEqual(bars("wanted = ''"), [0, 1])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,20 @@
+#!/bin/sh
+# The start-up menu stays hidden, but F4, Esc or Shift opens it. Ubuntu waits no time at all for that key,
+# so it's easily missed. This waits two seconds. After a failed start, or with Windows, the menu shows anyway.
+
+# On older computers (BIOS), Ubuntu forgets to show the menu for Windows. The menu made so far is in the file this writes to.
+if [ -f /proc/$$/fd/1 ] && grep -q '^menuentry .*osprober-chain-' /proc/$$/fd/1; then
+    cat <<'MENU'
+if [ "$grub_platform" = pc ]; then
+  set timeout_style=menu
+  if [ "${timeout}" = 0 ]; then
+    set timeout=10
+  fi
+fi
+MENU
+fi
+cat <<'MENU'
+if [ "${timeout}" = 0 ]; then
+  set timeout=2
+fi
+MENU

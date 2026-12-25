@@ -2,7 +2,11 @@
 # With Chinese typing on, KDE's one helper for typing is Fcitx, which has no keyboard to show. While the screen is
 # locked, give its place to the on-screen keyboard, so that a password can be typed without a real one.
 fcitx=/usr/share/applications/fcitx5-wayland-launcher.desktop
-helper() { kwriteconfig6 --notify --file kwinrc --group Wayland --key InputMethod "$1"; }
+# KDE is told that InputMethod changed (its letters, as numbers). kwriteconfig6 --notify now and then loses that message.
+helper() {
+    kwriteconfig6 --file kwinrc --group Wayland --key InputMethod "$1"
+    busctl --user emit /kwinrc org.kde.kconfig.notify ConfigChanged 'a{saay}' 1 Wayland 1 11 73 110 112 117 116 77 101 116 104 111 100
+}
 current() { kreadconfig6 --file kwinrc --group Wayland --key InputMethod; }
 [ "$(current)" = "$fcitx" ] || exit 0
 swapped=

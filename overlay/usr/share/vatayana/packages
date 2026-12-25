@@ -13,12 +13,18 @@ exfatprogs unar
 libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-ugly
 # Icons and letters
 papirus-icon-theme fonts-inter
+# Checking the signature on updates (ssh-keygen)
+openssh-client
 # Restore points
 timeshift
 # Vatayana's own apps, and the window frames
 python3-pyqt6 kwin-style-aurorae
 # A text editor as simple as Notepad
 kwrite
+# A drawing app as simple as Paint
+kolourpaint
+# Lets older .AppImage files open. Without it, double-clicking one does nothing at all
+libfuse2t64
 # A clock, camera, disk space viewer and colour picker
 kclock kamoso filelight kcolorchooser
 # Reading text off the screen, and a keyboard on it
@@ -27,6 +33,10 @@ tesseract-ocr wl-clipboard plasma-keyboard
 printer-driver-all hplip
 # Closes the biggest app when memory runs out, before everything freezes
 earlyoom
+# Fits more into the memory by compressing it. The installer's swap file is only 512 MB
+systemd-zram-generator
+# Notices when a hotel's Wi-Fi wants you to sign in on a page first
+network-manager-config-connectivity-ubuntu
 # OneDrive in Files
 rclone fuse3
 # Fingerprint readers
@@ -37,3 +47,7 @@ libreoffice-l10n-zh-cn libreoffice-l10n-es libreoffice-l10n-fr libreoffice-l10n-
 fcitx5-chinese-addons fcitx5-frontend-all kde-config-fcitx5
 tesseract-ocr-chi-sim tesseract-ocr-spa tesseract-ocr-fra tesseract-ocr-deu
 hunspell-en-gb hyphen-en-gb hunspell-es hunspell-fr hunspell-de-de
+# Drivers that are made on the computer itself, for some Wi-Fi and NVIDIA cards, need this
+libc6-dev
+# Notices when an update needs a restart. Updates says so
+update-notifier-common

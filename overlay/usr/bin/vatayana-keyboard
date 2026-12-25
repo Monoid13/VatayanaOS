@@ -4,7 +4,11 @@ fcitx=/usr/share/applications/fcitx5-wayland-launcher.desktop
 keyboard() { qdbus6 org.kde.KWin /VirtualKeyboard "$@"; }
 enabled() { keyboard org.freedesktop.DBus.Properties.Set org.kde.kwin.VirtualKeyboard enabled "$1"; }
 # KDE runs one helper for typing: this keyboard, or Fcitx for Chinese (see /etc/xdg/plasma-workspace/env/vatayana-typing.sh).
-helper() { kwriteconfig6 --notify --file kwinrc --group Wayland --key InputMethod "$1"; }
+# KDE is told that InputMethod changed (its letters, as numbers). kwriteconfig6 --notify now and then loses that message.
+helper() {
+    kwriteconfig6 --file kwinrc --group Wayland --key InputMethod "$1"
+    busctl --user emit /kwinrc org.kde.kconfig.notify ConfigChanged 'a{saay}' 1 Wayland 1 11 73 110 112 117 116 77 101 116 104 111 100
+}
 borrowed=${XDG_RUNTIME_DIR:-/tmp}/vatayana-keyboard-borrowed
 
 visible=$(keyboard org.kde.kwin.VirtualKeyboard.visible)

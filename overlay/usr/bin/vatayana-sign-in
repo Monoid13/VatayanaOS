@@ -74,8 +74,9 @@ class SignIn(QWidget):
             self.pin.clear()
             self.again.clear()
             self.tell("Your PIN is ready. Try it with Windows+L." if pin else "Your PIN is removed.")
-        elif result.returncode == 1:
-            self.tell(result.stderr.strip())
+        elif result.returncode != 126:          # 126: they changed their mind
+            said = result.stderr.strip()
+            self.tell(said if said and "\n" not in said else "Something unexpected went wrong.")     # a full disk, for example
 
 
 if __name__ == "__main__":

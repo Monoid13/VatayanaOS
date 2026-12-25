@@ -6,5 +6,5 @@ Comment=Email and calendar in Microsoft Outlook on the web
 Exec=vatayana-office outlook
 Icon=vatayana-outlook
 Categories=Office;
-Keywords=Microsoft;Office;365;
+Keywords=Microsoft;Office;365;email;e-mail;mail;calendar;correo;calendario;courriel;Kalender;邮件;日历;
 StartupWMClass=outlook.office.com

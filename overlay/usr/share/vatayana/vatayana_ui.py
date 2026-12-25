@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QEventLoop, QProcess, QRectF, Qt, QThread, QTimer
 from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette
-from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QMessageBox, QPushButton,
                              QScrollArea, QVBoxLayout, QWidget)
 
 translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
@@ -32,7 +32,7 @@ def setting(file, group, key, default=""):
 
 
 def save(file, group, key, value):
-    subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, value])
+    subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--", value])
 
 
 started = {}
@@ -44,7 +44,9 @@ def start(*command):
         return
     started[command] = time.monotonic()
     if not shutil.which(command[0]) or not QProcess.startDetached(command[0], list(command[1:]))[0]:
-        QMessageBox.warning(None, "Vatayana", _("Couldn't open {app}.").format(app=command[0]))
+        QMessageBox.warning(None, "Vatayana", _(
+            "Couldn't open {app}. Restart the computer and try again. If it still doesn't open, look for it in the App Store "
+            "and install it again.").format(app=command[0]))
         return
     # The pointer shows that something is on its way.
     QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
@@ -77,6 +79,41 @@ def meanwhile(window, work):
     return job.result
 
 
+def only_one(window, name):
+    """Opened again, from Settings for example: the window that's there comes to the front."""
+    from PyQt6.QtNetwork import QLocalServer, QLocalSocket      # only a few apps need it
+    if not os.environ.get("XDG_RUNTIME_DIR"):
+        return False
+    place = os.environ["XDG_RUNTIME_DIR"] + f"/vatayana-{name}"
+    if window is None:
+        there = QLocalSocket()
+        there.connectToServer(place)
+        if not there.waitForConnected(1000):
+            return False
+        # KWin only lets a window come forward with this token, which belongs to the click.
+        there.write(os.environ.get("XDG_ACTIVATION_TOKEN", "").encode() + b"\n")
+        return there.waitForBytesWritten(1000)
+    server = QLocalServer(window)
+    server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+
+    def asked():
+        there = server.nextPendingConnection()
+
+        def forward():
+            if there.canReadLine():
+                os.environ["XDG_ACTIVATION_TOKEN"] = bytes(there.readLine()).decode(errors="replace").strip()
+                window.show()
+                window.raise_()
+                window.activateWindow()
+        there.readyRead.connect(forward)
+        there.disconnected.connect(there.deleteLater)
+        forward()
+    server.newConnection.connect(asked)
+    QLocalServer.removeServer(place)
+    server.listen(place)
+    return False
+
+
 def version():
     try:
         return Path("/usr/share/vatayana/version").read_text().strip()
@@ -91,6 +128,7 @@ def heading(text, size=17):
     font.setWeight(QFont.Weight.DemiBold)
     label.setFont(font)
     label.setWordWrap(True)
+    label.setTextFormat(Qt.TextFormat.PlainText)            # it can be the name of a drive, with < in it
     return label
 
 
@@ -107,13 +145,22 @@ def page(*widgets):
     column.setContentsMargins(32, 28, 32, 28)
     column.setSpacing(14)
     for w in widgets:
-        column.addLayout(w) if isinstance(w, (QHBoxLayout, QGridLayout)) else column.addWidget(w)
+        column.addLayout(w) if isinstance(w, QLayout) else column.addWidget(w)
     column.addStretch()
     scroll = QScrollArea(widgetResizable=True)
     scroll.setFrameShape(QFrame.Shape.NoFrame)
     scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     scroll.setWidget(inside)
     return scroll
+
+
+def replace_page(stack, new):
+    old = stack.currentWidget()
+    stack.addWidget(new)
+    stack.setCurrentWidget(new)
+    if old is not None:
+        stack.removeWidget(old)
+        old.deleteLater()
 
 
 def row(*widgets):

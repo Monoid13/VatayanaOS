@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Next Language
+Comment=Go to the next language you type in
+Exec=/usr/libexec/vatayana/next-language
+Icon=preferences-desktop-locale
+NoDisplay=true
+StartupNotify=false

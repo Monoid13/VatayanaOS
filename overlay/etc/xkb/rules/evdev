@@ -1,0 +1,5 @@
+// All the usual rules for keyboards, and one more: see symbols/vatayana.
+! include %S/evdev
+
+! option = symbols
+  vatayana:copilot = +vatayana(copilot)

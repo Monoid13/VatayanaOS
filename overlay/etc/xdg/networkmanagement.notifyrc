@@ -1,0 +1,4 @@
+# Some networks don't let the page through that shows whether the internet works. That's no reason for a message each time:
+# the taskbar's icon shows it, and Network explains it. The message for a café's sign-in page (CaptivePortal) stays.
+[Event/LimitedConnectivity]
+Action=None

@@ -5,6 +5,8 @@ DefaultLightLookAndFeel=org.vatayana.light
 DefaultDarkLookAndFeel=org.vatayana.dark
 # Open files and folders with a double-click, not a single click.
 SingleClick=false
+# Half a second for a double-click, as on Windows. (KDE's own 0.4 is hard for some.)
+DoubleClickInterval=500
 widgetStyle=Breeze
 
 [General]

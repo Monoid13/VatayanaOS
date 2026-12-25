@@ -1,4 +1,5 @@
 #!/bin/sh
 # Starts the screen for signing in (see /etc/sddm.conf.d/zz-vatayana.conf), with the on-screen keyboard.
 . /etc/xdg/plasma-workspace/env/vatayana-keyboard.sh
+. /etc/xdg/plasma-workspace/env/vatayana-qml.sh
 exec kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1 --inputmethod plasma-keyboard "$@"

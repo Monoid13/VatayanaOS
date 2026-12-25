@@ -1,0 +1,5 @@
+# Comes before KDE 5's file of this name. If KWin ever starts again, an app could start that old helper in between:
+# it knows nothing of KDE 6's shortcuts and wipes them. KWin itself answers to this name, so nothing needs starting.
+[D-BUS Service]
+Name=org.kde.kglobalaccel
+Exec=/bin/false

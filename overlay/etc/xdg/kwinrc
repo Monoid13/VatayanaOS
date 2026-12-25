@@ -16,6 +16,12 @@ TitlebarDoubleClickCommand=Maximize
 # The on-screen keyboard, for touchscreens and Windows+Ctrl+O.
 [Wayland]
 InputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop
+# The middle mouse button doesn't paste whatever was last selected.
+EnablePrimarySelection=false
+
+# Nothing jumps out when the mouse touches the top left corner. (9 means no corner.)
+[Effect-overview]
+BorderActivate=9
 
 # Night light follows the sun. (Kubuntu's own settings would keep it on all day.)
 [NightColor]
@@ -25,3 +31,11 @@ Mode=DarkLight
 [Plugins]
 wobblywindowsEnabled=false
 translucencyEnabled=false
+# Three fingers up on a touchpad shows all windows, and down shows the desktop. See /usr/share/kwin/scripts.
+vatayana-gesturesEnabled=true
+# Windows+Up, Windows+Ctrl+D and other keys that KWin has nothing for. Also there.
+vatayana-keysEnabled=true
+
+# New desktops stand side by side, so that three fingers up and down keep their meaning.
+[Desktops]
+Rows=1

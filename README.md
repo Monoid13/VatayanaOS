@@ -11,12 +11,12 @@ It copies the *layout and habits* of Windows, not Microsoft's name, logos or art
 Get it from the [Releases page](https://github.com/Monoid13/VatayanaOS/releases/latest), if there's a release there yet. It's cut into parts, because GitHub's limit is 2 GB per file:
 
 1. Download every file whose name has **.part** in it, and the **join** file for your computer, into one folder.
-2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`. It puts the parts together and checks them.
+2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`. It puts the parts together and checks them. If Windows blocks the .bat file, the release page has two commands that do the same.
 3. [Write the .iso file to a USB stick, or start it in a virtual machine](#trying-it).
 
 You can also [build it yourself](#building-the-iso).
 
-**[Read the manual](overlay/usr/share/vatayana/manual.md)** ([简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)) for installing it, using it every day and fixing common problems. It's also in the Start menu, and works without the internet.
+**[Read the manual](overlay/usr/share/vatayana/manual.md)** ([Deutsch](overlay/usr/share/vatayana/manual.de.md), [Español](overlay/usr/share/vatayana/manual.es.md), [Français](overlay/usr/share/vatayana/manual.fr.md), [简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)) for installing it, using it every day and fixing common problems. It's also in the Start menu, and works without the internet.
 
 ## What you get
 
@@ -29,16 +29,31 @@ You can also [build it yourself](#building-the-iso).
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all. If it's the installer for something like Zoom, Spotify or Chrome, Vatayana offers the version made for this system instead.
 - **Beside Windows, or instead of it.** Keep Windows on the same computer and choose at each start. [See below](#windows-and-vatayana-on-one-computer).
 - **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. Snips are also kept in Pictures → Screenshots. It records the screen too, with Windows+Shift+R. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video.
-- **No games, adverts or pop-ups.** Kubuntu's games and chat app are left out, and so are requests for donations, tips of the day and sponsored links in Firefox.
+- **No games, adverts or pop-ups.** Kubuntu's games and chat app are left out, and so are requests for donations, tips of the day and sponsored links in Firefox. Firefox sends no usage data either.
 - **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker, and an on-screen keyboard that works with a mouse or a touchscreen.
-- **Restore points:** make one before a change to the system, and go back to it if something goes wrong. There are also scheduled backups of your own files.
+- **A full calculator**, laid out like Windows': standard, scientific, graphs, programmer, dates, and converters for units and currencies, with a history and a memory.
+- **Restore points:** make one before a change to the system, and go back to it if something goes wrong.
+- **Backups:** plug in an external drive, say yes once, and your files are copied whenever it's plugged in. Older versions are kept.
+- **Encryption:** one tick while installing. Later you can change the disk password and make a recovery key. On an SSD, someone who has the disk could see how much of it is in use, but not what's on it.
+- **Files from Windows:** copies someone's folders and bookmarks from a Windows drive, which is only read.
 - **A PIN or a fingerprint** instead of your password when you sign in or unlock the screen. [See below](#pin-and-fingerprint).
-- **Five languages:** English, Simplified Chinese (简体中文, with Pinyin typing), Spanish, French and German. [See below](#languages).
+- **Languages, as on Windows:** five are ready to use (English, Simplified Chinese with Pinyin, Spanish, French and German), and more than 130 more can be added in **Languages**: typing, the words on the screen, spelling, and Copy Text. Windows+Space goes from one to the next. [See below](#languages).
 - **An app store** with Ubuntu's apps and thousands more from Flathub, ready to use.
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
 - **Printers and spelling, ready to use.** Drivers for most printers and a British English spelling checker are already installed.
 - **Looks after itself.** Apps from Flathub, and [Vatayana's own parts](#updates), update themselves every day. If memory runs out, the greediest program is closed instead of the whole computer freezing.
+- **Light on slower computers.** Little runs in the background. With less than 5 GB of memory, menus and windows open in half the time and nothing is see-through, unless you choose otherwise in Settings.
 - **Safer from the start:** see [Security](#security).
+
+### What it needs
+
+| | At least | Better |
+|---|---|---|
+| **Processor** | 64-bit, Intel or AMD | Two cores or more |
+| **Memory** | 4 GB, for a few browser tabs and a document | 8 GB |
+| **Disk** | 25 GB | An SSD. It also works on a hard disk, but starting up and opening apps takes much longer |
+
+These are careful guesses from virtual machines: it hasn't been tried on an old computer yet. The installer also accepts 2 GB of memory, but that's too little for today's websites.
 
 ![The Start menu](docs/start-menu.png)
 
@@ -82,8 +97,9 @@ Good to know:
 
 - **It hasn't been tested with a real Windows yet.** The setup, the launcher and opening files were tested with a stand-in, because the test machine can't run Windows. The first run on a real computer may turn up problems.
 - Windows comes only from the file you download from Microsoft. Office comes from Microsoft too, and its signature is checked before it runs.
-- Office can open files in your home folder and on USB drives. That means anything running in that Windows can too.
-- Your account is allowed to use Docker, so programs you run could change the system without asking for your password. Skip this option if that worries you.
+- Windows sees Documents, Desktop, Downloads and OneDrive, and a USB drive when you open a file from it. Anything running in that Windows can read and change those. It doesn't see the rest of your home folder, where programs keep passwords and settings.
+- Only one account on a computer can set it up. Setting it up asks for your password. Windows starts when you first open an Office app after starting the computer, and asks for your password again. It keeps running, and keeps some of the memory, until you choose **Turn Windows off** or shut down. A helper that can do nothing else starts it: your account doesn't get to use Docker, which would let any program take over the whole computer.
+- The password of that Windows is kept in a file that only your account can read. It only opens that Windows, and only from this computer.
 - Other computers can't connect to that Windows.
 - If something goes wrong, **Save a report** puts everything a helper needs in one text file, without passwords or documents.
 - To undo it, open **Office on this computer** again and choose **Remove**. Docker and FreeRDP stay installed.
@@ -109,32 +125,80 @@ Open **Sign-in options** from the Start menu.
 
 ## Languages
 
-Choose one in **Settings, Region & Language**, or in the installer. Vatayana's own apps are translated, and so are most of the others. The manual is in English and Chinese.
+Open **Languages** from the Start menu or Settings to add one and to choose what to install of it, or to have the whole desktop in it. Chinese (Pinyin, Zhuyin, Cangjie, Quick, Jyutping), Japanese, Korean and Vietnamese are typed with Fcitx, and the others with a keyboard layout. Which packages belong to a language comes from Ubuntu's own list.
 
-The translations haven't been checked by people who speak these languages every day. Corrections are welcome: each language is one file in `po/`. To add a language, copy a file there, translate it, and add its packages to `overlay/usr/share/vatayana/packages`.
+Vatayana's own few apps are in English, Simplified Chinese, Spanish, French and German. In any other language they stay in English, while KDE, Files, Firefox and LibreOffice change. KDE itself isn't translated into every language: **Languages** says so. The manual is in the same five languages.
+
+The translations haven't been checked by people who speak these languages every day. Corrections are welcome: each language is one file in `po/`. To translate Vatayana's own apps into another one, copy a file there, translate it, and add its packages to `overlay/usr/share/vatayana/packages`.
 
 ## Updates
 
 Ubuntu's security fixes and your apps update every day. So do Vatayana's own parts (the Start menu, looks, apps and settings), from this project's Releases page. On a laptop, security fixes and apps wait until it's plugged in. To get everything right away, open **Updates** from the Start menu and press **Update now**.
 
 - Settings files you've changed yourself are left alone.
-- `sudo vatayana-update --undo` goes back to the version before.
+- `sudo vatayana-update --undo` goes back to the version before. The one you went back from isn't installed again, but the next one is. To take it after all: `sudo vatayana-update --again`.
 - `sudo systemctl disable --now vatayana-update.timer` switches it off.
-- An update runs as the administrator. It must match the checksum published beside it, but that doesn't help if someone takes over this project's GitHub account. You're trusting that account, just as you did when you downloaded the ISO.
+- An update runs as the administrator, so it's only installed if it's signed with this project's own key. Someone who changes the files on the Releases page can't get anything installed. Someone who takes over the whole GitHub account still could, by using the button that signs. You're trusting that account, just as you did when you downloaded the ISO.
 
-To publish an update, raise the number in `overlay/usr/share/vatayana/version`. Then, on GitHub, open **Actions, Build and release, Run workflow**. It builds the ISO, and puts it and the update on the Releases page.
+### Publishing an update
+
+Raise the number in `overlay/usr/share/vatayana/version`. Then, on GitHub, open **Actions, Build and release, Run workflow**, and approve it when GitHub asks. It builds the ISO, signs the update, and puts both on the Releases page.
+
+Once, before the first time, make the key. On Windows 11:
+
+1. Open **PowerShell** from the Start menu, paste this line, and press Enter. When it asks for a passphrase, press Enter twice: GitHub couldn't type one in.
+
+   ```
+   ssh-keygen -t ed25519 -C vatayana-updates -f "$HOME\vatayana-update-key"
+   ```
+
+2. Copy the public half, which anyone may see:
+
+   ```
+   "vatayana " + (Get-Content "$HOME\vatayana-update-key.pub") | Set-Clipboard
+   ```
+
+   On GitHub, choose **Add file, Create new file**. Name it `overlay/usr/share/vatayana/update-key.pub`, paste, and commit it to `main`.
+3. On GitHub, open **Settings, Environments, New environment**, and name it `release`. Tick **Required reviewers** and add yourself. Leave **Prevent self-review** off. Under **Deployment branches and tags**, choose **Selected branches and tags** and add `main`. Save.
+4. Copy the private half, which nobody else may ever see:
+
+   ```
+   Get-Content -Raw "$HOME\vatayana-update-key" | Set-Clipboard
+   ```
+
+   On the same page, under **Environment secrets**, add a secret named `UPDATE_SIGNING_KEY` and paste.
+5. Copy the file `vatayana-update-key` from your user folder to a USB stick, and keep that somewhere safe. Then delete the file from the computer, and copy something else so the key isn't on the clipboard. If clipboard history is on, clear it with **Windows+V, Clear all**. GitHub never shows a secret again, and without the key nobody's computer can get another update.
+
+**To change the key,** make a new one and add its public half as a second line to `update-key.pub`. Keep the old secret for some months of updates, so that every computer gets the new line. Then put the new private half in the secret, and take the old line out. A computer that missed all those months has to be installed again. If the old key was stolen, do it in days instead: publish one update with both lines, and the next with only the new one.
 
 ## Security
 
 Compared with the Kubuntu ISO it starts from, Vatayana:
 
 - **installs every available update** while the ISO is being built, including the kernel. When this was written, that was 494 packages;
-- **turns the firewall on**, so nothing can connect in uninvited;
+- **turns the firewall on**, so nothing can connect in uninvited (your phone can, once you've pressed **Connect your phone** in Welcome);
 - **turns off `cups-browsed`**, which listens to the network for printers and has had serious security holes. Modern printers are found without it;
+- **switches a protection of Ubuntu's back on** that Kubuntu's installer leaves off by mistake: a program can't become a pretend administrator to look for holes in the kernel;
+- **checks a signature** on updates of its own parts, before anything in them is opened;
 - **limits Microsoft's download source to Edge alone**, so it can't replace any other part of the system;
 - **checks itself:** `tools/check-system.sh` looks for wrongly owned files, private keys left in the image, a shared machine identity and other mistakes, and stops the build if it finds any.
 
+**About every five minutes, while it's connected, the computer asks a server of Ubuntu for an empty page:** `http://connectivity-check.ubuntu.com/`. Ubuntu itself does the same. That's how it notices that the Wi-Fi of a hotel or café wants you to sign in first, and can show you the page. The server sees your internet address and the time, as any website does, and may guess that it's a computer with Ubuntu or something made from it. It gets nothing else about you. It also happens on connections with a data limit, but takes less than 1 MB a day. To switch it off:
+
+```bash
+printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-check.conf
+sudo nmcli general reload conf
+```
+
+Without it, open any page that starts with `http://` in such a place, and the sign-in page should appear.
+
 An ISO gets out of date from the day it's made. Installed computers fetch security updates by themselves, including Edge's if you added it, and building the ISO again picks up everything new.
+
+## Testing before a build
+
+Run `tools/test-docker.sh` from Linux with Docker. It builds two test images and mounts this checkout read-only. The containers run offline once the images are built. They check the updater, its signatures, rollback, what Office on this computer may see, package dependencies, adding and removing languages, desktop apps in five languages, and packing and joining a small test ISO.
+
+The test ISO contains only the overlay. Booting, installing and testing hardware still need the full ISO. For a boot test in a virtual machine, see `tools/test-boot.sh`.
 
 ## Building the ISO
 
@@ -186,6 +250,17 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | Windows+arrows | Snap the window |
 | Windows+L | Lock |
 | Windows+D or M | Show the desktop |
+| Windows+Ctrl+D | New desktop |
+| Windows+Ctrl+arrows | Next desktop |
+| Windows+Ctrl+F4 | Close this desktop |
+| Windows+Home | Put away all other windows |
+| Windows+A | Quick settings |
+| Windows+N | Notifications |
+| Windows+X | What a right-click on Start shows |
+| Windows+T | To the taskbar |
+| Windows+Plus or Minus | Magnifier |
+| Windows+U | Accessibility |
+| Windows+Pause | About this computer |
 | Windows+V | Clipboard history |
 | Windows+P | Second screen |
 | Windows+. | Emoji |
@@ -195,7 +270,7 @@ Zorin OS has the same idea, and has had since 2009. It has a company behind it, 
 | Alt+Print Screen | Picture of one window |
 | Windows+Shift+R | Record part of the screen |
 | Windows+Shift+T | Copy text from the screen |
-| Windows+Space | Next keyboard language |
+| Windows+Space | Next language to type in |
 | Windows+Ctrl+O | On-screen keyboard |
 
 ## What's in this folder

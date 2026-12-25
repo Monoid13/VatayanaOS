@@ -1,0 +1,3 @@
+# Without a graphics card that helps, the processor would have to draw every step
+[KDE]
+AnimationDurationFactor=0

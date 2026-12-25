@@ -1,0 +1,11 @@
+[Unit]
+Description=See every day whether it's time for a restore point
+
+[Timer]
+# Counted from the start, so never in the first minutes. A day missed while switched off is made up for then too.
+OnBootSec=30min
+OnCalendar=daily
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

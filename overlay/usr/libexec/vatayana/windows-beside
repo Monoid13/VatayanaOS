@@ -1,25 +1,72 @@
 #!/bin/sh
 # Looks for a Windows on this computer at each start, and makes the two get on:
 # Windows is in the start-up menu, both clocks agree, and Start has "Restart into Windows".
-# "windows-beside next" makes the next start go to Windows, once.
+#   windows-beside next     the next start goes to Windows, once
+#   windows-beside first    puts Vatayana first in the computer's start-up list again. Only when someone asks:
+#                           nobody can tell if a Windows update moved it, or its owner wanted it so.
 set -eu
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 entry=vatayana-restart-windows.desktop
 menu=/boot/grub/grub.cfg
 
-firmware_entry() { efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} Windows Boot Manager.*/\1/p' | head -n 1; }
+list=$(efibootmgr 2>/dev/null || true)
+order=$(printf '%s\n' "$list" | sed -n 's/^BootOrder: *//p')
+# The disk partition an entry points to, if it says so.
+partition() { printf '%s\n' "$list" | sed -n "s/^Boot$1.*HD([0-9]*,GPT,\([0-9A-Fa-f-]*\),.*/\1/p" | tr 'A-F' 'a-f'; }
 
-if [ "${1:-}" = next ]; then
+# With more than one Windows, the one the computer itself would start. Entries often outlive their
+# Windows: one that points to a disk that isn't here doesn't count.
+firmware_entry() {
+    windows=$(printf '%s\n' "$list" | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)[* ] *Windows Boot Manager.*/\1/p')
+    for number in $(echo "$order" | tr ',' ' ') $windows; do
+        case " $(echo $windows) " in *" $number "*) ;; *) continue ;; esac
+        part=$(partition "$number")
+        if [ -z "$part" ] || [ -e "/dev/disk/by-partuuid/$part" ]; then echo "$number"; return; fi
+    done
+}
+
+case ${1:-} in
+next)
     number=$(firmware_entry)
     [ -n "$number" ] || { echo "This computer has no Windows to start." >&2; exit 1; }
     efibootmgr -q --bootnext "$number"
-    exit
-fi
+    # Some computers accept this and forget it at once.
+    efibootmgr | grep -qi "^BootNext: *$number" || { echo "This computer didn't remember it." >&2; exit 1; }
+    exit ;;
+first)
+    here=$(findmnt -nro PARTUUID /boot/efi 2>/dev/null | tr 'A-F' 'a-f')
+    for number in $(printf '%s\n' "$list" | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)[* ] *ubuntu.*/\1/p'); do
+        [ -n "$here" ] && [ "$(partition "$number")" = "$here" ] || continue
+        rest=$(echo "$order" | tr ',' '\n' | grep -vix "$number" | paste -s -d , -)
+        efibootmgr -q --bootorder "$number${rest:+,$rest}"
+        echo "Vatayana starts first again."
+        exit
+    done
+    echo "Vatayana isn't in this computer's start-up list, so nothing was changed." >&2
+    exit 1 ;;
+esac
 
-grep -q 'boot=casper' /proc/cmdline && exit 0        # only trying it out: change nothing
+[ ! -e /cdrom/casper ] || exit 0        # only trying it out: change nothing
+udevadm settle --timeout=20 || true     # until all disks are known
 number=$(firmware_entry)
+# The menu offers a Windows that isn't here any more. Often an external drive that's now on another computer.
+gone() {
+    for id in $(sed -n "s/.*'osprober-efi-\([0-9A-Fa-f-]*\)'.*/\1/p" "$menu"); do
+        [ -e "/dev/disk/by-uuid/$id" ] || return 0
+    done
+    return 1
+}
 # Windows may have been put on this computer, or a drive plugged in, after Vatayana.
-if [ -n "$number" ] && ! grep -q 'Windows Boot Manager' "$menu"; then update-grub; fi
+# If looking didn't help, look again only when something has changed since: it takes a while.
+looked=/var/lib/vatayana/looked-for-windows
+as_now() { { echo "$number"; ls /dev/disk/by-partuuid 2>/dev/null; grep osprober "$menu"; } | sha256sum; }
+if { [ -n "$number" ] && ! grep -q 'Windows Boot Manager' "$menu"; } || gone; then
+    if [ "$(cat "$looked" 2>/dev/null)" != "$(as_now)" ]; then
+        update-grub
+        mkdir -p "${looked%/*}"
+        as_now > "$looked"
+    fi
+fi
 
 if [ -n "$number" ]; then
     mkdir -p /usr/local/share/applications

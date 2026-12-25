@@ -13,6 +13,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/usr/share/vatayana/vatayana_ui.py` | What those apps share: `action`, `start`, `meanwhile`, `_` for translations |
 | `overlay/usr/libexec/vatayana/` | Helpers. Many run as the administrator |
 | `overlay/usr/share/vatayana/packages` | Extra software to install |
+| `overlay/usr/share/vatayana/lighter/` | Lighter settings for slower computers. `vatayana-lighter.sh` in `overlay/etc/xdg/plasma-workspace/env/` chooses among them |
 | `overlay/usr/share/plasma/` | Start menu (`plasmoids`), lock screen (`shells`), the three layouts (`look-and-feel`) |
 | `overlay/usr/share/sddm/themes/vatayana/` | Sign-in screen |
 | `overlay/etc/pam.d/` | Password, PIN and fingerprint. **A mistake here can lock people out** |
@@ -42,6 +43,8 @@ As root, on Ubuntu or Debian, with about 30 GB free (the README has the Docker w
 WORK=/path/to/work OUT=/path/to/vatayana.iso ./build.sh
 ```
 
+It needs `overlay/usr/share/vatayana/update-key.pub` (README, "Publishing an update"). For a test build, put a throwaway key there and don't commit it.
+
 It runs `tools/check-system.sh` and stops on any `FAIL`. `KEEP=1` keeps the unpacked system in `$WORK/root`, so it can be checked again:
 
 ```bash
@@ -64,9 +67,11 @@ python3 tools/vm.py run /tmp/vm 'systemctl --failed; journalctl -b -p err --no-p
 python3 tools/vm.py shot /tmp/vm screen.png
 ```
 
+- `tools/measure.sh`, run inside as the administrator, shows how quick and how quiet a system is. Compare an old and a new ISO with it.
 - `start none <folder> uefi console` starts what was installed to the pretend disk.
 - `run` is the administrator. For something in a person's desktop, use their session: `sudo -u <name> XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus <command>`.
 - `run` gives up after 50 seconds; the `LIMIT` environment variable changes that. A command that takes longer keeps the console busy.
+- For swipes, run `tools/pretend-touchpad.py` inside the machine, for example `pretend-touchpad.py 3 up 3 down`.
 - Never start two machines in one folder.
 - To try a small change, copy the file to the same place in the running machine. Sign out and in for desktop settings.
 
@@ -84,12 +89,28 @@ python3 tools/vm.py shot /tmp/vm screen.png
 ## Things that have gone wrong before
 
 - KWin has room for **one** typing helper: the on-screen keyboard or Fcitx (Chinese). `vatayana-keyboard` and `lock-screen-keyboard` swap them.
+- `kwriteconfig6 --notify` can end before its message is sent: 16 of 100 got lost on a busy computer. Where it matters, write first and tell KDE with `busctl --user emit`, as `vatayana_typing.py` does.
+- Fcitx would replace all keyboard layouts by its own one. `overlay/etc/xdg/fcitx5/conf` stops that. It writes its profile when it ends, so stop it before changing that file.
 - `overlay/etc/xdg/plasma-workspace/env/vatayana-keyboard.sh` is also read by the sign-in screen. Things for a signed-in person only go in `vatayana-typing.sh`.
 - KDE shortens an icon's name at each dash inside one icon set before it asks the next set. A general icon can therefore hide better ones; `link-icons` puts that right.
 - KDE puts a real computer to sleep after 15 minutes, but never a virtual one. Long jobs must prevent it.
-- `vatayana-update` must survive being cut off at any point, keep files a person has edited in `/etc`, and be able to undo itself.
+- `vatayana-update` must survive being cut off at any point, keep files a person has edited in `/etc`, and be able to undo itself. A version someone went back from must not come back by itself.
 - `update-everything` must receive the stop signal itself, so don't wrap it in another program in its service file.
+- The installer makes a Windows drive smaller with `--force`, even while Windows is only asleep. `ntfsresize` in `libexec/vatayana` stands in front of it and refuses.
 - Check that a KDE setting exists in the source of the version in use before adding it. Plasma 5 names often do nothing now.
+- `Nice` doesn't make a system service give way to the desktop: they're in separate groups that share the processor equally. `updates.slice` does.
+- KDE compares a drive's number (UUID) in small letters, but Windows' drives have capital ones. Kup never found the drive until `vatayana-backup` wrote it down in small letters.
+- A key is only taken off an encrypted disk after another one has been tried and opens it. `disk-password` does that; don't call `cryptsetup luksKillSlot` elsewhere.
+- After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
+- In a udev rule, `SUBSYSTEMS!="usb"` is true for USB devices too, because one of their parents is always something else. Only `==` works there.
+- KDE gives a key to one action only, and drops it without a word from whatever gets it second. Clear a clash in `kglobalshortcutsrc` first. `/etc/skel` only helps new accounts: put the same change in `libexec/vatayana/new-shortcuts`, which goes through KDE's service. Never write that file while someone is signed in.
+- KDE can only use keys that Qt has a name for. The Copilot key had none until `vatayana-copilot.sh` made F13 to F24 ordinary keys, and `/etc/xkb` took away what F23 means with Windows and Shift held. A mistake in `/etc/xkb/rules/evdev` leaves everyone without a keyboard, also on the sign-in screen. The kernel itself switches Wi-Fi and Bluetooth off for their keys, so binding them would switch twice.
+- To give an app its first shortcut, ask KDE about an empty action of its first (`doRegister`, then `unRegister`), as `introduce` in `vatayana_typing.py` does. Registering `_launch` itself hides what the app's file says, and the key does nothing until the next sign-in.
+- A taught key is a rule in `/etc/udev/hwdb.d`. The desktop asks only once which keys a keyboard has, so a new kind of key works after signing out and in.
+- Qt 6.10.2 can crash the taskbar on a slow computer while it cleans up memory. `vatayana-qml.sh` prevents it with `QV4_GC_TIMELIMIT=10000`. The often recommended `0` crashes in another place.
+- A black desktop for minutes after signing in, with `kwin_wayland` and `plasmashell` both busy: Qt gives up on a picture after 0.1 seconds and takes the window for hidden, and KDE loads the wallpaper from the beginning each time. `QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=2000` cures it: for the desktop everywhere (`plasma-plasmashell.service.d`), and for the sign-in screen, the installer and everything else without a graphics chip (`vatayana-lighter.sh`).
+- Ubuntu's AppArmor rules for `notify-send` leave out a message's buttons without a word. `overlay/etc/apparmor.d/local/notify-send` allows them. When a program does less than it should, look for `DENIED` in `journalctl -b`.
+- When a service ends, systemd closes everything it started, also in a new session. Start a program from one with `kstart --application <name>`.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 
@@ -97,6 +118,8 @@ python3 tools/vm.py shot /tmp/vm screen.png
 
 - Any real computer, real Windows beside it, a real phone, or a real Microsoft account.
 - The "Build and release" button on GitHub.
+- Any laptop's special keys, and the Copilot key and mic light on real hardware.
+- **Teach a key** with a real laptop's special keys.
 - On screen: keeping the live system awake, opening `.iso` and `.url` files, letting a phone through the firewall, **New > Word document**, laptop scrolling, and the on-screen keyboard on the lock screen while typing Chinese.
 
 ## Rules for changes

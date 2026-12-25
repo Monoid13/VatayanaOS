@@ -9,8 +9,18 @@ umask 022
 
 [ "$(id -u)" = 0 ] || { echo "This needs to run as the administrator." >&2; exit 1; }
 user=$(id -nu "${PKEXEC_UID:?start this with pkexec}")
-# Whoever can use Docker can do anything to the computer, so it's only for those who already may.
+# It takes up much of the computer, so it's only for those who may change that.
 id -nG "$user" | tr ' ' '\n' | grep -qxE 'sudo|admin' || { echo "Only an administrator's account can use this." >&2; exit 1; }
+# There's one Windows, and it belongs to one person. office-box works for nobody else.
+place=/var/lib/vatayana-office
+if [ -e "$place/owner" ] && [ "$(cat "$place/owner")" != "$PKEXEC_UID" ]; then
+    if getent passwd "$(cat "$place/owner")" >/dev/null; then
+        echo "Someone else on this computer has already set it up." >&2; exit 3
+    fi
+    # Left by an account that's gone. Its Windows goes too, and isn't handed on.
+    [ ! -e "$place/compose.yaml" ] || docker compose --file "$place/compose.yaml" down --volumes
+    rm -rf "$place"
+fi
 
 apt-get -o DPkg::Lock::Timeout=120 update || true       # one broken source mustn't stop this
 apt-get -o DPkg::Lock::Timeout=120 install -y docker.io docker-compose-v2 freerdp3-x11 git netcat-openbsd libnotify-bin
@@ -20,4 +30,5 @@ printf 'ip_tables\niptable_nat\n' > /etc/modules-load.d/vatayana-winapps.conf
 modprobe -a ip_tables iptable_nat || true
 
 systemctl enable --now docker.service
-usermod -aG docker "$user"
+mkdir -p "$place"
+echo "$PKEXEC_UID" > "$place/owner"

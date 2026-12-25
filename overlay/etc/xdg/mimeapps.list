@@ -11,3 +11,44 @@ application/json=org.kde.kwrite.desktop;
 application/x-yaml=org.kde.kwrite.desktop;
 text/x-cmake=org.kde.kwrite.desktop;
 application/x-docbook+xml=org.kde.kwrite.desktop;
+# A script opens as text, so nobody runs one by accident. (It would open in a programmer's editor.)
+application/x-shellscript=org.kde.kwrite.desktop
+application/x-bat=org.kde.kwrite.desktop
+application/rtf=libreoffice-writer.desktop
+application/vnd.efi.iso=vatayana-open-disc.desktop
+application/x-cd-image=vatayana-open-disc.desktop
+application/x-iso9660-image=vatayana-open-disc.desktop
+application/x-mswinurl=vatayana-open-link.desktop
+# Office files with macros. Without these lines, double-clicking one only asks what to open it with.
+application/vnd.ms-word.document.macroEnabled.12=libreoffice-writer.desktop
+application/vnd.ms-word.template.macroEnabled.12=libreoffice-writer.desktop
+application/vnd.ms-excel.sheet.macroEnabled.12=libreoffice-calc.desktop
+application/vnd.ms-excel.sheet.binary.macroEnabled.12=libreoffice-calc.desktop
+application/vnd.ms-excel.template.macroEnabled.12=libreoffice-calc.desktop
+application/vnd.ms-powerpoint.presentation.macroEnabled.12=libreoffice-impress.desktop
+application/vnd.ms-powerpoint.slideshow.macroEnabled.12=libreoffice-impress.desktop
+application/vnd.ms-powerpoint.template.macroEnabled.12=libreoffice-impress.desktop
+application/vnd.ms-visio.drawing.main+xml=libreoffice-draw.desktop
+audio/x-aiff=org.kde.haruna.desktop
+audio/AMR=org.kde.haruna.desktop
+image/x-canon-cr3=org.kde.gwenview.desktop
+# A font shows what it looks like first, with a button to install it.
+font/ttf=org.kde.kfontview.desktop
+font/otf=org.kde.kfontview.desktop
+font/collection=org.kde.kfontview.desktop
+# The other choice is made for phones.
+image/vnd.djvu=okularApplication_djvu.desktop
+application/epub+zip=okularApplication_epub.desktop
+# A shortcut from Windows points to something that isn't here. This one says so.
+application/x-ms-shortcut=vatayana-open-link.desktop
+# These would open in vim, a text editor for the terminal that newcomers can't even close.
+text/x-tex=org.kde.kwrite.desktop
+text/x-csrc=org.kde.kwrite.desktop
+text/x-chdr=org.kde.kwrite.desktop
+text/x-c++src=org.kde.kwrite.desktop
+text/x-c++hdr=org.kde.kwrite.desktop
+text/x-java=org.kde.kwrite.desktop
+text/x-pascal=org.kde.kwrite.desktop
+text/x-makefile=org.kde.kwrite.desktop
+text/tcl=org.kde.kwrite.desktop
+text/x-moc=org.kde.kwrite.desktop

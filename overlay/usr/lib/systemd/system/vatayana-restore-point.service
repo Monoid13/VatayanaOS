@@ -1,0 +1,19 @@
+[Unit]
+Description=Save a restore point every week
+# Not in the middle of an update
+After=apt-daily-upgrade.service vatayana-update.service vatayana-update-everything.service packagekit.service
+ConditionACPower=true
+# Not when running from the USB stick
+ConditionPathExists=!/cdrom/casper
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vatayana/restore-point
+Environment=HOME=/root
+TimeoutStopSec=90
+Nice=19
+Slice=updates.slice
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+# Timeshift opens the disk a second time. This keeps that out of Files.
+PrivateMounts=yes

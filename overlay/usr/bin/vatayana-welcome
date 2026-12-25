@@ -3,20 +3,22 @@
 
   vatayana-welcome                open the app
   vatayana-welcome --first-run    open it only the first time someone logs in
-  vatayana-welcome --page NAME    start on a page: welcome, look, office, apps, keyboard or safety
+  vatayana-welcome --page NAME    start on a page: welcome, look, office, apps, keyboard, safety or where
 """
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QPoint, QRectF, QSize, Qt, QTimer
+from PyQt6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
 from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSizePolicy,
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_typing import tell as kde_rereads  # noqa: E402
 from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, words  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -34,12 +36,39 @@ KEYS = [
     ("Windows+I", "Settings"), ("Windows+1, 2, 3…", "Open that app on the taskbar"),
     ("Windows+R", "Run"), ("Windows+arrows", "Snap the window"),
     ("Windows+L", "Lock"), ("Windows+D or M", "Show the desktop"),
+    ("Windows+S or Q", "Search"), ("Windows+Ctrl+D", "New desktop"),
+    ("Windows+Ctrl+arrows", "Next desktop"), ("Windows+Ctrl+F4", "Close this desktop"),
+    ("Windows+A", "Quick settings"), ("Windows+N", "Notifications"),
+    ("Windows+X", "Tools of the Start button"), ("Windows+T", "To the taskbar"),
+    ("Windows+Home", "Minimise all other windows"), ("Windows+Plus or Minus", "Magnifier"),
+    ("Windows+U", "Accessibility"), ("Windows+Pause", "About this computer"),
     ("Windows+V", "Clipboard history"), ("Windows+P", "Second screen"),
-    ("Windows+.", "Emoji"), ("Ctrl+Shift+Esc", "System Monitor"),
+    ("Windows+.", "Emoji"), ("Ctrl+Shift+Esc", "Task Manager"),
     ("Print Screen", "Picture of part of the screen"), ("Windows+Print Screen", "Picture of the whole screen"),
     ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+R", "Record part of the screen"),
     ("Windows+Shift+T", "Copy text from the screen"),
-    ("Windows+Space", "Next keyboard language"), ("Windows+Ctrl+O", "On-screen keyboard"),
+    ("Windows+Space", "Next language to type in"), ("Windows+Ctrl+O", "On-screen keyboard"),
+]
+# What something is called in Windows, where it is here, and what opens it: a program, or a page of this app.
+# The Start menu finds these by their Windows names too: see libexec/vatayana/plain-names.
+WHERE = [
+    ("Control Panel", "Settings. Windows+I opens it too.", ("systemsettings",)),
+    ("Task Manager", "It has the same name. Press Ctrl+Shift+Esc, or right-click Start.", ("plasma-systemmonitor",)),
+    ("File Explorer, This PC", "Files. Windows+E opens it too.", ("dolphin",)),
+    ("C: and D:", "There are no drive letters. Other disks and USB sticks are on the left in Files.", ("dolphin",)),
+    ("Recycle Bin", "On the desktop, and on the left in Files.", ("dolphin", "trash:/")),
+    ("Add or remove programs", "App Store, under Installed.", ("plasma-discover", "--mode", "installed")),
+    ("Windows Update", "Updates. Most of them install by themselves.", ("vatayana-updates",)),
+    ("Windows Security", "The Safety page, on the left here.", ("safety",)),
+    ("Device Manager", "Drivers. What's inside the computer is in System Information.", ("kubuntu-driver-manager",)),
+    ("Disk Management", "Disks.", ("partitionmanager",)),
+    ("Disk Cleanup", "Disk Space.", ("filelight",)),
+    ("System Restore", "Restore Points.", ("timeshift-launcher",)),
+    ("Notepad", "Text Editor.", ("kwrite",)),
+    ("Paint", "It has the same name.", ("kolourpaint",)),
+    ("Print Screen", "The same key. Drag a box, and the picture is ready to paste.", ("spectacle",)),
+    ("Ctrl+Alt+Del", "The same keys. Restart, shut down or sign out there.", ()),
+    ("Command Prompt, PowerShell", "Terminal. It has other commands than Windows.", ("konsole",)),
 ]
 WINDOWS_BESIDE = "/usr/local/share/applications/vatayana-restart-windows.desktop"     # made by windows-beside when there is one
 MODES = [("Light", "Bright windows"), ("Dark", "Easier on the eyes at night")]
@@ -50,6 +79,20 @@ ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Gree
 def trying_it_out():
     """True when running from the disc or USB stick, before installing."""
     return os.path.isdir("/cdrom/casper") and " / overlay " in Path("/proc/mounts").read_text()
+
+
+def windows_files():
+    """Is there a Windows drive?"""
+    found = subprocess.run(["lsblk", "--raw", "--noheadings", "--output", "FSTYPE"], capture_output=True, text=True).stdout.split()
+    return "ntfs" in found or "BitLocker" in found
+
+
+def online():
+    try:
+        return subprocess.run(["nmcli", "-t", "-f", "STATE", "general"], capture_output=True, text=True, timeout=3,
+                              env=dict(os.environ, LC_ALL="C", LANGUAGE="C")).stdout.startswith("connected")
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 class Card(QAbstractButton):
@@ -168,7 +211,7 @@ class Banner(QLabel):
     def __init__(self):
         super().__init__()
         self.photo = QPixmap(WALLPAPER)
-        self.setMinimumHeight(190)
+        self.setMinimumHeight(140)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setAccessibleName(_("Welcome to Vatayana"))
 
@@ -179,7 +222,7 @@ class Banner(QLabel):
             scaled = self.photo.scaledToWidth(self.width(), Qt.TransformationMode.SmoothTransformation)
             p.drawPixmap(0, -int(scaled.height() * .30), scaled)
         p.fillRect(self.rect(), QColor(40, 20, 0, 95))
-        QIcon.fromTheme("vatayana-start").paint(p, 32, 55, 80, 80)
+        QIcon.fromTheme("vatayana-start").paint(p, 32, 30, 80, 80)
         p.setPen(Qt.GlobalColor.white)
         font = self.font()
         font.setPointSize(23)
@@ -193,7 +236,7 @@ class Banner(QLabel):
 
 
 class Welcome(QWidget):
-    PAGES = ["welcome", "look", "office", "apps", "keyboard", "safety"]
+    PAGES = ["welcome", "look", "office", "apps", "keyboard", "safety", "where"]
 
     def __init__(self, first="welcome"):
         super().__init__()
@@ -205,20 +248,94 @@ class Welcome(QWidget):
         self.menu.setFrameShape(QFrame.Shape.NoFrame)
         self.menu.setSpacing(2)
         for icon, name in (("vatayana-welcome", "Welcome"), ("preferences-desktop-theme", "Look"),
-                           ("vatayana-word", "Office"), ("applications-all", "Apps"), ("input-keyboard", "Keyboard"), ("security-high", "Safety")):
+                           ("vatayana-word", "Office"), ("applications-all", "Apps"), ("input-keyboard", "Keyboard"), ("security-high", "Safety"),
+                           ("edit-find", "Where is it?")):
             entry = QListWidgetItem(QIcon.fromTheme(icon), _(name))
             entry.setSizeHint(QSize(170, 40))
             self.menu.addItem(entry)
         self.pages = QStackedWidget()
-        for make in (self.welcome_page, self.look_page, self.office_page, self.apps_page, self.keyboard_page, self.safety_page):
-            self.pages.addWidget(make())
-        self.menu.currentRowChanged.connect(self.pages.setCurrentIndex)
+        # Each page is made when it's first looked at. Making all seven would keep the window waiting.
+        self.unmade = dict(enumerate((self.welcome_page, self.look_page, self.office_page, self.apps_page, self.keyboard_page,
+                                      self.safety_page, self.where_page)))
+        for _number in self.unmade:
+            self.pages.addWidget(QWidget())
+        self.menu.currentRowChanged.connect(self.turn_to)
         self.menu.setCurrentRow(self.PAGES.index(first) if first in self.PAGES else 0)
         whole = QHBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.setSpacing(0)
         whole.addWidget(self.menu)
         whole.addWidget(self.pages, 1)
+
+    def make(self, number):
+        if number in self.unmade:
+            empty = self.pages.widget(number)
+            self.pages.insertWidget(number, self.unmade.pop(number)())
+            self.pages.removeWidget(empty)
+            empty.deleteLater()
+
+    def turn_to(self, number):
+        self.make(number)
+        self.pages.setCurrentIndex(number)
+
+    def connect_phone(self):
+        # The firewall keeps phones out too, until this has been pressed once.
+        if not os.path.exists("/var/lib/vatayana/phone-let-in"):
+            code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/let-phone-in"]).returncode)
+            if code:
+                if code != 126:         # 126: they changed their mind
+                    QMessageBox.warning(self, "Vatayana", _("The firewall couldn't be changed, so phones can't reach this computer. "
+                                                            "Restart the computer and try again."))
+                return
+        start("kdeconnect-app")
+
+    def step(self, key, icon, title, about, button, run):
+        """One of the first steps. It gets a tick once it's been done."""
+        def begin():
+            if key != "online":
+                save("vatayanarc", "FirstSteps", key, "true")
+            run()
+            QTimer.singleShot(0, self.tick_steps)           # not now: it takes away the button that was pressed
+        return action(icon, "✓  " + _(title) if key in self.ticked else title, about, button, begin)
+
+    def done(self):
+        """The steps that have been done."""
+        found = {key for key in ("look", "languages", "apps") if setting("vatayanarc", "FirstSteps", key) == "true"}
+        if setting("vatayanarc", "Look", "Layout"):
+            found.add("look")
+        return found | {"online"} if online() else found
+
+    def tick_steps(self):
+        now = self.done()
+        if now != self.ticked:
+            self.ticked = now
+            while self.steps.count():
+                self.steps.takeAt(0).widget().deleteLater()
+            for line in self.first_steps():
+                self.steps.addWidget(line)
+        if "online" in now:
+            self.watch.stop()
+
+    def first_steps(self):
+        return [
+            self.step("online", "network-wireless", "Get online", "Choose your Wi-Fi and type its password. With a cable, there's nothing to do.",
+                      "Connect", lambda: start("plasmawindowed", "org.kde.plasma.networkmanagement")),
+            self.step("look", "preferences-desktop-theme", "Make it yours", "Choose a layout, light or dark, and a colour.",
+                      "Choose", self.go("look")),
+            self.step("languages", "preferences-desktop-locale", "Add your languages", "Only if you also type in another language.",
+                      "Choose", lambda: start("vatayana-languages")),
+            self.step("apps", "plasmadiscover", "Get your apps", "Word, Excel and PowerPoint, the App Store, and Windows programs.",
+                      "Browse", self.go("apps")),
+        ]
+
+    def event(self, event):
+        # Coming back from another window: something may have been done there.
+        if event.type() == QEvent.Type.WindowActivate and 0 not in self.unmade:
+            if self.just_made:              # it has only just looked
+                self.just_made = False
+            else:
+                self.tick_steps()
+        return super().event(event)
 
     def go(self, name):
         return lambda: self.menu.setCurrentRow(self.PAGES.index(name))
@@ -233,17 +350,21 @@ class Welcome(QWidget):
             items.append(action("vatayana-windows", "Keeping Windows too?", "You can have both, and choose at each start. "
                                 "Do a few things in Windows first.",
                                 "Read", lambda: start("vatayana-manual", "windows")))
+        self.steps, self.ticked, self.just_made = QVBoxLayout(), self.done(), True
+        self.steps.setSpacing(8)
+        for line in self.first_steps():
+            self.steps.addWidget(line)
+        self.watch = QTimer(self, interval=3000)        # connecting takes a moment
+        self.watch.timeout.connect(lambda: self.tick_steps() if online() else None)
+        if "online" not in self.ticked:
+            self.watch.start()
         items += [
-            action("preferences-desktop-theme", "Make it yours", "Choose a layout, light or dark, and a colour.",
-                   "Choose", self.go("look")),
-            action("vatayana-word", "Set up Office", "Word, Excel, PowerPoint and Outlook, and other ways to work on documents.",
-                   "Set up", self.go("office")),
-            action("plasmadiscover", "Find your apps", "The app store, and Windows programs.",
-                   "Browse", self.go("apps")),
-            action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
-                   "Connect", lambda: start("kdeconnect-app")),
+            heading("First steps", 13), self.steps, heading("Good to know", 13),
+            action("edit-find", "Where is it?", "What you know from Windows, and where to find it here.", "Open", self.go("where")),
             action("vatayana-manual", "Manual", "How to use Vatayana, and what to do when something goes wrong.",
                    "Read", lambda: start("vatayana-manual")),
+            action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
+                   "Connect", self.connect_phone),
         ]
         content = page(*items)
         whole = QWidget()
@@ -260,9 +381,10 @@ class Welcome(QWidget):
         cards = []
         for i, (package, name, about) in enumerate(LAYOUTS):
             card = Card(name, about, draw_layout(package))
-            card.setChecked(package == current)
             self.layouts.addButton(card, i)
             cards.append(card)
+        self.layout_now = current
+        self.show_layout()
         dark = "Dark" in setting("kdeglobals", "General", "ColorScheme", "VatayanaLight")
         modes = []
         for i, (name, about) in enumerate(MODES):
@@ -284,8 +406,13 @@ class Welcome(QWidget):
         night = QCheckBox(_("Night light:\nwarmer colours after\nsunset, easier on the eyes"))
         night.setChecked(setting("kwinrc", "NightColor", "Active", "false") == "true")
         night.toggled.connect(self.use_night_light)
+        self.every_screen = QCheckBox(_("Taskbar on every screen"))
+        self.every_screen.setChecked(setting("vatayanarc", "Look", "EveryScreen", "false") == "true")
+        self.every_screen.clicked.connect(self.use_every_screen)
         return page(heading("Layout"), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
-                    row(*cards), heading("Light or dark"), row(*modes, night), heading("Colour"), row(*swatches))
+                    row(*cards), self.every_screen,
+                    words("For a computer with two screens or more. The notification area stays on the main one."),
+                    heading("Light or dark"), row(*modes, night), heading("Colour"), row(*swatches))
 
     def use_layout(self, i):
         package = LAYOUTS[i][0]
@@ -295,14 +422,35 @@ class Welcome(QWidget):
         self.use_colours()              # a layout brings its own colours: put back the chosen ones
         if code == 0:
             save("vatayanarc", "Look", "Layout", package)
+            self.layout_now = package
         else:
-            QMessageBox.warning(self, "Vatayana", _("The layout couldn't be changed."))
+            self.show_layout()          # the one that's still there, not the one that was pressed
+            QMessageBox.warning(self, "Vatayana", _("The layout couldn't be changed. Sign out and in again, then try once more."))
+
+    def show_layout(self):
+        self.layouts.setExclusive(False)        # it may be none of these three
+        for card in self.layouts.buttons():
+            card.setChecked(LAYOUTS[self.layouts.id(card)][0] == self.layout_now)
+        self.layouts.setExclusive(True)
+
+    def use_every_screen(self, on):
+        # KWin's script vatayana-keys asks for the same when a screen or a taskbar comes. KDE does nothing if it isn't needed.
+        save("vatayanarc", "Look", "EveryScreen", "true" if on else "false")
+        code = meanwhile(self, lambda: subprocess.run(
+            ["busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript",
+             "s", "loadTemplate('org.vatayana.everyscreen')"], capture_output=True).returncode)
+        if code:
+            save("vatayanarc", "Look", "EveryScreen", "false" if on else "true")
+            self.every_screen.setChecked(not on)
+            QMessageBox.warning(self, "Vatayana", _("The taskbar couldn't be changed. Sign out and in again, then try once more."))
 
     def use_night_light(self, on):
-        # KWin only looks at this again when it's told about it, which --notify does.
-        subprocess.run(["kwriteconfig6", "--notify", "--file", "kwinrc", "--group", "NightColor", "--key", "Active", "true" if on else "false"])
+        # KWin only looks at this again when it's told about it.
+        save("kwinrc", "NightColor", "Active", "true" if on else "false")
+        kde_rereads("kwinrc", "NightColor", "Active")
 
     def use_colours(self, *_):
+        self.make(self.PAGES.index("look"))         # its buttons know the colours in use
         dark = self.modes.checkedId() == 1
         save("kdeglobals", "Icons", "Theme", "Vatayana-Dark" if dark else "Vatayana")
         if self.accents.checkedId() >= 0:       # otherwise it's a colour chosen in Settings: leave it
@@ -336,7 +484,7 @@ class Welcome(QWidget):
                    "Already installed. Opens and saves Word, Excel and PowerPoint files.", "Open",
                    lambda: start("libreoffice")),
             action("vatayana-onlyoffice", "ONLYOFFICE",
-                   "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store.",
+                   "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the App Store.",
                    "Get", lambda: start("plasma-discover", "--application", "appstream://org.onlyoffice.desktopeditors")),
             heading("The full desktop Office"),
             action("vatayana-windows", "Office on this computer",
@@ -344,16 +492,30 @@ class Welcome(QWidget):
                    "and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free.",
                    "Set up", lambda: start("vatayana-local-office")))
 
+    def start_first(self):
+        code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/windows-beside", "first"]).returncode)
+        if code == 0:
+            QMessageBox.information(self, "Vatayana", _("Done. At the next start, the menu asks again which one you want."))
+        elif code != 126:           # 126: they changed their mind
+            QMessageBox.warning(self, "Vatayana", _("This computer didn't accept it. Open the manual and read "
+                                                    "Windows and Vatayana together: there are other ways."))
+
     def apps_page(self):
+        # Wine has its own list to remove programs from. It's empty until the first one has been run.
+        remove = (_("Remove one"), lambda: start("wine", "uninstaller")) if (Path.home() / ".wine").is_dir() else (None, None)
         return page(
             heading("Apps"),
-            action("plasmadiscover", "App store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
+            action("vatayana-word", "Office", "Word, Excel, PowerPoint and Outlook, and other ways to work on documents.", "Choose",
+                   self.go("office")),
+            action("plasmadiscover", "App Store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
                    "Search for the one you want.", "Open", lambda: start("plasma-discover")),
             action("wine", "Windows programs",
                    "Double-click an .exe or .msi file to run it. Many work, but not all. "
-                   "For Microsoft Office, see the Office page.", None, None),
+                   "For Microsoft Office, see the Office page.", *remove),
             *([action("vatayana-windows", "Restart into Windows", "Start the Windows on this computer.", "Restart",
-                      lambda: start("vatayana-restart-windows"))] if os.path.exists(WINDOWS_BESIDE) else []),
+                      lambda: start("vatayana-restart-windows")),
+               action("vatayana-start", "It starts Windows without asking?", "This brings back the menu where you choose. A big Windows update "
+                      "can take it away.", "Bring it back", self.start_first)] if os.path.exists(WINDOWS_BESIDE) else []),
             heading("Handy tools"),
             action("vatayana-copy-text", "Copy text from the screen",
                    "Press Windows+Shift+T and drag a box around words in a picture or video.", "Try it",
@@ -379,12 +541,9 @@ class Welcome(QWidget):
             table.addWidget(words(does), i // 2, i % 2 * 2 + 1)
         return page(
             heading("Keyboard"),
-            action("preferences-desktop-locale", "Language of the system",
-                   "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change.", "Choose",
-                   lambda: start("systemsettings", "kcm_regionandlang")),
-            action("preferences-desktop-keyboard", "Language and layout",
-                   "Add other languages. Windows+Space switches between them.", "Choose",
-                   lambda: start("systemsettings", "kcm_keyboard")),
+            action("preferences-desktop-locale", "Languages",
+                   "Type in Chinese, Japanese and many others, or have the whole desktop in another language.", "Choose",
+                   lambda: start("vatayana-languages")),
             action("vatayana-keyboard", "On-screen keyboard", "Type with the mouse or a touchscreen. Windows+Ctrl+O.", "Open",
                    lambda: start("vatayana-keyboard")),
             action("preferences-desktop-accessibility", "Easier typing",
@@ -411,19 +570,47 @@ class Welcome(QWidget):
                    lambda: start("systemsettings", "kcm_firewall")),
             action("vatayana-updates", "Updates: automatic" if updates and not live else "Updates",
                    "They start once you've installed Vatayana." if live else
-                   "The system, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
+                   "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
                    lambda: start("vatayana-updates")),
             action("vatayana-sign-in", "Sign-in options", "Use a PIN or a fingerprint instead of your password.", "Choose",
                    lambda: start("vatayana-sign-in")),
             action("vatayana-restore", "Restore points",
-                   "Save a copy of the system, and go back to it if an update or a change goes wrong. "
+                   "If the disk has room, a copy of the system is saved every week. Go back to it if an update or a change goes wrong. "
                    "Your own files aren't touched.", "Open", lambda: start("timeshift-launcher")),
             action("vatayana-backup", "Back up your files",
-                   "Copy your documents and pictures to a USB drive or another computer, on a schedule.", "Set up",
-                   lambda: start("systemsettings", "kcm_kup")),
-            action("plasmadiscover", "Get apps from the app store",
+                   "Copy them to a USB drive whenever it's plugged in, and get back what you deleted or changed.", "Open",
+                   lambda: start("vatayana-backup")),
+            *([action("vatayana-windows", "Files from Windows", "Copy your documents, pictures and bookmarks from the Windows drive.", "Open",
+                      lambda: start("vatayana-from-windows"))] if windows_files() and not live else []),
+            action("security-high", "Encryption",
+                   "Nobody can read this computer's files if it's lost or stolen. Change the disk password, make a recovery key, or "
+                   "lock a folder.", "Open", lambda: start("vatayana-encryption")),
+            action("plasmadiscover", "Get apps from the App Store",
                    "It's the safest place. Be careful with programs from websites, and with anything that asks for your password.",
                    None, None))
+
+    def where_page(self):
+        table = QGridLayout()
+        table.setHorizontalSpacing(20)
+        table.setVerticalSpacing(8)
+        table.setColumnStretch(1, 1)
+        for i, (there, here, opens) in enumerate(WHERE):
+            if opens and opens[0] not in self.PAGES and not shutil.which(opens[0]):
+                continue            # someone took the app off
+            name = words(there)
+            font = name.font()
+            font.setBold(True)
+            name.setFont(font)
+            name.setFixedWidth(200)
+            table.addWidget(name, i, 0)
+            table.addWidget(words(here), i, 1)
+            if opens:
+                button = QPushButton(_("Open"))
+                button.setAccessibleName(f"{_('Open')}: {_(there)}")
+                button.clicked.connect(self.go(opens[0]) if opens[0] in self.PAGES else lambda _on, command=opens: start(*command))
+                table.addWidget(button, i, 2)
+        return page(heading("Where is it?"),
+                    words("The Start menu knows these names too: press the Windows key and type one."), table)
 
 
 def main():

@@ -1,0 +1,56 @@
+#!/bin/sh
+# Keeps an external drive with Vatayana on it complete in itself, so it starts on any computer and leaves
+# no trace in them. Vatayana on a computer's own disk is left to Ubuntu's way.
+#   start-up-files --target=...  what the installer runs instead of grub-install, with the same words
+#   start-up-files tidy          after updates (/etc/apt/apt.conf.d/52vatayana)
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+efi=/boot/efi
+
+# The disk that holds a file system, also through encryption. Nothing if there isn't exactly one.
+disk_of() { lsblk -snro NAME,TYPE "$(findmnt -nro SOURCE "$1" | sed 's/\[.*//')" 2>/dev/null | awk '$2 == "disk" { print $1 }' | sort -u; }
+
+external() {
+    place=$(readlink -f "/sys/class/block/$1")
+    case $place in */usb[0-9]*) return 0 ;; esac
+    while [ "${#place}" -gt 12 ]; do        # Thunderbolt: one of the devices on the way says it can be unplugged
+        if [ "$(cat "$place/removable" 2>/dev/null)" = removable ]; then return 0; fi
+        place=${place%/*}
+    done
+    return 1
+}
+
+# Ubuntu puts a helper there that adds Vatayana to the start-up list of every computer the drive is started on,
+# in first place. Without the helper, the menu is opened directly. It's the way the USB stick works too.
+tidy() {
+    folder=$(find "$efi/EFI" -maxdepth 1 -iname boot -print -quit)
+    [ -n "$folder" ] && [ -e "$folder/fbx64.efi" ] && [ -s "$efi/EFI/ubuntu/grubx64.efi" ] || return 0
+    cp "$efi/EFI/ubuntu/grubx64.efi" "$folder/grubx64.efi.new"
+    sync -f "$folder/grubx64.efi.new"
+    mv "$folder/grubx64.efi.new" "$folder/grubx64.efi"
+    rm "$folder/fbx64.efi"
+    # Take this drive's own entry off this computer's list again.
+    part=$(findmnt -nro PARTUUID "$efi" | tr 'A-Z' 'a-z')
+    [ -n "$part" ] || return 0
+    efibootmgr 2>/dev/null | tr 'A-Z' 'a-z' | sed -n "s/^boot\([0-9a-f]\{4\}\)[* ] *ubuntu.*gpt,$part,.*/\1/p" | while read -r number; do
+        efibootmgr -q --bootnum "$number" --delete-bootnum || true
+    done
+}
+
+root_disk=$(disk_of /)
+efi_disk=$(disk_of "$efi")
+outside=no
+case $root_disk in ''|*[!a-zA-Z0-9]*) ;; *) if external "$root_disk"; then outside=yes; fi ;; esac
+
+if [ "${1:-}" = tidy ]; then
+    if [ $outside = yes ] && [ "$root_disk" = "$efi_disk" ]; then tidy; fi
+    exit
+fi
+case " $* " in *" --target=x86_64-efi "*) ;; *) exec grub-install "$@" ;; esac
+[ $outside = yes ] || exec grub-install "$@"
+if [ "$root_disk" != "$efi_disk" ]; then
+    echo "Vatayana was put on an external drive, but its start-up files would go on this computer's own disk. The computer couldn't start without the drive then, so that wasn't done. Install again, choose the external drive and Erase disk." >&2
+    exit 1
+fi
+grub-install "$@" --no-nvram
+tidy

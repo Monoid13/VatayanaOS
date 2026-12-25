@@ -61,9 +61,6 @@ msgstr "Segunda pantalla"
 msgid "Emoji"
 msgstr "Emojis"
 
-msgid "System Monitor"
-msgstr "Monitor del sistema"
-
 msgid "Picture of part of the screen"
 msgstr "Captura de una parte de la pantalla"
 
@@ -75,9 +72,6 @@ msgstr "Captura de una ventana"
 
 msgid "Copy text from the screen"
 msgstr "Copiar texto de la pantalla"
-
-msgid "Next keyboard language"
-msgstr "Siguiente idioma del teclado"
 
 msgid "On-screen keyboard"
 msgstr "Teclado en pantalla"
@@ -139,20 +133,11 @@ msgstr "Elige una distribución, claro u oscuro, y un color."
 msgid "Choose"
 msgstr "Elegir"
 
-msgid "Set up Office"
-msgstr "Configurar Office"
-
 msgid "Word, Excel, PowerPoint and Outlook, and other ways to work on documents."
 msgstr "Word, Excel, PowerPoint y Outlook, y otras formas de trabajar con documentos."
 
 msgid "Set up"
 msgstr "Configurar"
-
-msgid "Find your apps"
-msgstr "Encuentra tus aplicaciones"
-
-msgid "The app store, and Windows programs."
-msgstr "La tienda de aplicaciones y los programas de Windows."
 
 msgid "Browse"
 msgstr "Explorar"
@@ -205,7 +190,7 @@ msgstr "Ya está instalado. Abre y guarda archivos de Word, Excel y PowerPoint."
 msgid "Open"
 msgstr "Abrir"
 
-msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store."
+msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the App Store."
 msgstr "Es lo más parecido a Microsoft Office y trata bien sus archivos. Gratis, en la tienda de aplicaciones."
 
 msgid "Get"
@@ -219,9 +204,6 @@ msgstr "Office en este equipo"
 
 msgid "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free."
 msgstr "Los auténticos Word, Excel, PowerPoint y Outlook, sin necesidad de internet. Necesitas tus propias licencias de Windows 11 Pro y Microsoft 365, 8 GB de memoria (mejor 16) y 60 GB libres."
-
-msgid "App store"
-msgstr "Tienda de aplicaciones"
 
 msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
 msgstr "Miles de aplicaciones gratuitas, como Spotify, Zoom, VLC y GIMP. Busca la que quieras."
@@ -265,18 +247,6 @@ msgstr "Reloj"
 msgid "Alarms, timers and a stopwatch."
 msgstr "Alarmas, temporizadores y cronómetro."
 
-msgid "Language of the system"
-msgstr "Idioma del sistema"
-
-msgid "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change."
-msgstr "El chino simplificado, el español, el francés y el alemán están listos para usar. Cierra la sesión y vuelve a entrar para ver el cambio."
-
-msgid "Language and layout"
-msgstr "Idioma y distribución del teclado"
-
-msgid "Add other languages. Windows+Space switches between them."
-msgstr "Añade otros idiomas. Windows+Espacio cambia entre ellos."
-
 msgid "Type with the mouse or a touchscreen. Windows+Ctrl+O."
 msgstr "Escribe con el ratón o una pantalla táctil. Windows+Ctrl+O."
 
@@ -319,16 +289,13 @@ msgstr "Usa un PIN o una huella en lugar de tu contraseña."
 msgid "Restore points"
 msgstr "Puntos de restauración"
 
-msgid "Save a copy of the system, and go back to it if an update or a change goes wrong. Your own files aren't touched."
-msgstr "Guarda una copia del sistema y vuelve a ella si una actualización o un cambio sale mal. Tus archivos no se tocan."
+msgid "If the disk has room, a copy of the system is saved every week. Go back to it if an update or a change goes wrong. Your own files aren't touched."
+msgstr "Si hay espacio en el disco, cada semana se guarda una copia del sistema. Vuelve a ella si una actualización o un cambio sale mal. Tus propios archivos no se tocan."
 
 msgid "Back up your files"
 msgstr "Haz copias de seguridad de tus archivos"
 
-msgid "Copy your documents and pictures to a USB drive or another computer, on a schedule."
-msgstr "Copia tus documentos e imágenes a una memoria USB o a otro equipo, de forma programada."
-
-msgid "Get apps from the app store"
+msgid "Get apps from the App Store"
 msgstr "Consigue las aplicaciones en la tienda"
 
 msgid "It's the safest place. Be careful with programs from websites, and with anything that asks for your password."
@@ -342,9 +309,6 @@ msgstr "Lo estás probando: no se guarda nada al apagar. Instálalo para conserv
 
 msgid "Install"
 msgstr "Instalar"
-
-msgid "The layout couldn't be changed."
-msgstr "No se pudo cambiar la distribución."
 
 msgid "Vatayana {version}"
 msgstr "Vatayana {version}"
@@ -391,8 +355,11 @@ msgstr "Reinicia la conexión. Si no sirve, apaga el router 30 segundos y vuelve
 msgid "This network wants you to sign in first, as hotels and cafés often do."
 msgstr "Esta red quiere que inicies sesión primero, como suele pasar en hoteles y cafeterías."
 
-msgid "Open your web browser. The sign-in page should appear."
-msgstr "Abre el navegador web. Debería aparecer la página de inicio de sesión."
+msgid "Press Open the sign-in page. After signing in there, press Check again."
+msgstr "Pulsa «Abrir la página de inicio de sesión». Cuando hayas iniciado sesión allí, pulsa «Comprobar de nuevo»."
+
+msgid "Open the sign-in page"
+msgstr "Abrir la página de inicio de sesión"
 
 msgid "Your internet is working."
 msgstr "Internet funciona."
@@ -429,12 +396,6 @@ msgstr "Reiniciar la conexión"
 
 msgid "Your connection"
 msgstr "Tu conexión"
-
-msgid "Wi-Fi and other networks"
-msgstr "Wifi y otras redes"
-
-msgid "Choose a network, change a password, or add a VPN."
-msgstr "Elige una red, cambia una contraseña o añade una VPN."
 
 msgid "Firewall"
 msgstr "Cortafuegos"
@@ -499,6 +460,12 @@ msgstr "Otro programa está usando la conexión que hace falta (puerto 3389)."
 msgid "WinApps is already set up here, and this won't change it."
 msgstr "WinApps ya está configurado aquí, y esto no lo cambiará."
 
+msgid "Another account"
+msgstr "Otra cuenta"
+
+msgid "Someone else on this computer has set it up already. It's only possible for one."
+msgstr "Otra persona de este equipo ya lo ha preparado. Solo es posible para una."
+
 msgid "Installing the tools"
 msgstr "Instalando las herramientas"
 
@@ -520,8 +487,8 @@ msgstr "Alrededor de 1 GB."
 msgid "Finishing"
 msgstr "Terminando"
 
-msgid "Restarting Windows once."
-msgstr "Reiniciando Windows una vez."
+msgid "Restarting Windows once. It may ask for your password."
+msgstr "Reiniciando Windows una vez. Puede que te pida la contraseña."
 
 msgid "Windows file"
 msgstr "Archivo de Windows"
@@ -550,8 +517,8 @@ msgstr "2. Elige tu licencia de Office"
 msgid "Before you start"
 msgstr "Antes de empezar"
 
-msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open the files in your home folder, and so can anything else that runs in that Windows.\n• Your account will be allowed to use Docker. Programs you run could then change the system without asking for your password."
-msgstr "• Necesitas tus propias licencias: Windows 11 Pro (Home no sirve) y Microsoft 365. Se aplican las condiciones de Microsoft a ambos.\n• Tarda más o menos una hora y ocupa unos 50 GB.\n• Office puede abrir los archivos de tu carpeta personal, y también cualquier otra cosa que se ejecute en ese Windows.\n• Tu cuenta podrá usar Docker. Los programas que ejecutes podrían entonces cambiar el sistema sin pedirte la contraseña."
+msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open and change what's in Documents, Desktop, Downloads and OneDrive, and on a USB drive when you open a file from it. So can anything else that runs in that Windows."
+msgstr "• Necesitas tus propias licencias: Windows 11 Pro (Home no sirve) y Microsoft 365. Se aplican las condiciones de Microsoft a ambos.\n• Tarda más o menos una hora y ocupa unos 50 GB.\n• Office puede abrir y cambiar lo que hay en Documentos, Escritorio, Descargas y OneDrive, y en una memoria USB cuando abra un archivo de ella. También puede hacerlo cualquier otra cosa que se ejecute en ese Windows."
 
 msgid "Starting"
 msgstr "Iniciando"
@@ -571,8 +538,8 @@ msgstr "Guardar un informe"
 msgid "That didn't work"
 msgstr "No ha funcionado"
 
-msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you open an Office app, which takes a minute or so, and rests when you're not using it.\n\nTo open a document in Word, right-click it in Files and choose Open With."
-msgstr "La primera vez, Word te pide que inicies sesión con la cuenta que tiene tu Microsoft 365. Windows arranca cuando abres una aplicación de Office, lo que tarda alrededor de un minuto, y descansa cuando no lo usas.\n\nPara abrir un documento en Word, haz clic derecho sobre él en Archivos y elige Abrir con."
+msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you first open an Office app. That takes a minute or so, and asks for your password. It then keeps running, and keeps some of the memory, until you turn it off here or shut down the computer.\n\nTo open a document in Word, right-click it in Files and choose Open With."
+msgstr "La primera vez, Word te pide que inicies sesión con la cuenta que tiene tu Microsoft 365. Windows arranca cuando abres por primera vez una aplicación de Office. Tarda alrededor de un minuto y te pide la contraseña. Después sigue funcionando, y ocupa parte de la memoria, hasta que lo apagas aquí o apagas el equipo.\n\nPara abrir un documento en Word, haz clic derecho sobre él en Archivos y elige Abrir con."
 
 msgid "Open it and sign in."
 msgstr "Ábrelo e inicia sesión."
@@ -664,11 +631,14 @@ msgstr "La descarga ha fallado. Comprueba tu conexión a internet."
 msgid "WinApps couldn't be downloaded. Check your internet connection."
 msgstr "No se pudo descargar WinApps. Comprueba tu conexión a internet."
 
-msgid "Windows stopped before it was ready."
-msgstr "Windows se detuvo antes de estar listo."
+msgid "Windows stopped before it was ready. Save a report shows what it said last, and may ask for your password."
+msgstr "Windows se detuvo antes de estar listo. «Guardar un informe» muestra lo último que dijo, y puede pedirte la contraseña."
 
 msgid "Windows couldn't be removed."
 msgstr "No se pudo quitar Windows."
+
+msgid "Windows couldn't be turned off."
+msgstr "No se pudo apagar Windows."
 
 msgid "There's already a folder called OneDrive with files in it. Rename it first, then try again."
 msgstr "Ya hay una carpeta llamada OneDrive con archivos dentro. Cámbiale el nombre e inténtalo de nuevo."
@@ -709,8 +679,11 @@ msgstr "Tus archivos se quedan en OneDrive. La carpeta de aquí desaparece."
 msgid "Your OneDrive folder"
 msgstr "Tu carpeta de OneDrive"
 
-msgid "Have your last changes been sent? Then OneDrive can be disconnected."
-msgstr "¿Se han enviado tus últimos cambios? Entonces se puede desconectar OneDrive."
+msgid "Your last changes have been sent. Disconnect OneDrive?"
+msgstr "Tus últimos cambios se han enviado. ¿Desconectar OneDrive?"
+
+msgid "{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "{count} archivos que has cambiado aún no se han enviado a OneDrive. Si lo desconectas ahora, esos cambios se pierden. ¿Desconectar de todos modos?"
 
 msgid "A PIN is 4 to 12 digits."
 msgstr "Un PIN tiene de 4 a 12 cifras."
@@ -766,11 +739,8 @@ msgstr "Cambiar"
 msgid "The two PINs aren't the same."
 msgstr "Los dos PIN no son iguales."
 
-msgid "Couldn't open {app}."
-msgstr "No se pudo abrir {app}."
-
-msgid "Office can only open files in your home folder or on a USB drive. Copy this one there first."
-msgstr "Office solo puede abrir archivos de tu carpeta personal o de una memoria USB. Copia este allí primero."
+msgid "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first."
+msgstr "Office solo puede abrir archivos de Documentos, Escritorio, Descargas y OneDrive, o de una memoria USB. Copie este ahí primero."
 
 msgid "Install Edge"
 msgstr "Instalar Edge"
@@ -1015,9 +985,6 @@ msgstr "Actualizaciones: automáticas"
 msgid "Updates"
 msgstr "Actualizaciones"
 
-msgid "The system, your apps and Vatayana update by themselves. You can also do it all right away."
-msgstr "El sistema, tus aplicaciones y Vatayana se actualizan solos. También puedes hacerlo todo ahora mismo."
-
 msgid "Updating the system…"
 msgstr "Actualizando el sistema…"
 
@@ -1135,6 +1102,9 @@ msgstr "Windows+Flechas"
 msgid "Windows+D or M"
 msgstr "Windows+D o M"
 
+msgid "Windows+S or Q"
+msgstr "Windows+S o Q"
+
 msgid "Windows+1, 2, 3…"
 msgstr "Windows+1, 2, 3…"
 
@@ -1180,12 +1150,6 @@ msgstr "{app}, en este equipo"
 msgid "The disk is almost full. Make some room and try again."
 msgstr "El disco está casi lleno. Libera espacio e inténtalo de nuevo."
 
-msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
-msgstr "Se instalan cada día, para todo el sistema. En un portátil, esperan a que esté enchufado."
-
-msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
-msgstr "Las aplicaciones de la tienda se actualizan cada día. En un portátil, esperan a que esté enchufado."
-
 msgid "Couldn't look for updates"
 msgstr "No se pudieron buscar actualizaciones"
 
@@ -1197,3 +1161,2223 @@ msgstr "Instalando Microsoft Edge. Tarda unos minutos."
 
 msgid "Edge wasn't installed. Check your internet connection and try again."
 msgstr "Edge no se ha instalado. Comprueba tu conexión a internet e inténtalo de nuevo."
+
+msgid "Open Web Link"
+msgstr "Abrir enlace web"
+
+msgid "Word Document..."
+msgstr "Documento de Word..."
+
+msgid "Excel Spreadsheet..."
+msgstr "Hoja de cálculo de Excel..."
+
+msgid "PowerPoint Presentation..."
+msgstr "Presentación de PowerPoint..."
+
+msgid "Name of the new file:"
+msgstr "Nombre del archivo nuevo:"
+
+msgid "Open Disc Image"
+msgstr "Abrir imagen de disco"
+
+msgid "Security fixes for this version end in April 2029. Install the newest Vatayana before then."
+msgstr "Las correcciones de seguridad de esta versión terminan en abril de 2029. Instala antes el Vatayana más reciente."
+
+msgid "If Windows is encrypted (BitLocker), always start it from here. From the start-up menu, it can ask for its recovery key."
+msgstr "Si Windows está cifrado (BitLocker), inícialo siempre desde aquí. Desde el menú de arranque puede pedirte la clave de recuperación."
+
+msgid "A disk is hidden"
+msgstr "Hay un disco oculto"
+
+msgid "This computer hides a disk with Intel RST (also called RAID or Optane), so Vatayana can't use it. Don't just change that in the computer's settings: Windows may not start any more. The manual explains it."
+msgstr "Este equipo oculta un disco con Intel RST (también llamado RAID u Optane), así que Vatayana no puede usarlo. No lo cambies sin más en la configuración del equipo: puede que Windows ya no arranque. El manual lo explica."
+
+msgid "No disk was found"
+msgstr "No se encontró ningún disco"
+
+msgid "Vatayana can't see a disk of 25 GB or more to install on. The computer's settings may hide it with Intel RST, RAID or VMD. The manual explains what to do."
+msgstr "Vatayana no ve ningún disco de 25 GB o más donde instalarse. Puede que la configuración del equipo lo oculte con Intel RST, RAID o VMD. El manual explica qué hacer."
+
+msgid "Two disks work as one"
+msgstr "Dos discos funcionan como uno"
+
+msgid "They're an Intel RAID, which Vatayana doesn't know. Don't install on either of them: that would ruin both."
+msgstr "Son un RAID de Intel, que Vatayana no conoce. No instales en ninguno de los dos: se estropearían ambos."
+
+msgid "Windows' drive is encrypted"
+msgstr "La unidad de Windows está cifrada"
+
+msgid "Vatayana can't make room on it. In Windows, save the recovery key outside this computer, and turn off Device encryption or BitLocker. Or leave it on, and make room with Windows' own Disk Management. In the installer, use only empty space: replacing the part called BitLocker deletes Windows."
+msgstr "Vatayana no puede hacer sitio en ella. En Windows, guarda la clave de recuperación fuera de este equipo y desactiva el cifrado de dispositivo o BitLocker. O déjalo activado y haz sitio con la Administración de discos de Windows. En el instalador, usa solo espacio vacío: reemplazar la parte llamada BitLocker borra Windows."
+
+msgid "Windows isn't fully shut down"
+msgstr "Windows no está apagado del todo"
+
+msgid "Changing its drive now would damage it. Start Windows, turn off Fast Startup, and choose Shut down. The manual shows where."
+msgstr "Cambiar ahora su unidad lo dañaría. Inicia Windows, desactiva el Inicio rápido y elige Apagar. El manual muestra dónde."
+
+msgid "Windows wants to check its drive"
+msgstr "Windows quiere comprobar su unidad"
+
+msgid "Start Windows and let it finish. Then shut it down and come back."
+msgstr "Inicia Windows y deja que termine. Después apágalo y vuelve."
+
+msgid "The start-up partition is almost full"
+msgstr "La partición de arranque está casi llena"
+
+msgid "Vatayana's start-up files need 10 MB on it. Without that, installing beside Windows stops before it's finished."
+msgstr "Los archivos de arranque de Vatayana necesitan 10 MB en ella. Sin eso, la instalación junto a Windows se detiene antes de terminar."
+
+msgid "No place for another partition"
+msgstr "No cabe otra partición"
+
+msgid "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. To keep Windows, put Vatayana on another disk."
+msgstr "Este tipo de disco antiguo (MBR) admite cuatro, y todas están en uso. El espacio vacío no sirve. Para conservar Windows, pon Vatayana en otro disco."
+
+msgid "The USB stick was started the older way"
+msgstr "La memoria USB se inició de la forma antigua"
+
+msgid "Windows here uses UEFI. Restart, open the boot menu, and choose the line for the stick that says UEFI. Otherwise you can't choose between the two."
+msgstr "Aquí Windows usa UEFI. Reinicia, abre el menú de arranque y elige la línea de la memoria que diga UEFI. Si no, no podrás elegir entre los dos."
+
+msgid "The USB stick was started the newer way"
+msgstr "La memoria USB se inició de la forma nueva"
+
+msgid "Windows here uses the older BIOS way. Restart, open the boot menu, and choose the line for the stick that doesn't say UEFI. Otherwise you can't choose between the two."
+msgstr "Aquí Windows usa la forma antigua, BIOS. Reinicia, abre el menú de arranque y elige la línea de la memoria que no diga UEFI. Si no, no podrás elegir entre los dos."
+
+msgid "Before you install"
+msgstr "Antes de instalar"
+
+msgid "Go on"
+msgstr "Continuar"
+
+msgid "Nothing has been changed yet. Please read this first:"
+msgstr "Todavía no se ha cambiado nada. Lee esto primero:"
+
+msgid "The steps are in the manual, under “Windows and Vatayana together”."
+msgstr "Los pasos están en el manual, en «Windows and Vatayana together»."
+
+msgid "Next language to type in"
+msgstr "Siguiente idioma para escribir"
+
+msgid "Languages"
+msgstr "Idiomas"
+
+msgid "Type in Chinese, Japanese and many others, or have the whole desktop in another language."
+msgstr "Escribe en chino, japonés y muchos otros idiomas, o pon todo el escritorio en otro idioma."
+
+msgid "Display language: the words in menus and windows"
+msgstr "Idioma de pantalla: las palabras de los menús y las ventanas"
+
+msgid "Typing"
+msgstr "Escritura"
+
+msgid "Spelling, in LibreOffice and Firefox"
+msgstr "Ortografía en LibreOffice y Firefox"
+
+msgid "Copy Text: reading it from pictures"
+msgstr "Copiar texto: leerlo en las imágenes"
+
+msgid "Extra fonts. The usual ones are already here."
+msgstr "Fuentes adicionales. Las habituales ya están."
+
+msgid "Add a language to type in it, or to have the whole desktop in it. Windows+Space goes from one to the next while you type."
+msgstr "Añade un idioma para escribir en él o para tener todo el escritorio en él. Windows+Espacio pasa de uno a otro mientras escribes."
+
+msgid "More"
+msgstr "Más"
+
+msgid "Keyboards"
+msgstr "Teclados"
+
+msgid "Choose another layout for a language, or change their order."
+msgstr "Elige otra distribución para un idioma o cambia el orden."
+
+msgid "Dates, numbers and money"
+msgstr "Fechas, números y dinero"
+
+msgid "How they're written, whatever language the desktop is in."
+msgstr "Cómo se escriben, sea cual sea el idioma del escritorio."
+
+msgid "Search, for example: Japanese or 日本語"
+msgstr "Buscar, por ejemplo: japonés o 日本語"
+
+msgid "Use it for the desktop, from the next time you sign in"
+msgstr "Usarlo para el escritorio desde el próximo inicio de sesión"
+
+msgid "Write dates, numbers and money its way too"
+msgstr "Escribir también las fechas, los números y el dinero a su manera"
+
+msgid "Waiting for your password…"
+msgstr "Esperando la contraseña…"
+
+msgid "Add a language"
+msgstr "Añadir un idioma"
+
+msgid "It couldn't be found out what belongs to this language. Try again in a minute."
+msgstr "No se pudo averiguar qué incluye este idioma. Inténtalo de nuevo en un minuto."
+
+msgid "nothing to download"
+msgstr "nada que descargar"
+
+msgid "Choose what you want of it."
+msgstr "Elige lo que quieres de él."
+
+msgid "As the desktop's language it changes KDE, Files, Firefox and LibreOffice. Vatayana's own few apps stay in English."
+msgstr "Como idioma del escritorio cambia KDE, Archivos, Firefox y LibreOffice. Las pocas aplicaciones propias de Vatayana siguen en inglés."
+
+msgid "The desktop's language couldn't be changed."
+msgstr "No se pudo cambiar el idioma del escritorio."
+
+msgid "{language} was removed."
+msgstr "Se quitó: {language}."
+
+msgid "There's no internet, so nothing was installed. Connect to the internet and try again."
+msgstr "No hay internet, así que no se instaló nada. Conéctate a internet e inténtalo de nuevo."
+
+msgid "The language of the desktop."
+msgstr "El idioma del escritorio."
+
+msgid "You can type in it."
+msgstr "Puedes escribir en él."
+
+msgid "Installed on this computer."
+msgstr "Instalado en este equipo."
+
+msgid "Use for the desktop"
+msgstr "Usar en el escritorio"
+
+msgid "size not known yet"
+msgstr "tamaño aún desconocido"
+
+msgid "The desktop itself hasn't been translated into this language. You can type in it, and some apps speak it."
+msgstr "El escritorio en sí no está traducido a este idioma. Puedes escribir en él, y algunas aplicaciones lo tienen."
+
+msgid "There's only room for {number} keyboards. Remove a language first."
+msgstr "Solo hay sitio para {number} teclados. Quita antes un idioma."
+
+msgid "{language} is ready. Press Windows+Space until its name appears, then type."
+msgstr "Listo: {language}. Pulsa Windows+Espacio hasta que aparezca su nombre y escribe."
+
+msgid "{language} is ready."
+msgstr "Listo: {language}."
+
+msgid "Use {language} for the desktop, from the next time you sign in?"
+msgstr "¿Usar {language} en el escritorio desde el próximo inicio de sesión?"
+
+msgid "There isn't enough room on the disk, so nothing was installed."
+msgstr "No hay bastante espacio en el disco, así que no se instaló nada."
+
+msgid "It didn't work. Try again later. If it still doesn't, open Updates and press Update now first."
+msgstr "No funcionó. Inténtalo más tarde. Si sigue sin funcionar, abre antes Actualizaciones y pulsa Actualizar ahora."
+
+msgid "Adding {language}…"
+msgstr "Añadiendo {language}…"
+
+msgid "The desktop changes when you sign out and in again."
+msgstr "El escritorio cambia al cerrar la sesión y volver a iniciarla."
+
+msgid "Remove {language}?"
+msgstr "¿Quitar {language}?"
+
+msgid "Removing {language}…"
+msgstr "Quitando {language}…"
+
+msgid "Installing…"
+msgstr "Instalando…"
+
+msgid "Downloading…"
+msgstr "Descargando…"
+
+msgid "Waiting for another installation to finish…"
+msgstr "Esperando a que termine otra instalación…"
+
+msgid "Getting ready…"
+msgstr "Preparando…"
+
+msgid "Type in other languages, and choose the desktop's language"
+msgstr "Escribir en otros idiomas y elegir el idioma del escritorio"
+
+msgid "Next Language"
+msgstr "Idioma siguiente"
+
+msgid "Go to the next language you type in"
+msgstr "Pasar al siguiente idioma en el que escribes"
+
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+msgid "Common"
+msgstr "Habituales"
+
+msgid "All others"
+msgstr "Todos los demás"
+
+msgid "Way of typing"
+msgstr "Forma de escribir"
+
+msgid "Languages and typing"
+msgstr "Idiomas y escritura"
+
+msgid "Add a language, type in it, and choose the desktop's language"
+msgstr "Añade un idioma, escribe en él y elige el idioma del escritorio"
+
+msgid "Task Manager"
+msgstr "Administrador de tareas"
+
+msgid "Control Panel"
+msgstr "Panel de control"
+
+msgid "Settings. Windows+I opens it too."
+msgstr "Configuración. También se abre con Windows+I."
+
+msgid "It has the same name. Press Ctrl+Shift+Esc, or right-click Start."
+msgstr "Se llama igual. Pulsa Ctrl+Mayús+Esc o haz clic derecho en Inicio."
+
+msgid "File Explorer, This PC"
+msgstr "Explorador de archivos, Este equipo"
+
+msgid "Files. Windows+E opens it too."
+msgstr "Archivos. También se abre con Windows+E."
+
+msgid "C: and D:"
+msgstr "C: y D:"
+
+msgid "There are no drive letters. Other disks and USB sticks are on the left in Files."
+msgstr "No hay letras de unidad. Los demás discos y memorias USB están a la izquierda en Archivos."
+
+msgid "On the desktop, and on the left in Files."
+msgstr "En el escritorio y a la izquierda en Archivos."
+
+msgid "Add or remove programs"
+msgstr "Agregar o quitar programas"
+
+msgid "App Store, under Installed."
+msgstr "Tienda de aplicaciones, en Instalado."
+
+msgid "Windows Update"
+msgstr "Windows Update"
+
+msgid "Updates. Most of them install by themselves."
+msgstr "Actualizaciones. La mayoría se instalan solas."
+
+msgid "Windows Security"
+msgstr "Seguridad de Windows"
+
+msgid "The Safety page, on the left here."
+msgstr "La página Seguridad, aquí a la izquierda."
+
+msgid "Device Manager"
+msgstr "Administrador de dispositivos"
+
+msgid "Drivers. What's inside the computer is in System Information."
+msgstr "Controladores. Lo que hay dentro del equipo está en Información del sistema."
+
+msgid "Disk Management"
+msgstr "Administración de discos"
+
+msgid "Disks."
+msgstr "Discos."
+
+msgid "Disk Cleanup"
+msgstr "Liberador de espacio en disco"
+
+msgid "Disk Space."
+msgstr "Espacio en disco."
+
+msgid "System Restore"
+msgstr "Restaurar sistema"
+
+msgid "Restore Points."
+msgstr "Puntos de restauración."
+
+msgid "Notepad"
+msgstr "Bloc de notas"
+
+msgid "Text Editor."
+msgstr "Editor de texto."
+
+msgid "Paint"
+msgstr "Paint"
+
+msgid "It has the same name."
+msgstr "Se llama igual."
+
+msgid "The same key. Drag a box, and the picture is ready to paste."
+msgstr "La misma tecla. Arrastra un recuadro y la imagen queda lista para pegar."
+
+msgid "The same keys. Restart, shut down or sign out there."
+msgstr "Las mismas teclas. Ahí puedes reiniciar, apagar o cerrar sesión."
+
+msgid "Command Prompt, PowerShell"
+msgstr "Símbolo del sistema, PowerShell"
+
+msgid "Terminal. It has other commands than Windows."
+msgstr "Terminal. Sus comandos son distintos de los de Windows."
+
+msgid "Where is it?"
+msgstr "¿Dónde está?"
+
+msgid "Get online"
+msgstr "Conéctate a internet"
+
+msgid "Choose your Wi-Fi and type its password. With a cable, there's nothing to do."
+msgstr "Elige tu wifi y escribe su contraseña. Con cable no hay que hacer nada."
+
+msgid "Add your languages"
+msgstr "Añade tus idiomas"
+
+msgid "Only if you also type in another language."
+msgstr "Solo si también escribes en otro idioma."
+
+msgid "Get your apps"
+msgstr "Consigue tus aplicaciones"
+
+msgid "Word, Excel and PowerPoint, the App Store, and Windows programs."
+msgstr "Word, Excel y PowerPoint, la tienda de aplicaciones y programas de Windows."
+
+msgid "First steps"
+msgstr "Primeros pasos"
+
+msgid "Good to know"
+msgstr "Conviene saber"
+
+msgid "What you know from Windows, and where to find it here."
+msgstr "Lo que conoces de Windows y dónde encontrarlo aquí."
+
+msgid "App Store"
+msgstr "Tienda de aplicaciones"
+
+msgid "The Start menu knows these names too: press the Windows key and type one."
+msgstr "El menú Inicio también conoce estos nombres: pulsa la tecla Windows y escribe uno."
+
+msgid "Done. At the next start, the menu asks again which one you want."
+msgstr "Listo. En el próximo inicio, el menú volverá a preguntar cuál quieres."
+
+msgid "This computer didn't accept it. Open the manual and read Windows and Vatayana together: there are other ways."
+msgstr "Este equipo no lo aceptó. Abre el manual y lee «Windows and Vatayana together»: hay otras formas."
+
+msgid "It starts Windows without asking?"
+msgstr "¿Se inicia Windows sin preguntar?"
+
+msgid "This brings back the menu where you choose. A big Windows update can take it away."
+msgstr "Esto recupera el menú para elegir. Una actualización grande de Windows puede quitarlo."
+
+msgid "Bring it back"
+msgstr "Recuperarlo"
+
+msgid "Choose a Wi-Fi network"
+msgstr "Elegir una red wifi"
+
+msgid "The same list as behind the network icon on the taskbar."
+msgstr "La misma lista que en el icono de red de la barra de tareas."
+
+msgid "Saved networks"
+msgstr "Redes guardadas"
+
+msgid "Change a password, forget a network, or add a VPN."
+msgstr "Cambia una contraseña, olvida una red o añade una VPN."
+
+msgid "If an update made something worse"
+msgstr "Si una actualización empeoró algo"
+
+msgid "Go back to the Vatayana from before"
+msgstr "Volver al Vatayana anterior"
+
+msgid "For the Start menu, looks and apps like this one. Your own files and settings stay."
+msgstr "Para el menú Inicio, el aspecto y aplicaciones como esta. Tus archivos y ajustes se conservan."
+
+msgid "Go back"
+msgstr "Volver"
+
+msgid "You went back to an earlier Vatayana"
+msgstr "Volviste a un Vatayana anterior"
+
+msgid "Install the newest one after all"
+msgstr "Instalar el más reciente de todos modos"
+
+msgid "Otherwise, the next one installs itself as usual."
+msgstr "Si no, el siguiente se instalará solo, como siempre."
+
+msgid "Done. Sign out and in again to see it."
+msgstr "Listo. Cierra la sesión y vuelve a entrar para verlo."
+
+msgid "That didn't work. Check your internet connection and try again. You can also open Restore Points and take the whole system back to an earlier day."
+msgstr "No funcionó. Comprueba tu conexión a internet e inténtalo de nuevo. También puedes abrir Puntos de restauración y devolver todo el sistema a un día anterior."
+
+msgid "Couldn't open {app}. Restart the computer and try again. If it still doesn't open, look for it in the App Store and install it again."
+msgstr "No se pudo abrir {app}. Reinicia el equipo e inténtalo de nuevo. Si sigue sin abrirse, búscalo en la tienda de aplicaciones y vuelve a instalarlo."
+
+msgid "The layout couldn't be changed. Sign out and in again, then try once more."
+msgstr "No se pudo cambiar la distribución. Cierra la sesión, vuelve a entrar e inténtalo otra vez."
+
+msgid "Enter your password to go back to the Vatayana from before"
+msgstr "Escribe tu contraseña para volver al Vatayana anterior"
+
+msgid "Enter your password to install the newest Vatayana"
+msgstr "Escribe tu contraseña para instalar el Vatayana más reciente"
+
+msgid "Enter your password to install Microsoft Edge"
+msgstr "Escribe tu contraseña para instalar Microsoft Edge"
+
+msgid "Enter your password to add or remove a language"
+msgstr "Escribe tu contraseña para añadir o quitar un idioma"
+
+msgid "Enter your password to install the tools that run Office on this computer"
+msgstr "Escribe tu contraseña para instalar las herramientas que ejecutan Office en este equipo"
+
+msgid "Enter your password to let your phone reach this computer"
+msgstr "Escribe tu contraseña para que tu móvil pueda conectarse a este equipo"
+
+msgid "Enter your password to start, stop or check the Windows that runs Office"
+msgstr "Introduce tu contraseña para iniciar, detener o comprobar el Windows que ejecuta Office"
+
+msgid "Enter your password to change your PIN"
+msgstr "Escribe tu contraseña para cambiar tu PIN"
+
+msgid "Enter your password to bring back the menu where you choose"
+msgstr "Escribe tu contraseña para recuperar el menú para elegir"
+
+msgid "Enter your password to install updates"
+msgstr "Escribe tu contraseña para instalar actualizaciones"
+
+msgid "Enter your password to restart into Windows"
+msgstr "Escribe tu contraseña para reiniciar en Windows"
+
+msgid "Remove one"
+msgstr "Quitar uno"
+
+msgid "Copy them to a USB drive whenever it's plugged in, and get back what you deleted or changed."
+msgstr "Los copia a una unidad USB cada vez que la conectas, y recupera lo que hayas borrado o cambiado."
+
+msgid "Encryption"
+msgstr "Cifrado"
+
+msgid "Nobody can read this computer's files if it's lost or stolen. Change the disk password, make a recovery key, or lock a folder."
+msgstr "Nadie puede leer los archivos de este equipo si se pierde o te lo roban. Cambia la contraseña del disco, crea una clave de recuperación o protege una carpeta."
+
+msgid "Backup"
+msgstr "Copia de seguridad"
+
+msgid "Try once more. If it happens again, check the drive or use another one."
+msgstr "Inténtalo una vez más. Si vuelve a pasar, revisa la unidad o usa otra."
+
+msgid "USB drive"
+msgstr "Unidad USB"
+
+msgid "There isn't enough room on this drive for your files. Use a bigger one, or make room on it."
+msgstr "No hay espacio suficiente en esta unidad para tus archivos. Usa una más grande o libera espacio."
+
+msgid "The backup couldn't be started. Sign out and in again, and try once more."
+msgstr "No se pudo iniciar la copia de seguridad. Cierra la sesión, vuelve a entrar e inténtalo otra vez."
+
+msgid "Use this drive to back up your files?"
+msgstr "¿Usar esta unidad para la copia de seguridad de tus archivos?"
+
+msgid "Your files couldn't be backed up"
+msgstr "No se pudo hacer la copia de seguridad de tus archivos"
+
+msgid "Get files back"
+msgstr "Recuperar archivos"
+
+msgid "Bring back something you deleted or changed, as it was on an earlier day."
+msgstr "Recupera algo que borraste o cambiaste, tal como estaba un día anterior."
+
+msgid "Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it."
+msgstr "Se copia todo lo que hay en tu carpeta: Documentos, Imágenes, Escritorio, Música, Vídeos, Descargas y las carpetas que hayas creado. OneDrive, las aplicaciones y sus ajustes no. Quien tenga la unidad puede leer lo que contiene."
+
+msgid "your backup drive"
+msgstr "tu unidad de copia de seguridad"
+
+msgid "Not finished yet."
+msgstr "Aún no ha terminado."
+
+msgid "Your files are backed up to a drive"
+msgstr "Tus archivos se copian a una unidad"
+
+msgid "It's plugged in."
+msgstr "Está conectada."
+
+msgid "Plug it in, and the next one starts by itself."
+msgstr "Conéctala y la próxima empezará sola."
+
+msgid "Back up now"
+msgstr "Copiar ahora"
+
+msgid "The backup has started."
+msgstr "La copia de seguridad ha empezado."
+
+msgid "More settings"
+msgstr "Más ajustes"
+
+msgid "Choose other folders, another drive, or stop."
+msgstr "Elige otras carpetas u otra unidad, o deja de hacerlas."
+
+msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
+msgstr "Tus archivos se copian a una unidad cada vez que la conectas, y se guardan las versiones anteriores. No se borra nada de lo que ya hay en la unidad."
+
+msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
+msgstr "Elige un archivo o una carpeta a la izquierda y un día a la derecha. Luego pulsa Restaurar: puedes devolverlo a su sitio o ponerlo en otro lugar."
+
+msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
+msgstr "No se pudo abrir la unidad. Desconéctala, vuelve a conectarla e inténtalo otra vez."
+
+msgid "Vatayana can't write to this drive. If it was last used in Windows, plug it in there once and eject it properly. Otherwise use another drive."
+msgstr "Vatayana no puede escribir en esta unidad. Si la usaste por última vez en Windows, conéctala allí una vez y expúlsala correctamente. Si no, usa otra unidad."
+
+msgid "My files"
+msgstr "Mis archivos"
+
+msgid "Your documents, pictures and other files are copied to it whenever it's plugged in, and older versions are kept. What's already on the drive stays."
+msgstr "Tus documentos, imágenes y otros archivos se copian en ella cada vez que la conectas, y se guardan las versiones anteriores. Lo que ya hay en la unidad se queda."
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "Your files haven't been backed up for a month"
+msgstr "Hace un mes que no se hace una copia de seguridad de tus archivos"
+
+msgid "Your files are backed up"
+msgstr "La copia de seguridad de tus archivos está hecha"
+
+msgid "If you want to take the drive with you, eject it first."
+msgstr "Si quieres llevarte la unidad, expúlsala antes."
+
+msgid "The drive is full. Make room on it, or use a bigger one."
+msgstr "La unidad está llena. Libera espacio o usa una más grande."
+
+msgid "The drive was unplugged before it was finished. Plug it in again, and wait until Vatayana says it's done."
+msgstr "La unidad se desconectó antes de terminar. Conéctala otra vez y espera a que Vatayana avise de que ha terminado."
+
+msgid "One of the folders to copy isn't there any more. Open Backup in the Start menu and choose More settings."
+msgstr "Una de las carpetas que se copian ya no está. Abre Copia de seguridad en el menú Inicio y elige Más ajustes."
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "OK"
+msgstr "Aceptar"
+
+msgid "Use it"
+msgstr "Usar"
+
+msgid "Vatayana is copying your files now. You can go on working."
+msgstr "Vatayana está copiando tus archivos. Puedes seguir trabajando."
+
+msgid "Plug in a drive"
+msgstr "Conecta una unidad"
+
+msgid "An external disk or a big USB stick. It should have room for all your files."
+msgstr "Un disco externo o una memoria USB grande. Debería tener sitio para todos tus archivos."
+
+msgid "Look again"
+msgstr "Buscar otra vez"
+
+msgid "Plug in the drive with your backup, and try again."
+msgstr "Conecta la unidad con tu copia de seguridad e inténtalo otra vez."
+
+msgid "Whose files?"
+msgstr "¿Los archivos de quién?"
+
+msgid "The backup isn't set up yet"
+msgstr "La copia de seguridad aún no está configurada"
+
+msgid "Last time: {time}."
+msgstr "Última vez: {time}."
+
+msgid "Use this drive for your backups."
+msgstr "Usa esta unidad para tus copias de seguridad."
+
+msgid "Then open Backup in the Start menu."
+msgstr "Luego abre Copia de seguridad en el menú Inicio."
+
+msgid "Plug in {drive}, and it happens by itself."
+msgstr "Conecta {drive} y se hará sola."
+
+msgid "Locked folder"
+msgstr "Carpeta protegida"
+
+msgid "Make a folder that only opens with a password of its own. You open and lock it with the vault icon at the right of the taskbar, behind the arrow. If that password is lost, so is what's inside."
+msgstr "Crea una carpeta que solo se abre con su propia contraseña. Se abre y se bloquea con el icono de la caja fuerte, a la derecha de la barra de tareas, detrás de la flecha. Si pierdes esa contraseña, también pierdes lo que hay dentro."
+
+msgid "Make one"
+msgstr "Crear"
+
+msgid "Your recovery key"
+msgstr "Tu clave de recuperación"
+
+msgid "I've kept it somewhere outside this computer"
+msgstr "La he guardado fuera de este equipo"
+
+msgid "Write it down, print it or save it to a USB drive now. It's shown only this once, and this computer doesn't keep it. Anyone who has it and this computer can read your files, so don't keep the two together."
+msgstr "Anótala, imprímela o guárdala ahora en una unidad USB. Solo se muestra esta vez, y este equipo no la conserva. Quien tenga la clave y este equipo puede leer tus archivos, así que no los guardes juntos."
+
+msgid "Choose a USB drive"
+msgstr "Elige una unidad USB"
+
+msgid "This computer is encrypted"
+msgstr "Este equipo está cifrado"
+
+msgid "It asks for the disk password at every start. Without it, nobody can read what's on this disk, not even in another computer."
+msgstr "Pide la contraseña del disco en cada arranque. Sin ella, nadie puede leer lo que hay en este disco, ni siquiera en otro equipo."
+
+msgid "Disk password"
+msgstr "Contraseña del disco"
+
+msgid "It isn't the password you sign in with. Forgotten? The recovery key works in the first box too. Other encrypted drives keep their own password."
+msgstr "No es la contraseña con la que inicias sesión. ¿La has olvidado? En la primera casilla también sirve la clave de recuperación. Otras unidades cifradas conservan su propia contraseña."
+
+msgid "Recovery key"
+msgstr "Clave de recuperación"
+
+msgid "48 digits that open the disk if you forget the disk password. Without either of the two, nobody can get your files back, so keep it outside this computer."
+msgstr "48 cifras que abren el disco si olvidas la contraseña del disco. Sin ninguna de las dos, nadie puede recuperar tus archivos, así que guárdala fuera de este equipo."
+
+msgid "For single folders"
+msgstr "Para carpetas sueltas"
+
+msgid "This computer isn't encrypted"
+msgstr "Este equipo no está cifrado"
+
+msgid "Someone who takes it, or only its disk, can read your files without your password."
+msgstr "Quien se lo lleve, o se lleve solo el disco, puede leer tus archivos sin tu contraseña."
+
+msgid "Encrypt the whole computer"
+msgstr "Cifrar todo el equipo"
+
+msgid "That's only possible while installing, so Vatayana has to be installed again:"
+msgstr "Solo se puede hacer durante la instalación, así que hay que volver a instalar Vatayana:"
+
+msgid "1. Back up your files"
+msgstr "1. Copia tus archivos"
+
+msgid "Installing deletes everything on the disk. Look at the backup before you go on."
+msgstr "La instalación borra todo lo que hay en el disco. Revisa la copia antes de seguir."
+
+msgid "Back up"
+msgstr "Copiar"
+
+msgid "2. Install again"
+msgstr "2. Instala de nuevo"
+
+msgid "Start from the USB stick with Vatayana, choose Erase disk, and tick “Encrypt this computer”. Beside Windows, choose Replace a partition, and Vatayana's own."
+msgstr "Arranca desde la memoria USB con Vatayana, elige «Borrar el disco» y marca «Cifrar este equipo». Junto a Windows, elige «Reemplazar una partición», la de Vatayana."
+
+msgid "3. Get your files back"
+msgstr "3. Recupera tus archivos"
+
+msgid "Plug in the drive with the backup, and open Back up your files again."
+msgstr "Conecta la unidad con la copia y vuelve a abrir Copia de seguridad."
+
+msgid "Or only some files"
+msgstr "O solo algunos archivos"
+
+msgid "That isn't the disk password. Nothing was changed."
+msgstr "Esa no es la contraseña del disco. No se ha cambiado nada."
+
+msgid "Type the disk password you have now first."
+msgstr "Escribe primero la contraseña del disco que tienes ahora."
+
+msgid "The older recovery key couldn't be taken away, so it still works too."
+msgstr "No se pudo quitar la clave de recuperación anterior, así que también sigue funcionando."
+
+msgid "Recovery key for {computer}"
+msgstr "Clave de recuperación de {computer}"
+
+msgid "If you've forgotten the disk password, type these digits at the start-up question instead, with or without the spaces. Then open Encryption and choose a new disk password."
+msgstr "Si has olvidado la contraseña del disco, escribe estas cifras en su lugar al arrancar, con o sin espacios. Después abre Cifrado y elige una nueva contraseña del disco."
+
+msgid "Done"
+msgstr "Listo"
+
+msgid "Save to a USB drive"
+msgstr "Guardar en una unidad USB"
+
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "That's inside this computer, where you couldn't read the key when you need it. Choose a USB drive."
+msgstr "Eso está dentro de este equipo, donde no podrías leer la clave cuando la necesites. Elige una unidad USB."
+
+msgid "Disk password now"
+msgstr "Contraseña del disco actual"
+
+msgid "New disk password"
+msgstr "Contraseña del disco nueva"
+
+msgid "The new one again"
+msgstr "La nueva otra vez"
+
+msgid "Make a recovery key"
+msgstr "Crear una clave de recuperación"
+
+msgid "Use at least 8 letters, digits or signs, without accents: others can't always be typed at start-up."
+msgstr "Usa al menos 8 letras, cifras o signos, sin tildes ni eñes: otros no siempre se pueden escribir al arrancar."
+
+msgid "The two new passwords aren't the same."
+msgstr "Las dos contraseñas nuevas no son iguales."
+
+msgid "Close without keeping the key? You can't see it again, only make a new one."
+msgstr "¿Cerrar sin guardar la clave? No podrás volver a verla, solo crear una nueva."
+
+msgid "The key couldn't be saved there."
+msgstr "No se pudo guardar la clave ahí."
+
+msgid "Saved as “{file}”. Remove the drive safely, and keep it away from this computer."
+msgstr "Guardada como «{file}». Expulsa la unidad y guárdala lejos de este equipo."
+
+msgid "You made one on {date}. A new one replaces it."
+msgstr "Creaste una el {date}. Una nueva la sustituye."
+
+msgid "At the start-up question, the keyboard is set to: {layout}"
+msgstr "En la pregunta del arranque, el teclado está en: {layout}"
+
+msgid "That didn't work. The disk password you have still opens the disk."
+msgstr "No ha funcionado. La contraseña del disco que tienes sigue abriendo el disco."
+
+msgid "The disk password is changed. The computer asks for the new one at the next start."
+msgstr "La contraseña del disco ha cambiado. El equipo pedirá la nueva en el próximo arranque."
+
+msgid "Disk password:"
+msgstr "Contraseña del disco:"
+
+msgid "That didn't open the disk. Disk password or recovery key:"
+msgstr "Con eso no se abre el disco. Contraseña del disco o clave de recuperación:"
+
+msgid "Encrypt this computer"
+msgstr "Cifrar este equipo"
+
+msgid "Disk password again"
+msgstr "Repite la contraseña del disco"
+
+msgid "Type the same disk password in both boxes."
+msgstr "Escribe la misma contraseña del disco en las dos casillas."
+
+msgid "This drive looks empty."
+msgstr "Esta unidad parece vacía."
+
+msgid "What would you like to do? Nothing is changed until you confirm it."
+msgstr "¿Qué quieres hacer? No se cambia nada hasta que lo confirmes."
+
+msgid "To protect your files if this computer is lost or stolen, tick “Encrypt this computer” below. You then type a disk password at every start. Without it, nobody can get your files back."
+msgstr "Para proteger tus archivos si este equipo se pierde o te lo roban, marca abajo «Cifrar este equipo». Entonces escribirás una contraseña del disco en cada arranque. Sin ella, nadie puede recuperar tus archivos."
+
+msgid "%1 is on this drive."
+msgstr "%1 está en esta unidad."
+
+msgid "This drive already has a system on it."
+msgstr "Esta unidad ya tiene un sistema."
+
+msgid "This drive has several systems on it."
+msgstr "Esta unidad tiene varios sistemas."
+
+msgid "This wouldn't start"
+msgstr "Así no arrancaría"
+
+msgid "Go back and change this first:"
+msgstr "Vuelve atrás y cambia esto primero:"
+
+msgid "%1 uses %2, and the computer can't start from that. Make a separate partition for %3, without encryption, with one of these: %4."
+msgstr "%1 usa %2, y el equipo no puede arrancar desde ahí. Crea una partición aparte para %3, sin cifrar, con uno de estos: %4."
+
+msgid "If you go on without it, this computer won't start."
+msgstr "Si sigues sin hacerlo, este equipo no arrancará."
+
+msgid "Copy your files to a drive, and get them back"
+msgstr "Copia tus archivos a una unidad y recupéralos"
+
+msgid "Protect the files on this computer if it's lost or stolen"
+msgstr "Protege los archivos de este equipo si se pierde o te lo roban"
+
+msgid "Enter the password you sign in with, to change how the encrypted disk opens"
+msgstr "Escribe la contraseña con la que inicias sesión para cambiar cómo se abre el disco cifrado"
+
+msgid "Files from Windows"
+msgstr "Archivos de Windows"
+
+msgid "Copy your documents, pictures and bookmarks from the Windows drive."
+msgstr "Copia tus documentos, imágenes y marcadores desde la unidad de Windows."
+
+msgid "Some files or folders belong to OneDrive, and only OneDrive can open them. Get those with OneDrive in Files, or from onedrive.com."
+msgstr "Algunos archivos o carpetas pertenecen a OneDrive, y solo OneDrive puede abrirlos. Consíguelos con «OneDrive en Archivos» o en onedrive.com."
+
+msgid "Copy your documents, pictures, music, videos, desktop, downloads and bookmarks from Windows. The Windows drive is only read, and nothing you have here is replaced. Passwords aren't copied. You may be asked for your password to open the drive."
+msgstr "Copia tus documentos, imágenes, música, vídeos, escritorio, descargas y marcadores de Windows. La unidad de Windows solo se lee, y no se reemplaza nada de lo que tienes aquí. Las contraseñas no se copian. Puede que se te pida la contraseña para abrir la unidad."
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Copying your files. You can go on working."
+msgstr "Copiando tus archivos. Puedes seguir trabajando."
+
+msgid "Look at your files"
+msgstr "Ver tus archivos"
+
+msgid "They open in Files."
+msgstr "Se abren en Archivos."
+
+msgid "No Windows drive found"
+msgstr "No se encontró ninguna unidad de Windows"
+
+msgid "Plug in the disk with your Windows files."
+msgstr "Conecta el disco con tus archivos de Windows."
+
+msgid "Nobody's files were found on this drive. You can look yourself in Files."
+msgstr "No se encontraron archivos de nadie en esta unidad. Puedes mirar tú en Archivos."
+
+msgid "That isn't enough room. Copy the most important folders yourself, in Files."
+msgstr "No hay espacio suficiente. Copia tú las carpetas más importantes, en Archivos."
+
+msgid "(from Windows)"
+msgstr "(de Windows)"
+
+msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
+msgstr "Windows ha bloqueado esta unidad, así que no se puede leer aquí. Inicia Windows y desactiva el cifrado del dispositivo o BitLocker, o copia allí tus archivos a una unidad USB."
+
+msgid "{count} files, {size} GB. There's room for {free} GB."
+msgstr "{count} archivos, {size} GB. Hay sitio para {free} GB."
+
+msgid "{count} files were copied. They're in the same folders as in Windows."
+msgstr "Se han copiado {count} archivos. Están en las mismas carpetas que en Windows."
+
+msgid "This computer is full, so not everything was copied."
+msgstr "Este equipo está lleno, así que no se ha copiado todo."
+
+msgid "You stopped it. Start again to copy the rest: what's here already isn't copied twice."
+msgstr "Lo has detenido. Empieza de nuevo para copiar el resto: lo que ya está aquí no se copia dos veces."
+
+msgid "Stop copying?"
+msgstr "¿Dejar de copiar?"
+
+msgid "Files are already being copied in another window. Wait until it's done."
+msgstr "Ya se están copiando archivos en otra ventana. Espera a que termine."
+
+msgid "Windows drive"
+msgstr "Unidad de Windows"
+
+msgid "Look for your files on this drive."
+msgstr "Busca tus archivos en esta unidad."
+
+msgid "The drive couldn't be opened. Start Windows, shut it down properly, and try again."
+msgstr "No se pudo abrir la unidad. Inicia Windows, apágalo correctamente e inténtalo otra vez."
+
+msgid "Copy these files to your own folders here."
+msgstr "Copia estos archivos a tus carpetas de aquí."
+
+msgid "Your bookmarks are in Documents, as “{file}”. To get them into Firefox, press Ctrl+Shift+O there, then Import and Backup, and Import Bookmarks from HTML."
+msgstr "Tus marcadores están en Documentos, como «{file}». Para llevarlos a Firefox, pulsa allí Ctrl+Mayús+O, luego «Importar y respaldar» e «Importar marcadores»."
+
+msgid "Bookmarks from Windows"
+msgstr "Marcadores de Windows"
+
+msgid "Files that couldn't be read: {count}"
+msgstr "Archivos que no se pudieron leer: {count}"
+
+msgid "Copy your files and bookmarks from a Windows drive"
+msgstr "Copia tus archivos y marcadores desde una unidad de Windows"
+
+msgid "Online through a phone, or with a data limit?"
+msgstr "¿Conectado a través de un móvil o con un límite de datos?"
+
+msgid "When this is on, nothing is downloaded by itself on the connection you're using."
+msgstr "Si está activado, no se descarga nada por sí solo con la conexión que estás usando."
+
+msgid "Switch on"
+msgstr "Activar"
+
+msgid "Switch off"
+msgstr "Desactivar"
+
+msgid "Installed every day, for the whole system."
+msgstr "Se instalan cada día, para todo el sistema."
+
+msgid "Apps from the App Store are updated every day."
+msgstr "Las aplicaciones de la tienda se actualizan cada día."
+
+msgid "Waiting for now, because this connection has a data limit. Update now still works, and uses some of it."
+msgstr "Las actualizaciones esperan, porque esta conexión tiene un límite de datos. «Actualizar ahora» funciona igualmente y gasta una parte."
+
+msgid "Waiting for now, because the computer runs on its battery. Plug it in, or press Update now."
+msgstr "Las actualizaciones esperan, porque el equipo funciona con la batería. Enchúfalo o pulsa «Actualizar ahora»."
+
+msgid "Updates wait while a laptop runs on its battery, or while the connection has a data limit."
+msgstr "Las actualizaciones esperan mientras un portátil funciona con la batería o la conexión tiene un límite de datos."
+
+msgid "That didn't work. Only an administrator can change this connection."
+msgstr "No funcionó. Solo un administrador puede cambiar esta conexión."
+
+msgid "A shortcut from Windows"
+msgstr "Un acceso directo de Windows"
+
+msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
+msgstr "Esto es solo un acceso directo. Aquello a lo que apunta se quedó en el equipo con Windows. Copia el archivo original o busca la aplicación en la tienda."
+
+msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
+msgstr "No se pudo cambiar el cortafuegos, así que los móviles no pueden conectarse a este equipo. Reinicia el equipo e inténtalo de nuevo."
+
+msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
+msgstr "Microsoft no ha dejado que este equipo entre en tu OneDrive. Algunas cuentas de trabajo o de centros educativos no lo permiten. Si no es el caso, inténtalo de nuevo."
+
+msgid "Microsoft couldn't be reached. Check your internet connection and try again."
+msgstr "No se ha podido contactar con Microsoft. Comprueba tu conexión a internet e inténtalo de nuevo."
+
+msgid "A Windows drive can't be read"
+msgstr "No se puede leer una unidad de Windows"
+
+msgid "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that it works, save your files elsewhere, and choose Shut down."
+msgstr "Vatayana no ha podido saber si Windows está bien apagado o si la unidad está dañada. Inicia Windows, comprueba que funciona, guarda tus archivos en otro sitio y elige Apagar."
+
+msgid "The disks couldn't be checked"
+msgstr "No se han podido comprobar los discos"
+
+msgid "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it happens again, one of the disks may be broken."
+msgstr "Instalar ahora podría dañar lo que contienen. Desconecta las unidades que no necesites, reinicia el equipo e inténtalo de nuevo. Si vuelve a ocurrir, puede que uno de los discos esté dañado."
+
+msgid "Notes from OneNote"
+msgstr "Notas de OneNote"
+
+msgid "This only opens in OneNote on Windows. There, save the notes as a PDF, or move them to a notebook in your OneDrive. Notebooks in OneDrive open in your browser, at onenote.com."
+msgstr "Esto solo se abre con OneNote en Windows. Guarda allí las notas como PDF o muévelas a un bloc de notas de tu OneDrive. Los blocs de OneDrive se abren en el navegador, en onenote.com."
+
+msgid "A help file from Windows"
+msgstr "Un archivo de ayuda de Windows"
+
+msgid "Nothing on this computer opens it yet. Look for KchmViewer in the App Store and install it. Then double-click this file again."
+msgstr "Todavía no hay nada en este equipo que lo abra. Busca KchmViewer en la tienda de aplicaciones e instálalo. Después, vuelve a hacer doble clic en este archivo."
+
+msgid "A database from Access"
+msgstr "Una base de datos de Access"
+
+msgid "This only opens in Access, which only runs on Windows. There, save its tables as Excel files. Those open here."
+msgstr "Esto solo se abre con Access, que solo funciona en Windows. Guarda allí sus tablas como archivos de Excel. Esos sí se abren aquí."
+
+msgid "An e-mail from Outlook"
+msgstr "Un correo de Outlook"
+
+msgid "This only opens in Outlook on Windows. Ask whoever sent it to forward you the e-mail itself, or to save it as a PDF."
+msgstr "Esto solo se abre con Outlook en Windows. Pide a quien te lo envió que te reenvíe el propio correo o que lo guarde como PDF."
+
+msgid "What Is This File?"
+msgstr "¿Qué es este archivo?"
+
+msgid "File for a Windows app"
+msgstr "Archivo para una aplicación de Windows"
+
+msgid "OneNote notes"
+msgstr "Notas de OneNote"
+
+msgid "Outlook message"
+msgstr "Mensaje de Outlook"
+
+msgid "This needs your password. Press Try again when you're ready."
+msgstr "Para esto hace falta tu contraseña. Pulsa Intentar de nuevo cuando quieras."
+
+msgid "Going back…"
+msgstr "Volviendo atrás…"
+
+msgid "This can take a few minutes. Please don't switch the computer off."
+msgstr "Puede tardar unos minutos. No apagues el equipo."
+
+msgid "Set a new sign-in password"
+msgstr "Poner una nueva contraseña de inicio"
+
+msgid "Nothing can be saved on the disk, so nothing was changed. It may be full or damaged. Restart the computer, open this menu again and choose fsck. If the disk is full, choose clean."
+msgstr "No se puede guardar nada en el disco, así que no se ha cambiado nada. Puede que esté lleno o dañado. Reinicia el equipo, abre otra vez este menú y elige fsck. Si el disco está lleno, elige clean."
+
+msgid "There are no accounts on this computer."
+msgstr "No hay cuentas en este equipo."
+
+msgid "Whose password is it?"
+msgstr "¿De quién es la contraseña?"
+
+msgid "This account was locked. A new password unlocks it, and its old PIN works again too. Continue?"
+msgstr "Esta cuenta se bloqueó. Una contraseña nueva la desbloquea, y su PIN antiguo también vuelve a funcionar. ¿Continuar?"
+
+msgid "New password. Use only letters without accents, and digits."
+msgstr "Nueva contraseña. Usa solo letras sin acentos y cifras."
+
+msgid "The same password again."
+msgstr "La misma contraseña otra vez."
+
+msgid "The two weren't the same, or nothing was typed. Try again?"
+msgstr "No eran iguales, o no se escribió nada. ¿Probar otra vez?"
+
+msgid "The password wasn't changed. Try again?"
+msgstr "La contraseña no se ha cambiado. ¿Probar otra vez?"
+
+msgid "The password is changed. A PIN or a finger still works as before.\n\nPasswords that KDE saved are still locked with the old password. If you are asked for it and don't know it, press Cancel.\n\nRestart the computer now?"
+msgstr "La contraseña se ha cambiado. Un PIN o un dedo sigue funcionando como antes.\n\nLas contraseñas que guardó KDE siguen protegidas con la contraseña antigua. Si te la pide y no la sabes, pulsa Cancelar.\n\n¿Reiniciar el equipo ahora?"
+
+msgid "Calculator"
+msgstr "Calculadora"
+
+msgid "Sums, graphs, dates, units and currencies"
+msgstr "Cuentas, gráficas, fechas, unidades y monedas"
+
+msgid "Standard"
+msgstr "Estándar"
+
+msgid "Scientific"
+msgstr "Científica"
+
+msgid "Graphing"
+msgstr "Gráficas"
+
+msgid "Programmer"
+msgstr "Programador"
+
+msgid "Dates"
+msgstr "Fechas"
+
+msgid "Clear the memory"
+msgstr "Borrar la memoria"
+
+msgid "Take the number from the memory"
+msgstr "Traer el número de la memoria"
+
+msgid "Add to the memory"
+msgstr "Sumar a la memoria"
+
+msgid "Take away from the memory"
+msgstr "Restar de la memoria"
+
+msgid "Keep in the memory"
+msgstr "Guardar en la memoria"
+
+msgid "Per cent"
+msgstr "Por ciento"
+
+msgid "Clear this number"
+msgstr "Borrar este número"
+
+msgid "Clear everything"
+msgstr "Borrar todo"
+
+msgid "Delete the last digit"
+msgstr "Borrar la última cifra"
+
+msgid "One divided by it"
+msgstr "Uno dividido entre el número"
+
+msgid "Square"
+msgstr "Cuadrado"
+
+msgid "Cube"
+msgstr "Cubo"
+
+msgid "Square root"
+msgstr "Raíz cuadrada"
+
+msgid "Cube root"
+msgstr "Raíz cúbica"
+
+msgid "Divide"
+msgstr "Dividir"
+
+msgid "Multiply"
+msgstr "Multiplicar"
+
+msgid "Minus"
+msgstr "Menos"
+
+msgid "Plus"
+msgstr "Más"
+
+msgid "Plus or minus"
+msgstr "Cambiar el signo"
+
+msgid "Decimal point"
+msgstr "Separador decimal"
+
+msgid "Equals"
+msgstr "Igual"
+
+msgid "Pi"
+msgstr "Pi"
+
+msgid "Euler's number"
+msgstr "Número de Euler"
+
+msgid "What's left after dividing"
+msgstr "Resto de la división"
+
+msgid "Show numbers with powers of ten"
+msgstr "Mostrar los números con potencias de diez"
+
+msgid "More functions"
+msgstr "Más funciones"
+
+msgid "Sine"
+msgstr "Seno"
+
+msgid "Cosine"
+msgstr "Coseno"
+
+msgid "Tangent"
+msgstr "Tangente"
+
+msgid "Inverse sine"
+msgstr "Arcoseno"
+
+msgid "Inverse cosine"
+msgstr "Arcocoseno"
+
+msgid "Inverse tangent"
+msgstr "Arcotangente"
+
+msgid "Without its minus sign"
+msgstr "Sin su signo menos (valor absoluto)"
+
+msgid "Times ten to the power of"
+msgstr "Por diez elevado a"
+
+msgid "Open bracket"
+msgstr "Abrir paréntesis"
+
+msgid "Close bracket"
+msgstr "Cerrar paréntesis"
+
+msgid "Factorial"
+msgstr "Factorial"
+
+msgid "To the power of"
+msgstr "Elevado a"
+
+msgid "Another root"
+msgstr "Otra raíz"
+
+msgid "Ten to the power of"
+msgstr "Diez elevado a"
+
+msgid "Two to the power of"
+msgstr "Dos elevado a"
+
+msgid "e to the power of"
+msgstr "e elevado a"
+
+msgid "Logarithm"
+msgstr "Logaritmo"
+
+msgid "Logarithm to base 2"
+msgstr "Logaritmo en base 2"
+
+msgid "Natural logarithm"
+msgstr "Logaritmo natural"
+
+msgid "Move left"
+msgstr "Mover a la izquierda"
+
+msgid "Move right"
+msgstr "Mover a la derecha"
+
+msgid "Zoom in"
+msgstr "Acercar"
+
+msgid "Zoom out"
+msgstr "Alejar"
+
+msgid "Fit the height to the curves"
+msgstr "Ajustar la altura a las curvas"
+
+msgid "Back to the start"
+msgstr "Volver al principio"
+
+msgid "NAND (not and)"
+msgstr "NAND (no y)"
+
+msgid "NOR (not or)"
+msgstr "NOR (no o)"
+
+msgid "Turn left (ROL)"
+msgstr "Rotar a la izquierda (ROL)"
+
+msgid "Turn right (ROR)"
+msgstr "Rotar a la derecha (ROR)"
+
+msgid "Move right, filling with 0"
+msgstr "Mover a la derecha, rellenando con 0"
+
+msgid "Years"
+msgstr "Años"
+
+msgid "Months"
+msgstr "Meses"
+
+msgid "Days"
+msgstr "Días"
+
+msgid "In memory"
+msgstr "En memoria"
+
+msgid "Converter"
+msgstr "Conversor"
+
+msgid "Result"
+msgstr "Resultado"
+
+msgid "Sum"
+msgstr "Cuenta"
+
+msgid "Size of the numbers"
+msgstr "Tamaño de los números"
+
+msgid "Show the bits"
+msgstr "Mostrar los bits"
+
+msgid "Graph"
+msgstr "Gráfica"
+
+msgid "Show this curve"
+msgstr "Mostrar esta curva"
+
+msgid "Remove this function"
+msgstr "Quitar esta función"
+
+msgid "Angles"
+msgstr "Ángulos"
+
+msgid "Add a function"
+msgstr "Añadir una función"
+
+msgid "From"
+msgstr "De"
+
+msgid "To"
+msgstr "A"
+
+msgid "Getting the exchange rates…"
+msgstr "Obteniendo los tipos de cambio…"
+
+msgid "Clear"
+msgstr "Borrar"
+
+msgid "Choose another calculator"
+msgstr "Elegir otra calculadora"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Paste"
+msgstr "Pegar"
+
+msgid "Steps so far"
+msgstr "Pasos hasta ahora"
+
+msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
+msgstr "Arrastra la gráfica para moverla y gira la rueda del ratón para acercar o alejar. Señala una curva para leer sus valores."
+
+msgid "Between two dates"
+msgstr "Entre dos fechas"
+
+msgid "Add to a date, or take away"
+msgstr "Sumar a una fecha, o restar"
+
+msgid "Starting date"
+msgstr "Fecha inicial"
+
+msgid "Add this"
+msgstr "Sumar"
+
+msgid "Take this away"
+msgstr "Restar"
+
+msgid "Get new rates"
+msgstr "Actualizar"
+
+msgid "There are no exchange rates yet. They come from the internet."
+msgstr "Aún no hay tipos de cambio. Vienen de Internet."
+
+msgid "These are older rates."
+msgstr "Estos tipos son antiguos."
+
+msgid "Check that you're connected to the internet, and press Get new rates."
+msgstr "Comprueba que tienes conexión a Internet y pulsa Actualizar."
+
+msgid "Earlier sums, and the memory"
+msgstr "Cuentas anteriores y la memoria"
+
+msgid "Angles in: {unit}"
+msgstr "Ángulos en: {unit}"
+
+msgid "Function {n}"
+msgstr "Función {n}"
+
+msgid "for example {sum}"
+msgstr "por ejemplo {sum}"
+
+msgid "The same day"
+msgstr "El mismo día"
+
+msgid "1 day"
+msgstr "1 día"
+
+msgid "{n} days"
+msgstr "{n} días"
+
+msgid "1 week"
+msgstr "1 semana"
+
+msgid "{n} weeks"
+msgstr "{n} semanas"
+
+msgid "1 month"
+msgstr "1 mes"
+
+msgid "{n} months"
+msgstr "{n} meses"
+
+msgid "1 year"
+msgstr "1 año"
+
+msgid "{n} years"
+msgstr "{n} años"
+
+msgid "Unit"
+msgstr "Unidad"
+
+msgid "Currency"
+msgstr "Moneda"
+
+msgid "Swap"
+msgstr "Intercambiar"
+
+msgid "Also: {values}"
+msgstr "También: {values}"
+
+msgid "Your sums will be listed here."
+msgstr "Aquí aparecerán tus cuentas."
+
+msgid "Nothing in the memory. MS keeps a number here."
+msgstr "No hay nada en la memoria. MS guarda aquí un número."
+
+msgid "{n} bits"
+msgstr "{n} bits"
+
+msgid "Bit {n}"
+msgstr "Bit {n}"
+
+msgid "Rates of the European Central Bank, {date}"
+msgstr "Tipos del Banco Central Europeo, {date}"
+
+msgid "Round down"
+msgstr "Redondear hacia abajo"
+
+msgid "Round up"
+msgstr "Redondear hacia arriba"
+
+msgid "Round"
+msgstr "Redondear"
+
+msgid "no value"
+msgstr "sin valor"
+
+msgid "This isn't finished yet"
+msgstr "Aún falta algo"
+
+msgid "This has no answer"
+msgstr "Esto no tiene resultado"
+
+msgid "The result is too big"
+msgstr "El resultado es demasiado grande"
+
+msgid "You can't divide by zero"
+msgstr "No se puede dividir entre cero"
+
+msgid "“{text}” isn't a number"
+msgstr "«{text}» no es un número"
+
+msgid "This number is too big for an angle"
+msgstr "Este número es demasiado grande para un ángulo"
+
+msgid "! needs a whole number from 0 to 3248"
+msgstr "! necesita un número entero de 0 a 3248"
+
+msgid "This is too long"
+msgstr "Esto es demasiado largo"
+
+msgid "Write it with y on its own, such as y = x² + 1"
+msgstr "Escríbelo con la y sola, por ejemplo y = x² + 1"
+
+msgid "That date is too far away"
+msgstr "Esa fecha está demasiado lejos"
+
+msgid "The calculator doesn't know “{text}”"
+msgstr "La calculadora no conoce «{text}»"
+
+msgid "A bracket is missing"
+msgstr "Falta un paréntesis"
+
+msgid "There's a bracket too many"
+msgstr "Sobra un paréntesis"
+
+msgid "Something is missing between two numbers"
+msgstr "Falta algo entre dos números"
+
+msgid "Nothing can be colder than −273.15 °C"
+msgstr "Nada puede estar a menos de −273,15 °C"
+
+msgid "The exchange rates couldn't be read"
+msgstr "No se pudieron leer los tipos de cambio"
+
+msgid "The exchange rates couldn't be fetched"
+msgstr "No se pudieron obtener los tipos de cambio"
+
+msgid "Bits can't be moved by a negative number"
+msgstr "Los bits no se pueden mover un número negativo"
+
+msgid "“{text}” isn't a number here"
+msgstr "«{text}» no es un número aquí"
+
+msgid "This number doesn't fit into {bits} bits"
+msgstr "Este número no cabe en {bits} bits"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "Length"
+msgstr "Longitud"
+
+msgid "Weight"
+msgstr "Peso"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "Energy"
+msgstr "Energía"
+
+msgid "Area"
+msgstr "Superficie"
+
+msgid "Speed"
+msgstr "Velocidad"
+
+msgid "Time"
+msgstr "Tiempo"
+
+msgid "Data"
+msgstr "Datos"
+
+msgid "Pressure"
+msgstr "Presión"
+
+msgid "Angle"
+msgstr "Ángulo"
+
+msgid "Millilitres"
+msgstr "Mililitros"
+
+msgid "Cubic centimetres"
+msgstr "Centímetros cúbicos"
+
+msgid "Litres"
+msgstr "Litros"
+
+msgid "Cubic metres"
+msgstr "Metros cúbicos"
+
+msgid "Teaspoons (US)"
+msgstr "Cucharaditas (EE. UU.)"
+
+msgid "Tablespoons (US)"
+msgstr "Cucharadas (EE. UU.)"
+
+msgid "Fluid ounces (US)"
+msgstr "Onzas líquidas (EE. UU.)"
+
+msgid "Cups (US)"
+msgstr "Tazas (EE. UU.)"
+
+msgid "Pints (US)"
+msgstr "Pintas (EE. UU.)"
+
+msgid "Quarts (US)"
+msgstr "Cuartos (EE. UU.)"
+
+msgid "Gallons (US)"
+msgstr "Galones (EE. UU.)"
+
+msgid "Teaspoons (UK)"
+msgstr "Cucharaditas (Reino Unido)"
+
+msgid "Tablespoons (UK)"
+msgstr "Cucharadas (Reino Unido)"
+
+msgid "Fluid ounces (UK)"
+msgstr "Onzas líquidas (Reino Unido)"
+
+msgid "Pints (UK)"
+msgstr "Pintas (Reino Unido)"
+
+msgid "Quarts (UK)"
+msgstr "Cuartos (Reino Unido)"
+
+msgid "Gallons (UK)"
+msgstr "Galones (Reino Unido)"
+
+msgid "Cubic inches"
+msgstr "Pulgadas cúbicas"
+
+msgid "Cubic feet"
+msgstr "Pies cúbicos"
+
+msgid "Cubic yards"
+msgstr "Yardas cúbicas"
+
+msgid "Nanometres"
+msgstr "Nanómetros"
+
+msgid "Micrometres"
+msgstr "Micrómetros"
+
+msgid "Millimetres"
+msgstr "Milímetros"
+
+msgid "Centimetres"
+msgstr "Centímetros"
+
+msgid "Metres"
+msgstr "Metros"
+
+msgid "Kilometres"
+msgstr "Kilómetros"
+
+msgid "Inches"
+msgstr "Pulgadas"
+
+msgid "Feet"
+msgstr "Pies"
+
+msgid "Yards"
+msgstr "Yardas"
+
+msgid "Miles"
+msgstr "Millas"
+
+msgid "Nautical miles"
+msgstr "Millas náuticas"
+
+msgid "Milligrams"
+msgstr "Miligramos"
+
+msgid "Carats"
+msgstr "Quilates"
+
+msgid "Grams"
+msgstr "Gramos"
+
+msgid "Kilograms"
+msgstr "Kilogramos"
+
+msgid "Tonnes"
+msgstr "Toneladas"
+
+msgid "Ounces"
+msgstr "Onzas"
+
+msgid "Pounds"
+msgstr "Libras"
+
+msgid "Stone"
+msgstr "Stones"
+
+msgid "Short tons (US)"
+msgstr "Toneladas cortas (EE. UU.)"
+
+msgid "Long tons (UK)"
+msgstr "Toneladas largas (Reino Unido)"
+
+msgid "Celsius"
+msgstr "Celsius"
+
+msgid "Fahrenheit"
+msgstr "Fahrenheit"
+
+msgid "Kelvin"
+msgstr "Kelvin"
+
+msgid "Electronvolts"
+msgstr "Electronvoltios"
+
+msgid "Joules"
+msgstr "Julios"
+
+msgid "Kilojoules"
+msgstr "Kilojulios"
+
+msgid "Calories"
+msgstr "Calorías"
+
+msgid "Kilocalories (food)"
+msgstr "Kilocalorías (alimentos)"
+
+msgid "Watt-hours"
+msgstr "Vatios hora"
+
+msgid "Kilowatt-hours"
+msgstr "Kilovatios hora"
+
+msgid "Foot-pounds"
+msgstr "Pies-libra"
+
+msgid "British thermal units"
+msgstr "Unidades térmicas británicas"
+
+msgid "Square millimetres"
+msgstr "Milímetros cuadrados"
+
+msgid "Square centimetres"
+msgstr "Centímetros cuadrados"
+
+msgid "Square metres"
+msgstr "Metros cuadrados"
+
+msgid "Hectares"
+msgstr "Hectáreas"
+
+msgid "Square kilometres"
+msgstr "Kilómetros cuadrados"
+
+msgid "Square inches"
+msgstr "Pulgadas cuadradas"
+
+msgid "Square feet"
+msgstr "Pies cuadrados"
+
+msgid "Square yards"
+msgstr "Yardas cuadradas"
+
+msgid "Acres"
+msgstr "Acres"
+
+msgid "Square miles"
+msgstr "Millas cuadradas"
+
+msgid "Centimetres per second"
+msgstr "Centímetros por segundo"
+
+msgid "Metres per second"
+msgstr "Metros por segundo"
+
+msgid "Kilometres per hour"
+msgstr "Kilómetros por hora"
+
+msgid "Feet per second"
+msgstr "Pies por segundo"
+
+msgid "Miles per hour"
+msgstr "Millas por hora"
+
+msgid "Knots"
+msgstr "Nudos"
+
+msgid "Mach (speed of sound)"
+msgstr "Mach (velocidad del sonido)"
+
+msgid "Microseconds"
+msgstr "Microsegundos"
+
+msgid "Milliseconds"
+msgstr "Milisegundos"
+
+msgid "Seconds"
+msgstr "Segundos"
+
+msgid "Minutes"
+msgstr "Minutos"
+
+msgid "Hours"
+msgstr "Horas"
+
+msgid "Weeks"
+msgstr "Semanas"
+
+msgid "Watts"
+msgstr "Vatios"
+
+msgid "Kilowatts"
+msgstr "Kilovatios"
+
+msgid "Megawatts"
+msgstr "Megavatios"
+
+msgid "Horsepower (metric)"
+msgstr "Caballos de vapor"
+
+msgid "Horsepower (US)"
+msgstr "Caballos de fuerza (EE. UU.)"
+
+msgid "Foot-pounds per minute"
+msgstr "Pies-libra por minuto"
+
+msgid "BTUs per minute"
+msgstr "BTU por minuto"
+
+msgid "Bits"
+msgstr "Bits"
+
+msgid "Bytes"
+msgstr "Bytes"
+
+msgid "Kilobits"
+msgstr "Kilobits"
+
+msgid "Kilobytes"
+msgstr "Kilobytes"
+
+msgid "Kibibytes"
+msgstr "Kibibytes"
+
+msgid "Megabits"
+msgstr "Megabits"
+
+msgid "Megabytes"
+msgstr "Megabytes"
+
+msgid "Mebibytes"
+msgstr "Mebibytes"
+
+msgid "Gigabits"
+msgstr "Gigabits"
+
+msgid "Gigabytes"
+msgstr "Gigabytes"
+
+msgid "Gibibytes"
+msgstr "Gibibytes"
+
+msgid "Terabits"
+msgstr "Terabits"
+
+msgid "Terabytes"
+msgstr "Terabytes"
+
+msgid "Tebibytes"
+msgstr "Tebibytes"
+
+msgid "Petabits"
+msgstr "Petabits"
+
+msgid "Petabytes"
+msgstr "Petabytes"
+
+msgid "Pebibytes"
+msgstr "Pebibytes"
+
+msgid "Pascals"
+msgstr "Pascales"
+
+msgid "Hectopascals"
+msgstr "Hectopascales"
+
+msgid "Kilopascals"
+msgstr "Kilopascales"
+
+msgid "Bars"
+msgstr "Bares"
+
+msgid "Atmospheres"
+msgstr "Atmósferas"
+
+msgid "Millimetres of mercury"
+msgstr "Milímetros de mercurio"
+
+msgid "Pounds per square inch"
+msgstr "Libras por pulgada cuadrada"
+
+msgid "Degrees"
+msgstr "Grados"
+
+msgid "Radians"
+msgstr "Radianes"
+
+msgid "Gradians"
+msgstr "Gradianes"
+
+msgid "Engine power"
+msgstr "Potencia"
+
+msgid "First date"
+msgstr "Primera fecha"
+
+msgid "Second date"
+msgstr "Segunda fecha"
+
+msgid "All windows and desktops"
+msgstr "Todas las ventanas y escritorios"
+
+msgid "Remove this button"
+msgstr "Quitar este botón"
+
+msgid "Snap up or maximise"
+msgstr "Acoplar arriba o maximizar"
+
+msgid "Snap down or minimise"
+msgstr "Acoplar abajo o minimizar"
+
+msgid "New desktop"
+msgstr "Escritorio nuevo"
+
+msgid "Next desktop"
+msgstr "Escritorio siguiente"
+
+msgid "Windows+Ctrl+arrows"
+msgstr "Windows+Ctrl+Flechas"
+
+msgid "Close this desktop"
+msgstr "Cerrar este escritorio"
+
+msgid "Minimise all other windows"
+msgstr "Minimizar las demás ventanas"
+
+msgid "Quick settings"
+msgstr "Configuración rápida"
+
+msgid "Notifications"
+msgstr "Notificaciones"
+
+msgid "Tools of the Start button"
+msgstr "Herramientas del botón Inicio"
+
+msgid "To the taskbar"
+msgstr "A la barra de tareas"
+
+msgid "Windows+Plus or Minus"
+msgstr "Windows+Más o Menos"
+
+msgid "Magnifier"
+msgstr "Lupa"
+
+msgid "Accessibility"
+msgstr "Accesibilidad"
+
+msgid "About this computer"
+msgstr "Acerca de este equipo"
+
+msgid "Other keys"
+msgstr "Otras teclas"
+
+msgid "Web browser"
+msgstr "Navegador web"
+
+msgid "Mail"
+msgstr "Correo"
+
+msgid "Turn the touchpad on or off"
+msgstr "Activar o desactivar el panel táctil"
+
+msgid "Turn the touchpad on"
+msgstr "Activar el panel táctil"
+
+msgid "Turn the touchpad off"
+msgstr "Desactivar el panel táctil"
+
+msgid "Printer"
+msgstr "Impresora"
+
+msgid "Antivirus"
+msgstr "Antivirus"
+
+msgid "OneDrive works here too. Sign in, and your files appear in Files."
+msgstr "OneDrive también funciona aquí. Inicia sesión y tus archivos aparecerán en Archivos."
+
+msgid "WhatsApp has no app for this system, but its website does the same. You connect it with the phone you use WhatsApp on."
+msgstr "WhatsApp no tiene aplicación para este sistema, pero su sitio web hace lo mismo. Se conecta con el teléfono en el que usas WhatsApp."
+
+msgid "Open the website"
+msgstr "Abrir el sitio web"
+
+msgid "You don't need {app} here. PDF files open when you double-click them, and you can fill in forms and write on them."
+msgstr "Aquí no necesitas {app}. Los archivos PDF se abren con un doble clic, y puedes rellenar formularios y escribir en ellos."
+
+msgid "Open PDF Reader"
+msgstr "Abrir Lector de PDF"
+
+msgid "You don't need {app} here. Zip, 7z and RAR files open when you double-click them."
+msgstr "Aquí no necesitas {app}. Los archivos ZIP, 7z y RAR se abren con un doble clic."
+
+msgid "Open Zip Files"
+msgstr "Abrir Archivos ZIP"
+
+msgid "This looks like the software for a printer or scanner. It's made for Windows and can't set one up here. Most work without it: switch the printer on, connect it to the computer or to the same Wi-Fi, and add it in the printer settings."
+msgstr "Parece el software de una impresora o un escáner. Está hecho para Windows y aquí no puede configurarlos. La mayoría funciona sin él: enciende la impresora, conéctala al equipo o al mismo wifi y añádela en los ajustes de impresoras."
+
+msgid "Open the printer settings"
+msgstr "Abrir los ajustes de impresoras"
+
+msgid "An antivirus made for Windows can't look after this computer. It only sees the Windows programs it runs beside, not the system. What keeps you safe here is the firewall, the security fixes that install every day, and getting apps from the App Store. Viruses made for Windows can still harm your files if you run them, so only open programs you trust."
+msgstr "Un antivirus hecho para Windows no puede cuidar de este equipo. Solo ve los programas de Windows junto a los que se ejecuta, no el sistema. Lo que te protege aquí es el cortafuegos, las correcciones de seguridad que se instalan cada día y conseguir las aplicaciones en la tienda. Los virus hechos para Windows aún pueden dañar tus archivos si los ejecutas, así que abre solo programas en los que confíes."
+
+msgid "Open Updates"
+msgstr "Abrir Actualizaciones"
+
+msgid "The security fixes install themselves. For the others, press Update now in Updates."
+msgstr "Las correcciones de seguridad se instalan solas. Para las demás, pulsa Actualizar ahora en Actualizaciones."
+
+msgid "Sound on or off"
+msgstr "Sonido sí o no"
+
+msgid "Quieter"
+msgstr "Bajar el volumen"
+
+msgid "Louder"
+msgstr "Subir el volumen"
+
+msgid "Microphone on or off"
+msgstr "Micrófono sí o no"
+
+msgid "Screen darker"
+msgstr "Pantalla más oscura"
+
+msgid "Screen brighter"
+msgstr "Pantalla más clara"
+
+msgid "Keyboard light on or off"
+msgstr "Luz del teclado sí o no"
+
+msgid "Touchpad on or off"
+msgstr "Panel táctil sí o no"
+
+msgid "Aeroplane mode: Wi-Fi and Bluetooth on or off"
+msgstr "Modo avión: wifi y Bluetooth sí o no"
+
+msgid "Choose the screen: this one, the other one or both"
+msgstr "Elegir la pantalla: esta, la otra o las dos"
+
+msgid "Take a screenshot"
+msgstr "Hacer una captura de pantalla"
+
+msgid "Lock the computer"
+msgstr "Bloquear el equipo"
+
+msgid "Open an app…"
+msgstr "Abrir una aplicación…"
+
+msgid "Nothing"
+msgstr "Nada"
+
+msgid "Teach a key"
+msgstr "Enseñar una tecla"
+
+msgid "Some laptops have a special key that does nothing here. Press it once, and choose what it should do. Ordinary keys, such as letters, digits and Enter, stay as they are."
+msgstr "Algunos portátiles tienen una tecla especial que aquí no hace nada. Púlsala una vez y elige qué debe hacer. Las teclas normales, como letras, cifras e Intro, se quedan como están."
+
+msgid "Keys you have taught"
+msgstr "Teclas que has enseñado"
+
+msgid "What the key should do"
+msgstr "Qué debe hacer la tecla"
+
+msgid "There's no room for another key like this. Remove one first."
+msgstr "No hay sitio para otra tecla como esta. Quita antes una."
+
+msgid "The desktop didn't take the new shortcut. Sign out and in, and try again."
+msgstr "El escritorio no aceptó el nuevo atajo. Cierra la sesión, vuelve a entrar e inténtalo otra vez."
+
+msgid "Removed. The key does what it did before."
+msgstr "Quitada. La tecla vuelve a hacer lo de antes."
+
+msgid "Removed. The keys do what they did before."
+msgstr "Quitadas. Las teclas vuelven a hacer lo de antes."
+
+msgid "The last change wasn't finished"
+msgstr "El último cambio no terminó"
+
+msgid "The computer was probably switched off in the middle of it."
+msgstr "Seguramente el equipo se apagó a la mitad."
+
+msgid "Finish"
+msgstr "Terminar"
+
+msgid "None yet."
+msgstr "Todavía ninguna."
+
+msgid "The computer asks for it because it's going to listen to the keyboard for a moment. It listens for one key only, and letters and digits are never shown or kept."
+msgstr "El equipo la pide porque va a escuchar el teclado un momento. Solo escucha una tecla, y las letras y las cifras nunca se muestran ni se guardan."
+
+msgid "It sends a signal, but the computer doesn't know what the key is for. Choose what it should do:"
+msgstr "Envía una señal, pero el equipo no sabe para qué es la tecla. Elige qué debe hacer:"
+
+msgid "Which app should it open?"
+msgstr "¿Qué aplicación debe abrir?"
+
+msgid "Done. Press the key to try it."
+msgstr "Listo. Pulsa la tecla para probarla."
+
+msgid "Done. The key works after you sign out and in again."
+msgstr "Listo. La tecla funcionará cuando cierres la sesión y vuelvas a entrar."
+
+msgid "The keyboard isn't there any more. Plug it in again, and teach the key once more."
+msgstr "El teclado ya no está. Vuelve a conectarlo y enseña la tecla otra vez."
+
+msgid "This is an ordinary key, so it stays as it is."
+msgstr "Es una tecla normal, así que se queda como está."
+
+msgid "Remove every key you have taught?"
+msgstr "¿Quitar todas las teclas que has enseñado?"
+
+msgid "Opens {app}"
+msgstr "Abre {app}"
+
+msgid "It does this for everyone on this computer."
+msgstr "Lo hace para todos en este equipo."
+
+msgid "The keyboard couldn't be listened to. Restart the computer and try again."
+msgstr "No se pudo escuchar el teclado. Reinicia el equipo e inténtalo otra vez."
+
+msgid "This key works"
+msgstr "Esta tecla funciona"
+
+msgid "The computer sees an ordinary key from F1 to F12. Apps use these keys, so they stay as they are."
+msgstr "El equipo ve una tecla normal, de F1 a F12. Las aplicaciones usan estas teclas, así que se quedan como están."
+
+msgid "It switches Wi-Fi or Bluetooth on and off. You can still give it something else to do:"
+msgstr "Enciende y apaga el wifi o el Bluetooth. Aun así, puedes darle otra función:"
+
+msgid "Something that another person here chose"
+msgstr "Algo que eligió otra persona de este equipo"
+
+msgid "Key {number} on the built-in keyboard."
+msgstr "Tecla {number} del teclado integrado."
+
+msgid "Key {number} on “{keyboard}”."
+msgstr "Tecla {number} de «{keyboard}»."
+
+msgid "Remove all"
+msgstr "Quitar todas"
+
+msgid "Press the key now"
+msgstr "Pulsa ahora la tecla"
+
+msgid "To stop, click Cancel with the mouse, or just wait."
+msgstr "Para dejarlo, haz clic en Cancelar con el ratón o simplemente espera."
+
+msgid "Nothing arrived"
+msgstr "No llegó nada"
+
+msgid "The computer got no signal from the key, so there's nothing to teach. This isn't something that Vatayana can change."
+msgstr "El equipo no recibió ninguna señal de la tecla, así que no hay nada que enseñar. Vatayana no puede cambiar eso."
+
+msgid "The row with F1 to F12 often has a second meaning. Try the key again while you hold Fn. On many laptops Fn+Esc, or a key with a small lock on it, switches between the two for good."
+msgstr "La fila de F1 a F12 suele tener un segundo significado. Prueba la tecla otra vez manteniendo pulsada Fn. En muchos portátiles, Fn+Esc o una tecla con un candadito cambia entre los dos de forma permanente."
+
+msgid "Some laptops have a choice for it in their start-up settings (BIOS or UEFI), called “Action Keys Mode”, “Hotkey Mode” or “Function Key Behavior”."
+msgstr "Algunos portátiles tienen una opción para ello en los ajustes de arranque (BIOS o UEFI), llamada «Action Keys Mode», «Hotkey Mode» o «Function Key Behavior»."
+
+msgid "Some keys are only for Windows, or work inside the laptop without telling the computer."
+msgstr "Algunas teclas son solo para Windows, o actúan dentro del portátil sin avisar al equipo."
+
+msgid "That's the Fn key"
+msgstr "Es la tecla Fn"
+
+msgid "It works. It gives the other keys their second meaning, so it stays as it is."
+msgstr "Funciona. Da a las demás teclas su segundo significado, así que se queda como está."
+
+msgid "To teach a key that needs Fn, hold Fn and press the other key too."
+msgstr "Para enseñar una tecla que necesita Fn, mantén pulsada Fn y pulsa también la otra tecla."
+
+msgid "It presses the Windows key and another key together, as you could yourself. That shortcut stays as it is."
+msgstr "Pulsa la tecla Windows junto con otra, como podrías hacer tú. Ese atajo se queda como está."
+
+msgid "Shortcuts can be changed in Settings, under Keyboard and then Shortcuts."
+msgstr "Los atajos se cambian en Configuración, en Teclado y después Atajos de teclado."
+
+msgid "Open Shortcuts"
+msgstr "Abrir Atajos de teclado"
+
+msgid "It's an ordinary key, such as a letter, a digit or Enter. These stay as they are. Which key it was hasn't been shown or kept."
+msgstr "Es una tecla normal, como una letra, una cifra o Intro. Estas se quedan como están. No se ha mostrado ni guardado cuál era."
+
+msgid "It's the power button. It stays as it is, so that the computer can always be switched off."
+msgstr "Es el botón de encendido. Se queda como está, para que el equipo siempre se pueda apagar."
+
+msgid "What it does can be chosen in Settings, under Power Management."
+msgstr "Lo que hace se elige en Configuración, en Gestión de energía."
+
+msgid "Linux doesn't know this key yet"
+msgstr "Linux aún no conoce esta tecla"
+
+msgid "The laptop's own driver noticed the key, but has no name for it. It can't be given anything to do from here."
+msgstr "El controlador del portátil notó la tecla, pero no tiene nombre para ella. Desde aquí no se le puede dar ninguna función."
+
+msgid "A later update may bring it. Updates come by themselves."
+msgstr "Puede que llegue con una actualización. Las actualizaciones llegan solas."
+
+msgid "The computer noticed the key"
+msgstr "El equipo notó la tecla"
+
+msgid "The computer sees the key"
+msgstr "El equipo ve la tecla"
+
+msgid "Use this"
+msgstr "Usar esto"
+
+msgid "Someone has changed {file} by hand, so it's left alone here."
+msgstr "Alguien ha cambiado {file} a mano, así que aquí no se toca."
+
+msgid "It didn't work, and nothing was changed."
+msgstr "No funcionó y no se cambió nada."
+
+msgid "The key “{key}”. Only for you."
+msgstr "La tecla «{key}». Solo para ti."
+
+msgid "It does this: {what} ({where}). You can still give it something else to do:"
+msgstr "Hace esto: {what} ({where}). Aun así, puedes darle otra función:"
+
+msgid "Some apps use it, a web browser for example. The desktop itself does nothing with it. You can give it something else to do:"
+msgstr "Algunas aplicaciones la usan, por ejemplo un navegador. El escritorio no hace nada con ella. Puedes darle otra función:"
+
+msgid "It sends a signal, but nothing answers it. Choose what it should do:"
+msgstr "Envía una señal, pero nada responde. Elige qué debe hacer:"
+
+msgid "This key can't be changed"
+msgstr "Esta tecla no se puede cambiar"
+
+msgid "Something in the desktop uses it already, and this keyboard doesn't let its keys be changed."
+msgstr "Algo del escritorio ya la usa, y este teclado no permite cambiar sus teclas."
+
+msgid "Give a key that does nothing something to do"
+msgstr "Dar una función a una tecla que no hace nada"
+
+msgid "Enter your password to listen for one key, or to change what it does"
+msgstr "Escribe tu contraseña para escuchar una tecla o cambiar lo que hace"
+
+msgid "Press the key that does nothing, once. If it needs Fn, hold Fn as well."
+msgstr "Pulsa una vez la tecla que no hace nada. Si necesita Fn, mantén pulsada también Fn."
+
+msgid "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away."
+msgstr "Las correcciones de seguridad, tus aplicaciones y Vatayana se actualizan solas. También puedes hacerlo todo ahora mismo."
+
+msgid "Taskbar on every screen"
+msgstr "Barra de tareas en todas las pantallas"
+
+msgid "For a computer with two screens or more. The notification area stays on the main one."
+msgstr "Para un equipo con dos pantallas o más. El área de notificaciones se queda en la principal."
+
+msgid "The taskbar couldn't be changed. Sign out and in again, then try once more."
+msgstr "No se pudo cambiar la barra de tareas. Cierra la sesión, vuelve a entrar e inténtalo otra vez."
+
+msgid "The text couldn't be read, because something went wrong: {problem}"
+msgstr "No se pudo leer el texto porque algo salió mal: {problem}"
+
+msgid "Taskbar"
+msgstr "Barra de tareas"
+
+msgid "Start it again"
+msgstr "Iniciar de nuevo"
+
+msgid "The taskbar and the desktop stopped working. Your open programs are still there."
+msgstr "La barra de tareas y el escritorio han dejado de funcionar. Tus programas abiertos siguen ahí."
+
+msgid "Open again"
+msgstr "Abrir de nuevo"
+
+msgid "{program} closed unexpectedly"
+msgstr "{program} se cerró inesperadamente"
+
+msgid "What happened is noted on this computer. Nothing was sent to anyone."
+msgstr "Lo ocurrido queda anotado en este equipo. No se ha enviado nada a nadie."

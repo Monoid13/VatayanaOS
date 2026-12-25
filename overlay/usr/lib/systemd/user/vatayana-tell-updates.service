@@ -1,0 +1,10 @@
+[Unit]
+Description=Say that updates are waiting
+Requisite=graphical-session.target
+After=graphical-session.target
+# Not when running from the USB stick
+ConditionPathExists=!/cdrom/casper
+
+[Service]
+Type=exec
+ExecStart=/usr/libexec/vatayana/tell-updates

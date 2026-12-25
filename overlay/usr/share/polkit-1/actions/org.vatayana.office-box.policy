@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <!-- It only does something for the person whom install-winapps-tools wrote down. The password is asked when they open
+       Office for the first time after starting the computer. Nothing in the background uses this. -->
+  <action id="org.vatayana.office-box">
+    <description>Start and stop the Windows for local Office</description>
+    <message>Enter your password to start, stop or check the Windows that runs Office</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/vatayana/office-box</annotate>
+  </action>
+</policyconfig>

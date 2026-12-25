@@ -12,7 +12,8 @@ about() { t "$1" | sed "s/{app}/$app/g"; }
 file=$(realpath -- "$1")
 # The name is shown in messages, so take out anything that could disguise it.
 # That includes the invisible marks for writing from right to left: they can make "exe" look like "gpj" backwards.
-name=$(basename -- "$file" | tr -d '<>&\000-\037' | LC_ALL=C sed 's/\xe2\x80[\x8e\x8f\xaa-\xae]//g; s/\xe2\x81[\xa6-\xa9]//g')
+# And the backslash: kdialog turns \n into a new line, so a name could add its own reassuring words.
+name=$(basename -- "$file" | tr -d '<>&\\\000-\037' | LC_ALL=C sed 's/\xe2\x80[\x8e\x8f\xaa-\xae]//g; s/\xe2\x81[\xa6-\xa9]//g')
 
 # What the file is called -> the app, and how to get it (an app store page, or a command).
 app="" get=""
@@ -25,7 +26,6 @@ case $(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -d ' _.-') in
     spotify*)                           app="Spotify" get=com.spotify.Client ;;
     zoominstaller*|zoom*installer*)     app="Zoom" get=us.zoom.Zoom ;;
     discord*)                           app="Discord" get=com.discordapp.Discord ;;
-    steamsetup*)                        app="Steam" get=com.valvesoftware.Steam ;;
     vlc*)                               app="VLC" get=org.videolan.VLC ;;
     gimp*)                              app="GIMP" get=org.gimp.GIMP ;;
     vscode*)                            app="Visual Studio Code" get=com.visualstudio.code ;;
@@ -34,13 +34,40 @@ case $(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -d ' _.-') in
     obsstudio*)                         app="OBS Studio" get=com.obsproject.Studio ;;
     audacity*)                          app="Audacity" get=org.audacityteam.Audacity ;;
     blender*)                           app="Blender" get=org.blender.Blender ;;
+    bravebrowser*)                      app="Brave" get=com.brave.Browser ;;
+    thunderbird*)                       app="Thunderbird" get=org.mozilla.thunderbird ;;
+    inkscape*)                          app="Inkscape" get=org.inkscape.Inkscape ;;
+    krita*)                             app="Krita" get=org.kde.krita ;;
     libreoffice*)                       app="LibreOffice" get=libreoffice ;;
+    dropbox*)                           app="Dropbox" get=com.dropbox.Client ;;
+    anydesk*)                           app="AnyDesk" get=com.anydesk.Anydesk ;;
+    signaldesktop*)                     app="Signal" get=org.signal.Signal ;;
+    bitwarden*)                         app="Bitwarden" get=com.bitwarden.desktop ;;
+    filezillaserver*) ;;                # only the other half is on Flathub
+    *pdfprint*|sophosconnect*|avastsecurebrowser*) ;;      # no real printer, and no antivirus
+    filezilla*)                         app="FileZilla" get=org.filezillaproject.Filezilla ;;
+    onedrivesetup*)                     app="OneDrive" get=onedrive ;;
+    whatsapp*)                          app="WhatsApp" get=whatsapp ;;
+    acrordr*|adberdr*|adobereader*|adobeacrobatreader*|readerdc*|reader??install*) app="Adobe Reader" get=pdf ;;
+    7z[0-9]*|7zip*)                     app="7-Zip" get=zip ;;
+    winrar*|wrar[0-9]*)                            app="WinRAR" get=zip ;;
+    hpeasystart*|hpsmart*|hpprinter*|hpuniversal*|updpcl*|updps*|epson*|canonprint*|canondriver*|canonij*|canonmf*|win*[0-9]mcd*|mcdwin*|mp68win*|\
+    brotherprint*|brotherdriver*|brotherinst*|mfc[jlt][0-9]*inst*|dcp[jlt][0-9]*inst*|hll[0-9]*inst*|hl[0-9][0-9][0-9]*inst*|*printerdriver*|*printdriver*|printersetup*|printerinstall*)
+                                        app=$(t "Printer") get=printer ;;
+    avast*|avgantivirus*|avgsetup*|avginternet*|avgprotection*|avira*|norton*|mcafee*|kaspersky*|bitdefender*|esetinternet*|esethome*|esetnod*|esetsmart*|essetup*|eavsetup*|mbsetup*|malwarebytes*|sophos*|fsecure*|totalav*|pandafree*|pandadome*|\
+    trendmicro*|*antivirus*)            app=$(t "Antivirus") get=antivirus ;;
 esac
 
 if [ -n "$app" ]; then
     case $get in
         office) say=$(t "Microsoft's desktop Office doesn't run here, but Word, Excel, PowerPoint and Outlook do, as web apps.") button=$(about "Open {app}") ;;
         teams)  say=$(t "Teams runs here as a web app.") button=$(about "Open {app}") ;;
+        onedrive) say=$(t "OneDrive works here too. Sign in, and your files appear in Files.") button=$(about "Open {app}") ;;
+        whatsapp) say=$(t "WhatsApp has no app for this system, but its website does the same. You connect it with the phone you use WhatsApp on.") button=$(t "Open the website") ;;
+        pdf)    say=$(about "You don't need {app} here. PDF files open when you double-click them, and you can fill in forms and write on them.") button=$(t "Open PDF Reader") ;;
+        zip)    say=$(about "You don't need {app} here. Zip, 7z and RAR files open when you double-click them.") button=$(t "Open Zip Files") ;;
+        printer) say=$(t "This looks like the software for a printer or scanner. It's made for Windows and can't set one up here. Most work without it: switch the printer on, connect it to the computer or to the same Wi-Fi, and add it in the printer settings.") button=$(t "Open the printer settings") ;;
+        antivirus) say=$(t "An antivirus made for Windows can't look after this computer. It only sees the Windows programs it runs beside, not the system. What keeps you safe here is the firewall, the security fixes that install every day, and getting apps from the App Store. Viruses made for Windows can still harm your files if you run them, so only open programs you trust.") button=$(t "Open Updates") ;;
         firefox|libreoffice) say=$(about "{app} is already installed.") button=$(about "Open {app}") ;;
         *)      say=$(about "There's a version of {app} made for this system. It works better than the Windows one, and keeps itself up to date.") button=$(about "Get {app}") ;;
     esac
@@ -55,6 +82,12 @@ $say" || answer=$?
                teams)       exec vatayana-office teams ;;
                edge)        exec vatayana-office edge ;;
                firefox)     exec firefox ;;
+               onedrive)    exec vatayana-onedrive ;;
+               whatsapp)    exec xdg-open https://web.whatsapp.com/ ;;
+               pdf)         exec okular ;;
+               zip)         exec ark ;;
+               printer)     exec systemsettings kcm_printer_manager ;;
+               antivirus)   exec vatayana-updates ;;
                libreoffice) exec libreoffice ;;
                *)           exec plasma-discover --application "appstream://$get" ;;
            esac ;;

@@ -1,0 +1,1858 @@
+#!/usr/bin/python3
+"""Calculator: Standard, Scientific, Graphing, Programmer, dates, units and currencies.
+
+  vatayana-calculator             open it as it was last time
+  vatayana-calculator MODE        open one part: standard, scientific, graphing, programmer, date, currency, length and so on
+
+What it works out is in vatayana_calculator.py. This is only the window.
+"""
+import json
+import math
+import re
+import sys
+import threading
+import time
+from decimal import Decimal
+
+from PyQt6.QtCore import QDate, QEvent, QLocale, QPointF, QRectF, QSettings, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QActionGroup, QColor, QFont, QFontMetricsF, QIcon, QKeySequence, QPainter, QPainterPath, QPalette, QPen
+from PyQt6.QtWidgets import (QAbstractButton, QApplication, QBoxLayout, QComboBox, QDateEdit, QFrame, QGridLayout, QHBoxLayout, QLabel,
+                             QLineEdit, QListWidget, QListWidgetItem, QMenu, QPushButton, QRadioButton, QScrollArea, QSizePolicy, QSpinBox,
+                             QStackedWidget, QStyledItemDelegate, QToolButton, QVBoxLayout, QWidget)
+
+sys.path.insert(0, "/usr/share/vatayana")
+import vatayana_calculator as sums  # noqa: E402
+from vatayana_calculator import Problem  # noqa: E402
+from vatayana_ui import _, heading, translation, words  # noqa: E402
+
+MODES = [("standard", "Standard"), ("scientific", "Scientific"), ("graphing", "Graphing"), ("programmer", "Programmer"), ("date", "Dates")]
+WITH_HISTORY = ("standard", "scientific", "programmer")
+WIDE = 640                      # from here on, the history has a place beside the keys
+CURVES = {False: ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"),        # easy to tell apart, also for the colour-blind
+          True: ("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23")}
+
+
+# What a screen reader says for each key, and what's shown when the pointer rests on it.
+NAMES = {
+    "MC": "Clear the memory", "MR": "Take the number from the memory", "M+": "Add to the memory", "M−": "Take away from the memory", "MS": "Keep in the memory",
+    "%": "Per cent", "CE": "Clear this number", "C": "Clear everything", "⌫": "Delete the last digit", "1/x": "One divided by it", "⁻¹": "One divided by it",
+    "²": "Square", "³": "Cube", "√": "Square root", "∛": "Cube root", "÷": "Divide", "×": "Multiply", "−": "Minus", "+": "Plus", "±": "Plus or minus",
+    ".": "Decimal point", ",": "Decimal point", "=": "Equals", "π": "Pi", "e": "Euler's number", " mod ": "What's left after dividing",
+    " MOD ": "What's left after dividing", "F-E": "Show numbers with powers of ten", "2nd": "More functions", "sin": "Sine", "cos": "Cosine", "tan": "Tangent",
+    "asin": "Inverse sine", "acos": "Inverse cosine", "atan": "Inverse tangent", "|x|": "Without its minus sign", "E": "Times ten to the power of",
+    "(": "Open bracket", ")": "Close bracket", "!": "Factorial", "^": "To the power of", "root": "Another root", "10ˣ": "Ten to the power of",
+    "2ˣ": "Two to the power of", "eˣ": "e to the power of", "log": "Logarithm", "log₂": "Logarithm to base 2", "ln": "Natural logarithm", " LSH ": "Move left",
+    " RSH ": "Move right", "in": "Zoom in", "out": "Zoom out", "fit": "Fit the height to the curves", "home": "Back to the start"}
+
+
+def style():
+    """How this person's language writes numbers."""
+    here = QLocale()
+    point = here.decimalPoint() if here.decimalPoint() in (".", ",") else "."
+    group = here.groupSeparator()
+    if group == point or not group or group in ".," and group == point:
+        group = "." if point == "," else ","
+    return sums.Style(point, group, 5 if here.name() in ("es_ES", "pl_PL") else 4)
+
+
+def tell(problem):
+    return _(problem.what).format(**problem.facts)
+
+
+def blend(a, b, share):
+    return QColor(*(round(x * (1 - share) + y * share) for x, y in zip(a.getRgb()[:3], b.getRgb()[:3])))
+
+
+def settings():
+    return QSettings("vatayana", "calculator")
+
+
+def chosen(key, among, otherwise):
+    """A setting, if it still makes sense."""
+    value = settings().value(key)
+    return value if value in among else otherwise
+
+
+def quiet(label):
+    """Less important words, in a softer colour that follows light and dark."""
+    label.setForegroundRole(QPalette.ColorRole.PlaceholderText)
+    return label
+
+
+class Key(QAbstractButton):
+    """A key of the calculator. It draws itself, so it follows light, dark and accent colours as they change."""
+
+    def __init__(self, text, name, kind="number", size=13):
+        super().__init__()
+        self.kind = kind
+        self.setText(text)
+        self.setAccessibleName(name)
+        if name != text:
+            self.setToolTip(name)
+        font = self.font()
+        font.setPointSizeF(size)
+        if kind == "number":
+            font.setWeight(QFont.Weight.DemiBold)
+        self.setFont(font)
+        # A click leaves the cursor where it was. The Tab key does come here.
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding if kind != "small" else QSizePolicy.Policy.Fixed)
+
+    def sizeHint(self):
+        measure = self.fontMetrics()
+        return QSize(max(30, measure.horizontalAdvance(self.text()) + 14), measure.height() + (12 if self.kind == "small" else 14))
+
+    def minimumSizeHint(self):
+        return self.sizeHint()
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):       # always means =
+            event.ignore()
+        else:
+            super().keyPressEvent(event)
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        colour = self.palette().color
+        # The ordinary ink, also for a key that's off: it's made fainter below, and twice would hide it in dark colours.
+        ink, ground = self.palette().color(QPalette.ColorGroup.Active, QPalette.ColorRole.WindowText), colour(QPalette.ColorRole.Window)
+        main = self.kind == "main" or self.isChecked()
+        face = colour(QPalette.ColorRole.Highlight) if main else {
+            "number": blend(ground, colour(QPalette.ColorRole.Base), 1) if ground.lightness() > 127 else blend(ground, ink, .13),
+            "small": ground}.get(self.kind, blend(ground, ink, .055))
+        if self.isDown():
+            face = blend(face, ink, .16)
+        elif self.underMouse() and self.isEnabled():
+            face = blend(face, ink, .08)
+        box = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        p.setPen(QPen(blend(ground, ink, .13), 1) if self.kind != "small" and not main else Qt.PenStyle.NoPen)
+        p.setBrush(face)
+        p.drawRoundedRect(box, 5, 5)
+        if self.hasFocus():
+            p.setPen(QPen(ink if main else colour(QPalette.ColorRole.Highlight), 2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(box.adjusted(1, 1, -1, -1), 4, 4)
+        p.setPen(colour(QPalette.ColorRole.HighlightedText) if main else ink if self.isEnabled() else blend(ground, ink, .4))
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.text())
+
+
+class Result(QLineEdit):
+    """A number to read and copy. It gets smaller until it fits."""
+
+    def __init__(self, name, size=30):
+        super().__init__(readOnly=True, frame=False)
+        self.size_, self.plain = size, ""
+        self.setAccessibleName(name)
+        self.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus if size > 20 else Qt.FocusPolicy.ClickFocus)
+        self.setFixedHeight(round(QFontMetricsF(self.sized(size)).height()) + 6)
+        self.textChanged.connect(self.shrink)
+        see_through(self)
+
+    def sized(self, size):
+        font = QFont(self.font())
+        font.setPointSizeF(size)
+        if self.size_ > 20:
+            font.setWeight(QFont.Weight.DemiBold)
+        return font
+
+    def shrink(self):
+        size = self.size_
+        while size > 9 and QFontMetricsF(self.sized(size)).horizontalAdvance(self.text()) > self.width() - 16:
+            size -= 1
+        self.setFont(self.sized(size))
+        self.setCursorPosition(len(self.text()) if self.size_ < 20 else 0)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.shrink()
+
+    def copy_all(self):
+        QApplication.clipboard().setText(self.selectedText() if 0 < len(self.selectedText()) < len(self.text()) else self.plain or self.text())
+
+    def keyPressEvent(self, event):
+        if event.matches(QKeySequence.StandardKey.Copy):
+            self.copy_all()
+        elif event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Home, Qt.Key.Key_End) or event.matches(QKeySequence.StandardKey.SelectAll):
+            super().keyPressEvent(event)
+        else:
+            event.ignore()                      # the keys go to the calculator
+
+    def contextMenuEvent(self, event):
+        menu = QMenu(self)
+        menu.addAction(_("Copy"), self.copy_all)
+        if self.window().page.can_paste:
+            menu.addAction(_("Paste"), self.window().page.paste)
+        menu.exec(event.globalPos())
+
+
+def see_through(field):
+    """No box around it, in any colour scheme."""
+    colours = field.palette()
+    colours.setColor(QPalette.ColorRole.Base, QColor(0, 0, 0, 0))
+    field.setPalette(colours)
+    field.setAutoFillBackground(False)
+
+
+class Typed(QLineEdit):
+    """A line to type a sum in. Enter works it out, and Escape clears it."""
+    equals, cleared, begins = pyqtSignal(), pyqtSignal(), pyqtSignal(str)
+    PRETTY = str.maketrans("*/-", "×÷−")
+
+    def __init__(self, name, size=14, frame=False):
+        super().__init__(frame=frame, maxLength=sums.LONGEST)
+        self.setAccessibleName(name)
+        self.setAlignment(Qt.AlignmentFlag.AlignRight)
+        font = self.font()
+        font.setPointSizeF(size)
+        self.setFont(font)
+        self.textEdited.connect(self.tidy)
+        if not frame:
+            see_through(self)
+
+    def tidy(self, text):
+        better = text.translate(self.PRETTY)
+        if better != text:
+            at = self.cursorPosition()
+            self.setText(better)
+            self.setCursorPosition(at)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) or event.text() == "=":
+            self.equals.emit()
+        elif event.key() == Qt.Key.Key_Escape:
+            self.cleared.emit()
+        elif event.matches(QKeySequence.StandardKey.Copy) and not self.hasSelectedText():
+            event.ignore()
+        else:
+            if event.text().isprintable() and event.text():
+                self.begins.emit(event.text())
+            super().keyPressEvent(event)
+
+
+class Pad(QWidget):
+    """Rows of keys. Each key is (what's on it, what it does, how it looks)."""
+
+    def __init__(self, rows, press, size=13):
+        super().__init__()
+        grid = QGridLayout(self)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setSpacing(3)
+        self.keys = {}
+        for r, line in enumerate(rows):
+            grid.setRowStretch(r, 1)
+            for c, (text, what, kind) in enumerate(line):
+                grid.setColumnStretch(c, 1)
+                key = Key(text, _(NAMES[what]) if what in NAMES else text, kind, size)
+                key.clicked.connect(lambda _on, what=what: press(what))
+                grid.addWidget(key, r, c)
+                self.keys[what] = key
+
+
+def small_row(*items, press):
+    line = QHBoxLayout()
+    line.setSpacing(2)
+    keys = {}
+    for text, what in items:
+        key = keys[what] = Key(text, _(NAMES[what]) if what in NAMES else text, "small", 10)
+        key.clicked.connect(lambda _on, what=what: press(what))
+        line.addWidget(key)
+    return line, keys
+
+
+def numbers(*line):
+    return [(d, d, "number") for d in line]
+
+
+class Page(QWidget):
+    """A part of the calculator with a display, and keys that make room for the history in a narrow window."""
+    can_paste = True
+
+    def __init__(self, window):
+        super().__init__()
+        self.main, self.style = window, window.style_
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.column = QVBoxLayout(self)
+        self.column.setContentsMargins(6, 0, 6, 6)
+        self.column.setSpacing(3)
+        self.result = Result(_("Result"))
+        self.problem = words("")
+        font = self.problem.font()
+        font.setPointSizeF(12)
+        self.problem.setFont(font)
+        self.problem.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.problem.setFixedHeight(self.result.height())
+        self.problem.setContentsMargins(6, 0, 8, 0)
+        self.problem.hide()
+
+    def lower_part(self, pad):
+        self.lower = QStackedWidget()
+        self.lower.addWidget(pad)
+        self.column.addWidget(self.lower, 1)
+
+    def answer(self, text, plain="", problem=None):
+        self.result.setText(text)
+        self.result.plain = plain
+        self.result.setVisible(not problem)
+        self.problem.setVisible(bool(problem))
+        said = tell(problem) if problem else ""
+        self.problem.setText(said)
+        self.focusProxy_().setAccessibleDescription(said or text)       # so a screen reader says it
+
+    def focusProxy_(self):
+        return self
+
+    def memory_row(self):
+        row, self.memory_keys = small_row(("MC", "MC"), ("MR", "MR"),
+                                          ("M+", "M+"), ("M−", "M−"),
+                                          ("MS", "MS"), press=self.memory)
+        self.column.addLayout(row)
+
+    def memory(self, what):
+        kept = self.main.memory
+        value = self.current()
+        if what == "MC":
+            kept.clear()
+        elif what == "MR" and kept:
+            self.recall(kept[0])
+        elif what in ("M+", "M−", "MS") and value is not None:
+            try:
+                if what == "MS" or not kept:
+                    kept.insert(0, value if what != "M−" or isinstance(value, int) else value.copy_negate())
+                    del kept[50:]
+                else:
+                    kept[0] = sums.safely(lambda: sums.calculate(kept[0], "+" if what == "M+" else "−", value))
+            except Problem as problem:
+                self.answer("", problem=problem)
+        self.main.memory_changed()
+
+    def shortcut(self, event):
+        """The same keys as in Windows. True if it was one of them."""
+        if event.matches(QKeySequence.StandardKey.Copy):
+            self.result.copy_all()
+        elif event.matches(QKeySequence.StandardKey.Paste):
+            self.paste()
+        elif event.modifiers() == Qt.KeyboardModifier.ControlModifier and hasattr(self, "memory_keys"):
+            what = {Qt.Key.Key_M: "MS", Qt.Key.Key_R: "MR", Qt.Key.Key_P: "M+", Qt.Key.Key_Q: "M−", Qt.Key.Key_L: "MC"}.get(event.key())
+            if not what:
+                return False
+            self.memory(what)
+        else:
+            return False
+        return True
+
+
+class Standard(Page):
+    TYPED = {"*": "×", "/": "÷", "-": "−", "−": "−", ",": ".", "@": "√", "q": "²", "r": "1/x", "\r": "=", "\n": "=", "x": "×"}
+
+    def __init__(self, window):
+        super().__init__(window)
+        self.setAccessibleName(_("Calculator"))
+        self.sum = sums.Standard(self.style)
+        self.sum.history = window.history["standard"]
+        self.above = quiet(Result(_("Steps so far"), 11))
+        self.column.addWidget(self.above)
+        self.column.addWidget(self.result)
+        self.column.addWidget(self.problem)
+        self.memory_row()
+        self.lower_part(Pad([
+            [("%", "%", "sign"), ("CE", "CE", "sign"), ("C", "C", "sign"), ("⌫", "⌫", "sign")],
+            [("1/x", "1/x", "sign"), ("x²", "²", "sign"), ("√x", "√", "sign"), ("÷", "÷", "sign")],
+            [*numbers("7", "8", "9"), ("×", "×", "sign")],
+            [*numbers("4", "5", "6"), ("−", "−", "sign")],
+            [*numbers("1", "2", "3"), ("+", "+", "sign")],
+            [("±", "±", "number"), *numbers("0"), (self.style.point, ".", "number"), ("=", "=", "main")],
+        ], self.press, 14))
+        self.refresh()
+
+    def press(self, key):
+        before = len(self.sum.history)
+        self.sum.press(key)
+        self.refresh()
+        if len(self.sum.history) != before:
+            self.main.history_changed()
+
+    def refresh(self):
+        self.above.setText(self.sum.line)
+        self.answer(self.sum.text, "" if self.sum.problem else sums.show(self.current(), self.style, 16, groups=False).replace("−", "-"), self.sum.problem)
+
+    def current(self):
+        return None if self.sum.problem else self.sum.value
+
+    def recall(self, value, text=""):
+        self.sum.set(value)
+        if text and self.sum.sign is None:
+            self.sum.line = text
+        self.refresh()
+
+    def paste(self):
+        text = QApplication.clipboard().text().strip().rstrip("=").strip()[:sums.LONGEST + 1]
+        if not text:
+            return
+        try:                                    # a whole sum is worked out by the rules of maths
+            self.recall(sums.evaluate(text, self.style), "" if re.fullmatch(r"[-−]?[\d.,\s'’]+", text) else f"{text} =")
+        except Problem as problem:
+            self.sum.clear()
+            self.sum.problem = problem
+            self.refresh()
+
+    def keyPressEvent(self, event):
+        text = event.text()
+        key = {Qt.Key.Key_Escape: "C", Qt.Key.Key_Delete: "CE", Qt.Key.Key_Backspace: "⌫", Qt.Key.Key_F9: "±"}.get(event.key())
+        key = key or self.TYPED.get(sums.plain(text).lower(), sums.plain(text))
+        if self.shortcut(event):
+            return
+        if key and (key in "0123456789.+−×÷=%√²±⌫C" or key in ("CE", "1/x")) and not event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            self.press(key)
+        else:
+            super().keyPressEvent(event)
+
+
+class Written(Page):
+    """Where a whole sum is written in one line, with the result under it."""
+
+    def begin(self, name):
+        self.finished = False
+        self.above = Typed(name)
+        self.above.setPlaceholderText("0")
+        self.above.textChanged.connect(self.preview)
+        self.above.textEdited.connect(self.edited)
+        self.above.equals.connect(self.equals)
+        self.above.cleared.connect(self.clear)
+        self.above.begins.connect(self.restart)
+        self.setFocusProxy(self.above)
+        self.column.addWidget(self.above)
+        self.column.addWidget(self.result)
+        self.column.addWidget(self.problem)
+
+    def focusProxy_(self):
+        return self.above
+
+    def edited(self):
+        self.finished = False
+
+    def clear(self):
+        self.finished = False
+        self.above.clear()
+        self.preview()
+
+    def restart(self, new):
+        """After a result, + goes on with it, and a number starts again."""
+        if not self.finished:
+            return
+        self.finished = False
+        self.above.setText(self.literal(self.value) if new.strip()[:1] in tuple("+-−*×/÷^²³⁻!%&|<>") or new.strip()[:3].upper() in self.JOINS else "")
+
+    def insert(self, text):
+        self.restart(text)
+        line = self.above
+        if text in ("+", "−", "×", "÷", "^"):
+            before = line.text()[:line.cursorPosition()].rstrip()
+            if not before and text != "−":
+                text = "0" + text
+            elif before[-1:] in "+−×÷^" and before and not line.hasSelectedText() and (text != "−" or before[-1] in "+−"):
+                line.setSelection(len(before) - 1, line.cursorPosition() - len(before) + 1)
+        line.insert(text)
+
+    def backspace(self):
+        self.finished = False
+        self.above.backspace()
+
+    def preview(self):
+        try:
+            text = self.above.text()
+            for _try in range(8):               # "2 + 3 ×" already shows 5
+                try:
+                    self.value = self.work_out(text) if text.strip() else type(self.value)(0)
+                    return self.show_value(self.value)
+                except Problem as problem:
+                    shorter = re.sub(r"(?:[+−×÷^(&|<>~E]|(?<![0-9A-F])[^\W\d_]{2,}|[√∛])\s*$", "", text.rstrip())
+                    if not problem.unfinished or shorter == text:
+                        break
+                    text = shorter
+        except Problem:
+            pass
+        self.show_value(None)
+
+    def equals(self):
+        text = self.above.text().strip()
+        if not text:
+            return
+        try:
+            self.value = self.work_out(text)
+        except Problem as problem:
+            self.answer("", problem=problem)
+            return
+        self.show_value(self.value)
+        self.finished = True
+        self.remember(text)
+        self.main.history_changed()
+
+    def current(self):
+        try:
+            return self.work_out(self.above.text()) if self.above.text().strip() else type(self.value)(0)
+        except Problem:
+            return None
+
+    def paste(self):
+        self.edited()
+        self.above.paste()
+
+    def keyPressEvent(self, event):
+        if self.shortcut(event):
+            return
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) or event.text() == "=":
+            self.equals()
+        elif event.key() == Qt.Key.Key_Escape:
+            self.clear()
+        elif event.key() == Qt.Key.Key_Backspace:
+            self.backspace()
+        elif event.text().strip() and event.text().isprintable() and not self.above.hasFocus():
+            self.insert(event.text().translate(Typed.PRETTY))           # a key had the focus
+        else:
+            super().keyPressEvent(event)
+
+
+class Scientific(Written):
+    JOINS = ("MOD",)
+    ANGLES = [("degrees", "Degrees"), ("radians", "Radians"), ("gradians", "Gradians")]
+    # What each key writes. {} is the number before the cursor, or what's typed next.
+    WRITES = {"sin": "sin({})", "cos": "cos({})", "tan": "tan({})", "asin": "sin⁻¹({})", "acos": "cos⁻¹({})", "atan": "tan⁻¹({})",
+              "√": "√({})", "∛": "∛({})", "|x|": "abs({})", "log": "log({})", "ln": "ln({})", "log₂": "log₂({})", "10ˣ": "10^({})", "2ˣ": "2^({})", "eˣ": "e^({})"}
+
+    def __init__(self, window):
+        super().__init__(window)
+        self.value, self.known, self.powers = Decimal(0), {}, False
+        self.begin(_("Sum"))
+        self.memory_row()
+        self.angle = chosen("angle", ("degrees", "radians", "gradians"), "degrees")
+        row, keys = small_row(("DEG", "angle"), ("π", "π"), ("e", "e"), ("mod", " mod "),
+                              ("F-E", "F-E"), (_("More"), "more"), press=self.press)
+        self.angle_key, self.powers_key, more = keys["angle"], keys["F-E"], keys["more"]
+        self.powers_key.setCheckable(True)
+        self.more = QMenu(self)
+        for texts in [("sec", "csc", "cot"), ("sinh", "cosh", "tanh"), ("sinh⁻¹", "cosh⁻¹", "tanh⁻¹"), ("floor", "ceil", "round")]:
+            for text in texts:
+                about = {"floor": _("Round down"), "ceil": _("Round up"), "round": _("Round")}.get(text)
+                self.more.addAction(f"{text}  –  {about}" if about else text, lambda text=text: self.around(text + "({})"))
+            self.more.addSeparator()
+        more.clicked.connect(lambda: self.more.exec(more.mapToGlobal(more.rect().bottomLeft())))
+        self.column.addLayout(row)
+        plain = Pad(self.rows(False), self.press)
+        self.other = Pad(self.rows(True), self.press)
+        self.pads = QStackedWidget()
+        self.pads.addWidget(plain)
+        self.pads.addWidget(self.other)
+        self.lower_part(self.pads)
+        self.name_angle()
+        self.preview()
+
+    def rows(self, second):
+        def one(a, b):
+            return *(b if second else a), "sign"
+        rows = [
+            [("2nd", "2nd", "sign"), one(("sin", "sin"), ("sin⁻¹", "asin")),
+             one(("cos", "cos"), ("cos⁻¹", "acos")), one(("tan", "tan"), ("tan⁻¹", "atan")), ("C", "C", "sign")],
+            [one(("x²", "²"), ("x³", "³")), ("1/x", "⁻¹", "sign"), ("|x|", "|x|", "sign"),
+             ("EXP", "E", "sign"), ("⌫", "⌫", "sign")],
+            [one(("√x", "√"), ("∛x", "∛")), ("(", "(", "sign"), (")", ")", "sign"),
+             ("n!", "!", "sign"), ("÷", "÷", "sign")],
+            [one(("xʸ", "^"), ("ʸ√x", "root")), *numbers("7", "8", "9"), ("×", "×", "sign")],
+            [one(("10ˣ", "10ˣ"), ("2ˣ", "2ˣ")), *numbers("4", "5", "6"), ("−", "−", "sign")],
+            [one(("log", "log"), ("log₂", "log₂")), *numbers("1", "2", "3"), ("+", "+", "sign")],
+            [one(("ln", "ln"), ("eˣ", "eˣ")), ("±", "±", "number"), *numbers("0"),
+             (self.style.point, self.style.point, "number"), ("=", "=", "main")],
+        ]
+        return rows
+
+    def name_angle(self):
+        self.angle_key.setText({"degrees": "DEG", "radians": "RAD", "gradians": "GRAD"}[self.angle])
+        self.angle_key.setAccessibleName(_("Angles in: {unit}").format(unit=_(dict(self.ANGLES)[self.angle])))
+        self.angle_key.setToolTip(self.angle_key.accessibleName())
+
+    def press(self, what):
+        if what == "2nd":
+            self.pads.setCurrentIndex(1 - self.pads.currentIndex())
+            key = self.pads.currentWidget().keys["2nd"]
+            self.other.keys["2nd"].setCheckable(True)
+            self.other.keys["2nd"].setChecked(True)
+            if QApplication.focusWidget() is not self.above:
+                key.setFocus()
+        elif what == "angle":
+            order = [name for name, _title in self.ANGLES]
+            self.angle = order[(order.index(self.angle) + 1) % 3]
+            settings().setValue("angle", self.angle)
+            self.name_angle()
+            self.preview()
+        elif what == "F-E":
+            self.powers = self.powers_key.isChecked()
+            self.show_value(self.value)
+        elif what == "C":
+            self.clear()
+        elif what == "⌫":
+            self.backspace()
+        elif what == "=":
+            self.equals()
+        elif what == "±":
+            self.around("(−{})")
+        elif what in self.WRITES:
+            self.around(self.WRITES[what])
+        elif what == "root":
+            self.insert("^(1÷")
+        elif what != "more":
+            self.insert(what)
+
+    def around(self, form):
+        """sin after 30 gives sin(30), as in Windows. Before a number, it gives sin( and waits."""
+        if self.finished:
+            self.finished = False
+            self.above.setText(self.literal(self.value))
+        start, end = form.split("{}")
+        text, at = self.above.text(), self.above.cursorPosition()
+        if self.above.hasSelectedText():
+            at = self.above.selectionStart()
+            inside = self.above.selectedText()
+            self.above.insert(start + inside + end)
+            return
+        begin = self.operand(text[:at])
+        inside, rest = text[begin:at], text[at:]
+        if not inside:
+            self.above.insert(start)
+            return
+        if form == "(−{})" and re.fullmatch(r"\(−[^()]*\)", inside):
+            new = inside[2:-1]
+        elif inside[0] == "(" and start[-1:] == "(":
+            new = start[:-1] + inside
+        else:
+            new = start + inside + end
+        self.above.setText(text[:begin] + new + rest)
+        self.above.setCursorPosition(begin + len(new))
+
+    @staticmethod
+    def operand(text):
+        """Where the number, or the piece in brackets, at the end of the text begins."""
+        end = re.search(r"[²³⁻¹!%]*$", text).start()
+        if text[:end].endswith(")"):
+            deep = 0
+            for i in range(end - 1, -1, -1):
+                deep += {")": 1, "(": -1}.get(text[i], 0)
+                if not deep:
+                    return re.search(r"(?:[^\W\d_⁻¹]+₂?(?:⁻¹)?|[√∛])?$", text[:i]).start()
+            return len(text)
+        found = re.search(r"(?:\d[\d.,'’\u00a0\u202f]*(?:E[+−]?\d+)?|[πe])$", text[:end])
+        return found.start() if found else len(text)
+
+    def literal(self, value):
+        """The result as text for the next sum. Its exact value is remembered, so 1÷3 and then ×3 is 1."""
+        text = sums.show(value, self.style, groups=False)
+        if len(self.known) > 200:
+            self.known.clear()
+        self.known[sums.read_number(text.lstrip("−"), self.style)] = value.copy_abs()         # abs() would round it
+        return f"({text})" if value < 0 else text
+
+    def work_out(self, text):
+        return sums.evaluate(text, self.style, self.angle, self.known)
+
+    def show_value(self, value):
+        if value is None:
+            self.answer("")
+        else:
+            self.answer(sums.show(value, self.style, powers=self.powers), sums.show(value, self.style, groups=False).replace("−", "-"))
+
+    def recall(self, value, text=""):
+        if self.finished or not self.above.text():
+            self.finished = False
+            self.above.setText(self.literal(value))
+        else:
+            self.above.insert(self.literal(value))
+
+    def remember(self, text):
+        self.main.history["scientific"].append((f"{text} =", self.value))
+
+
+class Row(QAbstractButton):
+    """A number in one base. The chosen base is the one that's typed in."""
+
+    def __init__(self, base):
+        super().__init__(checkable=True, autoExclusive=True)
+        self.base, self.number = base, "0"
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def show_number(self, text):
+        self.number = text
+        self.setAccessibleName(f"{self.base} {text}")
+        self.updateGeometry()
+        self.update()
+
+    def lines(self):
+        words_, fits = self.number.split(" "), max(1, (self.width() - 70) // max(1, self.fontMetrics().horizontalAdvance("0000 ")))
+        if self.fontMetrics().horizontalAdvance(self.number) <= self.width() - 66:
+            return [self.number]
+        fits = next(n for n in (8, 4, 2, 1) if n <= fits)
+        return [" ".join(words_[i:i + fits]) for i in range(0, len(words_), fits)]
+
+    def sizeHint(self):
+        return QSize(200, self.fontMetrics().height() * len(self.lines()) + 8)
+
+    def resizeEvent(self, _event):
+        self.setFixedHeight(self.sizeHint().height())
+
+    def updateGeometry(self):
+        self.setFixedHeight(self.sizeHint().height())
+        super().updateGeometry()
+
+    def keyPressEvent(self, event):
+        event.ignore() if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) else super().keyPressEvent(event)
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        colour = self.palette().color
+        ink, ground = colour(QPalette.ColorRole.WindowText), colour(QPalette.ColorRole.Window)
+        if self.underMouse() or self.hasFocus():
+            p.setPen(QPen(colour(QPalette.ColorRole.Highlight), 1.5) if self.hasFocus() else Qt.PenStyle.NoPen)
+            p.setBrush(blend(ground, ink, .06))
+            p.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 4, 4)
+        if self.isChecked():
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(colour(QPalette.ColorRole.Highlight))
+            p.drawRoundedRect(QRectF(2, 5, 3, self.height() - 10), 1.5, 1.5)
+        p.setPen(ink)
+        p.drawText(QRectF(12, 4, 46, self.fontMetrics().height()), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.base)
+        p.drawText(QRectF(56, 4, self.width() - 62, self.height() - 8), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop, "\n".join(self.lines()))
+
+
+class Programmer(Written):
+    JOINS = ("AND", "OR", "OR ", "XOR", "NAN", "NOR", "LSH", "RSH", "URS", "ROL", "ROR", "MOD")
+
+    def __init__(self, window):
+        super().__init__(window)
+        self.value = 0
+        self.base = chosen("base", sums.BASES, "DEC")
+        self.bits = int(chosen("bits", ("64", "32", "16", "8"), "64"))
+        self.begin(_("Sum"))
+        self.rows = {}
+        for base in sums.BASES:
+            row = self.rows[base] = Row(base)
+            row.setChecked(base == self.base)
+            row.clicked.connect(lambda _on, base=base: self.choose_base(base))
+            self.column.addWidget(row)
+        line, _keys = small_row(("AND", " AND "), ("OR", " OR "), ("XOR", " XOR "), ("NOT", "NOT "), (_("More"), "more"), press=self.press)
+        self.more = QMenu(self)
+        for text, what in [(_("NAND (not and)"), " NAND "), (_("NOR (not or)"), " NOR "), (_("Turn left (ROL)"), " ROL "), (_("Turn right (ROR)"), " ROR "),
+                           (_("Move right, filling with 0"), " URSH ")]:
+            self.more.addAction(text, lambda what=what: self.press(what))
+        _keys["more"].clicked.connect(lambda: self.more.exec(_keys["more"].mapToGlobal(_keys["more"].rect().bottomLeft())))
+        self.column.addLayout(line)
+        self.size_box = QComboBox()
+        self.size_box.setAccessibleName(_("Size of the numbers"))
+        for bits in (64, 32, 16, 8):
+            self.size_box.addItem(_("{n} bits").format(n=bits), bits)
+        self.size_box.setCurrentIndex(self.size_box.findData(self.bits))
+        self.size_box.currentIndexChanged.connect(self.choose_size)
+        self.bit_view = QPushButton(_("Show the bits"), checkable=True)
+        self.bit_view.setAutoDefault(False)
+        self.bit_view.toggled.connect(lambda on: (self.pads.setCurrentIndex(int(on)), self.show_value(self.value)))
+        line = QHBoxLayout()
+        line.addWidget(self.size_box)
+        line.addWidget(self.bit_view)
+        self.column.addLayout(line)
+        def letter(c):
+            return c, c, "number"
+        self.pad = Pad([
+            [letter("A"), ("<<", " LSH ", "sign"), (">>", " RSH ", "sign"), ("CE", "CE", "sign"), ("⌫", "⌫", "sign")],
+            [letter("B"), ("(", "(", "sign"), (")", ")", "sign"), ("mod", " MOD ", "sign"), ("÷", "÷", "sign")],
+            [letter("C"), *numbers("7", "8", "9"), ("×", "×", "sign")],
+            [letter("D"), *numbers("4", "5", "6"), ("−", "−", "sign")],
+            [letter("E"), *numbers("1", "2", "3"), ("+", "+", "sign")],
+            [letter("F"), ("±", "±", "number"), *numbers("0"), ("00", "00", "number"), ("=", "=", "main")],
+        ], self.press)
+        self.pads = QStackedWidget()
+        self.pads.addWidget(self.pad)
+        self.pads.addWidget(self.bit_keys())
+        self.lower_part(self.pads)
+        self.enable_digits()
+        self.preview()
+
+    def bit_keys(self):
+        whole = QWidget()
+        grid = QGridLayout(whole)
+        grid.setContentsMargins(0, 4, 0, 0)
+        grid.setSpacing(1)
+        self.bit = {}
+        for n in range(64):
+            key = self.bit[n] = Key("0", _("Bit {n}").format(n=n), "small", 11)
+            key.setToolTip("")
+            key.clicked.connect(lambda _on, n=n: self.flip(n))
+            row, column = 3 - n // 16, 15 - n % 16
+            grid.addWidget(key, row * 2, column + column // 4)
+            if n % 4 == 0:
+                label = quiet(QLabel(str(n)))
+                label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                grid.addWidget(label, row * 2 + 1, column + column // 4)
+        for column in (4, 9, 14):
+            grid.setColumnMinimumWidth(column, 5)
+        for row in range(4):
+            grid.setRowStretch(row * 2 + 1, 1)
+        for key in self.bit.values():
+            key.sizeHint = key.minimumSizeHint = lambda: QSize(14, 26)
+        return whole
+
+    def flip(self, n):
+        value = self.current()
+        if value is not None:
+            self.set_value(sums.fit(value ^ 1 << n, self.bits))
+
+    def set_value(self, value):
+        self.finished = False
+        self.above.setText(self.literal(value))
+
+    def literal(self, value):
+        return sums.in_base(value, sums.BASES[self.base], self.bits, groups=False)
+
+    def enable_digits(self):
+        for c in "0123456789ABCDEF":
+            self.pad.keys[c].setEnabled(int(c, 16) < sums.BASES[self.base])
+        self.pad.keys["00"].setEnabled(True)
+
+    def choose_base(self, base):
+        old, self.base = self.base, base
+        try:
+            text = sums.rebase(self.above.text(), sums.BASES[old], sums.BASES[base], self.bits, self.style)
+        except Problem:
+            text = ""
+        self.finished = False
+        self.above.setText(text)
+        settings().setValue("base", base)
+        self.enable_digits()
+        self.preview()
+
+    def choose_size(self):
+        value, self.bits = self.current(), self.size_box.currentData()
+        settings().setValue("bits", str(self.bits))
+        if self.above.text():
+            self.set_value(sums.fit(value or 0, self.bits))
+        self.preview()
+
+    def press(self, what):
+        if what == "CE":
+            self.clear()
+        elif what == "⌫":
+            self.backspace()
+        elif what == "=":
+            self.equals()
+        elif what == "±":
+            value = self.current()
+            if value is not None:
+                self.set_value(sums.fit(-value, self.bits))
+        elif what != "more":
+            self.insert(what)
+
+    def work_out(self, text):
+        return sums.Programmer(text, sums.BASES[self.base], self.bits, self.style).value()
+
+    def show_value(self, value):
+        self.answer("" if value is None else sums.in_base(value, sums.BASES[self.base], self.bits, self.style),
+                    "" if value is None else self.literal(value).replace("−", "-"))
+        for base, row in self.rows.items():
+            row.show_number("" if value is None else sums.in_base(value, sums.BASES[base], self.bits, self.style))
+        for n, key in self.bit.items() if hasattr(self, "bit") else ():
+            on = bool((value or 0) >> n & 1)
+            key.setEnabled(n < self.bits)
+            key.setText(str(int(on)))
+            key.setAccessibleName(f"{_('Bit {n}').format(n=n)}: {int(on)}")
+
+    def recall(self, value, text=""):
+        self.set_value(sums.fit(int(value), self.bits))
+
+    def remember(self, text):
+        self.main.history["programmer"].append((f"{text} =  ({self.base})", self.value))
+
+
+# Graphs
+
+class Plot(QWidget):
+    """The curves. Drag to move, turn the wheel to zoom, point at a curve to read it."""
+
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setAccessibleName(_("Graph"))
+        self.setMinimumSize(240, 200)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.held = self.at = None
+        self.home()
+
+    def home(self):
+        self.x = self.y = 0.0
+        self.across = self.up = 0.0             # units for one pixel; 0 means: fit the window
+        self.changed()
+
+    def changed(self):
+        self.drawn = None
+        self.update()
+
+    def scale(self):
+        if not self.across:
+            self.across = self.up = 20 / max(1, min(self.width(), self.height() * 1.4))
+        return self.across, self.up
+
+    def place(self, x, y):
+        a, u = self.scale()
+        far = 1e6                               # farther away than that, drawing gets slow
+        return QPointF(max(-far, min(far, self.width() / 2 + (x - self.x) / a)), max(-far, min(far, self.height() / 2 - (y - self.y) / u)))
+
+    def x_at(self, pixel):
+        return self.x + (pixel - self.width() / 2) * self.scale()[0]
+
+    def zoom(self, times, at=None):
+        a, u = self.scale()
+        at = at or QPointF(self.width() / 2, self.height() / 2)
+        times = max(times, 1e-8 / min(a, u)) if times < 1 else min(times, 1e8 / max(a, u))
+        self.x += (at.x() - self.width() / 2) * a * (1 - times)
+        self.y -= (at.y() - self.height() / 2) * u * (1 - times)
+        self.across, self.up = a * times, u * times
+        self.keep_near()
+
+    def keep_near(self):
+        self.x, self.y = max(-1e10, min(1e10, self.x)), max(-1e10, min(1e10, self.y))
+        self.across = max(self.across, abs(self.x) * 1e-11)
+        self.up = max(self.up, abs(self.y) * 1e-11)
+        self.changed()
+
+    def fit(self):
+        """Change the height, so that the curves can be seen."""
+        a, _u = self.scale()
+        found = []
+        for _colour, _name, y in self.page.curves():
+            found += [v for v in (y(self.x_at(i)) for i in range(0, self.width(), 2)) if not math.isnan(v)]
+        if found:
+            found.sort()
+            low, high = found[len(found) // 50], found[-1 - len(found) // 50]
+            room = (high - low) * 1.2 or max(2.0, abs(high))
+            self.y, self.up = (low + high) / 2, min(1e8, max(1e-8, room / max(1, self.height())))
+            self.keep_near()
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        colour = self.palette().color
+        ink, ground = colour(QPalette.ColorRole.Text), colour(QPalette.ColorRole.Base)
+        soft = blend(ground, ink, .62)
+        whole = QRectF(self.rect()).adjusted(.5, .5, -.5, -.5)
+        round_ = QPainterPath()
+        round_.addRoundedRect(whole, 8, 8)
+        p.fillPath(round_, ground)
+        p.setClipPath(round_)
+        a, u = self.scale()
+        left, right = self.x_at(0), self.x_at(self.width())
+        low, high = self.y - u * self.height() / 2, self.y + u * self.height() / 2
+        small = QFont(self.font())
+        small.setPointSizeF(max(7.5, small.pointSizeF() - 1.5))
+        p.setFont(small)
+        measure = QFontMetricsF(small)
+        zero = self.place(0, 0)
+        texts = []
+        for across in (True, False):
+            step, marks = sums.ticks(left, right, self.width() / 90) if across else sums.ticks(low, high, self.height() / 60)
+            for v in marks:
+                spot = self.place(v, 0).x() if across else self.place(0, v).y()
+                main = abs(v) < step / 2
+                p.setPen(QPen(blend(ground, ink, .55 if main else .11), 1.3 if main else 1))
+                p.drawLine(QPointF(spot, 0), QPointF(spot, self.height())) if across else p.drawLine(QPointF(0, spot), QPointF(self.width(), spot))
+                if main:
+                    continue
+                text = self.page.number(v, step)
+                wide = measure.horizontalAdvance(text)
+                if across and wide / 2 < spot < self.width() - wide / 2:
+                    texts.append((QRectF(spot - wide / 2 - 2, min(max(zero.y() + 2, 2), self.height() - measure.height() - 2), wide + 4, measure.height()), text))
+                elif not across and measure.height() / 2 < spot < self.height() - measure.height() / 2:
+                    texts.append((QRectF(min(max(zero.x() - wide - 8, 3), self.width() - wide - 6), spot - measure.height() / 2, wide + 4, measure.height()), text))
+        curves = list(self.page.curves())
+        if self.drawn is None:
+            self.drawn = []
+            for _colour, _name, y in curves:
+                path = QPainterPath()
+                for line in sums.lines(y, left, right, min(self.width(), 1600), high - low):
+                    path.moveTo(self.place(*line[0]))
+                    for point in line[1:]:
+                        path.lineTo(self.place(*point))
+                    if len(line) == 1:
+                        path.addEllipse(self.place(*line[0]), .5, .5)
+                self.drawn.append(path)
+        for (tint, _name, _y), path in zip(curves, self.drawn):
+            p.setPen(QPen(QColor(tint), 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawPath(path)
+        for box, text in texts:                 # over the curves, on a bit of the background
+            veil = QColor(ground)
+            veil.setAlpha(205)
+            p.fillRect(box, veil)
+            p.setPen(soft)
+            p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+        if self.at is not None and curves:
+            self.read_out(p, curves, measure, ink, ground, soft)
+        p.setClipping(False)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.setPen(QPen(colour(QPalette.ColorRole.Highlight), 2) if self.hasFocus() else QPen(blend(ground, ink, .2), 1))
+        p.drawRoundedRect(whole, 8, 8)
+
+    def values(self, curves):
+        step = self.scale()[0]
+        x = round(self.x_at(self.at) / step) * step
+        x = float(f"{x:.{max(1, 2 + math.floor(math.log10(max(abs(x), step) / step)))}g}") if abs(x) > step / 2 else 0.0
+        return x, [(tint, name, y(x)) for tint, name, y in curves]
+
+    def read_out(self, p, curves, measure, ink, ground, soft):
+        x, found = self.values(curves)
+        spot = self.place(x, 0).x()
+        p.setPen(QPen(soft, 1, Qt.PenStyle.DashLine))
+        p.drawLine(QPointF(spot, 0), QPointF(spot, self.height()))
+        texts = [(None, f"x = {self.page.exact(x)}")]
+        for tint, name, y in found:
+            texts.append((tint, f"{name} = {_('no value') if math.isnan(y) else self.page.exact(y)}"))
+            if not math.isnan(y):
+                p.setPen(QPen(ground, 2))
+                p.setBrush(QColor(tint))
+                p.drawEllipse(self.place(x, y), 5, 5)
+        wide, high = max(measure.horizontalAdvance(text) for _tint, text in texts) + 34, (measure.height() + 3) * len(texts) + 12
+        box = QRectF(spot + 14 if spot + 14 + wide < self.width() - 4 else spot - 14 - wide, 10, wide, high)
+        p.setPen(QPen(blend(ground, ink, .25), 1))
+        p.setBrush(ground)
+        p.drawRoundedRect(box, 6, 6)
+        for i, (tint, text) in enumerate(texts):
+            top = box.y() + 6 + i * (measure.height() + 3)
+            if tint:
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(tint))
+                p.drawEllipse(QPointF(box.x() + 13, top + measure.height() / 2), 4, 4)
+            p.setPen(ink)
+            p.drawText(QRectF(box.x() + 24, top, wide, measure.height()), Qt.AlignmentFlag.AlignVCenter, text)
+        self.setAccessibleDescription(", ".join(text for _tint, text in texts))
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.held = event.position()
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+
+    def mouseMoveEvent(self, event):
+        now = event.position()
+        if self.held is not None:
+            a, u = self.scale()
+            self.x -= (now.x() - self.held.x()) * a
+            self.y += (now.y() - self.held.y()) * u
+            self.held = now
+            self.keep_near()
+        self.at = now.x()
+        self.update()
+
+    def mouseReleaseEvent(self, _event):
+        self.held = None
+        self.unsetCursor()
+
+    def mouseDoubleClickEvent(self, event):
+        self.zoom(.5, event.position())
+
+    def leaveEvent(self, _event):
+        self.at = None
+        self.update()
+
+    def wheelEvent(self, event):
+        turn = event.angleDelta().y() or event.pixelDelta().y()
+        self.zoom(.999 ** max(-600, min(600, turn)), event.position())
+        event.accept()
+
+    def resizeEvent(self, event):
+        if event.oldSize().width() > 0 and self.drawn is None and not (self.x or self.y):
+            self.across = 0.0
+        self.changed()
+
+    def keyPressEvent(self, event):
+        a, u = self.scale()
+        key, shift = event.key(), event.modifiers() & Qt.KeyboardModifier.ShiftModifier
+        way = {Qt.Key.Key_Left: (-1, 0), Qt.Key.Key_Right: (1, 0), Qt.Key.Key_Up: (0, 1), Qt.Key.Key_Down: (0, -1)}.get(key)
+        if way and shift and way[0]:            # read the curve without a mouse
+            self.at = min(self.width(), max(0, (self.width() / 2 if self.at is None else self.at) + way[0] * 5))
+            self.update()
+        elif way:
+            self.x += way[0] * a * 40
+            self.y += way[1] * u * 40
+            self.keep_near()
+        elif event.text() in ("+", "="):
+            self.zoom(.8)
+        elif event.text() in ("-", "−"):
+            self.zoom(1.25)
+        elif key == Qt.Key.Key_Home:
+            self.home()
+        else:
+            super().keyPressEvent(event)
+
+
+class Dot(QAbstractButton):
+    """The colour of a curve. Press it to hide the curve."""
+
+    def __init__(self, n):
+        super().__init__(checkable=True, checked=True)
+        self.n = n
+        self.setFixedSize(28, 28)
+        self.setAccessibleName(_("Show this curve"))
+        self.setToolTip(_("Show this curve"))
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        tint = QColor(CURVES[self.palette().color(QPalette.ColorRole.Base).lightness() < 128][self.n])
+        p.setPen(QPen(self.palette().color(QPalette.ColorRole.WindowText) if self.hasFocus() else tint, 2))
+        p.setBrush(tint if self.isChecked() else Qt.BrushStyle.NoBrush)
+        p.drawEllipse(QRectF(6, 6, 16, 16))
+
+
+class Function:
+    """One line in the list of curves."""
+
+    def __init__(self, page, n, text=""):
+        self.page, self.n, self.y, self.wrong = page, n, None, None
+        self.whole = QWidget()
+        column = QVBoxLayout(self.whole)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(2)
+        line = QHBoxLayout()
+        line.setSpacing(4)
+        self.dot = Dot(n)
+        self.dot.toggled.connect(page.plot.changed)
+        self.text = Typed(_("Function {n}").format(n=n + 1), 11, frame=True)
+        self.text.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.text.setPlaceholderText(_("for example {sum}").format(sum="x² − 2"))
+        self.text.textChanged.connect(self.read)
+        self.text.equals.connect(self.explain)
+        self.text.cleared.connect(self.text.clear)
+        self.text.editingFinished.connect(self.explain)
+        away = QToolButton(text="✕", autoRaise=True)
+        away.setAccessibleName(_("Remove this function"))
+        away.setToolTip(_("Remove this function"))
+        away.clicked.connect(lambda: page.remove(self))
+        line.addWidget(self.dot)
+        line.addWidget(QLabel(self.name() + " ="))
+        line.addWidget(self.text, 1)
+        line.addWidget(away)
+        self.problem = words("")
+        self.problem.setContentsMargins(32, 0, 0, 0)
+        self.problem.hide()
+        column.addLayout(line)
+        column.addWidget(self.problem)
+        self.text.setText(text)
+
+    def name(self):
+        return "y" + "₁₂₃₄₅₆"[self.n]
+
+    def read(self):
+        self.y = self.wrong = None
+        try:
+            if self.text.text().strip():
+                self.y = sums.curve(self.text.text(), self.page.style, self.page.angle_box.currentData())
+        except Problem as problem:
+            self.wrong = problem
+        if not self.wrong:
+            self.explain()
+        self.page.plot.changed()
+
+    def explain(self):
+        """Only when someone has stopped typing: until then, everything looks wrong."""
+        said = tell(self.wrong) if self.wrong else ""
+        self.problem.setText(said)
+        self.problem.setVisible(bool(said))
+        self.text.setAccessibleDescription(said)
+
+
+class Graphing(QWidget):
+    can_paste = False
+
+    def __init__(self, window):
+        super().__init__()
+        self.style, self.functions = window.style_, []
+        self.angle_box = QComboBox()
+        self.angle_box.setAccessibleName(_("Angles"))
+        for key, title in Scientific.ANGLES[:2]:
+            self.angle_box.addItem(_(title), key)
+        self.angle_box.setCurrentIndex(self.angle_box.findData("radians"))
+        self.angle_box.currentIndexChanged.connect(lambda: [f.read() for f in self.functions])
+        self.plot = Plot(self)
+        self.more = QPushButton(_("Add a function"))
+        self.more.clicked.connect(lambda: self.add().text.setFocus())
+        self.list = QVBoxLayout()
+        self.list.setSpacing(6)
+        inside = QWidget()
+        column = QVBoxLayout(inside)
+        column.setContentsMargins(0, 0, 4, 0)
+        column.addLayout(self.list)
+        column.addWidget(self.more)
+        column.addWidget(self.angle_box)
+        column.addWidget(quiet(words("Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values.")))
+        column.addStretch()
+        self.scroll = QScrollArea(widgetResizable=True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setWidget(inside)
+        tools, _keys = small_row(("+", "in"), ("−", "out"), ("↕", "fit"), ("⌂", "home"), press=self.press)
+        tools.addStretch()
+        for key in _keys.values():
+            key.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        right = QVBoxLayout()
+        right.addWidget(self.plot, 1)
+        right.addLayout(tools)
+        self.whole = QBoxLayout(QBoxLayout.Direction.RightToLeft, self)
+        self.whole.setContentsMargins(10, 2, 10, 8)
+        self.whole.setSpacing(10)
+        self.whole.addLayout(right, 5)
+        self.whole.addWidget(self.scroll, 3)
+        try:
+            texts = [str(t)[:sums.LONGEST] for t in json.loads(settings().value("curves") or "[]")][:6]
+        except (ValueError, TypeError):
+            texts = []
+        for text in texts or [""]:
+            self.add(text)
+
+    def setFocus(self):
+        # With a focus proxy, the Tab key would jump over everything made before it.
+        self.functions[0].text.setFocus()
+
+    def resizeEvent(self, _event):
+        self.whole.setDirection(QBoxLayout.Direction.RightToLeft if self.width() >= WIDE else QBoxLayout.Direction.TopToBottom)
+
+    def press(self, what):
+        {"in": lambda: self.plot.zoom(.7), "out": lambda: self.plot.zoom(1 / .7), "fit": self.plot.fit, "home": self.plot.home}[what]()
+
+    def add(self, text=""):
+        used = {f.n for f in self.functions}
+        new = Function(self, next(n for n in range(6) if n not in used), text)
+        self.functions.append(new)
+        self.list.addWidget(new.whole)
+        self.more.setEnabled(len(self.functions) < 6)
+        return new
+
+    def remove(self, function):
+        self.functions.remove(function)
+        function.whole.hide()
+        function.whole.deleteLater()
+        if not self.functions:
+            self.add()
+        self.setFocus()
+        self.more.setEnabled(True)
+        self.plot.changed()
+
+    def curves(self):
+        tints = CURVES[self.palette().color(QPalette.ColorRole.Base).lightness() < 128]
+        return [(tints[f.n], f.name(), f.y) for f in self.functions if f.y and f.dot.isChecked()]
+
+    def number(self, value, step):
+        """On an axis: only as many digits as it needs."""
+        count = max(1, min(15, 1 + math.floor(math.log10(abs(value)) + 1e-9) - math.floor(math.log10(step) + 1e-9)))
+        return sums.show(Decimal(repr(value)), self.style, count) if 1e-4 <= abs(value) < 1e6 else sums.show(Decimal(repr(value)), self.style, count, powers=True)
+
+    def exact(self, value):
+        return sums.show(Decimal(repr(value)), self.style, 7)
+
+    def leave(self):
+        settings().setValue("curves", json.dumps([f.text.text() for f in self.functions if f.text.text().strip()]))
+
+
+# Dates
+
+def counted(one, many, n):
+    return _(one) if n == 1 else _(many).format(n=n)
+
+
+class Dates(QWidget):
+    can_paste = False
+
+    def __init__(self, _window):
+        super().__init__()
+        self.apart, self.add = QRadioButton(_("Between two dates")), QRadioButton(_("Add to a date, or take away"))
+        self.apart.setChecked(True)
+        self.first, self.second, self.start = self.date_box(_("First date")), self.date_box(_("Second date")), self.date_box(_("Starting date"))
+        self.plus, self.minus = QRadioButton(_("Add this")), QRadioButton(_("Take this away"))
+        self.plus.setChecked(True)
+        self.years, self.months, self.days = (self.count_box(_(name)) for name in ("Years", "Months", "Days"))
+        one, two = QWidget(), QWidget()
+        lines = QGridLayout(one)
+        self.field(lines, 0, _("First date"), self.first)
+        self.field(lines, 1, _("Second date"), self.second)
+        lines.setRowStretch(4, 1)
+        lines = QGridLayout(two)
+        self.field(lines, 0, _("Starting date"), self.start)
+        ways = QHBoxLayout()
+        ways.setSpacing(20)
+        ways.addWidget(self.plus)
+        ways.addWidget(self.minus)
+        ways.addStretch()
+        lines.addLayout(ways, 2, 0)
+        boxes = QHBoxLayout()
+        for title, box in (("Years", self.years), ("Months", self.months), ("Days", self.days)):
+            column = QVBoxLayout()
+            column.addWidget(QLabel(_(title)))
+            column.addWidget(box)
+            boxes.addLayout(column, 1)
+        lines.addLayout(boxes, 3, 0)
+        for grid in (one.layout(), two.layout()):
+            grid.setContentsMargins(0, 0, 0, 0)
+            grid.setVerticalSpacing(8)
+        self.parts = QStackedWidget()
+        self.parts.addWidget(one)
+        self.parts.addWidget(two)
+        self.parts.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        self.answer, self.more = heading("", 16), quiet(words(""))
+        for label in (self.answer, self.more):
+            label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(20, 10, 20, 20)
+        whole.setSpacing(10)
+        ways = QVBoxLayout()                    # their own group, apart from Add and Take away
+        kind = QWidget()
+        kind.setLayout(ways)
+        ways.setContentsMargins(0, 0, 0, 4)
+        ways.addWidget(self.apart)
+        ways.addWidget(self.add)
+        whole.addWidget(kind)
+        whole.addWidget(self.parts)
+        whole.addSpacing(8)
+        whole.addWidget(self.answer)
+        whole.addWidget(self.more)
+        whole.addStretch()
+        for button in (self.apart, self.plus):
+            button.toggled.connect(self.refresh)
+        for box in (self.years, self.months, self.days):
+            box.valueChanged.connect(self.refresh)
+        self.refresh()
+
+    def setFocus(self):
+        # Not a focus proxy: the Tab key would jump over the choice at the top.
+        (self.start if self.add.isChecked() else self.first).setFocus()
+
+    def date_box(self, name):
+        box = QDateEdit(QDate.currentDate(), calendarPopup=True)
+        form = QLocale().dateFormat(QLocale.FormatType.ShortFormat)
+        box.setDisplayFormat(form if "yyyy" in form else form.replace("yy", "yyyy"))
+        box.setDateRange(QDate(1583, 1, 1), QDate(9999, 12, 31))        # today's calendar begins there
+        box.setAccessibleName(name)
+        box.dateChanged.connect(self.refresh)
+        return box
+
+    def count_box(self, name):
+        box = QSpinBox(maximum=99999)
+        box.setAccessibleName(name)
+        return box
+
+    def field(self, grid, row, title, box):
+        line = QVBoxLayout()
+        line.setSpacing(3)
+        line.addWidget(QLabel(title))
+        line.addWidget(box)
+        grid.addLayout(line, row, 0)
+
+    @staticmethod
+    def long(day):
+        return QLocale().toString(QDate(day.year, day.month, day.day), QLocale.FormatType.LongFormat)
+
+    def refresh(self):
+        if not hasattr(self, "answer"):
+            return
+        if self.apart.isChecked():
+            self.parts.setCurrentIndex(0)
+            years, months, weeks, days, total = sums.between(self.first.date().toPyDate(), self.second.date().toPyDate())
+            parts = [text for n, text in ((years, counted("1 year", "{n} years", years)), (months, counted("1 month", "{n} months", months)),
+                                          (weeks, counted("1 week", "{n} weeks", weeks)), (days, counted("1 day", "{n} days", days))) if n]
+            self.answer.setText(", ".join(parts) or _("The same day"))
+            self.more.setText(counted("1 day", "{n} days", total if total == 1 else sums.show(Decimal(total), style())) if total else "")
+            self.more.setVisible(total > 0 and len(parts) > 1 or years + months + weeks > 0)
+        else:
+            self.parts.setCurrentIndex(1)
+            way = 1 if self.plus.isChecked() else -1
+            try:
+                day = sums.moved(self.start.date().toPyDate(), way * self.years.value(), way * self.months.value(), way * self.days.value())
+                self.answer.setText(self.long(day))
+                self.more.hide()
+            except Problem as problem:
+                self.answer.setText(tell(problem))
+        self.answer.setAccessibleName(self.answer.text())
+
+
+# Units and currencies
+
+class Converter(QWidget):
+    can_paste = True
+    news = pyqtSignal(object)
+
+    def __init__(self, window, group):
+        super().__init__()
+        self.main, self.group, self.style, self.rates, self.busy, self.typed = window, group, window.style_, None, False, 0
+        self.fields, self.boxes = [], []
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(10, 2, 10, 8)
+        whole.setSpacing(4)
+        for i, name in enumerate((_("From"), _("To"))):
+            field = Typed(name, 22)
+            field.setAlignment(Qt.AlignmentFlag.AlignLeft)
+            field.textEdited.connect(lambda _text, i=i: self.work_out(i))
+            field.cleared.connect(self.clear)
+            field.equals.connect(lambda i=i: self.finish(i))
+            field.installEventFilter(self)
+            box = QComboBox()
+            box.setAccessibleName(_("Unit") if group != "currency" else _("Currency"))
+            box.setMinimumContentsLength(10)
+            box.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            box.currentIndexChanged.connect(self.changed)
+            self.fields.append(field)
+            self.boxes.append(box)
+            whole.addWidget(field)
+            whole.addWidget(box)
+            if not i:
+                swap = Key("⇅", _("Swap"), "small", 13)
+                swap.clicked.connect(self.swap)
+                swap.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+                whole.addWidget(swap)
+        self.also = quiet(words(""))
+        whole.addWidget(self.also)
+        if group == "currency":
+            self.day = quiet(words(""))
+            self.again = QPushButton(_("Get new rates"))
+            self.again.clicked.connect(self.fetch)
+            line = QHBoxLayout()
+            line.addWidget(self.day, 1)
+            line.addWidget(self.again)
+            whole.addLayout(line)
+            self.news.connect(self.arrived)
+            self.patience = QTimer(self, singleShot=True, interval=30000)       # an answer can also come drop by drop, for ever
+            self.patience.timeout.connect(lambda: self.arrived(Problem("The exchange rates couldn't be fetched")))
+        pad = Pad([
+            [*numbers("7", "8", "9"), ("CE", "CE", "sign")],
+            [*numbers("4", "5", "6"), ("⌫", "⌫", "sign")],
+            [*numbers("1", "2", "3"), ("±", "±", "sign")],
+            [("00", "00", "number"), *numbers("0"), (self.style.point, self.style.point, "number"), ("=", "=", "main")],
+        ], self.press, 14)
+        whole.addWidget(pad, 1)
+        self.fields[0].setText("1")
+        self.setFocusProxy(self.fields[0])
+        if group == "currency":
+            self.rates = sums.kept_rates()
+            self.fill_currencies()
+            if not self.rates or not 0 <= time.time() - self.rates.fetched < 4 * 3600:
+                self.fetch()
+        else:
+            _title, first, second, units = sums.CONVERTERS[group]
+            self.fill([(f"{_(u.name)} – {u.symbol}", u.symbol) for u in units.values()], first, second)
+
+    def eventFilter(self, field, event):
+        if event.type() == QEvent.Type.FocusIn and field in self.fields:
+            self.typed_in = self.fields.index(field)
+            QTimer.singleShot(0, field.selectAll)
+        return False
+
+    def fill(self, choices, first, second):
+        self.busy = True
+        codes = [code for _name, code in choices]
+        for i, (box, start) in enumerate(zip(self.boxes, (first, second))):
+            now = box.currentData() or settings().value(f"{self.group}{i}")
+            box.clear()
+            for name, code in choices:
+                box.addItem(name, code)
+            box.setCurrentIndex(codes.index(now if now in codes else start if start in codes else codes[i]))
+        self.busy = False
+        self.work_out(self.typed)
+
+    def fill_currencies(self):
+        if self.rates:
+            import gettext
+            own = gettext.translation("iso_4217", fallback=True)        # the system knows their names in every language
+            if not translation.info():
+                own = gettext.NullTranslations()
+            here = QLocale().currencySymbol(QLocale.CurrencySymbolFormat.CurrencyIsoCode)
+            here = here if here in self.rates.rates else "EUR"
+            names = [(f"{code} – {own.gettext(sums.CURRENCIES.get(code, code))}", code) for code in sorted(self.rates.rates)]
+            self.fill(names, here, "USD" if here != "USD" else "EUR")
+            day = QDate(self.rates.day.year, self.rates.day.month, self.rates.day.day)
+            self.day.setText(_("Rates of the European Central Bank, {date}").format(date=QLocale().toString(day, QLocale.FormatType.LongFormat)))
+        else:
+            self.day.setText(_("There are no exchange rates yet. They come from the internet."))
+        for part in (*self.fields, *self.boxes):
+            part.setEnabled(bool(self.rates))
+
+    def fetch(self):
+        """In the background. If the window is closed meanwhile, nobody waits for it."""
+        self.again.setEnabled(False)
+        self.day.setText(_("Getting the exchange rates…"))
+        self.patience.start()
+
+        def work():
+            try:
+                found = sums.fetch_rates()
+                sums.keep_rates(found)
+            except Problem as problem:
+                found = problem
+            try:
+                self.news.emit(found)
+            except RuntimeError:
+                pass                            # the window is gone
+        threading.Thread(target=work, daemon=True).start()
+
+    def arrived(self, found):
+        self.patience.stop()
+        self.again.setEnabled(True)
+        if isinstance(found, sums.Rates):
+            self.rates = found
+            had_focus = self.isVisible() and QApplication.focusWidget() in (None, self, self.again)
+            self.fill_currencies()
+            if had_focus:
+                self.fields[0].setFocus()
+        else:
+            self.fill_currencies()
+            old = _("These are older rates.") if self.rates else _("Check that you're connected to the internet, and press Get new rates.")
+            self.day.setText(f"{tell(found)}. {self.day.text() if self.rates else ''} {old}".replace("  ", " "))
+
+    def convert(self, value, old, new):
+        return sums.exchange(self.rates, value, old, new) if self.group == "currency" else sums.convert(self.group, value, old, new)
+
+    def shown(self, value):
+        if self.group == "currency" and abs(value) >= Decimal("0.1"):
+            value = value.quantize(Decimal("0.01"), "ROUND_HALF_UP") if abs(value) < Decimal("1e20") else value
+            text = sums.show(value, self.style, 24)
+            whole, point, part = text.partition(self.style.point)
+            return text if "E" in text else f"{whole}{self.style.point}{part.ljust(2, '0')}"
+        return sums.show(value, self.style, 5 if self.group == "currency" else 12)
+
+    def work_out(self, i):
+        """What was typed in one line gives the other."""
+        self.typed = i
+        if self.busy or self.group == "currency" and not self.rates:
+            return
+        old, new = self.boxes[i].currentData(), self.boxes[1 - i].currentData()
+        try:
+            text = self.fields[i].text().strip()
+            value = sums.evaluate(text, self.style) if text not in ("", "−") else None
+            self.fields[1 - i].setText("" if value is None else self.shown(self.convert(value, old, new)))
+            self.also.setText("" if value is None else self.others(value, old, new))
+        except Problem as problem:
+            self.fields[1 - i].setText("")
+            self.also.setText("" if problem.unfinished else tell(problem))
+        for field in self.fields:
+            if field is not self.fields[i]:
+                field.setCursorPosition(0)
+
+    def others(self, value, old, new):
+        """The same in a few other units, where the number is easy to imagine."""
+        if self.group == "currency":
+            one = sums.show(self.convert(Decimal(1), old, new), self.style, 5)
+            return f"1 {old} = {one} {new}"
+        if self.group in ("temperature", "angle"):
+            choices = [u for u in sums.CONVERTERS[self.group][3] if u not in (old, new)]
+        else:
+            size = {u: abs(self.convert(value, old, u)) for u in sums.CONVERTERS[self.group][3] if u not in (old, new)}
+            choices = sorted((u for u in size if Decimal("0.5") <= size[u] < 5000), key=lambda u: abs(size[u].log10() - 1))[:3]
+        return _("Also: {values}").format(values=", ".join(f"{sums.show(self.convert(value, old, u), self.style, 5)} {u}" for u in choices)) if choices else ""
+
+    def changed(self):
+        if not self.busy:
+            for i, box in enumerate(self.boxes):
+                settings().setValue(f"{self.group}{i}", box.currentData())
+            self.work_out(self.typed)
+
+    def swap(self):
+        self.busy = True
+        first, second = (box.currentIndex() for box in self.boxes)
+        self.boxes[0].setCurrentIndex(second)
+        self.boxes[1].setCurrentIndex(first)
+        self.busy = False
+        self.changed()
+
+    def field(self):
+        return self.fields[getattr(self, "typed_in", 0)]
+
+    def finish(self, i):
+        """= turns a sum such as 3×25 into its answer."""
+        try:
+            self.fields[i].setText(sums.show(sums.evaluate(self.fields[i].text(), self.style), self.style, 16))
+        except Problem as problem:
+            self.also.setText(tell(problem))
+
+    def clear(self):
+        self.field().clear()
+        self.work_out(self.fields.index(self.field()))
+
+    def press(self, what):
+        field = self.field()
+        if not field.isEnabled():
+            return
+        if what == "CE":
+            self.clear()
+        elif what == "=":
+            self.finish(self.fields.index(field))
+        else:
+            if what == "⌫":
+                field.deselect() if field.selectedText() == field.text() else None
+                field.backspace()
+            elif what == "±":
+                field.setText(field.text()[1:] if field.text().startswith("−") else "−" + field.text())
+            else:
+                field.insert(what)
+            self.work_out(self.fields.index(field))
+
+    def paste(self):
+        self.field().paste()
+
+    def keyPressEvent(self, event):
+        if event.matches(QKeySequence.StandardKey.Copy):
+            QApplication.clipboard().setText(self.fields[1 - self.typed].text().replace(self.style.group, "").replace("−", "-"))
+        elif event.text().strip() and event.text().isprintable() and self.field().isEnabled() and not self.field().hasFocus():
+            self.press(event.text().translate(Typed.PRETTY))
+        else:
+            super().keyPressEvent(event)
+
+
+# The window
+
+class Roomy(QStyledItemDelegate):
+    """A little more room for each sum. With a √ from another font, two lines didn't quite fit, and the result was left out."""
+
+    def sizeHint(self, option, index):
+        return super().sizeHint(option, index) + QSize(0, 8)
+
+
+class Memories(QWidget):
+    """The history, and the numbers kept in the memory."""
+
+    def __init__(self, window):
+        super().__init__()
+        self.main = window
+        self.history, self.memory = QListWidget(), QListWidget()
+        self.stack = QStackedWidget()
+        line = QHBoxLayout()
+        self.tabs = []
+        for i, (title, part) in enumerate(((_("History"), self.history), (_("In memory"), self.memory))):
+            tab = Key(title, title, "small", 11)
+            tab.setCheckable(True)
+            tab.setAutoExclusive(True)
+            tab.clicked.connect(lambda _on, i=i: self.show_tab(i))
+            line.addWidget(tab)
+            self.tabs.append(tab)
+            part.setAccessibleName(title)
+            part.setWordWrap(True)
+            part.setItemDelegate(Roomy(part))
+            part.setFrameShape(QFrame.Shape.NoFrame)
+            part.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            see_through(part)
+            part.itemClicked.connect(self.take)
+            part.itemActivated.connect(self.take)
+            self.stack.addWidget(part)
+        self.nothing = quiet(words(""))
+        self.nothing.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.stack.addWidget(self.nothing)
+        self.forget = QPushButton(_("Clear"))
+        self.forget.setAutoDefault(False)
+        self.forget.clicked.connect(self.clear)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(4, 0, 4, 6)
+        whole.addLayout(line)
+        whole.addWidget(self.stack, 1)
+        whole.addWidget(self.forget, 0, Qt.AlignmentFlag.AlignRight)
+        self.show_tab(0)
+
+    def show_tab(self, i):
+        self.tab = i
+        self.tabs[i].setChecked(True)
+        self.refresh()
+
+    def refresh(self):
+        history = self.main.history.get(self.main.mode, [])
+        for part, lines in ((self.history, [(text, value) for text, value in reversed(history)]), (self.memory, [("", v) for v in self.main.memory])):
+            part.clear()
+            for text, value in lines:
+                item = QListWidgetItem(f"{text}\n{self.main.shown(value)}".strip())
+                item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                item.setData(Qt.ItemDataRole.UserRole, (text, value))
+                part.addItem(item)
+        now = (self.history, self.memory)[self.tab]
+        if now.count():
+            self.stack.setCurrentWidget(now)
+        else:
+            self.nothing.setText(_("Your sums will be listed here.") if not self.tab else _("Nothing in the memory. MS keeps a number here."))
+            self.stack.setCurrentWidget(self.nothing)
+        self.forget.setEnabled(bool(now.count()))
+
+    def take(self, item):
+        text, value = item.data(Qt.ItemDataRole.UserRole)
+        self.main.show_history(False)
+        self.main.page.recall(value, text)
+        self.main.page.setFocus()
+
+    def clear(self):
+        (self.main.memory if self.tab else self.main.history[self.main.mode]).clear()
+        self.main.memory_changed()
+
+
+class Calculator(QWidget):
+    def __init__(self, mode=None):
+        super().__init__()
+        self.setWindowTitle(_("Calculator"))
+        self.style_, self.pages, self.memory, self.mode, self.page, self.peeking = style(), {}, [], None, None, False
+        self.history = {mode: [] for mode in WITH_HISTORY}
+        self.titles = dict(MODES) | {"currency": "Currency"} | {key: found[0] for key, found in sums.CONVERTERS.items()}
+        self.menu_button = Key("", "", "small", 13)
+        font = self.menu_button.font()
+        font.setWeight(QFont.Weight.DemiBold)
+        self.menu_button.setFont(font)
+        self.menu_button.setToolTip(_("Choose another calculator"))
+        self.fill_menu()
+        self.history_button = Key(_("History"), _("History"), "small", 10)
+        self.history_button.setCheckable(True)
+        for button in (self.menu_button, self.history_button):
+            button.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.history_button.setToolTip(_("Earlier sums, and the memory") + " (Ctrl+H)")
+        self.history_button.clicked.connect(self.show_history)
+        top = QHBoxLayout()
+        top.setContentsMargins(6, 6, 6, 0)
+        top.addWidget(self.menu_button)
+        top.addStretch()
+        top.addWidget(self.history_button)
+        self.stack = QStackedWidget()
+        self.memories = Memories(self)
+        self.side = QVBoxLayout()
+        self.side.addWidget(self.memories)
+        self.middle = QHBoxLayout()
+        self.middle.setSpacing(0)
+        self.middle.addWidget(self.stack, 5)
+        self.middle.addLayout(self.side, 3)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.setSpacing(4)
+        whole.addLayout(top)
+        whole.addLayout(self.middle, 1)
+        self.go(mode if mode in self.titles else chosen("mode", self.titles, "standard"))
+
+    def fill_menu(self):
+        menu, group = QMenu(self), QActionGroup(self)
+        self.actions_ = {}
+        for section, keys in ((_("Calculator"), [key for key, _title in MODES]), (_("Converter"), ["currency", *sums.CONVERTERS])):
+            title = menu.addAction(section)
+            title.setEnabled(False)
+            bold = title.font()
+            bold.setBold(True)
+            title.setFont(bold)
+            for key in keys:
+                action = menu.addAction(_(self.titles[key]), lambda key=key: self.go(key))
+                action.setCheckable(True)
+                group.addAction(action)
+                self.actions_[key] = action
+            if keys[0] != "currency":
+                for n, key in enumerate(keys, 1):
+                    self.actions_[key].setShortcut(QKeySequence(f"Alt+{n}"))
+                    self.actions_[key].setShortcutVisibleInContextMenu(True)
+                    self.addAction(self.actions_[key])
+                menu.addSeparator()
+        self.menu_button.clicked.connect(lambda: menu.exec(self.menu_button.mapToGlobal(self.menu_button.rect().bottomLeft())))
+        self.menu = menu
+
+    @staticmethod
+    def kind(mode):
+        return "wide" if mode == "graphing" else "narrow"
+
+    def go(self, mode):
+        """Each part is only made when it's first needed, so the calculator opens fast."""
+        if self.mode and self.kind(self.mode) != self.kind(mode) and not self.isMaximized():
+            settings().setValue("size-" + self.kind(self.mode), self.size())
+        fresh = not self.mode or self.kind(self.mode) != self.kind(mode)
+        if self.mode in WITH_HISTORY and self.peeking:
+            self.show_history(False)
+        self.mode = mode
+        if mode not in self.pages:
+            made = {"standard": Standard, "scientific": Scientific, "graphing": Graphing, "programmer": Programmer, "date": Dates}.get(mode)
+            self.pages[mode] = made(self) if made else Converter(self, mode)
+            self.stack.addWidget(self.pages[mode])
+        self.page = self.pages[mode]
+        self.stack.setCurrentWidget(self.page)
+        self.menu_button.setText("☰  " + _(self.titles[mode]))
+        self.menu_button.updateGeometry()
+        self.menu_button.setAccessibleName(f"{_('Choose another calculator')}: {_(self.titles[mode])}")
+        self.actions_[mode].setChecked(True)
+        settings().setValue("mode", mode)
+        if fresh and not self.isMaximized():
+            size = settings().value("size-" + self.kind(mode))
+            self.resize(size if isinstance(size, QSize) and size.isValid() else QSize(940, 620) if mode == "graphing" else QSize(360, 600))
+        self.arrange()
+        self.memory_changed()
+        self.page.setFocus()
+
+    def arrange(self):
+        """The history is beside the keys, or in their place when there's no room."""
+        has = self.mode in WITH_HISTORY
+        wide = has and self.width() >= WIDE
+        self.middle.setStretch(1, 3 if wide else 0)
+        self.history_button.setVisible(has and not wide)
+        if wide or not has:
+            self.peeking = False
+        if wide and self.memories.parent() is not self:
+            self.side.addWidget(self.memories)
+        if has and not wide:
+            if self.memories.parent() is not self.page.lower:
+                self.page.lower.addWidget(self.memories)
+            self.page.lower.setCurrentIndex(int(self.peeking))
+        elif has:
+            self.page.lower.setCurrentIndex(0)
+            self.memories.show()
+        else:
+            self.memories.hide()
+        self.history_button.setChecked(self.peeking)
+
+    def show_history(self, on):
+        self.peeking = on and self.width() < WIDE
+        self.arrange()
+        if self.peeking:
+            self.memories.refresh()
+            (self.memories.stack.currentWidget() if self.memories.stack.currentIndex() < 2 else self.history_button).setFocus()
+        else:
+            self.page.setFocus()
+
+    def shown(self, value):
+        if self.mode == "programmer":
+            return sums.in_base(sums.fit(int(value), self.page.bits), sums.BASES[self.page.base], self.page.bits, self.style_)
+        return sums.show(value, self.style_, 16 if self.mode == "standard" else 32)
+
+    def history_changed(self):
+        del self.history[self.mode][:-200]
+        self.memories.refresh()
+
+    def memory_changed(self):
+        for page in self.pages.values():
+            for what in ["MC", "MR"]:
+                if what in getattr(page, "memory_keys", {}):
+                    page.memory_keys[what].setEnabled(bool(self.memory))
+        self.memories.refresh()
+
+    def resizeEvent(self, _event):
+        if self.mode:
+            self.arrange()
+
+    def keyPressEvent(self, event):
+        if self.mode in WITH_HISTORY and event.key() == Qt.Key.Key_H and event.modifiers() == Qt.KeyboardModifier.ControlModifier:
+            self.show_history(not self.peeking)
+        else:
+            super().keyPressEvent(event)
+
+    def closeEvent(self, event):
+        if "graphing" in self.pages:
+            self.pages["graphing"].leave()
+        if not self.isMaximized():
+            settings().setValue("size-" + self.kind(self.mode), self.size())
+        event.accept()
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setApplicationName(_("Calculator"))
+    app.setDesktopFileName("vatayana-calculator")
+    app.setWindowIcon(QIcon.fromTheme("accessories-calculator"))
+    window = Calculator(sys.argv[1] if len(sys.argv) > 1 else None)
+    window.show()
+    sys.exit(app.exec())

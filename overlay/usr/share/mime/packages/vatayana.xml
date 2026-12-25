@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Files from Windows that nothing here can open. vatayana-open-link explains them.
+     It only opens the general type at the top, and each file is one of those. An app that opens the exact type is always
+     asked before one for a general type, so whatever is installed later wins by itself. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-vatayana-only-windows">
+    <comment>File for a Windows app</comment>
+  </mime-type>
+  <mime-type type="application/onenote">
+    <comment>OneNote notes</comment>
+    <sub-class-of type="application/x-vatayana-only-windows"/>
+    <generic-icon name="x-office-document"/>
+    <glob pattern="*.one"/>
+  </mime-type>
+  <mime-type type="application/vnd.ms-outlook">
+    <comment>Outlook message</comment>
+    <sub-class-of type="application/x-ole-storage"/>
+    <sub-class-of type="application/x-vatayana-only-windows"/>
+    <generic-icon name="x-office-document"/>
+    <glob pattern="*.msg"/>
+  </mime-type>
+  <mime-type type="application/vnd.ms-access">
+    <sub-class-of type="application/x-vatayana-only-windows"/>
+    <glob pattern="*.accdb"/>
+  </mime-type>
+  <mime-type type="application/vnd.ms-htmlhelp">
+    <sub-class-of type="application/x-vatayana-only-windows"/>
+  </mime-type>
+</mime-info>

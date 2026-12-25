@@ -87,11 +87,15 @@ Item {
 
         property date now: new Date()
         Timer { interval: 1000; running: true; repeat: true; onTriggered: cover.now = new Date() }
-        layer.enabled: true
-        layer.effect: DropShadow { radius: 14; samples: 29; color: "#80000000"; verticalOffset: 1 }
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.13
+            y: Math.round(parent.height * 0.13) - padding
+            // The shadow is only as big as the words, and made again only when they change. Over the whole screen, it
+            // took most of the time for each picture.
+            padding: 30
+            width: Math.ceil(implicitWidth); height: Math.ceil(implicitHeight)      // whole pixels keep it sharp
+            layer.enabled: true
+            layer.effect: DropShadow { radius: 14; samples: 29; color: "#80000000"; verticalOffset: 1; cached: true }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatTime(cover.now, /ap/i.test(Qt.locale().timeFormat(Locale.ShortFormat)) ? "h:mm ap" : "HH:mm").replace(/[^0-9:]/g, "")

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Lets a phone with KDE Connect reach this computer through the firewall. "Connect your phone" in the Welcome app
+# starts it once, through pkexec, which asks for a password. It takes no input at all.
+# A phone still can't do anything until it's accepted on the screen here.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH LC_ALL=C.UTF-8
+[ "$(id -u)" = 0 ] || { echo "This needs to run as the administrator." >&2; exit 1; }
+ufw allow KDEConnect
+mkdir -p /var/lib/vatayana
+touch /var/lib/vatayana/phone-let-in

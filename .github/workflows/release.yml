@@ -11,40 +11,92 @@ permissions:
 
 concurrency: release
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 350
+    environment: release        # has the key for signing updates, and waits for the owner's approval. See README.md, Updates.
     steps:
-      - uses: actions/checkout@v5
+      # This exact version (5.1.0), so that nobody can put something else in its place.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false        # the build doesn't get the pass to this repository
+
+      - name: Check the key for signing updates
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          said=$(tools/make-update.py check-key 2>&1) || { echo "::error::$(echo "$said" | tr '\n' ' ')"; exit 1; }
+          echo "$said"
+
+      - name: Test updates and going back
+        run: python3 tools/test-update.py
 
       - name: Check that this version is new
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(cat overlay/usr/share/vatayana/version)
-          if gh release view "v$version" >/dev/null 2>&1; then
-            echo "::error::Version $version is already released. Raise the number in overlay/usr/share/vatayana/version first."
+          if ! [[ $version =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then
+            echo "::error::overlay/usr/share/vatayana/version must hold only a number like 2.1."
             exit 1
           fi
+          # A release that was cut off half-way stays behind as a draft, which only the owner can see.
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | "\(.tag_name) \(.draft) \(.id)"')
+          while read -r tag draft id; do
+            [ "$tag" = "v$version" ] || continue
+            if [ "$draft" = false ]; then
+              echo "::error::Version $version is already released. Raise the number in overlay/usr/share/vatayana/version first."
+              exit 1
+            fi
+            echo "Removing an unfinished release of version $version"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done <<< "$releases"
           echo "version=$version" >> "$GITHUB_ENV"
 
       - name: Make room (this needs about 30 GB)
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift \
+            /usr/lib/jvm /usr/lib/google-cloud-sdk /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia* \
+            /usr/share/miniconda /opt/microsoft /opt/google
           sudo docker image prune --all --force >/dev/null
           df -h /
+          free=$(df --output=avail -BG . | tail -1 | tr -dc 0-9)
+          if [ "$free" -lt 28 ]; then
+            echo "::error::GitHub's computer has only $free GB free, and the build needs about 28. Try again later, or remove more in this step."
+            exit 1
+          fi
 
       - name: Build the ISO
         run: |
-          docker build -t vatayana-builder .
-          docker run --rm --cap-add SYS_ADMIN --security-opt apparmor=unconfined -v "$PWD":/vatayana vatayana-builder
+          build() {
+            docker build -t vatayana-builder . &&
+            docker run --rm --cap-add SYS_ADMIN --security-opt apparmor=unconfined -v "$PWD":/vatayana vatayana-builder
+          }
+          # A download can fail for a moment. What was already fetched is kept for the second try.
+          build || { echo "::warning::The first try failed. Trying once more."; sleep 60; build; }
+
+      - name: Sign the update
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          sudo chown -R "$USER" work/update
+          tools/make-update.py sign work/update
 
       - name: Cut it into parts
         run: |
           sudo rm -f work/*.iso
-          sudo chown -R "$USER" vatayana-26.04-amd64.iso work/update
+          sudo chown "$USER" vatayana-26.04-amd64.iso
           tools/make-release.sh vatayana-26.04-amd64.iso work/update release
+          rm vatayana-26.04-amd64.iso
+          # Join them once, as people will, to be sure that it works.
+          sh release/join-on-linux-or-mac.sh
+          rm release/vatayana-*.iso
 
       - name: Put it on the Releases page
         env:
@@ -55,14 +107,35 @@ jobs:
 
           The system is one 6 GB file, cut into parts because GitHub's limit is 2 GB per file.
 
-          1. Download every file whose name has **.part** in it, and the **join** file for your computer, into one folder.
+          1. Download every file whose name has **.part** in it, and the **join** file for your computer, into one folder. You need 13 GB of free space.
           2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`. It joins the parts and checks them.
           3. Write the .iso file to a USB stick of 8 GB or more with [balenaEtcher](https://etcher.balena.io/), then start the computer from it.
 
-          Windows may warn about the .bat file because it came from the internet. You can open it in Notepad to see what it does.
+          Windows may warn about the .bat file because it came from the internet: choose **More info**, then **Run anyway**. You can open it in Notepad to see what it does.
+
+          If Windows blocks it completely, open the folder with the parts, right-click an empty place in it and choose **Open in Terminal**. Then run these two commands:
+
+          ```
+          cmd /c copy /y /b PARTS NAME
+          certutil -hashfile NAME SHA256
+          ```
+
+          The second one must show exactly this, or a part is missing or damaged: `WHOLE`
 
           **Back up first** if the computer has anything on it you want to keep. The README says what has and hasn't been tested.
 
           Already have this version of Vatayana, on Kubuntu 26.04? It fetches the small update file by itself, so there's nothing to download.
           NOTES
-          gh release create "v$version" release/* --target "$GITHUB_SHA" --title "Vatayana $version" --notes-file notes.md
+          name=vatayana-$version.iso
+          parts=$(cd release && echo "$name".part* | sed 's/ / + /g')
+          whole=$(head -1 release/SHA256SUMS | cut -d' ' -f1)
+          sed -i "s/PARTS/$parts/; s/NAME/$name/; s/WHOLE/$whole/" notes.md
+          # If sending the files fails, gh takes the unfinished release away again.
+          for wait in 60 300 0; do
+            if gh release create "v$version" release/* --target "$GITHUB_SHA" --latest --title "Vatayana $version" --notes-file notes.md; then
+              exit 0
+            fi
+            sleep "$wait"
+          done
+          echo "::error::The files couldn't be put on the Releases page. Run this again."
+          exit 1

@@ -2,11 +2,25 @@
 # Updates the system, the apps and Vatayana itself. The Updates app starts it:
 #   update-everything          (with the administrator's password) begin, and carry on even if the app is closed
 #   update-everything now      (from vatayana-update-everything.service) do the work
+#   update-everything fixed <step>  (from the services that update in the background) that step works again
 # How it's going is in /run/vatayana-updates: the step it's on, then "done", or "failed" and the steps that didn't work.
 set -u
 PATH=/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
 export PATH DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 state=/run/vatayana-updates
+if [ "${1:-}" = fixed ]; then
+    # Otherwise Updates would go on saying that something didn't install until the next restart.
+    read -r how steps 2>/dev/null < $state && [ "$how" = failed ] || exit 0
+    case $(systemctl is-active vatayana-update-everything.service) in active|activating) exit 0 ;; esac
+    case " $steps " in *" $2 "*) ;; *) exit 0 ;; esac
+    case $2 in
+        system) apt-get -s --with-new-pkgs upgrade > /dev/null 2>&1 || exit 0 ;;        # Updates counts what's still waiting
+        apps) if command -v snap > /dev/null; then waiting=$(snap refresh --list 2>/dev/null) && [ -z "$waiting" ] || exit 0; fi ;;
+    esac
+    left=$(printf '%s\n' $steps | grep -vxF "$2" | tr '\n' ' ')
+    if [ -n "$left" ]; then echo "failed $left" > $state; else rm -f $state; fi
+    exit 0
+fi
 if [ "${1:-}" != now ]; then
     case $(systemctl is-active vatayana-update-everything.service) in
         active|activating) ;;               # it's already busy
@@ -14,6 +28,9 @@ if [ "${1:-}" != now ]; then
     esac
     exec systemctl start --no-block vatayana-update-everything.service
 fi
+
+# The computer doesn't go to sleep by itself until this has ended.
+systemd-inhibit --what=sleep --who=Vatayana --why=Updating tail --pid=$$ -f /dev/null &
 
 # When the computer is shutting down: finish the step it's on, and leave the rest.
 stopping=
@@ -27,10 +44,14 @@ step() {        # step <name> <command>
     "$@" || failed="$failed $name"
 }
 apt() { apt-get -q -y -o DPkg::Lock::Timeout=900 -o Dpkg::Options::=--force-confold "$@"; }
+# apt only warns when the disk is too small for an update, and then stops halfway through it.
+room() { [ "$(df -B1 --output=avail / | tail -n 1)" -gt 2000000000 ]; }
 system() {
     good=0
-    dpkg --force-confdef --force-confold --configure -a || apt -f install       # put right an update that was cut off
-    apt update || good=1                    # one broken source mustn't hold back the rest
+    dpkg --force-confdef --force-confold --configure -a || apt -f install || good=1       # put right an update that was cut off
+    apt -o APT::Update::Error-Mode=any update || good=1                    # one broken source mustn't hold back the rest
+    room || { apt-get clean; /usr/libexec/vatayana/restore-point room; }
+    room || return 1
     apt --with-new-pkgs upgrade || good=1
     return $good
 }
@@ -43,4 +64,9 @@ apps() {
 step system system
 step apps apps
 step vatayana vatayana-update
-if [ -n "$failed" ]; then echo "failed$failed" > $state; else date +%s > /var/lib/vatayana/updated; echo done > $state; fi
+if [ -n "$failed" ]; then
+    echo "failed$failed" > $state
+    exit 1
+fi
+date +%s > /var/lib/vatayana/updated || { echo failed > $state; exit 1; }
+echo "done" > $state

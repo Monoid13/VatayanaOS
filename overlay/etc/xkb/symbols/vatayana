@@ -1,0 +1,5 @@
+// The Copilot key sends Windows+Shift+F23. With those two held, F23 has a meaning that KDE has no name for. Here it's always F23.
+partial function_keys
+xkb_symbols "copilot" {
+    replace key <FK23> { type[Group1] = "ONE_LEVEL", [ F23 ] };
+};

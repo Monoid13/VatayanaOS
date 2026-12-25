@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Files from Windows
+Comment=Copy your files and bookmarks from a Windows drive
+Exec=vatayana-from-windows
+Icon=vatayana-windows
+Categories=Settings;
+Keywords=transfer;migrate;move;import;bookmarks;favorites;documents;

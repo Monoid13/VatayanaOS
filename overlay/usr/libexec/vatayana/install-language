@@ -1,0 +1,306 @@
+#!/usr/bin/python3 -I
+"""Adds a language to the system, or takes it away again.
+
+  install-language plan <code>             what belongs to it, as JSON (anyone may ask)
+  install-language add <code> <parts>      with the administrator's password. Parts, with commas: words, typing, spelling, fonts, pictures.
+                                          Another way to type is typing:<its name in the list>
+  install-language remove <code>           with the administrator's password
+
+The code has to be in /usr/share/vatayana/languages. Which packages belong to it is worked out here, from Ubuntu's
+own list, and never taken from outside. What was added is kept in /var/lib/vatayana/languages.json, and only that is
+ever taken away: nothing that came with Vatayana, and nothing that another language or another app still needs.
+Ends with 0 (done), 2 (wrong question), 3 (no internet), 4 (disk full) or 5 (something else).
+"""
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_typing import table  # noqa: E402
+
+PARTS = ("words", "typing", "spelling", "fonts", "pictures")
+UBUNTU = {"words": "tr", "spelling": "wa", "fonts": "fn"}       # its names for them, in language-selector's pkg_depends
+RECORD = Path("/var/lib/vatayana/languages.json")
+# The text recognition names its languages as ISO 639-3 does, but for these.
+PICTURES = {"zh_CN": "chi-sim", "zh_TW": "chi-tra", "zh_HK": "chi-tra", "nb": "nor", "nn": "nor", "sr@latin": "srp-latn", "ku": "kmr", "yue": "chi-tra"}
+ROOM = 500_000_000
+os.environ.update(PATH="/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin", DEBIAN_FRONTEND="noninteractive", LC_ALL="C.UTF-8", HOME="/root")
+os.umask(0o022)
+
+
+class Stop(Exception):
+    """Ends the work, with one of the numbers above."""
+
+
+def say(text):
+    # If the window is gone, nobody reads this any more. The work goes on.
+    try:
+        print(text, flush=True)
+    except OSError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+
+
+def open_cache():
+    import apt
+    return apt.Cache()
+
+
+def lists():
+    """True if Ubuntu's lists of packages are here. A new system has none until it has been on the internet."""
+    return any(Path("/var/lib/apt/lists").glob("*_Packages*"))
+
+
+def record():
+    try:
+        known = json.loads(RECORD.read_text())
+        return {"languages": dict(known["languages"]), "added": set(known["added"])}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"languages": {}, "added": set()}
+
+
+def keep(known):
+    RECORD.parent.mkdir(parents=True, exist_ok=True)
+    new = RECORD.with_suffix(".new")
+    new.write_text(json.dumps({"languages": known["languages"], "added": sorted(known["added"])}, indent=1) + "\n")
+    new.replace(RECORD)
+
+
+def shipped():
+    lines = Path("/usr/share/vatayana/packages").read_text().splitlines()
+    return {word.split(":")[0] for line in lines for word in line.split("#")[0].split()}
+
+
+def typing_parts(language):
+    """"typing" is the usual way, and "typing:cangjie3" another one."""
+    return ["typing", *("typing:" + way for way in language.ways if way != language.engine)]
+
+
+def packages(cache, language):
+    """{part: [packages]} for a language: those there are, whether installed or not."""
+    import language_support_pkgs
+    ubuntu = language_support_pkgs.LanguageSupport(cache)
+    everything, found = ubuntu.pkg_depends, {}
+    code = language.locale.replace(".UTF-8", "")
+    for part, kind in UBUNTU.items():
+        ubuntu.pkg_depends = {trigger: {lang: {k: v for k, v in kinds.items() if k == kind} for lang, kinds in langs.items()}
+                              for trigger, langs in everything.items()}
+        found[part] = ubuntu.by_locale(code, True)
+    found["spelling"] = [name for name in found["spelling"] if name != "poppler-data"]      # for PDF files, and always here
+    for part in typing_parts(language):
+        found[part] = [language.ways[part.partition(":")[2] or language.engine][0]] if language.ways else []
+    if language.code in PICTURES:
+        short = PICTURES[language.code]
+    else:
+        # If it can't be read, there's just no text recognition to add.
+        try:
+            short = next((x["alpha_3"] for x in json.loads(Path("/usr/share/iso-codes/json/iso_639-3.json").read_text())["639-3"]
+                          if language.code.split("_")[0] in (x.get("alpha_2"), x["alpha_3"])), "")
+        except (OSError, ValueError, KeyError):
+            short = ""
+    found["pictures"] = [f"tesseract-ocr-{short}"] if short else []
+    good = {}
+    for part in (*PARTS, *typing_parts(language)[1:]):
+        good[part] = []
+        for name in sorted(set(found[part])):
+            if name not in cache or not (cache[name].installed or cache[name].candidate):
+                continue
+            # Some push out something that's already here, such as another German dictionary.
+            against = [] if cache[name].installed else cache[name].candidate.get_dependencies("Conflicts", "Breaks")
+            if any(there(cache, x) for enemy in against for x in enemy):
+                continue
+            good[part].append(name)
+    return good
+
+
+def there(cache, need):
+    """True if something that's installed is what's meant here. (Dependencies and conflicts are written the same way.)"""
+    return any(version.is_installed for version in need.target_versions)
+
+
+def with_needs(cache, names):
+    """These packages, and the ones they need that aren't here yet."""
+    found, look = set(), list(names)
+    while look:
+        name = look.pop()
+        if name in found or name not in cache or cache[name].installed or not cache[name].candidate:
+            continue
+        found.add(name)
+        for need in cache[name].candidate.get_dependencies("Depends", "PreDepends"):
+            if not any(there(cache, x) for x in need):
+                look += [version.package.name for version in need.target_versions[:1]]
+    return found
+
+
+def left_over(cache, known, without=None):
+    """What can go when a language isn't wanted any more: added here, and needed by nothing that stays."""
+    languages, needed = table(), set(shipped())
+    for code, parts in known["languages"].items():
+        if code != without and code in languages:
+            belongs = packages(cache, languages[code])
+            needed.update(name for part in parts for name in belongs.get(part, ()))
+    going = {name for name in known["added"] if name in cache and cache[name].installed and name not in needed}
+    staying = [package for package in cache if package.installed]
+    changed = True
+    while changed:
+        changed = False
+        for package in staying:
+            if package.name in going:
+                continue
+            for need in package.installed.get_dependencies("Depends", "PreDepends"):
+                for name in {x.name for x in need} & going:
+                    going.discard(name)
+                    changed = True
+    return sorted(going)
+
+
+def plan(language):
+    cache = open_cache()
+    known, belongs = record(), packages(cache, language)
+    answer = {"parts": {}, "added": known["languages"].get(language.code), "removes": left_over(cache, known, language.code),
+              "lists": lists(), "shared": False}
+    for part, names in belongs.items():
+        missing = [name for name in names if not cache[name].installed]
+        answer["shared"] = answer["shared"] or bool(known["added"] & set(names))        # another language brought it
+        answer["parts"][part] = {"packages": names, "missing": missing,
+                                 "download": sum(cache[name].candidate.size for name in with_needs(cache, missing))}
+    say(json.dumps(answer))
+
+
+def run(*command):
+    """Runs a command, passes on what it says, and gives back how it ended and its last words."""
+    last = []
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace") as job:
+        for line in job.stdout:
+            say(line.rstrip("\n"))
+            last = [*last[-200:], line]
+    return job.returncode, "".join(last)
+
+
+def apt(*words):
+    return run("apt-get", "-q", "-y", "-o", "DPkg::Lock::Timeout=900", "-o", "APT::Status-Fd=1", "-o", "Dpkg::Use-Pty=0",
+               "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold", *words)
+
+
+def reason(said):
+    if re.search(r"don't have enough free space|No space left", said):
+        return Stop(4)
+    if re.search(r"Could not (resolve|connect)|Temporary failure|Unable to fetch|Failed to fetch|Network is unreachable|Cannot initiate", said):
+        return Stop(3)
+    return Stop(5)
+
+
+def dictionaries():
+    """Firefox and Thunderbird only look for new dictionaries when they're updated. Let them look now."""
+    if not shutil.which("snap"):
+        return
+    for app in ("firefox", "thunderbird"):
+        if Path("/snap", app, "current").exists():
+            try:
+                subprocess.run(["snap", "run", "--hook=post-refresh", app], stdin=subprocess.DEVNULL, timeout=60, check=False)
+            except subprocess.TimeoutExpired:
+                pass
+
+
+def add(language, parts):
+    cache, known = open_cache(), record()
+    wanted = packages(cache, language)
+    names = [name for part in parts for name in wanted[part]]
+    # Already here, all of it: that works without the internet too.
+    if any(not wanted[part] for part in parts) or any(not cache[name].installed for name in names):
+        run("dpkg", "--force-confdef", "--force-confold", "--configure", "-a")          # put right what was cut off
+        updated, said = apt("-o", "APT::Update::Error-Mode=any", "-o", "Acquire::Retries=2", "-o", "Acquire::http::Timeout=30", "update")
+        cache = open_cache()
+        wanted = packages(cache, language)
+        names = [name for part in parts for name in wanted[part]]
+        if updated and not lists():             # they've never been fetched, so it isn't known what there is
+            raise reason(said)
+        if language.ways and any(x.startswith("typing") and not wanted[x] for x in parts):
+            raise Stop(5)
+    missing = sorted({name for name in names if not cache[name].installed})
+    if missing:
+        new = with_needs(cache, missing)
+        if shutil.disk_usage("/usr").free < sum(cache[x].candidate.size + cache[x].candidate.installed_size for x in new) + ROOM:
+            raise Stop(4)
+        # Written down first: if this is cut off, it's still known what can be taken away again.
+        known["added"] |= new
+        keep(known)
+        ended, said = apt("--no-install-recommends", "--no-remove", "install", *missing)
+        cache = open_cache()
+        known["added"] = {name for name in known["added"] if name in cache and cache[name].installed}
+        if ended:
+            keep(known)
+            raise reason(said)
+    if "words" in parts:
+        # The language packs do this too, but not every language has one. It stays when the language goes: it's
+        # small, and someone who still uses it couldn't sign in properly without.
+        there = subprocess.run(["locale", "-a"], capture_output=True, text=True).stdout.lower().replace("-", "").split()
+        if language.locale.lower().replace("-", "") not in there:
+            run("locale-gen", language.locale)
+    if set(missing) & set(wanted["spelling"]):
+        dictionaries()
+    known["languages"][language.code] = sorted({*parts, *known["languages"].get(language.code, ())},
+                                                key=lambda x: (PARTS.index(x.partition(":")[0]), x))
+    keep(known)
+
+
+def remove(language):
+    cache, known = open_cache(), record()
+    going = left_over(cache, known, language.code)
+    if going:
+        run("dpkg", "--force-confdef", "--force-confold", "--configure", "-a")
+        tried = subprocess.run(["apt-get", "-s", "purge", *going], capture_output=True, text=True)
+        if set(re.findall(r"^(?:Purg|Remv) (\S+)", tried.stdout, re.M)) - set(going):
+            print("Something else would go too, so nothing was removed.", file=sys.stderr)
+            raise Stop(5)
+        ended, said = apt("purge", *going)
+        cache = open_cache()
+        known["added"] = {name for name in known["added"] if name in cache and cache[name].installed}
+        if ended:
+            keep(known)
+            raise reason(said)
+        dictionaries()
+    known["languages"].pop(language.code, None)
+    keep(known)
+
+
+def main():
+    words, languages = sys.argv[1:], table()
+    if len(words) < 2 or words[1] not in languages:
+        print("There's no such language here.", file=sys.stderr)
+        return 2
+    task, language = words[0], languages[words[1]]
+    if task == "plan" and len(words) == 2:
+        plan(language)
+        return 0
+    parts = words[2].split(",") if task == "add" and len(words) == 3 else []
+    if not (parts and set(parts) <= {*PARTS, *typing_parts(language)}) and not (task == "remove" and len(words) == 2):
+        print("Say what to do as described at the top of this file.", file=sys.stderr)
+        return 2
+    if os.geteuid():
+        print("This needs to run as the administrator.", file=sys.stderr)
+        return 1
+    awake = None
+    if shutil.which("systemd-inhibit") and Path("/run/systemd/system").exists():
+        awake = subprocess.Popen(["systemd-inhibit", "--what=sleep", "--who=Vatayana", "--why=Adding a language",
+                                  "tail", f"--pid={os.getpid()}", "-f", "/dev/null"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    with open("/run/vatayana-languages", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)        # one at a time: a second one waits
+        try:
+            if task == "add":
+                add(language, parts)
+            else:
+                remove(language)
+        except Stop as stop:
+            return stop.args[0]
+        finally:
+            if awake:
+                awake.terminate()
+    return 0
+
+
+sys.exit(main())

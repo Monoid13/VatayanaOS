@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Vatayana" } ],
+        "Description": "Puts a taskbar on every screen, or takes the extra ones away",
+        "Id": "org.vatayana.everyscreen",
+        "License": "GPL-2.0+",
+        "Name": "Taskbar on every screen"
+    },
+    "KPackageStructure": "Plasma/LayoutTemplate",
+    "NoDisplay": true,
+    "X-Plasma-ContainmentCategories": [ "panel" ],
+    "X-Plasma-Shell": "plasmashell"
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Updates the apps from Flathub, every day. Snaps, such as Firefox, update themselves. But while online through a phone
+# they'd wait three months, so when the month that good-time allows is over, this does it.
+set -u
+result=0
+if /usr/libexec/vatayana/good-time metered && command -v snap >/dev/null; then snap refresh || result=1; fi
+if [ -e /var/lib/flatpak/repo ]; then flatpak update --system --noninteractive --assumeyes || result=1; fi
+exit $result

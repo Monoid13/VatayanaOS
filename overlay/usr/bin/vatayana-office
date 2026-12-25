@@ -18,21 +18,70 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
         windows) app=windows ;;
         *) app= ;;
     esac
+    # Set up by Vatayana 2.0, or it's someone else's now: this window says what to do.
+    if [ -n "$app" ] && [ "$(cat "${VATAYANA_OFFICE_OWNER:-/var/lib/vatayana-office/owner}" 2>/dev/null)" != "$(id -u)" ]; then exec vatayana-local-office; fi
     if [ -n "$app" ]; then
         file=
-        if [ -n "${2:-}" ]; then
-            file=$(realpath -- "$2")
-            case $file in          # the only places that Windows can see
-                "$HOME"/*|/media/*) ;;
-                *) kdialog --title "Office" --sorry "$(t "Office can only open files in your home folder or on a USB drive. Copy this one there first.")"
-                   exit 1 ;;
+        [ -z "${2:-}" ] || file=$(realpath -- "$2")
+        # Windows only sees these folders, not the whole home folder: a bad macro could read the passwords in there,
+        # or change what starts when you sign in. The names are what Windows calls them (7 letters at most).
+        home=$(realpath -- "$HOME")
+        links=$home/.local/share/vatayana-local-office/folders
+        there= office_folders= office_usb=
+        for name in docs desktop loads cloud; do
+            case $name in
+                docs) folder=$(xdg-user-dir DOCUMENTS) ;;
+                desktop) folder=$(xdg-user-dir DESKTOP) ;;
+                loads) folder=$(xdg-user-dir DOWNLOAD) ;;
+                cloud) folder=$HOME/OneDrive ;;
             esac
+            [ -d "$folder" ] || continue
+            folder=$(realpath -- "$folder")
+            case $home/ in "${folder%/}"/*) continue ;; esac                    # it's the home folder itself, or above it
+            case $folder in "$home"/.*) continue ;; esac                        # hidden
+            shown=$folder
+            case $folder in *[[:space:],*?]*|*\[*)                              # WinApps can't pass that on, but a link to it
+                shown=$links/$name
+                mkdir -p "$links" || continue
+                [ "$(readlink "$shown")" = "$folder" ] || ln -sfn -- "$folder" "$shown" || continue ;;
+            esac
+            case $shown in *[[:space:],*?]*|*\[*) continue ;; esac
+            office_folders="$office_folders /drive:$name,$shown"
+            case $file in "$folder"/*) [ -n "$there" ] || there=$name/${file#"$folder"/} ;; esac
+        done
+        case $file in
+            /media/*,*/*) ;;
+            /media/*/*/*)           # only the USB drive that the file is on
+                if [ -z "$there" ]; then
+                    there=media/${file#/media/*/*/}
+                    office_usb=${file%"/${there#media/}"}
+                fi ;;
+        esac
+        if [ -n "$file" ]; then
+            [ -n "$there" ] || {
+                kdialog --title "Office" --sorry "$(t "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first.")"
+                exit 1
+            }
+            file="\\\\tsclient\\$(printf %s "$there" | tr / '\\')"
+        fi
+        # Set up before this was so? Then it still shares everything.
+        conf=$HOME/.config/winapps/winapps.conf
+        if grep -q '+home-drive' "$conf"; then
+            sed -i -e 's|+home-drive|$office_folders|' \
+                -e 's|^REMOVABLE_MEDIA=.*|REMOVABLE_MEDIA="${office_usb:-$HOME/.local/share/vatayana-local-office/shared}"|' "$conf"
+        fi
+        # Windows used to rest when it wasn't used. Waking it needs a password now, so it stays awake. It may be resting still.
+        if grep -q '^AUTOPAUSE="on"' "$conf"; then
+            if nc -z -w 2 127.0.0.1 3389; then pkexec /usr/libexec/vatayana/office-box start || exit 1; fi
+            sed -i 's|^AUTOPAUSE="on"|AUTOPAUSE="off"|' "$conf"
         fi
         winapps=$HOME/.local/share/vatayana-local-office/winapps/bin/winapps
-        export winapps app file
-        # Being allowed to use Docker starts at the next login. Until then, sg does it.
-        # shellcheck disable=SC2016
-        exec sg docker -c 'if [ -n "$file" ]; then exec "$winapps" "$app" "$file"; fi; exec "$winapps" "$app"'
+        export office_folders office_usb
+        # In that folder is what WinApps gets instead of Docker.
+        PATH=/usr/libexec/vatayana/winapps:$PATH
+        export PATH
+        if [ -n "$file" ]; then exec "$winapps" "$app" "$file"; fi
+        exec "$winapps" "$app"
     fi
 fi
 

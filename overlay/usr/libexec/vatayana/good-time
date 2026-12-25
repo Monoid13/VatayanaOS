@@ -1,0 +1,49 @@
+#!/bin/sh
+# Is this a good time for updates in the background? Not while online through a phone, or anything else with a data
+# limit, and not while a laptop runs on its battery. But they aren't put off for ever.
+#   good-time <what>          say what holds it back: "metered", "battery" or nothing
+#   good-time <what> start    (from a service, before it starts) no, if something does or if it's done for today
+#   good-time metered         yes, if this connection has a data limit
+# <what> is lists, system, apps or vatayana. When each last started is in /var/lib/vatayana/ran-<what>.
+set -u
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH LC_ALL=C.UTF-8
+state=/var/lib/vatayana
+what=${1:?} start=${2:-}
+
+# Without an answer, nothing is held back.
+ask() { busctl --system --timeout=5 get-property "$@" 2>/dev/null | cut -d ' ' -f 2; }
+newest() { { echo 0; stat -c %Y "$@" 2>/dev/null; } | sort -n | tail -n 1; }
+connection=$(ask org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Metered)
+metered() { [ "$connection" = 1 ] || [ "$connection" = 3 ]; }          # yes, or a good guess: Android phones say so themselves
+if [ "$what" = metered ]; then metered; exit; fi
+
+now=$(date +%s)
+since=$(newest $state/ran-"$what" $state/updated)
+if [ -n "$start" ]; then
+    # The timers look every hour, so that a laptop that's plugged in only for a while gets its updates too.
+    if [ $((now - since)) -ge 0 ] && [ $((now - since)) -lt 72000 ]; then exit 1; fi
+    # First find out what's new, then install it.
+    if [ "$what" = system ] && [ "$(newest $state/ran-lists)" -le "$(newest $state/ran-system)" ]; then exit 1; fi
+fi
+# How long it has waited. On a new computer, since it was installed.
+if [ "$since" = 0 ]; then since=$(newest /var/lib/apt/periodic/upgrade-stamp /etc/machine-id); fi
+days=$(((now - since) / 86400))
+rules=
+if metered; then
+    if [ $days -lt 30 ]; then echo metered; exit 1; fi
+    rules='Unattended-Upgrade::Skip-Updates-On-Metered-Connections "false";'
+fi
+if [ "$(ask org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery)" = true ]; then
+    level=$(ask org.freedesktop.UPower /org/freedesktop/UPower/devices/DisplayDevice org.freedesktop.UPower.Device Percentage)
+    if [ $days -lt 7 ] || [ "${level%.*}" -lt 40 ]; then echo battery; exit 1; fi
+    rules="$rules Unattended-Upgrade::OnlyOnACPower \"false\";"
+fi
+if [ -n "$start" ]; then
+    # Not online yet: look again in an hour. (After a week it tries anyway: the connection may not be NetworkManager's.)
+    if [ "$connection" = 0 ] && [ $days -lt 7 ]; then exit 1; fi
+    mkdir -p $state && touch $state/ran-"$what"
+    # Ubuntu's updater has the same two rules, but would wait for ever. The services of apt read this.
+    case $what in lists|system) echo "$rules" > /run/vatayana-apt.conf ;; esac
+fi
+exit 0

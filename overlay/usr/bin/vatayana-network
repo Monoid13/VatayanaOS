@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """Network: what you're connected to, and what's wrong when the internet isn't working."""
+import os
 import socket
+import ssl
 import subprocess
 import sys
 import threading
@@ -11,12 +13,16 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QGridLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, page, replace_page, row, start, words  # noqa: E402
+
+SIGN_IN = "http://connectivity-check.ubuntu.com/"       # not https: a café's network couldn't put its sign-in page in its place
 
 
 def ask(*command, wait=15):
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=wait)
+        # nmcli translates states such as "connected" unless we ask for stable output.
+        result = subprocess.run(command, capture_output=True, text=True, timeout=wait,
+                                env=dict(os.environ, LC_ALL="C", LANGUAGE="C"), errors="replace")
         return result.stdout.strip() if result.returncode == 0 else ""
     except (OSError, subprocess.TimeoutExpired):
         return ""
@@ -44,16 +50,20 @@ def connections():
     return found
 
 
-def reaches(address, port):
+def answers(address, name):
+    """Who answers for that website: "real", "other" or nobody? A café's sign-in page can answer too, but not with the website's certificate."""
     try:
-        socket.create_connection((address, port), timeout=4).close()
-        return True
+        with socket.create_connection((address, 443), timeout=4) as line, ssl.create_default_context().wrap_socket(line, server_hostname=name):
+            return "real"
+    except ssl.SSLCertVerificationError as problem:
+        return "real" if problem.verify_code in (9, 10) else "other"        # only the date is wrong: this computer's clock is
     except OSError:
-        return False
+        return ""
 
 
 def diagnose():
-    """(works, what's going on, what to do). Checks from the computer outwards, and stops at the first problem."""
+    """(works, what's going on, what to do). Checks from the computer outwards, and stops at the first problem.
+    "sign-in" instead of yes or no: the network has a page to sign in on."""
     if ask("nmcli", "networking") == "disabled":
         return False, "Networking is switched off.", "Press Restart the connection."
     if ask("nmcli", "radio", "wifi") == "disabled" and not connections():
@@ -66,12 +76,20 @@ def diagnose():
     if not any(facts["address"] for _, _, facts in active) and not opens_a_site():       # or without an old-style address
         return False, "You're connected, but the router hasn't given this computer an address.", \
             "Restart the connection. If that doesn't help, switch the router off for 30 seconds and on again."
-    if ask("nmcli", "networking", "connectivity", "check") == "portal":
-        return False, "This network wants you to sign in first, as hotels and cafés often do.", \
-            "Open your web browser. The sign-in page should appear."
-    if opens_a_site():              # finding a site by name already needs the internet
+    connectivity = ask("nmcli", "networking", "connectivity", "check")
+    portal = connectivity == "portal"
+    site = "" if portal else opens_a_site()
+    # Ubuntu's page came through as it is, so there's no sign-in page: something else, such as a filter, answers for websites.
+    # "full" is also said when nobody looked, so that's asked too.
+    if site == "other" and connectivity == "full" and ask("busctl", "get-property", "org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager",
+                                                          "org.freedesktop.NetworkManager", "ConnectivityCheckEnabled") == "b true":
+        site = ""
+    if portal or site == "other":
+        return "sign-in", "This network wants you to sign in first, as hotels and cafés often do.", \
+            "Press Open the sign-in page. After signing in there, press Check again."
+    if site:
         return True, "Your internet is working.", "If one website doesn't open, the problem is probably that website."
-    if reaches("1.1.1.1", 443) or reaches("8.8.8.8", 443):
+    if answers("1.1.1.1", "1.1.1.1") == "real" or answers("8.8.8.8", "8.8.8.8") == "real":
         return False, "The internet works, but looking up website names doesn't.", \
             "Restart the connection. If it keeps happening, restart the router."
     return False, "This computer reaches your network, but the network can't reach the internet.", \
@@ -79,8 +97,8 @@ def diagnose():
 
 
 def opens_a_site():
-    """Can a website be found by its name, and reached?"""
-    good = threading.Event()
+    """Can a website be found by its name, and who answers: "real", "other" or nobody?"""
+    good, other = threading.Event(), threading.Event()
 
     def look(name):
         try:
@@ -88,9 +106,12 @@ def opens_a_site():
         except OSError:
             return
         for address in {kind: where[0] for kind, _, _, _, where in reversed(found)}.values():      # one new-style, one old-style
-            if reaches(address, 443):
+            who = answers(address, name)
+            if who == "real":
                 good.set()
                 return
+            if who:
+                other.set()
     # Looking up a name can't be stopped, and may take a minute when it doesn't work. So nobody waits for it to end.
     looks = [threading.Thread(target=look, args=[name], daemon=True) for name in ("ubuntu.com", "wikipedia.org")]
     for each in looks:
@@ -98,7 +119,7 @@ def opens_a_site():
     until = time.monotonic() + 10
     while time.monotonic() < until and any(each.is_alive() for each in looks) and not good.wait(.1):
         pass
-    return good.is_set()
+    return "real" if good.is_set() else "other" if other.is_set() else ""
 
 
 class Job(QThread):
@@ -128,13 +149,18 @@ class Network(QWidget):
         self.check, self.fix = QPushButton(_("Check again")), QPushButton(_("Restart the connection"))
         self.check.clicked.connect(lambda: self.begin(diagnose, "Checking your connection…"))
         self.fix.clicked.connect(lambda: self.begin(restart, "Restarting the connection…"))
+        self.sign_in = QPushButton(_("Open the sign-in page"))
+        self.sign_in.clicked.connect(lambda: start("xdg-open", SIGN_IN))
+        self.sign_in.hide()
         self.details = QStackedWidget()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.addWidget(page(
-            heading("Network"), self.answer, self.advice, row(self.check, self.fix),
+            heading("Network"), self.answer, self.advice, row(self.sign_in, self.check, self.fix),
             heading("Your connection", 13), self.details,
-            action("vatayana-network", "Wi-Fi and other networks", "Choose a network, change a password, or add a VPN.", "Open",
+            action("network-wireless", "Choose a Wi-Fi network", "The same list as behind the network icon on the taskbar.", "Choose",
+                   lambda: start("plasmawindowed", "org.kde.plasma.networkmanagement")),
+            action("vatayana-network", "Saved networks", "Change a password, forget a network, or add a VPN.", "Open",
                    lambda: start("systemsettings", "kcm_networkmanagement")),
             action("security-high", "Firewall", "Choose what other computers can reach.", "Open",
                    lambda: start("systemsettings", "kcm_firewall"))))
@@ -145,16 +171,18 @@ class Network(QWidget):
         self.advice.setText("")
         self.check.setEnabled(False)
         self.fix.setEnabled(False)
+        self.sign_in.hide()
         self.job = Job(lambda: (work(), connections()))
         self.job.done.connect(self.show_result)
         self.job.start()
 
     def show_result(self, result):
         (works, what, advice), found = result
-        self.answer.setText(("✓  " if works else "✕  ") + _(what))
+        self.answer.setText(("✓  " if works is True else "✕  ") + _(what))
         self.advice.setText(_(advice))
         self.check.setEnabled(True)
         self.fix.setEnabled(True)
+        self.sign_in.setVisible(works == "sign-in")
         facts_box = QWidget()
         table = QGridLayout(facts_box)
         table.setContentsMargins(0, 0, 0, 0)
@@ -173,11 +201,7 @@ class Network(QWidget):
                     line += 1
         if not found:
             table.addWidget(words("Not connected."), 0, 0)
-        old = self.details.currentWidget()
-        self.details.addWidget(facts_box)
-        self.details.setCurrentWidget(facts_box)
-        if old:
-            self.details.removeWidget(old)
+        replace_page(self.details, facts_box)
 
 
 if __name__ == "__main__":

@@ -61,9 +61,6 @@ msgstr "第二屏幕"
 msgid "Emoji"
 msgstr "表情符号"
 
-msgid "System Monitor"
-msgstr "系统监视器"
-
 msgid "Picture of part of the screen"
 msgstr "截取部分屏幕"
 
@@ -75,9 +72,6 @@ msgstr "截取一个窗口"
 
 msgid "Copy text from the screen"
 msgstr "复制屏幕上的文字"
-
-msgid "Next keyboard language"
-msgstr "下一种键盘语言"
 
 msgid "On-screen keyboard"
 msgstr "屏幕键盘"
@@ -139,20 +133,11 @@ msgstr "选择布局、浅色或深色，以及颜色。"
 msgid "Choose"
 msgstr "选择"
 
-msgid "Set up Office"
-msgstr "设置 Office"
-
 msgid "Word, Excel, PowerPoint and Outlook, and other ways to work on documents."
 msgstr "Word、Excel、PowerPoint 和 Outlook，以及处理文档的其他方式。"
 
 msgid "Set up"
 msgstr "设置"
-
-msgid "Find your apps"
-msgstr "查找应用"
-
-msgid "The app store, and Windows programs."
-msgstr "应用商店和 Windows 程序。"
 
 msgid "Browse"
 msgstr "浏览"
@@ -205,7 +190,7 @@ msgstr "已安装。可以打开和保存 Word、Excel 和 PowerPoint 文件。"
 msgid "Open"
 msgstr "打开"
 
-msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the app store."
+msgid "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the App Store."
 msgstr "外观和操作最接近 Microsoft Office，对其文件的兼容性也很好。可在应用商店免费获取。"
 
 msgid "Get"
@@ -219,9 +204,6 @@ msgstr "本机 Office"
 
 msgid "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free."
 msgstr "真正的 Word、Excel、PowerPoint 和 Outlook，无需联网即可使用。你需要自备 Windows 11 专业版和 Microsoft 365 许可证、8 GB 内存（16 GB 更佳）以及 60 GB 可用空间。"
-
-msgid "App store"
-msgstr "应用商店"
 
 msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
 msgstr "数千款免费应用，包括 Spotify、Zoom、VLC 和 GIMP。搜索你想要的应用。"
@@ -265,18 +247,6 @@ msgstr "时钟"
 msgid "Alarms, timers and a stopwatch."
 msgstr "闹钟、计时器和秒表。"
 
-msgid "Language of the system"
-msgstr "系统语言"
-
-msgid "Simplified Chinese, Spanish, French and German are ready to use. Sign out and in again to see the change."
-msgstr "简体中文、西班牙语、法语和德语均可直接使用。注销并重新登录后生效。"
-
-msgid "Language and layout"
-msgstr "语言和键盘布局"
-
-msgid "Add other languages. Windows+Space switches between them."
-msgstr "添加其他语言。按 Windows+空格键切换。"
-
 msgid "Type with the mouse or a touchscreen. Windows+Ctrl+O."
 msgstr "用鼠标或触摸屏打字。Windows+Ctrl+O。"
 
@@ -319,16 +289,13 @@ msgstr "用 PIN 码或指纹代替密码。"
 msgid "Restore points"
 msgstr "还原点"
 
-msgid "Save a copy of the system, and go back to it if an update or a change goes wrong. Your own files aren't touched."
-msgstr "保存系统的副本，如果更新或改动出了问题，可以还原。不会影响你自己的文件。"
+msgid "If the disk has room, a copy of the system is saved every week. Go back to it if an update or a change goes wrong. Your own files aren't touched."
+msgstr "如果磁盘空间足够，系统每周会保存一份副本。更新或更改出问题时，可以还原到它。你自己的文件不会受影响。"
 
 msgid "Back up your files"
 msgstr "备份你的文件"
 
-msgid "Copy your documents and pictures to a USB drive or another computer, on a schedule."
-msgstr "按计划把文档和图片复制到 U 盘或另一台电脑。"
-
-msgid "Get apps from the app store"
+msgid "Get apps from the App Store"
 msgstr "从应用商店获取应用"
 
 msgid "It's the safest place. Be careful with programs from websites, and with anything that asks for your password."
@@ -342,9 +309,6 @@ msgstr "你正在试用：关机后不会保存任何内容。安装后即可保
 
 msgid "Install"
 msgstr "安装"
-
-msgid "The layout couldn't be changed."
-msgstr "无法更改布局。"
 
 msgid "Vatayana {version}"
 msgstr "Vatayana {version}"
@@ -391,8 +355,11 @@ msgstr "请重新连接。如果没有用，请关闭路由器 30 秒后再打�
 msgid "This network wants you to sign in first, as hotels and cafés often do."
 msgstr "此网络要求你先登录，酒店和咖啡馆常常如此。"
 
-msgid "Open your web browser. The sign-in page should appear."
-msgstr "请打开网页浏览器，应该会出现登录页面。"
+msgid "Press Open the sign-in page. After signing in there, press Check again."
+msgstr "请点击“打开登录页面”。在那里登录后，点击“重新检查”。"
+
+msgid "Open the sign-in page"
+msgstr "打开登录页面"
 
 msgid "Your internet is working."
 msgstr "你的网络工作正常。"
@@ -429,12 +396,6 @@ msgstr "重新连接"
 
 msgid "Your connection"
 msgstr "你的连接"
-
-msgid "Wi-Fi and other networks"
-msgstr "Wi-Fi 和其他网络"
-
-msgid "Choose a network, change a password, or add a VPN."
-msgstr "选择网络、更改密码或添加 VPN。"
 
 msgid "Firewall"
 msgstr "防火墙"
@@ -499,6 +460,12 @@ msgstr "另一个程序正在使用所需的连接（端口 3389）。"
 msgid "WinApps is already set up here, and this won't change it."
 msgstr "这里已经设置过 WinApps，不会对其进行更改。"
 
+msgid "Another account"
+msgstr "另一个账户"
+
+msgid "Someone else on this computer has set it up already. It's only possible for one."
+msgstr "这台电脑上的其他人已经设置过了。只能供一个人使用。"
+
 msgid "Installing the tools"
 msgstr "正在安装工具"
 
@@ -520,8 +487,8 @@ msgstr "约 1 GB。"
 msgid "Finishing"
 msgstr "正在完成"
 
-msgid "Restarting Windows once."
-msgstr "正在重启一次 Windows。"
+msgid "Restarting Windows once. It may ask for your password."
+msgstr "正在重启一次 Windows。可能会要求输入密码。"
 
 msgid "Windows file"
 msgstr "Windows 文件"
@@ -550,8 +517,8 @@ msgstr "2. 选择你的 Office 许可证"
 msgid "Before you start"
 msgstr "开始之前"
 
-msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open the files in your home folder, and so can anything else that runs in that Windows.\n• Your account will be allowed to use Docker. Programs you run could then change the system without asking for your password."
-msgstr "• 你需要自备许可证：Windows 11 专业版（家庭版不支持）和 Microsoft 365。两者均适用微软的条款。\n• 大约需要一小时和 50 GB 空间。\n• Office 可以打开你主文件夹中的文件，在那个 Windows 中运行的其他程序也可以。\n• 你的账户将获准使用 Docker。之后你运行的程序可能无需你的密码就能更改系统。"
+msgid "• You need your own licences: Windows 11 Pro (Home can't do this) and Microsoft 365. Microsoft's terms apply to both.\n• It takes an hour or so, and about 50 GB.\n• Office can open and change what's in Documents, Desktop, Downloads and OneDrive, and on a USB drive when you open a file from it. So can anything else that runs in that Windows."
+msgstr "• 你需要自备许可证：Windows 11 专业版（家庭版不支持）和 Microsoft 365。两者均适用微软的条款。\n• 大约需要一小时和 50 GB 空间。\n• Office 可以打开和修改“文档”“桌面”“下载”和 OneDrive 中的内容；从 U 盘打开文件时，也包括那个 U 盘。在这个 Windows 中运行的其他程序也可以。"
 
 msgid "Starting"
 msgstr "正在启动"
@@ -571,8 +538,8 @@ msgstr "保存报告"
 msgid "That didn't work"
 msgstr "没有成功"
 
-msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you open an Office app, which takes a minute or so, and rests when you're not using it.\n\nTo open a document in Word, right-click it in Files and choose Open With."
-msgstr "首次使用时，Word 会要求你登录拥有 Microsoft 365 的账户。打开 Office 应用时 Windows 会启动，大约需要一分钟；不用时它会休息。\n\n要用 Word 打开文档，请在文件管理器中右键点击它，然后选择“打开方式”。"
+msgid "The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you first open an Office app. That takes a minute or so, and asks for your password. It then keeps running, and keeps some of the memory, until you turn it off here or shut down the computer.\n\nTo open a document in Word, right-click it in Files and choose Open With."
+msgstr "首次使用时，Word 会要求你登录拥有 Microsoft 365 的账户。首次打开 Office 应用时 Windows 会启动，大约需要一分钟，并会要求输入密码。之后它会一直运行，并占用一部分内存，直到你在这里关闭它或关闭电脑。\n\n要用 Word 打开文档，请在文件管理器中右键点击它，然后选择“打开方式”。"
 
 msgid "Open it and sign in."
 msgstr "打开并登录。"
@@ -664,11 +631,14 @@ msgstr "下载失败。请检查网络连接。"
 msgid "WinApps couldn't be downloaded. Check your internet connection."
 msgstr "无法下载 WinApps。请检查网络连接。"
 
-msgid "Windows stopped before it was ready."
-msgstr "Windows 在准备好之前停止了。"
+msgid "Windows stopped before it was ready. Save a report shows what it said last, and may ask for your password."
+msgstr "Windows 在准备好之前停止了。“保存报告”会显示它最后的消息，并可能要求输入密码。"
 
 msgid "Windows couldn't be removed."
 msgstr "无法移除 Windows。"
+
+msgid "Windows couldn't be turned off."
+msgstr "无法关闭 Windows。"
 
 msgid "There's already a folder called OneDrive with files in it. Rename it first, then try again."
 msgstr "已经有一个名为 OneDrive 的文件夹，里面有文件。请先将其重命名，然后重试。"
@@ -709,8 +679,11 @@ msgstr "你的文件会留在 OneDrive 中。这里的文件夹会消失。"
 msgid "Your OneDrive folder"
 msgstr "你的 OneDrive 文件夹"
 
-msgid "Have your last changes been sent? Then OneDrive can be disconnected."
-msgstr "最后的改动都上传了吗？确认后即可断开 OneDrive。"
+msgid "Your last changes have been sent. Disconnect OneDrive?"
+msgstr "最后的改动都已上传。要断开 OneDrive 吗？"
+
+msgid "{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "有 {count} 个改动过的文件还没有上传到 OneDrive。现在断开的话，这些改动会丢失。仍要断开吗？"
 
 msgid "A PIN is 4 to 12 digits."
 msgstr "PIN 码为 4 到 12 位数字。"
@@ -766,11 +739,8 @@ msgstr "更改"
 msgid "The two PINs aren't the same."
 msgstr "两次输入的 PIN 码不一致。"
 
-msgid "Couldn't open {app}."
-msgstr "无法打开 {app}。"
-
-msgid "Office can only open files in your home folder or on a USB drive. Copy this one there first."
-msgstr "Office 只能打开主文件夹或 U 盘中的文件。请先把这个文件复制到那里。"
+msgid "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first."
+msgstr "Office 只能打开“文档”“桌面”“下载”和 OneDrive 中或 U 盘上的文件。请先把这个文件复制到其中一处。"
 
 msgid "Install Edge"
 msgstr "安装 Edge"
@@ -1015,9 +985,6 @@ msgstr "更新：自动"
 msgid "Updates"
 msgstr "更新"
 
-msgid "The system, your apps and Vatayana update by themselves. You can also do it all right away."
-msgstr "系统、应用和 Vatayana 会自动更新。你也可以立即全部更新。"
-
 msgid "Updating the system…"
 msgstr "正在更新系统…"
 
@@ -1135,6 +1102,9 @@ msgstr "Windows+方向键"
 msgid "Windows+D or M"
 msgstr "Windows+D 或 M"
 
+msgid "Windows+S or Q"
+msgstr "Windows+S 或 Q"
+
 msgid "Windows+1, 2, 3…"
 msgstr "Windows+1、2、3…"
 
@@ -1180,12 +1150,6 @@ msgstr "本机上的 {app}"
 msgid "The disk is almost full. Make some room and try again."
 msgstr "磁盘快满了。请腾出一些空间，然后重试。"
 
-msgid "Installed every day, for the whole system. On a laptop, they wait until it's plugged in."
-msgstr "每天自动安装，涵盖整个系统。笔记本电脑要接通电源后才会安装。"
-
-msgid "Apps from the App Store are updated every day. On a laptop, they wait until it's plugged in."
-msgstr "应用商店中的应用每天自动更新。笔记本电脑要接通电源后才会更新。"
-
 msgid "Couldn't look for updates"
 msgstr "无法查找更新"
 
@@ -1197,3 +1161,2223 @@ msgstr "正在安装 Microsoft Edge，需要几分钟。"
 
 msgid "Edge wasn't installed. Check your internet connection and try again."
 msgstr "Edge 没有安装。请检查网络连接，然后重试。"
+
+msgid "Open Web Link"
+msgstr "打开网页链接"
+
+msgid "Word Document..."
+msgstr "Word 文档..."
+
+msgid "Excel Spreadsheet..."
+msgstr "Excel 工作表..."
+
+msgid "PowerPoint Presentation..."
+msgstr "PowerPoint 演示文稿..."
+
+msgid "Name of the new file:"
+msgstr "新文件的名称："
+
+msgid "Open Disc Image"
+msgstr "打开光盘映像"
+
+msgid "Security fixes for this version end in April 2029. Install the newest Vatayana before then."
+msgstr "此版本的安全修复将于 2029 年 4 月结束。请在此之前安装最新的 Vatayana。"
+
+msgid "If Windows is encrypted (BitLocker), always start it from here. From the start-up menu, it can ask for its recovery key."
+msgstr "如果 Windows 已加密（BitLocker），请始终从这里启动它。从开机菜单启动时，它可能会要求输入恢复密钥。"
+
+msgid "A disk is hidden"
+msgstr "有一个磁盘被隐藏了"
+
+msgid "This computer hides a disk with Intel RST (also called RAID or Optane), so Vatayana can't use it. Don't just change that in the computer's settings: Windows may not start any more. The manual explains it."
+msgstr "这台电脑用 Intel RST（也叫 RAID 或 Optane）隐藏了一个磁盘，所以 Vatayana 无法使用它。请不要直接在电脑设置里更改：Windows 可能会无法启动。手册里有说明。"
+
+msgid "No disk was found"
+msgstr "没有找到磁盘"
+
+msgid "Vatayana can't see a disk of 25 GB or more to install on. The computer's settings may hide it with Intel RST, RAID or VMD. The manual explains what to do."
+msgstr "Vatayana 看不到 25 GB 以上可用于安装的磁盘。电脑设置可能用 Intel RST、RAID 或 VMD 把它隐藏了。手册里说明了该怎么做。"
+
+msgid "Two disks work as one"
+msgstr "两个磁盘合并成了一个"
+
+msgid "They're an Intel RAID, which Vatayana doesn't know. Don't install on either of them: that would ruin both."
+msgstr "它们组成了 Vatayana 不认识的 Intel RAID。不要安装到其中任何一个上，否则两个都会损坏。"
+
+msgid "Windows' drive is encrypted"
+msgstr "Windows 的驱动器已加密"
+
+msgid "Vatayana can't make room on it. In Windows, save the recovery key outside this computer, and turn off Device encryption or BitLocker. Or leave it on, and make room with Windows' own Disk Management. In the installer, use only empty space: replacing the part called BitLocker deletes Windows."
+msgstr "Vatayana 无法在上面腾出空间。请在 Windows 中把恢复密钥保存到这台电脑以外的地方，然后关闭设备加密或 BitLocker。也可以保持加密，用 Windows 自带的“磁盘管理”腾出空间。在安装程序里只使用空白空间：替换名为 BitLocker 的部分会删除 Windows。"
+
+msgid "Windows isn't fully shut down"
+msgstr "Windows 没有完全关机"
+
+msgid "Changing its drive now would damage it. Start Windows, turn off Fast Startup, and choose Shut down. The manual shows where."
+msgstr "现在更改它的驱动器会损坏 Windows。请启动 Windows，关闭“快速启动”，然后选择“关机”。手册里说明了在哪里设置。"
+
+msgid "Windows wants to check its drive"
+msgstr "Windows 需要检查它的驱动器"
+
+msgid "Start Windows and let it finish. Then shut it down and come back."
+msgstr "请启动 Windows，让它检查完。然后关机，再回到这里。"
+
+msgid "The start-up partition is almost full"
+msgstr "启动分区快满了"
+
+msgid "Vatayana's start-up files need 10 MB on it. Without that, installing beside Windows stops before it's finished."
+msgstr "Vatayana 的启动文件需要在上面占用 10 MB。空间不够的话，与 Windows 并存的安装会中途停止。"
+
+msgid "No place for another partition"
+msgstr "无法再添加分区"
+
+msgid "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. To keep Windows, put Vatayana on another disk."
+msgstr "这种较旧的磁盘（MBR）最多只能有四个分区，而且都已用完。上面的空白空间也用不了。要保留 Windows，请把 Vatayana 装到另一个磁盘上。"
+
+msgid "The USB stick was started the older way"
+msgstr "U 盘是用旧方式启动的"
+
+msgid "Windows here uses UEFI. Restart, open the boot menu, and choose the line for the stick that says UEFI. Otherwise you can't choose between the two."
+msgstr "这里的 Windows 使用 UEFI。请重新启动，打开启动设备菜单，选择 U 盘中带有 UEFI 字样的那一行。否则你无法在两个系统之间选择。"
+
+msgid "The USB stick was started the newer way"
+msgstr "U 盘是用新方式启动的"
+
+msgid "Windows here uses the older BIOS way. Restart, open the boot menu, and choose the line for the stick that doesn't say UEFI. Otherwise you can't choose between the two."
+msgstr "这里的 Windows 使用较旧的 BIOS 方式。请重新启动，打开启动设备菜单，选择 U 盘中不带 UEFI 字样的那一行。否则你无法在两个系统之间选择。"
+
+msgid "Before you install"
+msgstr "安装之前"
+
+msgid "Go on"
+msgstr "继续"
+
+msgid "Nothing has been changed yet. Please read this first:"
+msgstr "还没有更改任何内容。请先阅读："
+
+msgid "The steps are in the manual, under “Windows and Vatayana together”."
+msgstr "具体步骤在手册的“同时使用 Windows 和 Vatayana”一节。"
+
+msgid "Next language to type in"
+msgstr "切换到下一种输入语言"
+
+msgid "Languages"
+msgstr "语言"
+
+msgid "Type in Chinese, Japanese and many others, or have the whole desktop in another language."
+msgstr "用中文、日文等多种语言打字，或者把整个桌面换成另一种语言。"
+
+msgid "Display language: the words in menus and windows"
+msgstr "显示语言：菜单和窗口里的文字"
+
+msgid "Typing"
+msgstr "打字"
+
+msgid "Spelling, in LibreOffice and Firefox"
+msgstr "LibreOffice 和 Firefox 的拼写检查"
+
+msgid "Copy Text: reading it from pictures"
+msgstr "复制文字：识别图片里的这种文字"
+
+msgid "Extra fonts. The usual ones are already here."
+msgstr "更多字体。常用的已经有了。"
+
+msgid "Add a language to type in it, or to have the whole desktop in it. Windows+Space goes from one to the next while you type."
+msgstr "添加一种语言，可以用它打字，也可以让整个桌面使用它。打字时按 Windows+空格 切换到下一种。"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Keyboards"
+msgstr "键盘"
+
+msgid "Choose another layout for a language, or change their order."
+msgstr "为某种语言选择另一种布局，或者更改顺序。"
+
+msgid "Dates, numbers and money"
+msgstr "日期、数字和货币"
+
+msgid "How they're written, whatever language the desktop is in."
+msgstr "它们的写法，与桌面使用哪种语言无关。"
+
+msgid "Search, for example: Japanese or 日本語"
+msgstr "搜索，例如：日语 或 日本語"
+
+msgid "Use it for the desktop, from the next time you sign in"
+msgstr "下次登录起，桌面使用这种语言"
+
+msgid "Write dates, numbers and money its way too"
+msgstr "日期、数字和货币也用它的写法"
+
+msgid "Waiting for your password…"
+msgstr "正在等待输入密码…"
+
+msgid "Add a language"
+msgstr "添加语言"
+
+msgid "It couldn't be found out what belongs to this language. Try again in a minute."
+msgstr "无法查出这种语言包含哪些内容。请过一分钟再试。"
+
+msgid "nothing to download"
+msgstr "无需下载"
+
+msgid "Choose what you want of it."
+msgstr "选择需要的内容。"
+
+msgid "As the desktop's language it changes KDE, Files, Firefox and LibreOffice. Vatayana's own few apps stay in English."
+msgstr "作为桌面语言，它会改变 KDE、文件、Firefox 和 LibreOffice。Vatayana 自带的几个应用仍显示英文。"
+
+msgid "The desktop's language couldn't be changed."
+msgstr "无法更改桌面语言。"
+
+msgid "{language} was removed."
+msgstr "已移除：{language}。"
+
+msgid "There's no internet, so nothing was installed. Connect to the internet and try again."
+msgstr "没有网络，所以没有安装任何内容。请连接网络后再试。"
+
+msgid "The language of the desktop."
+msgstr "桌面使用的语言。"
+
+msgid "You can type in it."
+msgstr "可以用它打字。"
+
+msgid "Installed on this computer."
+msgstr "已安装在这台电脑上。"
+
+msgid "Use for the desktop"
+msgstr "用于桌面"
+
+msgid "size not known yet"
+msgstr "大小尚不清楚"
+
+msgid "The desktop itself hasn't been translated into this language. You can type in it, and some apps speak it."
+msgstr "桌面本身没有这种语言的翻译。可以用它打字，部分应用也支持它。"
+
+msgid "There's only room for {number} keyboards. Remove a language first."
+msgstr "最多只能有 {number} 种键盘。请先移除一种语言。"
+
+msgid "{language} is ready. Press Windows+Space until its name appears, then type."
+msgstr "{language} 已就绪。按 Windows+空格 直到出现它的名称，然后开始打字。"
+
+msgid "{language} is ready."
+msgstr "{language} 已就绪。"
+
+msgid "Use {language} for the desktop, from the next time you sign in?"
+msgstr "下次登录起，桌面使用 {language}？"
+
+msgid "There isn't enough room on the disk, so nothing was installed."
+msgstr "磁盘空间不足，所以没有安装任何内容。"
+
+msgid "It didn't work. Try again later. If it still doesn't, open Updates and press Update now first."
+msgstr "没有成功。请稍后再试。如果还是不行，请先打开“更新”，点击“立即更新”。"
+
+msgid "Adding {language}…"
+msgstr "正在添加 {language}…"
+
+msgid "The desktop changes when you sign out and in again."
+msgstr "注销并重新登录后，桌面就会改变。"
+
+msgid "Remove {language}?"
+msgstr "移除 {language}？"
+
+msgid "Removing {language}…"
+msgstr "正在移除 {language}…"
+
+msgid "Installing…"
+msgstr "正在安装…"
+
+msgid "Downloading…"
+msgstr "正在下载…"
+
+msgid "Waiting for another installation to finish…"
+msgstr "正在等待另一个安装完成…"
+
+msgid "Getting ready…"
+msgstr "正在准备…"
+
+msgid "Type in other languages, and choose the desktop's language"
+msgstr "用其他语言打字，选择桌面语言"
+
+msgid "Next Language"
+msgstr "下一种语言"
+
+msgid "Go to the next language you type in"
+msgstr "切换到下一种输入语言"
+
+msgid "Sign out"
+msgstr "注销"
+
+msgid "Common"
+msgstr "常用"
+
+msgid "All others"
+msgstr "其他全部"
+
+msgid "Way of typing"
+msgstr "输入方式"
+
+msgid "Languages and typing"
+msgstr "语言和打字"
+
+msgid "Add a language, type in it, and choose the desktop's language"
+msgstr "添加语言、用它打字，并选择桌面使用的语言"
+
+msgid "Task Manager"
+msgstr "任务管理器"
+
+msgid "Control Panel"
+msgstr "控制面板"
+
+msgid "Settings. Windows+I opens it too."
+msgstr "设置。按 Windows+I 也可以打开。"
+
+msgid "It has the same name. Press Ctrl+Shift+Esc, or right-click Start."
+msgstr "名称相同。按 Ctrl+Shift+Esc，或右键点击“开始”。"
+
+msgid "File Explorer, This PC"
+msgstr "文件资源管理器、此电脑"
+
+msgid "Files. Windows+E opens it too."
+msgstr "文件。按 Windows+E 也可以打开。"
+
+msgid "C: and D:"
+msgstr "C: 盘和 D: 盘"
+
+msgid "There are no drive letters. Other disks and USB sticks are on the left in Files."
+msgstr "这里没有盘符。其他磁盘和 U 盘显示在“文件”的左侧。"
+
+msgid "On the desktop, and on the left in Files."
+msgstr "在桌面上，也在“文件”的左侧。"
+
+msgid "Add or remove programs"
+msgstr "添加或删除程序"
+
+msgid "App Store, under Installed."
+msgstr "应用商店的“已安装”中。"
+
+msgid "Windows Update"
+msgstr "Windows 更新"
+
+msgid "Updates. Most of them install by themselves."
+msgstr "更新。大多数会自动安装。"
+
+msgid "Windows Security"
+msgstr "Windows 安全中心"
+
+msgid "The Safety page, on the left here."
+msgstr "这里左侧的“安全”页面。"
+
+msgid "Device Manager"
+msgstr "设备管理器"
+
+msgid "Drivers. What's inside the computer is in System Information."
+msgstr "驱动程序。电脑的硬件信息在“系统信息”中。"
+
+msgid "Disk Management"
+msgstr "磁盘管理"
+
+msgid "Disks."
+msgstr "磁盘。"
+
+msgid "Disk Cleanup"
+msgstr "磁盘清理"
+
+msgid "Disk Space."
+msgstr "磁盘空间。"
+
+msgid "System Restore"
+msgstr "系统还原"
+
+msgid "Restore Points."
+msgstr "还原点。"
+
+msgid "Notepad"
+msgstr "记事本"
+
+msgid "Text Editor."
+msgstr "文本编辑器。"
+
+msgid "Paint"
+msgstr "画图"
+
+msgid "It has the same name."
+msgstr "名称相同。"
+
+msgid "The same key. Drag a box, and the picture is ready to paste."
+msgstr "同一个按键。拖动框选后，截图可以直接粘贴。"
+
+msgid "The same keys. Restart, shut down or sign out there."
+msgstr "按键相同。在那里可以重启、关机或注销。"
+
+msgid "Command Prompt, PowerShell"
+msgstr "命令提示符、PowerShell"
+
+msgid "Terminal. It has other commands than Windows."
+msgstr "终端。命令与 Windows 不同。"
+
+msgid "Where is it?"
+msgstr "在哪里？"
+
+msgid "Get online"
+msgstr "连接网络"
+
+msgid "Choose your Wi-Fi and type its password. With a cable, there's nothing to do."
+msgstr "选择你的 Wi-Fi 并输入密码。如果使用网线，则无需操作。"
+
+msgid "Add your languages"
+msgstr "添加语言"
+
+msgid "Only if you also type in another language."
+msgstr "仅在你还要用其他语言打字时需要。"
+
+msgid "Get your apps"
+msgstr "获取应用"
+
+msgid "Word, Excel and PowerPoint, the App Store, and Windows programs."
+msgstr "Word、Excel 和 PowerPoint，应用商店，以及 Windows 程序。"
+
+msgid "First steps"
+msgstr "开始使用"
+
+msgid "Good to know"
+msgstr "实用信息"
+
+msgid "What you know from Windows, and where to find it here."
+msgstr "你熟悉的 Windows 功能在这里的位置。"
+
+msgid "App Store"
+msgstr "应用商店"
+
+msgid "The Start menu knows these names too: press the Windows key and type one."
+msgstr "开始菜单也认识这些名称：按 Windows 键，然后输入其中一个。"
+
+msgid "Done. At the next start, the menu asks again which one you want."
+msgstr "完成。下次开机时，菜单会再次让你选择系统。"
+
+msgid "This computer didn't accept it. Open the manual and read Windows and Vatayana together: there are other ways."
+msgstr "这台电脑没有接受更改。请打开使用手册，阅读“同时使用 Windows 和 Vatayana”：还有其他方法。"
+
+msgid "It starts Windows without asking?"
+msgstr "不询问就直接启动 Windows？"
+
+msgid "This brings back the menu where you choose. A big Windows update can take it away."
+msgstr "这会恢复开机选择菜单。Windows 大更新可能会让它消失。"
+
+msgid "Bring it back"
+msgstr "恢复"
+
+msgid "Choose a Wi-Fi network"
+msgstr "选择 Wi-Fi 网络"
+
+msgid "The same list as behind the network icon on the taskbar."
+msgstr "与任务栏网络图标中的列表相同。"
+
+msgid "Saved networks"
+msgstr "已保存的网络"
+
+msgid "Change a password, forget a network, or add a VPN."
+msgstr "更改密码、忘记网络或添加 VPN。"
+
+msgid "If an update made something worse"
+msgstr "如果更新后出现问题"
+
+msgid "Go back to the Vatayana from before"
+msgstr "恢复到之前的 Vatayana"
+
+msgid "For the Start menu, looks and apps like this one. Your own files and settings stay."
+msgstr "适用于开始菜单、外观以及本应用等组件。你自己的文件和设置会保留。"
+
+msgid "Go back"
+msgstr "恢复"
+
+msgid "You went back to an earlier Vatayana"
+msgstr "你已恢复到较早的 Vatayana"
+
+msgid "Install the newest one after all"
+msgstr "还是安装最新版本"
+
+msgid "Otherwise, the next one installs itself as usual."
+msgstr "否则，下一个版本会照常自动安装。"
+
+msgid "Done. Sign out and in again to see it."
+msgstr "完成。注销并重新登录后即可看到变化。"
+
+msgid "That didn't work. Check your internet connection and try again. You can also open Restore Points and take the whole system back to an earlier day."
+msgstr "操作没有成功。请检查网络连接后重试。你也可以打开“还原点”，把整个系统还原到之前的某一天。"
+
+msgid "Couldn't open {app}. Restart the computer and try again. If it still doesn't open, look for it in the App Store and install it again."
+msgstr "无法打开 {app}。请重启电脑后重试。如果仍然打不开，请在应用商店中找到它并重新安装。"
+
+msgid "The layout couldn't be changed. Sign out and in again, then try once more."
+msgstr "无法更改布局。请注销并重新登录，然后再试一次。"
+
+msgid "Enter your password to go back to the Vatayana from before"
+msgstr "输入密码以恢复到之前的 Vatayana"
+
+msgid "Enter your password to install the newest Vatayana"
+msgstr "输入密码以安装最新的 Vatayana"
+
+msgid "Enter your password to install Microsoft Edge"
+msgstr "输入密码以安装 Microsoft Edge"
+
+msgid "Enter your password to add or remove a language"
+msgstr "输入密码以添加或移除语言"
+
+msgid "Enter your password to install the tools that run Office on this computer"
+msgstr "输入密码以安装在本机运行 Office 所需的工具"
+
+msgid "Enter your password to let your phone reach this computer"
+msgstr "输入密码以允许手机连接这台电脑"
+
+msgid "Enter your password to start, stop or check the Windows that runs Office"
+msgstr "输入密码以启动、停止或检查运行 Office 的 Windows"
+
+msgid "Enter your password to change your PIN"
+msgstr "输入密码以更改 PIN 码"
+
+msgid "Enter your password to bring back the menu where you choose"
+msgstr "输入密码以恢复开机选择菜单"
+
+msgid "Enter your password to install updates"
+msgstr "输入密码以安装更新"
+
+msgid "Enter your password to restart into Windows"
+msgstr "输入密码以重启到 Windows"
+
+msgid "Remove one"
+msgstr "移除程序"
+
+msgid "Copy them to a USB drive whenever it's plugged in, and get back what you deleted or changed."
+msgstr "插入 U 盘或移动硬盘时自动复制，并可取回你删除或改动过的文件。"
+
+msgid "Encryption"
+msgstr "加密"
+
+msgid "Nobody can read this computer's files if it's lost or stolen. Change the disk password, make a recovery key, or lock a folder."
+msgstr "电脑丢失或被盗时，别人读不到里面的文件。可以更改磁盘密码、创建恢复密钥，或给文件夹加锁。"
+
+msgid "Backup"
+msgstr "备份"
+
+msgid "Try once more. If it happens again, check the drive or use another one."
+msgstr "请再试一次。如果再次出现，请检查驱动器或换一个。"
+
+msgid "USB drive"
+msgstr "USB 驱动器"
+
+msgid "There isn't enough room on this drive for your files. Use a bigger one, or make room on it."
+msgstr "这个驱动器上没有足够的空间存放你的文件。请换一个更大的，或腾出空间。"
+
+msgid "The backup couldn't be started. Sign out and in again, and try once more."
+msgstr "无法开始备份。请注销后重新登录，再试一次。"
+
+msgid "Use this drive to back up your files?"
+msgstr "用这个驱动器备份你的文件吗？"
+
+msgid "Your files couldn't be backed up"
+msgstr "无法备份你的文件"
+
+msgid "Get files back"
+msgstr "取回文件"
+
+msgid "Bring back something you deleted or changed, as it was on an earlier day."
+msgstr "取回你删除或改动过的内容，恢复到之前某一天的样子。"
+
+msgid "Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it."
+msgstr "你个人文件夹中的所有内容都会复制：文档、图片、桌面、音乐、视频、下载，以及你创建的文件夹。OneDrive、应用及其设置不会复制。拿到这个驱动器的人都能读取上面的内容。"
+
+msgid "your backup drive"
+msgstr "你的备份驱动器"
+
+msgid "Not finished yet."
+msgstr "尚未完成。"
+
+msgid "Your files are backed up to a drive"
+msgstr "你的文件会备份到一个驱动器"
+
+msgid "It's plugged in."
+msgstr "它已插入。"
+
+msgid "Plug it in, and the next one starts by itself."
+msgstr "插入后，下一次备份会自动开始。"
+
+msgid "Back up now"
+msgstr "立即备份"
+
+msgid "The backup has started."
+msgstr "备份已开始。"
+
+msgid "More settings"
+msgstr "更多设置"
+
+msgid "Choose other folders, another drive, or stop."
+msgstr "选择其他文件夹或驱动器，或停止备份。"
+
+msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
+msgstr "每次插入驱动器时，都会把你的文件复制到上面，并保留旧版本。驱动器上已有的内容不会删除。"
+
+msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
+msgstr "在左侧选择文件或文件夹，在右侧选择日期，然后点击“恢复”：可以放回原处，也可以放到别处。"
+
+msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
+msgstr "无法打开这个驱动器。请拔出后重新插入，再试一次。"
+
+msgid "Vatayana can't write to this drive. If it was last used in Windows, plug it in there once and eject it properly. Otherwise use another drive."
+msgstr "Vatayana 无法写入这个驱动器。如果它上次是在 Windows 中使用的，请在 Windows 中插入一次并正确弹出。否则请换一个驱动器。"
+
+msgid "My files"
+msgstr "我的文件"
+
+msgid "Your documents, pictures and other files are copied to it whenever it's plugged in, and older versions are kept. What's already on the drive stays."
+msgstr "每次插入时，都会把你的文档、图片和其他文件复制到上面，并保留旧版本。驱动器上已有的内容不变。"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "Your files haven't been backed up for a month"
+msgstr "你的文件已经一个月没有备份了"
+
+msgid "Your files are backed up"
+msgstr "你的文件已备份"
+
+msgid "If you want to take the drive with you, eject it first."
+msgstr "如果要带走驱动器，请先弹出。"
+
+msgid "The drive is full. Make room on it, or use a bigger one."
+msgstr "驱动器已满。请腾出空间，或换一个更大的。"
+
+msgid "The drive was unplugged before it was finished. Plug it in again, and wait until Vatayana says it's done."
+msgstr "备份完成之前驱动器被拔出了。请重新插入，并等到 Vatayana 提示已完成。"
+
+msgid "One of the folders to copy isn't there any more. Open Backup in the Start menu and choose More settings."
+msgstr "要复制的某个文件夹已经不在了。请在开始菜单中打开“备份”，然后选择“更多设置”。"
+
+msgid "Details"
+msgstr "详细信息"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Use it"
+msgstr "使用"
+
+msgid "Vatayana is copying your files now. You can go on working."
+msgstr "Vatayana 正在复制你的文件。你可以继续工作。"
+
+msgid "Plug in a drive"
+msgstr "插入一个驱动器"
+
+msgid "An external disk or a big USB stick. It should have room for all your files."
+msgstr "移动硬盘或大容量 U 盘。它应能容纳你的所有文件。"
+
+msgid "Look again"
+msgstr "重新查找"
+
+msgid "Plug in the drive with your backup, and try again."
+msgstr "请插入存有备份的驱动器，然后重试。"
+
+msgid "Whose files?"
+msgstr "谁的文件？"
+
+msgid "The backup isn't set up yet"
+msgstr "备份尚未设置"
+
+msgid "Last time: {time}."
+msgstr "上次：{time}。"
+
+msgid "Use this drive for your backups."
+msgstr "用这个驱动器备份。"
+
+msgid "Then open Backup in the Start menu."
+msgstr "然后在开始菜单中打开“备份”。"
+
+msgid "Plug in {drive}, and it happens by itself."
+msgstr "插入 {drive}，备份就会自动进行。"
+
+msgid "Locked folder"
+msgstr "加锁的文件夹"
+
+msgid "Make a folder that only opens with a password of its own. You open and lock it with the vault icon at the right of the taskbar, behind the arrow. If that password is lost, so is what's inside."
+msgstr "创建一个只能用单独的密码打开的文件夹。用任务栏右侧箭头后面的保险库图标来打开和锁上它。如果忘记这个密码，里面的内容也就找不回来了。"
+
+msgid "Make one"
+msgstr "创建"
+
+msgid "Your recovery key"
+msgstr "你的恢复密钥"
+
+msgid "I've kept it somewhere outside this computer"
+msgstr "我已把它保存在这台电脑以外的地方"
+
+msgid "Write it down, print it or save it to a USB drive now. It's shown only this once, and this computer doesn't keep it. Anyone who has it and this computer can read your files, so don't keep the two together."
+msgstr "请现在就抄下来、打印出来或保存到 U 盘。它只显示这一次，这台电脑不会保留。同时拿到它和这台电脑的人可以读取你的文件，所以不要把两者放在一起。"
+
+msgid "Choose a USB drive"
+msgstr "选择一个 U 盘"
+
+msgid "This computer is encrypted"
+msgstr "这台电脑已加密"
+
+msgid "It asks for the disk password at every start. Without it, nobody can read what's on this disk, not even in another computer."
+msgstr "每次启动时都会要求输入磁盘密码。没有它，谁也读不到这个磁盘上的内容，装到另一台电脑上也不行。"
+
+msgid "Disk password"
+msgstr "磁盘密码"
+
+msgid "It isn't the password you sign in with. Forgotten? The recovery key works in the first box too. Other encrypted drives keep their own password."
+msgstr "它不是你的登录密码。忘记了？第一个框中也可以输入恢复密钥。其他加密的驱动器仍使用各自的密码。"
+
+msgid "Recovery key"
+msgstr "恢复密钥"
+
+msgid "48 digits that open the disk if you forget the disk password. Without either of the two, nobody can get your files back, so keep it outside this computer."
+msgstr "48 位数字，忘记磁盘密码时可以用它打开磁盘。如果两者都没有，谁也无法取回你的文件，所以请把它保存在这台电脑以外的地方。"
+
+msgid "For single folders"
+msgstr "只针对个别文件夹"
+
+msgid "This computer isn't encrypted"
+msgstr "这台电脑没有加密"
+
+msgid "Someone who takes it, or only its disk, can read your files without your password."
+msgstr "拿走电脑或只拿走磁盘的人，不需要你的密码就能读取你的文件。"
+
+msgid "Encrypt the whole computer"
+msgstr "加密整台电脑"
+
+msgid "That's only possible while installing, so Vatayana has to be installed again:"
+msgstr "只能在安装时进行，因此需要重新安装 Vatayana："
+
+msgid "1. Back up your files"
+msgstr "1. 备份你的文件"
+
+msgid "Installing deletes everything on the disk. Look at the backup before you go on."
+msgstr "安装会删除磁盘上的所有内容。继续之前请先检查备份。"
+
+msgid "Back up"
+msgstr "备份"
+
+msgid "2. Install again"
+msgstr "2. 重新安装"
+
+msgid "Start from the USB stick with Vatayana, choose Erase disk, and tick “Encrypt this computer”. Beside Windows, choose Replace a partition, and Vatayana's own."
+msgstr "从装有 Vatayana 的 U 盘启动，选择“抹除磁盘”，并勾选“加密这台电脑”。如果与 Windows 共存，请选择“取代一个分区”，并选中 Vatayana 自己的分区。"
+
+msgid "3. Get your files back"
+msgstr "3. 取回你的文件"
+
+msgid "Plug in the drive with the backup, and open Back up your files again."
+msgstr "插入存有备份的驱动器，再次打开“备份”。"
+
+msgid "Or only some files"
+msgstr "或只加密部分文件"
+
+msgid "That isn't the disk password. Nothing was changed."
+msgstr "这不是磁盘密码。没有做任何改动。"
+
+msgid "Type the disk password you have now first."
+msgstr "请先输入现在的磁盘密码。"
+
+msgid "The older recovery key couldn't be taken away, so it still works too."
+msgstr "无法移除旧的恢复密钥，所以它仍然有效。"
+
+msgid "Recovery key for {computer}"
+msgstr "{computer} 的恢复密钥"
+
+msgid "If you've forgotten the disk password, type these digits at the start-up question instead, with or without the spaces. Then open Encryption and choose a new disk password."
+msgstr "如果忘记了磁盘密码，请在启动时改为输入这些数字，有没有空格都可以。然后打开“加密”，设置新的磁盘密码。"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Save to a USB drive"
+msgstr "保存到 U 盘"
+
+msgid "Print"
+msgstr "打印"
+
+msgid "That's inside this computer, where you couldn't read the key when you need it. Choose a USB drive."
+msgstr "这个位置在这台电脑里面，需要密钥时你读不到它。请选择一个 U 盘。"
+
+msgid "Disk password now"
+msgstr "现在的磁盘密码"
+
+msgid "New disk password"
+msgstr "新的磁盘密码"
+
+msgid "The new one again"
+msgstr "再次输入新密码"
+
+msgid "Make a recovery key"
+msgstr "创建恢复密钥"
+
+msgid "Use at least 8 letters, digits or signs, without accents: others can't always be typed at start-up."
+msgstr "请使用至少 8 个英文字母、数字或符号：其他字符在启动时不一定能输入。"
+
+msgid "The two new passwords aren't the same."
+msgstr "两次输入的新密码不一致。"
+
+msgid "Close without keeping the key? You can't see it again, only make a new one."
+msgstr "不保存密钥就关闭吗？之后无法再次查看，只能创建新的。"
+
+msgid "The key couldn't be saved there."
+msgstr "无法把密钥保存到那里。"
+
+msgid "Saved as “{file}”. Remove the drive safely, and keep it away from this computer."
+msgstr "已保存为“{file}”。请安全移除 U 盘，并与这台电脑分开存放。"
+
+msgid "You made one on {date}. A new one replaces it."
+msgstr "你在 {date} 创建过一个。新的会取代它。"
+
+msgid "At the start-up question, the keyboard is set to: {layout}"
+msgstr "启动时输入密码所用的键盘布局：{layout}"
+
+msgid "That didn't work. The disk password you have still opens the disk."
+msgstr "操作没有成功。你现有的磁盘密码仍然可以打开磁盘。"
+
+msgid "The disk password is changed. The computer asks for the new one at the next start."
+msgstr "磁盘密码已更改。下次启动时，电脑会要求输入新密码。"
+
+msgid "Disk password:"
+msgstr "磁盘密码："
+
+msgid "That didn't open the disk. Disk password or recovery key:"
+msgstr "磁盘没有打开。请输入磁盘密码或恢复密钥："
+
+msgid "Encrypt this computer"
+msgstr "加密这台电脑"
+
+msgid "Disk password again"
+msgstr "再次输入磁盘密码"
+
+msgid "Type the same disk password in both boxes."
+msgstr "请在两个框中输入相同的磁盘密码。"
+
+msgid "This drive looks empty."
+msgstr "这个驱动器看起来是空的。"
+
+msgid "What would you like to do? Nothing is changed until you confirm it."
+msgstr "你想做什么？在你确认之前不会做任何改动。"
+
+msgid "To protect your files if this computer is lost or stolen, tick “Encrypt this computer” below. You then type a disk password at every start. Without it, nobody can get your files back."
+msgstr "为了在电脑丢失或被盗时保护你的文件，请勾选下面的“加密这台电脑”。之后每次启动都要输入磁盘密码。没有它，谁也无法取回你的文件。"
+
+msgid "%1 is on this drive."
+msgstr "%1 在这个驱动器上。"
+
+msgid "This drive already has a system on it."
+msgstr "这个驱动器上已经有一个系统。"
+
+msgid "This drive has several systems on it."
+msgstr "这个驱动器上有多个系统。"
+
+msgid "This wouldn't start"
+msgstr "这样将无法启动"
+
+msgid "Go back and change this first:"
+msgstr "请返回并先更改这一项："
+
+msgid "%1 uses %2, and the computer can't start from that. Make a separate partition for %3, without encryption, with one of these: %4."
+msgstr "%1 使用的是 %2，电脑无法从那里启动。请为 %3 创建一个单独的分区，不要加密，并使用以下其中一种：%4。"
+
+msgid "If you go on without it, this computer won't start."
+msgstr "如果不改就继续，这台电脑将无法启动。"
+
+msgid "Copy your files to a drive, and get them back"
+msgstr "把文件复制到驱动器，并取回它们"
+
+msgid "Protect the files on this computer if it's lost or stolen"
+msgstr "在电脑丢失或被盗时保护里面的文件"
+
+msgid "Enter the password you sign in with, to change how the encrypted disk opens"
+msgstr "输入你的登录密码，以更改加密磁盘的打开方式"
+
+msgid "Files from Windows"
+msgstr "来自 Windows 的文件"
+
+msgid "Copy your documents, pictures and bookmarks from the Windows drive."
+msgstr "从 Windows 驱动器复制你的文档、图片和书签。"
+
+msgid "Some files or folders belong to OneDrive, and only OneDrive can open them. Get those with OneDrive in Files, or from onedrive.com."
+msgstr "有些文件或文件夹由 OneDrive 管理，只有 OneDrive 能打开。请用“文件管理器中的 OneDrive”或在 onedrive.com 获取。"
+
+msgid "Copy your documents, pictures, music, videos, desktop, downloads and bookmarks from Windows. The Windows drive is only read, and nothing you have here is replaced. Passwords aren't copied. You may be asked for your password to open the drive."
+msgstr "从 Windows 复制你的文档、图片、音乐、视频、桌面、下载和书签。Windows 驱动器只会被读取，你在这里的内容不会被替换。密码不会复制。打开驱动器时可能会要求输入你的密码。"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Copying your files. You can go on working."
+msgstr "正在复制你的文件。你可以继续工作。"
+
+msgid "Look at your files"
+msgstr "查看你的文件"
+
+msgid "They open in Files."
+msgstr "在文件管理器中打开。"
+
+msgid "No Windows drive found"
+msgstr "未找到 Windows 驱动器"
+
+msgid "Plug in the disk with your Windows files."
+msgstr "请插入存有 Windows 文件的磁盘。"
+
+msgid "Nobody's files were found on this drive. You can look yourself in Files."
+msgstr "在这个驱动器上没有找到任何人的文件。你可以自己在文件管理器中查看。"
+
+msgid "That isn't enough room. Copy the most important folders yourself, in Files."
+msgstr "空间不够。请自己在文件管理器中复制最重要的文件夹。"
+
+msgid "(from Windows)"
+msgstr "（来自 Windows）"
+
+msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
+msgstr "Windows 已锁定这个驱动器，所以无法在这里读取。请启动 Windows 并关闭设备加密或 BitLocker，或在那里把文件复制到 U 盘。"
+
+msgid "{count} files, {size} GB. There's room for {free} GB."
+msgstr "{count} 个文件，{size} GB。可用空间 {free} GB。"
+
+msgid "{count} files were copied. They're in the same folders as in Windows."
+msgstr "已复制 {count} 个文件。它们所在的文件夹与 Windows 中相同。"
+
+msgid "This computer is full, so not everything was copied."
+msgstr "这台电脑已满，所以没有全部复制。"
+
+msgid "You stopped it. Start again to copy the rest: what's here already isn't copied twice."
+msgstr "你停止了复制。重新开始即可复制其余文件：已在这里的不会重复复制。"
+
+msgid "Stop copying?"
+msgstr "要停止复制吗？"
+
+msgid "Files are already being copied in another window. Wait until it's done."
+msgstr "另一个窗口正在复制文件。请等它完成。"
+
+msgid "Windows drive"
+msgstr "Windows 驱动器"
+
+msgid "Look for your files on this drive."
+msgstr "在这个驱动器上查找你的文件。"
+
+msgid "The drive couldn't be opened. Start Windows, shut it down properly, and try again."
+msgstr "无法打开驱动器。请启动 Windows 并正常关机，然后重试。"
+
+msgid "Copy these files to your own folders here."
+msgstr "把这些文件复制到你在这里的文件夹中。"
+
+msgid "Your bookmarks are in Documents, as “{file}”. To get them into Firefox, press Ctrl+Shift+O there, then Import and Backup, and Import Bookmarks from HTML."
+msgstr "你的书签在“文档”中，文件名为“{file}”。要导入 Firefox，请在其中按 Ctrl+Shift+O，然后选择“导入和备份”和“从 HTML 文件导入书签”。"
+
+msgid "Bookmarks from Windows"
+msgstr "来自 Windows 的书签"
+
+msgid "Files that couldn't be read: {count}"
+msgstr "无法读取的文件数：{count}"
+
+msgid "Copy your files and bookmarks from a Windows drive"
+msgstr "从 Windows 驱动器复制文件和书签"
+
+msgid "Online through a phone, or with a data limit?"
+msgstr "正在通过手机上网，或流量有限？"
+
+msgid "When this is on, nothing is downloaded by itself on the connection you're using."
+msgstr "开启后，使用当前这个网络连接时不会自动下载任何内容。"
+
+msgid "Switch on"
+msgstr "开启"
+
+msgid "Switch off"
+msgstr "关闭"
+
+msgid "Installed every day, for the whole system."
+msgstr "每天为整个系统安装。"
+
+msgid "Apps from the App Store are updated every day."
+msgstr "应用商店里的应用每天更新。"
+
+msgid "Waiting for now, because this connection has a data limit. Update now still works, and uses some of it."
+msgstr "更新暂时等待中，因为这个连接的流量有限。仍可按“立即更新”，但会用掉一些流量。"
+
+msgid "Waiting for now, because the computer runs on its battery. Plug it in, or press Update now."
+msgstr "更新暂时等待中，因为电脑正在使用电池。请接上电源，或按“立即更新”。"
+
+msgid "Updates wait while a laptop runs on its battery, or while the connection has a data limit."
+msgstr "笔记本使用电池时，或网络流量有限时，更新会先等待。"
+
+msgid "That didn't work. Only an administrator can change this connection."
+msgstr "操作没有成功。只有管理员才能更改这个连接。"
+
+msgid "A shortcut from Windows"
+msgstr "来自 Windows 的快捷方式"
+
+msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
+msgstr "这只是一个快捷方式，它指向的内容还在 Windows 电脑上。请复制那个文件本身，或在应用商店里查找该应用。"
+
+msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
+msgstr "无法更改防火墙，因此手机无法连接到这台电脑。请重新启动电脑，然后再试一次。"
+
+msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
+msgstr "Microsoft 没有允许这台电脑访问你的 OneDrive。有些工作或学校账户不允许这样做。如果不是这种情况，请重试。"
+
+msgid "Microsoft couldn't be reached. Check your internet connection and try again."
+msgstr "无法连接到 Microsoft。请检查网络连接，然后重试。"
+
+msgid "A Windows drive can't be read"
+msgstr "无法读取一个 Windows 驱动器"
+
+msgid "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that it works, save your files elsewhere, and choose Shut down."
+msgstr "Vatayana 无法判断 Windows 是否已正常关机，也无法判断驱动器是否损坏。请启动 Windows，确认它能正常使用，把文件保存到别处，然后选择“关机”。"
+
+msgid "The disks couldn't be checked"
+msgstr "无法检查磁盘"
+
+msgid "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it happens again, one of the disks may be broken."
+msgstr "现在安装可能会损坏磁盘上的内容。请拔下不需要的驱动器，重新启动电脑后再试。如果再次出现，可能有一个磁盘已损坏。"
+
+msgid "Notes from OneNote"
+msgstr "OneNote 笔记"
+
+msgid "This only opens in OneNote on Windows. There, save the notes as a PDF, or move them to a notebook in your OneDrive. Notebooks in OneDrive open in your browser, at onenote.com."
+msgstr "这个文件只能在 Windows 上的 OneNote 中打开。请在那里把笔记保存为 PDF，或移到你 OneDrive 中的笔记本里。OneDrive 中的笔记本可以在浏览器中通过 onenote.com 打开。"
+
+msgid "A help file from Windows"
+msgstr "Windows 帮助文件"
+
+msgid "Nothing on this computer opens it yet. Look for KchmViewer in the App Store and install it. Then double-click this file again."
+msgstr "这台电脑上还没有能打开它的应用。请在应用商店中搜索并安装 KchmViewer，然后再次双击这个文件。"
+
+msgid "A database from Access"
+msgstr "Access 数据库"
+
+msgid "This only opens in Access, which only runs on Windows. There, save its tables as Excel files. Those open here."
+msgstr "这个文件只能在 Access 中打开，而 Access 只能在 Windows 上运行。请在那里把其中的表保存为 Excel 文件，这些文件可以在这里打开。"
+
+msgid "An e-mail from Outlook"
+msgstr "Outlook 电子邮件"
+
+msgid "This only opens in Outlook on Windows. Ask whoever sent it to forward you the e-mail itself, or to save it as a PDF."
+msgstr "这个文件只能在 Windows 上的 Outlook 中打开。请让发送者把电子邮件本身转发给你，或保存为 PDF。"
+
+msgid "What Is This File?"
+msgstr "这是什么文件？"
+
+msgid "File for a Windows app"
+msgstr "Windows 应用的文件"
+
+msgid "OneNote notes"
+msgstr "OneNote 笔记"
+
+msgid "Outlook message"
+msgstr "Outlook 邮件"
+
+msgid "This needs your password. Press Try again when you're ready."
+msgstr "这需要你的密码。准备好后，请点击“重试”。"
+
+msgid "Going back…"
+msgstr "正在恢复到以前的版本…"
+
+msgid "This can take a few minutes. Please don't switch the computer off."
+msgstr "这可能需要几分钟。请不要关闭电脑。"
+
+msgid "Set a new sign-in password"
+msgstr "设置新的登录密码"
+
+msgid "Nothing can be saved on the disk, so nothing was changed. It may be full or damaged. Restart the computer, open this menu again and choose fsck. If the disk is full, choose clean."
+msgstr "无法在磁盘上保存任何内容，所以没有做任何更改。磁盘可能已满或已损坏。请重新启动电脑，再次打开此菜单并选择 fsck。如果磁盘已满，请选择 clean。"
+
+msgid "There are no accounts on this computer."
+msgstr "这台电脑上没有账户。"
+
+msgid "Whose password is it?"
+msgstr "这是谁的密码？"
+
+msgid "This account was locked. A new password unlocks it, and its old PIN works again too. Continue?"
+msgstr "此账户已被锁定。设置新密码会解除锁定，原来的 PIN 码也会重新可用。要继续吗？"
+
+msgid "New password. Use only letters without accents, and digits."
+msgstr "新密码。请只使用英文字母和数字。"
+
+msgid "The same password again."
+msgstr "再次输入同一个密码。"
+
+msgid "The two weren't the same, or nothing was typed. Try again?"
+msgstr "两次输入不一致，或者没有输入内容。要再试一次吗？"
+
+msgid "The password wasn't changed. Try again?"
+msgstr "密码没有更改。要再试一次吗？"
+
+msgid "The password is changed. A PIN or a finger still works as before.\n\nPasswords that KDE saved are still locked with the old password. If you are asked for it and don't know it, press Cancel.\n\nRestart the computer now?"
+msgstr "密码已更改。PIN 码或指纹仍和以前一样可用。\n\nKDE 保存的密码仍由旧密码锁定。如果要求输入旧密码而你不知道，请点击“取消”。\n\n现在重新启动电脑吗？"
+
+msgid "Calculator"
+msgstr "计算器"
+
+msgid "Sums, graphs, dates, units and currencies"
+msgstr "计算、函数图像、日期、单位和货币"
+
+msgid "Standard"
+msgstr "标准"
+
+msgid "Scientific"
+msgstr "科学"
+
+msgid "Graphing"
+msgstr "绘图"
+
+msgid "Programmer"
+msgstr "程序员"
+
+msgid "Dates"
+msgstr "日期"
+
+msgid "Clear the memory"
+msgstr "清除存储"
+
+msgid "Take the number from the memory"
+msgstr "读取存储的数字"
+
+msgid "Add to the memory"
+msgstr "加到存储的数字上"
+
+msgid "Take away from the memory"
+msgstr "从存储的数字中减去"
+
+msgid "Keep in the memory"
+msgstr "存储这个数字"
+
+msgid "Per cent"
+msgstr "百分号"
+
+msgid "Clear this number"
+msgstr "清除当前数字"
+
+msgid "Clear everything"
+msgstr "全部清除"
+
+msgid "Delete the last digit"
+msgstr "删除最后一位"
+
+msgid "One divided by it"
+msgstr "倒数"
+
+msgid "Square"
+msgstr "平方"
+
+msgid "Cube"
+msgstr "立方"
+
+msgid "Square root"
+msgstr "平方根"
+
+msgid "Cube root"
+msgstr "立方根"
+
+msgid "Divide"
+msgstr "除"
+
+msgid "Multiply"
+msgstr "乘"
+
+msgid "Minus"
+msgstr "减"
+
+msgid "Plus"
+msgstr "加"
+
+msgid "Plus or minus"
+msgstr "正负号"
+
+msgid "Decimal point"
+msgstr "小数点"
+
+msgid "Equals"
+msgstr "等于"
+
+msgid "Pi"
+msgstr "圆周率"
+
+msgid "Euler's number"
+msgstr "自然常数"
+
+msgid "What's left after dividing"
+msgstr "除法的余数"
+
+msgid "Show numbers with powers of ten"
+msgstr "用科学计数法显示"
+
+msgid "More functions"
+msgstr "更多函数"
+
+msgid "Sine"
+msgstr "正弦"
+
+msgid "Cosine"
+msgstr "余弦"
+
+msgid "Tangent"
+msgstr "正切"
+
+msgid "Inverse sine"
+msgstr "反正弦"
+
+msgid "Inverse cosine"
+msgstr "反余弦"
+
+msgid "Inverse tangent"
+msgstr "反正切"
+
+msgid "Without its minus sign"
+msgstr "去掉负号（绝对值）"
+
+msgid "Times ten to the power of"
+msgstr "乘以十的几次方"
+
+msgid "Open bracket"
+msgstr "左括号"
+
+msgid "Close bracket"
+msgstr "右括号"
+
+msgid "Factorial"
+msgstr "阶乘"
+
+msgid "To the power of"
+msgstr "几次方"
+
+msgid "Another root"
+msgstr "几次方根"
+
+msgid "Ten to the power of"
+msgstr "十的几次方"
+
+msgid "Two to the power of"
+msgstr "二的几次方"
+
+msgid "e to the power of"
+msgstr "e 的几次方"
+
+msgid "Logarithm"
+msgstr "常用对数"
+
+msgid "Logarithm to base 2"
+msgstr "以 2 为底的对数"
+
+msgid "Natural logarithm"
+msgstr "自然对数"
+
+msgid "Move left"
+msgstr "左移"
+
+msgid "Move right"
+msgstr "右移"
+
+msgid "Zoom in"
+msgstr "放大"
+
+msgid "Zoom out"
+msgstr "缩小"
+
+msgid "Fit the height to the curves"
+msgstr "调整高度以显示曲线"
+
+msgid "Back to the start"
+msgstr "回到初始位置"
+
+msgid "NAND (not and)"
+msgstr "NAND（与非）"
+
+msgid "NOR (not or)"
+msgstr "NOR（或非）"
+
+msgid "Turn left (ROL)"
+msgstr "循环左移 (ROL)"
+
+msgid "Turn right (ROR)"
+msgstr "循环右移 (ROR)"
+
+msgid "Move right, filling with 0"
+msgstr "右移，用 0 填充"
+
+msgid "Years"
+msgstr "年"
+
+msgid "Months"
+msgstr "月"
+
+msgid "Days"
+msgstr "天"
+
+msgid "In memory"
+msgstr "存储"
+
+msgid "Converter"
+msgstr "转换器"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "Sum"
+msgstr "算式"
+
+msgid "Size of the numbers"
+msgstr "数字的位数"
+
+msgid "Show the bits"
+msgstr "显示二进制位"
+
+msgid "Graph"
+msgstr "图像"
+
+msgid "Show this curve"
+msgstr "显示这条曲线"
+
+msgid "Remove this function"
+msgstr "删除这个函数"
+
+msgid "Angles"
+msgstr "角度单位"
+
+msgid "Add a function"
+msgstr "添加函数"
+
+msgid "From"
+msgstr "从"
+
+msgid "To"
+msgstr "到"
+
+msgid "Getting the exchange rates…"
+msgstr "正在获取汇率…"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Choose another calculator"
+msgstr "选择其他计算器"
+
+msgid "History"
+msgstr "历史记录"
+
+msgid "Paste"
+msgstr "粘贴"
+
+msgid "Steps so far"
+msgstr "已输入的步骤"
+
+msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
+msgstr "拖动图像可以移动，滚动鼠标滚轮可以缩放。把指针放在曲线上可以读取数值。"
+
+msgid "Between two dates"
+msgstr "两个日期之间"
+
+msgid "Add to a date, or take away"
+msgstr "在日期上加或减"
+
+msgid "Starting date"
+msgstr "开始日期"
+
+msgid "Add this"
+msgstr "加上"
+
+msgid "Take this away"
+msgstr "减去"
+
+msgid "Get new rates"
+msgstr "更新汇率"
+
+msgid "There are no exchange rates yet. They come from the internet."
+msgstr "还没有汇率。汇率来自互联网。"
+
+msgid "These are older rates."
+msgstr "这是以前的汇率。"
+
+msgid "Check that you're connected to the internet, and press Get new rates."
+msgstr "请检查网络连接，然后点击“更新汇率”。"
+
+msgid "Earlier sums, and the memory"
+msgstr "以前的计算和存储的数字"
+
+msgid "Angles in: {unit}"
+msgstr "角度单位：{unit}"
+
+msgid "Function {n}"
+msgstr "函数 {n}"
+
+msgid "for example {sum}"
+msgstr "例如 {sum}"
+
+msgid "The same day"
+msgstr "同一天"
+
+msgid "1 day"
+msgstr "1 天"
+
+msgid "{n} days"
+msgstr "{n} 天"
+
+msgid "1 week"
+msgstr "1 周"
+
+msgid "{n} weeks"
+msgstr "{n} 周"
+
+msgid "1 month"
+msgstr "1 个月"
+
+msgid "{n} months"
+msgstr "{n} 个月"
+
+msgid "1 year"
+msgstr "1 年"
+
+msgid "{n} years"
+msgstr "{n} 年"
+
+msgid "Unit"
+msgstr "单位"
+
+msgid "Currency"
+msgstr "货币"
+
+msgid "Swap"
+msgstr "交换"
+
+msgid "Also: {values}"
+msgstr "也等于：{values}"
+
+msgid "Your sums will be listed here."
+msgstr "你的计算会显示在这里。"
+
+msgid "Nothing in the memory. MS keeps a number here."
+msgstr "没有存储的数字。按 MS 可以把数字存储在这里。"
+
+msgid "{n} bits"
+msgstr "{n} 位"
+
+msgid "Bit {n}"
+msgstr "第 {n} 位"
+
+msgid "Rates of the European Central Bank, {date}"
+msgstr "欧洲中央银行的汇率，{date}"
+
+msgid "Round down"
+msgstr "向下取整"
+
+msgid "Round up"
+msgstr "向上取整"
+
+msgid "Round"
+msgstr "四舍五入"
+
+msgid "no value"
+msgstr "无值"
+
+msgid "This isn't finished yet"
+msgstr "算式还没有写完"
+
+msgid "This has no answer"
+msgstr "这个算式没有结果"
+
+msgid "The result is too big"
+msgstr "结果太大"
+
+msgid "You can't divide by zero"
+msgstr "不能除以零"
+
+msgid "“{text}” isn't a number"
+msgstr "“{text}”不是数字"
+
+msgid "This number is too big for an angle"
+msgstr "这个数字太大，不能作为角度"
+
+msgid "! needs a whole number from 0 to 3248"
+msgstr "! 需要 0 到 3248 之间的整数"
+
+msgid "This is too long"
+msgstr "算式太长"
+
+msgid "Write it with y on its own, such as y = x² + 1"
+msgstr "请把 y 单独写在一边，例如 y = x² + 1"
+
+msgid "That date is too far away"
+msgstr "这个日期太远"
+
+msgid "The calculator doesn't know “{text}”"
+msgstr "计算器不认识“{text}”"
+
+msgid "A bracket is missing"
+msgstr "缺少括号"
+
+msgid "There's a bracket too many"
+msgstr "多了一个括号"
+
+msgid "Something is missing between two numbers"
+msgstr "两个数字之间缺少内容"
+
+msgid "Nothing can be colder than −273.15 °C"
+msgstr "温度不能低于 −273.15 °C"
+
+msgid "The exchange rates couldn't be read"
+msgstr "无法读取汇率"
+
+msgid "The exchange rates couldn't be fetched"
+msgstr "无法获取汇率"
+
+msgid "Bits can't be moved by a negative number"
+msgstr "不能按负数移位"
+
+msgid "“{text}” isn't a number here"
+msgstr "“{text}”在这里不是数字"
+
+msgid "This number doesn't fit into {bits} bits"
+msgstr "{bits} 位放不下这个数字"
+
+msgid "Volume"
+msgstr "体积"
+
+msgid "Length"
+msgstr "长度"
+
+msgid "Weight"
+msgstr "重量"
+
+msgid "Temperature"
+msgstr "温度"
+
+msgid "Energy"
+msgstr "能量"
+
+msgid "Area"
+msgstr "面积"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Time"
+msgstr "时间"
+
+msgid "Data"
+msgstr "数据"
+
+msgid "Pressure"
+msgstr "压力"
+
+msgid "Angle"
+msgstr "角度"
+
+msgid "Millilitres"
+msgstr "毫升"
+
+msgid "Cubic centimetres"
+msgstr "立方厘米"
+
+msgid "Litres"
+msgstr "升"
+
+msgid "Cubic metres"
+msgstr "立方米"
+
+msgid "Teaspoons (US)"
+msgstr "茶匙（美制）"
+
+msgid "Tablespoons (US)"
+msgstr "汤匙（美制）"
+
+msgid "Fluid ounces (US)"
+msgstr "液盎司（美制）"
+
+msgid "Cups (US)"
+msgstr "杯（美制）"
+
+msgid "Pints (US)"
+msgstr "品脱（美制）"
+
+msgid "Quarts (US)"
+msgstr "夸脱（美制）"
+
+msgid "Gallons (US)"
+msgstr "加仑（美制）"
+
+msgid "Teaspoons (UK)"
+msgstr "茶匙（英制）"
+
+msgid "Tablespoons (UK)"
+msgstr "汤匙（英制）"
+
+msgid "Fluid ounces (UK)"
+msgstr "液盎司（英制）"
+
+msgid "Pints (UK)"
+msgstr "品脱（英制）"
+
+msgid "Quarts (UK)"
+msgstr "夸脱（英制）"
+
+msgid "Gallons (UK)"
+msgstr "加仑（英制）"
+
+msgid "Cubic inches"
+msgstr "立方英寸"
+
+msgid "Cubic feet"
+msgstr "立方英尺"
+
+msgid "Cubic yards"
+msgstr "立方码"
+
+msgid "Nanometres"
+msgstr "纳米"
+
+msgid "Micrometres"
+msgstr "微米"
+
+msgid "Millimetres"
+msgstr "毫米"
+
+msgid "Centimetres"
+msgstr "厘米"
+
+msgid "Metres"
+msgstr "米"
+
+msgid "Kilometres"
+msgstr "千米"
+
+msgid "Inches"
+msgstr "英寸"
+
+msgid "Feet"
+msgstr "英尺"
+
+msgid "Yards"
+msgstr "码"
+
+msgid "Miles"
+msgstr "英里"
+
+msgid "Nautical miles"
+msgstr "海里"
+
+msgid "Milligrams"
+msgstr "毫克"
+
+msgid "Carats"
+msgstr "克拉"
+
+msgid "Grams"
+msgstr "克"
+
+msgid "Kilograms"
+msgstr "千克"
+
+msgid "Tonnes"
+msgstr "吨"
+
+msgid "Ounces"
+msgstr "盎司"
+
+msgid "Pounds"
+msgstr "磅"
+
+msgid "Stone"
+msgstr "英石"
+
+msgid "Short tons (US)"
+msgstr "短吨（美制）"
+
+msgid "Long tons (UK)"
+msgstr "长吨（英制）"
+
+msgid "Celsius"
+msgstr "摄氏度"
+
+msgid "Fahrenheit"
+msgstr "华氏度"
+
+msgid "Kelvin"
+msgstr "开尔文"
+
+msgid "Electronvolts"
+msgstr "电子伏特"
+
+msgid "Joules"
+msgstr "焦耳"
+
+msgid "Kilojoules"
+msgstr "千焦"
+
+msgid "Calories"
+msgstr "卡路里"
+
+msgid "Kilocalories (food)"
+msgstr "千卡（食物热量）"
+
+msgid "Watt-hours"
+msgstr "瓦时"
+
+msgid "Kilowatt-hours"
+msgstr "千瓦时"
+
+msgid "Foot-pounds"
+msgstr "英尺磅"
+
+msgid "British thermal units"
+msgstr "英热单位"
+
+msgid "Square millimetres"
+msgstr "平方毫米"
+
+msgid "Square centimetres"
+msgstr "平方厘米"
+
+msgid "Square metres"
+msgstr "平方米"
+
+msgid "Hectares"
+msgstr "公顷"
+
+msgid "Square kilometres"
+msgstr "平方千米"
+
+msgid "Square inches"
+msgstr "平方英寸"
+
+msgid "Square feet"
+msgstr "平方英尺"
+
+msgid "Square yards"
+msgstr "平方码"
+
+msgid "Acres"
+msgstr "英亩"
+
+msgid "Square miles"
+msgstr "平方英里"
+
+msgid "Centimetres per second"
+msgstr "厘米/秒"
+
+msgid "Metres per second"
+msgstr "米/秒"
+
+msgid "Kilometres per hour"
+msgstr "千米/时"
+
+msgid "Feet per second"
+msgstr "英尺/秒"
+
+msgid "Miles per hour"
+msgstr "英里/时"
+
+msgid "Knots"
+msgstr "节"
+
+msgid "Mach (speed of sound)"
+msgstr "马赫（声速）"
+
+msgid "Microseconds"
+msgstr "微秒"
+
+msgid "Milliseconds"
+msgstr "毫秒"
+
+msgid "Seconds"
+msgstr "秒"
+
+msgid "Minutes"
+msgstr "分钟"
+
+msgid "Hours"
+msgstr "小时"
+
+msgid "Weeks"
+msgstr "周"
+
+msgid "Watts"
+msgstr "瓦"
+
+msgid "Kilowatts"
+msgstr "千瓦"
+
+msgid "Megawatts"
+msgstr "兆瓦"
+
+msgid "Horsepower (metric)"
+msgstr "公制马力"
+
+msgid "Horsepower (US)"
+msgstr "英制马力"
+
+msgid "Foot-pounds per minute"
+msgstr "英尺磅/分钟"
+
+msgid "BTUs per minute"
+msgstr "英热单位/分钟"
+
+msgid "Bits"
+msgstr "比特"
+
+msgid "Bytes"
+msgstr "字节"
+
+msgid "Kilobits"
+msgstr "千比特"
+
+msgid "Kilobytes"
+msgstr "千字节"
+
+msgid "Kibibytes"
+msgstr "千字节（二进制）"
+
+msgid "Megabits"
+msgstr "兆比特"
+
+msgid "Megabytes"
+msgstr "兆字节"
+
+msgid "Mebibytes"
+msgstr "兆字节（二进制）"
+
+msgid "Gigabits"
+msgstr "吉比特"
+
+msgid "Gigabytes"
+msgstr "吉字节"
+
+msgid "Gibibytes"
+msgstr "吉字节（二进制）"
+
+msgid "Terabits"
+msgstr "太比特"
+
+msgid "Terabytes"
+msgstr "太字节"
+
+msgid "Tebibytes"
+msgstr "太字节（二进制）"
+
+msgid "Petabits"
+msgstr "拍比特"
+
+msgid "Petabytes"
+msgstr "拍字节"
+
+msgid "Pebibytes"
+msgstr "拍字节（二进制）"
+
+msgid "Pascals"
+msgstr "帕斯卡"
+
+msgid "Hectopascals"
+msgstr "百帕"
+
+msgid "Kilopascals"
+msgstr "千帕"
+
+msgid "Bars"
+msgstr "巴"
+
+msgid "Atmospheres"
+msgstr "标准大气压"
+
+msgid "Millimetres of mercury"
+msgstr "毫米汞柱"
+
+msgid "Pounds per square inch"
+msgstr "磅/平方英寸"
+
+msgid "Degrees"
+msgstr "度"
+
+msgid "Radians"
+msgstr "弧度"
+
+msgid "Gradians"
+msgstr "百分度"
+
+msgid "Engine power"
+msgstr "功率"
+
+msgid "First date"
+msgstr "第一个日期"
+
+msgid "Second date"
+msgstr "第二个日期"
+
+msgid "All windows and desktops"
+msgstr "所有窗口和桌面"
+
+msgid "Remove this button"
+msgstr "移除这个按钮"
+
+msgid "Snap up or maximise"
+msgstr "向上贴靠或最大化"
+
+msgid "Snap down or minimise"
+msgstr "向下贴靠或最小化"
+
+msgid "New desktop"
+msgstr "新建桌面"
+
+msgid "Next desktop"
+msgstr "切换桌面"
+
+msgid "Windows+Ctrl+arrows"
+msgstr "Windows+Ctrl+方向键"
+
+msgid "Close this desktop"
+msgstr "关闭这个桌面"
+
+msgid "Minimise all other windows"
+msgstr "最小化其他所有窗口"
+
+msgid "Quick settings"
+msgstr "快速设置"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Tools of the Start button"
+msgstr "“开始”按钮的工具菜单"
+
+msgid "To the taskbar"
+msgstr "转到任务栏"
+
+msgid "Windows+Plus or Minus"
+msgstr "Windows+加号或减号"
+
+msgid "Magnifier"
+msgstr "放大镜"
+
+msgid "Accessibility"
+msgstr "辅助功能"
+
+msgid "About this computer"
+msgstr "关于这台电脑"
+
+msgid "Other keys"
+msgstr "其他按键"
+
+msgid "Web browser"
+msgstr "网页浏览器"
+
+msgid "Mail"
+msgstr "邮件"
+
+msgid "Turn the touchpad on or off"
+msgstr "打开或关闭触摸板"
+
+msgid "Turn the touchpad on"
+msgstr "打开触摸板"
+
+msgid "Turn the touchpad off"
+msgstr "关闭触摸板"
+
+msgid "Printer"
+msgstr "打印机"
+
+msgid "Antivirus"
+msgstr "杀毒软件"
+
+msgid "OneDrive works here too. Sign in, and your files appear in Files."
+msgstr "OneDrive 在这里也能用。登录后，你的文件会出现在文件管理器中。"
+
+msgid "WhatsApp has no app for this system, but its website does the same. You connect it with the phone you use WhatsApp on."
+msgstr "WhatsApp 没有适用于本系统的应用，但它的网站功能相同。用你使用 WhatsApp 的手机连接即可。"
+
+msgid "Open the website"
+msgstr "打开网站"
+
+msgid "You don't need {app} here. PDF files open when you double-click them, and you can fill in forms and write on them."
+msgstr "这里不需要 {app}。双击即可打开 PDF 文件，还可以填写表单和添加批注。"
+
+msgid "Open PDF Reader"
+msgstr "打开 PDF 阅读器"
+
+msgid "You don't need {app} here. Zip, 7z and RAR files open when you double-click them."
+msgstr "这里不需要 {app}。双击即可打开 ZIP、7z 和 RAR 文件。"
+
+msgid "Open Zip Files"
+msgstr "打开“压缩文件”"
+
+msgid "This looks like the software for a printer or scanner. It's made for Windows and can't set one up here. Most work without it: switch the printer on, connect it to the computer or to the same Wi-Fi, and add it in the printer settings."
+msgstr "这看起来是打印机或扫描仪的软件。它是为 Windows 制作的，无法在这里安装设备。大多数设备不需要它：打开打印机，把它连接到电脑或同一个 Wi-Fi，然后在打印机设置中添加。"
+
+msgid "Open the printer settings"
+msgstr "打开打印机设置"
+
+msgid "An antivirus made for Windows can't look after this computer. It only sees the Windows programs it runs beside, not the system. What keeps you safe here is the firewall, the security fixes that install every day, and getting apps from the App Store. Viruses made for Windows can still harm your files if you run them, so only open programs you trust."
+msgstr "为 Windows 制作的杀毒软件无法保护这台电脑。它只能看到与它一起运行的 Windows 程序，看不到系统本身。在这里保护你的是防火墙、每天自动安装的安全修复，以及从应用商店获取应用。为 Windows 制作的病毒一旦运行，仍可能损坏你的文件，所以只打开你信任的程序。"
+
+msgid "Open Updates"
+msgstr "打开“更新”"
+
+msgid "The security fixes install themselves. For the others, press Update now in Updates."
+msgstr "安全修复会自动安装。其他更新请在“更新”中点击“立即更新”。"
+
+msgid "Sound on or off"
+msgstr "打开或关闭声音"
+
+msgid "Quieter"
+msgstr "降低音量"
+
+msgid "Louder"
+msgstr "提高音量"
+
+msgid "Microphone on or off"
+msgstr "打开或关闭麦克风"
+
+msgid "Screen darker"
+msgstr "调暗屏幕"
+
+msgid "Screen brighter"
+msgstr "调亮屏幕"
+
+msgid "Keyboard light on or off"
+msgstr "打开或关闭键盘灯"
+
+msgid "Touchpad on or off"
+msgstr "打开或关闭触摸板"
+
+msgid "Aeroplane mode: Wi-Fi and Bluetooth on or off"
+msgstr "飞行模式：打开或关闭 Wi-Fi 和蓝牙"
+
+msgid "Choose the screen: this one, the other one or both"
+msgstr "选择屏幕：这个、另一个或两个都用"
+
+msgid "Take a screenshot"
+msgstr "截图"
+
+msgid "Lock the computer"
+msgstr "锁定电脑"
+
+msgid "Open an app…"
+msgstr "打开应用…"
+
+msgid "Nothing"
+msgstr "什么都不做"
+
+msgid "Teach a key"
+msgstr "设置按键"
+
+msgid "Some laptops have a special key that does nothing here. Press it once, and choose what it should do. Ordinary keys, such as letters, digits and Enter, stay as they are."
+msgstr "有些笔记本电脑上有个特殊按键，在这里按了没有反应。按一下它，然后选择它要做什么。字母、数字和回车等普通按键保持不变。"
+
+msgid "Keys you have taught"
+msgstr "已设置的按键"
+
+msgid "What the key should do"
+msgstr "这个按键要做什么"
+
+msgid "There's no room for another key like this. Remove one first."
+msgstr "没有位置再设置这样的按键了。请先移除一个。"
+
+msgid "The desktop didn't take the new shortcut. Sign out and in, and try again."
+msgstr "桌面没有接受新的快捷键。请注销并重新登录，然后再试一次。"
+
+msgid "Removed. The key does what it did before."
+msgstr "已移除。这个按键恢复了原来的作用。"
+
+msgid "Removed. The keys do what they did before."
+msgstr "已移除。这些按键恢复了原来的作用。"
+
+msgid "The last change wasn't finished"
+msgstr "上次的更改没有完成"
+
+msgid "The computer was probably switched off in the middle of it."
+msgstr "可能是电脑在中途被关闭了。"
+
+msgid "Finish"
+msgstr "完成"
+
+msgid "None yet."
+msgstr "还没有。"
+
+msgid "The computer asks for it because it's going to listen to the keyboard for a moment. It listens for one key only, and letters and digits are never shown or kept."
+msgstr "电脑需要密码，因为它要监听键盘一小会儿。它只监听一个按键，绝不会显示或保存字母和数字。"
+
+msgid "It sends a signal, but the computer doesn't know what the key is for. Choose what it should do:"
+msgstr "它发出了信号，但电脑不知道这个按键是做什么的。请选择它要做什么："
+
+msgid "Which app should it open?"
+msgstr "要打开哪个应用？"
+
+msgid "Done. Press the key to try it."
+msgstr "完成。按一下这个按键试试。"
+
+msgid "Done. The key works after you sign out and in again."
+msgstr "完成。注销并重新登录后，这个按键就能用了。"
+
+msgid "The keyboard isn't there any more. Plug it in again, and teach the key once more."
+msgstr "键盘已经不在了。请重新插上，然后再设置一次。"
+
+msgid "This is an ordinary key, so it stays as it is."
+msgstr "这是普通按键，所以保持不变。"
+
+msgid "Remove every key you have taught?"
+msgstr "移除所有已设置的按键吗？"
+
+msgid "Opens {app}"
+msgstr "打开 {app}"
+
+msgid "It does this for everyone on this computer."
+msgstr "对这台电脑上的所有人都有效。"
+
+msgid "The keyboard couldn't be listened to. Restart the computer and try again."
+msgstr "无法监听键盘。请重启电脑后再试。"
+
+msgid "This key works"
+msgstr "这个按键正常"
+
+msgid "The computer sees an ordinary key from F1 to F12. Apps use these keys, so they stay as they are."
+msgstr "电脑收到的是 F1 到 F12 中的一个普通按键。应用会用到这些按键，所以它们保持不变。"
+
+msgid "It switches Wi-Fi or Bluetooth on and off. You can still give it something else to do:"
+msgstr "它用来开关 Wi-Fi 或蓝牙。你仍然可以让它做别的事："
+
+msgid "Something that another person here chose"
+msgstr "这台电脑上的其他人所选的功能"
+
+msgid "Key {number} on the built-in keyboard."
+msgstr "内置键盘上的 {number} 号键。"
+
+msgid "Key {number} on “{keyboard}”."
+msgstr "“{keyboard}”上的 {number} 号键。"
+
+msgid "Remove all"
+msgstr "全部移除"
+
+msgid "Press the key now"
+msgstr "现在按下这个按键"
+
+msgid "To stop, click Cancel with the mouse, or just wait."
+msgstr "要停止，请用鼠标点击“取消”，或者等一会儿。"
+
+msgid "Nothing arrived"
+msgstr "没有收到信号"
+
+msgid "The computer got no signal from the key, so there's nothing to teach. This isn't something that Vatayana can change."
+msgstr "电脑没有收到这个按键的信号，所以无法设置。这一点 Vatayana 改变不了。"
+
+msgid "The row with F1 to F12 often has a second meaning. Try the key again while you hold Fn. On many laptops Fn+Esc, or a key with a small lock on it, switches between the two for good."
+msgstr "F1 到 F12 这一排通常有第二种作用。请按住 Fn 再试一次。在许多笔记本电脑上，Fn+Esc 或带小锁图标的按键可以在两者之间长期切换。"
+
+msgid "Some laptops have a choice for it in their start-up settings (BIOS or UEFI), called “Action Keys Mode”, “Hotkey Mode” or “Function Key Behavior”."
+msgstr "有些笔记本电脑的启动设置（BIOS 或 UEFI）里有相关选项，叫作“Action Keys Mode”“Hotkey Mode”或“Function Key Behavior”。"
+
+msgid "Some keys are only for Windows, or work inside the laptop without telling the computer."
+msgstr "有些按键只适用于 Windows，或者只在笔记本内部起作用，不会通知系统。"
+
+msgid "That's the Fn key"
+msgstr "这是 Fn 键"
+
+msgid "It works. It gives the other keys their second meaning, so it stays as it is."
+msgstr "它正常。它让其他按键发挥第二种作用，所以保持不变。"
+
+msgid "To teach a key that needs Fn, hold Fn and press the other key too."
+msgstr "要设置需要 Fn 的按键，请按住 Fn，再按另一个按键。"
+
+msgid "It presses the Windows key and another key together, as you could yourself. That shortcut stays as it is."
+msgstr "它会同时按下 Windows 键和另一个按键，就像你自己按一样。这个快捷键保持不变。"
+
+msgid "Shortcuts can be changed in Settings, under Keyboard and then Shortcuts."
+msgstr "快捷键可以在“设置”的“键盘”下的“快捷键”中更改。"
+
+msgid "Open Shortcuts"
+msgstr "打开快捷键"
+
+msgid "It's an ordinary key, such as a letter, a digit or Enter. These stay as they are. Which key it was hasn't been shown or kept."
+msgstr "这是普通按键，例如字母、数字或回车。这些按键保持不变。具体是哪个键没有显示，也没有保存。"
+
+msgid "It's the power button. It stays as it is, so that the computer can always be switched off."
+msgstr "这是电源键。它保持不变，这样电脑随时都能关机。"
+
+msgid "What it does can be chosen in Settings, under Power Management."
+msgstr "它的作用可以在“设置”的“电源管理”中选择。"
+
+msgid "Linux doesn't know this key yet"
+msgstr "Linux 还不认识这个按键"
+
+msgid "The laptop's own driver noticed the key, but has no name for it. It can't be given anything to do from here."
+msgstr "笔记本的驱动程序注意到了这个按键，但不认识它。在这里无法给它设置功能。"
+
+msgid "A later update may bring it. Updates come by themselves."
+msgstr "以后的更新可能会支持它。更新会自动安装。"
+
+msgid "The computer noticed the key"
+msgstr "电脑注意到了这个按键"
+
+msgid "The computer sees the key"
+msgstr "电脑收到了这个按键"
+
+msgid "Use this"
+msgstr "就用这个"
+
+msgid "Someone has changed {file} by hand, so it's left alone here."
+msgstr "有人手动修改了 {file}，所以这里不会改动它。"
+
+msgid "It didn't work, and nothing was changed."
+msgstr "没有成功，什么都没有改变。"
+
+msgid "The key “{key}”. Only for you."
+msgstr "按键“{key}”。只对你有效。"
+
+msgid "It does this: {what} ({where}). You can still give it something else to do:"
+msgstr "它的作用是：{what}（{where}）。你仍然可以让它做别的事："
+
+msgid "Some apps use it, a web browser for example. The desktop itself does nothing with it. You can give it something else to do:"
+msgstr "有些应用会用到它，例如浏览器。桌面本身不会用它做任何事。你可以让它做别的事："
+
+msgid "It sends a signal, but nothing answers it. Choose what it should do:"
+msgstr "它发出了信号，但没有任何程序响应。请选择它要做什么："
+
+msgid "This key can't be changed"
+msgstr "这个按键无法更改"
+
+msgid "Something in the desktop uses it already, and this keyboard doesn't let its keys be changed."
+msgstr "桌面上已有程序在用它，而且这个键盘不允许更改按键。"
+
+msgid "Give a key that does nothing something to do"
+msgstr "让没有反应的按键发挥作用"
+
+msgid "Enter your password to listen for one key, or to change what it does"
+msgstr "输入密码，以便监听一个按键或更改它的作用"
+
+msgid "Press the key that does nothing, once. If it needs Fn, hold Fn as well."
+msgstr "按一下那个没有反应的按键。如果需要 Fn，请同时按住 Fn。"
+
+msgid "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away."
+msgstr "安全修复、应用和 Vatayana 会自动更新。你也可以立即全部更新。"
+
+msgid "Taskbar on every screen"
+msgstr "每个屏幕都显示任务栏"
+
+msgid "For a computer with two screens or more. The notification area stays on the main one."
+msgstr "适合连接两个或更多屏幕的电脑。通知区域只在主屏幕上显示。"
+
+msgid "The taskbar couldn't be changed. Sign out and in again, then try once more."
+msgstr "无法更改任务栏。请注销并重新登录，然后再试一次。"
+
+msgid "The text couldn't be read, because something went wrong: {problem}"
+msgstr "无法读取文字，因为出了问题：{problem}"
+
+msgid "Taskbar"
+msgstr "任务栏"
+
+msgid "Start it again"
+msgstr "重新启动"
+
+msgid "The taskbar and the desktop stopped working. Your open programs are still there."
+msgstr "任务栏和桌面已停止工作。您打开的程序仍在运行。"
+
+msgid "Open again"
+msgstr "重新打开"
+
+msgid "{program} closed unexpectedly"
+msgstr "{program} 意外关闭"
+
+msgid "What happened is noted on this computer. Nothing was sent to anyone."
+msgstr "发生的情况已记录在这台电脑上，没有发送给任何人。"

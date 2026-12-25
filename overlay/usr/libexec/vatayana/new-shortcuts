@@ -1,0 +1,116 @@
+#!/usr/bin/python3 -I
+"""Gives an account from before December 2026 the shortcuts that new accounts have.
+
+Runs once, at sign-in. A key is only changed if it's still what KDE or an earlier Vatayana had set. Everything goes
+through KDE's own service for shortcuts, which keeps the file: writing to it here as well would lose changes.
+"""
+import re
+import sys
+import time
+
+sys.path.insert(0, "/usr/share/vatayana")
+from PyQt6.QtGui import QKeySequence  # noqa: E402
+from vatayana_typing import CONFIG, bus, read  # noqa: E402
+
+DONE = CONFIG / "vatayana-shortcuts"
+KEYS = ("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel")
+SCRIPT, START = ("kwin", "Vatayana Snap Up"), ("plasmashell", "activate application launcher")
+# (part of KDE, action, its keys now, what it had in an earlier Vatayana; empty if that was KDE's own choice). What gives a key
+# away comes before what gets it, so that each step is whole by itself. test-everyday.py compares this with
+# /etc/skel/.config/kglobalshortcutsrc.
+CHANGES = [
+    ("plasmashell", "manage activities", [], ()),
+    ("plasmashell", "next activity", [], ()),
+    ("kwin", "Edit Tiles", [], ()),
+    ("kwin", "Window Maximize", ["Meta+PgUp"], (["Meta+Up"],)),
+    ("kwin", "Window Minimize", ["Meta+PgDown"], (["Meta+Down"],)),
+    ("kwin", "view_actual_size", ["Meta+Esc"], ()),
+    ("kwin", "Switch to Desktop 1", ["Meta+F1"], ()),
+    ("kwin", "Switch to Desktop 2", ["Meta+F2"], ()),
+    ("kwin", "Switch to Desktop 3", ["Meta+F3"], ()),
+    ("kwin", "Switch to Desktop 4", ["Meta+F4"], ()),
+    ("org_kde_powerdevil", "powerProfile", ["Battery"], ()),
+    ("org_kde_powerdevil", "Sleep", ["Sleep", "Suspend"], ()),
+    ("kmix", "mic_mute", ["Microphone Mute", "Meta+Volume Mute", "F20"], ()),
+    ("systemsettings.desktop", "_launch", ["Meta+I", "Tools"], (["Meta+I"],)),
+    ("kwin", "Show Desktop", ["Meta+D", "Meta+M", "Meta+,"], (["Meta+D", "Meta+M"],)),
+    ("plasmashell", "activate application launcher", ["Meta", "Alt+F1", "Meta+S", "Meta+Q", "Meta+Shift+F23"],
+     (["Meta", "Alt+F1", "Meta+S", "Meta+Q"], ["Meta", "Alt+F1"])),
+    ("plasmashell", "cycle-panels", ["Meta+T", "Meta+Alt+P"], (["Meta+Alt+P"],)),
+    ("plasmashell", "activate task manager entry 10", ["Meta+0"], ([],)),
+    # These are new. They're without a key if something else still had it when they were added.
+    ("kwin", "Vatayana Snap Up", ["Meta+Up"], ([],)),
+    ("kwin", "Vatayana Snap Down", ["Meta+Down"], ([],)),
+    ("kwin", "Vatayana Quick Settings", ["Meta+A", "Meta+B"], ([], ["Meta+A"])),
+]
+
+
+def number(key):
+    return QKeySequence(key)[0].toCombined()
+
+
+def state():
+    """{(part of KDE, action): (its keys, its keys by default)}, as numbers."""
+    found = {}
+    for place in (bus(KEYS, "allComponents") or [[]])[0]:
+        for x in (bus((KEYS[0], place, "org.kde.kglobalaccel.Component"), "allShortcutInfos") or [[]])[0]:
+            found[x[2], x[0]] = tuple([k for k in x[i] if k] for i in (6, 7))
+    return found
+
+
+def ready():
+    """What's set now, as soon as every part of the desktop has told KDE's service about its actions."""
+    now = {}
+    for _ in range(20):
+        now = state()
+        if {"kwin", "plasmashell", "kmix", "org_kde_powerdevil"} <= {part for part, _ in now} and SCRIPT in now and START in now:
+            break
+        time.sleep(2)
+    return now
+
+
+def change(now):
+    """What has to be set: {(part of KDE, action): keys}."""
+    taken = {key: name for name, (keys, _) in now.items() for key in keys}
+    new = {}
+    for part, action, keys, earlier in CHANGES:
+        name = (part, action)
+        if name not in now:                     # a computer without a microphone or battery
+            continue
+        current, default = now[name]
+        if sorted(current) not in ([sorted(map(number, x)) for x in earlier] or [sorted(default)]):
+            continue                            # someone's own choice
+        wanted = [k for k in map(number, keys) if taken.get(k, name) == name]
+        if wanted == current:
+            continue
+        for key in current:
+            taken.pop(key, None)
+        taken.update(dict.fromkeys(wanted, name))
+        new[name] = wanted
+    return new
+
+
+def saved(name):
+    """The keys of one action in the file, as numbers."""
+    keys = re.split(r"(?<!\\),", read("kglobalshortcutsrc", *name))[0].replace("\\,", ",")
+    return [number(k) for k in keys.split("\t") if k not in ("", "none")]
+
+
+def main():
+    now = ready()
+    if SCRIPT not in now or START not in now:   # without them the arrows would do nothing. Next time, perhaps
+        return
+    new = change(now)
+    for (part, action), keys in new.items():
+        sequences = [x for key in keys or [0] for x in (4, key, 0, 0, 0)]
+        bus(KEYS, "setForeignShortcutKeys", "asa(ai)", 4, part, action, "", "", len(keys or [0]), *sequences)
+    time.sleep(2)                               # it writes them down half a second later
+    now = state()
+    # The file is written as a whole, or not at all if the disk is full. Then it's done again next time.
+    last = next((name for name in reversed(new) if not name[0].endswith(".desktop")), SCRIPT)
+    if all(now.get(name, (keys,))[0] == keys for name, keys in new.items()) and last in now and saved(last) == now[last][0]:
+        DONE.write_text("This account has the shortcuts of December 2026. See /usr/libexec/vatayana/new-shortcuts.\n")
+
+
+if __name__ == "__main__":
+    main()

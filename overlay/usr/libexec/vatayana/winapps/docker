@@ -1,0 +1,21 @@
+#!/bin/sh
+# WinApps wants to use Docker, which would make every program the administrator. It gets this instead: vatayana-office
+# puts it first. It passes on the few things WinApps asks for, and always about the same box.
+
+# English first means English, although there's no file for it.
+t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }
+start() {
+    went=0
+    pkexec /usr/libexec/vatayana/office-box start || went=$?
+    [ $went != 0 ] || exit 0
+    [ $went = 126 ] || kdialog --title "Office" --sorry "$(t "Windows couldn't be started.")"      # 126: no password was typed
+    kill "$PPID"                            # or WinApps waits four minutes for a Windows that doesn't come
+    exit 1
+}
+case "$*" in
+    # Looking asks for no password. Docker answers at this port as long as the box runs.
+    "inspect --format={{.State.Status}} WinApps") if nc -z -w 2 127.0.0.1 3389; then echo running; else echo exited; fi ;;
+    "compose --file "*" start" | "compose --file "*" unpause" | "compose --file "*" up -d") start ;;
+    "compose --file "*" down") ;;           # a broken box: "start" takes it away and makes it again
+    *) echo "This isn't Docker, only what WinApps needs of it." >&2; exit 2 ;;
+esac

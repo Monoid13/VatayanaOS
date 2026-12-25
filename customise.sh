@@ -23,11 +23,13 @@ old_kernels=$(dpkg-query -W -f '${Package} ${db:Status-Status}\n' 'linux-image-[
 
 echo "-- Taking out games and other distractions"
 apt-get -y -qq purge kpat kmines ksudoku kmahjongg neochat plasma-welcome \
-    kdegames-card-data kdegames-mahjongg-data-kf6 libkdegames6-6 libkdegames6-i18n
+    kdegames-card-data kdegames-mahjongg-data-kf6 libkdegames6-6 libkdegames6-i18n \
+    kunifiedpush libkunifiedpush1 libkunifiedpush-data          # NeoChat's helper: nothing else uses it
+apt-get -y -qq purge kcalc          # Vatayana has its own calculator
 
 echo "-- Installing updates"
 dpkg --add-architecture i386          # many Windows programs are 32-bit
-apt update -qq
+apt -o APT::Update::Error-Mode=any update -qq
 apt dist-upgrade -qq
 
 echo "-- Adding software"
@@ -40,9 +42,32 @@ newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
 for package in $old_kernels; do
     version=${package#linux-image-}
     [ "$version" = "$newest" ] && continue
-    apt purge -qq $(dpkg-query -W -f '${Package} ${db:Status-Status}\n' "linux-*-$version" 2>/dev/null |
+    # Some of its parts have only the number in their name, without "-generic".
+    apt purge -qq $(dpkg-query -W -f '${Package} ${db:Status-Status}\n' "linux-*-$version" "linux-*-${version%-*}" 2>/dev/null |
         awk '$2 == "installed" { print $1 }')
 done
+
+echo "-- Leaving out what nobody needs"
+# Only from the ISO: a computer that already has Vatayana keeps them, because someone may be using them.
+#   ibus-data                       words for the emoji window of another typing helper. Ours has its own
+#   bpftrace ... sysstat            for people who work on the kernel. sysstat also measured the computer every ten minutes
+#   plasma-distro-release-notifier  says when there's a new Ubuntu, which is switched off here. It brings 240 MB of tools for
+#                                   programmers. An update that switches it on has to install this again
+#   plocate                         lists all files on the disk every night, for one command in the terminal
+#   plasma-workspace-wallpapers     thirty more. Ours, KDE's newest and Kubuntu's three stay
+#   fonts-ibm-plex                  letters that nothing here uses
+unneeded="ibus-data bpftrace bpfcc-tools linux-perf trace-cmd sysstat plasma-distro-release-notifier plocate plasma-workspace-wallpapers fonts-ibm-plex"
+would_go() { apt -s "$@" | awk '$1 == "Purg" || $1 == "Remv" { print $2 }' | sort -u; }
+# shellcheck disable=SC2086
+others=$(would_go purge $unneeded | grep -vxF "$(echo "$unneeded" | tr ' ' '\n')" || true)
+if [ -n "$others" ]; then echo "Something else needs what's left out:" $others >&2; exit 1; fi
+loose=$(would_go autoremove)
+# shellcheck disable=SC2086
+apt purge -qq $unneeded
+# What only these needed goes with them.
+left=$(would_go autoremove | grep -vxF "${loose:-none}" || true)
+# shellcheck disable=SC2086
+if [ -n "$left" ]; then apt purge -qq $left; fi
 
 echo "-- Tightening security"
 sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf        # firewall on: nothing gets in uninvited
@@ -55,7 +80,7 @@ echo "-- Keeping it running and up to date"
 cat > /etc/default/earlyoom <<'OOM'
 EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_wayland|Xwayland|sddm|sddm-helper|kded6|systemd|dbus-daemon|qemu-system-x86)$'"
 OOM
-/usr/libexec/vatayana/switch-on
+/usr/libexec/vatayana/switch-on install
 
 # New people start with their own first letter as a picture, not KDE's cogwheel.
 rm -f /etc/skel/.face /etc/skel/.face.icon
@@ -67,7 +92,8 @@ find /usr/share/icons/Papirus* -type l \( -lname 'folder-blue*' -o -lname 'user-
     yellow=$(readlink "$link" | sed 's/-blue/-yellow/')
     if [ -e "$(dirname "$link")/$yellow" ]; then ln -sf "$yellow" "$link"; fi
 done
-rm -f /usr/share/icons/Papirus*/icon-theme.cache
+# These lists tell other programs than KDE's which icons there are. Without them, each looks through 100,000 files at every start.
+for theme in /usr/share/icons/Papirus* /usr/share/icons/breeze /usr/share/icons/breeze-dark; do gtk-update-icon-cache -qf "$theme"; done
 
 echo "-- Keeping LibreOffice from announcing what's new"
 office=$(dpkg-query -W -f '${Version}' libreoffice-common | sed 's/^[0-9]*://; s/^\([0-9]*\.[0-9]*\).*/\1/')
@@ -86,75 +112,17 @@ if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa h
 fi
 
 echo "-- Plain names for the everyday apps"
-# "Files" says more than "Dolphin". These copies are found before the originals, so updates don't
-# undo them. Searching for the old name still works.
-mkdir -p /usr/local/share/applications
-while IFS='|' read -r app name zh es fr de; do
-    original=/usr/share/applications/$app.desktop
-    [ -f "$original" ] || { echo "No $original to rename" >&2; exit 1; }
-    old=$(sed -n 's/^Name=//p' "$original" | head -1)
-    awk -v name="$name" -v old="$old" -v names="[zh_CN]=$zh|[es]=$es|[fr]=$fr|[de]=$de" '
-        /^\[/ { main = ($0 == "[Desktop Entry]"); print; if (main) print "X-KDE-Keywords=" old; next }
-        main && /^Name=/ { print "Name=" name; n = split(names, all, "|"); for (i = 1; i <= n; i++) print "Name" all[i]; next }
-        main && /^Name\[(en|zh_CN|es|fr|de)/ { next }
-        main && /^X-KDE-Keywords=/ { next }
-        main && /^Keywords=/ { sub(/^Keywords=/, "Keywords=" old ";"); keywords = 1 }
-        { print }' "$original" > "/usr/local/share/applications/$app.desktop"
-done <<'NAMES'
-org.kde.dolphin|Files|文件|Archivos|Fichiers|Dateien
-org.kde.discover|App Store|应用商店|Tienda de aplicaciones|Boutique d'applications|App Store
-systemsettings|Settings|设置|Configuración|Paramètres|Einstellungen
-org.kde.kcalc|Calculator|计算器|Calculadora|Calculatrice|Rechner
-org.kde.konsole|Terminal|终端|Terminal|Terminal|Terminal
-org.kde.kwrite|Text Editor|文本编辑器|Editor de texto|Éditeur de texte|Texteditor
-org.kde.gwenview|Photos|照片|Fotos|Photos|Fotos
-org.kde.okular|PDF Reader|PDF 阅读器|Lector de PDF|Lecteur PDF|PDF-Reader
-org.kde.spectacle|Snipping Tool|截图工具|Recortes|Outil Capture d'écran|Snipping Tool
-org.kde.elisa|Music|音乐|Música|Musique|Musik
-org.kde.haruna|Videos|视频|Vídeos|Vidéos|Videos
-org.kde.ark|Zip Files|压缩文件|Archivos ZIP|Fichiers ZIP|ZIP-Dateien
-org.kde.kdeconnect.app|Phone Connect|手机连接|Conectar el móvil|Connexion au téléphone|Handy verbinden
-org.kde.partitionmanager|Disks|磁盘|Discos|Disques|Datenträger
-timeshift-gtk|Restore Points|还原点|Puntos de restauración|Points de restauration|Wiederherstellungspunkte
-org.kde.kclock|Clock|时钟|Reloj|Horloge|Uhr
-org.kde.kamoso|Camera|相机|Cámara|Appareil photo|Kamera
-org.kde.filelight|Disk Space|磁盘空间|Espacio en disco|Espace disque|Speicherplatz
-org.kde.kcolorchooser|Colour Picker|取色器|Selector de color|Pipette à couleurs|Farbwähler
-org.kde.kcharselect|Character Map|字符映射表|Mapa de caracteres|Table des caractères|Zeichentabelle
-org.kde.kinfocenter|System Information|系统信息|Información del sistema|Informations système|Systeminformationen
-org.kde.kwalletmanager|Saved Passwords|已保存的密码|Contraseñas guardadas|Mots de passe enregistrés|Gespeicherte Passwörter
-org.kde.kdeconnect.sms|Text Messages|短信|Mensajes de texto|SMS|SMS
-org.kde.skanpage|Scanner|扫描仪|Escáner|Scanner|Scanner
-org.kde.qrca|QR Code Scanner|二维码扫描|Lector de códigos QR|Lecteur de QR codes|QR-Code-Scanner
-org.kde.plasma.emojier|Emoji|表情符号|Emojis|Émojis|Emojis
-org.remmina.Remmina|Remote Desktop|远程桌面|Escritorio remoto|Bureau à distance|Remotedesktop
-NAMES
-# Tools for experts and leftovers from Kubuntu. They still work, but don't crowd the Start menu.
-while read -r app; do
-    original=/usr/share/applications/$app.desktop
-    [ -f "$original" ] || continue
-    awk '/^NoDisplay=/ { next } { print } $0 == "[Desktop Entry]" { print "NoDisplay=true" }' "$original" > "/usr/local/share/applications/$app.desktop"
-done <<'HIDDEN'
-apport-kde
-calamares
-calamares-launch-oem
-htop
-im-config
-info
-kde_wacom_tabletfinder
-org.fcitx.Fcitx5
-org.kde.drkonqi.coredump.gui
-org.kde.kate
-org.kde.khelpcenter
-org.kde.kmenuedit
-org.kde.ksystemlog
-org.kfocus.web.howtos
-org.kubuntu.manage-software
-org.kubuntu.restore-desktop-links
-org.kubuntu.web.home
-synaptic
-vim
-HIDDEN
+/usr/libexec/vatayana/plain-names install
+
+echo "-- Sparing new accounts KDE's converters for old settings"
+# They're about 20 programs, all run at the first sign-in, and a new account has nothing old to convert. Whatever KDE
+# adds later still runs. The ones for GTK do stay: they also write the first settings for GTK apps.
+for file in /usr/share/kconf_update/*.upd; do
+    name=$(basename "$file")
+    if [ "$name" != gtkconfig.upd ]; then
+        printf '[%s]\ndone=%s\n\n' "$name" "$(sed -n 's/^Id=//p' "$file" | paste -sd,)"
+    fi
+done > /etc/skel/.config/kconf_updaterc
 
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana
@@ -167,6 +135,9 @@ update-alternatives --set default.plymouth "$theme/vatayana.plymouth"
 echo "-- Making the start-up files for the ISO"
 CASPER_GENERATE_UUID=1 update-initramfs -u -k "$newest"
 echo "$newest" > /tmp/kernel-version
+
+echo "-- Working out the rules that keep apps apart, so the first start doesn't have to"
+python3 -I /tmp/ready-rules.py
 
 echo "-- Checking nothing is left out of date"
 left=$(apt -s dist-upgrade | grep -c '^Inst' || true)

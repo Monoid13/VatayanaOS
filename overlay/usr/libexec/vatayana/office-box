@@ -1,0 +1,314 @@
+#!/usr/bin/python3 -I
+"""The box that the Windows for local Office runs in. Runs as the administrator, through pkexec, which asks
+for the password.
+
+  office-box install     reads how it should be, as JSON, and starts installing Windows
+  office-box finish      Windows and Office are installed: puts the disc away
+  office-box start       starts it
+  office-box stop        shuts Windows down
+  office-box log         what it said, to find out what's wrong
+  office-box remove      takes everything away
+
+Whoever can use Docker can do anything to the computer. So nobody is allowed to: this starts one box, always in the same
+way. It's for the one person whom install-winapps-tools wrote down, after asking for the administrator's password.
+Ends with 0 (done), 2 (wrong question), 3 (it's someone else's), 4 (not a Windows disc) or 1 (something else).
+"""
+import contextlib
+import fcntl
+import json
+import os
+import pwd
+import re
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+# Exact version, so what runs is what was looked at. Docker refuses anything that doesn't match.
+WINDOWS_BOX = "ghcr.io/dockur/windows@sha256:16fd7c39a3e48bb946d29c59dc6015942e5b900a1fa5d7e5552053bfc48ee2ea"
+NAME = "WinApps"                                        # WinApps looks for this one
+TOP = Path("/var/lib/vatayana-office")
+OWNER, WISHES, COMPOSE, OEM, SHARED = TOP / "owner", TOP / "wishes.json", TOP / "compose.yaml", TOP / "oem", TOP / "shared"
+# The disc is only here while the computer runs. Without it the box doesn't start, rather than fetch a Windows elsewhere.
+DISC = Path("/run/vatayana-office/custom.iso")
+FROM = ".local/share/vatayana-local-office/oem"         # in the person's folder: what Windows runs once it's installed
+GB = 1000 ** 3
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/root", "LC_ALL": "C.UTF-8"}
+
+
+class Stop(Exception):
+    def __init__(self, code, text=""):
+        super().__init__(text)
+        self.code = code
+
+
+def run(*command, **more):
+    return subprocess.run([str(part) for part in command], capture_output=True, text=True, errors="replace", env=ENV,
+                          **{"stdin": subprocess.DEVNULL, **more})
+
+
+def must(*command, **more):
+    done = run(*command, **more)
+    if done.returncode:
+        raise Stop(1, done.stderr.strip()[-600:])
+    return done.stdout
+
+
+def compose(*what):
+    return must("docker", "compose", "--file", COMPOSE, *what)
+
+
+def look(what):
+    """A fact about the box, or "" if there's none."""
+    return run("docker", "inspect", "--format", what, NAME).stdout.strip()
+
+
+def state():
+    return look("{{.State.Status}}")
+
+
+@contextlib.contextmanager
+def as_person(person):
+    """Opens files with that person's rights: the administrator's would also open what isn't theirs."""
+    groups = os.getgroups()
+    os.setgroups(os.getgrouplist(person.pw_name, person.pw_gid))
+    os.setegid(person.pw_gid)
+    os.seteuid(person.pw_uid)
+    try:
+        yield
+    finally:
+        os.seteuid(0)
+        os.setegid(0)
+        os.setgroups(groups)
+
+
+def open_file(path, person, *how):
+    with as_person(person):
+        file = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOCTTY | os.O_CLOEXEC | sum(how))
+    if not stat.S_ISREG(os.fstat(file).st_mode):
+        os.close(file)
+        raise OSError(f"{path} isn't a file")
+    return file
+
+
+def total_memory():
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+
+
+def settings(wishes):
+    """How the box is set up. Nothing in it can be reached from other computers, and of this one it only sees two folders
+    of its own. The person's folders are shown to Windows by FreeRDP, with the person's rights (see vatayana-office)."""
+    # Docker would make an empty folder where something is missing, and start without the disc.
+    here = {"type": "bind", "bind": {"create_host_path": False}}
+    volumes = ["data:/storage", {**here, "source": str(SHARED), "target": "/shared"}]
+    ports = ["127.0.0.1:3389:3389/tcp", "127.0.0.1:3389:3389/udp"]
+    if wishes["disc"]:              # only while installing
+        volumes += [{**here, "source": str(OEM), "target": "/oem", "read_only": True},
+                    {**here, "source": str(DISC), "target": "/custom.iso", "read_only": True}]
+        ports.append("127.0.0.1:8006:8006")
+    return {
+        "name": "winapps",
+        "volumes": {"data": {}},
+        "services": {"windows": {
+            "image": WINDOWS_BOX,
+            "container_name": NAME,
+            "environment": {
+                "VERSION": "11", "USERNAME": "vatayana", "PASSWORD": wishes["password"],
+                "REGION": wishes["region"], "KEYBOARD": wishes["keyboard"],
+                "RAM_SIZE": f"{max(4, min(8, round(total_memory() / GB / 2)))}G",
+                "CPU_CORES": str(max(2, min(8, (os.cpu_count() or 4) // 2))),
+                "DISK_SIZE": "64G",
+            },
+            "ports": ports,
+            "cap_add": ["NET_ADMIN", "NET_RAW"],
+            "devices": ["/dev/kvm", "/dev/net/tun"],
+            "volumes": volumes,
+            "stop_grace_period": "120s",
+            "restart": "on-failure",
+        }},
+    }
+
+
+def checked(wishes):
+    """Only what is known, in a form that can't mean anything else."""
+    shapes = {"password": r"[A-Za-z0-9]{12,64}", "region": r"[a-z]{2}-[A-Z]{2}", "keyboard": r"[a-z]{2}-[A-Z]{2}", "disc": r"(/.{1,4000})?"}
+    if not isinstance(wishes, dict) or wishes.keys() != shapes.keys() or not all(
+            isinstance(wishes[key], str) and re.fullmatch(shape, wishes[key], re.S) for key, shape in shapes.items()):
+        raise Stop(2, "That isn't how to ask for it.")
+    return wishes
+
+
+def keep(wishes):
+    for file, inside in ((WISHES, wishes), (COMPOSE, settings(wishes))):
+        fresh = file.with_name(file.name + ".new")
+        fresh.unlink(missing_ok=True)
+        with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+            json.dump(inside, f, indent=2)              # JSON is also valid YAML, and needs no guessing about quotes
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(fresh, file)
+
+
+def kept():
+    """What was asked for. A box from before this helper existed is taken over as it is, with the Windows in it."""
+    try:
+        return checked(json.loads(WISHES.read_text()))
+    except (OSError, ValueError):
+        pass
+    try:
+        facts = dict(line.split("=", 1) for line in json.loads(look("{{json .Config.Env}}") or "[]"))
+        wishes = checked({"password": facts["PASSWORD"], "region": facts["REGION"], "keyboard": facts["KEYBOARD"], "disc": ""})
+    except (ValueError, KeyError):
+        raise Stop(1, "There's no Windows here yet.") from None
+    share()
+    keep(wishes)
+    return wishes
+
+
+def share():
+    """Windows writes here how it's going, and vatayana-local-office reads it, without a password. The box would give an empty folder to everyone, so it's never empty."""
+    SHARED.mkdir(mode=0o755, exist_ok=True)
+    file = SHARED / "status"
+    file.unlink(missing_ok=True)
+    with file.open("x"):
+        pass
+
+
+def put_disc_in(path, person):
+    """Shows the file at a place nobody else can change, so it stays the one that was looked at."""
+    take_disc_out()
+    try:
+        file = open_file(path, person)
+    except OSError as problem:
+        raise Stop(4, str(problem)) from None
+    try:
+        if os.pread(file, 5, 32769) != b"CD001" or not 4 * GB < os.fstat(file).st_size < 15 * GB:
+            raise Stop(4, "That isn't a Windows disc.")
+        DISC.parent.mkdir(mode=0o700, exist_ok=True)
+        DISC.touch(mode=0o600)
+        must("mount", "--no-canonicalize", "--bind", f"/proc/self/fd/{file}", DISC, pass_fds=[file])
+        try:                        # some drives only let the person themselves read
+            with DISC.open("rb") as again:
+                again.read(1)
+        except OSError as problem:
+            take_disc_out()
+            raise Stop(1, str(problem)) from None
+    finally:
+        os.close(file)
+
+
+def disc_is_in():
+    """Python's own ismount doesn't see it when the file is on the same drive as the place it's shown at."""
+    return any(line.split()[4] == str(DISC) for line in Path("/proc/self/mountinfo").read_text().splitlines())
+
+
+def take_disc_out():
+    while disc_is_in():
+        must("umount", "--lazy", DISC)
+    if DISC.is_dir():
+        DISC.rmdir()
+    DISC.unlink(missing_ok=True)
+
+
+def install(person):
+    wishes = checked(json.loads(sys.stdin.read(20000)))
+    if state() and not WISHES.exists():
+        raise Stop(3, f"There's a box called {NAME} already, and it wasn't made here.")
+    if state() in ("running", "paused", "restarting"):
+        raise Stop(1, "Windows is running.")
+    put_disc_in(wishes["disc"], person)
+    shutil.rmtree(OEM, ignore_errors=True)
+    OEM.mkdir(mode=0o755)
+    source = Path(person.pw_dir, FROM)
+    with as_person(person):
+        names = sorted(os.listdir(source))
+    if not 0 < len(names) <= 20 or not all(re.fullmatch(r"[\w-][\w.-]{0,60}", name) for name in names):
+        raise Stop(2, "There's something else among the files for Windows.")
+    for name in names:
+        with open(open_file(source / name, person, os.O_NOFOLLOW), "rb") as file:
+            (OEM / name).write_bytes(file.read(1 << 20))
+    share()
+    must("docker", "pull", "--quiet", WINDOWS_BOX)
+    keep(wishes)
+    compose("up", "--detach")
+
+
+def finish(_person):
+    wishes = kept()
+    if wishes["disc"]:
+        keep({**wishes, "disc": ""})
+        compose("up", "--detach")
+    take_disc_out()
+    shutil.rmtree(OEM, ignore_errors=True)
+
+
+def start(person):
+    wishes, now = kept(), state()
+    if now in ("running", "restarting"):
+        return
+    if now == "paused":             # an earlier Vatayana let it rest when it wasn't used
+        must("docker", "unpause", NAME)
+        return
+    if wishes["disc"] and not disc_is_in():    # the computer was restarted in the middle of installing
+        put_disc_in(wishes["disc"], person)
+    if now == "dead":
+        compose("down")
+    # Only start again what was made from our own list, not one from before this helper.
+    if now in ("exited", "created") and look('{{index .Config.Labels "com.docker.compose.project.config_files"}}') == str(COMPOSE):
+        must("docker", "start", NAME)
+    else:
+        compose("up", "--detach")
+
+
+def stop(_person):
+    if state() == "paused":
+        must("docker", "unpause", NAME)
+    must("docker", "stop", NAME)
+
+
+def log(_person):
+    print(run("docker", "ps", "--all", "--filter", f"name={NAME}").stdout)
+    done = run("docker", "logs", "--tail", "150", NAME)
+    print(done.stdout + done.stderr)
+
+
+def remove(_person):
+    if state():
+        kept()                      # also one from before this helper
+        if state() == "paused":
+            must("docker", "unpause", NAME)
+    if COMPOSE.exists():
+        compose("down", "--volumes")
+    take_disc_out()
+    shutil.rmtree(TOP)
+
+
+def main():
+    jobs = {"install": install, "finish": finish, "start": start, "stop": stop, "log": log, "remove": remove}
+    if len(sys.argv) != 2 or sys.argv[1] not in jobs:
+        print(__doc__, file=sys.stderr)
+        return 2
+    os.umask(0o022)
+    os.chdir("/")
+    try:
+        person = pwd.getpwuid(int(os.environ["PKEXEC_UID"]))            # set by pkexec, not by the person
+        if not OWNER.is_file() or OWNER.read_text().strip() != str(person.pw_uid):
+            raise Stop(3, "It isn't yours.")
+        if sys.argv[1] == "log":
+            log(person)
+            return 0
+        with open("/run/vatayana-office.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)            # one at a time: a second one waits
+            jobs[sys.argv[1]](person)
+    except Stop as problem:
+        print(problem, file=sys.stderr)
+        return problem.code
+    except (OSError, ValueError, KeyError) as problem:
+        print(problem, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

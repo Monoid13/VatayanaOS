@@ -1,0 +1,19 @@
+#!/bin/sh
+# Double-clicking a disc image (.iso) comes here. It appears as a disc, as in Windows, and Files opens it.
+# Eject it in Files to put it away. If it can't be a disc, it opens like a zip file.
+set -u
+[ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.iso>" >&2; exit 2; }
+export LC_ALL=C.UTF-8
+file=$(realpath -- "$1")
+disc=$(losetup --associated "$file" --noheadings --output NAME 2>/dev/null | head -n 1)       # it's open already
+if [ -z "$disc" ]; then
+    disc=$(udisksctl loop-setup --read-only --file "$file" | sed -n 's/.* as \(.*\)\.$/\1/p')
+fi
+if [ -n "$disc" ]; then
+    udevadm settle --timeout=5
+    udisksctl mount --block-device "$disc" >/dev/null 2>&1
+    folder=$(findmnt --noheadings --first-only --output TARGET --source "$disc")
+    [ -z "$folder" ] || exec dolphin --new-window "$folder"
+    udisksctl loop-delete --block-device "$disc" >/dev/null 2>&1
+fi
+exec ark "$file"

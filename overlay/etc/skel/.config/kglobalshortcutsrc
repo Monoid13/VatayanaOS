@@ -19,7 +19,7 @@ RecordRegion=Meta+Shift+R
 _launch=Shift+Print
 
 [services][systemsettings.desktop]
-_launch=Meta+I
+_launch=Meta+I\tTools
 
 [services][vatayana-keyboard.desktop]
 _launch=Meta+Ctrl+O
@@ -27,19 +27,47 @@ _launch=Meta+Ctrl+O
 [services][vatayana-copy-text.desktop]
 _launch=Meta+Shift+T
 
+[services][vatayana-next-language.desktop]
+_launch=Meta+Space
+
 # The desktop itself: what it's set to, what it was by default, and its name.
 [kwin]
-Show Desktop=Meta+D\tMeta+M,Meta+D,Peek at Desktop
+Show Desktop=Meta+D\tMeta+M\tMeta+\\,,Meta+D,Peek at Desktop
 Overview=Meta+Tab,Meta+W,Toggle Overview
-Window Maximize=Meta+Up,Meta+PgUp,Maximize Window
-Window Minimize=Meta+Down,Meta+PgDown,Minimize Window
+Window Maximize=Meta+PgUp,Meta+PgUp,Maximize Window
+Window Minimize=Meta+PgDown,Meta+PgDown,Minimize Window
+# Windows' arrows, new desktops and more: see /usr/share/kwin/scripts/vatayana-keys
+Vatayana Snap Up=Meta+Up,Meta+Up,Snap up or maximise
+Vatayana Snap Down=Meta+Down,Meta+Down,Snap down or minimise
+Vatayana Quick Settings=Meta+A\tMeta+B,Meta+A,Quick settings
+# Windows+T is for the taskbar, and Ctrl+F4 closes a tab
+Edit Tiles=none,Meta+T,Toggle Tiles Editor
+Switch to Desktop 1=Meta+F1,Meta+F1\tCtrl+F1,Switch to Desktop 1
+Switch to Desktop 2=Meta+F2,Meta+F2\tCtrl+F2,Switch to Desktop 2
+Switch to Desktop 3=Meta+F3,Meta+F3\tCtrl+F3,Switch to Desktop 3
+Switch to Desktop 4=Meta+F4,Meta+F4\tCtrl+F4,Switch to Desktop 4
+# Windows+Esc ends the magnifier
+view_actual_size=Meta+Esc,Meta+0,Zoom to Actual Size
 Window Quick Tile Left=Meta+Left,Meta+Left,Quick Tile Window to the Left
 Window Quick Tile Right=Meta+Right,Meta+Right,Quick Tile Window to the Right
 Window Quick Tile Top=none,Meta+Up,Quick Tile Window to the Top
 Window Quick Tile Bottom=none,Meta+Down,Quick Tile Window to the Bottom
 
+# Windows+S and Windows+Q open the Start menu too: that's where the search is. Meta+Shift+F23 is the Copilot key.
 [plasmashell]
+activate application launcher=Meta\tAlt+F1\tMeta+S\tMeta+Q\tMeta+Shift+F23,Meta\tAlt+F1,Activate Application Launcher
+cycle-panels=Meta+T\tMeta+Alt+P,Meta+Alt+P,Move keyboard focus between panels
+activate task manager entry 10=Meta+0,none,Activate Task Manager Entry 10
+manage activities=none,Meta+Q,Show Activity Switcher
 next activity=none,Meta+A,Walk through activities
 
 [KDE Keyboard Layout Switcher]
-Switch to Next Keyboard Layout=Meta+Space,Meta+Alt+K,Switch to Next Keyboard Layout
+Switch to Next Keyboard Layout=none,Meta+Alt+K,Switch to Next Keyboard Layout
+
+# Keys on a laptop: battery (Windows+B is for the taskbar's tray), sleep, and the microphone
+[org_kde_powerdevil]
+powerProfile=Battery,Battery\tMeta+B,Switch Power Profile
+Sleep=Sleep\tSuspend,Sleep,Suspend
+
+[kmix]
+mic_mute=Microphone Mute\tMeta+Volume Mute\tF20,Microphone Mute\tMeta+Volume Mute,Mute Microphone

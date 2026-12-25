@@ -1,0 +1,9 @@
+[Unit]
+Description=Notice when Kup has finished a backup
+ConditionUser=!@system
+
+[Path]
+PathChanged=%h/.cache/kup
+
+[Install]
+WantedBy=paths.target

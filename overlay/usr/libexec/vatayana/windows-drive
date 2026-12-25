@@ -1,0 +1,21 @@
+#!/bin/sh
+# Says how Windows left one of its drives (like /dev/nvme0n1p3). It only reads.
+#   locked    encrypted with BitLocker or device encryption
+#   asleep    hibernated, or shut down with Fast Startup: Windows still counts on finding everything as it was
+#   unchecked Windows wants to look for mistakes on it first
+#   unknown   it can't be read
+#   ready     shut down properly
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+drive=$1
+case $(blkid -p -s TYPE -o value "$drive" 2>/dev/null || true) in
+    BitLocker) echo locked; exit ;;
+    ntfs) ;;
+    *) echo unknown; exit ;;
+esac
+facts=$(ntfsinfo -m -f "$drive" 2>/dev/null) || { echo unknown; exit; }
+# The file is there on every Windows. It only starts like this while Windows sleeps.
+case $(ntfscat -f "$drive" hiberfil.sys 2>/dev/null | head -c 4 | tr -d '\0') in
+    hibr|HIBR) echo asleep; exit ;;
+esac
+case $facts in *"Volume Flags:"*DIRTY*) echo unchecked ;; *) echo ready ;; esac

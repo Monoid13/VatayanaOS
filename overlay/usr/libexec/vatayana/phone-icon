@@ -1,0 +1,16 @@
+#!/bin/sh
+# Lets the phone icon beside the clock come only while the helper for phones runs. KDE shows it to everybody, and the icon
+# itself starts that helper: 47 MB, and open to the network, for the many people who never link a phone.
+# KDE's own word for this is in the icon's description, and other icons use it, such as the one for backups.
+# When the helper starts by itself: see app-org.kde.kdeconnect.daemon@autostart.service.d.
+# Used when the ISO is built, after each update of Vatayana, and after apt has put the original back.
+set -eu
+file=/usr/share/plasma/plasmoids/org.kde.kdeconnect/metadata.json
+if [ ! -f "$file" ] || grep -q '"X-Plasma-DBusActivationService"' "$file"; then exit 0; fi
+trap 'rm -f "$file.new"' EXIT
+sed 's/^\( *\)"X-Plasma-NotificationArea":/\1"X-Plasma-DBusActivationService": "org.kde.kdeconnect",\n&/' "$file" > "$file.new"
+# Better the icon for everybody than a description that KDE can't read.
+python3 -I -c 'import json, sys
+new = json.load(open(sys.argv[1])); assert new.pop("X-Plasma-DBusActivationService") == "org.kde.kdeconnect"; assert new == json.load(open(sys.argv[2]))' "$file.new" "$file"
+chmod 644 "$file.new"
+mv "$file.new" "$file"

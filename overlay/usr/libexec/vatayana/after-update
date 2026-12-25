@@ -17,18 +17,47 @@ if [ -n "$missing" ]; then
     apt-get -o DPkg::Lock::Timeout=600 -q update || true
     # shellcheck disable=SC2086
     apt-get -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold -q -y --no-install-recommends install $missing || failed=1
+    # So that a sign-in page of a public Wi-Fi is noticed at once. Only the settings: starting it again would cut the connection.
+    case $missing in *network-manager-config-*) nmcli general reload conf || true ;; esac
 fi
 /usr/libexec/vatayana/switch-on || failed=1
 systemctl daemon-reload || failed=1
-systemctl start vatayana-pin.socket vatayana-update.timer vatayana-app-updates.timer || failed=1
+systemctl start vatayana-pin.socket || failed=1
+for timer in vatayana-update.timer vatayana-app-updates.timer vatayana-restore-point.timer; do
+    if systemctl is-enabled --quiet "$timer"; then systemctl start "$timer" || failed=1; fi
+done
+# Vatayana 2.0 let people who set up local Office use Docker, which is as good as being the administrator. office-box
+# does that work now, so whoever got in that way goes out again.
+for file in /var/lib/vatayana-docker/*; do
+    [ -e "$file" ] || continue
+    if id -nG "${file##*/}" 2>/dev/null | tr ' ' '\n' | grep -qx docker; then gpasswd -d "${file##*/}" docker || { failed=1; continue; }; fi
+    rm -f "$file"
+done
 gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
+# Vatayana 2.0 and older had no lists for these big icon sets, which made some apps slow to open.
+for theme in /usr/share/icons/Papirus* /usr/share/icons/breeze /usr/share/icons/breeze-dark; do
+    [ -e "$theme/icon-theme.cache" ] || gtk-update-icon-cache -qf "$theme" 2>/dev/null || true
+done
+/usr/libexec/vatayana/plain-names || failed=1
 update-desktop-database -q /usr/share/applications /usr/local/share/applications 2>/dev/null || true
 
-# The start-up menu and the start-up picture are kept in /boot, so they have to be made again if they changed.
-if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
+# This measured the computer every ten minutes, for nobody. Only switched off once, and not if someone installed it by name.
+if [ ! -e /var/lib/vatayana/sysstat-off ]; then
+    if [ -n "$(apt-mark showauto sysstat 2>/dev/null)" ]; then
+        systemctl disable -q --now sysstat-collect.timer sysstat-rotate.timer sysstat-summary.timer sysstat.service || failed=1
+    fi
+    touch /var/lib/vatayana/sysstat-off || failed=1
+fi
+# So that messages have their buttons at once.
+if aa-enabled -q 2>/dev/null; then apparmor_parser -r /etc/apparmor.d/notify-send || true; fi
+# An encrypted SSD hears which parts are empty.
+/usr/libexec/vatayana/trim-encrypted || failed=1
+
+# The start-up menu, the start-up picture, the question for the disk password and the list of encrypted disks are kept in /boot, so they have to be made again if they changed.
+if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /etc/grub.d/31_vatayana /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
     update-grub || failed=1
 fi
-if [ -n "$(find /usr/share/plymouth/themes/vatayana -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
+if [ -n "$(find /usr/share/plymouth/themes/vatayana /usr/share/initramfs-tools/hooks/vatayana-disk-password /etc/crypttab -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
     update-initramfs -u || failed=1
 fi
 exit $failed

@@ -19,7 +19,11 @@ def main():
     question.setWindowTitle(_("Restart into Windows"))
     question.setIconPixmap(QIcon.fromTheme("vatayana-windows").pixmap(48, 48))
     question.setText(_("Restart into Windows?"))
-    question.setInformativeText(_("Save your work first. The start after that is the usual one again."))
+    about = _("Save your work first. The start after that is the usual one again.")
+    if "BitLocker" in subprocess.run(["lsblk", "-no", "FSTYPE"], capture_output=True, text=True).stdout:
+        # From the start-up menu, Windows is started by Vatayana's start-up files, and BitLocker notices.
+        about += "\n\n" + _("If Windows is encrypted (BitLocker), always start it from here. From the start-up menu, it can ask for its recovery key.")
+    question.setInformativeText(about)
     go = question.addButton(_("Restart"), QMessageBox.ButtonRole.AcceptRole)
     question.addButton(QMessageBox.StandardButton.Cancel)
     question.layout().addItem(QSpacerItem(440, 0), question.layout().rowCount(), 0, 1, -1)      # wide enough for its title

@@ -1,0 +1,50 @@
+# Keys that open something, and that KDE has nothing for. Everyone gets them who hasn't given these keys to something else.
+[Desktop Entry]
+Type=Application
+Name=Other keys
+Icon=input-keyboard
+Actions=About;Access;Browser;Mail;Files;TouchpadToggle;TouchpadOn;TouchpadOff
+StartupNotify=false
+X-KDE-GlobalShortcutType=Service
+
+[Desktop Action About]
+Name=About this computer
+Exec=systemsettings kcm_about-distro
+X-KDE-Shortcuts=Meta+Pause
+
+[Desktop Action Access]
+Name=Accessibility
+Exec=systemsettings kcm_access
+X-KDE-Shortcuts=Meta+U
+
+# These are on some keyboards. "Browser" is KDE's name for the key with a computer or a folder on it.
+[Desktop Action Browser]
+Name=Web browser
+Exec=sh -c 'exec gtk-launch "$(xdg-settings get default-web-browser)"'
+X-KDE-Shortcuts=Home Page,WWW
+
+[Desktop Action Mail]
+Name=Mail
+Exec=vatayana-office outlook
+X-KDE-Shortcuts=Launch Mail
+
+[Desktop Action Files]
+Name=Files
+Exec=dolphin
+X-KDE-Shortcuts=Browser
+
+# Some laptops send F21 to F23 for these. See /etc/xdg/plasma-workspace/env/vatayana-copilot.sh.
+[Desktop Action TouchpadToggle]
+Name=Turn the touchpad on or off
+Exec=dbus-send --type=method_call --dest=org.kde.touchpad /modules/kded_touchpad org.kde.touchpad.toggle
+X-KDE-Shortcuts=F21,Meta+Ctrl+F21
+
+[Desktop Action TouchpadOn]
+Name=Turn the touchpad on
+Exec=dbus-send --type=method_call --dest=org.kde.touchpad /modules/kded_touchpad org.kde.touchpad.enable
+X-KDE-Shortcuts=F22
+
+[Desktop Action TouchpadOff]
+Name=Turn the touchpad off
+Exec=dbus-send --type=method_call --dest=org.kde.touchpad /modules/kded_touchpad org.kde.touchpad.disable
+X-KDE-Shortcuts=F23

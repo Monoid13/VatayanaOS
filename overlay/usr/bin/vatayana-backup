@@ -1,0 +1,479 @@
+#!/usr/bin/python3
+"""Backup: copies a person's files to an external drive, and gets them back. KDE's Kup does the copying, with bup:
+it keeps older versions, and works on drives formatted for Windows too.
+
+  vatayana-backup               open the window
+  vatayana-backup --plugged     a drive was plugged in: offer it once, or back up to it if it's the one
+  vatayana-backup --check       now and then: back up if it's been a day, and say so if it's been a month
+  vatayana-backup --finished    Kup has written down how a backup went
+"""
+import calendar
+import fcntl
+import html
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from PyQt6.QtCore import QDateTime, QLocale
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox, QVBoxLayout, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import _, action, heading, meanwhile, page, save, setting, start, words  # noqa: E402
+
+HOME = Path.home()
+LOGS = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "kup"
+RUN = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
+FOLDER = "Vatayana Backup"
+BIG = 60e9                              # smaller ones are for carrying files around
+HOUR, DAY, MONTH = 3600, 86400, 30 * 86400
+DISKS = "org.freedesktop.UDisks2"
+
+
+class Problem(Exception):
+    """Something to tell the person, in their language."""
+
+
+def in_words(problem):
+    """What to tell the person. A drive that's pulled out or broken can stop anything."""
+    return str(problem) if isinstance(problem, Problem) else _("The drive couldn't be opened. Unplug it, plug it in again and try once more.")
+
+
+def bus(where, *call):
+    result = subprocess.run(["busctl", where, "--json=short", "--timeout=60", "call", *call], capture_output=True, text=True)
+    return json.loads(result.stdout)["data"] if result.returncode == 0 and result.stdout.strip() else None
+
+
+# Drives
+
+def text_of(letters):
+    return bytes(letters).rstrip(b"\0").decode(errors="surrogateescape")
+
+
+def drives():
+    """The external drives that files could be copied to, the biggest first."""
+    objects = (bus("--system", DISKS, "/org/freedesktop/UDisks2", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects") or [{}])[0]
+    objects = {path: {name.removeprefix(DISKS + "."): {k: v["data"] for k, v in facts.items()} for name, facts in kinds.items()}
+               for path, kinds in objects.items()}
+
+    def drive_of(block):
+        behind = objects.get(block.get("CryptoBackingDevice", "/"), {}).get("Block")
+        return drive_of(behind) if behind else block.get("Drive", "/")
+
+    # A drive that anything of this system runs from isn't for backups, not even another part of it.
+    ours = {drive_of(kinds["Block"]) for kinds in objects.values() if "Block" in kinds and any(
+        not text_of(place).startswith(("/media/", "/run/media/", "/mnt/")) for place in kinds.get("Filesystem", {}).get("MountPoints", []))}
+    found = []
+    for path, kinds in objects.items():
+        block, files = kinds.get("Block"), kinds.get("Filesystem")
+        if not block or files is None:
+            continue
+        which = drive_of(block)
+        drive = objects.get(which, {}).get("Drive", {})
+        if (drive.get("ConnectionBus") not in ("usb", "ieee1394") or which in ours or drive.get("Optical") or block.get("ReadOnly")
+                or block.get("HintIgnore") or block.get("HintSystem") or not block.get("IdUUID")
+                or block.get("IdType") not in ("ext4", "btrfs", "xfs", "ntfs", "exfat", "vfat")):
+            continue
+        size = block.get("Size", 0)
+        name = block.get("IdLabel") or " ".join(filter(None, (drive.get("Vendor"), drive.get("Model")))) or _("USB drive")
+        # KDE compares the drive's number in small letters. Windows' drives have capital ones.
+        found.append({"path": path, "uuid": block["IdUUID"].lower(), "label": block.get("IdLabel", ""), "size": size,
+                      "name": f"{name}, {size / 1e12:.0f} TB" if size > 9.5e11 else f"{name}, {size / 1e9:.0f} GB",
+                      "card": any(kind.startswith("flash") for kind in [drive.get("Media", ""), *drive.get("MediaCompatibility", [])]),
+                      "places": [text_of(place) for place in files.get("MountPoints", [])]})
+    return sorted(found, key=lambda drive: -drive["size"])
+
+
+def opened(drive):
+    """The folder where the drive's files are."""
+    if drive["places"]:
+        return Path(drive["places"][0])
+    answer = bus("--system", DISKS, drive["path"], DISKS + ".Filesystem", "Mount", "a{sv}", "0")
+    if not answer:                      # someone else may have been quicker
+        now = [other for other in drives() if other["path"] == drive["path"] and other["places"]]
+        if not now:
+            raise Problem(_("The drive couldn't be opened. Unplug it, plug it in again and try once more."))
+        return Path(now[0]["places"][0])
+    return Path(answer[0])
+
+
+# What Kup knows
+
+def number(text):
+    return int(text) if text.isdigit() else 0
+
+
+def is_set_up():
+    return number(setting("kuprc", "Kup settings", "Number of backups")) > 0
+
+
+def is_on():
+    return is_set_up() and setting("kuprc", "Kup settings", "Backups enabled") == "true"
+
+
+def last_backup():
+    """When the last good one was finished, in seconds, or 0. Kup writes it down in world time."""
+    parts = setting("kuprc", "Plan/1", "Last complete backup").split(",")[:6]
+    try:
+        return calendar.timegm(tuple(int(float(part)) for part in parts)) if len(parts) == 6 else 0
+    except ValueError:
+        return 0
+
+
+def our_drive():
+    uuid = setting("kuprc", "Plan/1", "External drive UUID")
+    return next((drive for drive in drives() if uuid and drive["uuid"] == uuid), None)
+
+
+def remember(key, value):
+    save("vatayanarc", "Backup", key, str(value))
+
+
+def remembered(key):
+    return setting("vatayanarc", "Backup", key)
+
+
+def folders():
+    """What gets copied: everything a person can see in their own folder, and Documents and so on if they're elsewhere."""
+    found = [HOME]
+    for kind in "DESKTOP DOCUMENTS PICTURES MUSIC VIDEOS DOWNLOAD".split():
+        place = Path(subprocess.run(["xdg-user-dir", kind], capture_output=True, text=True).stdout.strip() or HOME).resolve()
+        if place.is_dir() and not any(place.is_relative_to(other) or other.is_relative_to(place) for other in found):
+            found.append(place)
+    return found
+
+
+# OneDrive has its own copies, and snap is where apps keep their own things.
+LEAVE = [HOME / "OneDrive", HOME / "snap"]
+
+
+def needed(places):
+    """How many bytes the first backup copies."""
+    inside = [str(entry) for place in places for entry in place.iterdir()
+              if entry not in LEAVE and not (place == HOME and entry.name.startswith("."))]
+    sizes = subprocess.run(["du", "-sxcb", "--", *inside], capture_output=True, text=True, errors="replace").stdout.splitlines() if inside else []
+    return int(sizes[-1].split()[0]) if sizes else 0
+
+
+def backups_on(top):
+    """The backups that Vatayana made on a drive."""
+    try:
+        return [place for place in sorted((top / FOLDER).iterdir()) if (place / "objects/pack").is_dir()]
+    except OSError:
+        return []
+
+
+def set_up(drive):
+    """Tell Kup to use this drive, and start. Nothing on it is changed but our own folder."""
+    top, places = opened(drive), folders()
+    place = top / FOLDER / f"{HOME.name} on {socket.gethostname()}"
+    tries = 2
+    while place.exists() and place not in backups_on(top) and any(place.iterdir()):
+        place = place.with_name(f"{HOME.name} on {socket.gethostname()} {tries}")
+        tries += 1
+    try:
+        place.mkdir(mode=0o700, parents=True, exist_ok=True)
+        (place / "vatayana-test").write_text("")
+        (place / "vatayana-test").unlink()
+    except OSError:
+        raise Problem(_("Vatayana can't write to this drive. If it was last used in Windows, plug it in there once and eject it properly. "
+                        "Otherwise use another drive.")) from None
+    room = os.statvfs(top)
+    if place not in backups_on(top) and room.f_bavail * room.f_frsize < needed(places) * 1.1:
+        place.rmdir()
+        raise Problem(_("There isn't enough room on this drive for your files. Use a bigger one, or make room on it."))
+    commas = [str(path).replace("\\", "\\\\").replace(",", "\\,") for path in places]
+    for key, value in {
+            "Description": _("My files"), "Paths included": ",".join(commas), "Paths excluded": ",".join(map(str, LEAVE)),
+            "Exclude patterns": "true", "Exclude patterns file path": "/usr/share/vatayana/backup-skip",
+            "Backup type": "0", "Destination type": "1", "Ask first": "false",
+            # Kup's own clock only steps in if --check doesn't. Its warning on the taskbar comes after three times this: a month.
+            "Schedule type": "1", "Schedule interval": "10", "Schedule interval unit": "2",
+            "External drive UUID": drive["uuid"], "External drive destination path": str(place.relative_to(top)),
+            "External volume label": drive["label"], "External volume capacity": str(drive["size"]),
+            "External device description": drive["name"]}.items():
+        save("kuprc", "Plan/1", key, value)
+    save("kuprc", "Kup settings", "Number of backups", "1")
+    save("kuprc", "Kup settings", "Backups enabled", "true")
+    remember("Asked", "true")
+    remember("Since", int(time.time()))
+    remember("Drive", drive["name"])
+    (RUN / "vatayana-backup-tell").touch()
+    kup("reloadConfig")
+    kup("saveNewBackup", "i", "1")
+
+
+def kup(*what):
+    """Ask Kup to do something, and start it first if it isn't there."""
+    call = ["busctl", "--user", "--timeout=30", "call", "org.kde.kupdaemon", "/DaemonControl", "org.kde.kupdaemon.KupDaemon", *what]
+    if subprocess.run(call, capture_output=True).returncode == 0:
+        return True
+    if subprocess.run(["systemctl", "--user", "restart", r"app-kup\x2ddaemon@autostart.service"], capture_output=True).returncode:
+        # On its own, or it would be closed together with the service that asked.
+        subprocess.run(["systemd-run", "--user", "--quiet", "--collect", "kup-daemon"])
+    for _wait in range(40):
+        time.sleep(.5)
+        if subprocess.run(call, capture_output=True).returncode == 0:
+            return True
+    return False
+
+
+def back_up_now(drive):
+    # Opened first: while Kup itself waits for a drive to open, it would start a second backup beside the first.
+    opened(drive)
+    (RUN / "vatayana-backup-tell").touch()
+    if not kup("saveNewBackup", "i", "1"):
+        raise Problem(_("The backup couldn't be started. Sign out and in again, and try once more."))
+
+
+# Things to tell
+
+def notify(title, about, *answers, stay=False):
+    """A message at the taskbar. With answers (key, words), it waits for one and gives back its key."""
+    command = ["notify-send", "-a", _("Backup"), "-i", "vatayana-backup", "-h", "string:desktop-entry:vatayana-backup"]
+    command += ["-t", "0"] if stay or answers else []
+    for key, label in answers:
+        command += ["-A", f"{key}={label}"]
+    return subprocess.run([*command, "--", title, html.escape(about, quote=False)], capture_output=True, text=True).stdout.strip()
+
+
+def trying_it_out():
+    return os.path.isdir("/cdrom/casper") and " / overlay " in Path("/proc/mounts").read_text()
+
+
+def on_screen():
+    """True if this person is the one at the screen."""
+    shown = subprocess.run(["loginctl", "show-user", str(os.getuid()), "-P", "Display"], capture_output=True, text=True).stdout.strip()
+    return bool(shown) and subprocess.run(["loginctl", "show-session", shown, "-P", "Active"], capture_output=True, text=True).stdout.strip() == "yes"
+
+
+def offer():
+    """The one question, once for each person."""
+    if is_set_up() or remembered("Asked") == "true" or trying_it_out() or not on_screen():
+        return
+    fits = [drive for drive in drives() if drive["size"] >= BIG and not drive["card"]
+            and not any((Path(place) / "DCIM").is_dir() for place in drive["places"])]
+    if not fits:
+        return
+    remember("Asked", "true")           # already now: closing the question is an answer too
+    drive = fits[0]
+    if notify(_("Use this drive to back up your files?"), drive["name"] + "\n" + _(
+            "Your documents, pictures and other files are copied to it whenever it's plugged in, and older versions are kept. "
+            "What's already on the drive stays."), ("yes", _("Yes")), ("no", _("Not now"))) == "yes":
+        try:
+            set_up(drive)
+        except (Problem, OSError) as problem:
+            notify(_("The backup isn't set up yet"), f"{in_words(problem)} " + _("Then open Backup in the Start menu."), stay=True)
+
+
+def plugged():
+    if not is_set_up():
+        return offer()
+    drive = our_drive()
+    # Without a good backup in the last ten days, Kup starts by itself.
+    if is_on() and drive and HOUR < time.time() - last_backup() < 10 * DAY:
+        back_up_now(drive)
+
+
+def check():
+    if not is_set_up():
+        return offer()
+    if not is_on():
+        return
+    last, now = last_backup(), time.time()
+    drive = our_drive()
+    if drive and 20 * HOUR < now - last < 10 * DAY:
+        opened(drive)
+        kup("saveNewBackup", "i", "1")
+    elif now - max(last, number(remembered("Since"))) > MONTH and now - number(remembered("Told")) > MONTH:
+        remember("Told", int(now))
+        notify(_("Your files haven't been backed up for a month"),
+               _("Plug in {drive}, and it happens by itself.").format(drive=remembered("Drive") or _("your backup drive")), stay=True)
+
+
+def how_it_went(log):
+    """None while Kup is still busy, "" if it went well, or what was wrong."""
+    try:
+        text = log.read_text(errors="replace")
+    except OSError:
+        return None
+    if "Kup successfully completed" in text:
+        return ""
+    if not text.strip():                # Kup writes nothing if a folder has gone
+        plan = log.stem.removeprefix("kup_plan")
+        places = re.split(r"(?<!\\),", setting("kuprc", f"Plan/{plan}", "Paths included"))
+        return "folder" if any(place and not os.path.exists(place.replace("\\,", ",")) for place in places) else None
+    if "did not successfully complete" not in text:
+        return None
+    if re.search(r"No space left|Errno 28|\(28\)", text):
+        return "full"
+    if not our_drive() or re.search(r"Input/output error|not connected|No such device|Errno (5|19|107)\]", text):
+        return "gone"
+    return "index" if "failed to index everything" in text else "other"
+
+
+def finished():
+    log = max(LOGS.glob("kup_plan*.log"), key=lambda file: file.stat().st_mtime, default=None)
+    if not log:
+        return
+    for _wait in range(10):
+        went = how_it_went(log)
+        if went is not None:
+            break
+        time.sleep(1)
+    else:
+        return
+    this = str(log.stat().st_mtime_ns)
+    if remembered("Seen") == this:
+        return
+    remember("Seen", this)
+    asked, now = (RUN / "vatayana-backup-tell").exists(), int(time.time())
+    (RUN / "vatayana-backup-tell").unlink(missing_ok=True)
+    if went == "":
+        remember("Wrong", "")
+        if asked:                       # the one each day is silent
+            notify(_("Your files are backed up"), _("If you want to take the drive with you, eject it first."))
+        return
+    drive = our_drive()
+    if went == "index" and drive and remembered("Wrong") != "index":
+        # It's only a list of what bup has seen, and it can be cut off when a drive is pulled out. bup makes a new one.
+        remember("Wrong", "index")
+        try:
+            place = opened(drive) / setting("kuprc", "Plan/1", "External drive destination path")
+            for name in ("bupindex", "bupindex.meta", "bupindex.hlink"):
+                (place / name).unlink(missing_ok=True)
+            back_up_now(drive)
+            return
+        except (Problem, OSError):      # then the person has to know, even if something else was wrong this week
+            remember("Wrong", "")
+    if not asked and remembered("Wrong") == went and now - number(remembered("Told wrong")) < 7 * DAY:
+        return
+    remember("Wrong", went)
+    remember("Told wrong", now)
+    why = {
+        "full": _("The drive is full. Make room on it, or use a bigger one."),
+        "gone": _("The drive was unplugged before it was finished. Plug it in again, and wait until Vatayana says it's done."),
+        "folder": _("One of the folders to copy isn't there any more. Open Backup in the Start menu and choose More settings."),
+    }.get(went, _("Try once more. If it happens again, check the drive or use another one."))
+    if notify(_("Your files couldn't be backed up"), why, ("details", _("Details")), ("ok", _("OK"))) == "details":
+        subprocess.run(["xdg-open", str(log)])
+
+
+class Backup(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("Backup"))
+        self.resize(720, 560)
+        self.whole = QVBoxLayout(self)
+        self.whole.setContentsMargins(0, 0, 0, 0)
+        self.shown = None
+        self.refresh()
+
+    def refresh(self):
+        new = page(heading("Backup"), *(self.state() if is_set_up() else self.choice()),
+                   action("vatayana-restore", "Get files back", "Bring back something you deleted or changed, as it was on an earlier day.",
+                          "Open", self.get_back),
+                   words("Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've "
+                         "made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it."))
+        if self.shown:
+            self.whole.removeWidget(self.shown)
+            self.shown.deleteLater()
+        self.shown = new
+        self.whole.addWidget(new)
+
+    def state(self):
+        last, drive = last_backup(), our_drive()
+        name = remembered("Drive") or setting("kuprc", "Plan/1", "External device description") or _("your backup drive")
+        when = _("Last time: {time}.").format(time=QLocale().toString(QDateTime.fromSecsSinceEpoch(last), QLocale.FormatType.ShortFormat)
+                                              ) if last else _("Not finished yet.")
+        old = time.time() - last > MONTH
+        yield action("security-medium" if old else "security-high", "Your files are backed up to a drive",
+                     f"{name}\n{when} " + (_("It's plugged in.") if drive else _("Plug it in, and the next one starts by itself.")),
+                     "Back up now" if drive else None, lambda: self.do(lambda: back_up_now(drive), "The backup has started."))
+        yield action("configure", "More settings", "Choose other folders, another drive, or stop.", "Open",
+                     lambda: start("systemsettings", "kcm_kup"))
+
+    def choice(self):
+        found = drives()
+        yield words("Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the "
+                    "drive is deleted.")
+        for drive in found:
+            yield action("drive-removable-media-usb", drive["name"], _("Use this drive for your backups."), "Use it",
+                         lambda _on, drive=drive: self.do(lambda: set_up(drive), "Vatayana is copying your files now. You can go on working."))
+        if not found:
+            yield action("drive-removable-media-usb", "Plug in a drive", "An external disk or a big USB stick. It should have room for all your files.",
+                         "Look again", self.refresh)
+
+    def do(self, work, done):
+        try:
+            meanwhile(self, work)
+        except (Problem, OSError) as problem:
+            QMessageBox.warning(self, _("Backup"), in_words(problem))
+        else:
+            QMessageBox.information(self, _("Backup"), _(done))
+        self.refresh()
+
+    def get_back(self):
+        def look():
+            found, wanted = [], our_drive()
+            if wanted:
+                place = opened(wanted) / setting("kuprc", "Plan/1", "External drive destination path")
+                if (place / "objects/pack").is_dir():
+                    return [place]
+            for drive in drives():
+                try:
+                    found += backups_on(opened(drive))
+                except Problem:
+                    pass
+            return found
+
+        try:
+            found = meanwhile(self, look)
+        except (Problem, OSError) as problem:
+            QMessageBox.warning(self, _("Backup"), in_words(problem))
+            return
+        if not found:
+            QMessageBox.information(self, _("Backup"), _("Plug in the drive with your backup, and try again."))
+            return
+        place = found[0]
+        if len(found) > 1:
+            names = [f"{place.name} ({place.parent.parent.name})" for place in found]
+            name, chosen = QInputDialog.getItem(self, _("Backup"), _("Whose files?"), names, 0, False)
+            if not chosen:
+                return
+            place = found[names.index(name)]
+        QMessageBox.information(self, _("Get files back"), _(
+            "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."))
+        start("kup-filedigger", str(place))
+
+
+def main():
+    jobs = {"--plugged": plugged, "--check": check, "--finished": finished}
+    job = jobs.get(" ".join(sys.argv[1:]))
+    if job:
+        with (RUN / f"vatayana-backup{sys.argv[1]}").open("w") as busy:
+            try:                        # a drive with two parts comes twice
+                fcntl.flock(busy, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return 0
+            try:
+                job()
+            except Problem as problem:
+                print(problem, file=sys.stderr)
+        return 0
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName(_("Backup"))
+    app.setDesktopFileName("vatayana-backup")
+    app.setWindowIcon(QIcon.fromTheme("vatayana-backup"))
+    window = Backup()
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

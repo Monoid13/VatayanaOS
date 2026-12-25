@@ -19,17 +19,19 @@ function addClock(panel, date) {
     clock.writeConfig("fontWeight", 400);
 }
 
-// [          ][Start][apps][          ][tray][clock][show desktop]
+// [          ][Start][all windows][apps][          ][tray][clock][show desktop]
 var panel = new Panel;
 panel.location = "bottom";
 panel.height = 48;
 panel.floating = false;                                // right to the edges
 panel.addWidget("org.kde.plasma.panelspacer");
 addStart(panel);
+panel.addWidget("org.vatayana.taskview");
 var apps = panel.addWidget("org.kde.plasma.icontasks");
 apps.currentConfigGroup = ["General"];
 apps.writeConfig("fill", false);
 apps.writeConfig("launchers", pinnedToBar);
+apps.writeConfig("groupedTaskVisualization", 1);       // an app with several windows shows them all, to choose one
 panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.kde.plasma.systemtray");
 addClock(panel, true);

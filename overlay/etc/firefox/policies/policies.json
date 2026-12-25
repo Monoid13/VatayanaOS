@@ -1,5 +1,6 @@
 {
   "policies": {
+    "DisableTelemetry": true,
     "FirefoxHome": {
       "SponsoredTopSites": false,
       "Stories": false,
@@ -17,6 +18,20 @@
       "MoreFromMozilla": false,
       "SkipOnboarding": true,
       "Locked": false
+    },
+    "Preferences": {
+      "browser.topsites.useRemoteSetting": {
+        "Value": false,
+        "Status": "default"
+      },
+      "browser.newtabpage.activity-stream.default.sites": {
+        "Value": "",
+        "Status": "default"
+      },
+      "general.autoScroll": {
+        "Value": true,
+        "Status": "default"
+      }
     },
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": ""

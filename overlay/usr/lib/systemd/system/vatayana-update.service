@@ -7,5 +7,11 @@ ConditionPathExists=!/cdrom/casper
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/vatayana-update
+ExecCondition=/usr/libexec/vatayana/good-time vatayana start
+# The computer doesn't go to sleep by itself in the middle of it.
+ExecStart=/usr/bin/systemd-inhibit --what=sleep --who=Vatayana --why="Updating" /usr/bin/vatayana-update
+ExecStartPost=-/usr/libexec/vatayana/update-everything fixed vatayana
+# As long as systemd allows by itself. See system.conf.d/50-vatayana.conf.
+TimeoutStopSec=90
 Nice=15
+Slice=updates.slice

@@ -1,0 +1,3 @@
+# The taskbar and menus are solid, so nothing behind them has to be blurred again for every picture
+[Plugins]
+blurEnabled=false

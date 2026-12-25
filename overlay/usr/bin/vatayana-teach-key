@@ -1,0 +1,538 @@
+#!/usr/bin/python3
+"""Teach a key: finds out what the computer gets from a key that does nothing, and gives it something to do.
+
+If KDE sees the key, it gets a shortcut of this person's own. If not, teach-key (the part that needs the administrator)
+gives it another meaning for the whole computer.
+"""
+import configparser
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+from PyQt6.QtCore import QProcess, QSize, Qt, QTimer
+from PyQt6.QtGui import QIcon, QKeySequence
+from PyQt6.QtWidgets import (QApplication, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QStackedWidget, QVBoxLayout,
+                             QWidget)
+
+sys.path.insert(0, "/usr/share/vatayana")
+import vatayana_teach as teach  # noqa: E402
+from vatayana_typing import KEYS, bus, introduce  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, only_one, page, replace_page, row, save, setting, start, words  # noqa: E402
+
+HELPER = "/usr/libexec/vatayana/teach-key"
+HELD = {"shift": 0x02000000, "ctrl": 0x04000000, "alt": 0x08000000, "meta": 0x10000000}
+# What a key can do, as people call it.
+TEXTS = {"mute": "Sound on or off", "volumedown": "Quieter", "volumeup": "Louder", "micmute": "Microphone on or off",
+         "brightnessdown": "Screen darker", "brightnessup": "Screen brighter", "kbdillumtoggle": "Keyboard light on or off",
+         "touchpad_toggle": "Touchpad on or off", "rfkill": "Aeroplane mode: Wi-Fi and Bluetooth on or off",
+         "switchvideomode": "Choose the screen: this one, the other one or both", "print": "Take a screenshot", "screenlock": "Lock the computer",
+         "sleep": "Sleep", "calc": "Calculator", "settings": "Settings", "search": "Search", "app": "Open an app…", "unknown": "Nothing"}
+ICONS = {"mute": "audio-volume-muted", "volumedown": "audio-volume-low", "volumeup": "audio-volume-high", "micmute": "audio-input-microphone",
+         "brightnessdown": "brightness-low", "brightnessup": "brightness-high", "kbdillumtoggle": "input-keyboard-brightness",
+         "touchpad_toggle": "input-touchpad", "rfkill": "network-flightmode-on", "switchvideomode": "video-display", "print": "spectacle",
+         "screenlock": "system-lock-screen", "sleep": "system-suspend", "calc": "accessories-calculator", "settings": "preferences-system",
+         "search": "search", "app": "applications-other", "unknown": "edit-none"}
+# The same things as KDE knows them: a part of the desktop, and what it can do.
+ACTIONS = {"mute": ("kmix", "mute"), "volumedown": ("kmix", "decrease_volume"), "volumeup": ("kmix", "increase_volume"), "micmute": ("kmix", "mic_mute"),
+           "brightnessdown": ("org_kde_powerdevil", "Decrease Screen Brightness"), "brightnessup": ("org_kde_powerdevil", "Increase Screen Brightness"),
+           "kbdillumtoggle": ("org_kde_powerdevil", "Toggle Keyboard Backlight"), "touchpad_toggle": ("org.kde.touchpadshortcuts.desktop", "ToggleTouchpad"),
+           "switchvideomode": ("org.kde.kscreen.desktop", "ShowOSD"), "print": ("org.kde.spectacle.desktop", "RectangularRegionScreenShot"),
+           "screenlock": ("ksmserver", "Lock Session"), "sleep": ("org_kde_powerdevil", "Sleep"), "calc": ("vatayana-calculator.desktop", "_launch"),
+           "settings": ("systemsettings.desktop", "_launch"), "search": ("plasmashell", "activate application launcher")}
+RADIOS = (237, 238, 239, 246, 247)          # the kernel itself answers these
+IN_APPS = (128, 129, 131, 133, 134, 135, 136, 137, 138, 139, 158, 159, 172, 173, 174, 177, 178, 181, 182, 206, 223, 234, 418, 419)
+
+
+# KDE's shortcuts
+
+def shortcuts(target):
+    """The keys a part of the desktop listens to now: [[key, 0, 0, 0]]."""
+    return [x[0] for x in (bus(KEYS, "shortcutKeys", "as", 4, *target, "", "") or [[]])[0] if any(x[0])]
+
+
+def set_shortcuts(target, wanted):
+    wanted = wanted or [[0, 0, 0, 0]]
+    bus(KEYS, "setForeignShortcutKeys", "asa(ai)", 4, *target, "", "", len(wanted), *(x for keys in wanted for x in (4, *keys)))
+
+
+def answers(key):
+    """Who does something when this key is pressed: ["Mute", "Audio Volume"], or None."""
+    found = (bus(KEYS, "globalShortcutsByKey", "(ai)(i)", 4, key, 0, 0, 0, 0) or [[]])[0] if key else []
+    return [found[0][1] or found[0][0], found[0][3]] if found else None
+
+
+class Taught:
+    """This person's own shortcuts from here: [{"key", "target", "choice", "app"}], kept in vatayanarc."""
+
+    def __init__(self):
+        try:
+            self.list = [x for x in json.loads(setting("vatayanarc", "TeachKey", "Taught", "[]"))
+                         if isinstance(x["key"], int) and len(x["target"]) == 2 and x["choice"] in TEXTS and isinstance(x["app"], str)]
+        except (ValueError, KeyError, TypeError):
+            self.list = []
+
+    def write(self):
+        save("vatayanarc", "TeachKey", "Taught", json.dumps(self.list))
+
+    def find(self, key):
+        """By the key alone, whatever is held with it."""
+        return next((x for x in self.list if key and x["key"] & 0x1ffffff == key & 0x1ffffff), None)
+
+    def add(self, key, choice, app=""):
+        """Gives back False if KDE didn't take it."""
+        target = [app, "_launch"] if choice == "app" else [*ACTIONS[choice]]
+        if target[0].endswith(".desktop"):
+            introduce(target[0])
+        # Written down first: if this is cut off, there's still a line to remove.
+        self.list = [x for x in self.list if x["key"] != key] + [{"key": key, "target": target, "choice": choice, "app": app}]
+        self.write()
+        set_shortcuts(target, [*(x for x in shortcuts(target) if x != [key, 0, 0, 0]), [key, 0, 0, 0]])
+        if [key, 0, 0, 0] in shortcuts(target):
+            return True
+        self.remove(self.list[-1])
+        return False
+
+    def remove(self, entry):
+        now = shortcuts(entry["target"])
+        if [entry["key"], 0, 0, 0] in now:
+            set_shortcuts(entry["target"], [x for x in now if x != [entry["key"], 0, 0, 0]])
+        self.list = [x for x in self.list if x is not entry]
+        self.write()
+
+
+# Apps
+
+def apps():
+    """[(name, icon, file)] of everything in the Start menu."""
+    language = next(filter(None, map(os.environ.get, ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"))), "").split(":")[0].split(".")[0]
+    folders = [os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share"),
+               *(os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")]
+    found = {}
+    for folder in folders:
+        for file in sorted(Path(folder, "applications").glob("*.desktop")):
+            if file.name in found:                  # the first folder wins
+                continue
+            entry = configparser.RawConfigParser(strict=False, delimiters=("=",), comment_prefixes=("#",), interpolation=None)
+            entry.optionxform = str
+            try:
+                entry.read_string(file.read_text(encoding="utf-8"))
+                facts = entry["Desktop Entry"]
+            except (OSError, ValueError, KeyError, configparser.Error):
+                continue
+            only, never = (re.split(";", facts.get(x, "")) for x in ("OnlyShowIn", "NotShowIn"))
+            hidden = facts.get("NoDisplay") == "true" or facts.get("Hidden") == "true" or facts.get("Type") != "Application" or not facts.get("Exec")
+            hidden = hidden or (any(only) and "KDE" not in only) or "KDE" in never
+            name = facts.get(f"Name[{language}]") or facts.get(f"Name[{language.split('_')[0]}]") or facts.get("Name", "")
+            found[file.name] = None if hidden or not name else (name, facts.get("Icon", ""), file.name)
+    return sorted((x for x in found.values() if x), key=lambda x: x[0].casefold())
+
+
+def app_facts(file):
+    return next(((name, icon) for name, icon, there in apps() if there == file), (file.removesuffix(".desktop"), ICONS["app"]))
+
+
+def in_system():
+    """What teach-key wrote. None if someone else has changed the file."""
+    try:
+        return teach.read(Path(teach.FILE).read_text(encoding="ascii", errors="replace"))
+    except OSError:
+        return []
+
+
+def cut_off():
+    """True if the last change was interrupted: the file is newer than what systemd made of it."""
+    try:
+        made = max(os.stat(x).st_mtime_ns for x in teach.BINS if os.path.exists(x))
+        return os.stat(teach.FILE).st_mtime_ns > made
+    except (OSError, ValueError):
+        return False
+
+
+class TeachKey(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("Teach a key"))
+        self.resize(720, 640)
+        self.taught, self.news, self.job, self.found = Taught(), "", None, None
+        self.clock = QTimer(self, interval=1000)
+        self.clock.timeout.connect(self.tick)
+        self.pages = QStackedWidget()
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(self.pages)
+        self.show_first()
+
+    def button(self, text, run, main=False):
+        button = QPushButton(text)
+        button.setMinimumSize(130, 38)
+        button.clicked.connect(run)
+        button.setDefault(main)
+        return button
+
+    def turn(self, new, first=None):
+        """Another page. first: what the keyboard and the screen reader begin with."""
+        replace_page(self.pages, new)
+        if first is not None:
+            first.setFocus()
+
+    def said(self, text):
+        """A line that can have the keyboard's focus, so that a screen reader reads it when the page appears."""
+        label = words(text)
+        label.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        return label
+
+    # The first page: what has been taught
+
+    def does(self, entry):
+        """What a shortcut of this person does, in words, and its picture."""
+        if entry["choice"] != "app":
+            return _(TEXTS[entry["choice"]]), ICONS[entry["choice"]]
+        name, icon = app_facts(entry["app"])
+        return _("Opens {app}").format(app=name), icon
+
+    def lines(self):
+        shown, system = [], in_system()
+        mine = list(self.taught.list)
+        for entry in system or []:
+            own = self.taught.find(teach.QT.get(teach.BECOMES[entry["name"]]))
+            if own in mine:
+                mine.remove(own)
+            if own:
+                does, icon = self.does(own)
+            elif entry["name"] in teach.SPARE:
+                does, icon = _("Something that another person here chose"), "system-users"
+            else:
+                does, icon = _(TEXTS[entry["name"]]), ICONS[entry["name"]]
+            built_in = entry["match"].startswith(("evdev:atkbd:", "evdev:input:b0011"))
+            about = (_("Key {number} on the built-in keyboard.") if built_in else _("Key {number} on “{keyboard}”.")).format(
+                number=f"{entry['scan']:x}", keyboard=entry["on"])
+            if entry["name"] not in teach.SPARE:
+                about += " " + _("It does this for everyone on this computer.")
+            shown.append(action(icon, does, about, "Remove", lambda _on, e=entry, o=own: self.remove(e, o)))
+        for own in mine:
+            key = QKeySequence(own["key"]).toString(QKeySequence.SequenceFormat.NativeText)
+            does, icon = self.does(own)
+            shown.append(action(icon, does, _("The key “{key}”. Only for you.").format(key=key), "Remove",
+                                lambda _on, o=own: self.remove(None, o)))
+        return shown, system
+
+    def show_first(self, *_args):
+        self.found = None
+        taught, system = self.lines()
+        parts = [heading("Teach a key"),
+                 words("Some laptops have a special key that does nothing here. Press it once, and choose what it should do. "
+                       "Ordinary keys, such as letters, digits and Enter, stay as they are.")]
+        news = self.said(self.news) if self.news else None
+        self.news = ""
+        if news:
+            parts.append(news)
+        if cut_off():
+            parts.append(action("dialog-warning", "The last change wasn't finished", "The computer was probably switched off in the middle of it.", "Finish",
+                                lambda: self.administrator(["finish"], lambda _said: None)))
+        go = self.button(_("Teach a key"), self.listen, True)
+        parts.append(row(go))
+        if system is None:
+            parts.append(words(_("Someone has changed {file} by hand, so it's left alone here.").format(file=teach.FILE)))
+        parts.append(heading("Keys you have taught", 13))
+        parts += taught or [words("None yet.")]
+        if len(taught) > 1:
+            parts.append(row(self.button(_("Remove all"), self.remove_all)))
+        self.turn(page(*parts), news or go)
+
+    # Listening
+
+    def listen(self, *_args):
+        if self.job:
+            return
+        self.heard, self.left = None, 0
+        self.turn(page(heading("Teach a key"), words("Waiting for your password…"),
+                       words("The computer asks for it because it's going to listen to the keyboard for a moment. "
+                             "It listens for one key only, and letters and digits are never shown or kept.")))
+        self.job = QProcess(self)
+        self.job.readyReadStandardOutput.connect(self.hear)
+        self.job.finished.connect(self.heard_all)
+        self.job.errorOccurred.connect(lambda what: what == QProcess.ProcessError.FailedToStart and self.heard_all(6))
+        self.job.start("pkexec", [HELPER, "listen"])
+
+    def hear(self):
+        while self.job and self.job.canReadLine():
+            try:
+                said = json.loads(bytes(self.job.readLine()))
+            except ValueError:
+                continue
+            if said.get("state") == "ready":
+                self.left = said["seconds"]
+                self.number = heading(str(self.left), 40)
+                cancel = self.button(_("Cancel"), self.stop)
+                self.turn(page(heading("Press the key now"), self.said("Press the key that does nothing, once. If it needs Fn, hold Fn as well."),
+                               self.number, words("To stop, click Cancel with the mouse, or just wait."), row(cancel)))
+                self.clock.start()
+            else:
+                self.clock.stop()
+                self.heard = said
+
+    def tick(self):
+        self.left = max(0, self.left - 1)
+        self.number.setText(str(self.left))
+
+    def stop(self, *_args):
+        """Closing its input ends the helper. It belongs to the administrator, so it can't be stopped in any other way."""
+        if self.job:
+            self.job.closeWriteChannel()
+
+    def heard_all(self, code, *_status):
+        if self.job is None:
+            return
+        self.hear()
+        self.job = None
+        self.clock.stop()
+        if not self.isVisible():
+            QApplication.quit()
+        elif self.heard:
+            self.show_result(self.heard)
+        else:
+            if code not in (0, 126, 127):           # Cancel, or no password
+                self.news = _("The keyboard couldn't be listened to. Restart the computer and try again.")
+            self.show_first()
+
+    def result(self, title, *texts, more=()):
+        first = self.said(texts[0])
+        again = row(self.button(_("Try again"), self.listen), self.button(_("Back"), self.show_first))
+        self.turn(page(heading(title), first, *(words(x) for x in texts[1:]), *more, again), first)
+
+    def show_result(self, found):
+        kind, self.found = found.get("kind"), found
+        fn_keys = _("The row with F1 to F12 often has a second meaning. Try the key again while you hold Fn. On many laptops Fn+Esc, or a key with "
+                   "a small lock on it, switches between the two for good.")
+        bios = _("Some laptops have a choice for it in their start-up settings (BIOS or UEFI), called “Action Keys Mode”, “Hotkey Mode” or "
+                "“Function Key Behavior”.")
+        if kind == "none":
+            self.result("Nothing arrived", "The computer got no signal from the key, so there's nothing to teach. This isn't something that Vatayana can change.",
+                        fn_keys, bios, "Some keys are only for Windows, or work inside the laptop without telling the computer.")
+        elif kind == "fn":
+            self.result("That's the Fn key", "It works. It gives the other keys their second meaning, so it stays as it is.",
+                        "To teach a key that needs Fn, hold Fn and press the other key too.")
+        elif kind == "function":
+            self.result("This key works", "The computer sees an ordinary key from F1 to F12. Apps use these keys, so they stay as they are.", fn_keys, bios)
+        elif kind == "windows":
+            self.result("This key works", "It presses the Windows key and another key together, as you could yourself. That shortcut stays as it is.",
+                        "Shortcuts can be changed in Settings, under Keyboard and then Shortcuts.",
+                        more=[row(self.button(_("Open Shortcuts"), lambda: start("systemsettings", "kcm_keys")))])
+        elif kind == "ordinary":
+            self.result("This key works", "It's an ordinary key, such as a letter, a digit or Enter. These stay as they are. "
+                        "Which key it was hasn't been shown or kept.")
+        elif kind == "power":
+            self.result("This key works", "It's the power button. It stays as it is, so that the computer can always be switched off.",
+                        "What it does can be chosen in Settings, under Power Management.")
+        elif kind == "driver" or (kind == "unknown" and not found["can"]):
+            self.result("Linux doesn't know this key yet", "The laptop's own driver noticed the key, but has no name for it. It can't be given anything to do from here.",
+                        "A later update may bring it. Updates come by themselves.")
+        elif kind in ("special", "unknown"):
+            self.show_choices()
+        else:
+            self.show_first()
+
+    # Choosing
+
+    def key(self, code=None):
+        """The key as KDE sees it, with what is held down with it. 0 if KDE can't see it."""
+        code = self.found["code"] if code is None else code
+        # A Copilot key is Windows+Shift+F23. Together they mean "assistant", which KDE has no key for.
+        plain = 0 if code == 193 and {"meta", "shift"} <= set(self.found["with"]) else teach.QT.get(code, 0)
+        return plain and plain | sum(HELD[x] for x in self.found["with"])
+
+    def by_person(self, choice):
+        """True if a shortcut of this person's own is enough: KDE sees the key, and nothing answers it yet, or something from here."""
+        key = self.key()
+        own = self.taught.find(key)
+        return bool(key) and self.found["code"] not in RADIOS and (own is not None and own["key"] == key or not answers(key)) and (choice == "app" or choice in ACTIONS)
+
+    def possible(self):
+        radios = self.found["can"] and teach.radios(self.found["keyboard"].split("-")[0])
+        return [x for x in TEXTS if self.found["can"] and (x != "rfkill" or radios) or self.by_person(x)]
+
+    def show_choices(self, *_args):
+        code, key = self.found["code"], self.key()
+        does = answers(key)
+        if self.found["kind"] == "unknown":
+            title, about = _("The computer noticed the key"), _("It sends a signal, but the computer doesn't know what the key is for. Choose what it should do:")
+        elif code in RADIOS:
+            title, about = _("This key works"), _("It switches Wi-Fi or Bluetooth on and off. You can still give it something else to do:")
+        elif does:
+            title = _("This key works")
+            about = _("It does this: {what} ({where}). You can still give it something else to do:").format(what=does[0], where=does[1])
+        elif code in IN_APPS:
+            title, about = _("This key works"), _("Some apps use it, a web browser for example. The desktop itself does nothing with it. You can give it something else to do:")
+        else:
+            title, about = _("The computer sees the key"), _("It sends a signal, but nothing answers it. Choose what it should do:")
+        possible = self.possible()
+        if not possible:
+            self.result("This key can't be changed", "Something in the desktop uses it already, and this keyboard doesn't let its keys be changed.")
+            return
+        self.list = QListWidget()
+        self.list.setAccessibleName(_("What the key should do"))
+        self.list.setIconSize(QSize(24, 24))
+        self.list.setMinimumHeight(330)
+        for choice in possible:
+            item = QListWidgetItem(QIcon.fromTheme(ICONS[choice]), _(TEXTS[choice]))
+            item.setData(Qt.ItemDataRole.UserRole, choice)
+            self.list.addItem(item)
+        self.list.setCurrentRow(0)
+        self.list.itemActivated.connect(self.chosen)
+        first = self.said(about)
+        self.turn(page(heading(title), first, self.list, row(self.button(_("Use this"), self.chosen, True), self.button(_("Cancel"), self.show_first))), first)
+
+    def chosen(self, *_args):
+        if not self.list.currentItem():
+            return
+        choice = self.list.currentItem().data(Qt.ItemDataRole.UserRole)
+        if choice == "app":
+            self.show_apps()
+        else:
+            self.give(choice)
+
+    def show_apps(self):
+        search, results = QLineEdit(), QListWidget()
+        search.setPlaceholderText(_("Search"))
+        search.setAccessibleName(_("Search"))
+        search.setClearButtonEnabled(True)
+        results.setAccessibleName(_("Apps"))
+        results.setIconSize(QSize(24, 24))
+        results.setMinimumHeight(330)
+        for name, icon, file in meanwhile(self, apps):
+            item = QListWidgetItem(QIcon(icon) if icon.startswith("/") else QIcon.fromTheme(icon, QIcon.fromTheme("application-x-executable")), name)
+            item.setData(Qt.ItemDataRole.UserRole, file)
+            results.addItem(item)
+
+        def look(text):
+            for item in (results.item(i) for i in range(results.count())):
+                item.setHidden(text.casefold().strip() not in item.text().casefold())
+            results.setCurrentRow(next((i for i in range(results.count()) if not results.item(i).isHidden()), -1))
+
+        def choose(*_from):
+            if results.currentItem() and not results.currentItem().isHidden():
+                self.give("app", results.currentItem().data(Qt.ItemDataRole.UserRole))
+        search.textChanged.connect(look)
+        search.returnPressed.connect(choose)
+        results.itemActivated.connect(choose)
+        look("")
+        self.turn(page(heading("Which app should it open?"), search, results,
+                       row(self.button(_("Use this"), choose), self.button(_("Back"), self.show_choices))), search)
+
+    # Doing it
+
+    def give(self, choice, app=""):
+        key, old = self.key(), self.taught.find(self.key())
+        if self.by_person(choice):
+            if old:
+                self.taught.remove(old)
+            self.tell(self.taught.add(key, choice, app))
+            self.show_first()
+            return
+        held = bool(self.found["with"])             # with Windows held down, for example, KDE wouldn't know the ordinary meaning
+        name = choice if choice in teach.BECOMES and (choice in ("unknown", "rfkill") or not held) else self.spare()
+        if not name:
+            self.news = _("There's no room for another key like this. Remove one first.")
+            self.show_first()
+            return
+
+        def then(said):
+            if old:
+                self.taught.remove(old)
+            # The new meaning may need a shortcut of this person's own to go with it.
+            new = self.key(teach.BECOMES[name])
+            done = choice in ("unknown", "rfkill") or (name not in teach.SPARE and answers(new)) or self.taught.add(new, choice, app)
+            self.tell(done, said.get("now", True))
+        self.administrator(["give", self.found["keyboard"], self.found["scan"], name], then)
+
+    def tell(self, done, now=True):
+        if not done:
+            self.news = _("The desktop didn't take the new shortcut. Sign out and in, and try again.")
+        elif now:
+            self.news = _("Done. Press the key to try it.")
+        else:
+            self.news = _("Done. The key works after you sign out and in again.")
+
+    def spare(self):
+        used = {x["name"] for x in in_system() or []}
+        return next((x for x in teach.SPARE if x not in used and not answers(self.key(teach.BECOMES[x])) and not self.taught.find(teach.QT[teach.BECOMES[x]])), None)
+
+    def administrator(self, task, then):
+        """Runs the helper with the password, and says what went wrong if it did."""
+        done = QProcess(self)
+        self.job = done
+        self.turn(page(heading("Teach a key"), words("Waiting for your password…")))
+
+        def finished(code, *_status):
+            if self.job is None:
+                return
+            self.job = None
+            try:
+                said = json.loads(bytes(done.readAllStandardOutput()) or b"{}")
+            except ValueError:
+                said = {}
+            problems = {3: _("The keyboard isn't there any more. Plug it in again, and teach the key once more."),
+                        4: _("This is an ordinary key, so it stays as it is."),
+                        5: _("Someone has changed {file} by hand, so it's left alone here.").format(file=teach.FILE),
+                        7: _("There's no room for another key like this. Remove one first.")}
+            if code == 0:
+                then(said)
+            elif code not in (126, 127):
+                self.news = problems.get(code, _("It didn't work, and nothing was changed."))
+            self.show_first() if self.isVisible() else QApplication.quit()
+        done.finished.connect(finished)
+        done.errorOccurred.connect(lambda what: what == QProcess.ProcessError.FailedToStart and finished(6))
+        done.start("pkexec", [HELPER, *task])
+
+    # Forgetting
+
+    def remove(self, entry, own):
+        def then(_said):
+            if own:
+                self.taught.remove(own)
+            self.news = _("Removed. The key does what it did before.")
+        if entry:
+            self.administrator(["remove", f"{entry['scan']:x}", entry["match"]], then)
+        else:
+            then({})
+            self.show_first()
+
+    def remove_all(self, *_args):
+        if QMessageBox.question(self, "Vatayana", _("Remove every key you have taught?")) != QMessageBox.StandardButton.Yes:
+            return
+
+        def then(_said):
+            for own in list(self.taught.list):
+                self.taught.remove(own)
+            self.news = _("Removed. The keys do what they did before.")
+        if in_system():
+            self.administrator(["remove", "all"], then)
+        else:
+            then({})
+            self.show_first()
+
+    def closeEvent(self, event):
+        # Closed while it listens: that ends at once. Closed during a change: it's finished out of sight.
+        if self.job is not None:
+            self.stop()
+            event.ignore()
+            self.hide()
+
+
+def main():
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName("vatayana-teach-key")
+    app.setDesktopFileName("vatayana-teach-key")
+    app.setWindowIcon(QIcon.fromTheme("preferences-desktop-keyboard-shortcut"))
+    if only_one(None, "teach-key"):
+        return 0
+    window = TeachKey()
+    only_one(window, "teach-key")
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

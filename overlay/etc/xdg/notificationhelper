@@ -1,0 +1,4 @@
+# Ubuntu's own message about a program that crashed. closed-unexpectedly has said it already, in plain words.
+# This helper's other messages stay: restart needed, drivers, language packs and news after an update.
+[Event]
+hideApportNotifier=true

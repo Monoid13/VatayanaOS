@@ -1,0 +1,112 @@
+#!/bin/sh
+# Gives the everyday apps plain names, and lets the Start menu's search find them by the names they have in Windows.
+# "Files" says more than "Dolphin". These copies are found before the originals, so updates don't undo them.
+# Used when the ISO is built ("plain-names install", which insists that every app is there) and after each update.
+set -eu
+from=/usr/share/applications
+to=/usr/local/share/applications
+mkdir -p "$to"
+
+# Each line: the app, its name in English, Chinese, Spanish, French and German, and words to find it by.
+# The words are for every language at once: KDE only looks at one list, so each list gets them all.
+# It wants a word at the start for each word typed, so "Control Panel" also goes in as "Control" and "Panel".
+while IFS='|' read -r app name zh es fr de words; do
+    original=$from/$app.desktop
+    if [ ! -f "$original" ]; then
+        if [ "${1:-}" = install ]; then echo "No $original to rename" >&2; exit 1; fi
+        rm -f "$to/$app.desktop"                    # someone took the app off
+        continue
+    fi
+    old=$(sed -n 's/^Name=//p' "$original" | head -n 1)
+    awk -v name="$name" -v names="[zh_CN]=$zh|[es]=$es|[fr]=$fr|[de]=$de" -v words="$old;$words" '
+        function all(   list, n, i, parts, k, j, out, seen) {
+            n = split(words, list, ";")
+            for (i = 1; i <= n; i++) {
+                k = split(list[i], parts, " ")
+                parts[0] = list[i]
+                for (j = 0; j <= k; j++) if (parts[j] != "" && !(parts[j] in seen)) { seen[parts[j]]; out = out parts[j] ";" }
+            }
+            return out
+        }
+        function finish() { if (main && !had) print "Keywords=" extra; main = 0 }
+        BEGIN { extra = all() }
+        /^\[/ { finish(); main = ($0 == "[Desktop Entry]"); print; next }
+        main && /^Name=/ { print "Name=" name; n = split(names, each, "|"); for (i = 1; i <= n; i++) print "Name" each[i]; next }
+        main && /^Name\[(en|zh_CN|es|fr|de)/ { next }
+        main && /^Keywords(\[[^]]*\])?=/ { if (/^Keywords=/) had = 1; sub(/;?$/, ";"); print $0 extra; next }
+        { print }
+        END { finish() }' "$original" > "$to/.$app.new"
+    chmod 644 "$to/.$app.new"
+    mv "$to/.$app.new" "$to/$app.desktop"
+done <<'NAMES'
+org.kde.dolphin|Files|文件|Archivos|Fichiers|Dateien|File Explorer;Windows Explorer;This PC;My Computer;C drive;Datei-Explorer;Dieser PC;Arbeitsplatz;Explorador de archivos;Este equipo;Explorateur de fichiers;Ce PC;文件资源管理器;资源管理器;此电脑;我的电脑
+org.kde.discover|App Store|应用商店|Tienda de aplicaciones|Boutique d'applications|App Store|Add or remove programs;Programs and Features;Installed apps;Uninstall;Microsoft Store;Windows Store;Programme hinzufügen oder entfernen;Programme und Features;Deinstallieren;Agregar o quitar programas;Programas y características;Desinstalar;Ajouter ou supprimer des programmes;Programmes et fonctionnalités;Désinstaller;添加或删除程序;程序和功能;卸载程序;微软商店
+systemsettings|Settings|设置|Configuración|Paramètres|Einstellungen|Control Panel;PC settings;Systemsteuerung;Panel de control;Panneau de configuration;控制面板
+org.kde.konsole|Terminal|终端|Terminal|Terminal|Terminal|cmd;Command Prompt;PowerShell;Windows Terminal;Eingabeaufforderung;Símbolo del sistema;Invite de commandes;命令提示符
+org.kde.kwrite|Text Editor|文本编辑器|Editor de texto|Éditeur de texte|Texteditor|Notepad;Editor;Bloc de notas;Bloc-notes;记事本
+org.kde.gwenview|Photos|照片|Fotos|Photos|Fotos|Windows Photo Viewer;Pictures;Bilder;Windows-Fotoanzeige;Imágenes;Images;图片;照片查看器
+org.kde.okular|PDF Reader|PDF 阅读器|Lector de PDF|Lecteur PDF|PDF-Reader|Adobe Reader;Acrobat
+org.kde.spectacle|Snipping Tool|截图工具|Recortes|Outil Capture d'écran|Snipping Tool|Print Screen;Screenshot;Snip and Sketch;Druck-Taste;Bildschirmfoto;Imprimir pantalla;Impr Pant;Captura de pantalla;Impression écran;Impr écran;Capture d'écran;打印屏幕;截图和草图;截屏
+org.kde.elisa|Music|音乐|Música|Musique|Musik|Windows Media Player;Groove
+org.kde.haruna|Videos|视频|Vídeos|Vidéos|Videos|Windows Media Player;Movies and TV;Filme und TV;Películas y TV;Films et TV;电影和电视
+org.kde.ark|Zip Files|压缩文件|Archivos ZIP|Fichiers ZIP|ZIP-Dateien|WinZip;WinRAR;7-Zip;unzip;extract;entpacken;descomprimir;décompresser;解压
+org.kde.kdeconnect.app|Phone Connect|手机连接|Conectar el móvil|Connexion au téléphone|Handy verbinden|Phone Link;Your Phone;Smartphone-Link;Enlace Móvil;Mobile connecté;手机连接
+org.kde.partitionmanager|Disks|磁盘|Discos|Disques|Datenträger|Disk Management;Format a disk;Datenträgerverwaltung;formatieren;Administración de discos;formatear;Gestion des disques;formater;磁盘管理;格式化
+timeshift-gtk|Restore Points|还原点|Puntos de restauración|Points de restauration|Wiederherstellungspunkte|System Restore;Recovery;Systemwiederherstellung;Restaurar sistema;Restauration du système;系统还原
+org.kde.kclock|Clock|时钟|Reloj|Horloge|Uhr|Alarms and Clock;Alarm und Uhr;Alarmas y reloj;Alarmes et horloge;闹钟和时钟
+org.kde.kamoso|Camera|相机|Cámara|Appareil photo|Kamera|webcam
+org.kde.filelight|Disk Space|磁盘空间|Espacio en disco|Espace disque|Speicherplatz|Disk Cleanup;Storage Sense;Datenträgerbereinigung;Speicheroptimierung;Liberador de espacio en disco;Nettoyage de disque;磁盘清理;存储感知
+org.kde.kcolorchooser|Colour Picker|取色器|Selector de color|Pipette à couleurs|Farbwähler
+org.kde.kcharselect|Character Map|字符映射表|Mapa de caracteres|Table des caractères|Zeichentabelle|charmap
+org.kde.kinfocenter|System Information|系统信息|Información del sistema|Informations système|Systeminformationen|About your PC;msinfo32;dxdiag;Device Manager;System Properties;Info zu;Geräte-Manager;Administrador de dispositivos;Acerca de;Gestionnaire de périphériques;À propos;设备管理器;关于
+org.kde.kwalletmanager|Saved Passwords|已保存的密码|Contraseñas guardadas|Mots de passe enregistrés|Gespeicherte Passwörter|Credential Manager;Anmeldeinformationsverwaltung;Administrador de credenciales;Gestionnaire d'identification;凭据管理器
+org.kde.kdeconnect.sms|Text Messages|短信|Mensajes de texto|SMS|SMS
+org.kde.skanpage|Scanner|扫描仪|Escáner|Scanner|Scanner
+org.kde.qrca|QR Code Scanner|二维码扫描|Lector de códigos QR|Lecteur de QR codes|QR-Code-Scanner
+org.kde.plasma.emojier|Emoji|表情符号|Emojis|Émojis|Emojis
+org.remmina.Remmina|Remote Desktop|远程桌面|Escritorio remoto|Bureau à distance|Remotedesktop|Remote Desktop Connection;mstsc;Remotedesktopverbindung;Conexión a Escritorio remoto;Connexion Bureau à distance;远程桌面连接
+org.kde.plasma-systemmonitor|Task Manager|任务管理器|Administrador de tareas|Gestionnaire des tâches|Task-Manager|taskmgr;End task;Ctrl+Alt+Del;Ctrl+Alt+Delete;Task beenden;Strg+Alt+Entf;Finalizar tarea;Ctrl+Alt+Supr;Fin de tâche;Ctrl+Alt+Suppr;结束任务
+org.kubuntu.driver-manager|Drivers|驱动程序|Controladores|Pilotes|Treiber|Device Manager;Graphics card;Geräte-Manager;Administrador de dispositivos;Gestionnaire de périphériques;设备管理器;显卡
+org.kde.kolourpaint|Paint|画图|Paint|Paint|Paint|draw;drawing;malen;zeichnen;dibujar;dessiner;绘图
+NAMES
+
+# Tools for experts and leftovers from Kubuntu. They still work, but don't crowd the Start menu.
+while read -r app; do
+    original=$from/$app.desktop
+    [ -f "$original" ] || { rm -f "$to/$app.desktop"; continue; }
+    awk '/^NoDisplay=/ { next } { print } $0 == "[Desktop Entry]" { print "NoDisplay=true" }' "$original" > "$to/.$app.new"
+    chmod 644 "$to/.$app.new"
+    mv "$to/.$app.new" "$to/$app.desktop"
+done <<'HIDDEN'
+apport-kde
+calamares
+calamares-launch-oem
+htop
+im-config
+info
+kde_wacom_tabletfinder
+org.fcitx.Fcitx5
+org.kde.drkonqi.coredump.gui
+org.kde.kate
+org.kde.khelpcenter
+org.kde.kmenuedit
+org.kde.ksystemlog
+org.kfocus.web.howtos
+org.kubuntu.manage-software
+org.kubuntu.restore-desktop-links
+org.kubuntu.web.home
+synaptic
+vim
+HIDDEN
+
+# Vatayana has its own Calculator now. Up to 2.0, KCalc had that name, and a copy here says so. It leaves the menu once and
+# gives up the keyboard's calculator key, and someone's old pin opens the new one. Without a copy, someone installed KCalc
+# on purpose, so it stays as it is. The copy goes when KCalc is taken off, so it can be installed again and seen.
+if [ -f "$to/org.kde.kcalc.desktop" ] && [ ! -f "$from/org.kde.kcalc.desktop" ]; then
+    rm -f "$to/org.kde.kcalc.desktop"
+elif [ -f "$to/org.kde.kcalc.desktop" ] && ! grep -q '^Exec=vatayana-calculator' "$to/org.kde.kcalc.desktop"; then
+    awk '/^X-KDE-Shortcuts=/ { next } { print } $0 == "[Desktop Entry]" { print "NoDisplay=true" }' \
+        "$from/vatayana-calculator.desktop" > "$to/.org.kde.kcalc.new"
+    chmod 644 "$to/.org.kde.kcalc.new"
+    mv "$to/.org.kde.kcalc.new" "$to/org.kde.kcalc.desktop"
+fi

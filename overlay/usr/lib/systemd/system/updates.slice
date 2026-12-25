@@ -1,0 +1,7 @@
+# Updates in the background get a tenth of the processor's time when the desktop wants all of it, and as much as they
+# like when it doesn't. (Nice only counts among the services: the desktop is in a group of its own.)
+[Unit]
+Description=Updates in the background
+
+[Slice]
+CPUWeight=10

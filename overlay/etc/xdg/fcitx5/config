@@ -1,0 +1,5 @@
+# Fcitx types Chinese, Japanese and others. The language stays the same in every window, as on Windows,
+# and KDE's own popup says which one it is (see next-language).
+[Behavior]
+ShareInputState=All
+ShowInputMethodInformation=False

@@ -1,0 +1,148 @@
+#!/usr/bin/python3
+"""Before the installer opens: looks at the disks, and says in plain words what could go wrong with a Windows on
+them. It changes nothing. Runs as the administrator, from calamares-launch-normal. Ends with 3 for "Not now".
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+GB = 1024 ** 3
+SYSTEM = Path("/sys")
+EFI = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+RESERVED = "e3c9e316-0b5c-4db8-817d-f92df00215ae"           # only Windows makes these
+TEXTS = {
+    "hidden": ("A disk is hidden",
+               "This computer hides a disk with Intel RST (also called RAID or Optane), so Vatayana can't use it. Don't just change "
+               "that in the computer's settings: Windows may not start any more. The manual explains it."),
+    "nothing": ("No disk was found",
+                "Vatayana can't see a disk of 25 GB or more to install on. The computer's settings may hide it with Intel RST, "
+                "RAID or VMD. The manual explains what to do."),
+    "raid": ("Two disks work as one",
+             "They're an Intel RAID, which Vatayana doesn't know. Don't install on either of them: that would ruin both."),
+    "locked": ("Windows' drive is encrypted",
+               "Vatayana can't make room on it. In Windows, save the recovery key outside this computer, and turn off Device "
+               "encryption or BitLocker. Or leave it on, and make room with Windows' own Disk Management. "
+               "In the installer, use only empty space: replacing the part called BitLocker deletes Windows."),
+    "asleep": ("Windows isn't fully shut down",
+               "Changing its drive now would damage it. Start Windows, turn off Fast Startup, and choose Shut down. "
+               "The manual shows where."),
+    "unchecked": ("Windows wants to check its drive",
+                  "Start Windows and let it finish. Then shut it down and come back."),
+    "unknown": ("A Windows drive can't be read",
+                "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that "
+                "it works, save your files elsewhere, and choose Shut down."),
+    "full": ("The start-up partition is almost full",
+             "Vatayana's start-up files need 10 MB on it. Without that, installing beside Windows stops before it's finished."),
+    "four": ("No place for another partition",
+             "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. "
+             "To keep Windows, put Vatayana on another disk."),
+    "old-way": ("The USB stick was started the older way",
+                "Windows here uses UEFI. Restart, open the boot menu, and choose the line for the stick that says UEFI. "
+                "Otherwise you can't choose between the two."),
+    "new-way": ("The USB stick was started the newer way",
+                "Windows here uses the older BIOS way. Restart, open the boot menu, and choose the line for the stick that doesn't "
+                "say UEFI. Otherwise you can't choose between the two."),
+}
+
+
+def output(*command):
+    return subprocess.run(command, capture_output=True, text=True, timeout=60).stdout.strip()
+
+
+def disks():
+    """All disks something could be installed on, so not the stick Vatayana runs from."""
+    columns = "PATH,TYPE,SIZE,RO,TRAN,FSTYPE,PTTYPE,PARTTYPE,PARTFLAGS,PARTN,MOUNTPOINTS"
+    found = json.loads(output("lsblk", "--json", "--bytes", "--output", columns))["blockdevices"]
+    return [d for d in found if d["type"] == "disk" and not d["ro"] and d["fstype"] != "iso9660"
+            and not d["path"].startswith(("/dev/zram", "/dev/fd", "/dev/loop"))
+            and not any("/cdrom" in (p["mountpoints"] or []) for p in [d, *d.get("children", [])])]
+
+
+def free_megabytes(partition):
+    """Room on a start-up partition, or None if that can't be seen."""
+    with tempfile.TemporaryDirectory() as folder:
+        if subprocess.run(["mount", "-t", "vfat", "-o", "ro", partition, folder], capture_output=True).returncode:
+            return None
+        try:
+            room = os.statvfs(folder)
+            return room.f_bavail * room.f_frsize / 1024 ** 2
+        finally:
+            subprocess.run(["umount", folder], capture_output=True)
+
+
+def look(found, uefi):
+    """Which of TEXTS apply."""
+    problems = set()
+    for file in SYSTEM.glob("bus/pci/drivers/ahci/*/remapped_nvme"):
+        if file.read_text().strip() not in ("", "0"):
+            problems.add("hidden")
+    if not any(int(d["size"]) >= 25 * GB for d in found) and not problems:
+        problems.add("nothing")
+    own = [d for d in found if d["tran"] != "usb"]          # a Windows drive for data can be plugged in too
+    starts_new = starts_old = False
+    for disk in own:
+        parts = disk.get("children", [])
+        if any((p["fstype"] or "") in ("isw_raid_member", "ddf_raid_member") for p in [disk, *parts]):
+            problems.add("raid")
+            continue
+        windows = [p for p in parts if p["fstype"] in ("ntfs", "BitLocker")]
+        for part in windows:
+            try:
+                problems.add(output("/usr/libexec/vatayana/windows-drive", part["path"]))
+            except subprocess.TimeoutExpired:
+                problems.add("unknown")
+        if disk["pttype"] == "gpt" and any(p["parttype"] == RESERVED for p in parts) and any(p["parttype"] == EFI for p in parts):
+            starts_new = True
+            for part in parts:
+                if uefi and part["parttype"] == EFI:
+                    room = free_megabytes(part["path"])
+                    if room is not None and room < 10:
+                        problems.add("full")
+        if disk["pttype"] == "dos" and windows:
+            starts_old = starts_old or any(p["partflags"] == "0x80" for p in windows)
+            # Logical partitions are numbered from 5. An extended one (0x5, 0xf) can hold more.
+            if len([p for p in parts if int(p["partn"] or 9) < 5]) == 4 and not any(
+                    p["parttype"] in ("0x5", "0xf") for p in parts):
+                problems.add("four")
+    if starts_new and not uefi:
+        problems.add("old-way")
+    if starts_old and not starts_new and uefi:
+        problems.add("new-way")
+    return [name for name in TEXTS if name in problems]
+
+
+def main():
+    try:
+        problems = look(disks(), (SYSTEM / "firmware/efi").exists())
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as problem:
+        print(f"before-install: {problem!r}", file=sys.stderr)
+        problems = None
+    if problems == []:
+        return 0
+    from PyQt6.QtWidgets import QApplication, QMessageBox
+    sys.path.insert(0, "/usr/share/vatayana")
+    from vatayana_ui import _
+    app = QApplication(sys.argv[:1])
+    app.setDesktopFileName("kubuntu-calamares")
+    if problems is None:                                    # nobody knows what's on them, so there's no "Go on"
+        QMessageBox.critical(None, _("Before you install"), "<b>" + _("The disks couldn't be checked") + "</b><p>" + _(
+            "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it "
+            "happens again, one of the disks may be broken.") + "</p>")
+        return 3
+    box = QMessageBox(QMessageBox.Icon.Warning, _("Before you install"), "")
+    box.setText("<b>" + _("Nothing has been changed yet. Please read this first:") + "</b>")
+    box.setInformativeText("".join(f"<p><b>{_(title)}</b><br>{_(text)}</p>" for title, text in map(TEXTS.get, problems))
+                           + "<p>" + _("The steps are in the manual, under “Windows and Vatayana together”.") + "</p>")
+    stop = box.addButton(_("Not now"), QMessageBox.ButtonRole.RejectRole)
+    box.addButton(_("Go on"), QMessageBox.ButtonRole.AcceptRole)
+    box.setDefaultButton(stop)
+    box.setEscapeButton(stop)
+    box.exec()
+    return 3 if box.clickedButton() is stop else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
