@@ -78,11 +78,12 @@ PlasmoidItem {
 
         readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         readonly property int side: upright ? width : height
+        readonly property int place: Math.round(side * 1.4)       // as far from the next one as the apps are: the ring is wider than they are
 
-        Layout.minimumWidth: upright ? 0 : side
-        Layout.maximumWidth: upright ? Infinity : side
-        Layout.minimumHeight: upright ? side : 0
-        Layout.maximumHeight: upright ? side : Infinity
+        Layout.minimumWidth: upright ? 0 : place
+        Layout.maximumWidth: upright ? Infinity : place
+        Layout.minimumHeight: upright ? place : 0
+        Layout.maximumHeight: upright ? place : Infinity
         hoverEnabled: true
         activeFocusOnTab: true
         Accessible.name: i18nd("vatayana", "Start")
@@ -99,19 +100,30 @@ PlasmoidItem {
         Keys.onSpacePressed: menu.toggle()
 
         Rectangle {
-            anchors { fill: parent; margins: Math.round(startButton.side * 0.08) }
+            anchors.centerIn: parent
+            width: Math.round(startButton.side * 0.84)
+            height: width
             radius: 5
             color: Kirigami.Theme.textColor
             opacity: menu.visible ? 0.12 : startButton.containsMouse || startButton.activeFocus ? 0.08 : 0
             Behavior on opacity { NumberAnimation { duration: 100 } }
         }
-        Kirigami.Icon {
+        Rectangle {     // a ring in the colour of the apps' icons, so the golden window stands out from the taskbar
             anchors.centerIn: parent
-            width: Math.round(startButton.side * 0.82)
+            width: Math.round(startButton.side * 0.4) * 2
             height: width
-            source: "vatayana-start"
+            radius: width / 2
+            color: "#0b2350"
+            border { width: Math.max(2, Math.round(startButton.side * 0.05)); color: Kirigami.Theme.textColor.hslLightness > 0.5 ? "#e8a51c" : "#1f8cf2" }
+            antialiasing: true
             scale: startButton.pressed ? 0.86 : 1
             Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutQuad } }
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: Math.round(startButton.side * 0.3) * 2
+                height: width
+                source: "vatayana-start"
+            }
         }
         Menu {
             id: menu

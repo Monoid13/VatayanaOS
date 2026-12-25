@@ -24,11 +24,12 @@ PlasmoidItem {
 
         readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         readonly property int side: upright ? width : height
+        readonly property int place: Math.round(side * 1.25)      // as far apart as the apps beside it
 
-        Layout.minimumWidth: upright ? 0 : side
-        Layout.maximumWidth: upright ? Infinity : side
-        Layout.minimumHeight: upright ? side : 0
-        Layout.maximumHeight: upright ? side : Infinity
+        Layout.minimumWidth: upright ? 0 : place
+        Layout.maximumWidth: upright ? Infinity : place
+        Layout.minimumHeight: upright ? place : 0
+        Layout.maximumHeight: upright ? place : Infinity
         activeFocusOnTab: true
         Accessible.name: i18nd("vatayana", "All windows and desktops")
         Accessible.role: Accessible.Button
@@ -52,7 +53,9 @@ PlasmoidItem {
             subText: view.toolTipSubText
         }
         Rectangle {
-            anchors { fill: parent; margins: Math.round(button.side * 0.08) }
+            anchors.centerIn: parent
+            width: Math.round(button.side * 0.84)
+            height: width
             radius: 5
             color: Kirigami.Theme.textColor
             opacity: tip.containsMouse || button.activeFocus ? 0.08 : 0
