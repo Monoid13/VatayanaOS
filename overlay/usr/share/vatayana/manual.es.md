@@ -94,6 +94,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 - **Anclar una aplicación:** haz clic derecho sobre ella en el menú Inicio.
 - **Clic derecho en Inicio** para el Administrador de tareas, Configuración, Archivos y algunas más.
 - **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha.
+- **Tres dedos en el panel táctil:** deslízalos hacia arriba para ver todas las ventanas, y hacia abajo para volver o mostrar el escritorio.
 - **Capturar la pantalla:** pulsa Impr Pant y dibuja un recuadro. La imagen queda lista para pegar y también se guarda en **Imágenes → Capturas de pantalla**. La misma aplicación, **Recortes**, graba la pantalla en vídeo.
 - **Escribir una nota rápida:** abre **Editor de texto**.
 - **Calcular:** abre **Calculadora**, o pulsa la tecla de calculadora del teclado. El botón de arriba a la izquierda lleva a los cálculos científicos, las gráficas, los números para programar, las fechas, las unidades y las monedas. En **Estándar**, cada paso se calcula al momento, como en Windows: 2 + 3 × 4 da 20. En **Científica**, la multiplicación va antes que la suma y da 14. Los tipos de cambio vienen del Banco Central Europeo, y solo cuando abres **Moneda**.
@@ -132,6 +133,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 | Alt+Tab | Cambiar de ventana |
 | Windows+E | Archivos |
 | Windows+I | Configuración |
+| Windows+S, o Windows+Q | Buscar |
 | Windows+L | Bloquear la pantalla |
 | Windows+D | Mostrar el escritorio |
 | Windows+V | Lo que copiaste antes |
@@ -146,7 +148,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 ## Archivos
 
 - En **Archivos** están tus documentos, imágenes y descargas. Tus propias carpetas están en **Carpeta personal**.
-- **Las memorias USB** aparecen a la izquierda al conectarlas. Pulsa el botón de expulsar junto al nombre antes de sacar una.
+- **Las memorias USB** aparecen a la izquierda al conectarlas. Pulsa el botón de expulsar junto al nombre antes de sacar una. Aunque la copia haya terminado, puede que falte por llegar un último trozo.
 - **Los archivos eliminados** van a la papelera de reciclaje. Haz clic derecho en un archivo de ahí para devolverlo a su sitio.
 - **OneDrive:** abre **OneDrive en Archivos** desde el menú Inicio e inicia sesión. Tendrás una carpeta de OneDrive que cualquier aplicación puede usar.
 
@@ -250,6 +252,7 @@ Un equipo cifrado pide una **contraseña del disco** cada vez que se enciende. S
 | **El wifi de una cafetería o un hotel no funciona** | Puede que antes tengas que iniciar sesión en una página. Pulsa el botón del mensaje que lo avisa, o abre **Red** y pulsa **Abrir la página de inicio de sesión**. |
 | **No hay wifi** | Conecta un cable, o comparte el internet del móvil por USB. Después abre **Controladores** desde el menú Inicio e instala lo que te sugiera. |
 | **Una tarjeta gráfica NVIDIA va lenta** | Abre **Controladores** desde el menú Inicio y elige el controlador de NVIDIA recomendado. |
+| **Algunas letras escriben números** | En los portátiles pequeños también hacen de teclado numérico. Pulsa Bloq Num, a menudo junto con Fn. Para que siga apagado, elige **Desactivar** en **Configuración → Teclado → Bloqueo numérico al iniciar**. |
 | **No hay sonido** | Haz clic en el altavoz de la barra de tareas y elige otra salida. |
 | **No se encuentra la impresora** | Enciéndela y conéctala al mismo wifi. Después abre **Configuración**, busca **Impresoras** y pulsa **Añadir impresora**. |
 | **Una actualización estropeó algo** | Abre **Puntos de restauración** y vuelve a uno anterior. Si el problema son las partes propias de Vatayana, abre **Actualizaciones** y pulsa **Volver**. Esa versión no volverá por sí sola, pero la siguiente se instalará como siempre. Para recuperarla de todos modos, abre otra vez **Actualizaciones** y pulsa **Instalar**. |

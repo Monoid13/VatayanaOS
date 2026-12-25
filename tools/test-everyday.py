@@ -1,6 +1,7 @@
 """Run with python3 tools/test-everyday.py. Plain app names, what a Windows installer leads to, the password boxes,
-sign-in pages of public Wi-Fi, and a forgotten password."""
+sign-in pages of public Wi-Fi, a forgotten password, shortcuts, swipes and USB drives."""
 import contextlib
+import json
 import os
 import re
 import shutil
@@ -418,6 +419,59 @@ class ForgottenPassword(unittest.TestCase):
         for said, wanted in (({"LANG": "de_DE.UTF-8"}, "|de_DE.UTF-8"), ({"LANG": "zh_CN.UTF-8"}, "en|C.UTF-8"),
                              ({"LANG": "en_GB.UTF-8", "LANGUAGE": "zh_CN:en"}, "en|C.UTF-8"), ({"LANG": "fr_FR.UTF-8", "LANGUAGE": "fr:en"}, "fr:en|fr_FR.UTF-8")):
             self.assertIn(wanted, self.run_it("cancel", **said)[2])
+
+
+class Shortcuts(unittest.TestCase):
+    def setUp(self):
+        self.keys, group = {}, ""
+        for line in (OVERLAY / "etc/skel/.config/kglobalshortcutsrc").read_text().splitlines():
+            if line.startswith("["):
+                group = line
+            elif "=" in line and not line.startswith("#"):
+                name, value = line.split("=", 1)
+                if "[services]" not in group:       # "what it's set to,what it was,its name"
+                    self.assertEqual(value.count(","), 2, line)
+                    value = value.split(",")[0]
+                self.keys[group, name] = [k for k in value.split("\\t") if k != "none"]
+
+    def test_none_is_used_twice(self):
+        used = [k for keys in self.keys.values() for k in keys]
+        self.assertEqual([k for k in used if used.count(k) > 1], [])
+
+    def test_search(self):
+        """KDE gives Windows+Q to something else, unless that's taken away."""
+        self.assertEqual(self.keys["[plasmashell]", "activate application launcher"], ["Meta", "Alt+F1", "Meta+S", "Meta+Q"])
+        self.assertEqual(self.keys["[plasmashell]", "manage activities"], [])
+
+
+class Swipes(unittest.TestCase):
+    FOLDER = OVERLAY / "usr/share/kwin/scripts/vatayana-gestures"
+
+    def test_kwin_finds_it(self):
+        about = json.loads((self.FOLDER / "metadata.json").read_text())
+        self.assertEqual((about["KPackageStructure"], about["X-Plasma-API"], about["KPlugin"]["Id"]),
+                         ("KWin/Script", "declarativescript", self.FOLDER.name))
+        self.assertTrue((self.FOLDER / "contents/ui/main.qml").exists())
+        plugins = (OVERLAY / "etc/xdg/kwinrc").read_text().split("[Plugins]")[1].split("\n[")[0]
+        self.assertIn(f"\n{self.FOLDER.name}Enabled=true\n", plugins)
+
+
+class UsbDrives(unittest.TestCase):
+    RULES = OVERLAY / "usr/lib/udev/rules.d/91-vatayana-usb.rules"
+
+    def test_only_usb(self):
+        """SUBSYSTEMS!="usb" would be true for a USB drive too: one of the things it hangs on is always something else."""
+        rules = [x for x in self.RULES.read_text().splitlines() if not x.startswith("#")]
+        self.assertIn('SUBSYSTEMS=="usb"', rules[0])
+        for rule in rules[1:]:
+            self.assertIn('ENV{VATAYANA_USB}=="1"', rule)
+
+    @unittest.skipUnless(shutil.which("udevadm"), "no udevadm")
+    def test_udev_understands_it(self):
+        if subprocess.run(["udevadm", "verify", "--help"], capture_output=True).returncode:
+            self.skipTest("udevadm is too old")
+        done = subprocess.run(["udevadm", "verify", self.RULES], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
 if __name__ == "__main__":

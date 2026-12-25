@@ -1,0 +1,5 @@
+# When a copy to a USB drive says it's finished, it nearly is: only a little may still wait in memory. A stick gets
+# about 16 MB of that, and a faster external drive about 64 MB. The drive this system runs from is left alone.
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd*[!0-9]", SUBSYSTEMS=="usb", PROGRAM!="/bin/sh -c 'findmnt -nvo SOURCE / | xargs -r lsblk -nslo KNAME | grep -qx %k'", ENV{VATAYANA_USB}="1"
+ACTION=="add", ENV{VATAYANA_USB}=="1", ATTR{removable}=="1", ATTR{bdi/max_bytes}="16777216", ATTR{bdi/strict_limit}="1"
+ACTION=="add", ENV{VATAYANA_USB}=="1", ATTR{removable}!="1", ATTR{bdi/max_bytes}="67108864", ATTR{bdi/strict_limit}="1"

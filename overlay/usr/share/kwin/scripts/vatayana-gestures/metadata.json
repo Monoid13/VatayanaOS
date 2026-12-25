@@ -1,0 +1,22 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Vatayana" } ],
+        "Description": "Up shows all windows, down shows the desktop",
+        "Description[de]": "Nach oben zeigt alle Fenster, nach unten den Desktop",
+        "Description[es]": "Hacia arriba muestra todas las ventanas; hacia abajo, el escritorio",
+        "Description[fr]": "Vers le haut, toutes les fenêtres ; vers le bas, le bureau",
+        "Description[zh_CN]": "向上滑动显示所有窗口，向下滑动显示桌面",
+        "EnabledByDefault": false,
+        "Icon": "input-touchpad",
+        "Id": "vatayana-gestures",
+        "License": "GPL-2.0+",
+        "Name": "Three Fingers on the Touchpad",
+        "Name[de]": "Drei Finger auf dem Touchpad",
+        "Name[es]": "Tres dedos en el panel táctil",
+        "Name[fr]": "Trois doigts sur le pavé tactile",
+        "Name[zh_CN]": "触摸板三指手势",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-Plasma-API": "declarativescript"
+}

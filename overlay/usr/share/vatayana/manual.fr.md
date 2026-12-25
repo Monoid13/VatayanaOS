@@ -94,6 +94,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 - **Épingler une appli :** cliquez dessus avec le bouton droit dans le menu Démarrer.
 - **Clic droit sur Démarrer** pour le Gestionnaire des tâches, Paramètres, Fichiers et quelques autres.
 - **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite.
+- **Trois doigts sur le pavé tactile :** glissez vers le haut pour voir toutes les fenêtres, et vers le bas pour revenir ou afficher le bureau.
 - **Capturer l'écran :** appuyez sur Impr. écran et tracez un cadre. L'image est prête à coller, et aussi enregistrée dans **Images → Copies d'écran**. La même appli, **Outil Capture d'écran**, filme l'écran.
 - **Écrire une note rapide :** ouvrez **Éditeur de texte**.
 - **Calculer :** ouvrez **Calculatrice**, ou appuyez sur la touche calculatrice du clavier. Le bouton en haut à gauche mène au calcul scientifique, aux courbes, aux nombres pour programmeurs, aux dates, aux unités et aux devises. En mode **Standard**, chaque étape est calculée aussitôt, comme dans Windows : 2 + 3 × 4 donne 20. En mode **Scientifique**, la multiplication passe avant l'addition, et cela donne 14. Les taux de change viennent de la Banque centrale européenne, et seulement quand vous ouvrez **Devise**.
@@ -132,6 +133,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 | Alt+Tab | Changer de fenêtre |
 | Windows+E | Fichiers |
 | Windows+I | Paramètres |
+| Windows+S, ou Windows+Q | Rechercher |
 | Windows+L | Verrouiller l'écran |
 | Windows+D | Afficher le bureau |
 | Windows+V | Ce que vous avez copié avant |
@@ -146,7 +148,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 ## Fichiers
 
 - **Fichiers** contient vos documents, images et téléchargements. Vos propres dossiers sont sous **Dossier Personnel**.
-- **Les clés USB** apparaissent à gauche quand vous les branchez. Appuyez sur le bouton d'éjection à côté du nom avant d'en retirer une.
+- **Les clés USB** apparaissent à gauche quand vous les branchez. Appuyez sur le bouton d'éjection à côté du nom avant d'en retirer une. Même quand la copie est finie, la toute fin peut encore être en route.
 - **Les fichiers supprimés** vont dans la Corbeille. Cliquez avec le bouton droit sur un fichier qui s'y trouve pour le remettre à sa place.
 - **OneDrive :** ouvrez **OneDrive dans Fichiers** depuis le menu Démarrer et connectez-vous. Vous obtenez un dossier OneDrive que toutes les applis peuvent utiliser.
 
@@ -250,6 +252,7 @@ Un ordinateur chiffré demande un **mot de passe du disque** à chaque démarrag
 | **Le Wi-Fi d'un café ou d'un hôtel ne marche pas** | Il faut peut-être d'abord vous identifier sur une page. Appuyez sur le bouton du message qui l'annonce, ou ouvrez **Réseau** et appuyez sur **Ouvrir la page de connexion**. |
 | **Pas de Wi-Fi du tout** | Branchez un câble, ou partagez l'Internet de votre téléphone par USB. Ouvrez ensuite **Pilotes** depuis le menu Démarrer, et installez ce qu'il suggère. |
 | **Une carte graphique NVIDIA est lente** | Ouvrez **Pilotes** depuis le menu Démarrer, et choisissez le pilote NVIDIA recommandé. |
+| **Certaines lettres écrivent des chiffres** | Sur un petit portable, elles servent aussi de pavé numérique. Appuyez sur Verr. num., souvent avec Fn. Pour qu'il reste éteint, choisissez **Désactiver** dans **Paramètres → Clavier → Verrouillage numérique au démarrage**. |
 | **Pas de son** | Cliquez sur le haut-parleur dans la barre des tâches et choisissez une autre sortie. |
 | **L'imprimante est introuvable** | Allumez-la et connectez-la au même Wi-Fi. Ouvrez ensuite **Paramètres**, cherchez **Imprimantes**, et appuyez sur **Ajouter une imprimante**. |
 | **Une mise à jour a cassé quelque chose** | Ouvrez **Points de restauration** et revenez à un point d'avant. Si le problème vient des parties propres à Vatayana, ouvrez **Mises à jour** et appuyez sur **Revenir**. Cette version ne reviendra pas d'elle-même, mais la suivante s'installera comme d'habitude. Pour la remettre malgré tout, ouvrez encore **Mises à jour** et appuyez sur **Installer**. |
