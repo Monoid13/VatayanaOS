@@ -114,6 +114,16 @@ fi
 echo "-- Plain names for the everyday apps"
 /usr/libexec/vatayana/plain-names install
 
+echo "-- Sparing new accounts KDE's converters for old settings"
+# They're about 20 programs, all run at the first sign-in, and a new account has nothing old to convert. Whatever KDE
+# adds later still runs. The ones for GTK do stay: they also write the first settings for GTK apps.
+for file in /usr/share/kconf_update/*.upd; do
+    name=$(basename "$file")
+    if [ "$name" != gtkconfig.upd ]; then
+        printf '[%s]\ndone=%s\n\n' "$name" "$(sed -n 's/^Id=//p' "$file" | paste -sd,)"
+    fi
+done > /etc/skel/.config/kconf_updaterc
+
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana
 for picture in /usr/share/plymouth/themes/spinner/*.png; do      # the spinner, locks and arrows

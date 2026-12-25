@@ -172,6 +172,10 @@ none "all software sources are checked for their signature" "$(grep -rsiE '^[^#]
 grep -q '^NumLock=0$' "$ROOT/etc/xdg/kcminputrc"; check "the number pad types numbers from the start" $?
 grep -q '^VolumeStep=2$' "$ROOT/etc/xdg/plasmaparc" && grep -q '^RepeatDelay=500$' "$ROOT/etc/xdg/kcminputrc" && grep -q '^RepeatRate=30$' "$ROOT/etc/xdg/kcminputrc" && grep -q '^DoubleClickInterval=500$' "$ROOT/etc/xdg/kdeglobals" &&
     grep -qrsi VolumeStep "$ROOT/usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/plasma/private/volume"; check "volume, held keys and double-clicks go in Windows' steps" $?
+none "a new account isn't converted from old settings" "$(for file in "$ROOT"/usr/share/kconf_update/*.upd; do name=$(basename "$file")
+    [ "$name" = gtkconfig.upd ] || sed -n 's/^Id=//p' "$file" | while read -r id; do
+        grep -A1 -xF "[$name]" "$ROOT/etc/skel/.config/kconf_updaterc" | sed -n 's/^done=//p' | tr ',' '\n' | grep -qxF "$id" || echo "$name $id"; done; done)"
+grep -qx 'Exec=/bin/false' "$ROOT/usr/local/share/dbus-1/services/org.kde.kglobalaccel.service"; check "KDE 5's helper for shortcuts can't wipe them" $?
 grep -q '^activate application launcher=.*Meta+S.*Meta+Q.*,' "$ROOT/etc/skel/.config/kglobalshortcutsrc"; check "Windows+S and Windows+Q open the search" $?
 swipes=$ROOT/usr/share/kwin/scripts/vatayana-gestures
 grep -q '^vatayana-gesturesEnabled=true$' "$ROOT/etc/xdg/kwinrc" && [ -e "$swipes/metadata.json" ] && [ -e "$swipes/contents/ui/main.qml" ] &&
