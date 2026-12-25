@@ -54,7 +54,7 @@ class Message(unittest.TestCase):
         done = self.top / "done"
         done.write_text("")
         (self.top / "states").write_text("\n".join(states) + "\n")
-        for name in ("notify-send", "gio", "drkonqi-coredump-gui", "kdialog"):
+        for name in ("notify-send", "kstart", "drkonqi-coredump-gui", "kdialog"):
             self.program(name, f'echo "{name} $*" >> {done}\n' + {"notify-send": f"echo '{answer}'\n", "kdialog": f"exit {kdialog}\n"}.get(name, ""))
         # Each time it's asked, one state further. The last one stays.
         self.program("systemctl", f'''case "$*" in *is-active*) head -1 {self.top}/states
@@ -91,7 +91,7 @@ class Message(unittest.TestCase):
 
     def test_the_buttons(self):
         exe = self.app()
-        self.assertEqual(self.closed("app-org.kde.dolphin@1.service", exe, answer="again")[1:], [f"gio launch {self.top}/share/applications/org.kde.dolphin.desktop"])
+        self.assertEqual(self.closed("app-org.kde.dolphin@1.service", exe, answer="again")[1:], ["kstart --application org.kde.dolphin"])
         self.assertEqual(self.closed("app-org.kde.dolphin@1.service", exe, answer="details")[1:], ["drkonqi-coredump-gui s=1;i=2"])
 
     def test_only_what_really_closed(self):

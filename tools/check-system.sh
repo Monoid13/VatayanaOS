@@ -34,6 +34,7 @@ none "what nobody needs is left out" "$(installed ibus-data bpftrace bpfcc-tools
 [ -e "$ROOT/usr/src/linux-headers-$kernel/Makefile" ] && [ -e "$ROOT/usr/include/stdio.h" ] && [ -x "$ROOT/usr/bin/cpp" ]; check "drivers can still be made on the computer itself" $?
 [ -e "$ROOT/usr/share/plasma/emoji/en.dict" ]; check "the emoji window has its words" $?
 [ -x "$ROOT/usr/share/update-notifier/notify-reboot-required" ]; check "updates can say that a restart is needed" $?
+grep -q 'include if exists <local/notify-send>' "$ROOT/etc/apparmor.d/notify-send" && grep -q GetCapabilities "$ROOT/etc/apparmor.d/local/notify-send" && grep -q ActionInvoked "$ROOT/etc/apparmor.d/local/notify-send"; check "messages can have buttons" $?
 [ -x "$ROOT/usr/bin/orca" ] && [ -n "$(find "$ROOT/usr/lib" -name 'libespeak-ng.so.1*' -print -quit)" ]; check "the screen can still be read aloud" $?
 [ -x "$ROOT/usr/bin/nano" ] && [ -e "$ROOT/usr/share/wallpapers/Next/metadata.json" ] && [ -e "$ROOT/usr/share/wallpapers/Vatayana" ]; check "an editor for the terminal and the wallpapers are there" $?
 units=$ROOT/usr/lib/systemd/user
@@ -64,7 +65,7 @@ grep -qx 'export QV4_GC_TIMELIMIT=10000' "$env" && grep -q '^GreeterEnvironment=
     grep -qxF '. /etc/xdg/plasma-workspace/env/vatayana-qml.sh' "$ROOT/usr/libexec/vatayana/sign-in-screen" && LC_ALL=C grep -qa QV4_GC_TIMELIMIT "$lib/libQt6Qml.so.6"; check "the taskbar can't crash on a slow start" $?
 unit=drkonqi-coredump-launcher@.service
 grep -qx 'ExecStart=/usr/libexec/vatayana/closed-unexpectedly' "$units/$unit.d/50-vatayana.conf" && grep -q '^ExecStart=.*/drkonqi-coredump-launcher$' "$units/$unit" &&
-    [ -x "$ROOT/usr/libexec/vatayana/closed-unexpectedly" ] && [ -x "$ROOT/usr/bin/notify-send" ] && [ -x "$ROOT/usr/bin/kdialog" ] && [ -x "$ROOT/usr/bin/gio" ] && [ -x "$ROOT/usr/bin/drkonqi-coredump-gui" ] &&
+    [ -x "$ROOT/usr/libexec/vatayana/closed-unexpectedly" ] && [ -x "$ROOT/usr/bin/notify-send" ] && [ -x "$ROOT/usr/bin/kdialog" ] && [ -x "$ROOT/usr/bin/kstart" ] && [ -x "$ROOT/usr/bin/drkonqi-coredump-gui" ] &&
     [ -e "$units/drkonqi-coredump-pickup.service" ] && [ -e "$units/drkonqi-coredump-pickup.service.d/50-vatayana.conf" ]; check "a program that closed unexpectedly is told calmly" $?
 grep -qx 'hideApportNotifier=true' "$ROOT/etc/xdg/notificationhelper" && LC_ALL=C grep -qa Apport "$lib/qt6/plugins/kf6/kded/kded_notificationhelper.so"; check "and only once" $?
 none "nothing about crashes is sent by itself" "$(ls -d "$ROOT/var/lib/apport/autoreport" 2>/dev/null; grep -rsi '^Sentry=true' "$ROOT/etc/xdg/drkonqirc" "$ROOT/etc/skel/.config/drkonqirc")"

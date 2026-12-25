@@ -1,0 +1,13 @@
+# Ubuntu's rules let notify-send show a message, but not ask whether it can have buttons, nor hear which one was pressed.
+# The buttons were left out, without a word: "Open Updates", those of a backup, and "Open again".
+dbus (send)
+    bus=session
+    path=/org/freedesktop/Notifications
+    interface=org.freedesktop.Notifications
+    member={GetCapabilities,CloseNotification},
+
+dbus (receive)
+    bus=session
+    path=/org/freedesktop/Notifications
+    interface=org.freedesktop.Notifications
+    member={ActionInvoked,NotificationClosed,ActivationToken},

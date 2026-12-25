@@ -95,12 +95,13 @@ def main():
     file = program(unit)
     if not file or not (itself(file, noted.get("COREDUMP_EXE", "")) or state(unit) not in ("active", "activating")):
         return
-    answer = ask("notify-send", "-a", entry(file, "Name"), "-i", entry(file, "Icon") or "dialog-warning",
+    answer = ask("notify-send", "-t", "20000", "-a", entry(file, "Name"), "-i", entry(file, "Icon") or "dialog-warning",
                  "-A", "again=" + _("Open again"), "-A", "details=" + _("Details"), "--",
                  _("{program} closed unexpectedly").format(program=entry(file, "Name")),
                  _("What happened is noted on this computer. Nothing was sent to anyone."))
     if answer == "again":
-        subprocess.run(["gio", "launch", file])
+        # As the taskbar does. A program started directly would be closed together with this service.
+        subprocess.run(["kstart", "--application", os.path.basename(file).removesuffix(".desktop")])
     elif answer == "details":
         subprocess.run(["drkonqi-coredump-gui", noted.get("_DRKONQI_SD_CURSOR", "")])
 
