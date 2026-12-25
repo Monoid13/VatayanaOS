@@ -1,0 +1,4 @@
+# Warn while there's still room to do something about it: at 2 GB. KDE waits until 200 MB are left. On a small drive, 5% of
+# it still counts.
+[General]
+minimumSpace=2048

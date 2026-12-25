@@ -1,0 +1,8 @@
+[Unit]
+Description=Say that a program was closed because the memory was full
+# Otherwise a few changes in a row would switch the watching off.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/libexec/vatayana/closed-unexpectedly memory-full /run/vatayana-memory-full/%U

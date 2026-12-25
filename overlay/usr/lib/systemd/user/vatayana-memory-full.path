@@ -1,0 +1,9 @@
+[Unit]
+Description=Notice when a program was closed because the memory was full
+ConditionUser=!@system
+
+[Path]
+PathChanged=/run/vatayana-memory-full/%U
+
+[Install]
+WantedBy=paths.target

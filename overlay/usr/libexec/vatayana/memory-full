@@ -1,0 +1,24 @@
+#!/bin/sh
+# When the memory is full, earlyoom runs this just before it ends a program (-P, see customise.sh), and waits 0.2 seconds
+# at most. It writes down which one, in one file for each person, and vatayana-memory-full.path tells its owner.
+# Afterwards nobody could say any more which app it belonged to. What a program calls itself isn't used: that's anyone's
+# to choose. Whose it is and which app comes from the system.
+set -u
+case ${EARLYOOM_PID:-} in ''|*[!0-9]*) exit 0 ;; esac
+cd "${RUNTIME_DIRECTORY:?}" || exit 0
+IFS= read -r group 2>/dev/null < "/proc/$EARLYOOM_PID/cgroup" || exit 0
+who=${group#0::/user.slice/user-} who=${who%%.slice/*}
+case $who in ''|*[!0-9]*) exit 0 ;; esac
+unit=${group#"0::/user.slice/user-$who.slice/user@$who.service/"}
+[ "$unit" != "$group" ] || exit 0
+# A program can have more groups inside its own.
+while :; do
+    case $unit in *.service|*.scope) break ;; */*) unit=${unit%/*} ;; *) exit 0 ;; esac
+done
+unit=${unit##*/}
+case $unit in *[!A-Za-z0-9:_.@\\-]*) exit 0 ;; esac
+read -r now _ < /proc/uptime
+lines=0
+if [ -e "$who" ]; then while read -r _; do lines=$((lines + 1)); done < "$who"; fi
+[ "$lines" -lt 100 ] || : > "$who"          # old ones are of no use, and mustn't fill the memory themselves
+printf '%s %s %s\n' "$now" "$EARLYOOM_PID" "$unit" >> "$who"
