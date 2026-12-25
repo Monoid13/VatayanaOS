@@ -9,7 +9,7 @@ Results count only for the build named here. Mark each line **passed**, **failed
 
 ## Build F, 25 December 2026
 
-Commit e1d66e6, SHA-256 `1eb09c298d5863d6adfd7e06a688fefedd27656098ce983d448bc2cefee9f6ec`. `check-system.sh`: 177 passed, 0 failed. New: **Algebra** in the calculator.
+Commit faa46ad, SHA-256 `1eb09c298d5863d6adfd7e06a688fefedd27656098ce983d448bc2cefee9f6ec`. `check-system.sh`: 177 passed, 0 failed. New: **Algebra** in the calculator.
 
 - **Started from the ISO** with UEFI and Secure Boot: the desktop is complete and nothing crashed. Firefox's service started without being stopped halfway, as in build E. `snapd.seeded` still gave up waiting for it on so slow a machine.
 - **Algebra** there: an equation typed with a symbol's key was solved, with its graph, and the groups of symbols change.

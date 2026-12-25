@@ -106,6 +106,8 @@ none "the installer insists on a password" "$(for l in 'allowWeakPasswords: fals
 has "the window frames are there" usr/share/aurorae/themes/VatayanaDark/decoration.svg
 has "the taskbar style is there" usr/share/plasma/desktoptheme/vatayana/widgets/panel-background.svg
 none "Firefox has Vatayana's picture" "$(grep -qx Icon=firefox "$ROOT/usr/share/applications/firefox_firefox.desktop" 2>/dev/null || echo "not in its entry")"
+has "the apps have the world behind them by day" usr/share/vatayana/world/day.jpg
+has "the apps have the world behind them by night" usr/share/vatayana/world/night.jpg
 has "dark mode has a taskbar of its own" usr/share/plasma/desktoptheme/vatayana-dark/widgets/panel-background.svg
 has "the sign-in screen is there" usr/share/sddm/themes/vatayana/Main.qml
 grep -q '^\[Colors:Window\]' "$ROOT/etc/xdg/kdeglobals"; check "programs know the colours" $?

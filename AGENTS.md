@@ -11,6 +11,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/` | Copied onto the system as it is. `overlay/etc/xdg/kwinrc` becomes `/etc/xdg/kwinrc` |
 | `overlay/usr/bin/vatayana-*` | Vatayana's own apps (Python with PyQt6, or sh) |
 | `overlay/usr/share/vatayana/vatayana_ui.py` | What those apps share: `action`, `start`, `meanwhile`, `_` for translations |
+| `overlay/usr/share/vatayana/vatayana_world.py` | The look of those apps: the taskbar's world behind them, and cards of glass. A page's first `heading` stands on the picture |
 | `overlay/usr/libexec/vatayana/` | Helpers. Many run as the administrator |
 | `overlay/usr/share/vatayana/packages` | Extra software to install |
 | `overlay/usr/share/vatayana/lighter/` | Lighter settings for slower computers. `vatayana-lighter.sh` in `overlay/etc/xdg/plasma-workspace/env/` chooses among them |
@@ -23,7 +24,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `po/` | German, Spanish, French and Simplified Chinese |
 | `tools/` | Checks, drawing tools, and `vm.py`, which drives a virtual machine |
 
-Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`), the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
+Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`) and the larger one behind the apps, the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
 
 ## Quick checks, without a build
 

@@ -3,6 +3,11 @@
 //   g++ -O3 -march=native -ffast-math -fopenmp tools/make-taskbar.cpp -o make-taskbar && for t in day night; do
 //       ./make-taskbar 2 $t | convert ppm:- -quality 90 -sampling-factor 4:4:4 tools/taskbar-$t.jpg; done; python3 tools/make-theme.py ...
 //
+// The same place, larger, is behind Vatayana's own apps (vatayana_world.py shows it):
+//
+//   for t in day night; do ./make-taskbar 4 $t | convert ppm:- -filter Lanczos -resize 75% -quality 88 -sampling-factor 4:4:4 \
+//       overlay/usr/share/vatayana/world/$t.jpg; done
+//
 // It's calculated like a photograph: light is followed through the clouds and over the mountains. Its left and right
 // ends fit together, so it can be repeated on a screen of any width. A taskbar shows the top 48 lines, a taller one more.
 #include <algorithm>
