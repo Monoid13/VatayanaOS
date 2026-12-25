@@ -46,9 +46,7 @@ apps.writeConfig("groupedTaskVisualization", 1);       // an app with several wi
 // The desktop: the golden sea, and icons you can double-click.
 var desktops = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktops.length; i++) {
-    desktops[i].wallpaperPlugin = "org.kde.image";
-    desktops[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    desktops[i].writeConfig("Image", "file:///usr/share/wallpapers/Vatayana/");
+    desktops[i].wallpaperPlugin = "org.vatayana.sea";       // moves, and keeps still on battery
     // Icons run down the left side, as in Windows
     desktops[i].currentConfigGroup = ["General"];
     desktops[i].writeConfig("arrangement", 1);
