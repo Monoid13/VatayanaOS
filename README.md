@@ -29,7 +29,7 @@ You can also [build it yourself](#building-the-iso).
 - **Windows programs:** double-click an `.exe` or `.msi` file. It runs through Wine, after a warning. Many programs work, but not all. If it's the installer for something like Zoom, Spotify or Chrome, Vatayana offers the version made for this system instead.
 - **Beside Windows, or instead of it.** Keep Windows on the same computer and choose at each start. [See below](#windows-and-vatayana-on-one-computer).
 - **Snipping Tool**: Print Screen or Windows+Shift+S, drag a box, and paste. Snips are also kept in Pictures → Screenshots. It records the screen too, with Windows+Shift+R. **Copy Text** (Windows+Shift+T) picks the words out of any picture or video.
-- **No games, adverts or pop-ups.** Kubuntu's games and chat app are left out, and so are requests for donations, tips of the day and sponsored links in Firefox.
+- **No games, adverts or pop-ups.** Kubuntu's games and chat app are left out, and so are requests for donations, tips of the day and sponsored links in Firefox. Firefox sends no usage data either.
 - **Everyday tools:** Network (which also finds out why the internet isn't working), Clock, Camera, Disk Space, Colour Picker, and an on-screen keyboard that works with a mouse or a touchscreen.
 - **A full calculator**, laid out like Windows': standard, scientific, graphs, programmer, dates, and converters for units and currencies, with a history and a memory.
 - **Restore points:** make one before a change to the system, and go back to it if something goes wrong.

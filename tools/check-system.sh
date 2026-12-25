@@ -172,6 +172,7 @@ none "all software sources are checked for their signature" "$(grep -rsiE '^[^#]
 grep -q '^NumLock=0$' "$ROOT/etc/xdg/kcminputrc"; check "the number pad types numbers from the start" $?
 grep -q '^VolumeStep=2$' "$ROOT/etc/xdg/plasmaparc" && grep -q '^RepeatDelay=500$' "$ROOT/etc/xdg/kcminputrc" && grep -q '^RepeatRate=30$' "$ROOT/etc/xdg/kcminputrc" && grep -q '^DoubleClickInterval=500$' "$ROOT/etc/xdg/kdeglobals" &&
     grep -qrsi VolumeStep "$ROOT/usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/plasma/private/volume"; check "volume, held keys and double-clicks go in Windows' steps" $?
+python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["policies"]["DisableTelemetry"] is not True)' "$ROOT/etc/firefox/policies/policies.json"; check "Firefox sends no usage data" $?
 grep -qx snap "$ROOT/etc/skel/.hidden"; check "the apps' own folder isn't in the way in a new account" $?
 none "a new account isn't converted from old settings" "$(for file in "$ROOT"/usr/share/kconf_update/*.upd; do name=$(basename "$file")
     [ "$name" = gtkconfig.upd ] || sed -n 's/^Id=//p' "$file" | while read -r id; do
