@@ -400,9 +400,6 @@ msgstr "你的连接"
 msgid "Firewall"
 msgstr "防火墙"
 
-msgid "Choose what other computers can reach."
-msgstr "选择其他电脑可以访问的内容。"
-
 msgid "Not connected."
 msgstr "未连接。"
 
@@ -1627,9 +1624,6 @@ msgstr "输入密码以添加或移除语言"
 msgid "Enter your password to install the tools that run Office on this computer"
 msgstr "输入密码以安装在本机运行 Office 所需的工具"
 
-msgid "Enter your password to let your phone reach this computer"
-msgstr "输入密码以允许手机连接这台电脑"
-
 msgid "Enter your password to start, stop or check the Windows that runs Office"
 msgstr "输入密码以启动、停止或检查运行 Office 的 Windows"
 
@@ -2115,9 +2109,6 @@ msgstr "来自 Windows 的快捷方式"
 
 msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
 msgstr "这只是一个快捷方式，它指向的内容还在 Windows 电脑上。请复制那个文件本身，或在应用商店里查找该应用。"
-
-msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
-msgstr "无法更改防火墙，因此手机无法连接到这台电脑。请重新启动电脑，然后再试一次。"
 
 msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
 msgstr "Microsoft 没有允许这台电脑访问你的 OneDrive。有些工作或学校账户不允许这样做。如果不是这种情况，请重试。"
@@ -4230,3 +4221,171 @@ msgstr "高度"
 
 msgid "undefined"
 msgstr "未定义"
+
+msgid "Whether this is your own network, what can reach this computer here, and what was kept out."
+msgstr "这是不是你自己的网络、哪些设备能连到这台电脑，以及哪些被挡在了外面。"
+
+msgid "Sign-in from another computer (SSH)"
+msgstr "从另一台电脑登录（SSH）"
+
+msgid "A website on this computer"
+msgstr "这台电脑上的网站"
+
+msgid "Shared folders, as in Windows"
+msgstr "共享文件夹（与 Windows 相同）"
+
+msgid "A printer shared by this computer"
+msgstr "这台电脑共享的打印机"
+
+msgid "Remote Desktop"
+msgstr "远程桌面"
+
+msgid "Screen sharing (VNC)"
+msgstr "屏幕共享（VNC）"
+
+msgid "Showing a screen here (AirPlay)"
+msgstr "把屏幕投到这里（AirPlay）"
+
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgid "Steam"
+msgstr "Steam"
+
+msgid "LocalSend"
+msgstr "LocalSend"
+
+msgid "Spotify"
+msgstr "Spotify"
+
+msgid "Syncthing"
+msgstr "Syncthing"
+
+msgid "Phones and other things you let in can reach this computer here. Windows computers show up in Files, under Network."
+msgstr "手机和你允许的其他设备可以在这里连到这台电脑。Windows 电脑会显示在“文件”的“网络”中。"
+
+msgid "What you let in at home stays out here. If this is your own network, say so. Leave it public in a café, a hotel or a student residence."
+msgstr "你在家里允许的设备，在这里连不进来。如果这是你自己的网络，请设为家庭网络。在咖啡馆、酒店或学生宿舍，请保持公用。"
+
+msgid "This Wi-Fi has no password, or one that's easy to break, so strangers can be in it. It always stays public."
+msgstr "这个 Wi-Fi 没有密码，或密码容易被破解，陌生人也可能在里面，所以它始终是公用网络。"
+
+msgid "Everyone at your university or company is in this network, so it always stays public."
+msgstr "你学校或公司的所有人都在这个网络里，所以它始终是公用网络。"
+
+msgid "There's no router here to know this place by, so it stays public."
+msgstr "这里没有可用来识别此地点的路由器，所以它保持公用。"
+
+msgid "This is a phone company's network, so it always stays public."
+msgstr "这是电话运营商的网络，所以它始终是公用网络。"
+
+msgid "Phones (KDE Connect)"
+msgstr "手机（KDE Connect）"
+
+msgid "All the details"
+msgstr "所有详细设置"
+
+msgid "KDE's own window for the firewall. What you allow there is allowed on every network."
+msgstr "KDE 自带的防火墙窗口。在那里允许的内容，在所有网络上都会被允许。"
+
+msgid "It's my home"
+msgstr "这是我家"
+
+msgid "It's set to public, so phones can't reach this computer here. Only change that at home, not in a café, a hotel or a student residence."
+msgstr "它被设为公用网络，所以手机在这里连不到这台电脑。只有在家里才应更改，不要在咖啡馆、酒店或学生宿舍更改。"
+
+msgid "Leave it public"
+msgstr "保持公用"
+
+msgid "The firewall is on"
+msgstr "防火墙已开启"
+
+msgid "Nobody can connect to this computer unless you let them in."
+msgstr "未经你允许，任何人都无法连到这台电脑。"
+
+msgid "This network"
+msgstr "当前网络"
+
+msgid "What's let in"
+msgstr "允许连入"
+
+msgid "Kept out since yesterday"
+msgstr "昨天以来被拦下的"
+
+msgid "Make it public"
+msgstr "设为公用"
+
+msgid "This computer isn't connected to a network."
+msgstr "这台电脑没有连接到网络。"
+
+msgid "Port {number}"
+msgstr "端口 {number}"
+
+msgid "This network can't be a home network."
+msgstr "这个网络不能设为家庭网络。"
+
+msgid "The firewall couldn't be changed. Restart the computer and try again."
+msgstr "无法更改防火墙。请重新启动电脑后再试。"
+
+msgid "The firewall is off"
+msgstr "防火墙已关闭"
+
+msgid "Everyone in the same network can try to connect to this computer."
+msgstr "同一网络中的任何人都可以尝试连到这台电脑。"
+
+msgid "Turn on"
+msgstr "开启"
+
+msgid "The rules for this network couldn't be put in place, so it counts as public. Restart the computer."
+msgstr "无法应用这个网络的规则，所以它被视为公用网络。请重新启动电脑。"
+
+msgid "Only an administrator of this computer can see this."
+msgstr "只有这台电脑的管理员才能查看。"
+
+msgid "Nobody has tried to connect."
+msgstr "没有人尝试连接。"
+
+msgid "If something of yours doesn't connect, look for it here. Only the first tries are written down."
+msgstr "如果你自己的设备连不上，请在这里查找。这里只记录最初几次尝试。"
+
+msgid "Let in at home"
+msgstr "在家时允许"
+
+msgid "Is “{name}” your own network?"
+msgstr "“{name}”是你自己的网络吗？"
+
+msgid "{name}: home"
+msgstr "{name}：家庭"
+
+msgid "{name}: public"
+msgstr "{name}：公用"
+
+msgid "On every network, also public ones."
+msgstr "在所有网络上，包括公用网络。"
+
+msgid "At home, from devices in the same network."
+msgstr "在家时，来自同一网络中的设备。"
+
+msgid "A phone can only reach this computer in a network of your own."
+msgstr "手机只有在你自己的网络里才能连到这台电脑。"
+
+msgid "Nothing."
+msgstr "无。"
+
+msgid "From {address}, once, at {time}."
+msgstr "来自 {address}，一次，时间 {time}。"
+
+msgid "From {address}, {number} times, last at {time}."
+msgstr "来自 {address}，{number} 次，最近一次 {time}。"
+
+msgid "Vatayana can't tell what the firewall is doing right now. Restart the computer and look again."
+msgstr "Vatayana 目前无法得知防火墙的状态。请重新启动电脑后再查看。"
+
+msgid "Many different ports"
+msgstr "许多不同的端口"
+
+msgid "From {address}, last at {time}. Programs that look for devices do this, and so do people who look for a way in."
+msgstr "来自 {address}，最近一次 {time}。查找设备的程序会这样做，想找入口的人也会这样做。"
+
+msgid "Enter your password to change what can reach this computer"
+msgstr "请输入密码，以更改哪些设备能连到这台电脑"

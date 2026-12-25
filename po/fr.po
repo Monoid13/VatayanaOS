@@ -400,9 +400,6 @@ msgstr "Votre connexion"
 msgid "Firewall"
 msgstr "Pare-feu"
 
-msgid "Choose what other computers can reach."
-msgstr "Choisissez ce que les autres ordinateurs peuvent atteindre."
-
 msgid "Not connected."
 msgstr "Non connecté."
 
@@ -1627,9 +1624,6 @@ msgstr "Tapez votre mot de passe pour ajouter ou supprimer une langue"
 msgid "Enter your password to install the tools that run Office on this computer"
 msgstr "Tapez votre mot de passe pour installer les outils qui font tourner Office sur cet ordinateur"
 
-msgid "Enter your password to let your phone reach this computer"
-msgstr "Tapez votre mot de passe pour que votre téléphone puisse joindre cet ordinateur"
-
 msgid "Enter your password to start, stop or check the Windows that runs Office"
 msgstr "Entrez votre mot de passe pour démarrer, arrêter ou vérifier le Windows qui fait fonctionner Office"
 
@@ -2115,9 +2109,6 @@ msgstr "Un raccourci de Windows"
 
 msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
 msgstr "Ce n'est qu'un raccourci. Ce qu'il désigne est resté sur l'ordinateur Windows. Copiez le fichier lui-même, ou cherchez l'appli dans la boutique."
-
-msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
-msgstr "Le pare-feu n'a pas pu être modifié, donc les téléphones ne peuvent pas joindre cet ordinateur. Redémarrez l'ordinateur et réessayez."
 
 msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
 msgstr "Microsoft n'a pas laissé cet ordinateur accéder à votre OneDrive. Certains comptes professionnels ou scolaires ne le permettent pas. Sinon, réessayez."
@@ -4230,3 +4221,171 @@ msgstr "hauteur"
 
 msgid "undefined"
 msgstr "non défini"
+
+msgid "Whether this is your own network, what can reach this computer here, and what was kept out."
+msgstr "Si ce réseau est le vôtre, ce qui peut atteindre cet ordinateur ici, et ce qui est resté dehors."
+
+msgid "Sign-in from another computer (SSH)"
+msgstr "Connexion depuis un autre ordinateur (SSH)"
+
+msgid "A website on this computer"
+msgstr "Un site web sur cet ordinateur"
+
+msgid "Shared folders, as in Windows"
+msgstr "Dossiers partagés, comme dans Windows"
+
+msgid "A printer shared by this computer"
+msgstr "Une imprimante partagée par cet ordinateur"
+
+msgid "Remote Desktop"
+msgstr "Bureau à distance"
+
+msgid "Screen sharing (VNC)"
+msgstr "Partage d'écran (VNC)"
+
+msgid "Showing a screen here (AirPlay)"
+msgstr "Afficher un écran ici (AirPlay)"
+
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgid "Steam"
+msgstr "Steam"
+
+msgid "LocalSend"
+msgstr "LocalSend"
+
+msgid "Spotify"
+msgstr "Spotify"
+
+msgid "Syncthing"
+msgstr "Syncthing"
+
+msgid "Phones and other things you let in can reach this computer here. Windows computers show up in Files, under Network."
+msgstr "Les téléphones et tout ce que vous laissez entrer peuvent atteindre cet ordinateur ici. Les ordinateurs Windows apparaissent dans Fichiers, sous Réseau."
+
+msgid "What you let in at home stays out here. If this is your own network, say so. Leave it public in a café, a hotel or a student residence."
+msgstr "Ce que vous laissez entrer chez vous reste dehors ici. Si ce réseau est le vôtre, indiquez-le. Laissez-le public dans un café, un hôtel ou une résidence étudiante."
+
+msgid "This Wi-Fi has no password, or one that's easy to break, so strangers can be in it. It always stays public."
+msgstr "Ce Wi-Fi n'a pas de mot de passe, ou un mot de passe facile à percer : des inconnus peuvent donc s'y trouver. Il reste toujours public."
+
+msgid "Everyone at your university or company is in this network, so it always stays public."
+msgstr "Toute votre université ou votre entreprise est sur ce réseau : il reste donc toujours public."
+
+msgid "There's no router here to know this place by, so it stays public."
+msgstr "Il n'y a pas ici de routeur pour reconnaître cet endroit : le réseau reste donc public."
+
+msgid "This is a phone company's network, so it always stays public."
+msgstr "C'est le réseau d'un opérateur téléphonique : il reste donc toujours public."
+
+msgid "Phones (KDE Connect)"
+msgstr "Téléphones (KDE Connect)"
+
+msgid "All the details"
+msgstr "Tous les détails"
+
+msgid "KDE's own window for the firewall. What you allow there is allowed on every network."
+msgstr "La fenêtre de KDE pour le pare-feu. Ce que vous y autorisez l'est sur tous les réseaux."
+
+msgid "It's my home"
+msgstr "C'est chez moi"
+
+msgid "It's set to public, so phones can't reach this computer here. Only change that at home, not in a café, a hotel or a student residence."
+msgstr "Il est défini comme public : les téléphones ne peuvent donc pas atteindre cet ordinateur ici. Ne changez cela que chez vous, pas dans un café, un hôtel ou une résidence étudiante."
+
+msgid "Leave it public"
+msgstr "Le laisser public"
+
+msgid "The firewall is on"
+msgstr "Le pare-feu est activé"
+
+msgid "Nobody can connect to this computer unless you let them in."
+msgstr "Personne ne peut se connecter à cet ordinateur sans votre accord."
+
+msgid "This network"
+msgstr "Ce réseau"
+
+msgid "What's let in"
+msgstr "Ce qui peut entrer"
+
+msgid "Kept out since yesterday"
+msgstr "Resté dehors depuis hier"
+
+msgid "Make it public"
+msgstr "Le rendre public"
+
+msgid "This computer isn't connected to a network."
+msgstr "Cet ordinateur n'est connecté à aucun réseau."
+
+msgid "Port {number}"
+msgstr "Port {number}"
+
+msgid "This network can't be a home network."
+msgstr "Ce réseau ne peut pas être un réseau domestique."
+
+msgid "The firewall couldn't be changed. Restart the computer and try again."
+msgstr "Impossible de modifier le pare-feu. Redémarrez l'ordinateur et réessayez."
+
+msgid "The firewall is off"
+msgstr "Le pare-feu est désactivé"
+
+msgid "Everyone in the same network can try to connect to this computer."
+msgstr "Toute personne sur le même réseau peut essayer de se connecter à cet ordinateur."
+
+msgid "Turn on"
+msgstr "Allumer"
+
+msgid "The rules for this network couldn't be put in place, so it counts as public. Restart the computer."
+msgstr "Les règles de ce réseau n'ont pas pu être mises en place : il est donc considéré comme public. Redémarrez l'ordinateur."
+
+msgid "Only an administrator of this computer can see this."
+msgstr "Seul un administrateur de cet ordinateur peut voir ceci."
+
+msgid "Nobody has tried to connect."
+msgstr "Personne n'a essayé de se connecter."
+
+msgid "If something of yours doesn't connect, look for it here. Only the first tries are written down."
+msgstr "Si l'un de vos appareils ne se connecte pas, cherchez-le ici. Seuls les premiers essais sont notés."
+
+msgid "Let in at home"
+msgstr "Laisser entrer chez moi"
+
+msgid "Is “{name}” your own network?"
+msgstr "« {name} » est-il votre propre réseau ?"
+
+msgid "{name}: home"
+msgstr "{name} : domicile"
+
+msgid "{name}: public"
+msgstr "{name} : public"
+
+msgid "On every network, also public ones."
+msgstr "Sur tous les réseaux, même publics."
+
+msgid "At home, from devices in the same network."
+msgstr "Chez vous, depuis les appareils du même réseau."
+
+msgid "A phone can only reach this computer in a network of your own."
+msgstr "Un téléphone ne peut atteindre cet ordinateur que sur votre propre réseau."
+
+msgid "Nothing."
+msgstr "Rien."
+
+msgid "From {address}, once, at {time}."
+msgstr "Depuis {address}, une fois, à {time}."
+
+msgid "From {address}, {number} times, last at {time}."
+msgstr "Depuis {address}, {number} fois, la dernière à {time}."
+
+msgid "Vatayana can't tell what the firewall is doing right now. Restart the computer and look again."
+msgstr "Vatayana ne peut pas voir ce que fait le pare-feu pour le moment. Redémarrez l'ordinateur et regardez à nouveau."
+
+msgid "Many different ports"
+msgstr "Beaucoup de ports différents"
+
+msgid "From {address}, last at {time}. Programs that look for devices do this, and so do people who look for a way in."
+msgstr "Depuis {address}, la dernière fois à {time}. C'est ce que font les programmes qui cherchent des appareils, et aussi les gens qui cherchent une entrée."
+
+msgid "Enter your password to change what can reach this computer"
+msgstr "Saisissez votre mot de passe pour modifier ce qui peut atteindre cet ordinateur"

@@ -87,6 +87,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 | Updating | `journalctl -u vatayana-update -u vatayana-update-everything`; `/run/vatayana-updates` |
 | A setting is ignored | `kreadconfig6 --file <file> --group <group> --key <key>`. A person's `~/.config` wins over `/etc/xdg` |
 | Wrong app opens a file | `xdg-mime query default <type>`; `overlay/etc/xdg/mimeapps.list` |
+| Something can't connect to this computer | `cat /run/vatayana-firewall.json`; `sudo iptables -S`; `journalctl -k -g BLOCK`; `journalctl -u vatayana-firewall` |
 | Installer | `/root/.cache/calamares/session.log` in the live system |
 
 ## Things that have gone wrong before
@@ -122,6 +123,8 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 - The taskbar has two pictures, one per mode: the styles `vatayana` and `vatayana-dark`. Whatever switches between light and dark must switch them as well.
+- ufw's rules don't know which network they're in. `libexec/vatayana/firewall` therefore keeps two chains of its own around ufw's in INPUT: `vatayana-first` only closes, `vatayana-then` only opens, after the rules people made. Never jump into ufw's own chains: it couldn't take them away any more. `ufw reload` switches ufw off and on, and `vatayana-firewall.path` then puts ours back within a second.
+- KDE's firewall window also disables `ufw.service` when it switches the firewall off. `ufw enable` alone would then only last until the next start.
 
 ## Not tried yet
 

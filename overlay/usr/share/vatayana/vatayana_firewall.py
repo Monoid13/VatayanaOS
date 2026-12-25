@@ -21,7 +21,6 @@ NOT_HOME = 3                                    # what the helper ends with if t
 PHONES = range(1714, 1765)
 SERVICES = {
     ("tcp", 22): "Sign-in from another computer (SSH)", ("tcp", 80): "A website on this computer", ("tcp", 443): "A website on this computer",
-    ("tcp", 8000): "A website on this computer", ("tcp", 8080): "A website on this computer", ("tcp", 139): "Shared folders, as in Windows",
     ("tcp", 445): "Shared folders, as in Windows", ("tcp", 631): "A printer shared by this computer", ("tcp", 3389): "Remote Desktop",
     ("tcp", 5900): "Screen sharing (VNC)", ("tcp", 7000): "Showing a screen here (AirPlay)", ("tcp", 25565): "Minecraft",
     ("tcp", 27036): "Steam", ("udp", 27036): "Steam", ("tcp", 53317): "LocalSend", ("udp", 53317): "LocalSend",
@@ -29,8 +28,9 @@ SERVICES = {
 }
 TEXTS = {
     "home": "Phones and other things you let in can reach this computer here. Windows computers show up in Files, under Network.",
-    "public": "Nobody here can connect to this computer. If it's your own network at home, say so. Leave it public in a café, a hotel or a "
-              "student residence.",
+    "inside": "At home, from devices in the same network.",
+    "public": "What you let in at home stays out here. If this is your own network, say so. Leave it public in a café, a hotel or a student "
+              "residence.",
     "open": "This Wi-Fi has no password, or one that's easy to break, so strangers can be in it. It always stays public.",
     "company": "Everyone at your university or company is in this network, so it always stays public.",
     "router": "There's no router here to know this place by, so it stays public.",
@@ -143,7 +143,7 @@ class Firewall(QWidget):
         again, back = QPushButton(_("Look again")), QPushButton(_("Back"))
         again.clicked.connect(self.show_all)
         back.clicked.connect(self.back)
-        more = action("preferences-security-firewall", "All the details", "KDE's own window for the firewall. What you allow there is allowed "
+        more = action("preferences-system", "All the details", "KDE's own window for the firewall. What you allow there is allowed "
                       "on every network.", "Open", lambda: start("systemsettings", "kcm_firewall"))
         replace_page(self.stack, page(heading("Firewall"), *(self.lines() if self.state else [words(
             "Vatayana can't tell what the firewall is doing right now. Restart the computer and look again.")]), more, row(back, again)))
@@ -160,7 +160,7 @@ class Firewall(QWidget):
         return [*lines, heading("Kept out since yesterday", 13), *self.kept_out()]
 
     def network(self, one):
-        icon = {"Wi-Fi": "network-wireless", "Cable": "network-wired"}.get(one["kind"], "vatayana-network")
+        icon = "network-wireless" if one["kind"] == "Wi-Fi" else "vatayana-network"
         name = (_("{name}: home") if one["home"] else _("{name}: public")).format(name=one["name"] or _(one["kind"]))
         if one["home"]:
             return action(icon, name, TEXTS["home"], "Make it public", self.do("public", one["uuid"]))
@@ -169,7 +169,7 @@ class Firewall(QWidget):
         return action(icon, name, TEXTS["public"], "It's my home", self.do("home", one["uuid"]))
 
     def let_in(self):
-        home, lines = "At home, from devices in the same network.", []
+        home, lines = TEXTS["inside"], []
         if self.state["phone"]:
             lines.append(action("kdeconnect", "Phones (KDE Connect)", home, "Remove", self.do("no-phone")))
         for kind, port in self.state["ports"]:

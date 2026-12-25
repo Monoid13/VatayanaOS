@@ -188,7 +188,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 ### Les autres ordinateurs de la maison
 
 - Le pare-feu permet de trouver les imprimantes du même réseau.
-- Les ordinateurs Windows n'apparaissent pas sous **Réseau** dans Fichiers : le pare-feu les tient à l'écart, à la maison comme sur un Wi-Fi public. Pour ouvrir un dossier partagé, appuyez sur Ctrl+L dans **Fichiers** et tapez `smb://` et l'adresse de l'autre ordinateur, comme `smb://192.168.1.20`. Dans Windows, `ipconfig` dans l'invite de commandes la montre comme adresse IPv4.
+- Les ordinateurs Windows apparaissent sous **Réseau** dans Fichiers dès que vous avez dit à Vatayana que ce réseau est le vôtre. Jusque-là, tout réseau est considéré comme public, et le pare-feu les tient à l'écart. Ouvrez **Réseau**, puis **Pare-feu**, et appuyez sur **C'est chez moi**. Vous y voyez aussi ce qui est resté dehors, et pouvez le laisser entrer chez vous. Pour ouvrir un dossier partagé, appuyez sur Ctrl+L dans **Fichiers** et tapez `smb://` et l'adresse de l'autre ordinateur, comme `smb://192.168.1.20`. Dans Windows, `ipconfig` dans l'invite de commandes la montre comme adresse IPv4.
 
 ## Obtenir des applis
 
@@ -239,13 +239,13 @@ Votre téléphone et cet ordinateur peuvent travailler ensemble avec **KDE Conne
 
 1. Installez **KDE Connect** sur le téléphone, depuis Google Play ou l'App Store d'Apple.
 2. Connectez le téléphone au même Wi-Fi que cet ordinateur.
-3. Ici, ouvrez **Bienvenue** et appuyez sur **Connecter** à côté de **Connectez votre téléphone**. La première fois, votre mot de passe est demandé, pour laisser les téléphones passer le pare-feu.
+3. Ici, ouvrez **Bienvenue** et appuyez sur **Connecter** à côté de **Connectez votre téléphone**. La première fois, on vous demande si ce réseau est le vôtre, puis votre mot de passe, pour laisser les téléphones passer le pare-feu.
 4. Choisissez le téléphone dans la liste et demandez-lui de s'associer. Acceptez sur le téléphone si les deux affichent le même code.
 
 - **Avec Android :** voyez les notifications et les SMS ici et répondez-y, envoyez des fichiers dans les deux sens, partagez ce que vous copiez, utilisez le téléphone comme pavé tactile, et mettez la musique en pause quand il sonne.
 - **Avec un iPhone :** envoyez des fichiers, des photos et ce que vous copiez, et utilisez-le comme pavé tactile. Cela ne marche que tant que KDE Connect est ouvert sur l'iPhone. Apple ne le laisse pas transmettre les notifications ni les messages.
-- **Pas sur un Wi-Fi public,** comme dans un café ou un hôtel. Il sépare en général les appareils, et des inconnus pourraient y voir le nom de cet ordinateur. N'acceptez jamais un téléphone que vous ne connaissez pas.
-- **Si le téléphone n'apparaît pas,** vérifiez qu'il n'utilise pas les données mobiles, un VPN ou le Wi-Fi des invités.
+- **Seulement chez vous.** Sur tout autre réseau, le pare-feu tient les téléphones à l'écart, et le Wi-Fi des cafés, des hôtels et des universités sépare en général aussi les appareils. N'acceptez jamais un téléphone que vous ne connaissez pas.
+- **Si le téléphone n'apparaît pas,** vérifiez qu'il n'utilise pas les données mobiles, un VPN ou le Wi-Fi des invités. Dans **Réseau**, sous **Pare-feu**, ce réseau doit être défini comme domicile.
 
 ## Mises à jour
 
