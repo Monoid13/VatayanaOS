@@ -3381,3 +3381,51 @@ msgstr "{program} se cerró inesperadamente"
 
 msgid "What happened is noted on this computer. Nothing was sent to anyone."
 msgstr "Lo ocurrido queda anotado en este equipo. No se ha enviado nada a nadie."
+
+msgid "{program} was closed because the memory was full."
+msgstr "{program} se cerró porque la memoria estaba llena."
+
+msgid "Close programs or tabs you don't need, then open it again."
+msgstr "Cierra los programas o pestañas que no necesites y vuelve a abrirlo."
+
+msgid "Chosen"
+msgstr "Elegido"
+
+msgid "E-mail links"
+msgstr "Enlaces de correo"
+
+msgid "Choose what opens when you click an e-mail address"
+msgstr "Elige qué se abre al hacer clic en una dirección de correo"
+
+msgid "Where do you have your e-mail?"
+msgstr "¿Dónde tienes tu correo?"
+
+msgid "When you click an e-mail address, a new message starts there. To change this later, open “E-mail links” from the Start menu."
+msgstr "Al hacer clic en una dirección de correo, se empieza allí un mensaje nuevo. Para cambiarlo más tarde, abre «Enlaces de correo» en el menú Inicio."
+
+msgid "For your own address. Many end in outlook.com, hotmail.com or live.com. It opens in your browser."
+msgstr "Para tu dirección personal. Muchas terminan en outlook.com, hotmail.com o live.com. Se abre en el navegador."
+
+msgid "Outlook for work or school"
+msgstr "Outlook del trabajo o la escuela"
+
+msgid "For an address that your company or school gave you. It opens in your browser."
+msgstr "Para una dirección que te dio tu empresa o escuela. Se abre en el navegador."
+
+msgid "For an address from Google. It opens in your browser."
+msgstr "Para una dirección de Google. Se abre en el navegador."
+
+msgid "A program on this computer."
+msgstr "Un programa de este equipo."
+
+msgid "Another mail program"
+msgstr "Otro programa de correo"
+
+msgid "Thunderbird works with almost every address. Install it from the App Store, and it opens when you click an e-mail address."
+msgstr "Thunderbird funciona con casi todas las direcciones. Instálalo desde la tienda de aplicaciones y se abrirá al hacer clic en una dirección de correo."
+
+msgid "Show it"
+msgstr "Mostrar"
+
+msgid "Getting ready to run Windows programs. This can take a few minutes, but only the first time."
+msgstr "Preparando todo para los programas de Windows. Puede tardar unos minutos, pero solo la primera vez."

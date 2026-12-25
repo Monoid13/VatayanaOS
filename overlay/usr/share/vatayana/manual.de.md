@@ -202,6 +202,8 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 - **LibreOffice** ist schon installiert. Es öffnet und speichert Office-Dateien, auch ohne Internet.
 - **Word**, **Excel**, **PowerPoint** und **Outlook** im Startmenü öffnen Microsofts eigene Web-Versionen. Sie brauchen das Internet und ein Microsoft-Konto.
+- Klicken Sie auf eine E-Mail-Adresse, und eine neue Nachricht beginnt, in Thunderbird, falls es installiert ist. Wenn Sie lieber Outlook oder Gmail nehmen, öffnen Sie **E-Mail-Links** im Startmenü.
+- Wenn sich ein Programm von selbst schließt, sagt das eine Meldung. War der Arbeitsspeicher voll, schließen Sie Tabs und Programme, die Sie nicht brauchen, bevor Sie es erneut öffnen.
 - **Office auf diesem Computer** richtet das vollständige Desktop-Office in einem versteckten Windows ein. Es braucht Ihre eigenen Lizenzen für Windows 11 Pro und Microsoft 365 und einen recht starken Computer. Nur das Konto eines Administrators kann es einrichten.
 
 ## Anmelden

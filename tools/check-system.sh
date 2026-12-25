@@ -39,6 +39,13 @@ grep -q 'include if exists <local/notify-send>' "$ROOT/etc/apparmor.d/notify-sen
 [ -x "$ROOT/usr/bin/nano" ] && [ -e "$ROOT/usr/share/wallpapers/Next/metadata.json" ] && [ -e "$ROOT/usr/share/wallpapers/Vatayana" ]; check "an editor for the terminal and the wallpapers are there" $?
 units=$ROOT/usr/lib/systemd/user
 lib=$ROOT/usr/lib/x86_64-linux-gnu
+grep -q -- ' -P /usr/libexec/vatayana/memory-full ' "$ROOT/etc/default/earlyoom" && [ -x "$ROOT/usr/libexec/vatayana/memory-full" ] && LC_ALL=C grep -qa EARLYOOM_PID "$ROOT/usr/bin/earlyoom" &&
+    grep -qx 'RuntimeDirectory=vatayana-memory-full' "$ROOT/usr/lib/systemd/system/earlyoom.service.d/50-vatayana.conf" &&
+    [ -L "$ROOT/etc/systemd/user/paths.target.wants/vatayana-memory-full.path" ] && [ -e "$units/vatayana-memory-full.path" ] && [ -e "$units/vatayana-memory-full.service" ]; check "a program closed because the memory was full is told" $?
+grep -qx 'minimumSpace=2048' "$ROOT/etc/xdg/freespacenotifierrc" && LC_ALL=C grep -qa kcfg_minimumSpace "$lib/qt6/plugins/kf6/kded/freespacenotifier.so" && [ -x "$ROOT/usr/libexec/vatayana/disk-full" ] && [ -e "$units/vatayana-disk-full.service" ]; check "a full disk is noticed in time" $?
+has "clicking an e-mail address leads somewhere" usr/bin/vatayana-email
+grep -q '^x-scheme-handler/mailto=thunderbird_thunderbird.desktop;.*vatayana-email.desktop;$' "$ROOT/etc/xdg/mimeapps.list"; check "an e-mail address opens a mail program, or asks" $?
+[ -e "$ROOT/etc/fonts/conf.d/30-vatayana-aptos.conf" ] && [ -e "$ROOT/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf" ]; check "Office's font Aptos has a stand-in" $?
 none "the helpers for phones and alarms start when they're wanted" "$(for pair in "org.kde.kdeconnect.daemon org.kde.kdeconnect" "org.kde.kclockd-autostart org.kde.kclockd"; do file=${pair% *}
     [ -e "$ROOT/etc/xdg/autostart/$file.desktop" ] && ! grep -q '^X-systemd-skip=true' "$ROOT/etc/xdg/autostart/$file.desktop" &&
     grep -q '^Condition' "$units/app-$(echo "$file" | sed 's/-/\\x2d/g')@autostart.service.d/50-vatayana.conf" && grep -q '^Exec=' "$ROOT/usr/share/dbus-1/services/${pair#* }.service" || echo "$file"; done)"
@@ -117,7 +124,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key phone-icon start-phone-helper; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
