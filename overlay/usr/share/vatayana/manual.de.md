@@ -113,7 +113,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - **Rechnen:** Öffnen Sie **Rechner**, oder drücken Sie die Rechner-Taste der Tastatur. Der Knopf oben links führt zu wissenschaftlichem Rechnen, Kurven, Programmierer-Zahlen, Datum, Einheiten und Währungen. In **Standard** wird jeder Schritt sofort ausgerechnet, wie in Windows: 2 + 3 × 4 ergibt 20. In **Wissenschaftlich** gilt Punkt vor Strich, und es ergibt 14. Die Wechselkurse kommen von der Europäischen Zentralbank, und nur, wenn Sie **Währung** öffnen.
 - **Ohne Tastatur schreiben:** Öffnen Sie **Bildschirmtastatur**. Sie funktioniert mit Maus oder Touchscreen. Auch auf dem Anmelde- und dem Sperrbildschirm gibt es einen Knopf dafür.
 - **Chinesisch, Japanisch oder eine andere Sprache schreiben:** siehe **Sprachen** weiter unten.
-- **Das Aussehen ändern:** Öffnen Sie **Willkommen** und wählen Sie **Aussehen**. Es gibt drei Anordnungen, Hell und Dunkel und acht Farben.
+- **Das Aussehen ändern:** Öffnen Sie **Willkommen** und wählen Sie **Aussehen**. Es gibt drei Anordnungen, Hell und Dunkel und acht Farben. Bei zwei oder mehr Bildschirmen hilft dort auch **Taskleiste auf jedem Bildschirm**.
 - **Klicken Sie mit der rechten Maustaste** auf den Desktop, die Taskleiste oder eine Datei, um zu sehen, was Sie damit tun können.
 
 ## Sprachen

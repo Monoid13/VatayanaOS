@@ -985,9 +985,6 @@ msgstr "更新：自动"
 msgid "Updates"
 msgstr "更新"
 
-msgid "The system, your apps and Vatayana update by themselves. You can also do it all right away."
-msgstr "系统、应用和 Vatayana 会自动更新。你也可以立即全部更新。"
-
 msgid "Updating the system…"
 msgstr "正在更新系统…"
 
@@ -3351,3 +3348,18 @@ msgstr "输入密码，以便监听一个按键或更改它的作用"
 
 msgid "Press the key that does nothing, once. If it needs Fn, hold Fn as well."
 msgstr "按一下那个没有反应的按键。如果需要 Fn，请同时按住 Fn。"
+
+msgid "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away."
+msgstr "安全修复、应用和 Vatayana 会自动更新。你也可以立即全部更新。"
+
+msgid "Taskbar on every screen"
+msgstr "每个屏幕都显示任务栏"
+
+msgid "For a computer with two screens or more. The notification area stays on the main one."
+msgstr "适合连接两个或更多屏幕的电脑。通知区域只在主屏幕上显示。"
+
+msgid "The taskbar couldn't be changed. Sign out and in again, then try once more."
+msgstr "无法更改任务栏。请注销并重新登录，然后再试一次。"
+
+msgid "The text couldn't be read, because something went wrong: {problem}"
+msgstr "无法读取文字，因为出了问题：{problem}"

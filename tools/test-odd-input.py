@@ -498,6 +498,103 @@ class OddInput(unittest.TestCase):
             time.sleep(8)                               # it sends what's waiting after five seconds
             self.assertEqual(list((self.home / "ben").iterdir()), [])
 
+    # Welcome > Look
+
+    def test_a_look_that_could_not_be_changed(self):
+        """The card and the tick show what's there, not what was pressed."""
+        it, saved, code = self.load("welcome"), {}, 0
+        with patch.object(it, "save", lambda file, group, key, value: saved.update({key: value})), \
+                patch.object(it, "setting", lambda file, group, key, otherwise="": saved.get(key, otherwise)), \
+                patch.object(it, "meanwhile", lambda _window, _work: code), patch.object(it.Welcome, "use_colours", lambda *_: None):
+            window = it.Welcome()
+            looks = window.look_page()          # kept, or Qt takes it away  # noqa: F841
+
+            def chosen():
+                self.assertEqual(sum(card.isChecked() for card in window.layouts.buttons()), 1)
+                return window.layouts.checkedId()
+            first = chosen()
+            window.layouts.button(1).click()
+            self.assertEqual((chosen(), saved["Layout"], self.told), (1, it.LAYOUTS[1][0], []))
+            code = 1
+            for pressed in (2, 0, 2):
+                window.layouts.button(pressed).click()
+                self.assertEqual((chosen(), saved["Layout"]), (1, it.LAYOUTS[1][0]))
+            self.assertEqual((first, len(self.told)), (0, 3))
+            window.every_screen.click()
+            self.assertEqual((window.every_screen.isChecked(), saved["EveryScreen"], len(self.told)), (False, "false", 4))
+            code = 0
+            window.every_screen.click()
+            self.assertEqual((window.every_screen.isChecked(), saved["EveryScreen"], len(self.told)), (True, "true", 4))
+
+    def test_a_taskbar_on_every_screen(self):
+        """The script that adds them, with a pretend desktop: never two on a screen, nobody's own taskbar taken, and off is off."""
+        try:
+            from PyQt6.QtQml import QJSEngine
+        except ImportError:
+            self.skipTest("python3-pyqt6.qtqml isn't here")
+        engine = QJSEngine()
+
+        def run(code):
+            result = engine.evaluate(code)
+            self.assertFalse(result.isError(), result.toString())
+            return result.toVariant()
+        run(r"""
+            var all = [], next = 1, screenCount = 1, wanted = "true";
+            function Thing() { this.id = next++; this.kept = {}; this.currentConfigGroup = []; }
+            Thing.prototype = {
+                group: function () { var g = this.currentConfigGroup.join("/"); return this.kept[g] = this.kept[g] || {}; },
+                readConfig: function (key, other) { var g = this.group(); return key in g ? g[key] : other; },
+                writeConfig: function (key, value) { this.group()[key] = value; },
+                get configGroups() { return Object.keys(this.kept).filter(function (x) { return x; }); },
+                get configKeys() { return Object.keys(this.group()); }
+            };
+            function Panel() {
+                Thing.call(this); this.parts = []; this.at = -1; this.lengthMode = "fill"; this.location = "bottom"; all.push(this);
+            }
+            Panel.prototype = Object.create(Thing.prototype, {
+                screen: { get: function () { return this.at < screenCount ? this.at : -1; },
+                          set: function (n) { this.at = n; this.kept[""] = { lastScreen: String(n) }; } }
+            });
+            Panel.prototype.widgets = function () { return this.parts.slice(); };
+            Panel.prototype.addWidget = function (type) { var w = new Thing; w.type = type; this.parts.push(w); return w; };
+            Panel.prototype.remove = function () { all.splice(all.indexOf(this), 1); };
+            function panels() { return all.slice(); }
+            function ConfigFile() { return { readEntry: function () { return wanted; } }; }
+            function bar(screen, location) {
+                var panel = new Panel; panel.location = location || "bottom";
+                var start = panel.addWidget("org.vatayana.start");
+                start.currentConfigGroup = ["Shortcuts"]; start.writeConfig("global", "Alt+F1"); start.currentConfigGroup = [];
+                var apps = panel.addWidget("org.kde.plasma.icontasks");
+                apps.currentConfigGroup = ["General"];
+                apps.writeConfig("launchers", "applications:a.desktop,file:///b\\,c"); apps.writeConfig("groupingAppIdBlacklist", "");
+                apps.currentConfigGroup = [];
+                panel.addWidget("org.kde.plasma.systemtray");
+                panel.screen = screen;
+                return panel;
+            }
+            function where() { return all.map(function (p) { return p.at; }); }
+            var main = bar(0);
+        """)
+        script = (HERE / "overlay/usr/share/plasma/layout-templates/org.vatayana.everyscreen/contents/layout.js").read_text()
+
+        def bars(change=""):
+            run(change)
+            for _again in range(3):                 # it runs again whenever a taskbar comes
+                run("(function () {" + script + "\n})()")
+            return [int(x) for x in run("where()")]
+        self.assertEqual(bars(), [0])
+        self.assertEqual(bars("screenCount = 2"), [0, 1])
+        extra = "all[1].parts"
+        self.assertEqual(run(f"{extra}.map(function (w) {{ return w.type; }})"), ["org.vatayana.start", "org.kde.plasma.icontasks"])
+        self.assertEqual(run(f"{extra}[0].kept.General.pinnedWith === main.parts[0].id && !{extra}[0].kept.Shortcuts"), True)
+        self.assertEqual(run(f"{extra}[1].kept.General"), {"launchers": ["applications:a.desktop", "file:///b,c"], "groupingAppIdBlacklist": []})
+        self.assertEqual(bars("screenCount = 1"), [0, 1])           # unplugged: kept for when it comes back
+        self.assertEqual(bars("screenCount = 2"), [0, 1])
+        self.assertEqual(bars("screenCount = 3"), [0, 1, 2])
+        self.assertEqual(bars("screenCount = 1; wanted = 'false'"), [0])
+        self.assertEqual(bars("screenCount = 3; bar(1, 'left'); wanted = 'true'"), [0, 1, 2])       # their own stays the only one
+        self.assertEqual(bars("wanted = ''"), [0, 1])
+
 
 if __name__ == "__main__":
     unittest.main()

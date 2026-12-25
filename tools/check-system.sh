@@ -104,7 +104,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key phone-icon start-phone-helper; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
@@ -200,4 +200,15 @@ grep -q '<allow_active>auth_admin\(_keep\)\?</allow_active>' "$ROOT/usr/share/po
     grep -q 'IMPORT{builtin}="hwdb --subsystem=input --lookup-prefix=evdev:"' "$ROOT/usr/lib/udev/rules.d/60-evdev.rules" &&
     grep -q '^ExecStart=systemd-hwdb --usr update$' "$ROOT/usr/lib/systemd/system/systemd-hwdb-update.service.d/50-vatayana.conf"; check "a taught key is found again after a restart" $?
 none "no key is taught yet, and nobody may listen to the keyboard" "$(ls "$ROOT"/etc/udev/hwdb.d/*vatayana* "$ROOT/etc/udev/hwdb.bin" 2>/dev/null; sed -n 's/^input:.*:\([^:][^:]*\)$/\1/p' "$ROOT/etc/group")"
+grep -q '"X-Plasma-DBusActivationService": "org.kde.kdeconnect"' "$ROOT/usr/share/plasma/plasmoids/org.kde.kdeconnect/metadata.json" &&
+    python3 -I -m json.tool "$ROOT/usr/share/plasma/plasmoids/org.kde.kdeconnect/metadata.json" > /dev/null &&
+    grep -q '^DPkg::Post-Invoke .*/phone-icon ' "$ROOT/etc/apt/apt.conf.d/52vatayana"; check "the phone icon only comes with a phone" $?
+# KDE's programs start the helper for phones by this name. /usr/local comes before /usr.
+phone=$ROOT/usr/local/share/dbus-1/services/org.kde.kdeconnect.service
+[ -x "$ROOT/usr/bin/kdeconnectd" ] && [ -x "$ROOT/usr/bin/pgrep" ] && grep -qx 'Name=org.kde.kdeconnect' "$phone" && grep -qx 'Exec=/usr/libexec/vatayana/start-phone-helper' "$phone" &&
+    grep -q '^Exec=.*kdeconnectd$' "$ROOT/usr/share/dbus-1/services/org.kde.kdeconnect.service"; check "the helper for phones only starts for a phone" $?
+every=$ROOT/usr/share/plasma/layout-templates/org.vatayana.everyscreen
+grep -q '"KPackageStructure": "Plasma/LayoutTemplate"' "$every/metadata.json" && [ -s "$every/contents/layout.js" ] && grep -q "loadTemplate('org.vatayana.everyscreen')" "$keys/contents/ui/main.qml" &&
+    grep -q 'name="pinnedWith"' "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml" && ! grep -qs EveryScreen "$ROOT/etc/xdg/vatayanarc"; check "a taskbar on every screen can be chosen, and isn't at first" $?
+none "the firewall has no way in at first" "$(grep -hs '^### tuple' "$ROOT/etc/ufw/user.rules" "$ROOT/etc/ufw/user6.rules")"
 exit $bad

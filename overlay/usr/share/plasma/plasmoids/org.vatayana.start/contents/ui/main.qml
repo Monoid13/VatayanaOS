@@ -27,7 +27,7 @@ PlasmoidItem {
         showFavoritesPlaceholder: false
 
         Component.onCompleted: {
-            favoritesModel.initForClient("org.vatayana.start.favorites.instance-" + Plasmoid.id);
+            everything.usePins();
             if (!Plasmoid.configuration.favoritesPortedToKAstats) {
                 if (favoritesModel.count < 1) {
                     favoritesModel.portOldFavorites(Plasmoid.configuration.favoriteApps);
@@ -37,6 +37,11 @@ PlasmoidItem {
             refresh();
         }
     }
+    // With a taskbar on every screen, the extra Start buttons show the pinned apps of the main one.
+    readonly property int pinnedWith: Plasmoid.configuration.pinnedWith
+    onPinnedWithChanged: usePins()
+    function usePins() { apps.favoritesModel.initForClient("org.vatayana.start.favorites.instance-" + (pinnedWith || Plasmoid.id)); }
+
     readonly property Kicker.RunnerModel found: Kicker.RunnerModel {
         appletInterface: everything
         favoritesModel: everything.apps.favoritesModel
@@ -115,7 +120,13 @@ PlasmoidItem {
         }
         Connections {
             target: Plasmoid
-            function onActivated() { menu.toggle(); }     // the Windows-logo key
+            // The Windows-logo key, and Windows+X: KWin's script asks for the Start button too, right after its signal below.
+            // With a button on every screen, KDE only tells the one on the screen in use.
+            function onActivated() {
+                if (toolsWanted.running) toolMenu.openRelative();
+                else menu.toggle();
+                toolsWanted.stop();
+            }
         }
         PlasmaExtras.Menu {     // Windows+X: what a right-click shows
             id: toolMenu
@@ -126,6 +137,7 @@ PlasmoidItem {
             }
         }
         Component { id: toolItem; PlasmaExtras.MenuItem {} }
+        Timer { id: toolsWanted; interval: 1000 }
         // KDE gives a part of the taskbar one key only. These come from KWin: see /usr/share/kwin/scripts/vatayana-keys.
         DBus.SignalWatcher {
             busType: DBus.BusType.Session
@@ -136,13 +148,13 @@ PlasmoidItem {
                 const name = String(action);        // it comes wrapped up
                 if (name === "Vatayana Quick Settings") everything.press("org.kde.plasma.systemtray");
                 else if (name === "Vatayana Notifications") everything.press("org.kde.plasma.notifications");
-                else if (name === "Vatayana Start Tools") toolMenu.openRelative();
+                else if (name === "Vatayana Start Tools") toolsWanted.restart();
             }
             function dbusglobalShortcutReleased() {}        // or it's logged each time that there's none
         }
     }
 
-    // The same as a click on it, in the taskbar or in its tray.
+    // The same as a click on it, in the taskbar or in its tray. An extra taskbar has no tray, so only the main one answers.
     function press(plugin) {
         const bar = Plasmoid.containment.applets;
         const tray = bar.find(x => x.pluginName === "org.kde.plasma.systemtray");

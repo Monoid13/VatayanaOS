@@ -985,9 +985,6 @@ msgstr "Actualizaciones: automáticas"
 msgid "Updates"
 msgstr "Actualizaciones"
 
-msgid "The system, your apps and Vatayana update by themselves. You can also do it all right away."
-msgstr "El sistema, tus aplicaciones y Vatayana se actualizan solos. También puedes hacerlo todo ahora mismo."
-
 msgid "Updating the system…"
 msgstr "Actualizando el sistema…"
 
@@ -3351,3 +3348,18 @@ msgstr "Escribe tu contraseña para escuchar una tecla o cambiar lo que hace"
 
 msgid "Press the key that does nothing, once. If it needs Fn, hold Fn as well."
 msgstr "Pulsa una vez la tecla que no hace nada. Si necesita Fn, mantén pulsada también Fn."
+
+msgid "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away."
+msgstr "Las correcciones de seguridad, tus aplicaciones y Vatayana se actualizan solas. También puedes hacerlo todo ahora mismo."
+
+msgid "Taskbar on every screen"
+msgstr "Barra de tareas en todas las pantallas"
+
+msgid "For a computer with two screens or more. The notification area stays on the main one."
+msgstr "Para un equipo con dos pantallas o más. El área de notificaciones se queda en la principal."
+
+msgid "The taskbar couldn't be changed. Sign out and in again, then try once more."
+msgstr "No se pudo cambiar la barra de tareas. Cierra la sesión, vuelve a entrar e inténtalo otra vez."
+
+msgid "The text couldn't be read, because something went wrong: {problem}"
+msgstr "No se pudo leer el texto porque algo salió mal: {problem}"

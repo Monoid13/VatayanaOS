@@ -4,6 +4,7 @@ import contextlib
 import importlib.machinery
 import importlib.util
 import io
+import json
 import os
 import re
 import shutil
@@ -278,6 +279,63 @@ class Helpers(unittest.TestCase):
                 self.assertEqual(unit, "app-" + subprocess.run(["systemd-escape", name], capture_output=True, text=True, check=True).stdout.strip() + "@autostart.service")
             self.assertIn("\n[Unit]\nCondition", (OVERLAY / f"usr/lib/systemd/user/{unit}.d/50-vatayana.conf").read_text())
         self.assertIn("touch /var/lib/vatayana/phone-let-in", (HELPERS / "let-phone-in").read_text())
+
+
+
+class Phone(Folder):
+    """KDE's icon and helper for phones, only for people with a phone."""
+    ICON = '{\n    "KPlugin": {\n        "Id": "org.kde.kdeconnect"\n    },\n    "X-Plasma-NotificationArea": "true"\n}\n'
+
+    def icon(self, text):
+        file = self.top / "metadata.json"
+        if text is not None:
+            file.write_text(text)
+        script = (HELPERS / "phone-icon").read_text()
+        real = "/usr/share/plasma/plasmoids/org.kde.kdeconnect/metadata.json"
+        self.assertIn(real, script)
+        code = subprocess.run(["sh", "-c", script.replace(real, str(file))], capture_output=True).returncode
+        self.assertFalse((self.top / "metadata.json.new").exists())
+        return code, file.read_text() if file.exists() else None
+
+    def test_the_icon(self):
+        code, once = self.icon(self.ICON)
+        self.assertEqual((code, json.loads(once)), (0, {**json.loads(self.ICON), "X-Plasma-DBusActivationService": "org.kde.kdeconnect"}))
+        self.assertEqual(self.icon(None), (0, once))                # a second time
+        for strange in ("{}\n", "", '{ "X-Plasma-NotificationArea": '):     # KDE changed it: left as it is
+            code, after = self.icon(strange)
+            self.assertNotEqual(code, 0)
+            self.assertEqual(after, strange)
+        (self.top / "metadata.json").unlink()
+        self.assertEqual(self.icon(None), (0, None))
+
+    def test_it_is_put_right_again(self):
+        self.assertIn("\n/usr/libexec/vatayana/phone-icon || true\n", (HELPERS / "switch-on").read_text())
+        self.assertRegex((OVERLAY / "etc/apt/apt.conf.d/52vatayana").read_text(), r"\nDPkg::Post-Invoke [^\n]*phone-icon \|\| true")
+
+    def test_the_helper(self):
+        script = (HELPERS / "start-phone-helper").read_text()
+        for old, new in (("/var/lib/vatayana", self.top), ("/usr/bin/kdeconnectd", "echo started")):
+            self.assertIn(old, script)
+            script = script.replace(old, str(new))
+
+        def started():
+            done = subprocess.run(["sh", "-c", script], env={"PATH": f"{self.top}/bin:{os.environ['PATH']}", "HOME": str(self.top)}, capture_output=True, text=True)
+            self.assertEqual(done.returncode == 0, done.stdout == "started\n")
+            return done.returncode == 0
+        self.program("pgrep", "exit 1\n")
+        self.assertFalse(started())
+        self.program("pgrep", "exit 0\n")                       # Phone Connect is open
+        self.assertTrue(started())
+        self.program("pgrep", "exit 1\n")
+        trusted = self.top / ".config/kdeconnect/trusted_devices"
+        trusted.parent.mkdir(parents=True)
+        trusted.touch()                                         # KDE makes an empty one
+        self.assertFalse(started())
+        trusted.write_text("[abc]\n")
+        self.assertTrue(started())
+        trusted.unlink()
+        (self.top / "phone-let-in").touch()                     # Welcome has let phones in
+        self.assertTrue(started())
 
 
 if __name__ == "__main__":

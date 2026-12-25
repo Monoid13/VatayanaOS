@@ -381,9 +381,10 @@ class Welcome(QWidget):
         cards = []
         for i, (package, name, about) in enumerate(LAYOUTS):
             card = Card(name, about, draw_layout(package))
-            card.setChecked(package == current)
             self.layouts.addButton(card, i)
             cards.append(card)
+        self.layout_now = current
+        self.show_layout()
         dark = "Dark" in setting("kdeglobals", "General", "ColorScheme", "VatayanaLight")
         modes = []
         for i, (name, about) in enumerate(MODES):
@@ -405,8 +406,13 @@ class Welcome(QWidget):
         night = QCheckBox(_("Night light:\nwarmer colours after\nsunset, easier on the eyes"))
         night.setChecked(setting("kwinrc", "NightColor", "Active", "false") == "true")
         night.toggled.connect(self.use_night_light)
+        self.every_screen = QCheckBox(_("Taskbar on every screen"))
+        self.every_screen.setChecked(setting("vatayanarc", "Look", "EveryScreen", "false") == "true")
+        self.every_screen.clicked.connect(self.use_every_screen)
         return page(heading("Layout"), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
-                    row(*cards), heading("Light or dark"), row(*modes, night), heading("Colour"), row(*swatches))
+                    row(*cards), self.every_screen,
+                    words("For a computer with two screens or more. The notification area stays on the main one."),
+                    heading("Light or dark"), row(*modes, night), heading("Colour"), row(*swatches))
 
     def use_layout(self, i):
         package = LAYOUTS[i][0]
@@ -416,8 +422,27 @@ class Welcome(QWidget):
         self.use_colours()              # a layout brings its own colours: put back the chosen ones
         if code == 0:
             save("vatayanarc", "Look", "Layout", package)
+            self.layout_now = package
         else:
+            self.show_layout()          # the one that's still there, not the one that was pressed
             QMessageBox.warning(self, "Vatayana", _("The layout couldn't be changed. Sign out and in again, then try once more."))
+
+    def show_layout(self):
+        self.layouts.setExclusive(False)        # it may be none of these three
+        for card in self.layouts.buttons():
+            card.setChecked(LAYOUTS[self.layouts.id(card)][0] == self.layout_now)
+        self.layouts.setExclusive(True)
+
+    def use_every_screen(self, on):
+        # KWin's script vatayana-keys asks for the same when a screen or a taskbar comes. KDE does nothing if it isn't needed.
+        save("vatayanarc", "Look", "EveryScreen", "true" if on else "false")
+        code = meanwhile(self, lambda: subprocess.run(
+            ["busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript",
+             "s", "loadTemplate('org.vatayana.everyscreen')"], capture_output=True).returncode)
+        if code:
+            save("vatayanarc", "Look", "EveryScreen", "false" if on else "true")
+            self.every_screen.setChecked(not on)
+            QMessageBox.warning(self, "Vatayana", _("The taskbar couldn't be changed. Sign out and in again, then try once more."))
 
     def use_night_light(self, on):
         # KWin only looks at this again when it's told about it.
@@ -545,7 +570,7 @@ class Welcome(QWidget):
                    lambda: start("systemsettings", "kcm_firewall")),
             action("vatayana-updates", "Updates: automatic" if updates and not live else "Updates",
                    "They start once you've installed Vatayana." if live else
-                   "The system, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
+                   "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
                    lambda: start("vatayana-updates")),
             action("vatayana-sign-in", "Sign-in options", "Use a PIN or a fingerprint instead of your password.", "Choose",
                    lambda: start("vatayana-sign-in")),

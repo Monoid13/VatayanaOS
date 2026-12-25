@@ -21,6 +21,13 @@ def tell(text):
     subprocess.run(["notify-send", "--app-name=" + _("Copy Text"), "--icon=vatayana-copy-text", _("Copy Text"), html.escape(text, quote=False)])
 
 
+def read(*what):
+    try:
+        return subprocess.run(["tesseract", *what], capture_output=True, text=True, errors="replace")
+    except OSError as problem:                # it's not installed any more
+        return subprocess.CompletedProcess(what, 127, "", str(problem))
+
+
 with tempfile.TemporaryDirectory() as folder:
     shot = os.path.join(folder, "shot.png")
     # Its own instance: otherwise an open Snipping Tool would take over, and this would go on without a picture.
@@ -34,17 +41,22 @@ with tempfile.TemporaryDirectory() as folder:
     picture = picture.scaled(picture.size() * 3, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
     picture.save(shot)
     os.environ["OMP_THREAD_LIMIT"] = "1"      # on a busy computer, sharing the work between cores takes far longer
-    known = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.splitlines()[1:]
+    known = read("--list-langs").stdout.splitlines()[1:]
     own = {"zh": "chi_sim", "es": "spa", "fr": "fra", "de": "deu"}.get(os.environ.get("LANG", "")[:2])
     extra = [x for x in known if x not in ("osd", "eng", "chi_sim", "spa", "fra", "deu")]      # ones the person added
     added = subprocess.run(["kreadconfig6", "--file", "vatayanarc", "--group", "Languages", "--key", "Reading"], capture_output=True, text=True).stdout
     extra += [x for code, x in {"zh_CN": "chi_sim", "es": "spa", "fr": "fra", "de": "deu"}.items()        # already here, and chosen in Languages
               if x in known and x != own and code in {y for z in added.strip().split(",") for y in (z, z.split("_")[0])}]
     languages = "+".join(([own] if own in known else []) + ["eng"] + extra)
-    text = subprocess.run(["tesseract", shot, "-", "-l", languages, "--psm", "6"], capture_output=True, text=True).stdout.strip()
+    result = read(shot, "-", "-l", languages, "--psm", "6")
+    text = result.stdout.strip()
 
 if text:
     subprocess.run(["wl-copy"], input=text, text=True, stdout=subprocess.DEVNULL)
     tell(_("Copied: {text}").format(text=(text if len(text) < 90 else text[:90] + "…").replace("\n", " ")))
+elif result.returncode:
+    # Not the same as a picture without text: trying another place on the screen won't help. The last line says the most.
+    problem = (result.stderr.strip().splitlines() or [f"tesseract: {result.returncode}"])[-1]
+    tell(_("The text couldn't be read, because something went wrong: {problem}").format(problem=problem[:200]))
 else:
     tell(_("No text was found there."))

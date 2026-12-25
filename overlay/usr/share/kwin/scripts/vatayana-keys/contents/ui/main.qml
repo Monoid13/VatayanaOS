@@ -100,7 +100,7 @@ Item {
         text: i18nd("vatayana", "Minimise all other windows")
         onActivated: keys.minimiseOthers()
     }
-    // These only give the keys a name. The Start button in the taskbar hears them and does the work.
+    // These give the keys a name. The Start button in the taskbar hears them and does the work.
     ShortcutHandler {
         name: "Vatayana Quick Settings"; sequence: "Meta+A"
         text: i18nd("vatayana", "Quick settings")
@@ -112,5 +112,27 @@ Item {
     ShortcutHandler {
         name: "Vatayana Start Tools"; sequence: "Meta+X"
         text: i18nd("vatayana", "Tools of the Start button")
+        onActivated: startButton.call()
+    }
+    DBusCall {
+        id: startButton
+        service: "org.kde.plasmashell"; path: "/PlasmaShell"; dbusInterface: "org.kde.PlasmaShell"; method: "activateLauncherMenu"
+    }
+
+    // The taskbar on every screen, if that's switched on in Welcome. What's called looks at that, and adds only what's missing.
+    DBusCall {
+        id: everyScreen
+        service: "org.kde.plasmashell"; path: "/PlasmaShell"; dbusInterface: "org.kde.PlasmaShell"; method: "evaluateScript"
+        arguments: ["loadTemplate('org.vatayana.everyscreen')"]
+    }
+    Timer {                         // a new screen first gets its desktop, and the taskbar its place
+        id: soon
+        interval: 4000
+        onTriggered: if (Workspace.screens.length > 1) everyScreen.call()
+    }
+    Connections {
+        target: Workspace
+        function onScreensChanged() { soon.restart(); }
+        function onWindowAdded(w) { if (w.dock) soon.restart(); }       // after signing in, or after a change of the layout
     }
 }

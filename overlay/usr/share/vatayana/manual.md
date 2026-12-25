@@ -113,7 +113,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Calculate:** open **Calculator**, or press the keyboard's calculator key. The button at the top left leads to scientific sums, graphs, programmer's numbers, dates, units and currencies. In **Standard**, each step is worked out right away, as in Windows, so 2 + 3 × 4 gives 20. In **Scientific**, × goes before +, and it gives 14. Exchange rates come from the European Central Bank, only when you open **Currency**.
 - **Type without a keyboard:** open **On-Screen Keyboard**. It works with a mouse or a touchscreen, and there's a button for it on the sign-in and lock screens too.
 - **Type in Chinese, Japanese or another language:** see **Languages** below.
-- **Change the look:** open **Welcome** and choose **Look**. There are three layouts, light and dark, and eight colours.
+- **Change the look:** open **Welcome** and choose **Look**. There are three layouts, light and dark, and eight colours. With two screens or more, **Taskbar on every screen** is there too.
 - **Right-click** the desktop, the taskbar or a file to see what you can do with it.
 
 ## Languages

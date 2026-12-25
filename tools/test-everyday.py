@@ -1,5 +1,5 @@
 """Run with python3 tools/test-everyday.py. Plain app names, what a Windows installer leads to, the password boxes,
-sign-in pages of public Wi-Fi, a forgotten password, shortcuts, swipes and USB drives."""
+sign-in pages of public Wi-Fi, reading text off the screen, a forgotten password, shortcuts, swipes and USB drives."""
 import contextlib
 import json
 import os
@@ -15,8 +15,9 @@ import types
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
+sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 OVERLAY = ROOT / "overlay"
 
@@ -680,6 +681,40 @@ class UsbDrives(unittest.TestCase):
             self.skipTest("udevadm is too old")
         done = subprocess.run(["udevadm", "verify", self.RULES], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+
+class CopyText(unittest.TestCase):
+    def test_what_it_says(self):
+        """Nothing to read isn't the same as not being able to read."""
+        text = (OVERLAY / "usr/bin/vatayana-copy-text").read_text()
+
+        def said(read, **more):
+            told = []
+            with tempfile.TemporaryDirectory() as folder, patch.object(tempfile, "TemporaryDirectory", lambda: contextlib.nullcontext(folder)):
+                def run(command, **_more):
+                    if command[0] == "spectacle":
+                        Path(folder, "shot.png").write_text("x")
+                    if command[0] == "notify-send":
+                        told.append(command[-1])
+                    if command[0] == "tesseract" and "--list-langs" not in command:
+                        if isinstance(read, OSError):
+                            raise read
+                        return subprocess.CompletedProcess(command, *read)
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                qt = {name: MagicMock() for name in ("PyQt6", "PyQt6.QtCore", "PyQt6.QtGui")}
+                qt["PyQt6.QtGui"].QImage.return_value.isNull.return_value = False
+                shared = types.ModuleType("vatayana_ui")
+                shared._ = lambda x: x
+                path = list(sys.path)
+                with patch.dict(sys.modules, {**qt, "vatayana_ui": shared}), patch.object(subprocess, "run", run), patch.dict(os.environ):
+                    exec(compile(text, "vatayana-copy-text", "exec"), {"__name__": "__main__"})
+                sys.path[:] = path
+            return told[-1]
+        self.assertEqual(said((0, "hello\n", "")), "Copied: hello")
+        self.assertEqual(said((0, " \n", "Estimating resolution as 300\n")), "No text was found there.")
+        self.assertIn("went wrong: Could not initialize tesseract.", said((1, "", "Error opening data file\nCould not initialize tesseract.\n")))
+        self.assertIn("went wrong: tesseract: -9", said((-9, "", "")))
+        self.assertIn("No such file", said(FileNotFoundError(2, "No such file or directory")))
 
 
 if __name__ == "__main__":

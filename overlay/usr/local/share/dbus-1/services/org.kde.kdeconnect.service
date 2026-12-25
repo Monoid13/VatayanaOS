@@ -1,0 +1,4 @@
+# Comes before KDE's own file of this name, which starts the helper for phones at each right-click on a file.
+[D-BUS Service]
+Name=org.kde.kdeconnect
+Exec=/usr/libexec/vatayana/start-phone-helper
