@@ -68,7 +68,7 @@ PlasmoidItem {
         onTriggered: everything.tools.trigger(row, "", null)
     }
 
-    Plasmoid.icon: "vatayana-start-button"
+    Plasmoid.icon: "vatayana-start"
     toolTipMainText: i18nd("vatayana", "Start")
     toolTipSubText: ""
     // The menu is a window of our own, in the middle of the screen, instead of a pop-up over the button.
@@ -109,7 +109,7 @@ PlasmoidItem {
             anchors.centerIn: parent
             width: Math.round(startButton.side * 0.82)
             height: width
-            source: "vatayana-start-button"
+            source: "vatayana-start"
             scale: startButton.pressed ? 0.86 : 1
             Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutQuad } }
         }
