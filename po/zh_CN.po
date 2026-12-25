@@ -3429,3 +3429,6 @@ msgstr "显示"
 
 msgid "Getting ready to run Windows programs. This can take a few minutes, but only the first time."
 msgstr "正在为运行 Windows 程序做准备。可能需要几分钟，但只有第一次需要。"
+
+msgid "Close the previews"
+msgstr "关闭预览"

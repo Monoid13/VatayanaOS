@@ -90,6 +90,10 @@ python3 tools/test-backup.py -v
 python3 tools/test-from-windows.py -v
 python3 tools/test-odd-input.py -v
 python3 tools/test-teach.py -v
+python3 tools/test-crash.py -v
+python3 tools/test-full.py -v
+python3 tools/test-email.py -v
+python3 tools/test-snap.py -v
 SAFE
 
 run vatayana-test:26.04 <<'DESKTOP'

@@ -105,7 +105,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - **Startmenü:** Drücken Sie die Windows-Taste und tippen Sie, um Apps, Einstellungen und Dateien zu suchen.
 - **Eine App anheften:** Klicken Sie sie im Startmenü mit der rechten Maustaste an.
 - **Rechtsklick auf Start** zeigt Task-Manager, Einstellungen, Dateien und ein paar weitere.
-- **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts.
+- **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts. Auf der freien Seite erscheinen dann Ihre anderen Fenster: Klicken Sie eines an, um es dort zu platzieren.
 - **Drei Finger auf dem Touchpad:** Streichen Sie nach oben, um alle Fenster zu sehen, und nach unten, um zurückzugehen oder den Desktop anzuzeigen.
 - **Mehrere Desktops:** Drücken Sie den Knopf neben Start, oder Windows+Tab, und dann oben auf **+**. Mit drei Fingern nach links oder rechts wechseln Sie den Desktop. Nach einem Neustart sind sie noch da.
 - **Den Bildschirm fotografieren:** Drücken Sie Druck und ziehen Sie einen Rahmen. Das Bild kann gleich eingefügt werden und wird auch unter **Bilder → Bildschirmfotos** gespeichert. Dieselbe App, **Snipping Tool**, nimmt den Bildschirm als Video auf.

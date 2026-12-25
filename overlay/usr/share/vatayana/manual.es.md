@@ -105,7 +105,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 - **Menú Inicio:** pulsa la tecla Windows y escribe para buscar aplicaciones, ajustes y archivos.
 - **Anclar una aplicación:** haz clic derecho sobre ella en el menú Inicio.
 - **Clic derecho en Inicio** para el Administrador de tareas, Configuración, Archivos y algunas más.
-- **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha.
+- **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha. En el lado libre aparecen tus otras ventanas: haz clic en una para ponerla ahí.
 - **Tres dedos en el panel táctil:** deslízalos hacia arriba para ver todas las ventanas, y hacia abajo para volver o mostrar el escritorio.
 - **Más de un escritorio:** pulsa el botón junto a Inicio, o Windows+Tab, y luego **+** arriba. Con tres dedos a la izquierda o a la derecha pasas de un escritorio a otro, y siguen ahí después de reiniciar.
 - **Capturar la pantalla:** pulsa Impr Pant y dibuja un recuadro. La imagen queda lista para pegar y también se guarda en **Imágenes → Capturas de pantalla**. La misma aplicación, **Recortes**, graba la pantalla en vídeo.

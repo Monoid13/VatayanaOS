@@ -105,7 +105,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 - **Menu Démarrer :** appuyez sur la touche Windows, et tapez pour chercher des applis, des réglages et des fichiers.
 - **Épingler une appli :** cliquez dessus avec le bouton droit dans le menu Démarrer.
 - **Clic droit sur Démarrer** pour le Gestionnaire des tâches, Paramètres, Fichiers et quelques autres.
-- **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite.
+- **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite. Le côté libre affiche alors vos autres fenêtres : cliquez sur l'une d'elles pour l'y placer.
 - **Trois doigts sur le pavé tactile :** glissez vers le haut pour voir toutes les fenêtres, et vers le bas pour revenir ou afficher le bureau.
 - **Plusieurs bureaux :** appuyez sur le bouton à côté de Démarrer, ou sur Windows+Tab, puis sur **+** en haut. Trois doigts vers la gauche ou la droite passent d'un bureau à l'autre, et ils sont toujours là après un redémarrage.
 - **Capturer l'écran :** appuyez sur Impr. écran et tracez un cadre. L'image est prête à coller, et aussi enregistrée dans **Images → Copies d'écran**. La même appli, **Outil Capture d'écran**, filme l'écran.

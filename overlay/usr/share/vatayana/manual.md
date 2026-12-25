@@ -105,7 +105,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Start menu:** press the Windows key, and type to search for apps, settings and files.
 - **Pin an app:** right-click it in the Start menu.
 - **Right-click Start** for Task Manager, Settings, Files and a few more.
-- **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right.
+- **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right. The free side then shows your other windows: click one to put it there.
 - **Three fingers on a touchpad:** swipe up to see all windows, and down to go back or show the desktop.
 - **More than one desktop:** press the button beside Start, or Windows+Tab, and then **+** at the top. Three fingers left or right go from one desktop to the next, and they're still there after a restart.
 - **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.

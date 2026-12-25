@@ -3429,3 +3429,6 @@ msgstr "Anzeigen"
 
 msgid "Getting ready to run Windows programs. This can take a few minutes, but only the first time."
 msgstr "Windows-Programme werden vorbereitet. Das kann ein paar Minuten dauern, aber nur beim ersten Mal."
+
+msgid "Close the previews"
+msgstr "Vorschau schließen"
