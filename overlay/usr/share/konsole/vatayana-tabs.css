@@ -1,0 +1,9 @@
+/* The Terminal's tabs: rounded, with a golden outline round the one in use */
+QTabBar { background: transparent; qproperty-drawBase: 0; }
+QTabBar::tab {
+    padding: 7px 16px; margin: 5px 2px 5px 4px; min-width: 9em;
+    color: palette(window-text); background: transparent;
+    border: 1px solid rgba(128, 128, 128, 70); border-radius: 9px;
+}
+QTabBar::tab:hover { background: rgba(200, 146, 44, 35); }
+QTabBar::tab:selected { background: rgba(200, 146, 44, 55); border: 1px solid #c8922c; }

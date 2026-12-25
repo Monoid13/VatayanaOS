@@ -9,8 +9,8 @@ import json, math, os, re, sys
 
 SHARE = "overlay/usr/share"
 LOOKS = {
-    "Light": dict(bar="#f3f3f3", text="#1b1b1b", faded="#8b8b8b", edge="#000000", edge_alpha=.16, hover="#000000"),
-    "Dark": dict(bar="#202020", text="#ffffff", faded="#8f8f8f", edge="#000000", edge_alpha=.55, hover="#ffffff"),
+    "Light": dict(bar="#f3f3f3", text="#1b1b1b", faded="#8b8b8b", edge="#000000", edge_alpha=.16, hover="#000000", gold="#b07818", gold_alpha=.75, shine=.9),
+    "Dark": dict(bar="#202020", text="#ffffff", faded="#8f8f8f", edge="#000000", edge_alpha=.55, hover="#ffffff", gold="#d9a441", gold_alpha=.62, shine=.10),
 }
 STYLE = """<style type="text/css" id="current-color-scheme">
 .ColorScheme-Text{color:#1b1b1b;} .ColorScheme-Background{color:#f3f3f3;} .ColorScheme-Highlight{color:#a66a00;}
@@ -208,7 +208,10 @@ def window_frame(look, c):
     base = f"{SHARE}/aurorae/themes/Vatayana{look}"
     s, m = Sheet(), 16
     for prefix, strength in (("decoration", .34), ("decoration-inactive", .19)):
-        fill, line = paint(c["bar"], 1), paint(c["edge"], c["edge_alpha"])
+        # The window in use has a fine golden outline, with a touch of light under its top edge.
+        used = prefix == "decoration"
+        fill, line = paint(c["bar"], 1), paint(c["gold"], c["gold_alpha"]) if used else paint(c["edge"], c["edge_alpha"])
+        shine = f'<rect y="{PADDING + 1}" width="{m}" height="1" {paint("#ffffff", c["shine"])}/>' if used else ""
         side, top = PADDING + ROUND, PADDING + BAR
         tag = prefix.replace("-", "")
         # Top corners: shadow, then the round shoulder of the title bar.
@@ -224,7 +227,7 @@ def window_frame(look, c):
                      f'<rect x="{0 if left else ROUND - 1}" y="{ROUND}" width="1" height="{BAR - ROUND}" {line}/></g>')
         _, _, art = edge_shadow(f"{tag}t", "top", m, PADDING, strength)
         s.tile(f"{prefix}-top", side + 6, m, top, art + f'<rect y="{PADDING}" width="{m}" height="{BAR}" {fill}/>'
-                                                       f'<rect y="{PADDING}" width="{m}" height="1" {line}/>')
+                                                       f'<rect y="{PADDING}" width="{m}" height="1" {line}/>' + shine)
         s.down(top)
         for name, x in (("left", 0), ("right", side + m + 12)):
             left = name == "left"
