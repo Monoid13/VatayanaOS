@@ -3526,9 +3526,6 @@ msgstr "El resto tarda demasiado."
 msgid "All six curves are in use. Clear one of them first."
 msgstr "Las seis curvas están en uso. Borra una primero."
 
-msgid "Everything is worked out on this computer. Try one of these:"
-msgstr "Todo se calcula en este equipo. Prueba con uno de estos:"
-
 msgid "Highest point nearby"
 msgstr "Punto más alto cercano"
 

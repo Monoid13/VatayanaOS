@@ -1400,13 +1400,11 @@ class Algebra(QWidget):
             ("⊕", " ⊕ ", 0, "Either, but not both", "(p ⊕ q) ⇔ r"), ("⇒", " ⇒ ", 0, "If … then", "(p ∧ q) ⇒ p"), ("⇔", " ⇔ ", 0, "Exactly when", "(p ⇒ q) ⇔ (¬p ∨ q)")]),
         ("Greek", [(c, c, 0, name, f"{c}² = 4") for c, name in zip("αβγδεηθκλμνξρστφχψω", "alpha beta gamma delta epsilon eta theta kappa lambda mu nu xi rho sigma tau phi chi psi omega".split())]),
     ]
-    EXAMPLES = ["x² − 5x + 6 = 0", "x + y = 5, x − y = 1", "d/dx (x² sin(x))", "∫ 1/(1+x²) dx", "∫ x² dx, 0…3", "lim x→0 sin(x)/x", "∑ 1/n², n=1…∞", "[[1, 2], [3, 4]]", "x² − 4 < 0",
-                "y'' + y = 0", "3, 5, 5, 8, 12", "360", "(1+2i)/(3−i)", "x³ − 6x² + 11x − 6"]
     LONGEST = 45                # seconds for one question
 
     def __init__(self, window):
         super().__init__()
-        self.style, self.main, self.waiting, self.said, self.trying = window.style_, window, None, b"", False
+        self.style, self.main, self.waiting, self.said = window.style_, window, None, b""
         self.text = Asked(_("Your question"), 15, frame=True)
         self.text.setMaxLength(4000)
         self.text.setAlignment(Qt.AlignmentFlag.AlignLeft)
@@ -1469,7 +1467,6 @@ class Algebra(QWidget):
         self.clock.timeout.connect(self.too_long)
         self.worker = None
         self.start()
-        self.examples()
 
     def setFocus(self):
         self.text.setFocus()
@@ -1504,9 +1501,6 @@ class Algebra(QWidget):
             self.pads.widget(at).setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred if other == name else QSizePolicy.Policy.Ignored)
         self.pads.setCurrentIndex(list(self.groups).index(name))
         settings().setValue("symbols", name)
-        if self.trying:
-            self.empty()
-            self.examples()
 
     def put(self, typed, back):
         picked = self.text.selectedText()               # what's selected goes into the brackets
@@ -1593,7 +1587,6 @@ class Algebra(QWidget):
     # What's shown
 
     def empty(self):
-        self.trying = False
         while self.list.count():
             widget = self.list.takeAt(0).widget()
             widget.hide()
@@ -1607,7 +1600,6 @@ class Algebra(QWidget):
         self.text.clear()
         self.say("")
         self.empty()
-        self.examples()
 
     def show_card(self, card):
         if "graph" in card:
@@ -1648,20 +1640,6 @@ class Algebra(QWidget):
             return
         page.angle_box.setCurrentIndex(page.angle_box.findData("radians"))
         free.text.setText(text)
-
-    def examples(self):
-        whole = QWidget()
-        grid = QGridLayout(whole)
-        grid.setContentsMargins(0, 4, 0, 0)
-        grid.addWidget(quiet(words(_("Everything is worked out on this computer. Try one of these:"))), 0, 0, 1, 2)
-        group = next(name for name, tab in self.groups.items() if tab.isChecked())
-        for at, text in enumerate(self.EXAMPLES if group == "Basics" else list(dict.fromkeys(key[4] for key in dict(self.GROUPS)[group]))[:26]):
-            text = self.local(text)
-            button = QPushButton(text)
-            button.clicked.connect(lambda _on, text=text: (self.text.setText(text), self.ask()))
-            grid.addWidget(button, 1 + at // 2, at % 2)
-        self.list.addWidget(whole)
-        self.trying = True
 
     def leave(self):
         self.stop()
