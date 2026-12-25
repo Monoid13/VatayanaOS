@@ -1,7 +1,10 @@
 #!/usr/bin/python3
 """Says that a program closed by itself, and offers to open it again. KDE passes what the system noted about it on standard
 input (see drkonqi-coredump-launcher@.service.d). Its own window asked for a report to its developers, and before any answer it
-had already asked KDE's website about the program. This sends nothing. The details stay on the computer for two weeks."""
+had already asked KDE's website about the program. This sends nothing. The details stay on the computer for two weeks.
+
+With the word memory-full and a file, it says instead which programs were closed because the memory was full. The helper
+memory-full wrote them down there (see vatayana-memory-full.path)."""
 import fcntl
 import gettext
 import json
@@ -14,6 +17,7 @@ import sys
 import time
 
 DESKTOP = "plasma-plasmashell.service"
+MEMORY_FULL = f"/run/vatayana-memory-full/{os.getuid()}"
 
 
 def _(text):
@@ -52,11 +56,12 @@ def desktop(wait=180):
 
 def program(unit):
     """The .desktop file a program was opened with. Its name is in the unit: app-<name>@<number>.service, or
-    app-<name>-<number>.scope, sometimes with what opened it in front."""
-    found = re.fullmatch(r"(?:app|dbus-:[0-9.]+)-(.+?)(?:@[^@]*\.service|-[^-]*\.scope|\.service)", unit)
+    app-<name>-<number>.scope, sometimes with what opened it in front. Snaps have their own way."""
+    found = re.fullmatch(r"(?:app|dbus-:[0-9.]+)-(.+?)(?:@[^@]*\.service|-[^-]*\.scope|\.service)"
+                         r"|snap\.([^.]+)\.([^.]+)-[0-9a-f-]{36}\.scope", unit)
     if not found or unit.endswith("@autostart.service"):        # helpers that start by themselves
         return None
-    name = re.sub(r"\\x([0-9a-f]{2})", lambda m: chr(int(m[1], 16)), found[1])
+    name = re.sub(r"\\x([0-9a-f]{2})", lambda m: chr(int(m[1], 16)), found[1] or f"{found[2]}_{found[3]}")
     folders = [os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"),
                *(os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")]
     for name in (name, name.partition("-")[2]):
@@ -81,7 +86,67 @@ def itself(file, exe):
     return bool(own and exe) and os.path.realpath(own) == os.path.realpath(exe)
 
 
+def open_again(file):
+    # As the taskbar does. A program started directly would be closed together with this service.
+    subprocess.run(["kstart", "--application", os.path.basename(file).removesuffix(".desktop")])
+
+
+def now():
+    return time.clock_gettime(time.CLOCK_BOOTTIME)              # as in /proc/uptime. Nobody changes this clock
+
+
+def written_down(place):
+    """What was closed in the last two minutes: when, the number it had, and its unit."""
+    try:
+        with open(place, errors="replace") as f:
+            lines = f.read().split("\n")
+    except OSError:                                             # nothing was closed yet
+        return []
+    found = [re.fullmatch(r"([0-9]+\.[0-9]+) ([0-9]+) (\S+)", line) for line in lines]
+    return [(float(m[1]), m[2], m[3]) for m in found if m and now() - 120 < float(m[1]) <= now()]
+
+
+def ended(number, unit):
+    """Whether the whole program is gone. Often it was only a page in a browser, which stays open and says so itself."""
+    end = time.monotonic() + 15                                 # some save their work first. earlyoom gives them ten seconds
+    while os.path.exists(f"/proc/{number}") and time.monotonic() < end:
+        time.sleep(0.2)
+    end = time.monotonic() + 5
+    while (last := state(unit)) not in ("inactive", "failed") and time.monotonic() < end:
+        time.sleep(0.5)
+    return last in ("inactive", "failed")
+
+
+def memory_full(place):
+    if state("graphical-session.target") != "active":
+        return
+    memory = os.path.join(os.environ["XDG_RUNTIME_DIR"], "vatayana-memory-full")
+    try:
+        with open(memory) as f:
+            seen, *said = f.read().split("\n")
+        seen, said = float(seen), {file: float(when) for when, _space, file in (x.partition(" ") for x in said)}
+    except (OSError, ValueError):
+        seen, said = 0, {}
+    # The system doesn't watch the file while this runs, so look again after each message.
+    while new := [x for x in written_down(place) if x[0] > seen]:
+        seen = new[-1][0]
+        for unit, number in {unit: number for _when, number, unit in new}.items():
+            file = program(unit)
+            again = file and now() - said.get(file, -60) >= 60 and ended(number, unit)
+            if again:
+                said[file] = now()
+            with open(memory, "w") as f:
+                f.write("\n".join([str(seen), *(f"{when} {file}" for file, when in said.items())]))
+            if again and ask("notify-send", "-t", "20000", "-a", entry(file, "Name"), "-i", entry(file, "Icon") or "dialog-warning",
+                             "-A", "again=" + _("Open again"), "--",
+                             _("{program} was closed because the memory was full.").format(program=entry(file, "Name")),
+                             _("Close programs or tabs you don't need, then open it again.")) == "again":
+                open_again(file)
+
+
 def main():
+    if sys.argv[1:2] == ["memory-full"]:
+        return memory_full(sys.argv[2])
     noted = b""
     while part := os.read(0, 65536):
         noted += part
@@ -92,6 +157,8 @@ def main():
     time.sleep(2)                           # until the system knows that it's gone
     if unit == DESKTOP:
         return desktop()
+    if unit in (x[2] for x in written_down(MEMORY_FULL)):       # some stumble while they're being closed. That's said already
+        return
     file = program(unit)
     if not file or not (itself(file, noted.get("COREDUMP_EXE", "")) or state(unit) not in ("active", "activating")):
         return
@@ -100,8 +167,7 @@ def main():
                  _("{program} closed unexpectedly").format(program=entry(file, "Name")),
                  _("What happened is noted on this computer. Nothing was sent to anyone."))
     if answer == "again":
-        # As the taskbar does. A program started directly would be closed together with this service.
-        subprocess.run(["kstart", "--application", os.path.basename(file).removesuffix(".desktop")])
+        open_again(file)
     elif answer == "details":
         subprocess.run(["drkonqi-coredump-gui", noted.get("_DRKONQI_SD_CURSOR", "")])
 
