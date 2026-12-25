@@ -4,3 +4,7 @@ autoload=false
 
 [Module-browserintegrationreminder]
 autoload=false
+
+# Looks for a new Ubuntu at every start, which is switched off here (/etc/update-manager/release-upgrades.d/vatayana.cfg).
+[Module-distroreleasenotifier]
+autoload=false

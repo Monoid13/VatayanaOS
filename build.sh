@@ -134,6 +134,8 @@ directoryFilesystemRestrictions:
     - directory: "/boot"
       allowedFilesystemTypes: ["ext4", "ext3", "ext2", "btrfs", "xfs"]
 EOF
+# Before the start-up files are made: an encrypted SSD hears which parts are empty. A mistake there doesn't stop the installer.
+echo '    - "-/usr/libexec/vatayana/trim-encrypted"' >> root/etc/calamares/modules/shellprocess_fixconkeys_part2.conf
 sed -i '/^showDonateUrl/d; s/requiredStorage:.*/requiredStorage:    25/; s/requiredRam:.*/requiredRam:        2/' \
     root/etc/calamares/modules/welcome.conf
 # No "Debug" button, and only one installer at a time however often it's clicked. First it says what could go wrong

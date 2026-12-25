@@ -1,0 +1,3 @@
+# Windows and menus open in half the time
+[KDE]
+AnimationDurationFactor=0.5

@@ -41,11 +41,21 @@ done
 /usr/libexec/vatayana/plain-names || failed=1
 update-desktop-database -q /usr/share/applications /usr/local/share/applications 2>/dev/null || true
 
-# The start-up menu, the start-up picture and the question for the disk password are kept in /boot, so they have to be made again if they changed.
+# This measured the computer every ten minutes, for nobody. Only switched off once, and not if someone installed it by name.
+if [ ! -e /var/lib/vatayana/sysstat-off ]; then
+    if [ -n "$(apt-mark showauto sysstat 2>/dev/null)" ]; then
+        systemctl disable -q --now sysstat-collect.timer sysstat-rotate.timer sysstat-summary.timer sysstat.service || failed=1
+    fi
+    touch /var/lib/vatayana/sysstat-off || failed=1
+fi
+# An encrypted SSD hears which parts are empty.
+/usr/libexec/vatayana/trim-encrypted || failed=1
+
+# The start-up menu, the start-up picture, the question for the disk password and the list of encrypted disks are kept in /boot, so they have to be made again if they changed.
 if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /etc/grub.d/31_vatayana /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
     update-grub || failed=1
 fi
-if [ -n "$(find /usr/share/plymouth/themes/vatayana /usr/share/initramfs-tools/hooks/vatayana-disk-password -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
+if [ -n "$(find /usr/share/plymouth/themes/vatayana /usr/share/initramfs-tools/hooks/vatayana-disk-password /etc/crypttab -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
     update-initramfs -u || failed=1
 fi
 exit $failed

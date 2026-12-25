@@ -84,6 +84,7 @@ export LC_ALL=C.UTF-8
 tar -C overlay --mode='u+rwX,go+rX,go-w' -cf /tmp/overlay.tar usr/share/vatayana etc/xdg
 tar -C / --no-overwrite-dir -xpf /tmp/overlay.tar
 python3 tools/test-encryption.py -v
+python3 tools/test-light.py -v
 python3 tools/test-backup.py -v
 python3 tools/test-from-windows.py -v
 python3 tools/test-odd-input.py -v

@@ -251,6 +251,7 @@ Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpass
 | **Mit dem USB-Stick bleibt der Bildschirm schwarz oder ist verzerrt** | Starten Sie noch einmal davon und wählen Sie **Vatayana (safe graphics)**. |
 | **Das WLAN im Café oder Hotel geht nicht** | Vielleicht müssen Sie sich dort zuerst auf einer Seite anmelden. Drücken Sie den Knopf in der Meldung dazu, oder öffnen Sie **Netzwerk** und drücken Sie **Anmeldeseite öffnen**. |
 | **Gar kein WLAN** | Schließen Sie ein Kabel an, oder teilen Sie das Internet Ihres Handys über USB. Öffnen Sie dann **Treiber** im Startmenü und installieren Sie, was es vorschlägt. |
+| **Der Computer ist langsam** | Suchen Sie in den **Einstellungen** nach **Animationen** und stellen Sie sie schneller ein. Suchen Sie dann nach **Arbeitsflächen-Effekte** und schalten Sie **Verwischen** aus. Mit weniger als 5 GB Arbeitsspeicher geschieht beides von selbst. Öffnen Sie weniger Browser-Tabs gleichzeitig. Hat der Computer noch eine Festplatte, hilft eine SSD an ihrer Stelle am meisten. |
 | **Eine NVIDIA-Grafikkarte ist langsam** | Öffnen Sie **Treiber** im Startmenü und wählen Sie den empfohlenen NVIDIA-Treiber. |
 | **Manche Buchstaben schreiben Zahlen** | Auf kleinen Laptops sind sie zugleich ein Ziffernblock. Drücken Sie Num, oft zusammen mit Fn. Damit es aus bleibt, wählen Sie unter **Einstellungen → Tastatur → Zahlenblock beim Plasma-Start** die Option **Ausschalten**. |
 | **Kein Ton** | Klicken Sie auf den Lautsprecher in der Taskleiste und wählen Sie einen anderen Ausgang. |

@@ -251,6 +251,7 @@ Un ordinateur chiffré demande un **mot de passe du disque** à chaque démarrag
 | **Avec la clé USB, l'écran est noir ou brouillé** | Démarrez encore avec elle et choisissez **Vatayana (safe graphics)**. |
 | **Le Wi-Fi d'un café ou d'un hôtel ne marche pas** | Il faut peut-être d'abord vous identifier sur une page. Appuyez sur le bouton du message qui l'annonce, ou ouvrez **Réseau** et appuyez sur **Ouvrir la page de connexion**. |
 | **Pas de Wi-Fi du tout** | Branchez un câble, ou partagez l'Internet de votre téléphone par USB. Ouvrez ensuite **Pilotes** depuis le menu Démarrer, et installez ce qu'il suggère. |
+| **L'ordinateur est lent** | Dans **Paramètres**, cherchez **Animations** et rendez-les plus rapides. Cherchez ensuite **Effets de bureau** et désactivez **Flou**. Avec moins de 5 Go de mémoire, les deux se font tout seuls. Ouvrez moins d'onglets à la fois dans le navigateur. Si l'ordinateur a encore un disque dur, le remplacer par un SSD est ce qui aide le plus. |
 | **Une carte graphique NVIDIA est lente** | Ouvrez **Pilotes** depuis le menu Démarrer, et choisissez le pilote NVIDIA recommandé. |
 | **Certaines lettres écrivent des chiffres** | Sur un petit portable, elles servent aussi de pavé numérique. Appuyez sur Verr. num., souvent avec Fn. Pour qu'il reste éteint, choisissez **Désactiver** dans **Paramètres → Clavier → Verrouillage numérique au démarrage**. |
 | **Pas de son** | Cliquez sur le haut-parleur dans la barre des tâches et choisissez une autre sortie. |

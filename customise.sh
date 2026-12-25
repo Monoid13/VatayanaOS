@@ -42,9 +42,32 @@ newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
 for package in $old_kernels; do
     version=${package#linux-image-}
     [ "$version" = "$newest" ] && continue
-    apt purge -qq $(dpkg-query -W -f '${Package} ${db:Status-Status}\n' "linux-*-$version" 2>/dev/null |
+    # Some of its parts have only the number in their name, without "-generic".
+    apt purge -qq $(dpkg-query -W -f '${Package} ${db:Status-Status}\n' "linux-*-$version" "linux-*-${version%-*}" 2>/dev/null |
         awk '$2 == "installed" { print $1 }')
 done
+
+echo "-- Leaving out what nobody needs"
+# Only from the ISO: a computer that already has Vatayana keeps them, because someone may be using them.
+#   ibus-data                       words for the emoji window of another typing helper. Ours has its own
+#   bpftrace ... sysstat            for people who work on the kernel. sysstat also measured the computer every ten minutes
+#   plasma-distro-release-notifier  says when there's a new Ubuntu, which is switched off here. It brings 240 MB of tools for
+#                                   programmers. An update that switches it on has to install this again
+#   plocate                         lists all files on the disk every night, for one command in the terminal
+#   plasma-workspace-wallpapers     thirty more. Ours, KDE's newest and Kubuntu's three stay
+#   fonts-ibm-plex                  letters that nothing here uses
+unneeded="ibus-data bpftrace bpfcc-tools linux-perf trace-cmd sysstat plasma-distro-release-notifier plocate plasma-workspace-wallpapers fonts-ibm-plex"
+would_go() { apt -s "$@" | awk '$1 == "Purg" || $1 == "Remv" { print $2 }' | sort -u; }
+# shellcheck disable=SC2086
+others=$(would_go purge $unneeded | grep -vxF "$(echo "$unneeded" | tr ' ' '\n')" || true)
+if [ -n "$others" ]; then echo "Something else needs what's left out:" $others >&2; exit 1; fi
+loose=$(would_go autoremove)
+# shellcheck disable=SC2086
+apt purge -qq $unneeded
+# What only these needed goes with them.
+left=$(would_go autoremove | grep -vxF "${loose:-none}" || true)
+# shellcheck disable=SC2086
+if [ -n "$left" ]; then apt purge -qq $left; fi
 
 echo "-- Tightening security"
 sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf        # firewall on: nothing gets in uninvited

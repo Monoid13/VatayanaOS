@@ -13,6 +13,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/usr/share/vatayana/vatayana_ui.py` | What those apps share: `action`, `start`, `meanwhile`, `_` for translations |
 | `overlay/usr/libexec/vatayana/` | Helpers. Many run as the administrator |
 | `overlay/usr/share/vatayana/packages` | Extra software to install |
+| `overlay/usr/share/vatayana/lighter/` | Lighter settings for slower computers. `vatayana-lighter.sh` in `overlay/etc/xdg/plasma-workspace/env/` chooses among them |
 | `overlay/usr/share/plasma/` | Start menu (`plasmoids`), lock screen (`shells`), the three layouts (`look-and-feel`) |
 | `overlay/usr/share/sddm/themes/vatayana/` | Sign-in screen |
 | `overlay/etc/pam.d/` | Password, PIN and fingerprint. **A mistake here can lock people out** |
