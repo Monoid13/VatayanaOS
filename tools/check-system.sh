@@ -102,7 +102,7 @@ has "there's an on-screen keyboard" usr/bin/plasma-keyboard
 has "the Start menu is there" usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/Menu.qml
 sea=$ROOT/usr/share/plasma/wallpapers/org.vatayana.sea/contents/ui
 none "the sea can move" "$(for f in "$sea/main.qml" "$sea/sea.frag.qsb" "$sea/waves.png" "$ROOT/usr/share/wallpapers/Vatayana/contents/images_dark/3840x2160.jpg" "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma5support/dataengine/plasma_engine_powermanagement.so" "$ROOT/usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/plasma/plasma5support/qmldir"; do [ -s "$f" ] || echo "$f"; done)"
-none "the installer insists on a password" "$(for l in 'allowWeakPasswords: false' 'allowWeakPasswordsDefault: true' '    minLength: 8'; do grep -qx "$l" "$ROOT/etc/calamares/modules/users.conf" || echo "$l"; done)"
+none "the installer insists on a password" "$(for l in 'allowWeakPasswords: false' 'allowWeakPasswordsDefault: true' '    minLength: 8'; do grep -qx "$l" "$ROOT/etc/calamares/modules/users.conf" || echo "$l"; done; grep -n pwquality "$ROOT/etc/calamares/modules/users.conf")"
 has "the window frames are there" usr/share/aurorae/themes/VatayanaDark/decoration.svg
 has "the taskbar style is there" usr/share/plasma/desktoptheme/vatayana/widgets/panel-background.svg
 none "Firefox has Vatayana's picture" "$(grep -qx Icon=firefox "$ROOT/usr/share/applications/firefox_firefox.desktop" 2>/dev/null || echo "not in its entry")"

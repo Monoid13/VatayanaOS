@@ -114,7 +114,8 @@ fi
 # Ubuntu's copy of the installer reads this setting the wrong way round: with "false" it only warns, and lets someone
 # finish without any password. If they put that right one day, "true" asks for a good password just the same.
 users=/etc/calamares/modules/users.conf
-sed -i 's/^allowWeakPasswordsDefault: false$/allowWeakPasswordsDefault: true/; s/^\( *\)- badwords=linux$/&\n\1- dictcheck=0/' "$users"      # a word with digits is fine
+# The one rule is 8 characters. The other checker's "too weak" doesn't say what's wrong, and would stop people now.
+sed -i 's/^allowWeakPasswordsDefault: false$/allowWeakPasswordsDefault: true/; /^    libpwquality:$/,/^[^ ]/{/^ /d}' "$users"
 
 echo "-- Plain names for the everyday apps"
 /usr/libexec/vatayana/plain-names install
