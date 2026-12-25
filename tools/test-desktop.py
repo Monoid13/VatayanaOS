@@ -78,6 +78,9 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
     if suffix == "network":
         assert window.job.wait(5000)
         app.processEvents()
+        for works in (True, "sign-in", False):          # only a sign-in page gets its button
+            window.show_result(((works, "ok", ""), []))
+            assert window.sign_in.isVisible() == (works == "sign-in")
     if suffix in ("onedrive", "network", "local-office"):
         start = len(window.findChildren(QWidget))
         for _ in range(12):

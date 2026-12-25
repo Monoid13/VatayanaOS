@@ -35,6 +35,8 @@ printer-driver-all hplip
 earlyoom
 # Fits more into the memory by compressing it. The installer's swap file is only 512 MB
 systemd-zram-generator
+# Notices when a hotel's Wi-Fi wants you to sign in on a page first
+network-manager-config-connectivity-ubuntu
 # OneDrive in Files
 rclone fuse3
 # Fingerprint readers

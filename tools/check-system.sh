@@ -75,6 +75,11 @@ shell=usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
 grep -q vatayana "$ROOT/$shell/LockScreen.qml" && [ -e "$ROOT/$shell/LockScreen.kde.qml" ] && grep -q "^/$shell/LockScreen.qml$" "$ROOT/var/lib/dpkg/diversions"; check "the lock screen is Vatayana's, and stays so after updates" $?
 none "nothing from the older KDE is still used" "$(grep -rlE 'PyQt5|QtGraphicalEffects|k(read|write)config5|systemsettings5|import org\.kde\.[a-z.]* 2\.[0-9]' "$ROOT"/usr/bin/vatayana-* "$ROOT/usr/share/vatayana" "$ROOT"/usr/share/plasma/plasmoids/org.vatayana.* "$ROOT/usr/share/sddm/themes/vatayana" "$ROOT/$shell")"
 none "every language is there" "$(for l in zh_CN es fr de; do [ -e "$ROOT/usr/share/locale/$l/LC_MESSAGES/vatayana.mo" ] || echo "$l"; done)"
+grep -qsx 'uri=http://connectivity-check.ubuntu.com/' "$ROOT"/usr/lib/NetworkManager/conf.d/*.conf && grep -qs '^\[Event/CaptivePortal\]$' "$ROOT/usr/share/knotifications6/networkmanagement.notifyrc"; check "sign-in pages of public Wi-Fi are noticed" $?
+grep -q '^\[Event/LimitedConnectivity\]$' "$ROOT/usr/share/knotifications6/networkmanagement.notifyrc" && grep -q '^\[Event/LimitedConnectivity\]$' "$ROOT/etc/xdg/networkmanagement.notifyrc"; check "a limited connection doesn't nag" $?
+[ "$(stat -c '%a %u' "$ROOT/usr/lib/recovery-mode/options/vatayana-password")" = "755 0" ] && [ -x "$ROOT/usr/lib/recovery-mode/recovery-menu" ] && [ -x "$ROOT/usr/bin/whiptail" ] &&
+    LC_ALL=C grep -qa -- 'read new token from stdin' "$ROOT/usr/bin/passwd"; check "a forgotten password can be changed from the recovery menu" $?
+! grep -qsE '^ *GRUB_DISABLE_RECOVERY=.?true' "$ROOT/etc/default/grub" "$ROOT"/etc/default/grub.d/*.cfg; check "the start-up menu offers the recovery menu" $?
 has "Windows beside Vatayana is noticed" etc/systemd/system/multi-user.target.wants/vatayana-windows-beside.service
 [ "$(readlink "$ROOT/usr/sbin/ntfsresize")" = ../libexec/vatayana/ntfsresize ] && [ -x "$ROOT/usr/sbin/ntfsresize.real" ]; check "a sleeping Windows is never made smaller" $?
 grep -q '^ntfs_drivers=ntfs$' "$ROOT/etc/udisks2/mount_options.conf"; check "a sleeping Windows is only opened to read" $?

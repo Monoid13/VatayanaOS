@@ -1,11 +1,20 @@
-"""Run with python3 tools/test-everyday.py. Plain app names, what a Windows installer leads to, and the password boxes."""
+"""Run with python3 tools/test-everyday.py. Plain app names, what a Windows installer leads to, the password boxes,
+sign-in pages of public Wi-Fi, and a forgotten password."""
+import contextlib
 import os
 import re
+import shutil
+import socket
+import ssl
 import subprocess
+import sys
 import tempfile
+import threading
+import types
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 OVERLAY = ROOT / "overlay"
@@ -137,6 +146,251 @@ class DeletedAccounts(unittest.TestCase):
     def test_userdel_can_run_it(self):
         """If not, userdel would say that the account couldn't be deleted."""
         self.assertTrue(os.access(OVERLAY / "etc/shadow-maint/userdel-post.d/vatayana-pin", os.X_OK))
+
+class PublicWifi(unittest.TestCase):
+    """The Network app, with a pretend nmcli and pretend websites. It needs no Qt for this."""
+
+    @classmethod
+    def setUpClass(cls):
+        def pretend(name, **has):
+            module = types.ModuleType(name)
+            module.__dict__.update(has, __getattr__=lambda what: type(what, (), {}))
+            return module
+        qt = {name: pretend(name) for name in ("PyQt6", "PyQt6.QtGui", "PyQt6.QtWidgets", "vatayana_ui")}
+        qt["PyQt6.QtCore"] = pretend("PyQt6.QtCore", pyqtSignal=lambda *_: None)
+        cls.app = types.ModuleType("network")
+        path = list(sys.path)
+        with patch.dict(sys.modules, qt):
+            exec(compile((OVERLAY / "usr/bin/vatayana-network").read_text(), "vatayana-network", "exec"), cls.app.__dict__)
+        sys.path[:] = path
+
+    def diagnose(self, connectivity="full", site="", numbers="", looked="b false"):
+        def ask(*command, **_):
+            if command[0] == "busctl":
+                return looked
+            return connectivity if command[-2:] == ("connectivity", "check") else "enabled"
+        with patch.multiple(self.app, ask=ask, opens_a_site=lambda: site, answers=lambda *_: numbers,
+                            connections=lambda: [("Wi-Fi", "wlan0", {"address": "10.0.0.2"})]):
+            return self.app.diagnose()
+
+    def test_what_it_says(self):
+        self.assertEqual(self.diagnose("portal", "real")[0], "sign-in")
+        self.assertEqual(self.diagnose("full", "other")[0], "sign-in")          # also when nobody checks for sign-in pages
+        self.assertEqual(self.diagnose("limited", "other", looked="b true")[0], "sign-in")
+        # Ubuntu's page came through: a filter or a wrong name lookup answers, and there's no page to sign in on.
+        self.assertIn("website names", self.diagnose("full", "other", "real", "b true")[1])
+        self.assertIn("can't reach the internet", self.diagnose("full", "other", "other", "b true")[1])
+        self.assertEqual(self.diagnose("limited", "real")[:2], (True, "Your internet is working."))
+        self.assertIn("website names", self.diagnose("full", "", "real")[1])
+        for numbers in ("", "other"):
+            self.assertIn("can't reach the internet", self.diagnose("full", "", numbers)[1])
+
+    def test_the_page_is_not_https(self):
+        """Or the network couldn't put its own page in its place."""
+        self.assertEqual(self.app.SIGN_IN, "http://connectivity-check.ubuntu.com/")
+
+    @contextlib.contextmanager
+    def website(self, answer):
+        """Everything on port 443 ends up at a server here."""
+        with socket.create_server(("127.0.0.1", 0)) as server:
+            def serve():
+                while True:
+                    try:
+                        line = server.accept()[0]
+                    except OSError:
+                        return
+                    with contextlib.suppress(OSError), line:
+                        answer(line)
+            threading.Thread(target=serve, daemon=True).start()
+            real = socket.create_connection
+            with patch.object(socket, "create_connection", lambda _where, timeout: real(server.getsockname(), timeout)):
+                yield
+            server.shutdown(socket.SHUT_RDWR)
+
+    @unittest.skipUnless(shutil.which("openssl"), "needs openssl")
+    def test_only_the_real_website_counts(self):
+        with tempfile.TemporaryDirectory() as top:
+            def certificate(name, *more):
+                subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", f"{top}/{name}.key", "-out", f"{top}/{name}.pem",
+                                "-subj", "/CN=ubuntu.com", "-addext", "subjectAltName=DNS:ubuntu.com", *more], check=True, capture_output=True)
+                here = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                here.load_cert_chain(f"{top}/{name}.pem", f"{top}/{name}.key")
+                return lambda line: here.wrap_socket(line, server_side=True).close()
+            good, fake = certificate("good"), certificate("fake")
+            trust = ssl.create_default_context
+            with patch.object(ssl, "create_default_context", lambda: trust(cafile=f"{top}/good.pem")):
+                for answer, name, wanted in ((good, "ubuntu.com", "real"), (good, "wikipedia.org", "other"), (fake, "ubuntu.com", "other"),
+                                             (lambda line: line.recv(9), "ubuntu.com", "")):
+                    with self.website(answer):
+                        self.assertEqual(self.app.answers("192.0.2.1", name), wanted)
+        with patch.object(socket, "create_connection", side_effect=OSError):
+            self.assertEqual(self.app.answers("192.0.2.1", "ubuntu.com"), "")
+
+    def test_a_wrong_clock_is_not_a_sign_in_page(self):
+        problem = ssl.SSLCertVerificationError(1, "expired")
+        for code, wanted in ((9, "real"), (10, "real"), (18, "other"), (62, "other")):
+            problem.verify_code = code
+            with patch.object(socket, "create_connection"), patch.object(ssl, "create_default_context") as context:
+                context.return_value.wrap_socket.side_effect = problem
+                self.assertEqual(self.app.answers("192.0.2.1", "ubuntu.com"), wanted)
+
+    def test_who_answers_for_the_names(self):
+        def found(name, *_args, **_more):
+            return [(socket.AF_INET, 1, 6, "", (name, 443))]
+        for said, wanted in (({"ubuntu.com": "real", "wikipedia.org": "other"}, "real"), ({"ubuntu.com": "other", "wikipedia.org": ""}, "other"),
+                             ({"ubuntu.com": "", "wikipedia.org": ""}, "")):
+            with patch.object(socket, "getaddrinfo", found), patch.object(self.app, "answers", lambda address, _name, said=said: said[address]):
+                self.assertEqual(self.app.opens_a_site(), wanted)
+
+    def test_an_update_rereads_the_settings(self):
+        """Never by starting NetworkManager again, which would cut the connection."""
+        text = (OVERLAY / "usr/libexec/vatayana/after-update").read_text()
+        self.assertNotRegex(text, r"systemctl [a-z-]*restart|(systemctl|service).*NetworkManager|nmcli networking")
+        for there, answer, wanted in (("old", 0, "general reload conf\n"), ("old", 1, "general reload conf\n"), ("", 0, "")):
+            with tempfile.TemporaryDirectory() as top:
+                Path(top, "packages").write_text("network-manager-config-connectivity-ubuntu  # why\n")
+                for name, does in (("dpkg-query", "[ -n '%s' ] || echo installed" % there), ("dpkg", ":"), ("apt-get", ":"),
+                                   ("nmcli", f'echo "$*" >> {top}/log; exit {answer}')):
+                    Path(top, name).write_text(f"#!/bin/sh\n{does}\n")
+                    Path(top, name).chmod(0o755)
+                Path(top, "log").touch()
+                part = text.split("/usr/libexec/vatayana/switch-on")[0].replace("PATH=/usr/sbin", f"PATH={top}:/usr/sbin")
+                part = part.replace("/usr/share/vatayana/packages", f"{top}/packages") + "\nexit $failed\n"
+                self.assertEqual(subprocess.run(["sh", "-c", part]).returncode, 0)
+                self.assertEqual(Path(top, "log").read_text(), wanted)
+
+    def test_a_limited_connection_is_no_news(self):
+        text = (OVERLAY / "etc/xdg/networkmanagement.notifyrc").read_text()
+        self.assertIn("[Event/LimitedConnectivity]\nAction=None\n", text)
+        self.assertNotIn("[Event/CaptivePortal]", text)
+
+
+class ForgottenPassword(unittest.TestCase):
+    """The line in the recovery menu, with a pretend whiptail and passwd, and pretend accounts."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.top = top = Path(folder.name)
+        (top / "etc").mkdir()
+        (top / "l10n.sh").write_text("")
+        self.people("ann:x:1000:1000:Ann:/home/ann:/bin/bash", "bo x:x:1001:1001::/h:/bin/sh", "-rf:x:1002:1002::/h:/bin/sh",
+                    "a\\nb:x:1003:1003::/h:/bin/sh", "jörg:x:1004:1004::/h:/bin/sh", "service:x:1005:1005::/:/usr/sbin/nologin")
+        self.shadow("*")
+        # Each window takes the next line of "answers": "cancel", or what was chosen or typed.
+        self.program("whiptail", 'printf "%s\\n" "$*" >> TOP/shown\nanswer=$(head -n 1 TOP/answers); sed -i 1d TOP/answers\n'
+                                 '[ "$answer" != cancel ] || exit 1\ncase "$*" in *--menu*|*--passwordbox*) printf %s "$answer" >&2 ;; esac')
+        self.program("passwd", 'read -r new; printf "%s|" "$@" "$new" >> TOP/log\n'
+                               'if [ -e TOP/refuse ]; then exit 0; fi\nfor name; do :; done\n'       # the real one can say 0 too
+                               'NAME=$name awk -F: -v OFS=: \'$1 == ENVIRON["NAME"] { $2 = "new" } 1\' TOP/etc/shadow > TOP/s; cat TOP/s > TOP/etc/shadow')
+        for name in ("systemctl", "sync", "sleep", "clear"):
+            self.program(name, f'[ {name} != systemctl ] || echo "$*" >> TOP/log')
+        text = (OVERLAY / "usr/lib/recovery-mode/options/vatayana-password").read_text()
+        for old, new in (("PATH=/usr/sbin", f"PATH={top}:/usr/sbin"), ("/lib/recovery-mode/l10n.sh", f"{top}/l10n.sh"),
+                         ("/etc/shadow", f"{top}/etc/shadow"), ("/etc/passwd", f"{top}/etc/passwd"), ("/etc/.vatayana", f"{top}/etc/.vatayana")):
+            self.assertIn(old, text)
+            text = text.replace(old, new)
+        self.script = top / "option"
+        self.script.write_text(text)
+
+    def program(self, name, does):
+        (self.top / name).write_text("#!/bin/sh\n" + does.replace("TOP", str(self.top)) + "\n")
+        (self.top / name).chmod(0o755)
+
+    def people(self, *lines):
+        self.names = [x.split(":")[0] for x in lines]
+        (self.top / "etc/passwd").write_text("\n".join(("root:x:0:0:root:/root:/bin/bash", "nobody:x:65534:65534::/:/bin/sh", *lines)) + "\n")
+
+    def shadow(self, root):
+        (self.top / "etc/shadow").write_text("".join(f"{n}:{p}:20000:0:99999:7:::\n" for n, p in [("root", root), *((n, "old") for n in self.names)]))
+
+    def run_it(self, *answers, arguments=(), **more):
+        for name in ("log", "shown"):
+            (self.top / name).write_text("")
+        (self.top / "answers").write_text("".join(f"{a}\n" for a in answers))
+        done = subprocess.run(["sh", self.script, *arguments], capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL,
+                              env={"PATH": os.environ["PATH"], "LANG": "C.UTF-8", **more})
+        self.assertEqual(sorted(p.name for p in (self.top / "etc").iterdir()), ["passwd", "shadow"])
+        return done.returncode, (self.top / "log").read_text(), (self.top / "shown").read_text()
+
+    def changed(self):
+        return [x.split(":")[0] for x in (self.top / "etc/shadow").read_text().splitlines() if x.split(":")[1] == "new"]
+
+    def test_the_menu_can_ask_about_it(self):
+        self.assertTrue(os.access(OVERLAY / "usr/lib/recovery-mode/options/vatayana-password", os.X_OK))
+        done = subprocess.run(["sh", self.script, "test"], capture_output=True, text=True, env={"PATH": os.environ["PATH"]})
+        self.assertEqual((done.returncode, done.stdout), (0, "Set a new sign-in password\n"))
+        self.assertTrue(done.stdout.isascii())
+        self.assertEqual(self.run_it(arguments=("test", "mode")), (0, "", ""))         # 0: the menu makes the disk writable first
+
+    def test_it_opens_nothing_that_was_closed(self):
+        for root, code in (("*", 0), ("!", 0), ("!$y$abc", 0), ("", 0), ("$y$abc", 1)):
+            self.shadow(root)
+            self.assertEqual(self.run_it("cancel", arguments=("test",))[0], code, root)
+            self.assertEqual(self.run_it("cancel")[0], code, root)
+
+    def test_a_new_password(self):
+        for number, name in enumerate(self.names[:-1], 1):
+            self.shadow("*")
+            code, log, shown = self.run_it(number, "a $x\\n%s", "a $x\\n%s", "cancel")
+            self.assertEqual((code, log), (0, f"--stdin|--|{name}|a $x\\n%s|"), name)
+            self.assertEqual(self.changed(), [name])
+            self.assertNotIn("$x", shown)
+            self.assertNotIn("service", shown)
+            self.assertIn("j??rg", shown)
+        self.assertTrue(self.run_it(1, "a", "a", "")[1].endswith("|reboot\n"))
+
+    def test_stopping_changes_nothing(self):
+        for answers in (("cancel",), (1, "cancel"), (1, "a", "cancel"), (1, "a", "b", "cancel"), (1, "", "", "cancel"), ("",), (99,)):
+            self.assertEqual(self.run_it(*answers)[:2], (0, ""), answers)
+        self.assertEqual(self.changed(), [])
+        self.assertEqual(self.run_it(1, "a", "b", "", "c", "c", "cancel")[1], "--stdin|--|ann|c|")
+
+    def test_a_refused_password(self):
+        (self.top / "refuse").touch()
+        code, _log, shown = self.run_it(1, "a", "a", "cancel")
+        self.assertEqual(code, 0)
+        self.assertIn("The password wasn't changed", shown)
+        self.assertNotIn("The password is changed", shown)
+
+    def test_no_accounts(self):
+        self.people("service:x:1005:1005::/:/usr/sbin/nologin", "far:x:60001:60001::/:/bin/sh")
+        code, log, shown = self.run_it("")
+        self.assertEqual((code, log), (0, ""))
+        self.assertIn("There are no accounts", shown)
+
+    def test_a_disk_that_cant_be_written(self):
+        self.program("mktemp", "exit 1")
+        code, log, shown = self.run_it("")
+        self.assertEqual((code, log), (0, ""))
+        self.assertIn("nothing was changed", shown)
+
+    def test_a_full_disk(self):
+        """It still takes an empty file."""
+        self.program("mktemp", "echo /dev/full")
+        self.program("rm", ":")
+        code, log, shown = self.run_it("")
+        self.assertEqual((code, log), (0, ""))
+        self.assertIn("nothing was changed", shown)
+
+    def test_a_locked_account_asks_first(self):
+        for lock in ("!", "!$y$abc", "*"):
+            text = f"root:*:20000::::::\nann:{lock}:20000::::::\n"
+            (self.top / "etc/shadow").write_text(text)
+            code, log, shown = self.run_it(1, "cancel")
+            self.assertEqual((code, log), (0, ""))
+            self.assertIn("--defaultno", shown)
+            self.assertEqual((self.top / "etc/shadow").read_text(), text)
+            self.run_it(1, "", "a", "a", "cancel")
+            self.assertEqual(self.changed(), ["ann"])
+        self.shadow("*")
+        self.assertNotIn("--defaultno", self.run_it(1, "cancel")[2])
+
+    def test_other_letters_only_where_they_can_be_shown(self):
+        self.program("gettext", 'printf %s "$LANGUAGE|$LANG"')
+        for said, wanted in (({"LANG": "de_DE.UTF-8"}, "|de_DE.UTF-8"), ({"LANG": "zh_CN.UTF-8"}, "en|C.UTF-8"),
+                             ({"LANG": "en_GB.UTF-8", "LANGUAGE": "zh_CN:en"}, "en|C.UTF-8"), ({"LANG": "fr_FR.UTF-8", "LANGUAGE": "fr:en"}, "fr:en|fr_FR.UTF-8")):
+            self.assertIn(wanted, self.run_it("cancel", **said)[2])
 
 
 if __name__ == "__main__":
