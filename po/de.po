@@ -3363,3 +3363,21 @@ msgstr "Die Taskleiste konnte nicht geändert werden. Melden Sie sich ab und wie
 
 msgid "The text couldn't be read, because something went wrong: {problem}"
 msgstr "Der Text konnte nicht gelesen werden, weil etwas schiefgegangen ist: {problem}"
+
+msgid "Taskbar"
+msgstr "Taskleiste"
+
+msgid "Start it again"
+msgstr "Wieder starten"
+
+msgid "The taskbar and the desktop stopped working. Your open programs are still there."
+msgstr "Die Taskleiste und der Desktop funktionieren nicht mehr. Ihre offenen Programme sind noch da."
+
+msgid "Open again"
+msgstr "Wieder öffnen"
+
+msgid "{program} closed unexpectedly"
+msgstr "{program} wurde unerwartet geschlossen"
+
+msgid "What happened is noted on this computer. Nothing was sent to anyone."
+msgstr "Was passiert ist, wurde auf diesem Computer festgehalten. Es wurde nichts an andere gesendet."

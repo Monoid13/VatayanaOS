@@ -56,6 +56,16 @@ grep -q "^ExecStart=$notifier " "$kdes" && [ -x "$ROOT$notifier" ] && grep -q '^
     grep -qx 'ExecStart=/usr/libexec/vatayana/tell-updates' "$ROOT/usr/lib/systemd/user/vatayana-tell-updates.service" && [ -x "$ROOT/usr/libexec/vatayana/tell-updates" ] &&
     grep -q 'exec vatayana-updates$' "$ROOT/usr/libexec/vatayana/tell-updates" && [ -x "$ROOT/usr/bin/vatayana-updates" ] && [ -x "$ROOT/usr/bin/notify-send" ] &&
     [ -x "$ROOT/usr/bin/kreadconfig6" ]; check "news of updates still shows, and opens Updates" $?
+# Without this, the taskbar can crash while it starts. The file says when it can go.
+env=$ROOT/etc/xdg/plasma-workspace/env/vatayana-qml.sh
+grep -qx 'export QV4_GC_TIMELIMIT=10000' "$env" && grep -q '^GreeterEnvironment=.*,QV4_GC_TIMELIMIT=10000$' "$ROOT/etc/sddm.conf.d/zz-vatayana.conf" &&
+    grep -qxF '. /etc/xdg/plasma-workspace/env/vatayana-qml.sh' "$ROOT/usr/libexec/vatayana/sign-in-screen" && LC_ALL=C grep -qa QV4_GC_TIMELIMIT "$lib/libQt6Qml.so.6"; check "the taskbar can't crash on a slow start" $?
+unit=drkonqi-coredump-launcher@.service
+grep -qx 'ExecStart=/usr/libexec/vatayana/closed-unexpectedly' "$units/$unit.d/50-vatayana.conf" && grep -q '^ExecStart=.*/drkonqi-coredump-launcher$' "$units/$unit" &&
+    [ -x "$ROOT/usr/libexec/vatayana/closed-unexpectedly" ] && [ -x "$ROOT/usr/bin/notify-send" ] && [ -x "$ROOT/usr/bin/kdialog" ] && [ -x "$ROOT/usr/bin/gio" ] && [ -x "$ROOT/usr/bin/drkonqi-coredump-gui" ] &&
+    [ -e "$units/drkonqi-coredump-pickup.service" ] && [ -e "$units/drkonqi-coredump-pickup.service.d/50-vatayana.conf" ]; check "a program that closed unexpectedly is told calmly" $?
+grep -qx 'hideApportNotifier=true' "$ROOT/etc/xdg/notificationhelper" && LC_ALL=C grep -qa Apport "$lib/qt6/plugins/kf6/kded/kded_notificationhelper.so"; check "and only once" $?
+none "nothing about crashes is sent by itself" "$(ls -d "$ROOT/var/lib/apport/autoreport" 2>/dev/null; grep -rsi '^Sentry=true' "$ROOT/etc/xdg/drkonqirc" "$ROOT/etc/skel/.config/drkonqirc")"
 for f in apt-daily-upgrade.service.d/50-vatayana.conf:system vatayana-app-updates.service:apps vatayana-update.service:vatayana; do
     grep -q "^ExecStartPost=-/usr/libexec/vatayana/update-everything fixed ${f#*:}$" "$ROOT/usr/lib/systemd/system/${f%:*}"; check "an update that works later is noticed (${f#*:})" $?; done
 # The last file by name wins.

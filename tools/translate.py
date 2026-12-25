@@ -118,7 +118,8 @@ def all_words():
         found += python_words(OVERLAY / f"usr/bin/vatayana-{app}")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_calculator.py")
-    found += python_words(OVERLAY / "usr/libexec/vatayana/before-install")
+    for helper in ("before-install", "closed-unexpectedly"):
+        found += python_words(OVERLAY / f"usr/libexec/vatayana/{helper}")
     for script in ("office", "run-exe", "open-link"):
         found += re.findall(r'\$\((?:t|about) "([^"]+)"\)', (OVERLAY / f"usr/bin/vatayana-{script}").read_text())
     found += re.findall(r'\$\(t "([^"]+)"\)', (OVERLAY / "usr/libexec/vatayana/tell-updates").read_text())

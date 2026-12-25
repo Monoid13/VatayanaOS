@@ -107,6 +107,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - KDE can only use keys that Qt has a name for. The Copilot key had none until `vatayana-copilot.sh` made F13 to F24 ordinary keys, and `/etc/xkb` took away what F23 means with Windows and Shift held. A mistake in `/etc/xkb/rules/evdev` leaves everyone without a keyboard, also on the sign-in screen. The kernel itself switches Wi-Fi and Bluetooth off for their keys, so binding them would switch twice.
 - To give an app its first shortcut, ask KDE about an empty action of its first (`doRegister`, then `unRegister`), as `introduce` in `vatayana_typing.py` does. Registering `_launch` itself hides what the app's file says, and the key does nothing until the next sign-in.
 - A taught key is a rule in `/etc/udev/hwdb.d`. The desktop asks only once which keys a keyboard has, so a new kind of key works after signing out and in.
+- Qt 6.10.2 can crash the taskbar on a slow computer while it cleans up memory. `vatayana-qml.sh` prevents it with `QV4_GC_TIMELIMIT=10000`. The often recommended `0` crashes in another place.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 
