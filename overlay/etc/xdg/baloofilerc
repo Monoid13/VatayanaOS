@@ -1,4 +1,10 @@
-# Search also finds words inside documents, as Windows does. Kubuntu only looks at names. KDE does this work when the
-# computer is idle, and never on battery.
+# Search also finds words inside documents, as Windows does. Ubuntu switches this off, and Kubuntu only looks at names.
+# The indexer gives way to everything else, and doesn't open documents on battery.
+[Basic Settings]
+Indexing-Enabled=true
+
+# Never open what's in OneDrive, because that would download all of it. What's in a locked folder must not be written down
+# outside of it. KDE leaves both out by itself only if they're there before the indexer starts.
 [General]
 only basic indexing=false
+exclude folders[$e]=$HOME/OneDrive/,$HOME/Vaults/,$HOME/snap/

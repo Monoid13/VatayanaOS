@@ -45,6 +45,8 @@ grep -q -- ' -P /usr/libexec/vatayana/memory-full ' "$ROOT/etc/default/earlyoom"
 grep -qx 'minimumSpace=2048' "$ROOT/etc/xdg/freespacenotifierrc" && LC_ALL=C grep -qa kcfg_minimumSpace "$lib/qt6/plugins/kf6/kded/freespacenotifier.so" && [ -x "$ROOT/usr/libexec/vatayana/disk-full" ] && [ -e "$units/vatayana-disk-full.service" ]; check "a full disk is noticed in time" $?
 snap=$ROOT/usr/share/kwin/scripts/vatayana-snap
 grep -q '^vatayana-snapEnabled=true$' "$ROOT/etc/xdg/kwinrc" && [ -e "$snap/metadata.json" ] && [ -e "$snap/contents/ui/main.qml" ] && [ -e "$snap/contents/ui/Panel.qml" ] && [ -e "$snap/contents/ui/snap.js" ] && [ "$(cat "$ROOT"/usr/share/vatayana/lighter/*/kwinrc | grep -c '^vatayana-snapEnabled=false$')" = 2 ]; check "the free side offers the other windows after snapping" $?
+indexer=$ROOT/etc/xdg/baloofilerc
+grep -qx 'Indexing-Enabled=true' "$indexer" && grep -qx 'only basic indexing=false' "$indexer" && grep -qF 'exclude folders[$e]=$HOME/OneDrive/,$HOME/Vaults/,' "$indexer" && [ -x "$lib/libexec/kf6/baloo_file_extractor" ]; check "search finds words in documents, but leaves OneDrive and locked folders alone" $?
 has "clicking an e-mail address leads somewhere" usr/bin/vatayana-email
 grep -q '^x-scheme-handler/mailto=thunderbird_thunderbird.desktop;.*vatayana-email.desktop;$' "$ROOT/etc/xdg/mimeapps.list"; check "an e-mail address opens a mail program, or asks" $?
 [ -e "$ROOT/etc/fonts/conf.d/30-vatayana-aptos.conf" ] && [ -e "$ROOT/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf" ]; check "Office's font Aptos has a stand-in" $?
