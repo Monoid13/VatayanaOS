@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Calculator
-Comment=Sums, graphs, dates, units and currencies
+Comment=Sums, equations, graphs, dates, units and currencies
 Exec=vatayana-calculator
 Icon=accessories-calculator
 Categories=Utility;Calculator;
-Keywords=calc;calculator;KCalc;scientific;programmer;graph;converter;convert;currency;units;hex;binary;percent;Rechner;Taschenrechner;umrechnen;Währung;Einheiten;calculadora;convertir;moneda;divisas;unidades;calculatrice;devise;monnaie;unités;计算器;换算;汇率;货币;单位;
+Keywords=calc;calculator;algebra;equation;matrix;integral;derivative;statistics;KCalc;scientific;programmer;graph;converter;convert;currency;units;hex;binary;percent;Rechner;Taschenrechner;umrechnen;Währung;Einheiten;calculadora;convertir;moneda;divisas;unidades;calculatrice;devise;monnaie;unités;计算器;换算;汇率;货币;单位;
 X-KDE-Shortcuts=Calculator

@@ -116,6 +116,7 @@ has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
 has "the Welcome app is there" usr/bin/vatayana-welcome
 [ -x "$ROOT/usr/bin/vatayana-calculator" ] && [ -e "$ROOT/usr/share/vatayana/vatayana_calculator.py" ] && grep -q '^X-KDE-Shortcuts=Calculator$' "$ROOT/usr/share/applications/vatayana-calculator.desktop"; check "the calculator is there, also for the calculator key" $?
+[ "$(chroot "$ROOT" sh -c 'echo "{\"text\": \"x² = 9\", \"style\": [\".\", \",\", 4]}" | setpriv --reuid=65534 --regid=65534 --clear-groups /usr/libexec/vatayana/algebra' 2> /dev/null | grep -c '"text": "x = \(3\|\\u22123\)"')" = 2 ]; check "the calculator can solve an equation" $?
 none "there's one calculator in the Start menu" "$(grep -l '^Categories=.*Calculator;' "$ROOT"/usr/share/applications/*.desktop | grep -v '/vatayana-calculator.desktop$' | while read -r f; do
     grep -qs '^NoDisplay=true' "$ROOT/usr/local/share/applications/${f##*/}" "$f" || echo "$f"; done)"
 none "the apps' shared Python is ready to use" "$(for f in "$ROOT"/usr/share/vatayana/*.py; do ls "$ROOT/usr/share/vatayana/__pycache__/$(basename "$f" .py)".cpython-*.pyc > /dev/null 2>&1 || basename "$f"; done)"

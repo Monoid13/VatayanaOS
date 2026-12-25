@@ -1,0 +1,37 @@
+#!/usr/bin/python3 -I
+"""Works out what's typed in the calculator's Algebra, for as long as its window is open: a question a line, then its answers.
+
+It's a program of its own, so the window stays quick, and a question that takes too long can be stopped.
+"""
+import json
+import resource
+import sys
+
+sys.path.insert(0, "/usr/share/vatayana")
+resource.setrlimit(resource.RLIMIT_AS, (3 * 2 ** 30, 3 * 2 ** 30))         # a huge number can't fill the memory
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+
+def tell(**what):
+    print(json.dumps(what), flush=True)
+
+
+try:
+    import vatayana_algebra as algebra
+except ImportError:
+    tell(missing=True)
+    sys.exit(1)
+tell(ready=True)
+for line in sys.stdin:
+    question = json.loads(line)
+    try:
+        for card in algebra.answers(question["text"], algebra.sums.Style(*question["style"])):
+            tell(card=card)
+        tell(done=True)
+    except algebra.Problem as problem:
+        tell(problem=problem.what, facts=problem.facts, unfinished=problem.unfinished)
+    except (MemoryError, RecursionError):
+        tell(problem="This is too long", facts={}, unfinished=False)
+    except Exception as problem:            # SymPy has many kinds of its own; one odd question mustn't end this
+        print(f"{type(problem).__name__}: {problem}", file=sys.stderr)
+        tell(problem="No answer was found for this", facts={}, unfinished=False)
