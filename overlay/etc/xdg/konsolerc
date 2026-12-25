@@ -1,0 +1,16 @@
+# The Terminal, as calm as Windows' own: tabs on top, no rows of buttons
+[Desktop Entry]
+DefaultProfile=Vatayana.profile
+
+[KonsoleWindow]
+ShowMenuBarByDefault=false
+UseSingleInstance=false
+
+[TabBar]
+CloseTabOnMiddleMouseButton=true
+CloseTabButton=OnEachTab
+NewTabButton=false
+TabBarPosition=Top
+TabBarVisibility=AlwaysShowTabBar
+TabBarUseUserStyleSheet=true
+TabBarUserStyleSheetFile=file:///usr/share/konsole/vatayana-tabs.css

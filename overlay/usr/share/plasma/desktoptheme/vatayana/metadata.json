@@ -6,12 +6,12 @@
             }
         ],
         "Category": "",
-        "Description": "Frosted taskbar and rounded pop-ups",
+        "Description": "A golden world on the taskbar, and rounded pop-ups with a golden edge",
         "EnabledByDefault": true,
         "Id": "vatayana",
         "License": "LGPL",
         "Name": "Vatayana",
-        "Version": "1.0"
+        "Version": "1.1"
     },
     "X-Plasma-API": "5.0"
 }

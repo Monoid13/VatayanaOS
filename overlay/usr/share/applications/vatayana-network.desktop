@@ -2,7 +2,7 @@
 Type=Application
 Name=Network
 Comment=Your connection, and help when the internet isn't working
-Exec=vatayana-network
+Exec=systemsettings vatayana_network
 Icon=vatayana-network
 Categories=Network;
 Keywords=wifi;wi-fi;internet;ip;address;ipconfig;ethernet;hotspot;troubleshoot;connection;troubleshooter;

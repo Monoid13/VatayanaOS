@@ -3444,3 +3444,51 @@ msgstr "打开磁盘空间"
 
 msgid "The disk is nearly full"
 msgstr "磁盘快满了"
+
+msgid "Moving water: the sea on your\ndesktop has waves. It keeps\nstill on battery."
+msgstr "流动的海水：桌面上的\n大海会有波浪。\n使用电池时静止不动。"
+
+msgid "Waves:"
+msgstr "波浪："
+
+msgid "Calm"
+msgstr "平静"
+
+msgid "Normal"
+msgstr "普通"
+
+msgid "Lively"
+msgstr "活泼"
+
+msgid "Still"
+msgstr "静止"
+
+msgid "Also move on battery"
+msgstr "使用电池时也流动"
+
+msgid "Graphics effects"
+msgstr "图形效果"
+
+msgid "Moving water, animations and see-through menus"
+msgstr "流动的海水、动画和半透明菜单"
+
+msgid "Switch these off if the computer feels slow, or to make the battery last longer."
+msgstr "如果电脑变慢，或想让电池更耐用，可以关闭这些效果。"
+
+msgid "Moving water on the desktop"
+msgstr "桌面上流动的海水"
+
+msgid "Also when running on battery"
+msgstr "使用电池时也开启"
+
+msgid "Without a graphics chip, or without animations, the water always keeps still."
+msgstr "没有显卡或关闭动画时，海水始终静止。"
+
+msgid "Animations: windows and menus open and close smoothly"
+msgstr "动画：窗口和菜单平滑地打开和关闭"
+
+msgid "See-through taskbar and menus"
+msgstr "半透明的任务栏和菜单"
+
+msgid "Couldn't show this page. Open {app} from the Start menu instead."
+msgstr "无法显示此页面。请从开始菜单打开{app}。"

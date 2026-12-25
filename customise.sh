@@ -74,6 +74,9 @@ sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf        # firewall on: noth
 # This service listens to the whole network for printers and has had serious
 # holes. Modern printers are found without it.
 systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.service
+# These only cost time at each start: a second copy of the system's diary, settings for sensors that nobody made,
+# and tidying up after disk checks that this system doesn't do.
+systemctl disable -q rsyslog.service lm-sensors.service e2scrub_reap.service && mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/quicker-start
 
 echo "-- Keeping it running and up to date"
 # Never close the desktop itself, only the app that's using the memory. memory-full then tells its owner.
@@ -111,6 +114,12 @@ if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa h
     echo "The installer's software page has changed: look at it again." >&2; exit 1
 fi
 
+# Ubuntu's copy of the installer reads this setting the wrong way round: with "false" it only warns, and lets someone
+# finish without any password. If they put that right one day, "true" asks for a good password just the same.
+users=/etc/calamares/modules/users.conf
+# The one rule is 8 characters. The other checker's "too weak" doesn't say what's wrong, and would stop people now.
+sed -i 's/^allowWeakPasswordsDefault: false$/allowWeakPasswordsDefault: true/; /^    libpwquality:$/,/^[^ ]/{/^ /d}' "$users"
+
 echo "-- Plain names for the everyday apps"
 /usr/libexec/vatayana/plain-names install
 
@@ -123,6 +132,12 @@ for file in /usr/share/kconf_update/*.upd; do
         printf '[%s]\ndone=%s\n\n' "$name" "$(sed -n 's/^Id=//p' "$file" | paste -sd,)"
     fi
 done > /etc/skel/.config/kconf_updaterc
+
+# Firefox comes with a picture of its own. This entry is found first and uses Vatayana's; it hides itself if Firefox is removed.
+firefox=/var/lib/snapd/desktop/applications/firefox_firefox.desktop
+if [ -e "$firefox" ]; then
+    sed 's|^Icon=.*default256.png$|Icon=firefox|; s|^Type=Application$|&\nTryExec=/snap/bin/firefox|' "$firefox" > /usr/share/applications/firefox_firefox.desktop
+fi
 
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana

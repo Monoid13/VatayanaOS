@@ -35,6 +35,22 @@ def save(file, group, key, value):
     subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--", value])
 
 
+def desktops(what):
+    """Asks KDE to do something for the desktop of each screen, called d there. Gives back what it printed, or nothing."""
+    return subprocess.run(["busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript",
+                           "s", "desktops().forEach(function (d) {" + what + "})"], capture_output=True, text=True).stdout
+
+
+def waves():
+    """Does the desktop show the sea that moves?"""
+    return "org.vatayana.sea" in desktops("print(d.wallpaperPlugin)")
+
+
+def use_waves(on):
+    desktops('d.wallpaperPlugin = "org.vatayana.sea";' if on else """d.wallpaperPlugin = "org.kde.image";
+        d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"]; d.writeConfig("Image", "file:///usr/share/wallpapers/Vatayana/");""")
+
+
 started = {}
 
 
@@ -77,6 +93,12 @@ def meanwhile(window, work):
     if job.problem:
         raise job.problem
     return job.result
+
+
+def end():
+    """The work is done and its window was closed long ago. Inside Settings, that may still be open."""
+    if not any(w.isVisible() for w in QApplication.topLevelWidgets()):
+        QApplication.quit()
 
 
 def only_one(window, name):

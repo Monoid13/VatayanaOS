@@ -153,6 +153,25 @@ class GoodTime(unittest.TestCase):
 
 
 class Shortcuts(unittest.TestCase):
+    def test_disc_mount_failure_only_releases_our_own_disc(self):
+        with tempfile.TemporaryDirectory() as top:
+            image = Path(top, "my disc.iso")
+            image.touch()
+            for program, script in {
+                "losetup": 'echo "$EXISTING"',
+                "udisksctl": 'echo "$1" >> "$LOG"; case "$1" in loop-setup) echo "Mapped image as /dev/loop2.";; mount) exit 1;; esac',
+                "udevadm": "exit 0", "findmnt": "exit 1", "ark": 'echo "$1"'
+            }.items():
+                Path(top, program).write_text("#!/bin/sh\n" + script + "\n")
+                Path(top, program).chmod(0o755)
+            for disc in ("/dev/loop1", ""):
+                log = Path(top, "calls")
+                log.write_text("")
+                result = subprocess.run(["sh", OVERLAY / "usr/bin/vatayana-open-disc", image], capture_output=True, text=True, check=True,
+                                        env={**os.environ, "PATH": f"{top}:{os.environ['PATH']}", "LOG": str(log), "EXISTING": disc})
+                self.assertEqual(result.stdout.strip(), str(image))
+                self.assertEqual(log.read_text().splitlines(), ["mount"] if disc else ["loop-setup", "mount", "loop-delete"])
+
     def open(self, name, text):
         with tempfile.TemporaryDirectory() as top:
             for program in ("kdialog", "xdg-open", "kwrite"):
@@ -166,6 +185,11 @@ class Shortcuts(unittest.TestCase):
         self.assertEqual(self.open("a.URL", "[InternetShortcut]\r\nURL=https://example.org/\r\n"), "xdg-open https://example.org/\n")
         self.assertTrue(self.open("a.url", "URL=file:///usr/bin/true\n").startswith("kwrite "))
         self.assertIn("only a shortcut", self.open("Report.LNK", "L\nURL=https://example.org/\n"))
+
+    def test_unicode_shortcuts(self):
+        page = "https://example.org/東京"
+        for encoding in ("utf-16", "utf-8-sig"):
+            self.assertEqual(self.open("news.url", f"URL={page}\r\n".encode(encoding)), f"xdg-open {page}\n")
 
     def test_files_that_only_windows_opens(self):
         for name, said in (("a.one", "onenote.com"), ("A B.CHM", "KchmViewer"), ("a.accdb", "Excel files"), ("a.MDB", "Excel files")):

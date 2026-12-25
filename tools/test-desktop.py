@@ -18,7 +18,7 @@ print(language, ui._("Updates"))
 
 for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office", "Window"),
                     ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("languages", "Languages"), ("updates", "Updates"),
-                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows"), ("calculator", "Calculator"), ("teach-key", "TeachKey")]:
+                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows"), ("calculator", "Calculator"), ("teach-key", "TeachKey"), ("graphics", "Graphics")]:
     module = runpy.run_path("/usr/bin/vatayana-" + suffix)
     if suffix == "network":
         # The desktop can be translated, but the states we parse must stay in English.

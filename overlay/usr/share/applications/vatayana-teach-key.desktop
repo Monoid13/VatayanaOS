@@ -2,7 +2,7 @@
 Type=Application
 Name=Teach a key
 Comment=Give a key that does nothing something to do
-Exec=vatayana-teach-key
+Exec=systemsettings vatayana_teach_key
 Icon=preferences-desktop-keyboard-shortcut
 Categories=Settings;
 Keywords=key;keys;keyboard;fn;function keys;hotkey;special keys;remap;laptop;mute;brightness;copilot;

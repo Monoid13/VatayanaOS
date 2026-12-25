@@ -123,7 +123,7 @@ class Updates(QWidget):
         code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/bin/vatayana-update", how], capture_output=True).returncode)
         if code == 0:
             QMessageBox.information(self, _("Updates"), _("Done. Sign out and in again to see it."))
-            self.close()            # this window is from the other version
+            self.window().close()   # this window is from the other version
         elif code != 126:           # 126: they changed their mind
             QMessageBox.warning(self, _("Updates"), _(
                 "That didn't work. Check your internet connection and try again. "

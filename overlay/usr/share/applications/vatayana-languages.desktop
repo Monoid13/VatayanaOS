@@ -2,7 +2,7 @@
 Type=Application
 Name=Languages
 Comment=Type in other languages, and choose the desktop's language
-Exec=vatayana-languages
+Exec=systemsettings vatayana_languages
 Icon=preferences-desktop-locale
 Categories=Settings;
 Keywords=language;languages;pack;region;typing;input;ime;keyboard;chinese;mandarin;cantonese;pinyin;japanese;korean;vietnamese;arabic;hebrew;russian;spanish;french;german;italian;portuguese;中文;拼音;日本語;한국어;

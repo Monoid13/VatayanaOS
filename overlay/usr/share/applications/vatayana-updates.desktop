@@ -2,7 +2,7 @@
 Type=Application
 Name=Updates
 Comment=Update the system, the apps and Vatayana
-Exec=vatayana-updates
+Exec=systemsettings vatayana_updates
 Icon=vatayana-updates
 Categories=Settings;
 Keywords=update;upgrade;security;version;new;Windows Update;aktualisieren;actualizar;mises à jour;更新;

@@ -166,7 +166,7 @@ class FromWindows(unittest.TestCase):
         (person,) = self.read_only()
         job, *_rest = self.copy(person, stop_at=1)
         self.assertTrue(job.stop)
-        self.assertFalse(list(self.home.rglob(".vatayana-copying")))
+        self.assertFalse(list(self.home.rglob(".vatayana-copying*")))
         self.copy(person)
         self.assertEqual((self.home / "Pictures/北京/照片.jpg").read_bytes(), self.big)
         self.assertFalse(list(self.home.rglob("*(from Windows)*")))
@@ -177,7 +177,7 @@ class FromWindows(unittest.TestCase):
         self.addCleanup(run, "umount", "-l", self.home)
         job, *_rest = self.copy(person)
         self.assertTrue(job.full)
-        self.assertFalse(list(self.home.rglob(".vatayana-copying")) + list(self.home.rglob("照片.jpg")))
+        self.assertFalse(list(self.home.rglob(".vatayana-copying*")) + list(self.home.rglob("照片.jpg")))
 
     def test_locked(self):
         """A drive locked by Windows is explained, and has no button."""

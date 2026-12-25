@@ -14,9 +14,9 @@ function addClock(panel, date) {
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", date);
     clock.writeConfig("dateFormat", "shortDate");
-    clock.writeConfig("autoFontAndSize", false);           // small and quiet, time above date
-    clock.writeConfig("fontSize", 9);
-    clock.writeConfig("fontWeight", 400);
+    clock.writeConfig("autoFontAndSize", false);           // clear from afar, time above date
+    clock.writeConfig("fontSize", 11);
+    clock.writeConfig("fontWeight", 700);
 }
 
 // [          ][Start][all windows][apps][          ][tray][clock][show desktop]
@@ -40,9 +40,7 @@ panel.addWidget("org.vatayana.peek");
 // The desktop: the golden sea, and icons you can double-click.
 var desktops = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktops.length; i++) {
-    desktops[i].wallpaperPlugin = "org.kde.image";
-    desktops[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    desktops[i].writeConfig("Image", "file:///usr/share/wallpapers/Vatayana/");
+    desktops[i].wallpaperPlugin = "org.vatayana.sea";       // moves, and keeps still on battery
     // Icons run down the left side, as in Windows
     desktops[i].currentConfigGroup = ["General"];
     desktops[i].writeConfig("arrangement", 1);

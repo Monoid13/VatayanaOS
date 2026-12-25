@@ -18,7 +18,15 @@ case $(printf '%s' "$1" | tr '[:upper:]' '[:lower:]') in
         [ "$(head -c 4 "$1" | od -An -tx1 | tr -d ' ')" = d0cf11e0 ] || exec kwrite "$1"
         explain "$(t "An e-mail from Outlook")" "$(t "This only opens in Outlook on Windows. Ask whoever sent it to forward you the e-mail itself, or to save it as a PDF.")" ;;
 esac
-link=$(tr -d '\000\r' < "$1" | sed -n 's/^[Uu][Rr][Ll]=//p' | head -n 1)
+# Windows can save shortcuts as UTF-16. Removing zero bytes alone loses non-English letters.
+shortcut() {
+    case $(od -An -tx1 -N3 < "$1" | tr -d ' ') in
+        fffe*|feff*) iconv -f UTF-16 -t UTF-8 < "$1" ;;
+        efbbbf) tail -c +4 < "$1" ;;
+        *) cat < "$1" ;;
+    esac
+}
+link=$(shortcut "$1" | tr -d '\000\r' | sed -n 's/^[Uu][Rr][Ll]=//p' | head -n 1)
 case $link in
     [Hh][Tt][Tt][Pp]://* | [Hh][Tt][Tt][Pp][Ss]://*) exec xdg-open "$link" ;;
     *) exec kwrite "$1" ;;

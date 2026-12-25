@@ -3444,3 +3444,51 @@ msgstr "Speicherplatz öffnen"
 
 msgid "The disk is nearly full"
 msgstr "Der Datenträger ist fast voll"
+
+msgid "Moving water: the sea on your\ndesktop has waves. It keeps\nstill on battery."
+msgstr "Bewegtes Wasser: Das Meer auf\nIhrem Desktop hat Wellen. Im\nAkkubetrieb steht es still."
+
+msgid "Waves:"
+msgstr "Wellen:"
+
+msgid "Calm"
+msgstr "Ruhig"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Lively"
+msgstr "Lebhaft"
+
+msgid "Still"
+msgstr "Keine"
+
+msgid "Also move on battery"
+msgstr "Auch im Akkubetrieb bewegen"
+
+msgid "Graphics effects"
+msgstr "Grafikeffekte"
+
+msgid "Moving water, animations and see-through menus"
+msgstr "Bewegtes Wasser, Animationen und durchscheinende Menüs"
+
+msgid "Switch these off if the computer feels slow, or to make the battery last longer."
+msgstr "Schalten Sie diese aus, wenn der Computer langsam wirkt oder der Akku länger halten soll."
+
+msgid "Moving water on the desktop"
+msgstr "Bewegtes Wasser auf dem Desktop"
+
+msgid "Also when running on battery"
+msgstr "Auch im Akkubetrieb"
+
+msgid "Without a graphics chip, or without animations, the water always keeps still."
+msgstr "Ohne Grafikchip oder ohne Animationen steht das Wasser immer still."
+
+msgid "Animations: windows and menus open and close smoothly"
+msgstr "Animationen: Fenster und Menüs öffnen und schließen sich fließend"
+
+msgid "See-through taskbar and menus"
+msgstr "Durchscheinende Taskleiste und Menüs"
+
+msgid "Couldn't show this page. Open {app} from the Start menu instead."
+msgstr "Diese Seite lässt sich nicht anzeigen. Öffnen Sie stattdessen {app} im Startmenü."

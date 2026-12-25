@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Updates
+Comment=Update the system, the apps and Vatayana
+Icon=vatayana-updates
+Keywords=update;upgrade;security;version;new;Windows Update;aktualisieren;actualizar;mises à jour;更新;
+X-KDE-System-Settings-Parent-Category=system-administration
+X-KDE-Weight=3

@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (QApplication, QLineEdit, QListWidget, QListWidgetIt
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_teach as teach  # noqa: E402
 from vatayana_typing import KEYS, bus, introduce  # noqa: E402
-from vatayana_ui import _, action, heading, meanwhile, only_one, page, replace_page, row, save, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, end, heading, meanwhile, only_one, page, replace_page, row, save, setting, start, words  # noqa: E402
 
 HELPER = "/usr/libexec/vatayana/teach-key"
 HELD = {"shift": 0x02000000, "ctrl": 0x04000000, "alt": 0x08000000, "meta": 0x10000000}
@@ -289,7 +289,7 @@ class TeachKey(QWidget):
         self.job = None
         self.clock.stop()
         if not self.isVisible():
-            QApplication.quit()
+            end()
         elif self.heard:
             self.show_result(self.heard)
         else:
@@ -481,7 +481,7 @@ class TeachKey(QWidget):
                 then(said)
             elif code not in (126, 127):
                 self.news = problems.get(code, _("It didn't work, and nothing was changed."))
-            self.show_first() if self.isVisible() else QApplication.quit()
+            self.show_first() if self.isVisible() else end()
         done.finished.connect(finished)
         done.errorOccurred.connect(lambda what: what == QProcess.ProcessError.FailedToStart and finished(6))
         done.start("pkexec", [HELPER, *task])

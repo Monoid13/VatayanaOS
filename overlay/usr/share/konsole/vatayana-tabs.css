@@ -1,0 +1,10 @@
+/* The Terminal's tabs: night blue for the one in use, like the page below it, with a golden line on top */
+QTabBar { background: transparent; qproperty-drawBase: 0; }
+QTabBar::tab {
+    padding: 8px 18px; margin: 5px 2px 0 4px; min-width: 9em;
+    color: palette(window-text); background: rgba(128, 128, 128, 28);
+    border: 1px solid transparent; border-top: 2px solid transparent;
+    border-top-left-radius: 9px; border-top-right-radius: 9px;
+}
+QTabBar::tab:hover { background: rgba(64, 118, 214, 60); }
+QTabBar::tab:selected { color: #ffe3a0; background: #0b1434; border-color: #0b1434; border-top-color: #e9b84e; }

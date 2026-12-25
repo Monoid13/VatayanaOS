@@ -6,8 +6,9 @@
   tools/make-update.py check-public                    is the public half of the signing key there?
   tools/make-update.py check-key                       ... and does the private half belong to it?
   tools/make-update.py sign <folder>                   sign the .json, which has the version and the checksum of the update
+  tools/make-update.py verify <folder>                 check the signed files before making a release
 
-build.sh runs the first three. The last two take the private half from UPDATE_SIGNING_KEY, and are run by the release
+build.sh runs the first three. check-key and sign take the private half from UPDATE_SIGNING_KEY, and are run by the release
 button on GitHub. Attach the three files to a GitHub release, and computers with an older Vatayana fetch them within a day.
 """
 import base64
@@ -50,6 +51,11 @@ def check_public():
         sys.exit(f"{KEYS.relative_to(HERE)} is empty. {HELP}")
 
 
+def valid_signature(data, signature):
+    return subprocess.run(["ssh-keygen", "-Y", "verify", "-f", KEYS, "-I", "vatayana", "-n", "vatayana-update",
+                           "-s", signature], input=data, capture_output=True).returncode == 0
+
+
 def sign(data):
     """The signature for some bytes, checked the way every computer will check it."""
     check_public()
@@ -67,10 +73,36 @@ def sign(data):
             sys.exit(f"The secret UPDATE_SIGNING_KEY isn't a whole private key, or it has a passphrase. {HELP}")
         made = keygen("-Y", "sign", "-f", private, "-n", "vatayana-update", stdin=None, input=data)
         signature.write_bytes(made.stdout)
-        if made.returncode or keygen("-Y", "verify", "-f", KEYS, "-I", "vatayana", "-n", "vatayana-update", "-s", signature,
-                                     stdin=None, input=data).returncode:
+        if made.returncode or not valid_signature(data, signature):
             sys.exit(f"The secret UPDATE_SIGNING_KEY doesn't belong to any key in {KEYS.relative_to(HERE)}. {HELP}")
         return made.stdout
+
+
+def checked_update(folder, verify):
+    descriptions = list(folder.glob("vatayana-update-*.json"))
+    if len(descriptions) != 1:
+        sys.exit("There must be exactly one update description in the folder.")
+    about, = descriptions
+    signature = about.with_name(about.name + ".sig")
+    data = about.read_bytes()
+    if verify:
+        check_public()
+        if not signature.is_file() or not valid_signature(data, signature):
+            sys.exit("The update is missing a valid signature. Check it and run tools/make-update.py sign again.")
+    news = json.loads(data)
+    version = (HERE / "overlay/usr/share/vatayana/version").read_text().strip()
+    ubuntu = news["ubuntu"]
+    if not re.fullmatch(r"[0-9]+(\.[0-9]+){0,3}", version) or not re.fullmatch(r"[0-9]+\.[0-9]+", ubuntu):
+        sys.exit("Invalid version in the update.")
+    name = f"vatayana-update-{version}-for-{ubuntu}.tar.xz"
+    if news["version"] != version or news["file"] != name or about.name != f"vatayana-update-{ubuntu}.json":
+        sys.exit("The update doesn't match this release.")
+    package = folder / name
+    if not package.is_file() or hashlib.sha256(package.read_bytes()).hexdigest() != news["sha256"]:
+        sys.exit("The update is missing or has changed since it was made.")
+    if verify and set(folder.glob("vatayana-update*")) != {about, signature, package}:
+        sys.exit("There are extra update files in the release folder.")
+    return data, signature, version
 
 
 def files(system):
@@ -86,13 +118,12 @@ def main():
     if sys.argv[1] == "check-key":
         sign(b"only a test")
         return print("The two halves of the key belong together.")
-    if sys.argv[1] == "sign":
-        about, = Path(sys.argv[2]).glob("vatayana-update-*.json")
-        news = json.loads(about.read_bytes())
-        if hashlib.sha256((about.parent / news["file"]).read_bytes()).hexdigest() != news["sha256"]:
-            sys.exit("The update has changed since it was made. Nothing was signed.")
-        about.with_name(about.name + ".sig").write_bytes(sign(about.read_bytes()))
-        return print(f"Signed the update to version {news['version']}.")
+    if sys.argv[1] in ("sign", "verify"):
+        data, signature, version = checked_update(Path(sys.argv[2]), sys.argv[1] == "verify")
+        if sys.argv[1] == "verify":
+            return print(f"Verified the update to version {version}.")
+        signature.write_bytes(sign(data))
+        return print(f"Signed the update to version {version}.")
     system = Path(sys.argv[2])
     if sys.argv[1] == "list":
         (system / MANIFEST).write_text("".join(

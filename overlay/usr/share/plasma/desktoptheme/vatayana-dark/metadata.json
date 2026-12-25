@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Vatayana"
+            }
+        ],
+        "Category": "",
+        "Description": "A golden world on the taskbar, and rounded pop-ups with a golden edge",
+        "EnabledByDefault": true,
+        "Id": "vatayana-dark",
+        "License": "LGPL",
+        "Name": "Vatayana Dark",
+        "Version": "1.1"
+    },
+    "X-Plasma-API": "5.0"
+}

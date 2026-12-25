@@ -16,12 +16,14 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/usr/share/vatayana/lighter/` | Lighter settings for slower computers. `vatayana-lighter.sh` in `overlay/etc/xdg/plasma-workspace/env/` chooses among them |
 | `overlay/usr/share/plasma/` | Start menu (`plasmoids`), lock screen (`shells`), the three layouts (`look-and-feel`) |
 | `overlay/usr/share/sddm/themes/vatayana/` | Sign-in screen |
+| `tools/settings-pages/` | Shows eight of Vatayana's windows as pages inside Settings. After changing a page's name, description or translation, run `make.py` there again |
+| `overlay/usr/share/konsole/` | The Terminal's colours, tabs and font |
 | `overlay/etc/pam.d/` | Password, PIN and fingerprint. **A mistake here can lock people out** |
 | `customise.sh` | Runs inside the unpacked system during the build |
 | `po/` | German, Spanish, French and Simplified Chinese |
 | `tools/` | Checks, drawing tools, and `vm.py`, which drives a virtual machine |
 
-Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`).
+Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`), the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
 
 ## Quick checks, without a build
 
@@ -102,6 +104,9 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - KDE compares a drive's number (UUID) in small letters, but Windows' drives have capital ones. Kup never found the drive until `vatayana-backup` wrote it down in small letters.
 - A key is only taken off an encrypted disk after another one has been tried and opens it. `disk-password` does that; don't call `cryptsetup luksKillSlot` elsewhere.
 - After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
+- systemd's `After=` can't be taken away with a drop-in, only with a whole file in `/etc/systemd/system`. That's why `systemd-user-sessions.service` is there: Ubuntu's own made the sign-in screen wait for the network. `check-system.sh` compares the two.
+- Start-up files are made in `/etc/initramfs-tools/hooks` last, but what earlier steps asked for is copied only after that. `vatayana-lighter` therefore calls `apply_add_modules` first, or the drivers it takes out would come back.
+- Don't give `snapd` a low priority while the computer starts. It then missed its own time limit on a slow computer and was started three times, and Firefox had to wait.
 - In a udev rule, `SUBSYSTEMS!="usb"` is true for USB devices too, because one of their parents is always something else. Only `==` works there.
 - KDE gives a key to one action only, and drops it without a word from whatever gets it second. Clear a clash in `kglobalshortcutsrc` first. `/etc/skel` only helps new accounts: put the same change in `libexec/vatayana/new-shortcuts`, which goes through KDE's service. Never write that file while someone is signed in.
 - KDE can only use keys that Qt has a name for. The Copilot key had none until `vatayana-copilot.sh` made F13 to F24 ordinary keys, and `/etc/xkb` took away what F23 means with Windows and Shift held. A mistake in `/etc/xkb/rules/evdev` leaves everyone without a keyboard, also on the sign-in screen. The kernel itself switches Wi-Fi and Bluetooth off for their keys, so binding them would switch twice.
@@ -115,11 +120,13 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - Qt never shows a QML `Window` whose parent is an `Item` without a window. Give it a `QtObject` as its parent.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
+- The taskbar has two pictures, one per mode: the styles `vatayana` and `vatayana-dark`. Whatever switches between light and dark must switch them as well.
 
 ## Not tried yet
 
 - Any real computer, real Windows beside it, a real phone, or a real Microsoft account.
 - The "Build and release" button on GitHub.
+- The moving sea on a real graphics chip: how smooth it is, and how much power it takes.
 - Any laptop's special keys, and the Copilot key and mic light on real hardware.
 - **Teach a key** with a real laptop's special keys.
 - On screen: keeping the live system awake, opening `.iso` and `.url` files, letting a phone through the firewall, **New > Word document**, laptop scrolling, and the on-screen keyboard on the lock screen while typing Chinese.

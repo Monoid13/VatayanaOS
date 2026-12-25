@@ -1,0 +1,25 @@
+#!/bin/sh
+# Leaves the drivers of network cables and server networks, and the files only they need, out of the start-up file.
+# They're a quarter of it, and nothing goes online before the disk is open: then they come from the disk.
+# This has to be in /etc, because what's here runs last.
+[ "$1" != prereqs ] || exit 0
+[ "${BOOT:-local}" != nfs ] || exit 0           # someone who starts this computer over the network
+kernel=$DESTDIR/lib/modules/$version/kernel
+[ -d "$kernel/drivers/net/ethernet" ] || exit 0
+
+# What earlier steps asked for is only copied after this one. Copy it now, or it would come back.
+. /usr/share/initramfs-tools/hook-functions
+apply_add_modules
+
+needs() { xargs -r /sbin/modinfo -F firmware 2>/dev/null | sort -u; }
+gone=$(find "$kernel/drivers/net/ethernet" "$kernel/drivers/infiniband" -name '*.ko*' 2>/dev/null | needs)
+rm -rf "$kernel/drivers/net/ethernet" "$kernel/drivers/infiniband"
+kept=$(find "$kernel" -name '*.ko*' | needs)
+for file in $gone; do
+    case "
+$kept
+" in *"
+$file
+"*) continue ;; esac
+    rm -f "$DESTDIR/lib/firmware/$file" "$DESTDIR/lib/firmware/$file".*
+done

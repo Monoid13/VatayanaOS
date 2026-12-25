@@ -20,7 +20,10 @@ grep -q 'Unattended-Upgrade "1"' "$ROOT/etc/apt/apt.conf.d/20auto-upgrades"; che
 [ "$(readlink "$ROOT/etc/resolv.conf")" = ../run/systemd/resolve/stub-resolv.conf ]; check "network name lookup is set up normally" $?
 none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" "$ROOT/tmp/customise.sh" "$ROOT/tmp/ready-rules.py" 2>/dev/null)"
 [ "$(ls "$ROOT"/boot/vmlinuz-* | wc -l)" = 1 ]; check "only the newest kernel is installed" $?
-[ -e "$ROOT/usr/lib/libreoffice/share/registry/main.xcd" ] && [ -e "$ROOT/usr/lib/libreoffice/share/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
+# Ubuntu's main.xcd is a link to a whole path, which would lead to the computer that builds: look at its end in here.
+office=$ROOT/usr/lib/libreoffice/share/registry/main.xcd
+if [ -L "$office" ]; then case $(readlink "$office") in /*) office=$ROOT$(readlink "$office") ;; esac; fi
+[ -s "$office" ] && [ -e "$ROOT/usr/lib/libreoffice/share/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
 has "restore points are there" usr/bin/timeshift
 for f in install-winapps-tools office-box winapps/docker; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
@@ -94,10 +97,16 @@ none "the first start needn't work out the rules that keep apps apart" "$(python
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
 none "slow computers get time to start every desktop helper" "$(for f in $(grep -l '^TimeoutSec=5' "$ROOT"/usr/lib/systemd/user/*.service); do [ -e "$f.d/50-vatayana.conf" ] || basename "$f"; done)"
 has "the Network app is there" usr/bin/vatayana-network
+none "the Terminal has its own look" "$(for f in usr/share/konsole/$(sed -n 's/^DefaultProfile=//p' "$ROOT/etc/xdg/konsolerc") usr/share/konsole/$(sed -n 's/^ColorScheme=//p' "$ROOT/usr/share/konsole/Vatayana.profile").colorscheme $(sed -n 's|^TabBarUserStyleSheetFile=file:///||p' "$ROOT/etc/xdg/konsolerc"); do [ -s "$ROOT/$f" ] || echo "$f"; done)"
 has "there's an on-screen keyboard" usr/bin/plasma-keyboard
 has "the Start menu is there" usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/Menu.qml
+sea=$ROOT/usr/share/plasma/wallpapers/org.vatayana.sea/contents/ui
+none "the sea can move" "$(for f in "$sea/main.qml" "$sea/sea.frag.qsb" "$sea/waves.png" "$ROOT/usr/share/wallpapers/Vatayana/contents/images_dark/3840x2160.jpg" "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma5support/dataengine/plasma_engine_powermanagement.so" "$ROOT/usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/plasma/plasma5support/qmldir"; do [ -s "$f" ] || echo "$f"; done)"
+none "the installer insists on a password" "$(for l in 'allowWeakPasswords: false' 'allowWeakPasswordsDefault: true' '    minLength: 8'; do grep -qx "$l" "$ROOT/etc/calamares/modules/users.conf" || echo "$l"; done; grep -n pwquality "$ROOT/etc/calamares/modules/users.conf")"
 has "the window frames are there" usr/share/aurorae/themes/VatayanaDark/decoration.svg
 has "the taskbar style is there" usr/share/plasma/desktoptheme/vatayana/widgets/panel-background.svg
+none "Firefox has Vatayana's picture" "$(grep -qx Icon=firefox "$ROOT/usr/share/applications/firefox_firefox.desktop" 2>/dev/null || echo "not in its entry")"
+has "dark mode has a taskbar of its own" usr/share/plasma/desktoptheme/vatayana-dark/widgets/panel-background.svg
 has "the sign-in screen is there" usr/share/sddm/themes/vatayana/Main.qml
 grep -q '^\[Colors:Window\]' "$ROOT/etc/xdg/kdeglobals"; check "programs know the colours" $?
 grep -q '^Icon=firefox$' "$ROOT/usr/local/share/applications/firefox_firefox.desktop"; check "Firefox always has its picture" $?
@@ -116,6 +125,9 @@ has "one button updates everything" usr/libexec/vatayana/update-everything
 [ "$(readlink "$ROOT/etc/alternatives/default.plymouth")" = /usr/share/plymouth/themes/vatayana/vatayana.plymouth ]; check "the start-up screen is Vatayana's" $?
 grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?
 has "Vatayana's icons are there" usr/share/icons/Vatayana/scalable/apps/vatayana-word.svg
+none "the taskbar's signs are there in both modes" "$(for t in Vatayana Vatayana-Dark; do for i in audio-volume-high audio-volume-muted network-wireless-connected-80 network-wired-activated network-disconnected battery-050 battery-050-charging-profile-balanced notification-active arrow-up; do [ -s "$ROOT/usr/share/icons/$t/scalable/status/$i-symbolic.svg" ] || echo "$t: $i"; done; done)"
+grep -q "^ForegroundNormal=11,35,80" "$ROOT/usr/share/plasma/desktoptheme/vatayana/colors"; check "the light taskbar has dark blue text" $?
+grep -q "^PreferTextIcon=True" "$ROOT/etc/xdg/fcitx5/conf/classicui.conf"; check "the Chinese sign on the taskbar is text" $?
 none "every setting has its own picture" "$(for t in Vatayana Vatayana-Dark; do l=$ROOT/usr/share/icons/$t/scalable/links; [ -n "$(find "$l" -type l -print -quit 2>/dev/null)" ] || echo "no links in $t"; find "$l" -xtype l 2>/dev/null; done)"
 grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "the everyday apps have plain names" $?
 for pair in "org.kde.dolphin;File Explorer" "systemsettings;Control Panel" "org.kde.plasma-systemmonitor;Ctrl+Alt+Del" "org.kde.kwrite;Notepad" "org.kde.okular;Okular" "org.kubuntu.driver-manager;Device Manager"; do
@@ -176,10 +188,13 @@ LC_ALL=C grep -qa 'En&crypt system' "$ROOT/usr/lib/x86_64-linux-gnu/calamares/mo
 [ -x "$ROOT/usr/share/initramfs-tools/hooks/vatayana-disk-password" ] && [ -x "$ROOT/usr/share/initramfs-tools/hooks/cryptroot" ] && [ -x "$ROOT/usr/lib/cryptsetup/askpass" ]; check "the disk password is asked for in plain words" $?
 has "files can be copied from Windows" usr/bin/vatayana-from-windows
 none "folders can be locked" "$(for f in usr/bin/gocryptfs usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/plasmavault.so usr/bin/dbus-send; do [ -e "$ROOT/$f" ] || echo "$f"; done)"
-page=$ROOT/usr/share/plasma/systemsettings/externalmodules/vatayana-languages.desktop
-[ -x "$ROOT$(sed -n 's|^Exec=|/usr/bin/|p' "$page")" ] && grep -q '^Name\[zh_CN\]=' "$page" &&
-    grep -qx "X-KDE-System-Settings-Category=$(sed -n 's/^X-KDE-System-Settings-Parent-Category=//p' "$page")" "$ROOT"/usr/share/systemsettings/categories/*.desktop &&
-    LC_ALL=C grep -qaP 'e\x00x\x00t\x00e\x00r\x00n\x00a\x00l\x00m\x00o\x00d\x00u\x00l\x00e\x00s' "$ROOT/usr/bin/systemsettings"; check "Languages is a page in Settings" $?
+pages=$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/kcms/systemsettings
+none "Vatayana's own pages are in Settings" "$(for f in "$(dirname "$0")"/settings-pages/*.desktop; do
+    app=$(basename "$f" .desktop); so=$pages/vatayana_$(echo "$app" | tr - _).so
+    [ -s "$so" ] && [ "$(stat -c %a "$so")" = 644 ] && [ -x "$ROOT/usr/bin/vatayana-$app" ] || echo "$app: not there"
+    for lib in $(LC_ALL=C grep -aoE 'lib(python3|KF6KCM|Qt6W)[A-Za-z0-9.]*\.so\.[0-9.]+' "$so" | sort -u); do [ -e "$ROOT/usr/lib/x86_64-linux-gnu/$lib" ] || echo "$app: $lib"; done
+    grep -qx "X-KDE-System-Settings-Category=$(sed -n 's/^X-KDE-System-Settings-Parent-Category=//p' "$f")" "$ROOT"/usr/share/systemsettings/categories/*.desktop || echo "$app: its place in Settings"
+    LC_ALL=C grep -qaF "$(sed -n 's/^Name=//p' "$f")" "$so" || echo "$app: make.py wasn't run again"; done)"
 [ -e "$ROOT/usr/share/language-selector/data/pkg_depends" ] && [ -e "$ROOT/usr/lib/python3/dist-packages/language_support_pkgs.py" ] && [ -e "$ROOT/usr/share/iso-codes/json/iso_639-3.json" ]; check "it's known which packages belong to a language" $?
 has "OneDrive can appear in Files" usr/bin/rclone
 none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"
@@ -221,9 +236,6 @@ none "the keys for mail, the browser and Files open something" "$(for p in syste
 grep -q '^ *fkeys:basic_13-24' "$ROOT/usr/share/X11/xkb/rules/evdev" && grep -q 'fkeys:basic_13-24,vatayana:copilot' "$ROOT/etc/xdg/plasma-workspace/env/vatayana-copilot.sh" &&
     grep -q 'vatayana:copilot = +vatayana(copilot)' "$ROOT/etc/xkb/rules/evdev" && [ -e "$ROOT/etc/xkb/symbols/vatayana" ] &&
     grep -q '^activate application launcher=.*Meta+Shift+F23.*,' "$shortcuts"; check "the Copilot key opens the search" $?
-page=$ROOT/usr/share/plasma/systemsettings/externalmodules/vatayana-teach-key.desktop
-[ -x "$ROOT$(sed -n 's|^Exec=|/usr/bin/|p' "$page")" ] && grep -q '^Name\[zh_CN\]=' "$page" &&
-    grep -qx "X-KDE-System-Settings-Category=$(sed -n 's/^X-KDE-System-Settings-Parent-Category=//p' "$page")" "$ROOT"/usr/share/systemsettings/categories/*.desktop; check "Teach a key is a page in Settings, under Keyboard" $?
 grep -q '<allow_active>auth_admin\(_keep\)\?</allow_active>' "$ROOT/usr/share/polkit-1/actions/org.vatayana.teach-key.policy" &&
     [ "$(grep -c '<allow_\(any\|inactive\)>no<' "$ROOT/usr/share/polkit-1/actions/org.vatayana.teach-key.policy")" = 2 ] &&
     grep -q 'exec.path">/usr/libexec/vatayana/teach-key<' "$ROOT/usr/share/polkit-1/actions/org.vatayana.teach-key.policy"; check "listening for a key asks for the password" $?
@@ -243,4 +255,11 @@ every=$ROOT/usr/share/plasma/layout-templates/org.vatayana.everyscreen
 grep -q '"KPackageStructure": "Plasma/LayoutTemplate"' "$every/metadata.json" && [ -s "$every/contents/layout.js" ] && grep -q "loadTemplate('org.vatayana.everyscreen')" "$keys/contents/ui/main.qml" &&
     grep -q 'name="pinnedWith"' "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml" && ! grep -qs EveryScreen "$ROOT/etc/xdg/vatayanarc"; check "a taskbar on every screen can be chosen, and isn't at first" $?
 none "the firewall has no way in at first" "$(grep -hs '^### tuple' "$ROOT/etc/ufw/user.rules" "$ROOT/etc/ufw/user6.rules")"
+# A quicker start. The first compares ours with systemd's own file, in case that changes one day.
+ours=$ROOT/etc/systemd/system/systemd-user-sessions.service
+[ "$(grep -v '^#' "$ours" | grep .)" = "$(grep -v '^#' "$ROOT/usr/lib/systemd/system/systemd-user-sessions.service" | grep . | sed '/^After=/s/ network\.target//')" ]; check "the sign-in screen doesn't wait for the network" $?
+none "no helper starts for nothing" "$(for u in rsyslog lm-sensors e2scrub_reap; do ls "$ROOT/etc/systemd/system/multi-user.target.wants/$u.service" 2>/dev/null; done)"
+inside=$(chroot "$ROOT" lsinitramfs "/boot/$(ls "$ROOT/boot" | grep '^initrd.img-' | tail -1)" 2>/dev/null)
+none "the start-up file has all it needs to open a disk, and no network drivers" "$(for part in nvme/host/nvme.ko ata/ahci.ko usb/storage/uas.ko usb/storage/usb-storage.ko pci/controller/vmd.ko md/dm-crypt.ko mmc/host/sdhci-pci.ko sbin/cryptsetup askpass \
+    drivers/hid/usbhid/usbhid.ko watermark.png; do echo "$inside" | grep -q "$part" || grep -q "/$part" "$ROOT"/lib/modules/*/modules.builtin || echo "missing: $part"; done; echo "$inside" | grep -m3 'drivers/net/ethernet/.*\.ko')"
 exit $bad
