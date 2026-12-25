@@ -6,6 +6,20 @@ Results count only for the build named here. Mark each line **passed**, **failed
 - **Builds before it:** commit ad9c943 (B), commit 08afb2c (A). Results marked A or B were seen there, and not yet again on C. Everything ran in a slow, emulated virtual machine.
 - **Before it:** the automatic tests, `tools/test-docker.sh`, and `tools/check-system.sh` on the unpacked system.
 
+## Build D, 25 December 2026
+
+166 checks passed while it was built. The finished image was only started from the ISO: Secure Boot on, no crash, no failed service, the desktop complete. What's new was tried by copying the same files into an installed build C:
+
+- Memory full: one message with the program's name, for a program started as Files is. When only a helper of a program is closed, no message. Pressing **Open again** wasn't checked with a closed window: Files was open already.
+- An update adds this to an installed system, and leaves a line someone changed themselves alone.
+- Disk nearly full before signing in: one message, and its button opens Disk Space. The message was put into plainer words afterwards, and those were only tested without a screen.
+- After snapping a window, the others appear on the free side. A click puts one there, and typing still goes to the snapped window. On an auto-hiding taskbar and after locking: not yet.
+- A word inside a Word document and a PDF is found from the Start menu. Files in OneDrive are left out.
+- **E-mail links**: with Gmail chosen, a link opens a new message there. A file that a link tries to attach is dropped. Nobody was signed in to Gmail.
+- A Windows program (Wine's Notepad) opened from Files with the screen at 125%: right size, sharp, also maximised. The first start took six minutes here, with "Getting ready" on screen.
+- The font Aptos is shown as Carlito.
+- Files lists an encrypted disk once. Before, it showed two technical parts of it as well.
+
 ## Build C, 25 December 2026
 
 Seen on the finished image, with UEFI and Secure Boot, except where another build is named:
