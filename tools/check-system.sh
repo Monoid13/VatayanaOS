@@ -132,6 +132,8 @@ none "nothing runs as the administrator without a password" "$(grep -rs '^[^#]*N
 none "all software sources are checked for their signature" "$(grep -rsiE '^[^#]*(trusted *[=:] *yes|allow-(insecure|weak)[^ ]* *[=:] *yes|AllowUnauthenticated.*(true|1))' "$ROOT/etc/apt")"
 [ -e "$ROOT/usr/lib/udev/rules.d/91-vatayana-usb.rules" ] && [ -x "$ROOT/usr/bin/findmnt" ] && [ -x "$ROOT/usr/bin/lsblk" ] && [ -x "$ROOT/usr/bin/xargs" ]; check "a copy to a USB drive isn't called finished long before it is" $?
 grep -q '^NumLock=0$' "$ROOT/etc/xdg/kcminputrc"; check "the number pad types numbers from the start" $?
+grep -q '^VolumeStep=2$' "$ROOT/etc/xdg/plasmaparc" && grep -q '^RepeatDelay=500$' "$ROOT/etc/xdg/kcminputrc" && grep -q '^RepeatRate=30$' "$ROOT/etc/xdg/kcminputrc" && grep -q '^DoubleClickInterval=500$' "$ROOT/etc/xdg/kdeglobals" &&
+    grep -qrsi VolumeStep "$ROOT/usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/plasma/private/volume"; check "volume, held keys and double-clicks go in Windows' steps" $?
 grep -q '^activate application launcher=.*Meta+S.*Meta+Q,' "$ROOT/etc/skel/.config/kglobalshortcutsrc"; check "Windows+S and Windows+Q open the search" $?
 swipes=$ROOT/usr/share/kwin/scripts/vatayana-gestures
 grep -q '^vatayana-gesturesEnabled=true$' "$ROOT/etc/xdg/kwinrc" && [ -e "$swipes/metadata.json" ] && [ -e "$swipes/contents/ui/main.qml" ] &&
