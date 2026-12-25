@@ -29,7 +29,7 @@ MADE = ["usr/local/share/applications/*.desktop", "etc/xdg/kcm-about-distrorc", 
 # Belongs to the installer or to one computer
 SKIP = ("etc/calamares/", "etc/skel/")
 KEYS = HERE / "overlay/usr/share/vatayana/update-key.pub"
-HELP = "README.md says how, under Updates."
+HELP = "README.md says how, under The signing key."
 
 
 def check_public():

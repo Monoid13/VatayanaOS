@@ -19,7 +19,7 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    environment: release        # has the key for signing updates, and waits for the owner's approval. See README.md, Updates.
+    environment: release        # has the key for signing updates, and waits for the owner's approval. See README.md, The signing key.
     steps:
       # This exact version (5.1.0), so that nobody can put something else in its place.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09

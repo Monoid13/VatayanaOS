@@ -43,7 +43,7 @@ As root, on Ubuntu or Debian, with about 30 GB free (the README has the Docker w
 WORK=/path/to/work OUT=/path/to/vatayana.iso ./build.sh
 ```
 
-It needs `overlay/usr/share/vatayana/update-key.pub` (README, "Publishing an update"). For a test build, put a throwaway key there and don't commit it.
+It needs `overlay/usr/share/vatayana/update-key.pub` (README, "The signing key"). For a test build, put a throwaway key there and don't commit it.
 
 It runs `tools/check-system.sh` and stops on any `FAIL`. `KEEP=1` keeps the unpacked system in `$WORK/root`, so it can be checked again:
 
