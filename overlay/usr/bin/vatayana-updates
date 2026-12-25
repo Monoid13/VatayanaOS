@@ -76,8 +76,9 @@ class Updates(QWidget):
         self.waiting, self.begun = None, -99
         self.timer = QTimer(self, interval=1500)
         self.timer.timeout.connect(self.look)
+        self.tell_why()
         self.look()
-        self.reason = QTimer(self, interval=5000)       # the cable or the Wi-Fi may change
+        self.reason = QTimer(self, interval=5000)       # the cable or the Wi-Fi may change. It starts a dozen programs: not in look()
         self.reason.timeout.connect(self.tell_why)
         self.reason.start()
 
@@ -140,7 +141,6 @@ class Updates(QWidget):
     def look(self):
         if not self.isEnabled():                        # busy with going back
             return
-        self.tell_why()
         try:
             state = STATE.read_text().split()
         except FileNotFoundError:

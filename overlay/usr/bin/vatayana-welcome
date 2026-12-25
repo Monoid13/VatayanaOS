@@ -249,15 +249,29 @@ class Welcome(QWidget):
             entry.setSizeHint(QSize(170, 40))
             self.menu.addItem(entry)
         self.pages = QStackedWidget()
-        for make in (self.welcome_page, self.look_page, self.office_page, self.apps_page, self.keyboard_page, self.safety_page, self.where_page):
-            self.pages.addWidget(make())
-        self.menu.currentRowChanged.connect(self.pages.setCurrentIndex)
+        # Each page is made when it's first looked at. Making all seven would keep the window waiting.
+        self.unmade = dict(enumerate((self.welcome_page, self.look_page, self.office_page, self.apps_page, self.keyboard_page,
+                                      self.safety_page, self.where_page)))
+        for _number in self.unmade:
+            self.pages.addWidget(QWidget())
+        self.menu.currentRowChanged.connect(self.turn_to)
         self.menu.setCurrentRow(self.PAGES.index(first) if first in self.PAGES else 0)
         whole = QHBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.setSpacing(0)
         whole.addWidget(self.menu)
         whole.addWidget(self.pages, 1)
+
+    def make(self, number):
+        if number in self.unmade:
+            empty = self.pages.widget(number)
+            self.pages.insertWidget(number, self.unmade.pop(number)())
+            self.pages.removeWidget(empty)
+            empty.deleteLater()
+
+    def turn_to(self, number):
+        self.make(number)
+        self.pages.setCurrentIndex(number)
 
     def connect_phone(self):
         # The firewall keeps phones out too, until this has been pressed once.
@@ -311,8 +325,11 @@ class Welcome(QWidget):
 
     def event(self, event):
         # Coming back from another window: something may have been done there.
-        if event.type() == QEvent.Type.WindowActivate:
-            self.tick_steps()
+        if event.type() == QEvent.Type.WindowActivate and 0 not in self.unmade:
+            if self.just_made:              # it has only just looked
+                self.just_made = False
+            else:
+                self.tick_steps()
         return super().event(event)
 
     def go(self, name):
@@ -328,12 +345,12 @@ class Welcome(QWidget):
             items.append(action("vatayana-windows", "Keeping Windows too?", "You can have both, and choose at each start. "
                                 "Do a few things in Windows first.",
                                 "Read", lambda: start("vatayana-manual", "windows")))
-        self.steps, self.ticked = QVBoxLayout(), self.done()
+        self.steps, self.ticked, self.just_made = QVBoxLayout(), self.done(), True
         self.steps.setSpacing(8)
         for line in self.first_steps():
             self.steps.addWidget(line)
         self.watch = QTimer(self, interval=3000)        # connecting takes a moment
-        self.watch.timeout.connect(self.tick_steps)
+        self.watch.timeout.connect(lambda: self.tick_steps() if online() else None)
         if "online" not in self.ticked:
             self.watch.start()
         items += [
@@ -403,6 +420,7 @@ class Welcome(QWidget):
         kde_rereads("kwinrc", "NightColor", "Active")
 
     def use_colours(self, *_):
+        self.make(self.PAGES.index("look"))         # its buttons know the colours in use
         dark = self.modes.checkedId() == 1
         save("kdeglobals", "Icons", "Theme", "Vatayana-Dark" if dark else "Vatayana")
         if self.accents.checkedId() >= 0:       # otherwise it's a colour chosen in Settings: leave it

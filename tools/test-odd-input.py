@@ -4,6 +4,7 @@
 Strange names, drives that are pulled out, and windows closed at a bad moment. An app that doesn't expect them just
 disappears from the screen, so each test runs the real app, without a screen.
 """
+import http.client
 import importlib.machinery
 import importlib.util
 import json
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import time
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -415,10 +417,10 @@ class OddInput(unittest.TestCase):
 
     def test_onedrive_without_the_internet(self):
         it = self.load("onedrive")
-        for problem, said in ((it.urllib.error.URLError(OSError(-2, "Name or service not known")), "Check your internet connection"),
-                              (TimeoutError("timed out"), "Check your internet connection"), (it.http.client.IncompleteRead(b""), "Check your internet connection"),
-                              (it.urllib.error.HTTPError("https://x", 403, "Forbidden", {}, None), "Some work and school accounts"),
-                              (it.urllib.error.HTTPError("https://x", 503, "Busy", {}, None), "Check your internet connection"),
+        for problem, said in ((urllib.error.URLError(OSError(-2, "Name or service not known")), "Check your internet connection"),
+                              (TimeoutError("timed out"), "Check your internet connection"), (http.client.IncompleteRead(b""), "Check your internet connection"),
+                              (urllib.error.HTTPError("https://x", 403, "Forbidden", {}, None), "Some work and school accounts"),
+                              (urllib.error.HTTPError("https://x", 503, "Busy", {}, None), "Check your internet connection"),
                               (KeyError("driveType"), "Something unexpected")):
             def fail(_job, problem=problem):
                 raise problem

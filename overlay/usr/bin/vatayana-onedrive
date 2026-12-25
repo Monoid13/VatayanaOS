@@ -4,16 +4,12 @@
 You sign in on Microsoft's own page, in your browser. Vatayana never sees your password: Microsoft
 gives rclone a pass that only opens your files, kept in a file that only you can read.
 """
-import http.client
 import json
 import os
 import shutil
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from PyQt6.QtCore import QThread, pyqtSignal
@@ -39,8 +35,11 @@ def connected():
     return f"{NAME}:" in run("rclone", "listremotes").stdout.split()
 
 
+# What's only for connecting is imported there: it took a fifth of the time to open this window.
+
 def show_in_places(show):
     """Add OneDrive to the list on the left in Files, or take it out."""
+    import xml.etree.ElementTree as ET
     for prefix, address in (("bookmark", BOOKMARK), ("kdepriv", "http://www.kde.org/kdepriv"),
                             ("mime", "http://www.freedesktop.org/standards/shared-mime-info")):
         ET.register_namespace(prefix, address)
@@ -85,6 +84,8 @@ def in_the_way():
 
 def in_words(problem):
     """What to tell the person when connecting went wrong."""
+    import http.client
+    import urllib.error
     if isinstance(problem, urllib.error.HTTPError) and problem.code < 500:
         return _("Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again.")
     if isinstance(problem, (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError)):
@@ -102,12 +103,14 @@ class Connect(QThread):
             self.job.terminate()
 
     def run(self):
+        import http.client
         try:
             self.done.emit(self.work(), "")
         except (OSError, ValueError, KeyError, http.client.HTTPException) as problem:
             self.done.emit(in_words(problem), f"{type(problem).__name__}: {problem}")
 
     def work(self):
+        import urllib.request
         self.job = subprocess.Popen(["rclone", "authorize", "onedrive"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         if self.stopped:
             self.job.terminate()
