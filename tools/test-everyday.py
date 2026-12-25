@@ -374,7 +374,9 @@ class PublicWifi(unittest.TestCase):
     def test_an_update_rereads_the_settings(self):
         """Never by starting NetworkManager again, which would cut the connection."""
         text = (OVERLAY / "usr/libexec/vatayana/after-update").read_text()
-        self.assertNotRegex(text, r"systemctl [a-z-]*restart|(systemctl|service).*NetworkManager|nmcli networking")
+        # Only the memory guard may be started again: nothing depends on it.
+        others = text.replace("systemctl try-restart earlyoom.service", "")
+        self.assertNotRegex(others, r"systemctl [a-z-]*restart|(systemctl|service).*NetworkManager|nmcli networking")
         for there, answer, wanted in (("old", 0, "general reload conf\n"), ("old", 1, "general reload conf\n"), ("", 0, "")):
             with tempfile.TemporaryDirectory() as top:
                 Path(top, "packages").write_text("network-manager-config-connectivity-ubuntu  # why\n")

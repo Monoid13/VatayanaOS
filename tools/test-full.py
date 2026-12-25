@@ -228,6 +228,19 @@ class Disk(unittest.TestCase):
 
 
 class Settings(unittest.TestCase):
+    def test_older_versions_get_it(self):
+        text = (HELPERS / "after-update").read_text()
+        part = text[text.index('if grep -q "^EARLYOOM_ARGS'):].split("\nfi\n")[0] + "\nfi\n"
+        new = next(x for x in (ROOT / "customise.sh").read_text().splitlines() if x.startswith("EARLYOOM_ARGS="))
+        old, own = new.replace(" -P /usr/libexec/vatayana/memory-full", ""), "EARLYOOM_ARGS=\"-m 9 --avoid 'x'\""
+        self.assertNotEqual(old, new)
+        for before, after, said in ((old, new, "try-restart earlyoom.service\n"), (new, new, ""), (own, own, "")):
+            with tempfile.TemporaryDirectory() as top:
+                Path(top, "earlyoom").write_text(before + "\n")
+                out = subprocess.run(["sh", "-c", 'systemctl() { echo "$*"; }\n' + part.replace("/etc/default/earlyoom", f"{top}/earlyoom")],
+                                     capture_output=True, text=True)
+                self.assertEqual((out.stdout, out.stderr, Path(top, "earlyoom").read_text()), (said, "", after + "\n"))
+
     def test_everything_fits_together(self):
         self.assertIn(" -P /usr/libexec/vatayana/memory-full --avoid ", (ROOT / "customise.sh").read_text())
         self.assertTrue(os.access(HELPERS / "memory-full", os.X_OK))
