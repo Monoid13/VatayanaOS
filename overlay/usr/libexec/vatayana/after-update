@@ -17,6 +17,8 @@ if [ -n "$missing" ]; then
     apt-get -o DPkg::Lock::Timeout=600 -q update || true
     # shellcheck disable=SC2086
     apt-get -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold -q -y --no-install-recommends install $missing || failed=1
+    # So that a sign-in page of a public Wi-Fi is noticed at once. Only the settings: starting it again would cut the connection.
+    case $missing in *network-manager-config-*) nmcli general reload conf || true ;; esac
 fi
 /usr/libexec/vatayana/switch-on || failed=1
 systemctl daemon-reload || failed=1

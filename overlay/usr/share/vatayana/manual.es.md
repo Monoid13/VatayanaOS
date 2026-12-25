@@ -182,6 +182,18 @@ Abre **Bienvenida** y elige **Office** para comparar las opciones.
 - **Huella:** si el equipo tiene un lector que funciona con Linux, añade ahí también un dedo. En la pantalla de bloqueo, basta con tocar el lector. Si no reacciona, pulsa antes una tecla. En la pantalla de inicio de sesión, pulsa Entrar sin escribir nada y después toca el lector.
 - **Tu contraseña siempre funciona**, también después de demasiados PIN equivocados.
 
+### Si has olvidado tu contraseña
+
+Puedes poner una nueva mientras arranca el equipo. Esta parte está en inglés en algunos sitios.
+
+1. Enciende y pulsa F4 varias veces (o mantén pulsada Mayús) hasta que aparezca un menú. Elige la línea que empieza por **Opciones avanzadas** (o **Advanced options**), y después la primera línea con **recovery mode**. Un disco cifrado pide entonces su propia contraseña.
+2. En el menú siguiente, elige **vatayana-password**. Acepta que se escriba en el disco y elige tu nombre.
+3. Escribe la nueva contraseña dos veces, solo con letras sin acentos y cifras. Después deja que el equipo se reinicie.
+
+- **Tus archivos quedan como están.** Un PIN o un dedo también siguen funcionando. Si otra persona puede saber el PIN, cámbialo en **Opciones de inicio de sesión**.
+- **Las contraseñas que guardó KDE siguen necesitando la contraseña antigua.** Si no la recuerdas, se han perdido. Para que deje de pedirla, abre **Archivos**, pulsa Ctrl+H y borra la carpeta `.local/share/kwalletd` de tu carpeta personal. Después reinicia.
+- **Cualquiera que tenga el equipo en las manos puede hacer lo mismo**, o leer el disco de otras formas. Solo lo impide cifrar el disco: mira **Cifrado** más abajo.
+
 ## En un portátil
 
 - **Al cerrar la tapa** se suspende, esté enchufado o no. Si hay otra pantalla conectada, sigue encendido. Para reanudarlo necesitas tu PIN, tu dedo o tu contraseña.
@@ -234,6 +246,7 @@ Un equipo cifrado pide una **contraseña del disco** cada vez que se enciende. S
 | **Una aplicación se cerró sola** | Puede que la memoria estuviera llena. Usa menos aplicaciones o pestañas del navegador a la vez. |
 | **El disco está casi lleno** | Abre **Espacio en disco** para ver qué ocupa el sitio. Vacía la papelera de reciclaje y quita las aplicaciones que no uses. |
 | **Con la memoria USB, la pantalla se queda negra o se ve mal** | Arranca otra vez desde ella y elige **Vatayana (safe graphics)**. |
+| **El wifi de una cafetería o un hotel no funciona** | Puede que antes tengas que iniciar sesión en una página. Pulsa el botón del mensaje que lo avisa, o abre **Red** y pulsa **Abrir la página de inicio de sesión**. |
 | **No hay wifi** | Conecta un cable, o comparte el internet del móvil por USB. Después abre **Controladores** desde el menú Inicio e instala lo que te sugiera. |
 | **Una tarjeta gráfica NVIDIA va lenta** | Abre **Controladores** desde el menú Inicio y elige el controlador de NVIDIA recomendado. |
 | **No hay sonido** | Haz clic en el altavoz de la barra de tareas y elige otra salida. |

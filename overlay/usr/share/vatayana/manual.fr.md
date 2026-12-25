@@ -182,6 +182,18 @@ Ouvrez **Bienvenue** et choisissez **Office** pour comparer les possibilités.
 - **Empreinte :** si l'ordinateur a un lecteur qui marche avec Linux, ajoutez-y aussi un doigt. Sur l'écran de verrouillage, touchez simplement le lecteur. S'il ne réagit pas, appuyez d'abord sur une touche. Sur l'écran de connexion, appuyez sur Entrée sans rien taper, puis touchez le lecteur.
 - **Votre mot de passe marche toujours**, même après trop de codes PIN erronés.
 
+### Si vous avez oublié votre mot de passe
+
+Vous pouvez en choisir un nouveau au démarrage de l'ordinateur. Cette partie est en anglais par endroits.
+
+1. Allumez, et appuyez plusieurs fois sur F4 (ou maintenez Maj) jusqu'à ce qu'un menu s'affiche. Choisissez la ligne qui commence par **Options avancées** (ou **Advanced options**), puis la première ligne avec **recovery mode**. Un disque chiffré demande alors son propre mot de passe.
+2. Dans le menu suivant, choisissez **vatayana-password**. Acceptez l'écriture sur le disque, et choisissez votre nom.
+3. Tapez deux fois le nouveau mot de passe, avec seulement des lettres sans accent et des chiffres. Laissez ensuite l'ordinateur redémarrer.
+
+- **Vos fichiers restent comme ils sont.** Un code PIN ou un doigt marche toujours aussi. Si quelqu'un d'autre connaît peut-être le code PIN, changez-le dans **Options de connexion**.
+- **Les mots de passe enregistrés par KDE ont toujours besoin de l'ancien mot de passe.** Si vous ne vous en souvenez pas, ils sont perdus. Pour qu'il ne soit plus demandé, ouvrez **Fichiers**, appuyez sur Ctrl+H, et supprimez le dossier `.local/share/kwalletd` dans votre dossier personnel. Redémarrez ensuite.
+- **Toute personne qui a l'ordinateur entre les mains peut en faire autant**, ou lire le disque autrement. Seul le chiffrement du disque l'empêche : voir **Chiffrement** plus bas.
+
 ## Sur un portable
 
 - **Fermer le capot** le met en veille, branché ou non. Si un autre écran est connecté, il reste allumé. Pour le réveiller, il faut votre code PIN, votre doigt ou votre mot de passe.
@@ -234,6 +246,7 @@ Un ordinateur chiffré demande un **mot de passe du disque** à chaque démarrag
 | **Une appli s'est fermée toute seule** | La mémoire était peut-être pleine. Utilisez moins d'applis ou d'onglets de navigateur à la fois. |
 | **Le disque est presque plein** | Ouvrez **Espace disque** pour voir ce qui prend de la place. Videz la Corbeille, et supprimez les applis que vous n'utilisez pas. |
 | **Avec la clé USB, l'écran est noir ou brouillé** | Démarrez encore avec elle et choisissez **Vatayana (safe graphics)**. |
+| **Le Wi-Fi d'un café ou d'un hôtel ne marche pas** | Il faut peut-être d'abord vous identifier sur une page. Appuyez sur le bouton du message qui l'annonce, ou ouvrez **Réseau** et appuyez sur **Ouvrir la page de connexion**. |
 | **Pas de Wi-Fi du tout** | Branchez un câble, ou partagez l'Internet de votre téléphone par USB. Ouvrez ensuite **Pilotes** depuis le menu Démarrer, et installez ce qu'il suggère. |
 | **Une carte graphique NVIDIA est lente** | Ouvrez **Pilotes** depuis le menu Démarrer, et choisissez le pilote NVIDIA recommandé. |
 | **Pas de son** | Cliquez sur le haut-parleur dans la barre des tâches et choisissez une autre sortie. |

@@ -355,8 +355,11 @@ msgstr "Reinicia la conexión. Si no sirve, apaga el router 30 segundos y vuelve
 msgid "This network wants you to sign in first, as hotels and cafés often do."
 msgstr "Esta red quiere que inicies sesión primero, como suele pasar en hoteles y cafeterías."
 
-msgid "Open your web browser. The sign-in page should appear."
-msgstr "Abre el navegador web. Debería aparecer la página de inicio de sesión."
+msgid "Press Open the sign-in page. After signing in there, press Check again."
+msgstr "Pulsa «Abrir la página de inicio de sesión». Cuando hayas iniciado sesión allí, pulsa «Comprobar de nuevo»."
+
+msgid "Open the sign-in page"
+msgstr "Abrir la página de inicio de sesión"
 
 msgid "Your internet is working."
 msgstr "Internet funciona."
@@ -2172,3 +2175,33 @@ msgstr "Volviendo atrás…"
 
 msgid "This can take a few minutes. Please don't switch the computer off."
 msgstr "Puede tardar unos minutos. No apagues el equipo."
+
+msgid "Set a new sign-in password"
+msgstr "Poner una nueva contraseña de inicio"
+
+msgid "Nothing can be saved on the disk, so nothing was changed. It may be full or damaged. Restart the computer, open this menu again and choose fsck. If the disk is full, choose clean."
+msgstr "No se puede guardar nada en el disco, así que no se ha cambiado nada. Puede que esté lleno o dañado. Reinicia el equipo, abre otra vez este menú y elige fsck. Si el disco está lleno, elige clean."
+
+msgid "There are no accounts on this computer."
+msgstr "No hay cuentas en este equipo."
+
+msgid "Whose password is it?"
+msgstr "¿De quién es la contraseña?"
+
+msgid "This account was locked. A new password unlocks it, and its old PIN works again too. Continue?"
+msgstr "Esta cuenta se bloqueó. Una contraseña nueva la desbloquea, y su PIN antiguo también vuelve a funcionar. ¿Continuar?"
+
+msgid "New password. Use only letters without accents, and digits."
+msgstr "Nueva contraseña. Usa solo letras sin acentos y cifras."
+
+msgid "The same password again."
+msgstr "La misma contraseña otra vez."
+
+msgid "The two weren't the same, or nothing was typed. Try again?"
+msgstr "No eran iguales, o no se escribió nada. ¿Probar otra vez?"
+
+msgid "The password wasn't changed. Try again?"
+msgstr "La contraseña no se ha cambiado. ¿Probar otra vez?"
+
+msgid "The password is changed. A PIN or a finger still works as before.\n\nPasswords that KDE saved are still locked with the old password. If you are asked for it and don't know it, press Cancel.\n\nRestart the computer now?"
+msgstr "La contraseña se ha cambiado. Un PIN o un dedo sigue funcionando como antes.\n\nLas contraseñas que guardó KDE siguen protegidas con la contraseña antigua. Si te la pide y no la sabes, pulsa Cancelar.\n\n¿Reiniciar el equipo ahora?"

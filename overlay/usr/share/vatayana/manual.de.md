@@ -182,6 +182,18 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - **Fingerabdruck:** Hat der Computer einen Leser, der mit Linux funktioniert, fügen Sie dort auch einen Finger hinzu. Berühren Sie auf dem Sperrbildschirm einfach den Leser. Reagiert er nicht, drücken Sie zuerst eine Taste. Drücken Sie auf dem Anmeldebildschirm Enter, ohne etwas einzutippen, und berühren Sie dann den Leser.
 - **Ihr Passwort funktioniert immer**, auch nach zu vielen falschen PINs.
 
+### Wenn Sie Ihr Passwort vergessen haben
+
+Sie können beim Starten des Computers ein neues festlegen. Dieser Teil ist zum Teil auf Englisch.
+
+1. Schalten Sie ein und drücken Sie immer wieder F4 (oder halten Sie Umschalt gedrückt), bis ein Menü erscheint. Wählen Sie die Zeile, die mit **Erweiterte Optionen** (oder **Advanced options**) beginnt, und dann die erste Zeile mit **recovery mode**. Eine verschlüsselte Festplatte fragt dann nach ihrem eigenen Passwort.
+2. Wählen Sie im nächsten Menü **vatayana-password**. Erlauben Sie das Schreiben auf die Festplatte und wählen Sie Ihren Namen.
+3. Tippen Sie das neue Passwort zweimal, nur mit Buchstaben ohne Akzente und Umlaute sowie Ziffern. Lassen Sie den Computer dann neu starten.
+
+- **Ihre Dateien bleiben, wie sie sind.** Auch eine PIN oder ein Finger funktioniert weiter. Kennt vielleicht jemand anderes die PIN, ändern Sie sie in den **Anmeldeoptionen**.
+- **Passwörter, die KDE gespeichert hat, brauchen weiter das alte Passwort.** Wissen Sie es nicht mehr, sind sie verloren. Damit nicht mehr danach gefragt wird, öffnen Sie **Dateien**, drücken Sie Strg+H und löschen Sie den Ordner `.local/share/kwalletd` in Ihrem eigenen Ordner. Starten Sie dann neu.
+- **Jeder, der den Computer in der Hand hat, kann das auch**, oder die Festplatte auf andere Weise lesen. Nur eine verschlüsselte Festplatte verhindert das: siehe **Verschlüsselung** weiter unten.
+
 ## Auf einem Laptop
 
 - **Klappen Sie den Deckel zu,** geht der Laptop in den Standby, ob mit oder ohne Netzteil. Ist ein weiterer Bildschirm angeschlossen, bleibt er an. Zum Aufwecken brauchen Sie Ihre PIN, Ihren Finger oder Ihr Passwort.
@@ -234,6 +246,7 @@ Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpass
 | **Eine App hat sich von selbst geschlossen** | Vielleicht war der Arbeitsspeicher voll. Benutzen Sie weniger Apps oder Browser-Tabs gleichzeitig. |
 | **Die Festplatte ist fast voll** | Öffnen Sie **Speicherplatz**, um zu sehen, was den Platz braucht. Leeren Sie den Papierkorb und entfernen Sie Apps, die Sie nicht benutzen. |
 | **Mit dem USB-Stick bleibt der Bildschirm schwarz oder ist verzerrt** | Starten Sie noch einmal davon und wählen Sie **Vatayana (safe graphics)**. |
+| **Das WLAN im Café oder Hotel geht nicht** | Vielleicht müssen Sie sich dort zuerst auf einer Seite anmelden. Drücken Sie den Knopf in der Meldung dazu, oder öffnen Sie **Netzwerk** und drücken Sie **Anmeldeseite öffnen**. |
 | **Gar kein WLAN** | Schließen Sie ein Kabel an, oder teilen Sie das Internet Ihres Handys über USB. Öffnen Sie dann **Treiber** im Startmenü und installieren Sie, was es vorschlägt. |
 | **Eine NVIDIA-Grafikkarte ist langsam** | Öffnen Sie **Treiber** im Startmenü und wählen Sie den empfohlenen NVIDIA-Treiber. |
 | **Kein Ton** | Klicken Sie auf den Lautsprecher in der Taskleiste und wählen Sie einen anderen Ausgang. |

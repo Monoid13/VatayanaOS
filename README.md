@@ -171,6 +171,15 @@ Compared with the Kubuntu ISO it starts from, Vatayana:
 - **limits Microsoft's download source to Edge alone**, so it can't replace any other part of the system;
 - **checks itself:** `tools/check-system.sh` looks for wrongly owned files, private keys left in the image, a shared machine identity and other mistakes, and stops the build if it finds any.
 
+**About every five minutes, while it's connected, the computer asks a server of Ubuntu for an empty page:** `http://connectivity-check.ubuntu.com/`. Ubuntu itself does the same. That's how it notices that the Wi-Fi of a hotel or café wants you to sign in first, and can show you the page. The server sees your internet address and the time, as any website does, and may guess that it's a computer with Ubuntu or something made from it. It gets nothing else about you. It also happens on connections with a data limit, but takes less than 1 MB a day. To switch it off:
+
+```bash
+printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-check.conf
+sudo nmcli general reload conf
+```
+
+Without it, open any page that starts with `http://` in such a place, and the sign-in page should appear.
+
 An ISO gets out of date from the day it's made. Installed computers fetch security updates by themselves, including Edge's if you added it, and building the ISO again picks up everything new.
 
 ## Testing before a build

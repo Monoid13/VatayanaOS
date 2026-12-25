@@ -182,6 +182,18 @@ Open **Welcome** and choose **Office** to compare the choices.
 - **Fingerprint:** if the computer has a reader that works on Linux, add a finger there too. On the lock screen, just touch the reader. If it doesn't react, press a key first. On the sign-in screen, press Enter without typing anything, then touch the reader.
 - **Your password always works**, also after too many wrong PINs.
 
+### If you've forgotten your password
+
+You can set a new one while the computer starts. This part is partly in English.
+
+1. Switch on, and keep tapping F4 (or hold Shift) until a menu appears. Choose the line that starts with **Advanced options**, and then the first line with **recovery mode**. An encrypted disk then asks for its own password.
+2. In the next menu, choose **vatayana-password**. Say yes to writing on the disk, and choose your name.
+3. Type the new password twice, using only letters without accents, and digits. Then let the computer restart.
+
+- **Your files stay as they are.** A PIN or a finger still works too. If someone else may know the PIN, change it in **Sign-in options**.
+- **Passwords that KDE saved still need the old password.** If you don't remember it, they're lost. To stop the question for it, open **Files**, press Ctrl+H, and delete the folder `.local/share/kwalletd` in your own folder. Then restart.
+- **Anyone who has the computer in their hands can do this too**, or read the disk in other ways. Only encrypting the disk prevents that: see **Encryption** below.
+
 ## On a laptop
 
 - **Closing the lid** puts it to sleep, plugged in or not. With another screen connected, it stays on. To wake it, you need your PIN, finger or password.
@@ -234,6 +246,7 @@ An encrypted computer asks for a **disk password** at every start. Without it, n
 | **An app closed by itself** | The memory may have been full. Use fewer apps or browser tabs at the same time. |
 | **The disk is almost full** | Open **Disk Space** to see what takes the room. Empty the Recycle Bin, and remove apps you don't use. |
 | **The screen is black or garbled with the USB stick** | Start from it again and choose **Vatayana (safe graphics)**. |
+| **The Wi-Fi of a café or hotel doesn't work** | It may want you to sign in on a page first. Press the button in the message about it, or open **Network** and press **Open the sign-in page**. |
 | **No Wi-Fi at all** | Connect a cable, or share your phone's internet over USB. Then open **Drivers** from the Start menu, and install what it suggests. |
 | **An NVIDIA graphics card is slow** | Open **Drivers** from the Start menu, and choose the recommended NVIDIA driver. |
 | **No sound** | Click the speaker on the taskbar and choose another output. |

@@ -355,8 +355,11 @@ msgstr "请重新连接。如果没有用，请关闭路由器 30 秒后再打�
 msgid "This network wants you to sign in first, as hotels and cafés often do."
 msgstr "此网络要求你先登录，酒店和咖啡馆常常如此。"
 
-msgid "Open your web browser. The sign-in page should appear."
-msgstr "请打开网页浏览器，应该会出现登录页面。"
+msgid "Press Open the sign-in page. After signing in there, press Check again."
+msgstr "请点击“打开登录页面”。在那里登录后，点击“重新检查”。"
+
+msgid "Open the sign-in page"
+msgstr "打开登录页面"
 
 msgid "Your internet is working."
 msgstr "你的网络工作正常。"
@@ -2172,3 +2175,33 @@ msgstr "正在恢复到以前的版本…"
 
 msgid "This can take a few minutes. Please don't switch the computer off."
 msgstr "这可能需要几分钟。请不要关闭电脑。"
+
+msgid "Set a new sign-in password"
+msgstr "设置新的登录密码"
+
+msgid "Nothing can be saved on the disk, so nothing was changed. It may be full or damaged. Restart the computer, open this menu again and choose fsck. If the disk is full, choose clean."
+msgstr "无法在磁盘上保存任何内容，所以没有做任何更改。磁盘可能已满或已损坏。请重新启动电脑，再次打开此菜单并选择 fsck。如果磁盘已满，请选择 clean。"
+
+msgid "There are no accounts on this computer."
+msgstr "这台电脑上没有账户。"
+
+msgid "Whose password is it?"
+msgstr "这是谁的密码？"
+
+msgid "This account was locked. A new password unlocks it, and its old PIN works again too. Continue?"
+msgstr "此账户已被锁定。设置新密码会解除锁定，原来的 PIN 码也会重新可用。要继续吗？"
+
+msgid "New password. Use only letters without accents, and digits."
+msgstr "新密码。请只使用英文字母和数字。"
+
+msgid "The same password again."
+msgstr "再次输入同一个密码。"
+
+msgid "The two weren't the same, or nothing was typed. Try again?"
+msgstr "两次输入不一致，或者没有输入内容。要再试一次吗？"
+
+msgid "The password wasn't changed. Try again?"
+msgstr "密码没有更改。要再试一次吗？"
+
+msgid "The password is changed. A PIN or a finger still works as before.\n\nPasswords that KDE saved are still locked with the old password. If you are asked for it and don't know it, press Cancel.\n\nRestart the computer now?"
+msgstr "密码已更改。PIN 码或指纹仍和以前一样可用。\n\nKDE 保存的密码仍由旧密码锁定。如果要求输入旧密码而你不知道，请点击“取消”。\n\n现在重新启动电脑吗？"
