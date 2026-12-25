@@ -4,16 +4,18 @@
 set -u
 [ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.iso>" >&2; exit 2; }
 export LC_ALL=C.UTF-8
-file=$(realpath -- "$1")
+file=$(realpath -- "$1") || exit 1
+created=no
 disc=$(losetup --associated "$file" --noheadings --output NAME 2>/dev/null | head -n 1)       # it's open already
 if [ -z "$disc" ]; then
     disc=$(udisksctl loop-setup --read-only --file "$file" | sed -n 's/.* as \(.*\)\.$/\1/p')
+    created=yes
 fi
 if [ -n "$disc" ]; then
     udevadm settle --timeout=5
     udisksctl mount --block-device "$disc" >/dev/null 2>&1
     folder=$(findmnt --noheadings --first-only --output TARGET --source "$disc")
     [ -z "$folder" ] || exec dolphin --new-window "$folder"
-    udisksctl loop-delete --block-device "$disc" >/dev/null 2>&1
+    [ "$created" = no ] || udisksctl loop-delete --block-device "$disc" >/dev/null 2>&1
 fi
 exec ark "$file"

@@ -16,6 +16,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -173,19 +174,21 @@ def set_up(drive):
     top, places = opened(drive), folders()
     place = top / FOLDER / f"{HOME.name} on {socket.gethostname()}"
     tries = 2
-    while place.exists() and place not in backups_on(top) and any(place.iterdir()):
+    while place.is_symlink() or (place.exists() and (not place.is_dir() or (place not in backups_on(top) and any(place.iterdir())))):
         place = place.with_name(f"{HOME.name} on {socket.gethostname()} {tries}")
         tries += 1
+    existed = place.exists()
     try:
         place.mkdir(mode=0o700, parents=True, exist_ok=True)
-        (place / "vatayana-test").write_text("")
-        (place / "vatayana-test").unlink()
+        with tempfile.NamedTemporaryFile(dir=place, prefix="vatayana-test-"):
+            pass
     except OSError:
         raise Problem(_("Vatayana can't write to this drive. If it was last used in Windows, plug it in there once and eject it properly. "
                         "Otherwise use another drive.")) from None
     room = os.statvfs(top)
     if place not in backups_on(top) and room.f_bavail * room.f_frsize < needed(places) * 1.1:
-        place.rmdir()
+        if not existed:
+            place.rmdir()
         raise Problem(_("There isn't enough room on this drive for your files. Use a bigger one, or make room on it."))
     commas = [str(path).replace("\\", "\\\\").replace(",", "\\,") for path in places]
     for key, value in {
@@ -204,8 +207,8 @@ def set_up(drive):
     remember("Since", int(time.time()))
     remember("Drive", drive["name"])
     (RUN / "vatayana-backup-tell").touch()
-    kup("reloadConfig")
-    kup("saveNewBackup", "i", "1")
+    if not kup("reloadConfig") or not kup("saveNewBackup", "i", "1"):
+        raise Problem(_("The backup couldn't be started. Sign out and in again, and try once more."))
 
 
 def kup(*what):
@@ -215,7 +218,8 @@ def kup(*what):
         return True
     if subprocess.run(["systemctl", "--user", "restart", r"app-kup\x2ddaemon@autostart.service"], capture_output=True).returncode:
         # On its own, or it would be closed together with the service that asked.
-        subprocess.run(["systemd-run", "--user", "--quiet", "--collect", "kup-daemon"])
+        if subprocess.run(["systemd-run", "--user", "--quiet", "--collect", "kup-daemon"], capture_output=True).returncode:
+            return False
     for _wait in range(40):
         time.sleep(.5)
         if subprocess.run(call, capture_output=True).returncode == 0:

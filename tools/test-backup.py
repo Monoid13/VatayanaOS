@@ -144,6 +144,7 @@ class Machine:
         MEDIA.mkdir(parents=True)               # the person can't write here, just as on a real computer
         # systemd isn't there: say so, and Kup is started directly. The person sits at the screen.
         for name, script in {"systemctl": "exit 1", "loginctl": 'case $2 in show-user) echo 1;; esac; case $1 in show-user) echo 1;; *) echo yes;; esac',
+                             "systemd-run": '[ "$*" = "--user --quiet --collect kup-daemon" ] || exit 1\nkup-daemon </dev/null >/dev/null 2>&1 &',
                              "mount-it": f'exec {sys.executable} {__file__} mount "$2"'}.items():
             (TOP / "bin" / name).write_text(f"#!/bin/sh\n{script}\n")
             (TOP / "bin" / name).chmod(0o755)

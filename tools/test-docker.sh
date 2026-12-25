@@ -38,6 +38,19 @@ test ! -e /tmp/unsigned
 ssh-keygen -q -t ed25519 -N '' -f /tmp/stranger
 if UPDATE_SIGNING_KEY=$(cat /tmp/stranger) tools/make-update.py sign /tmp/update; then exit 1; fi
 UPDATE_SIGNING_KEY=$(cat /tmp/key) tools/make-update.py sign /tmp/update
+for damage in signature description archive missing extra; do
+    bad=/tmp/bad-$damage
+    cp -r /tmp/update "$bad"
+    case $damage in
+        signature) set -- "$bad"/*.sig; echo invalid > "$1" ;;
+        description) set -- "$bad"/*.json; echo ' ' >> "$1" ;;
+        archive) set -- "$bad"/*.tar.xz; echo damaged >> "$1" ;;
+        missing) mv "$bad"/*.tar.xz /tmp/absent.tar.xz ;;
+        extra) touch "$bad/vatayana-update-old.tar.xz" ;;
+    esac
+    if tools/make-release.sh /tmp/sample.iso "$bad" /tmp/rejected; then exit 1; fi
+    test ! -e /tmp/rejected
+done
 echo "Verified that only a signed update is released, and only with the right key"
 tools/make-release.sh /tmp/sample.iso /tmp/update /tmp/release
 file=/tmp/release/vatayana-$(cat overlay/usr/share/vatayana/version).iso

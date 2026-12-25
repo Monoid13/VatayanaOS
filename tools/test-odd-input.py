@@ -101,6 +101,82 @@ class OddInput(unittest.TestCase):
             file.write_text(text)
         return self.home / "Users/ann"
 
+    def test_import_matching_times(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/work.txt": "new"})
+        here = self.home / "Documents"
+        here.mkdir()
+        (here / "work.txt").write_text("old")
+        for path in (ann / "Documents/work.txt", here / "work.txt"):
+            os.utime(path, (1500000000, 1500000000))
+        for _ in range(2):
+            self.copy(it, ann)
+        self.assertEqual(sorted(f.read_text() for f in here.iterdir()), ["new", "old"])
+
+    def test_import_keeps_temporary_names(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/item": "new"})
+        here = self.home / "Documents"
+        here.mkdir()
+        (here / ".vatayana-copying").write_text("mine")
+        self.copy(it, ann)
+        self.assertEqual((here / ".vatayana-copying").read_text(), "mine")
+        self.assertEqual((here / "item").read_text(), "new")
+        (here / "made here").touch()            # it may be read by the same people as any other file
+        self.assertEqual((here / "item").stat().st_mode, (here / "made here").stat().st_mode)
+
+    def test_import_missing_optional_folders(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/work.txt": "new"})
+        files, online, unreadable = it.look_over(ann)
+        self.assertEqual((len(files), online, unreadable), (1, 0, 0))
+
+    def test_import_empty_firefox_profile(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/work.txt": "new"})
+        profile = ann / "AppData/Roaming/Mozilla/Firefox/Profiles/empty"
+        profile.mkdir(parents=True)
+        with it.sqlite3.connect(profile / "places.sqlite") as db:
+            db.executescript("CREATE TABLE moz_bookmarks(id,parent,type,title,fk,guid,position); CREATE TABLE moz_places(id,url);")
+        db.close()
+        self.assertEqual(self.copy(it, ann).copied, 1)
+
+    def test_import_bookmark_name(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/work.txt": "new"})
+        (self.home / "Documents").mkdir()
+        (self.home / "Documents/Bookmarks from Windows.html").write_text("old")
+        with patch.object(it, "bookmarks", return_value=([("News", "https://example.org")], 1)):
+            job = self.copy(it, ann)
+        self.assertEqual(job.bookmark_name, "Bookmarks from Windows (from Windows).html")
+        self.assertIn("News", (self.home / "Documents" / job.bookmark_name).read_text())
+
+    def test_import_bad_bookmark_values(self):
+        items = [{"type": "url", "name": 42, "url": []}, {"type": "url", "name": None, "url": "https://a.example/"}]
+        ann = self.person({"Documents/a.txt": "a", "AppData/Local/Google/Chrome/User Data/Default/Bookmarks": json.dumps(
+            {"roots": {"bar": {"type": "folder", "children": items}}})})
+        job = self.copy(self.load("from-windows"), ann)
+        self.assertEqual((job.copied, job.marks), (1, 1))
+        self.assertIn("https://a.example/", (self.home / "Documents" / job.bookmark_name).read_text())
+
+    def test_import_without_links(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/item": "new"})
+        with patch.object(it.os, "link", side_effect=OSError("no hard links")):
+            self.assertEqual(self.copy(it, ann).copied, 1)
+        self.assertEqual((self.home / "Documents/item").read_text(), "new")
+
+    def test_import_file_appears_while_copying(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/item": "new"})
+
+        def arrived(part, wanted):
+            wanted.write_text("mine")
+            raise FileExistsError(wanted)
+        with patch.object(it.os, "link", arrived):
+            self.assertEqual(self.copy(it, ann).failed, ["Documents/item"])
+        self.assertEqual([path.read_text() for path in (self.home / "Documents").iterdir()], ["mine"])
+
     def test_half_a_picture_in_a_bookmark(self):
         """Chrome's file can hold half an emoji, where a long title was cut off."""
         ann = self.person({"Documents/a.txt": "a", "AppData/Local/Google/Chrome/User Data/Default/Bookmarks": json.dumps(
@@ -127,6 +203,21 @@ class OddInput(unittest.TestCase):
             self.assertEqual({file.name: file.read_text() for file in there.iterdir()},
                              {"a.txt": "mine", "a (from Windows).txt": "from Windows", "b.txt": "b"})
 
+    def test_import_comparison_can_be_stopped(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/a.txt": "x" * (3 << 20)})
+        here = self.home / "Documents"
+        here.mkdir()
+        shutil.copy2(ann / "Documents/a.txt", here)
+        with patch.object(it, "free_name", side_effect=AssertionError("unnecessary comparison")), \
+                patch.object(it.shutil, "disk_usage", return_value=shutil._ntuple_diskusage(0, 0, it.SPARE + (4 << 20))), \
+                patch.object(QMessageBox, "exec", return_value=0):
+            window = it.FromWindows()
+            self.addCleanup(window.close)
+            window.ask(ann)
+        self.assertIsNone(it.copy(ann / "Documents/a.txt", here / "a.txt", lambda: True))
+        self.assertEqual(list(here.iterdir()), [here / "a.txt"])
+
     def test_carrying_on_with_little_room(self):
         """What was copied before it was stopped takes no more room."""
         it = self.load("from-windows")
@@ -147,11 +238,15 @@ class OddInput(unittest.TestCase):
         """Both would use the same name for the file they're halfway through, and one could end up with the other's contents."""
         ann, it = self.person({"Documents/a.txt": "a"}), self.load("from-windows")
         first, second, third = it.FromWindows(), it.FromWindows(), it.FromWindows()
+        lock = self.home / ".vatayana-from-windows"
+        lock.write_text("keep")
         files = it.look_over(ann)[0]
         with patch.object(it.Copying, "start", lambda _job: None):
             first.copy(ann, files, 0, 0)
             second.copy(ann, files, 0, 0)
             self.assertIsNone(second.job)
+            self.assertTrue(second.only.closed)
+            self.assertEqual(lock.read_text(), "keep")
             self.assertEqual(len(self.told), 1)
             first.finished(0, 0)
             third.copy(ann, files, 0, 0)
@@ -363,6 +458,44 @@ class OddInput(unittest.TestCase):
         self.assertIn("was removed", window.news)
 
     # Backup
+
+    def test_backup_probe_preserves_existing_file(self):
+        it = self.load("backup")
+        place = self.home / it.FOLDER / f"{it.HOME.name} on {it.socket.gethostname()}"
+        (place / "objects/pack").mkdir(parents=True)
+        (place / "vatayana-test").write_text("mine")
+        with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
+                patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup"):
+            it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
+        self.assertEqual((place / "vatayana-test").read_text(), "mine")
+
+    def test_backup_start_failure_is_reported(self):
+        it = self.load("backup")
+        for replies in ([False], [True, False]):
+            with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
+                    patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup", side_effect=replies), \
+                    self.assertRaisesRegex(it.Problem, "couldn't be started"):
+                it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
+
+    def test_backup_folder_name_taken(self):
+        it = self.load("backup")
+        place = self.home / it.FOLDER / f"{it.HOME.name} on {it.socket.gethostname()}"
+        place.parent.mkdir()
+        place.write_text("mine")
+        with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
+                patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup"):
+            it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
+        self.assertEqual(place.read_text(), "mine")
+        self.assertTrue(place.with_name(place.name + " 2").is_dir())
+
+    def test_backup_full_drive_keeps_existing_empty_folder(self):
+        it = self.load("backup")
+        place = self.home / it.FOLDER / f"{it.HOME.name} on {it.socket.gethostname()}"
+        place.mkdir(parents=True)
+        with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
+                patch.object(it, "needed", return_value=10**18), self.assertRaises(it.Problem):
+            it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
+        self.assertTrue(place.is_dir())
 
     def test_a_list_that_cannot_be_made_again(self):
         """The person hears of it, even if they heard of something else this week."""

@@ -195,9 +195,14 @@ class Encryption(unittest.TestCase):
                 shutil.copy(file, place)
         for folder in ("dev", "tmp", "run/cryptsetup", "lib/cryptsetup"):
             (root / folder).mkdir(parents=True, exist_ok=True)
-        os.mknod(root / "dev/null", 0o20666, os.makedev(1, 3))
-        os.mknod(root / "dev/urandom", 0o20666, os.makedev(1, 9))
-        os.mknod(root / "dev/random", 0o20666, os.makedev(1, 8))
+        for name, minor in (("null", 3), ("urandom", 9), ("random", 8)):
+            device = root / "dev" / name
+            try:
+                os.mknod(device, 0o20666, os.makedev(1, minor))
+            except PermissionError:  # Rootless containers can use the devices they already have.
+                device.touch()
+                subprocess.run(["mount", "--bind", f"/dev/{name}", device], check=True)
+                self.addCleanup(subprocess.run, ["umount", device], check=True)
         functions = root / "usr/lib/cryptsetup/functions"
         shutil.copy("/usr/lib/cryptsetup/functions", functions)
         subprocess.run(["sh", HOOK], env={**os.environ, "DESTDIR": str(root)}, check=True)
