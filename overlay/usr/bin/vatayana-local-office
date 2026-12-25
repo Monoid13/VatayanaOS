@@ -466,6 +466,7 @@ class Setup(QThread):
             lines += [f"Exec=vatayana-office {app} %f", "Comment=" + _("{app}, on this computer").format(app=name), f"StartupWMClass={name}"]
             if TYPES[app]:
                 lines.append(f"MimeType={TYPES[app]}")
+            (MENU / f"vatayana-{app}.desktop").unlink(missing_ok=True)      # office-apps may have made a link there
             (MENU / f"vatayana-{app}.desktop").write_text("\n".join(lines) + "\n")
         (MENU / "vatayana-windows.desktop").write_text(
             "[Desktop Entry]\nType=Application\nName=Windows\nComment=" + _("The Windows that runs Office") + "\n"

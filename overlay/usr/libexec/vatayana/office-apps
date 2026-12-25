@@ -1,0 +1,60 @@
+#!/bin/sh
+# Are Microsoft's apps (Word, Excel, PowerPoint, Outlook, OneDrive and Teams) in the Start menu and in searches?
+#
+#   office-apps             says "on" or "off", for whoever asks
+#   office-apps on|off      changes it for whoever asks
+#   office-apps not-ticked  takes them away for everyone: the installer does this, as the administrator. Each person can still
+#                           switch them on.
+#
+# KDE looks for an app's file in a person's own folder first, then in /usr/local, then in /usr. The first one it finds counts,
+# also when all it says is "Hidden". So an update can replace the files in /usr, and the choice stays.
+set -eu
+apps="word excel powerpoint outlook onedrive teams"
+own=${XDG_DATA_HOME:-${HOME:-/root}/.local/share}/applications          # the installer has no home folder
+all=${VATAYANA_LOCAL_APPS:-/usr/local/share/applications}
+ours=${VATAYANA_APPS:-/usr/share/applications}
+
+hidden() { grep -qx 'Hidden=true' "$1"; }
+hide() { printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$2" > "$1"; }
+mine() { [ ! -L "$1" ] && [ -f "$1" ] && grep -q '^Exec=' "$1"; }          # someone changed this app themselves
+
+case ${1:-} in
+    "")
+        for folder in "$own" "$all" "$ours"; do
+            file=$folder/vatayana-word.desktop
+            [ -e "$file" ] || continue
+            if hidden "$file"; then echo off; else echo on; fi
+            exit
+        done
+        echo off
+        exit ;;
+    on)
+        mkdir -p "$own"
+        for app in $apps; do
+            file=$own/vatayana-$app.desktop
+            if mine "$file"; then
+                sed -i '/^Hidden=/d' "$file"
+            else
+                rm -f "$file"
+                [ ! -e "$all/vatayana-$app.desktop" ] || ln -s "$ours/vatayana-$app.desktop" "$file"
+            fi
+        done ;;
+    off)
+        mkdir -p "$own"
+        for app in $apps; do
+            file=$own/vatayana-$app.desktop
+            if mine "$file"; then
+                sed -i -e '/^Hidden=/d' -e '/^\[Desktop Entry\]$/a Hidden=true' "$file"
+            else
+                rm -f "$file"
+                hide "$file" "$app"
+            fi
+        done ;;
+    not-ticked)
+        mkdir -p "$all"
+        for app in $apps; do hide "$all/vatayana-$app.desktop" "$app"; done
+        exit ;;
+    *) echo "Usage: $0 [on|off|not-ticked]" >&2; exit 2 ;;
+esac
+# So that it shows at once.
+if command -v kbuildsycoca6 >/dev/null; then kbuildsycoca6 >/dev/null 2>&1 || true; fi

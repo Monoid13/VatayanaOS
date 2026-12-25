@@ -70,6 +70,7 @@ WHERE = [
     ("Ctrl+Alt+Del", "The same keys. Restart, shut down or sign out there.", ()),
     ("Command Prompt, PowerShell", "Terminal. It has other commands than Windows.", ("konsole",)),
 ]
+OFFICE_APPS = "/usr/libexec/vatayana/office-apps"
 WINDOWS_BESIDE = "/usr/local/share/applications/vatayana-restart-windows.desktop"     # made by windows-beside when there is one
 MODES = [("Light", "Bright windows"), ("Dark", "Easier on the eyes at night")]
 ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Green", "#3a7d2c"),
@@ -84,6 +85,11 @@ def trying_it_out():
 def can_run_windows():
     """Is there a point in offering the Windows that runs hidden? vatayana-local-office checks the rest."""
     return os.path.exists("/dev/kvm") and not trying_it_out() and os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") > 7.2e9
+
+
+def office_apps(*change):
+    """Are Microsoft's apps in the Start menu? With "on" or "off" it changes that."""
+    return subprocess.run([OFFICE_APPS, *change], capture_output=True, text=True).stdout.strip() != "off"
 
 
 def windows_files():
@@ -314,7 +320,7 @@ class Welcome(QWidget):
             self.step("windows", "vatayana-windows", "Set up Windows and Office", "Only if you need the full Office or a Windows program. You choose "
                       "your Windows file and your licence, and the rest goes on in the background for about an hour.",
                       "Set up", lambda: start("vatayana-local-office")),
-        ] if can_run_windows() else [])
+        ] if can_run_windows() and office_apps() else [])
 
     def event(self, event):
         # Coming back from another window: something may have been done there.
@@ -457,11 +463,15 @@ class Welcome(QWidget):
             button.setMinimumSize(150, 40)
             button.clicked.connect(lambda _on, name=app.lower(): start("vatayana-office", name))
             apps.append(button)
+        shown = office_apps()
         return page(
             heading("Microsoft 365"),
             words("Microsoft's own apps, running on the web in windows of their own. You need the internet and a "
                   "Microsoft account. A free one is enough for Word, Excel and PowerPoint."),
-            row(*apps[:3]), row(*apps[3:]),
+            *([row(*apps[:3]), row(*apps[3:])] if shown else []),
+            action("vatayana-word", "In the Start menu: yes" if shown else "In the Start menu: no",
+                   "Word, Excel, PowerPoint, Outlook, OneDrive and Teams. LibreOffice opens your documents either way.",
+                   "Hide" if shown else "Show", lambda: self.show_office(not shown)),
             action("vatayana-onedrive", "OneDrive in Files", "Your OneDrive as a folder on this computer, for any app.", "Set up",
                    lambda: start("vatayana-onedrive")),
             heading("Without the internet"),
@@ -476,6 +486,19 @@ class Welcome(QWidget):
                    "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro "
                    "and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free.",
                    "Set up", lambda: start("vatayana-local-office")))
+
+    def show_office(self, on):
+        meanwhile(self, lambda: office_apps("on" if on else "off"))
+        # Not now: it takes away the button that was pressed.
+        QTimer.singleShot(0, self.office_again)
+
+    def office_again(self):
+        number = self.PAGES.index("office")
+        old = self.pages.widget(number)
+        self.pages.insertWidget(number, self.office_page())
+        self.pages.removeWidget(old)
+        old.deleteLater()
+        self.pages.setCurrentIndex(self.menu.currentRow())
 
     def start_first(self):
         code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/windows-beside", "first"]).returncode)

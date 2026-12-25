@@ -202,7 +202,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 Open **Welcome** and choose **Office** to compare the choices.
 
 - **LibreOffice** is already installed. It opens and saves Office files, without the internet.
-- **Word**, **Excel**, **PowerPoint** and **Outlook** in the Start menu open Microsoft's own web versions. You need the internet and a Microsoft account.
+- **Word**, **Excel**, **PowerPoint** and **Outlook** in the Start menu open Microsoft's own web versions. You need the internet and a Microsoft account. They only show if you ticked **Windows and Office** while installing. To show or hide them later, open **Welcome → Office**.
 - Click an e-mail address and a new message starts, in Thunderbird if it's installed. To use Outlook or Gmail instead, open **E-mail links** from the Start menu.
 - If a program closes by itself, a message says so. If the memory was full, close tabs and programs you don't need before you open it again.
 - **Office on this computer** sets up the full desktop Office inside a hidden Windows. It needs your own Windows 11 Pro and Microsoft 365 licences, and a fairly strong computer. Only an administrator's account can set it up. Once that's done, you can put other programs you've installed in that Windows on the Start menu too, and choose how much memory it gets.

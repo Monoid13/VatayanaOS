@@ -4305,3 +4305,18 @@ msgstr "这台电脑有 {memory} GB 内存和 {cores} 个处理器核心。Windo
 
 msgid "That couldn't be changed."
 msgstr "无法更改。"
+
+msgid "In the Start menu: yes"
+msgstr "在开始菜单中：显示"
+
+msgid "In the Start menu: no"
+msgstr "在开始菜单中：不显示"
+
+msgid "Word, Excel, PowerPoint, Outlook, OneDrive and Teams. LibreOffice opens your documents either way."
+msgstr "Word、Excel、PowerPoint、Outlook、OneDrive 和 Teams。无论是否显示，LibreOffice 都能打开你的文档。"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Show"
+msgstr "显示"

@@ -4305,3 +4305,18 @@ msgstr "Este equipo tiene {memory} GB de memoria y {cores} núcleos de procesado
 
 msgid "That couldn't be changed."
 msgstr "No se ha podido cambiar."
+
+msgid "In the Start menu: yes"
+msgstr "En el menú Inicio: sí"
+
+msgid "In the Start menu: no"
+msgstr "En el menú Inicio: no"
+
+msgid "Word, Excel, PowerPoint, Outlook, OneDrive and Teams. LibreOffice opens your documents either way."
+msgstr "Word, Excel, PowerPoint, Outlook, OneDrive y Teams. LibreOffice abre tus documentos en cualquier caso."
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Show"
+msgstr "Mostrar"
