@@ -106,6 +106,7 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
             window.show_result(((works, "ok", ""), []))
             assert window.sign_in.isVisible() == (works == "sign-in")
     if suffix in ("onedrive", "network", "local-office"):
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)         # what's left from above doesn't count
         start = len(window.findChildren(QWidget))
         for _ in range(12):
             if suffix == "onedrive":
