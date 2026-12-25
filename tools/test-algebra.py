@@ -274,7 +274,7 @@ class Window(unittest.TestCase):
         self.assertIn("hello", page.state.text())
         QTest.keyClick(page.text, Qt.Key.Key_Escape)
         self.assertEqual(page.text.text(), "")
-        self.assertTrue(page.trying)
+        self.assertEqual(page.list.count(), 0)
 
     def test_a_question_that_takes_too_long(self):
         page = self.open().page
@@ -307,8 +307,6 @@ class Window(unittest.TestCase):
                         page.put(page.local(typed), back)
                         self.assertEqual(page.text.cursorPosition(), len(page.local(typed)) - back)
                         self.assertNotIn(page.text.text()[page.text.cursorPosition():][:1], tuple("abcdefghijklmnopqrstuvwxyz"))
-            for example in page.EXAMPLES:
-                self.assertTrue(ask(page.local(example), style), example)
 
     def test_what_is_selected_goes_into_the_brackets(self):
         page = self.open().page

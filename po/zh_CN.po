@@ -3526,9 +3526,6 @@ msgstr "其余部分计算时间过长。"
 msgid "All six curves are in use. Clear one of them first."
 msgstr "六条曲线都已使用。请先清除一条。"
 
-msgid "Everything is worked out on this computer. Try one of these:"
-msgstr "所有计算都在这台电脑上完成。试试下面的例子："
-
 msgid "Highest point nearby"
 msgstr "附近的最高点"
 
