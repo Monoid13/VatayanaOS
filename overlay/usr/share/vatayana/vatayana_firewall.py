@@ -85,7 +85,7 @@ def kept_out(lines):
         everyone = to.is_multicast or said.get("MAC", "").startswith("ff:ff:ff:ff:ff:ff")
         if kind not in ("tcp", "udp") or said.get("OUT") or who.is_loopback or everyone and not (phone and kind == "udp"):
             continue
-        if kind == "tcp" and not re.search(r" SYN (?!.*\bACK\b)", text + " "):
+        if kind == "tcp" and ("SYN" not in found[2].split() or "ACK" in found[2].split()):
             continue
         if kind == "udp" and (back < 1024 or back in (1900, 3702, 5353) or port in (67, 68, 137, 138, 1900, 3702, 5353, 5355)):
             continue
