@@ -378,6 +378,9 @@ class Reader:
         self.parts = split(text, style, sorted(names, key=len, reverse=True))
         self.known, self.at, self.deep, self.bars = known or {}, 0, 0, 0
 
+    def is_letter(self, what):
+        return what == "x"
+
     def tree(self):
         if not self.parts:
             raise unfinished()
@@ -484,7 +487,7 @@ class Reader:
         if self.deep > DEEPEST:
             raise Problem("This is too long")
         node = self.after() if function in "√∛" else self.power()
-        while function not in "√∛" and self.next()[0] == "name" and (self.next()[1] in CONSTANTS or self.next()[1] == "x"):
+        while function not in "√∛" and self.next()[0] == "name" and (self.next()[1] in CONSTANTS or self.is_letter(self.next()[1])):
             node = ("×", node, self.power())
         self.deep -= 1
         return node
@@ -1158,3 +1161,52 @@ def kept_rates(file=None):
 
 def exchange(rates, value, old, new):
     return safely(lambda: WORK.multiply(WORK.divide(value, rates.rates[old]), rates.rates[new]))
+
+
+# Formulas as text. vatayana_algebra.py makes them, as boxes inside boxes.
+
+HIGH = str.maketrans("0123456789−", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+
+
+def flat(box, say=lambda word: word):
+    """The same as a line of text, for copying and for screen readers. The calculator can read most of it back."""
+    if box is None:
+        return ""
+    if isinstance(box, str):
+        return box
+    kind, rest = box[0], box[1:]
+    go = lambda part: flat(part, say)       # noqa: E731
+
+    def one(part):
+        """In brackets, unless it's a single thing already."""
+        text = go(part)
+        return text if re.fullmatch(r"[\d.,]+|d?\w[⁰¹²³⁴-⁹]*|√\([^()]*\)|\([^()]*\)[⁰¹²³⁴-⁹]*|[a-z]+\([^()]*\)", text) else f"({text})"
+    if kind == "row":
+        return "".join(map(go, rest))
+    if kind == "word":
+        return say(rest[0])
+    if kind in ("letter", "name"):
+        return rest[0]
+    if kind == "frac":
+        above = go(rest[0])
+        return f"{above if re.fullmatch(r'[\w·⁰¹²³⁴-⁹]+', above) else one(rest[0])}/{one(rest[1])}"
+    if kind == "sup":
+        high = go(rest[1])
+        return go(rest[0]) + (high.translate(HIGH) if re.fullmatch(r"−?\d+", high) else f"^{one(rest[1])}")
+    if kind == "root":
+        return f"√({go(rest[0])})" if not rest[1] else f"∛({go(rest[0])})" if rest[1] == "3" else f"({go(rest[0])})^(1/{rest[1]})"
+    if kind == "paren":
+        return f"({go(rest[0])})"
+    if kind == "bars":
+        return f"|{go(rest[0])}|"
+    if kind == "matrix":
+        return "[" + ", ".join("[" + ", ".join(map(go, line)) + "]" for line in rest[0]) + "]"
+    if kind == "table":
+        return "\n".join("\t".join(map(go, line)) for line in rest[0])
+    if kind == "cases":
+        return "; ".join(f"{go(value)} ({go(when)})" for value, when in rest[0])
+    if kind == "big":
+        return rest[0] + (f"[{go(rest[2])}…{go(rest[1])}] " if rest[1] else " ")
+    if kind == "under":
+        return f"{rest[0]} {go(rest[1])}"
+    return ""
