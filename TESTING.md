@@ -74,6 +74,7 @@ Results count only for the build named here. Mark each line **passed**, **failed
 | Network app with and without internet | not yet |
 | Phone let through the firewall | not yet |
 | Print to a pretend printer | not yet |
+| Calculator: from the Start menu and the keyboard's calculator key, no second one in the menu, currencies with and without internet | not yet |
 | Sound, sleep and waking up | not yet |
 | Power button and Ctrl+Alt+Del show the shutdown screen (KDE closes it if it can't be drawn within 3 seconds, which happened on a slow, busy virtual machine) | not yet |
 | Install and remove an app in the App Store | not yet |

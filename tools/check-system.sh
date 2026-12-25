@@ -47,6 +47,9 @@ has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
 grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
 has "the Welcome app is there" usr/bin/vatayana-welcome
+[ -x "$ROOT/usr/bin/vatayana-calculator" ] && [ -e "$ROOT/usr/share/vatayana/vatayana_calculator.py" ] && grep -q '^X-KDE-Shortcuts=Calculator$' "$ROOT/usr/share/applications/vatayana-calculator.desktop"; check "the calculator is there, also for the calculator key" $?
+none "there's one calculator in the Start menu" "$(grep -l '^Categories=.*Calculator;' "$ROOT"/usr/share/applications/*.desktop | grep -v '/vatayana-calculator.desktop$' | while read -r f; do
+    grep -qs '^NoDisplay=true' "$ROOT/usr/local/share/applications/${f##*/}" "$f" || echo "$f"; done)"
 has "the manual is there" usr/share/vatayana/manual.md
 has "updates wait for a cable, or a connection without a data limit" usr/libexec/vatayana/good-time
 has "one button updates everything" usr/libexec/vatayana/update-everything

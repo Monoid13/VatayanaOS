@@ -60,6 +60,25 @@ class PlainNames(unittest.TestCase):
         self.assertFalse((self.top / "to/org.kde.kolourpaint.desktop").exists())
         self.assertTrue((self.top / "to/org.kde.dolphin.desktop").exists())
 
+    def test_kcalc_is_only_hidden_once(self):
+        there, copy, ours = (self.top / x for x in ("from/org.kde.kcalc.desktop", "to/org.kde.kcalc.desktop", "from/vatayana-calculator.desktop"))
+        ours.write_text((OVERLAY / "usr/share/applications/vatayana-calculator.desktop").read_text())
+        there.write_text("[Desktop Entry]\nName=KCalc\nExec=kcalc\nX-KDE-Shortcuts=Calculator\n")
+        self.assertEqual(self.run_it().returncode, 0)
+        self.assertFalse(copy.exists())                                 # someone installed it on purpose
+        copy.write_text("[Desktop Entry]\nName=Calculator\nExec=kcalc\n")    # Vatayana 2.0
+        for _ in range(2):
+            self.assertEqual(self.run_it().returncode, 0)
+            self.assertIn("NoDisplay=true\n", copy.read_text())
+            self.assertIn("Exec=vatayana-calculator\n", copy.read_text())
+            self.assertNotIn("X-KDE-Shortcuts", copy.read_text())
+        there.unlink()
+        self.assertEqual(self.run_it().returncode, 0)
+        self.assertFalse(copy.exists())
+        there.write_text("[Desktop Entry]\nName=KCalc\nExec=kcalc\n")
+        self.assertEqual(self.run_it().returncode, 0)
+        self.assertFalse(copy.exists())
+
     def test_twice_is_the_same_as_once(self):
         self.run_it()
         once = {p.name: p.read_text() for p in (self.top / "to").iterdir()}

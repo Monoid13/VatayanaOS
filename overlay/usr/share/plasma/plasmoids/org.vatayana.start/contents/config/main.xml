@@ -4,7 +4,7 @@
   <group name="General">
     <!-- The apps pinned at first. After that, each person's own choice is kept. -->
     <entry name="favoriteApps" type="StringList">
-      <default>preferred://browser,vatayana-word.desktop,vatayana-excel.desktop,vatayana-powerpoint.desktop,vatayana-outlook.desktop,org.kde.discover.desktop,org.kde.dolphin.desktop,systemsettings.desktop,org.kde.gwenview.desktop,org.kde.kcalc.desktop,org.kde.kclock.desktop,org.kde.spectacle.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,org.kde.haruna.desktop,org.kde.elisa.desktop,vatayana-network.desktop,vatayana-welcome.desktop</default>
+      <default>preferred://browser,vatayana-word.desktop,vatayana-excel.desktop,vatayana-powerpoint.desktop,vatayana-outlook.desktop,org.kde.discover.desktop,org.kde.dolphin.desktop,systemsettings.desktop,org.kde.gwenview.desktop,vatayana-calculator.desktop,org.kde.kclock.desktop,org.kde.spectacle.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,org.kde.haruna.desktop,org.kde.elisa.desktop,vatayana-network.desktop,vatayana-welcome.desktop</default>
     </entry>
     <entry name="favoritesPortedToKAstats" type="Bool">
       <default>false</default>

@@ -18,7 +18,7 @@ print(language, ui._("Updates"))
 
 for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office", "Window"),
                     ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("languages", "Languages"), ("updates", "Updates"),
-                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows")]:
+                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows"), ("calculator", "Calculator")]:
     module = runpy.run_path("/usr/bin/vatayana-" + suffix)
     if suffix == "network":
         # The desktop can be translated, but the states we parse must stay in English.
@@ -75,6 +75,11 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
         assert {"typing", "words"} <= set(window.boxes) and window.boxes["typing"].isChecked()
         assert not window.desktop_box.isChecked()
         assert not window.grab().isNull()
+    if suffix == "calculator":
+        for mode in window.titles:
+            window.go(mode)
+            app.processEvents()
+            assert window.page is window.pages[mode] and not window.grab().isNull()
     if suffix == "network":
         assert window.job.wait(5000)
         app.processEvents()

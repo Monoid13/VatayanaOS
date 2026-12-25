@@ -96,6 +96,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts.
 - **Den Bildschirm fotografieren:** Drücken Sie Druck und ziehen Sie einen Rahmen. Das Bild kann gleich eingefügt werden und wird auch unter **Bilder → Bildschirmfotos** gespeichert. Dieselbe App, **Snipping Tool**, nimmt den Bildschirm als Video auf.
 - **Eine kurze Notiz schreiben:** Öffnen Sie **Texteditor**.
+- **Rechnen:** Öffnen Sie **Rechner**, oder drücken Sie die Rechner-Taste der Tastatur. Der Knopf oben links führt zu wissenschaftlichem Rechnen, Kurven, Programmierer-Zahlen, Datum, Einheiten und Währungen. In **Standard** wird jeder Schritt sofort ausgerechnet, wie in Windows: 2 + 3 × 4 ergibt 20. In **Wissenschaftlich** gilt Punkt vor Strich, und es ergibt 14. Die Wechselkurse kommen von der Europäischen Zentralbank, und nur, wenn Sie **Währung** öffnen.
 - **Ohne Tastatur schreiben:** Öffnen Sie **Bildschirmtastatur**. Sie funktioniert mit Maus oder Touchscreen. Auch auf dem Anmelde- und dem Sperrbildschirm gibt es einen Knopf dafür.
 - **Chinesisch, Japanisch oder eine andere Sprache schreiben:** siehe **Sprachen** weiter unten.
 - **Das Aussehen ändern:** Öffnen Sie **Willkommen** und wählen Sie **Aussehen**. Es gibt drei Anordnungen, Hell und Dunkel und acht Farben.

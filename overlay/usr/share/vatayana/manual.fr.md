@@ -96,6 +96,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 - **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite.
 - **Capturer l'écran :** appuyez sur Impr. écran et tracez un cadre. L'image est prête à coller, et aussi enregistrée dans **Images → Copies d'écran**. La même appli, **Outil Capture d'écran**, filme l'écran.
 - **Écrire une note rapide :** ouvrez **Éditeur de texte**.
+- **Calculer :** ouvrez **Calculatrice**, ou appuyez sur la touche calculatrice du clavier. Le bouton en haut à gauche mène au calcul scientifique, aux courbes, aux nombres pour programmeurs, aux dates, aux unités et aux devises. En mode **Standard**, chaque étape est calculée aussitôt, comme dans Windows : 2 + 3 × 4 donne 20. En mode **Scientifique**, la multiplication passe avant l'addition, et cela donne 14. Les taux de change viennent de la Banque centrale européenne, et seulement quand vous ouvrez **Devise**.
 - **Écrire sans clavier :** ouvrez **Clavier à l'écran**. Il marche avec une souris ou un écran tactile, et il y a aussi un bouton pour lui sur les écrans de connexion et de verrouillage.
 - **Écrire en chinois, en japonais ou dans une autre langue :** voir **Langues**, plus bas.
 - **Changer l'apparence :** ouvrez **Bienvenue** et choisissez **Apparence**. Il y a trois dispositions, clair et sombre, et huit couleurs.
