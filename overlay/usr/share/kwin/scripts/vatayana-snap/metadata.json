@@ -1,0 +1,22 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Vatayana" } ],
+        "Description": "After a window is snapped to one side, shows your other windows on the free side. Click one to put it there",
+        "Description[de]": "Rastet ein Fenster an einer Seite ein, erscheinen Ihre anderen Fenster auf der freien Seite. Klicken Sie eines an, um es dort zu platzieren",
+        "Description[es]": "Al acoplar una ventana a un lado, muestra tus otras ventanas en el lado libre. Haz clic en una para ponerla ahí",
+        "Description[fr]": "Quand une fenêtre est ancrée d’un côté, affiche vos autres fenêtres du côté libre. Cliquez sur l’une d’elles pour l’y placer",
+        "Description[zh_CN]": "将窗口贴靠到一侧后，在空出的一侧显示其他窗口。点击其中一个即可放到那里",
+        "EnabledByDefault": false,
+        "Icon": "view-split-left-right",
+        "Id": "vatayana-snap",
+        "License": "GPL-2.0+",
+        "Name": "Suggest a Window for the Other Side",
+        "Name[de]": "Fenster für die andere Seite vorschlagen",
+        "Name[es]": "Sugerir una ventana para el otro lado",
+        "Name[fr]": "Proposer une fenêtre pour l’autre côté",
+        "Name[zh_CN]": "为另一侧推荐窗口",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-Plasma-API": "declarativescript"
+}
