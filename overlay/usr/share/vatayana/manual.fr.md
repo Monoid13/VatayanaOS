@@ -105,7 +105,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 - **Menu Démarrer :** appuyez sur la touche Windows, et tapez pour chercher des applis, des réglages et des fichiers.
 - **Épingler une appli :** cliquez dessus avec le bouton droit dans le menu Démarrer.
 - **Clic droit sur Démarrer** pour le Gestionnaire des tâches, Paramètres, Fichiers et quelques autres.
-- **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite.
+- **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite. Le côté libre affiche alors vos autres fenêtres : cliquez sur l'une d'elles pour l'y placer.
 - **Trois doigts sur le pavé tactile :** glissez vers le haut pour voir toutes les fenêtres, et vers le bas pour revenir ou afficher le bureau.
 - **Plusieurs bureaux :** appuyez sur le bouton à côté de Démarrer, ou sur Windows+Tab, puis sur **+** en haut. Trois doigts vers la gauche ou la droite passent d'un bureau à l'autre, et ils sont toujours là après un redémarrage.
 - **Capturer l'écran :** appuyez sur Impr. écran et tracez un cadre. L'image est prête à coller, et aussi enregistrée dans **Images → Copies d'écran**. La même appli, **Outil Capture d'écran**, filme l'écran.
@@ -202,6 +202,8 @@ Ouvrez **Bienvenue** et choisissez **Office** pour comparer les possibilités.
 
 - **LibreOffice** est déjà installé. Il ouvre et enregistre les fichiers Office, sans Internet.
 - **Word**, **Excel**, **PowerPoint** et **Outlook**, dans le menu Démarrer, ouvrent les versions web de Microsoft. Il vous faut Internet et un compte Microsoft.
+- Cliquez sur une adresse e-mail et un nouveau message commence, dans Thunderbird s'il est installé. Pour utiliser Outlook ou Gmail, ouvrez **Liens e-mail** dans le menu Démarrer.
+- Si un programme se ferme tout seul, un message le dit. Si la mémoire était pleine, fermez les onglets et les programmes dont vous n'avez pas besoin avant de le rouvrir.
 - **Office sur cet ordinateur** installe l'Office de bureau complet dans un Windows caché. Il lui faut vos propres licences de Windows 11 Pro et de Microsoft 365, et un ordinateur assez puissant. Seul le compte d'un administrateur peut l'installer.
 
 ## Se connecter

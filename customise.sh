@@ -76,9 +76,9 @@ sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf        # firewall on: noth
 systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.service
 
 echo "-- Keeping it running and up to date"
-# Never close the desktop itself, only the app that's using the memory.
+# Never close the desktop itself, only the app that's using the memory. memory-full then tells its owner.
 cat > /etc/default/earlyoom <<'OOM'
-EARLYOOM_ARGS="-r 3600 -m 4 -s 10 --avoid '^(plasmashell|kwin_wayland|Xwayland|sddm|sddm-helper|kded6|systemd|dbus-daemon|qemu-system-x86)$'"
+EARLYOOM_ARGS="-r 3600 -m 4 -s 10 -P /usr/libexec/vatayana/memory-full --avoid '^(plasmashell|kwin_wayland|Xwayland|sddm|sddm-helper|kded6|systemd|dbus-daemon|qemu-system-x86)$'"
 OOM
 /usr/libexec/vatayana/switch-on install
 

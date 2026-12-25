@@ -1,3 +1,5 @@
 # The taskbar and menus are solid, so nothing behind them has to be blurred again for every picture
 [Plugins]
 blurEnabled=false
+# No previews of the other windows after snapping one
+vatayana-snapEnabled=false

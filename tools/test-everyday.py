@@ -117,7 +117,7 @@ class WindowsPrograms(unittest.TestCase):
                 file.write_text(f'#!/bin/sh\necho "{program} $*" >> "{top}/log"\n' + (f"exit {answer}\n" if program == "kdialog" else ""))
                 file.chmod(0o755)
             subprocess.run(["sh", OVERLAY / "usr/bin/vatayana-run-exe", Path(top, name)], check=True, timeout=20,
-                           env={**os.environ, "PATH": f"{top}/bin:{os.environ['PATH']}", "LANGUAGE": "en"})
+                           env={**os.environ, "PATH": f"{top}/bin:{os.environ['PATH']}", "LANGUAGE": "en", "HOME": top})
             return Path(top, "log").read_text()
 
     def test_the_version_for_this_system(self):
@@ -149,6 +149,82 @@ class WindowsPrograms(unittest.TestCase):
                      "Blueprinter Setup.exe", "PDFPrinterSetup.exe", "MFCLibraryInstaller.exe", "HL2-Installer.exe", "Printer Simulator.exe", "Signal Generator.exe",
                      "SophosConnect_2.3.1_IPsec.msi", "avast_secure_browser_setup.exe", "setup.exe"):
             self.assertIn("wine start /unix", self.ask(name, 0), name)
+
+    def start(self, home, scale="1", reg=None, name="setup.exe", wine_works=True):
+        """Starts a program with that scale and that user.reg, and returns what Wine was asked and what was said."""
+        home, prefix, bin_ = Path(home), Path(home, ".wine"), Path(home, "bin")
+        bin_.mkdir(exist_ok=True)
+        if reg is not None:
+            prefix.mkdir(exist_ok=True)
+            (prefix / "user.reg").write_bytes(reg)
+        for program, does in (("kreadconfig6", f"printf '%s\\n' '{scale}'"), ("qdbus6", ""),
+                              ("kdialog", 'case $* in *--progressbar*) echo "org.kde.kdialog-7 /ProgressDialog" ;; esac'),
+                              ("wine", 'case $1 in reg) ' + (f'mkdir -p "{prefix}"' if wine_works else "exit 1") + " ;; esac")):
+            (bin_ / program).write_text(f'#!/bin/sh\nprintf "%s\\n" "{program} $*" >> "{home}/log"\n{does}\n')
+            (bin_ / program).chmod(0o755)
+        (home / name).touch()
+        (home / "log").unlink(missing_ok=True)
+        ran = subprocess.run(["sh", OVERLAY / "usr/bin/vatayana-run-exe", home / name], timeout=20, capture_output=True, text=True,
+                             env={**{k: v for k, v in os.environ.items() if k != "WINEPREFIX"}, "PATH": f"{bin_}:{os.environ['PATH']}",
+                                  "LANGUAGE": "en", "HOME": str(home)})
+        self.assertEqual((ran.returncode, ran.stderr), (0, ""))
+        said = (home / "log").read_text()
+        self.assertTrue(said.endswith(f"wine start /unix {home / name}\n"), said)
+        return [int(x) for x in re.findall(r"^wine reg add .* /d (\S+) /f$", said, re.M)], said
+
+    @staticmethod
+    def reg(value=None, elsewhere=""):
+        line = "" if value is None else f'"LogPixels"=dword:{value:08x}\n'
+        return (f'WINE REGISTRY Version 2\n\n[Control Panel\\\\Colors] 17\n"LogPixels"=dword:00000001\n{elsewhere}\n'
+                f'[Control Panel\\\\Desktop] 1766600000\n#time=1dc\n"FontSmoothing"="2"\n{line}\n'
+                '[Control Panel\\\\Desktop\\\\WindowMetrics] 17\n"LogPixels"=dword:00000002\n').encode()
+
+    def test_the_size_follows_the_screen(self):
+        with tempfile.TemporaryDirectory() as home:
+            self.assertEqual(self.start(home, "1", self.reg())[0], [])          # nothing to do, so Wine isn't asked
+            self.assertEqual(self.start(home, "1.5", self.reg())[0], [144])
+            self.assertEqual(self.start(home, "1.5", self.reg())[0], [144])     # not in the file yet
+            self.assertEqual(self.start(home, "1.5", self.reg(144))[0], [])
+            self.assertEqual(self.start(home, "2", self.reg(144))[0], [192])
+            self.assertEqual(self.start(home, "1.25", self.reg(144))[0], [120])  # changed again before it was in the file
+            self.assertEqual(self.start(home, "1.25", self.reg(120))[0], [])
+            self.assertEqual(self.start(home, "1", self.reg(120))[0], [96])
+
+    def test_their_own_size_stays(self):
+        with tempfile.TemporaryDirectory() as home:
+            self.assertEqual(self.start(home, "2", self.reg(120))[0], [])       # chosen before we ever set it
+            self.assertEqual(self.start(home, "1.5", self.reg())[0], [144])
+            self.assertEqual(self.start(home, "1.5", self.reg(144))[0], [])
+            self.assertEqual(self.start(home, "1.5", self.reg(96))[0], [])      # chosen after it
+            self.assertEqual(self.start(home, "2", self.reg(96))[0], [])
+
+    def test_the_first_time_says_so(self):
+        with tempfile.TemporaryDirectory() as home:
+            asked, said = self.start(home, "1.75")
+            self.assertEqual(asked, [168])
+            self.assertRegex(said, r"(?s)--progressbar Getting ready.*showCancelButton false.*wine reg add.*ProgressDialog\.close.*wine start")
+            self.assertNotIn("progressbar", self.start(home, "1.75", self.reg(168))[1])
+
+    def test_a_scale_or_a_file_that_makes_no_sense(self):
+        for scale in ("", "0", "-2", "abc", "1.5; reboot", "1,5", "nan", "$(touch bad)", "1e9"):
+            with tempfile.TemporaryDirectory() as home:
+                self.assertEqual(self.start(home, scale, self.reg())[0], [], scale)
+        with tempfile.TemporaryDirectory() as home:
+            self.assertEqual(self.start(home, "99999999", self.reg())[0], [480])
+        for reg in (b"", b"\0\xff\xfe" * 500, b'[Control Panel\\\\Desktop]\n"LogPixels"=dword:zz\n', b'[Control Panel\\\\Desktop]\n"LogPixels"="$(reboot)"\n'):
+            with tempfile.TemporaryDirectory() as home:
+                self.assertEqual(self.start(home, "2", reg)[0], [192], reg)
+        with tempfile.TemporaryDirectory() as home:         # Windows' own line ends
+            self.assertEqual(self.start(home, "2", self.reg(120).replace(b"\n", b"\r\n"))[0], [])
+        with tempfile.TemporaryDirectory() as home:         # a broken Wine still gets to say so itself
+            self.assertEqual(self.start(home, "2", self.reg(), wine_works=False)[0], [192])
+            self.assertFalse(Path(home, ".wine/.vatayana-scale").exists())
+
+    def test_strange_file_names(self):
+        for name in ("-rf.exe", "a b  c.exe", "$(touch bad).exe", "`id`.exe", "it's \"new\".exe", "Übung 練習.exe", "%u;reboot.exe", "a\\nb.exe"):
+            with tempfile.TemporaryDirectory() as home:
+                self.start(home, "1.5", self.reg(), name)
+                self.assertFalse(Path(home, "bad").exists(), name)
 
     def test_the_windows_one_anyway(self):
         said = self.ask("krita-x64-5.2.9-setup.exe", 2)

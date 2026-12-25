@@ -100,4 +100,39 @@ kdialog --title "$(t "Run a Windows program?")" --warningcontinuecancel \
 "$name
 
 $(t "Windows programs run through Wine, which works for many programs but not all. A program can read and change your files, so only run it if you trust where it came from.")" || exit 0
+
+# Windows programs draw themselves at 100% unless Wine's own setting says more, so on a sharp screen they'd be tiny.
+# KWin writes down the scale it wants from them. It's gone if someone chose "Scaled by the system".
+prefix=${WINEPREFIX:-$HOME/.wine}
+ours=$prefix/.vatayana-scale            # what we set last, and before that. Any other number is the person's own
+scale=$(kreadconfig6 --file kwinrc --group Xwayland --key Scale --default 1 2>/dev/null) || scale=1
+want=$(printf '%s\n' "$scale" | LC_ALL=C awk 'NR == 1 && /^[0-9]+([.][0-9]+)?$/ { d = int(96 * $1 + .5) } END { print (d < 96 ? 96 : d > 480 ? 480 : d) }')
+# Read from the file: starting Wine only to look would take seconds. It can be half a minute behind.
+now=
+[ ! -f "$prefix/user.reg" ] || now=$(LC_ALL=C awk '/^\[/ { here = tolower($0) ~ /^\[control panel\\\\desktop\]/ }
+    here && tolower($0) ~ /^"logpixels"=dword:[0-9a-f]+\r?$/ { sub(/^[^:]*:0*/, ""); sub(/\r$/, ""); print tolower($0); exit }' "$prefix/user.reg") || now=
+now=$(printf '%d' "0x${now:-0}" 2>/dev/null) || now=0
+known=" $(cat "$ours" 2>/dev/null || true) "
+shown=
+if [ ! -f "$prefix/user.reg" ]; then    # the first time, Wine makes its folder, without a sign of life
+    now=first
+    shown=$(kdialog --title "$(t "Windows programs")" --progressbar "$(t "Getting ready to run Windows programs. This can take a few minutes, but only the first time.")" 0) || shown=
+    # shellcheck disable=SC2086
+    [ -z "$shown" ] || qdbus6 $shown org.kde.kdialog.ProgressDialog.showCancelButton false >/dev/null 2>&1 || true
+fi
+case $now in
+    "$want")                            # it has arrived in the file, so the number before it isn't ours any more
+        case $known in " $want "[0-9]*) { echo "$want" > "$ours"; } 2>/dev/null || true ;; esac ;;
+    0) [ "$want" = 96 ] || now=set ;;
+    first) now=set ;;
+    *) case $known in *" $now "*) now="set $now" ;; esac ;;
+esac
+case $now in set*)
+    # Wine itself writes it, since it may be running and would overwrite the file.
+    if wine reg add 'HKCU\Control Panel\Desktop' /v LogPixels /t REG_DWORD /d "$want" /f >/dev/null 2>&1; then
+        { echo "$want ${now#set}" > "$ours"; } 2>/dev/null || true
+    fi ;;
+esac
+# shellcheck disable=SC2086
+[ -z "$shown" ] || qdbus6 $shown org.kde.kdialog.ProgressDialog.close >/dev/null 2>&1 || true
 exec wine start /unix "$file"

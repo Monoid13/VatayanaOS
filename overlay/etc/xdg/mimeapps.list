@@ -52,3 +52,5 @@ text/x-pascal=org.kde.kwrite.desktop
 text/x-makefile=org.kde.kwrite.desktop
 text/tcl=org.kde.kwrite.desktop
 text/x-moc=org.kde.kwrite.desktop
+# An e-mail address: a mail program if there is one. Otherwise ours asks whether it's Outlook, Gmail or something else.
+x-scheme-handler/mailto=thunderbird_thunderbird.desktop;org.mozilla.thunderbird.desktop;org.mozilla.Thunderbird.desktop;thunderbird.desktop;vatayana-email.desktop;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=E-mail links
+Comment=Choose what opens when you click an e-mail address
+Exec=vatayana-email %u
+Icon=internet-mail
+Categories=Settings;
+MimeType=x-scheme-handler/mailto;
+Keywords=email;e-mail;mail;mailto;address;outlook;gmail;thunderbird;default;correo;courriel;邮件;

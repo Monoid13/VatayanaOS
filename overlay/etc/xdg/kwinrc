@@ -35,6 +35,8 @@ translucencyEnabled=false
 vatayana-gesturesEnabled=true
 # Windows+Up, Windows+Ctrl+D and other keys that KWin has nothing for. Also there.
 vatayana-keysEnabled=true
+# After a window is snapped, the free side shows the other windows. Slower computers do without: see /usr/share/vatayana/lighter.
+vatayana-snapEnabled=true
 
 # New desktops stand side by side, so that three fingers up and down keep their meaning.
 [Desktops]

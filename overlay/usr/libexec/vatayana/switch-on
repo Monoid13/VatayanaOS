@@ -6,8 +6,9 @@ if [ "${1:-}" = install ]; then
     systemctl enable -q vatayana-app-updates.timer vatayana-update.timer vatayana-restore-point.timer
 fi
 systemctl enable -q vatayana-pin.socket vatayana-windows-beside.service
-# For every person: backups to an external drive, a message if one fails, and one when updates are waiting.
-systemctl --global enable -q vatayana-backup-check.timer vatayana-backup-finished.path vatayana-tell-updates.timer
+# For every person: backups to an external drive, a message if one fails, one when updates are waiting, one when a
+# program was closed because the memory was full, and one when the disk is.
+systemctl --global enable -q vatayana-backup-check.timer vatayana-backup-finished.path vatayana-tell-updates.timer vatayana-memory-full.path vatayana-disk-full.service
 # The sign-in screen follows Vatayana's rules: PIN, finger or password.
 if [ -e /etc/pam.d/vatayana-sign-in ]; then sed -i 's/^@include common-auth$/@include vatayana-sign-in/' /etc/pam.d/sddm; fi
 # Our own sign-in rules ask for a finger only when it's wanted. Ubuntu's would make every password

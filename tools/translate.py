@@ -17,7 +17,7 @@ from xml.sax.saxutils import escape, unescape
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key"]
+APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email"]
 CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said"}
 TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE"}
 RETURNS = {"checks", "diagnose", "connections"}
@@ -55,7 +55,7 @@ def is_text(s):
     """Text for people, and not the name of an icon, a file or a key."""
     return bool(re.search(r"[A-Za-z]{2}", s)) and not re.fullmatch(r"[a-z0-9_./:%*-]+", s) and not re.search(
         r"^(org\.|#|\.local|https?:|IP4|GENERAL|O365)|^\S*\+(?!arrows)\S*$|^[A-Z]\w+ScreenShot$", s) and s not in (
-        "Windows", "OneDrive", "Vatayana", "Word", "Excel", "Teams", "PowerPoint", "Outlook", "LibreOffice", "ONLYOFFICE", "WinApps", "WinApps set up",
+        "Windows", "OneDrive", "Vatayana", "Word", "Excel", "Teams", "PowerPoint", "Outlook", "Outlook.com", "Gmail", "LibreOffice", "ONLYOFFICE", "WinApps", "WinApps set up",
         "Microsoft 365", "PIN", "Alt+Tab", "DEVICE,TYPE,STATE", "GENERAL.CONNECTION,IP4", "VT-x", "Print Screen",
         "Windows+1, 2, 3…", "Windows+Print Screen", "Alt+Print Screen")
 

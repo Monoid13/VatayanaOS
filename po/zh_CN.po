@@ -3381,3 +3381,54 @@ msgstr "{program} 意外关闭"
 
 msgid "What happened is noted on this computer. Nothing was sent to anyone."
 msgstr "发生的情况已记录在这台电脑上，没有发送给任何人。"
+
+msgid "{program} was closed because the memory was full."
+msgstr "内存已满，{program} 已被关闭。"
+
+msgid "Close programs or tabs you don't need, then open it again."
+msgstr "请关闭不需要的程序或标签页，然后重新打开它。"
+
+msgid "Chosen"
+msgstr "已选择"
+
+msgid "E-mail links"
+msgstr "电子邮件链接"
+
+msgid "Choose what opens when you click an e-mail address"
+msgstr "选择点击电子邮件地址时打开什么"
+
+msgid "Where do you have your e-mail?"
+msgstr "你的电子邮箱在哪里？"
+
+msgid "When you click an e-mail address, a new message starts there. To change this later, open “E-mail links” from the Start menu."
+msgstr "点击电子邮件地址时，会在那里新建邮件。以后要更改，请从开始菜单打开“电子邮件链接”。"
+
+msgid "For your own address. Many end in outlook.com, hotmail.com or live.com. It opens in your browser."
+msgstr "用于你的个人邮箱，地址通常以 outlook.com、hotmail.com 或 live.com 结尾。会在浏览器中打开。"
+
+msgid "Outlook for work or school"
+msgstr "工作或学校的 Outlook"
+
+msgid "For an address that your company or school gave you. It opens in your browser."
+msgstr "用于公司或学校提供的邮箱。会在浏览器中打开。"
+
+msgid "For an address from Google. It opens in your browser."
+msgstr "用于 Google 邮箱。会在浏览器中打开。"
+
+msgid "A program on this computer."
+msgstr "这台电脑上的程序。"
+
+msgid "Another mail program"
+msgstr "其他邮件程序"
+
+msgid "Thunderbird works with almost every address. Install it from the App Store, and it opens when you click an e-mail address."
+msgstr "Thunderbird 支持几乎所有邮箱。从应用商店安装后，点击电子邮件地址时就会打开它。"
+
+msgid "Show it"
+msgstr "显示"
+
+msgid "Getting ready to run Windows programs. This can take a few minutes, but only the first time."
+msgstr "正在为运行 Windows 程序做准备。可能需要几分钟，但只有第一次需要。"
+
+msgid "Close the previews"
+msgstr "关闭预览"
