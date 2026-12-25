@@ -47,3 +47,7 @@ libreoffice-l10n-zh-cn libreoffice-l10n-es libreoffice-l10n-fr libreoffice-l10n-
 fcitx5-chinese-addons fcitx5-frontend-all kde-config-fcitx5
 tesseract-ocr-chi-sim tesseract-ocr-spa tesseract-ocr-fra tesseract-ocr-deu
 hunspell-en-gb hyphen-en-gb hunspell-es hunspell-fr hunspell-de-de
+# Drivers that are made on the computer itself, for some Wi-Fi and NVIDIA cards, need this
+libc6-dev
+# Notices when an update needs a restart. Updates says so
+update-notifier-common

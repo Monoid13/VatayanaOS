@@ -249,6 +249,7 @@ An encrypted computer asks for a **disk password** at every start. Without it, n
 | **The screen is black or garbled with the USB stick** | Start from it again and choose **Vatayana (safe graphics)**. |
 | **The Wi-Fi of a café or hotel doesn't work** | It may want you to sign in on a page first. Press the button in the message about it, or open **Network** and press **Open the sign-in page**. |
 | **No Wi-Fi at all** | Connect a cable, or share your phone's internet over USB. Then open **Drivers** from the Start menu, and install what it suggests. |
+| **The computer is slow** | In **Settings**, search for **Animations** and make them faster. Then search for **Desktop Effects** and switch off **Blur**. With less than 5 GB of memory, both are done by themselves. Use fewer browser tabs at the same time. If the computer still has a hard disk, an SSD in its place helps the most. |
 | **An NVIDIA graphics card is slow** | Open **Drivers** from the Start menu, and choose the recommended NVIDIA driver. |
 | **No sound** | Click the speaker on the taskbar and choose another output. |
 | **The printer isn't found** | Switch it on and connect it to the same Wi-Fi. Then open **Settings**, search for **Printers**, and press **Add Printer**. |

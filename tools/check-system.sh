@@ -27,6 +27,24 @@ for f in install-winapps-tools office-box winapps/docker; do [ "$(stat -c '%a %u
 has "text can be read off the screen" usr/bin/tesseract
 has "local Office can be set up" usr/bin/vatayana-local-office
 has "older printers have drivers" usr/bin/hp-info
+installed() { awk -v RS= -v want=" $* " '{ name = state = ""; for (n = 1; n <= split($0, line, "\n"); n++) { if (line[n] ~ /^Package: /) name = substr(line[n], 10); if (line[n] ~ /^Status: /) state = line[n] } } state ~ / installed$/ && index(want, " " name " ") { print name }' "$ROOT/var/lib/dpkg/status" | sort -u; }
+kernel=$(ls "$ROOT"/boot/vmlinuz-* | sed 's|.*/vmlinuz-||')
+none "nothing of the older kernels is left" "$(sed -n 's/^Package: \(linux-.*-[0-9][0-9.]*-[0-9][0-9]*\(-generic\)\{0,1\}\)$/\1/p' "$ROOT/var/lib/dpkg/status" | while read -r p; do [ -z "$(installed "$p")" ] || case $p in *-"$kernel"|*-"${kernel%-*}") ;; *) echo "$p" ;; esac; done)"
+none "what nobody needs is left out" "$(installed ibus-data bpftrace bpfcc-tools linux-perf trace-cmd sysstat plasma-distro-release-notifier plocate plasma-workspace-wallpapers fonts-ibm-plex designer-qt6)"
+[ -e "$ROOT/usr/src/linux-headers-$kernel/Makefile" ] && [ -e "$ROOT/usr/include/stdio.h" ] && [ -x "$ROOT/usr/bin/cpp" ]; check "drivers can still be made on the computer itself" $?
+[ -e "$ROOT/usr/share/plasma/emoji/en.dict" ]; check "the emoji window has its words" $?
+[ -x "$ROOT/usr/share/update-notifier/notify-reboot-required" ]; check "updates can say that a restart is needed" $?
+[ -x "$ROOT/usr/bin/orca" ] && [ -n "$(find "$ROOT/usr/lib" -name 'libespeak-ng.so.1*' -print -quit)" ]; check "the screen can still be read aloud" $?
+[ -x "$ROOT/usr/bin/nano" ] && [ -e "$ROOT/usr/share/wallpapers/Next/metadata.json" ] && [ -e "$ROOT/usr/share/wallpapers/Vatayana" ]; check "an editor for the terminal and the wallpapers are there" $?
+units=$ROOT/usr/lib/systemd/user
+none "the helpers for phones and alarms start when they're wanted" "$(for pair in "org.kde.kdeconnect.daemon org.kde.kdeconnect" "org.kde.kclockd-autostart org.kde.kclockd"; do file=${pair% *}
+    [ -e "$ROOT/etc/xdg/autostart/$file.desktop" ] && ! grep -q '^X-systemd-skip=true' "$ROOT/etc/xdg/autostart/$file.desktop" &&
+    grep -q '^Condition' "$units/app-$(echo "$file" | sed 's/-/\\x2d/g')@autostart.service.d/50-vatayana.conf" && grep -q '^Exec=' "$ROOT/usr/share/dbus-1/services/${pair#* }.service" || echo "$file"; done)"
+none "slower computers get lighter settings" "$(for f in etc/xdg/plasma-workspace/env/vatayana-lighter.sh usr/share/vatayana/lighter/effects/kdeglobals usr/share/vatayana/lighter/effects/kwinrc usr/share/vatayana/lighter/still/kdeglobals; do [ -e "$ROOT/$f" ] || echo "$f"; done)"
+lib=$ROOT/usr/lib/x86_64-linux-gnu
+LC_ALL=C grep -qa AnimationDurationFactor "$lib/libkwin.so.6" && [ -e "$lib/qt6/plugins/kwin/effects/configs/kwin_blur_config.so" ]; check "KDE still knows those settings" $?
+[ "$(grep -c '^    - "-/usr/libexec/vatayana/trim-encrypted"$' "$ROOT/etc/calamares/modules/shellprocess_fixconkeys_part2.conf")" = 1 ] && grep -q '^dontChroot: false' "$ROOT/etc/calamares/modules/shellprocess_fixconkeys_part2.conf" &&
+    awk '/^  - shellprocess@fixconkeys_part2/ { a = NR } /^  - fstab/ { f = NR } /^  - initramfs$/ { i = NR } END { exit !(f && f < a && a < i) }' "$ROOT/etc/calamares/settings.conf"; check "an encrypted SSD hears which parts are empty" $?
 has "a full memory won't freeze the computer" etc/systemd/system/multi-user.target.wants/earlyoom.service
 has "memory can be compressed when it gets tight" usr/lib/systemd/zram-generator.conf
 none "programs find icons quickly" "$(for t in Papirus Papirus-Dark breeze breeze-dark; do d=$ROOT/usr/share/icons/$t; [ -e "$d/icon-theme.cache" ] && [ "$(stat -c %Y "$d/icon-theme.cache")" -ge "$(stat -c %Y "$d")" ] || echo "$t"; done)"
@@ -68,7 +86,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket

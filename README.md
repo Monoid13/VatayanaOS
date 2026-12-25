@@ -34,7 +34,7 @@ You can also [build it yourself](#building-the-iso).
 - **A full calculator**, laid out like Windows': standard, scientific, graphs, programmer, dates, and converters for units and currencies, with a history and a memory.
 - **Restore points:** make one before a change to the system, and go back to it if something goes wrong.
 - **Backups:** plug in an external drive, say yes once, and your files are copied whenever it's plugged in. Older versions are kept.
-- **Encryption:** one tick while installing. Later you can change the disk password and make a recovery key.
+- **Encryption:** one tick while installing. Later you can change the disk password and make a recovery key. On an SSD, someone who has the disk could see how much of it is in use, but not what's on it.
 - **Files from Windows:** copies someone's folders and bookmarks from a Windows drive, which is only read.
 - **A PIN or a fingerprint** instead of your password when you sign in or unlock the screen. [See below](#pin-and-fingerprint).
 - **Languages, as on Windows:** five are ready to use (English, Simplified Chinese with Pinyin, Spanish, French and German), and more than 130 more can be added in **Languages**: typing, the words on the screen, spelling, and Copy Text. Windows+Space goes from one to the next. [See below](#languages).
@@ -42,7 +42,18 @@ You can also [build it yourself](#building-the-iso).
 - **Documents that just open.** LibreOffice has a tabbed toolbar like Word's, saves as Word, Excel and PowerPoint files by default, and fonts with the same measurements as Calibri and Cambria keep their pages looking right.
 - **Printers and spelling, ready to use.** Drivers for most printers and a British English spelling checker are already installed.
 - **Looks after itself.** Apps from Flathub, and [Vatayana's own parts](#updates), update themselves every day. If memory runs out, the greediest program is closed instead of the whole computer freezing.
+- **Light on slower computers.** Little runs in the background. With less than 5 GB of memory, menus and windows open in half the time and nothing is see-through, unless you choose otherwise in Settings.
 - **Safer from the start:** see [Security](#security).
+
+### What it needs
+
+| | At least | Better |
+|---|---|---|
+| **Processor** | 64-bit, Intel or AMD | Two cores or more |
+| **Memory** | 4 GB, for a few browser tabs and a document | 8 GB |
+| **Disk** | 25 GB | An SSD. It also works on a hard disk, but starting up and opening apps takes much longer |
+
+These are careful guesses from virtual machines: it hasn't been tried on an old computer yet. The installer also accepts 2 GB of memory, but that's too little for today's websites.
 
 ![The Start menu](docs/start-menu.png)
 

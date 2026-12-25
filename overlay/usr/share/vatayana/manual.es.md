@@ -249,6 +249,7 @@ Un equipo cifrado pide una **contraseña del disco** cada vez que se enciende. S
 | **Con la memoria USB, la pantalla se queda negra o se ve mal** | Arranca otra vez desde ella y elige **Vatayana (safe graphics)**. |
 | **El wifi de una cafetería o un hotel no funciona** | Puede que antes tengas que iniciar sesión en una página. Pulsa el botón del mensaje que lo avisa, o abre **Red** y pulsa **Abrir la página de inicio de sesión**. |
 | **No hay wifi** | Conecta un cable, o comparte el internet del móvil por USB. Después abre **Controladores** desde el menú Inicio e instala lo que te sugiera. |
+| **El equipo va lento** | En **Configuración**, busca **Animaciones** y ponlas más rápidas. Después busca **Efectos del escritorio** y desactiva **Desenfocar**. Con menos de 5 GB de memoria, las dos cosas se hacen solas. Usa menos pestañas del navegador a la vez. Si el equipo todavía tiene un disco duro, lo que más ayuda es cambiarlo por un SSD. |
 | **Una tarjeta gráfica NVIDIA va lenta** | Abre **Controladores** desde el menú Inicio y elige el controlador de NVIDIA recomendado. |
 | **No hay sonido** | Haz clic en el altavoz de la barra de tareas y elige otra salida. |
 | **No se encuentra la impresora** | Enciéndela y conéctala al mismo wifi. Después abre **Configuración**, busca **Impresoras** y pulsa **Añadir impresora**. |

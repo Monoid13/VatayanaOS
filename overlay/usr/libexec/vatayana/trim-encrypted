@@ -1,0 +1,80 @@
+#!/usr/bin/python3 -I
+"""Lets an encrypted SSD know which parts are empty again, as it already does on a computer that isn't encrypted. Without
+that, SSDs get slower the longer they're used.
+
+The installer writes the encrypted disk into /etc/crypttab without any options. This adds "discard" there. It runs
+once, in the installer and after an update, so whoever takes the word out again isn't overruled. Debian's installer writes
+it too. What it gives away: someone who has the disk can see how much of it is in use, but not what's there.
+
+A damaged crypttab keeps the computer from starting. So only the lines the installer writes are changed, nothing else in
+them may differ afterwards, and the file is replaced in one step.
+"""
+import os
+import re
+import sys
+from pathlib import Path
+
+TABLE = Path("/etc/crypttab")
+DONE = Path("/var/lib/vatayana/trim-encrypted")
+# name, UUID=..., none, and no options, or only the one that says what it is
+LINE = re.compile(r"([^\s#]\S*[ \t]+UUID=[0-9a-fA-F-]{36}[ \t]+none)(?:[ \t]+(luks))?[ \t]*")
+
+
+def with_trim(text):
+    lines = []
+    for line in text.split("\n"):
+        found = LINE.fullmatch(line)
+        lines.append(f"{found[1]} {'luks,' if found[2] else ''}discard" if found else line)
+    return "\n".join(lines)
+
+
+def same_but_for_trim(old, new):
+    """Each line opens the same disk under the same name in the same way as before."""
+    def fields(text):
+        return [line.split() if not line.lstrip().startswith("#") else [line] for line in text.split("\n")]
+    before, after = fields(old), fields(new)
+    if len(before) != len(after):
+        return False
+    for a, b in zip(before, after):
+        if a != b and not (len(a) in (3, 4) and len(b) == 4 and a[:3] == b[:3] and b[3] == ",".join([*a[3:], "discard"])):
+            return False
+    return True
+
+
+def main():
+    if DONE.exists():
+        return 0
+    if TABLE.is_file() and not TABLE.is_symlink():
+        old = TABLE.read_bytes().decode(errors="surrogateescape")
+        new = with_trim(old)
+        if new != old:
+            if not same_but_for_trim(old, new):
+                print("crypttab wasn't changed: the new one doesn't match.", file=sys.stderr)
+                return 1
+            fresh = TABLE.with_name(TABLE.name + ".vatayana-new")
+            about = TABLE.stat()
+            new = new.encode(errors="surrogateescape")
+            try:
+                with open(fresh, "wb") as file:
+                    os.fchmod(file.fileno(), about.st_mode & 0o777)
+                    os.fchown(file.fileno(), about.st_uid, about.st_gid)
+                    file.write(new)
+                    file.flush()
+                    os.fsync(file.fileno())
+                if fresh.read_bytes() != new:
+                    raise OSError("the new one was damaged while it was written")
+                os.replace(fresh, TABLE)
+            except OSError as problem:          # a full disk, for example
+                fresh.unlink(missing_ok=True)
+                print(f"crypttab wasn't changed: {problem}", file=sys.stderr)
+                return 1
+            folder = os.open(TABLE.parent, os.O_RDONLY)
+            os.fsync(folder)
+            os.close(folder)
+    DONE.parent.mkdir(parents=True, exist_ok=True)
+    DONE.touch()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
