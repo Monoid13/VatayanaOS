@@ -29,6 +29,7 @@ has "restore points are there" usr/bin/timeshift
 for f in install-winapps-tools office-box winapps/docker; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
 has "text can be read off the screen" usr/bin/tesseract
 has "local Office can be set up" usr/bin/vatayana-local-office
+[ -x "$ROOT/usr/bin/docker" ] && [ -x "$ROOT/usr/bin/xfreerdp3" ] && ! ls "$ROOT"/etc/systemd/system/*.wants/ | grep -qE '^(docker|containerd)\.'; check "what it needs is there, and stays off until someone uses it" $?
 has "older printers have drivers" usr/bin/hp-info
 installed() { awk -v RS= -v want=" $* " '{ name = state = ""; for (n = 1; n <= split($0, line, "\n"); n++) { if (line[n] ~ /^Package: /) name = substr(line[n], 10); if (line[n] ~ /^Status: /) state = line[n] } } state ~ / installed$/ && index(want, " " name " ") { print name }' "$ROOT/var/lib/dpkg/status" | sort -u; }
 kernel=$(ls "$ROOT"/boot/vmlinuz-* | sed 's|.*/vmlinuz-||')

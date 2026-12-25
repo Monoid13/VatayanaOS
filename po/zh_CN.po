@@ -589,8 +589,8 @@ msgstr "光盘映像 (*.iso)"
 msgid "That isn't a Windows disc file. Download it from Microsoft's page, wait for it to finish, then choose it here."
 msgstr "这不是 Windows 光盘文件。请从微软的页面下载，等下载完成后再在这里选择。"
 
-msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on. Open this again to see how it's going."
-msgstr "Windows 开始安装后，你可以关闭此窗口。只要电脑开着，它就会自行继续。再次打开此窗口可查看进度。"
+msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on, and this window comes back when it's done. Open it again to see how it's going."
+msgstr "Windows 开始安装后，你可以关闭此窗口。只要电脑开着，它就会自行继续，完成后此窗口会再次出现。再次打开此窗口可查看进度。"
 
 msgid "Have you saved your documents? Office will close."
 msgstr "文档保存了吗？Office 将会关闭。"
@@ -4230,3 +4230,78 @@ msgstr "高度"
 
 msgid "undefined"
 msgstr "未定义"
+
+msgid "Open Windows"
+msgstr "打开 Windows"
+
+msgid "Set up Windows and Office"
+msgstr "设置 Windows 和 Office"
+
+msgid "Only if you need the full Office or a Windows program. You choose your Windows file and your licence, and the rest goes on in the background for about an hour."
+msgstr "仅当你需要完整的 Office 或某个 Windows 程序时。你选择 Windows 文件和许可证，其余部分会在后台进行，大约一小时。"
+
+msgid "Processor cores"
+msgstr "处理器核心"
+
+msgid "Looking for programs"
+msgstr "正在查找程序"
+
+msgid "Windows shows what's in its own Start menu."
+msgstr "Windows 会列出它自己的开始菜单里的程序。"
+
+msgid "Windows didn't answer. Open Windows here to see what it's doing, then try again."
+msgstr "Windows 没有响应。请在这里打开 Windows 看看它在做什么，然后重试。"
+
+msgid "Your Windows programs"
+msgstr "你的 Windows 程序"
+
+msgid "Put other programs that you've installed in that Windows on the Start menu."
+msgstr "把你在那个 Windows 里安装的其他程序放到开始菜单。"
+
+msgid "Memory and processor"
+msgstr "内存和处理器"
+
+msgid "How much of the computer Windows may use."
+msgstr "Windows 可以使用电脑的多少资源。"
+
+msgid "Look for programs"
+msgstr "查找程序"
+
+msgid "First install the program in that Windows: open Windows, and use the program's own installer there, as on any Windows computer. Then look for it here, and it gets a place on the Start menu."
+msgstr "请先在那个 Windows 里安装程序：打开 Windows，像在任何 Windows 电脑上一样运行它的安装程序。然后在这里查找它，它就会出现在开始菜单里。"
+
+msgid "Such a program sees Documents, Desktop, Downloads and OneDrive, as Office does. Games and heavy 3D programs don't run well."
+msgstr "和 Office 一样，这样的程序能看到“文档”“桌面”“下载”和 OneDrive。游戏和大型 3D 程序运行效果不好。"
+
+msgid "Tick the ones you want on the Start menu."
+msgstr "勾选你想放到开始菜单的程序。"
+
+msgid "Saving asks for your password. If Windows is running, it restarts, so save your documents first."
+msgstr "保存时需要输入密码。如果 Windows 正在运行，它会重新启动，所以请先保存文档。"
+
+msgid "Starting Windows"
+msgstr "正在启动 Windows"
+
+msgid "This takes a minute or so, and asks for your password."
+msgstr "这大约需要一分钟，并且需要输入密码。"
+
+msgid "There are no other programs in that Windows yet. Install one there first."
+msgstr "那个 Windows 里还没有其他程序。请先在那里安装一个。"
+
+msgid "A program in the Windows that runs Office"
+msgstr "运行 Office 的那个 Windows 里的程序"
+
+msgid "Automatic: {much}"
+msgstr "自动：{much}"
+
+msgid "Windows restarts now. Have you saved your documents?"
+msgstr "Windows 现在将重新启动。你保存文档了吗？"
+
+msgid "On the Start menu now"
+msgstr "现在开始菜单里有"
+
+msgid "This computer has {memory} GB of memory and {cores} processor cores. While Windows runs, the rest of the computer can't use the memory it has."
+msgstr "这台电脑有 {memory} GB 内存和 {cores} 个处理器核心。Windows 运行时，分配给它的内存不能被电脑的其他部分使用。"
+
+msgid "That couldn't be changed."
+msgstr "无法更改。"

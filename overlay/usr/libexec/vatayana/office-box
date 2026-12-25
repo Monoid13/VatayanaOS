@@ -6,6 +6,7 @@ for the password.
   office-box finish      Windows and Office are installed: puts the disc away
   office-box start       starts it
   office-box stop        shuts Windows down
+  office-box size        reads how much memory (GB) and how many processor cores it may use, as JSON. 0: chosen for this computer
   office-box log         what it said, to find out what's wrong
   office-box remove      takes everything away
 
@@ -30,6 +31,7 @@ WINDOWS_BOX = "ghcr.io/dockur/windows@sha256:16fd7c39a3e48bb946d29c59dc6015942e5
 NAME = "WinApps"                                        # WinApps looks for this one
 TOP = Path("/var/lib/vatayana-office")
 OWNER, WISHES, COMPOSE, OEM, SHARED = TOP / "owner", TOP / "wishes.json", TOP / "compose.yaml", TOP / "oem", TOP / "shared"
+SIZE = TOP / "size.json"                                # vatayana-local-office shows it
 # The disc is only here while the computer runs. Without it the box doesn't start, rather than fetch a Windows elsewhere.
 DISC = Path("/run/vatayana-office/custom.iso")
 FROM = ".local/share/vatayana-local-office/oem"         # in the person's folder: what Windows runs once it's installed
@@ -96,11 +98,33 @@ def total_memory():
     return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
 
 
+def allowed():
+    """The least and the most of each. The rest of the computer needs some too."""
+    return {"memory": (4, max(4, int(total_memory() / GB * .75))), "cores": (2, max(2, os.cpu_count() or 2))}
+
+
+def right_size(wanted):
+    limits = allowed()
+    return isinstance(wanted, dict) and wanted.keys() == limits.keys() and all(
+        type(wanted[key]) is int and (wanted[key] == 0 or least <= wanted[key] <= most) for key, (least, most) in limits.items())
+
+
+def size():
+    """What was chosen. It's looked at again: memory may have been taken out of the computer."""
+    chosen = {"memory": 0, "cores": 0}
+    with contextlib.suppress(OSError, ValueError):
+        found = json.loads(SIZE.read_text())
+        chosen = found if right_size(found) else chosen
+    return {"memory": chosen["memory"] or max(4, min(8, round(total_memory() / GB / 2))),
+            "cores": chosen["cores"] or max(2, min(8, (os.cpu_count() or 4) // 2))}
+
+
 def settings(wishes):
     """How the box is set up. Nothing in it can be reached from other computers, and of this one it only sees two folders
     of its own. The person's folders are shown to Windows by FreeRDP, with the person's rights (see vatayana-office)."""
     # Docker would make an empty folder where something is missing, and start without the disc.
     here = {"type": "bind", "bind": {"create_host_path": False}}
+    much = size()
     volumes = ["data:/storage", {**here, "source": str(SHARED), "target": "/shared"}]
     ports = ["127.0.0.1:3389:3389/tcp", "127.0.0.1:3389:3389/udp"]
     if wishes["disc"]:              # only while installing
@@ -116,8 +140,7 @@ def settings(wishes):
             "environment": {
                 "VERSION": "11", "USERNAME": "vatayana", "PASSWORD": wishes["password"],
                 "REGION": wishes["region"], "KEYBOARD": wishes["keyboard"],
-                "RAM_SIZE": f"{max(4, min(8, round(total_memory() / GB / 2)))}G",
-                "CPU_CORES": str(max(2, min(8, (os.cpu_count() or 4) // 2))),
+                "RAM_SIZE": f"{much['memory']}G", "CPU_CORES": str(much["cores"]),
                 "DISK_SIZE": "64G",
             },
             "ports": ports,
@@ -139,15 +162,19 @@ def checked(wishes):
     return wishes
 
 
+def put(file, inside, mode=0o600):
+    fresh = file.with_name(file.name + ".new")
+    fresh.unlink(missing_ok=True)
+    with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode), "w") as f:
+        json.dump(inside, f, indent=2)                  # JSON is also valid YAML, and needs no guessing about quotes
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(fresh, file)
+
+
 def keep(wishes):
-    for file, inside in ((WISHES, wishes), (COMPOSE, settings(wishes))):
-        fresh = file.with_name(file.name + ".new")
-        fresh.unlink(missing_ok=True)
-        with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
-            json.dump(inside, f, indent=2)              # JSON is also valid YAML, and needs no guessing about quotes
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(fresh, file)
+    put(WISHES, wishes)
+    put(COMPOSE, settings(wishes))
 
 
 def kept():
@@ -267,6 +294,21 @@ def stop(_person):
     must("docker", "stop", NAME)
 
 
+def resize(_person):
+    wanted, wishes = json.loads(sys.stdin.read(1000)), kept()
+    if not right_size(wanted):
+        raise Stop(2, "This computer doesn't have that much.")
+    if wishes["disc"]:
+        raise Stop(1, "Windows is still being installed.")
+    if state() == "paused":
+        must("docker", "unpause", NAME)
+    was = state()
+    put(SIZE, wanted, 0o644)
+    keep(wishes)
+    # Docker makes the box again, around the same Windows. If it was off, it stays off.
+    compose("up", "--detach" if was in ("running", "restarting") else "--no-start")
+
+
 def log(_person):
     print(run("docker", "ps", "--all", "--filter", f"name={NAME}").stdout)
     done = run("docker", "logs", "--tail", "150", NAME)
@@ -285,7 +327,7 @@ def remove(_person):
 
 
 def main():
-    jobs = {"install": install, "finish": finish, "start": start, "stop": stop, "log": log, "remove": remove}
+    jobs = {"install": install, "finish": finish, "start": start, "stop": stop, "size": resize, "log": log, "remove": remove}
     if len(sys.argv) != 2 or sys.argv[1] not in jobs:
         print(__doc__, file=sys.stderr)
         return 2

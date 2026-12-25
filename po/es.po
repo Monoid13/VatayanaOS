@@ -589,8 +589,8 @@ msgstr "Imágenes de disco (*.iso)"
 msgid "That isn't a Windows disc file. Download it from Microsoft's page, wait for it to finish, then choose it here."
 msgstr "Ese no es un disco de Windows. Descárgalo de la página de Microsoft, espera a que termine y elígelo aquí."
 
-msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on. Open this again to see how it's going."
-msgstr "Puedes cerrar esta ventana cuando Windows se esté instalando. Sigue solo mientras el equipo esté encendido. Vuelve a abrirla para ver cómo va."
+msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on, and this window comes back when it's done. Open it again to see how it's going."
+msgstr "Puedes cerrar esta ventana cuando Windows se esté instalando. Sigue solo mientras el equipo esté encendido, y esta ventana vuelve cuando termine. Vuelve a abrirla para ver cómo va."
 
 msgid "Have you saved your documents? Office will close."
 msgstr "¿Has guardado tus documentos? Office se cerrará."
@@ -4230,3 +4230,78 @@ msgstr "altura"
 
 msgid "undefined"
 msgstr "no definido"
+
+msgid "Open Windows"
+msgstr "Abrir Windows"
+
+msgid "Set up Windows and Office"
+msgstr "Preparar Windows y Office"
+
+msgid "Only if you need the full Office or a Windows program. You choose your Windows file and your licence, and the rest goes on in the background for about an hour."
+msgstr "Solo si necesitas el Office completo o un programa de Windows. Eliges tu archivo de Windows y tu licencia, y lo demás sigue en segundo plano durante una hora más o menos."
+
+msgid "Processor cores"
+msgstr "Núcleos del procesador"
+
+msgid "Looking for programs"
+msgstr "Buscando programas"
+
+msgid "Windows shows what's in its own Start menu."
+msgstr "Windows muestra lo que hay en su propio menú Inicio."
+
+msgid "Windows didn't answer. Open Windows here to see what it's doing, then try again."
+msgstr "Windows no ha respondido. Abre Windows aquí para ver qué está haciendo y vuelve a intentarlo."
+
+msgid "Your Windows programs"
+msgstr "Tus programas de Windows"
+
+msgid "Put other programs that you've installed in that Windows on the Start menu."
+msgstr "Pon en el menú Inicio otros programas que hayas instalado en ese Windows."
+
+msgid "Memory and processor"
+msgstr "Memoria y procesador"
+
+msgid "How much of the computer Windows may use."
+msgstr "Cuánto del equipo puede usar Windows."
+
+msgid "Look for programs"
+msgstr "Buscar programas"
+
+msgid "First install the program in that Windows: open Windows, and use the program's own installer there, as on any Windows computer. Then look for it here, and it gets a place on the Start menu."
+msgstr "Primero instala el programa en ese Windows: abre Windows y usa allí su instalador, como en cualquier equipo con Windows. Después búscalo aquí y tendrá su sitio en el menú Inicio."
+
+msgid "Such a program sees Documents, Desktop, Downloads and OneDrive, as Office does. Games and heavy 3D programs don't run well."
+msgstr "Un programa así ve Documentos, Escritorio, Descargas y OneDrive, igual que Office. Los juegos y los programas 3D exigentes no funcionan bien."
+
+msgid "Tick the ones you want on the Start menu."
+msgstr "Marca los que quieras en el menú Inicio."
+
+msgid "Saving asks for your password. If Windows is running, it restarts, so save your documents first."
+msgstr "Al guardar se pide tu contraseña. Si Windows está en marcha, se reinicia, así que guarda antes tus documentos."
+
+msgid "Starting Windows"
+msgstr "Iniciando Windows"
+
+msgid "This takes a minute or so, and asks for your password."
+msgstr "Tarda más o menos un minuto y pide tu contraseña."
+
+msgid "There are no other programs in that Windows yet. Install one there first."
+msgstr "Todavía no hay otros programas en ese Windows. Instala uno allí primero."
+
+msgid "A program in the Windows that runs Office"
+msgstr "Un programa del Windows que ejecuta Office"
+
+msgid "Automatic: {much}"
+msgstr "Automático: {much}"
+
+msgid "Windows restarts now. Have you saved your documents?"
+msgstr "Windows se reinicia ahora. ¿Has guardado tus documentos?"
+
+msgid "On the Start menu now"
+msgstr "Ahora en el menú Inicio"
+
+msgid "This computer has {memory} GB of memory and {cores} processor cores. While Windows runs, the rest of the computer can't use the memory it has."
+msgstr "Este equipo tiene {memory} GB de memoria y {cores} núcleos de procesador. Mientras Windows está en marcha, el resto del equipo no puede usar la memoria que tiene asignada."
+
+msgid "That couldn't be changed."
+msgstr "No se ha podido cambiar."

@@ -205,7 +205,7 @@ Abre **Bienvenida** y elige **Office** para comparar las opciones.
 - **Word**, **Excel**, **PowerPoint** y **Outlook**, en el menú Inicio, abren las versiones web de Microsoft. Necesitas internet y una cuenta de Microsoft.
 - Haz clic en una dirección de correo y empieza un mensaje nuevo, en Thunderbird si está instalado. Para usar Outlook o Gmail, abre **Enlaces de correo** en el menú Inicio.
 - Si un programa se cierra solo, un mensaje lo dice. Si la memoria estaba llena, cierra las pestañas y los programas que no necesites antes de volver a abrirlo.
-- **Office en este equipo** prepara el Office de escritorio completo dentro de un Windows oculto. Necesita tus propias licencias de Windows 11 Pro y Microsoft 365, y un equipo bastante potente. Solo puede prepararlo la cuenta de un administrador.
+- **Office en este equipo** prepara el Office de escritorio completo dentro de un Windows oculto. Necesita tus propias licencias de Windows 11 Pro y Microsoft 365, y un equipo bastante potente. Solo puede prepararlo la cuenta de un administrador. Después también puedes poner en el menú Inicio otros programas que hayas instalado en ese Windows, y elegir cuánta memoria recibe.
 
 ## Iniciar sesión
 

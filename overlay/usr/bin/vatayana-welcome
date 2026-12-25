@@ -81,6 +81,11 @@ def trying_it_out():
     return os.path.isdir("/cdrom/casper") and " / overlay " in Path("/proc/mounts").read_text()
 
 
+def can_run_windows():
+    """Is there a point in offering the Windows that runs hidden? vatayana-local-office checks the rest."""
+    return os.path.exists("/dev/kvm") and not trying_it_out() and os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") > 7.2e9
+
+
 def windows_files():
     """Is there a Windows drive?"""
     found = subprocess.run(["lsblk", "--raw", "--noheadings", "--output", "FSTYPE"], capture_output=True, text=True).stdout.split()
@@ -280,6 +285,8 @@ class Welcome(QWidget):
         found = {key for key in ("look", "languages", "apps") if setting("vatayanarc", "FirstSteps", key) == "true"}
         if setting("vatayanarc", "Look", "Layout"):
             found.add("look")
+        if (Path.home() / ".config/winapps/vatayana-ready").exists():
+            found.add("windows")
         return found | {"online"} if online() else found
 
     def tick_steps(self):
@@ -303,7 +310,11 @@ class Welcome(QWidget):
                       "Choose", lambda: start("systemsettings", "vatayana_languages")),
             self.step("apps", "plasmadiscover", "Get your apps", "Word, Excel and PowerPoint, the App Store, and Windows programs.",
                       "Browse", self.go("apps")),
-        ]
+        ] + ([
+            self.step("windows", "vatayana-windows", "Set up Windows and Office", "Only if you need the full Office or a Windows program. You choose "
+                      "your Windows file and your licence, and the rest goes on in the background for about an hour.",
+                      "Set up", lambda: start("vatayana-local-office")),
+        ] if can_run_windows() else [])
 
     def event(self, event):
         # Coming back from another window: something may have been done there.

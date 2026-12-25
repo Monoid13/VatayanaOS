@@ -37,6 +37,11 @@ echo "-- Adding software"
 # shellcheck disable=SC2046
 apt install -qq --no-install-recommends $(sed 's/#.*//' /usr/share/vatayana/packages)
 
+# What "Office on this computer" needs, so it has less to wait for. Docker stays off until someone sets that up:
+# install-winapps-tools switches it on, and also installs all this where it's missing.
+apt install -qq --no-install-recommends docker.io docker-compose-v2 freerdp3-x11 git netcat-openbsd libnotify-bin
+systemctl disable -q docker.service docker.socket containerd.service
+
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
 for package in $old_kernels; do

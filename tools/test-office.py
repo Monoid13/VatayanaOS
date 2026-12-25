@@ -96,6 +96,23 @@ class OfficeTests(unittest.TestCase):
             (self.home / "Dokumente").unlink()
             (self.home / "old").rename(self.home / "Dokumente")
 
+    def test_another_program(self):
+        """One that was chosen in vatayana-local-office. It sees the same folders as Office."""
+        def ask(*what):
+            result = subprocess.run(["sh", SCRIPT, "program", *what], capture_output=True, text=True,
+                                    env={"HOME": str(self.home), "PATH": f"{self.home}/bin:{os.environ['PATH']}", "LANGUAGE": "en",
+                                         "VATAYANA_OFFICE_OWNER": str(self.owner)})
+            return result.returncode, result.stdout.splitlines()
+        (self.home / "Dokumente/x.spv").touch()
+        self.assertEqual(ask("0123456789ab")[1][2:], ["vatayana-0123456789ab"])
+        self.assertEqual(ask("0123456789ab", str(self.home / "Dokumente/x.spv"))[1][2:], ["vatayana-0123456789ab", r"\\tsclient\docs\x.spv"])
+        self.assertIn(f"/drive:docs,{self.home}/Dokumente", ask("0123456789ab")[1][0])
+        for wrong in ((), ("",), ("../x",), ("word-o365",), ("a b",)):
+            self.assertEqual(ask(*wrong), (2, []), wrong)
+        (self.home / ".config/winapps/vatayana-ready").unlink()
+        self.assertEqual(ask("0123456789ab"), (0, []))
+        self.assertTrue((self.home / "set-up").exists())
+
     def test_not_theirs(self):
         """Set up before office-box existed, or by someone else: the window that explains it opens instead."""
         for owner in ("", f"{os.getuid() + 1}\n"):

@@ -205,7 +205,7 @@ Ouvrez **Bienvenue** et choisissez **Office** pour comparer les possibilités.
 - **Word**, **Excel**, **PowerPoint** et **Outlook**, dans le menu Démarrer, ouvrent les versions web de Microsoft. Il vous faut Internet et un compte Microsoft.
 - Cliquez sur une adresse e-mail et un nouveau message commence, dans Thunderbird s'il est installé. Pour utiliser Outlook ou Gmail, ouvrez **Liens e-mail** dans le menu Démarrer.
 - Si un programme se ferme tout seul, un message le dit. Si la mémoire était pleine, fermez les onglets et les programmes dont vous n'avez pas besoin avant de le rouvrir.
-- **Office sur cet ordinateur** installe l'Office de bureau complet dans un Windows caché. Il lui faut vos propres licences de Windows 11 Pro et de Microsoft 365, et un ordinateur assez puissant. Seul le compte d'un administrateur peut l'installer.
+- **Office sur cet ordinateur** installe l'Office de bureau complet dans un Windows caché. Il lui faut vos propres licences de Windows 11 Pro et de Microsoft 365, et un ordinateur assez puissant. Seul le compte d'un administrateur peut l'installer. Ensuite, vous pouvez aussi mettre dans le menu Démarrer d'autres programmes installés dans ce Windows, et choisir la mémoire qu'il reçoit.
 
 ## Se connecter
 
