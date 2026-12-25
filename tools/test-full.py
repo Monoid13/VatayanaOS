@@ -195,6 +195,38 @@ class Full(unittest.TestCase):
             self.assertEqual(len(self.done.read_text().splitlines()), times, unit)
 
 
+class Disk(unittest.TestCase):
+    """KDE is silent about a disk that was nearly full before someone signed in, so disk-full speaks instead."""
+    def said(self, *rooms, size=100000, more=""):
+        with tempfile.TemporaryDirectory() as top:
+            Path(top, "rooms").write_text("".join(f"{room} {size}\n" for room in rooms))
+            for name, does in {"df": f'echo "Avail 1M-blocks"; head -1 {top}/rooms; sed -i 1d {top}/rooms',
+                               "sleep": f"[ -s {top}/rooms ] || kill $PPID", "kstart": f'echo "kstart $*" >> {top}/log',
+                               "kreadconfig6": f'case $* in {more} *minimumSpace\\ *) echo 2048 ;; *) for x; do :; done; echo "$x" ;; esac',
+                               "notify-send": f'for x; do :; done; echo "$x" >> {top}/log; echo open'}.items():
+                Path(top, name).write_text(f"#!/bin/sh\n{does}\n")
+                Path(top, name).chmod(0o755)
+            Path(top, "log").touch()
+            out = subprocess.run([HELPERS / "disk-full"], capture_output=True, text=True, timeout=20,
+                                 env={"PATH": f"{top}:{os.environ['PATH']}", "LANGUAGE": "en"})
+            self.assertEqual(out.stderr, "")
+            return Path(top, "log").read_text().splitlines()
+
+    def test_already_full(self):
+        self.assertEqual(self.said(1500, 1400, 9000), ["Your Root partition is running out of disk space; 1500 MiB of space remaining (1%).",
+                                                       "kstart --application org.kde.filelight"])
+        self.assertEqual(len(self.said(1500, 800, 700, 300, 0, 0)), 8)      # again when half of it is gone
+
+    def test_room_enough(self):
+        self.assertEqual(self.said(2048, 10), [])                           # KDE notices the rest
+        self.assertEqual(self.said(600, size=10000), [])                    # a small disk: 5%
+        self.assertEqual(len(self.said(400, size=10000)), 2)
+        self.assertEqual(self.said("-", 10), [])
+
+    def test_switched_off(self):
+        self.assertEqual(self.said(100, more="*kded6rc*) echo false ;;"), [])
+
+
 class Settings(unittest.TestCase):
     def test_everything_fits_together(self):
         self.assertIn(" -P /usr/libexec/vatayana/memory-full --avoid ", (ROOT / "customise.sh").read_text())
@@ -203,7 +235,7 @@ class Settings(unittest.TestCase):
         self.assertIn("\nPathChanged=/run/vatayana-memory-full/%U\n", (UNITS / "user/vatayana-memory-full.path").read_text())
         self.assertIn("\nExecStart=/usr/libexec/vatayana/closed-unexpectedly memory-full /run/vatayana-memory-full/%U\n",
                       (UNITS / "user/vatayana-memory-full.service").read_text())
-        self.assertRegex((HELPERS / "switch-on").read_text(), r"(?m)^systemctl --global enable .*\bvatayana-memory-full\.path\b")
+        self.assertRegex((HELPERS / "switch-on").read_text(), r"(?m)^systemctl --global enable .*\bvatayana-memory-full\.path vatayana-disk-full\.service\b")
 
     def test_the_disk(self):
         config = configparser.ConfigParser()
