@@ -36,6 +36,31 @@ To keep Windows too, first read [Windows and Vatayana together](overlay/usr/shar
 
 ![Dark mode](docs/night.png)
 
+## The apps
+
+Blue in light mode, golden in dark mode.
+
+![The app icons with their names, in light and dark mode](docs/icons.png)
+
+| App | What it's for |
+|---|---|
+| **Firefox** | Web pages |
+| **Word, Excel, PowerPoint** | Microsoft 365 on the web: writing, tables, presentations |
+| **Outlook** | E-mail |
+| **LibreOffice Writer, Calc, Impress** (LO in the picture) | The same three jobs, free and without the internet |
+| **App Store** | Install and remove apps |
+| **Files** | Your folders and drives |
+| **Settings** | Everything you can change |
+| **Photos, Videos, Music** | Look, watch, listen |
+| **Calculator, Clock** | Calculate; alarms and timers |
+| **Snipping Tool** | Take a picture of the screen |
+| **PDF Reader, Text Editor** | Read PDF files; write plain notes |
+| **Network** | Wi-Fi, and help when the internet doesn't work |
+| **Task Manager** | See what's running, and stop it |
+| **Terminal** | Type commands |
+| **Welcome** | Choose the look, and first steps |
+| **All windows** | The button beside Start: every open window at once |
+
 ## Good to know
 
 - **Microsoft 365** needs the internet and a Microsoft account. Microsoft makes no desktop Office for Linux.
