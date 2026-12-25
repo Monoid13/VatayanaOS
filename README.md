@@ -2,7 +2,7 @@
 
 # Vatayana
 
-Ubuntu that looks and works like Windows. It's built on **Kubuntu 26.04 LTS**, with its own icons, wallpaper and settings.
+Ubuntu that looks and works like Windows. It's built on **Kubuntu 26.04 LTS**, with a golden, magical look of its own.
 
 ![The Vatayana desktop](docs/desktop.png)
 
@@ -23,7 +23,9 @@ To keep Windows too, first read [Windows and Vatayana together](overlay/usr/shar
 
 ## What you get
 
-- **The look:** Start menu, taskbar, snapping, three layouts, light and dark, and the same keys as Windows.
+- **Works like Windows:** Start menu, taskbar, snapping, three layouts, and the same keys.
+- **A look of its own:** a sea that moves, a painted world on the taskbar, and a night version of it all for dark mode. Too much for your computer? Switch it off in **Settings > Appearance & Style > Graphics effects**.
+- **One place for settings:** updates, backup, languages, sign-in, encryption and network are all in Settings.
 - **Office:** Microsoft 365 on the web, LibreOffice, and OneDrive as a folder.
 - **Windows programs:** double-click an `.exe` or `.msi` file. Many work, not all.
 - **Tools:** snipping, screen recording, copying text from pictures, a full calculator, backups and restore points.
@@ -41,6 +43,7 @@ To keep Windows too, first read [Windows and Vatayana together](overlay/usr/shar
 - **Microsoft 365** needs the internet and a Microsoft account. Microsoft makes no desktop Office for Linux.
 - **Office on this computer** runs the desktop version in a hidden Windows. It needs Windows 11 Pro and Office licences, 8 GB of memory and 60 GB of space.
 - **Only tried with stand-ins:** Windows on the same computer, OneDrive, Office on this computer, and fingerprint readers.
+- **The moving sea** hasn't been tried on a real graphics chip yet. It keeps still on battery.
 - **Privacy:** every five minutes the computer asks Ubuntu's server for an empty page, to notice Wi-Fi sign-in pages. To stop that:
 
   ```bash
