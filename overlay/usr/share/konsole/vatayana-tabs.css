@@ -1,9 +1,10 @@
-/* The Terminal's tabs: rounded, with a golden outline round the one in use */
+/* The Terminal's tabs: night blue for the one in use, like the page below it, with a golden line on top */
 QTabBar { background: transparent; qproperty-drawBase: 0; }
 QTabBar::tab {
-    padding: 7px 16px; margin: 5px 2px 5px 4px; min-width: 9em;
-    color: palette(window-text); background: transparent;
-    border: 1px solid rgba(128, 128, 128, 70); border-radius: 9px;
+    padding: 8px 18px; margin: 5px 2px 0 4px; min-width: 9em;
+    color: palette(window-text); background: rgba(128, 128, 128, 28);
+    border: 1px solid transparent; border-top: 2px solid transparent;
+    border-top-left-radius: 9px; border-top-right-radius: 9px;
 }
-QTabBar::tab:hover { background: rgba(200, 146, 44, 35); }
-QTabBar::tab:selected { background: rgba(200, 146, 44, 55); border: 1px solid #c8922c; }
+QTabBar::tab:hover { background: rgba(64, 118, 214, 60); }
+QTabBar::tab:selected { color: #ffe3a0; background: #0b1434; border-color: #0b1434; border-top-color: #e9b84e; }
