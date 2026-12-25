@@ -125,6 +125,9 @@ has "one button updates everything" usr/libexec/vatayana/update-everything
 [ "$(readlink "$ROOT/etc/alternatives/default.plymouth")" = /usr/share/plymouth/themes/vatayana/vatayana.plymouth ]; check "the start-up screen is Vatayana's" $?
 grep -q '^branding: vatayana' "$ROOT/etc/calamares/settings.conf"; check "the installer is Vatayana's" $?
 has "Vatayana's icons are there" usr/share/icons/Vatayana/scalable/apps/vatayana-word.svg
+none "the taskbar's signs are there in both modes" "$(for t in Vatayana Vatayana-Dark; do for i in audio-volume-high audio-volume-muted network-wireless-connected-80 network-wired-activated network-disconnected battery-050 battery-050-charging-profile-balanced notification-active arrow-up; do [ -s "$ROOT/usr/share/icons/$t/scalable/status/$i-symbolic.svg" ] || echo "$t: $i"; done; done)"
+grep -q "^ForegroundNormal=11,35,80" "$ROOT/usr/share/plasma/desktoptheme/vatayana/colors"; check "the light taskbar has dark blue text" $?
+grep -q "^PreferTextIcon=True" "$ROOT/etc/xdg/fcitx5/conf/classicui.conf"; check "the Chinese sign on the taskbar is text" $?
 none "every setting has its own picture" "$(for t in Vatayana Vatayana-Dark; do l=$ROOT/usr/share/icons/$t/scalable/links; [ -n "$(find "$l" -type l -print -quit 2>/dev/null)" ] || echo "no links in $t"; find "$l" -xtype l 2>/dev/null; done)"
 grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "the everyday apps have plain names" $?
 for pair in "org.kde.dolphin;File Explorer" "systemsettings;Control Panel" "org.kde.plasma-systemmonitor;Ctrl+Alt+Del" "org.kde.kwrite;Notepad" "org.kde.okular;Okular" "org.kubuntu.driver-manager;Device Manager"; do

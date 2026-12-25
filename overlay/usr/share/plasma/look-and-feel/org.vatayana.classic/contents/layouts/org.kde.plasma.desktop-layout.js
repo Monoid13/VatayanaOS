@@ -14,9 +14,9 @@ function addClock(panel, date) {
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", date);
     clock.writeConfig("dateFormat", "shortDate");
-    clock.writeConfig("autoFontAndSize", false);           // small and quiet, time above date
-    clock.writeConfig("fontSize", 9);
-    clock.writeConfig("fontWeight", 400);
+    clock.writeConfig("autoFontAndSize", false);           // clear from afar, time above date
+    clock.writeConfig("fontSize", 11);
+    clock.writeConfig("fontWeight", 700);
 }
 
 // [Start][all windows][apps with names       ][tray][clock][show desktop]

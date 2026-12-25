@@ -151,7 +151,7 @@ def plasma_theme(ident, shown, time):
     base = f"{SHARE}/plasma/desktoptheme/{ident}"
     write(base + "/metadata.json", json.dumps({"KPlugin": {
         "Authors": [{"Name": "Vatayana"}], "Category": "", "Description": "A golden world on the taskbar, and rounded pop-ups with a golden edge",
-        "EnabledByDefault": True, "Id": ident, "License": "LGPL", "Name": shown, "Version": "1.0"},
+        "EnabledByDefault": True, "Id": ident, "License": "LGPL", "Name": shown, "Version": "1.1"},
         "X-Plasma-API": "5.0"}, indent=4) + "\n")
     write(base + "/plasmarc", "[Wallpaper]\ndefaultWallpaperTheme=Vatayana\ndefaultFileSuffix=.jpg\ndefaultWidth=1920\ndefaultHeight=1080\n\n"
           "[ContrastEffect]\nenabled=true\ncontrast=0.9\nintensity=1.05\nsaturation=1.7\n\n[AdaptiveTransparency]\nenabled=false\n")
@@ -338,6 +338,7 @@ SHADES = {   # section: background, the other background, text
 }
 
 
+NAVY = "11,35,80"
 GOLD = {"61,174,233": "166,106,0", "163,212,250": "250,226,176", "30,87,116": "92,62,14"}
 
 
@@ -366,6 +367,8 @@ def colours(look, breeze):
         out.append(line)
     text = "\n".join(out) + "\n"
     write(f"{SHARE}/color-schemes/Vatayana{look}.colors", text)
+    if look == "Light":         # dark blue text on the golden taskbar and its pop-ups, which shows up better than black
+        write(f"{SHARE}/plasma/desktoptheme/vatayana/colors", text.replace(f"ForegroundNormal={shades['text']}", f"ForegroundNormal={NAVY}"))
     write(f"{SHARE}/color-schemes/Vatayana{look}2.colors", text.replace(f"ColorScheme=Vatayana{look}", f"ColorScheme=Vatayana{look}2")
           .replace(f"Name=Vatayana {look}", f"Name=Vatayana {look} (twin)"))
 

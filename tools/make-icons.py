@@ -4,7 +4,7 @@
 Usage: python3 tools/make-icons.py
 
 One rule keeps the set together: apps are plain tiles with a white symbol, blue in
-light mode and golden in dark mode (the colours below only choose how light or deep); places (files, computer, bin) are objects; LibreOffice's
+light mode and golden in dark mode, with one small touch of the other colour. Office's papers have letters. The signs beside the clock are solid and have one colour; places (files, computer, bin) are objects; LibreOffice's
 programs are sheets of paper. Any icon not drawn here comes from Papirus.
 The drawings are original and free to use (CC0). They avoid clipping, masks and
 filters, because some of the desktop's software ignores those.
@@ -36,24 +36,29 @@ def blue(colour, light):
     return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hls_to_rgb(shade / 360, light, .82))
 
 
+# One small touch in each app: gold on the blue tiles, deep blue on the golden ones. In capitals, so `golden` can find them.
+TOUCH, GLOW = "#C98200", "#FFC83D"          # on white, on the tile itself
+
+
 def tile(top, bottom, symbol, extra=""):
     """An app: a plain blue tile with a white symbol. The white edge and the shadow set it off from any picture behind it."""
     top, bottom = blue(bottom, .47), blue(bottom, .30)
+    symbol = f'<g transform="translate(32 31.500) scale(1.14) translate(-32 -32)">{symbol.replace("CUT", bottom).replace("TOUCH", TOUCH).replace("GLOW", GLOW)}</g>'
     return svg(fade("t", top, bottom),
                '<rect x="2" y="4" width="60" height="59" rx="16" fill="#00102e" fill-opacity=".20"/>'
                '<rect x="2.500" y="3" width="59" height="58.500" rx="15.500" fill="#00102e" fill-opacity=".28"/>'
                f'<rect x="3" y="2.500" width="58" height="58" rx="15" fill="{W}"/>'
-               f'<rect x="5" y="4.500" width="54" height="54" rx="13" fill="url(#t)"/>{symbol.replace("CUT", bottom)}{extra}')
+               f'<rect x="5" y="4.500" width="54" height="54" rx="13" fill="url(#t)"/>{symbol}{extra}')
 
 
 def paper(top, bottom, symbol):
-    """A LibreOffice program: a sheet of blue paper with a turned corner."""
+    """An office program: a sheet of blue paper. Its turned corner is the touch of gold."""
     top, bottom = blue(bottom, .47), blue(bottom, .30)
     sheet = "M16 4h23l13 13v37a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z"
     return svg(fade("t", top, bottom),
                f'<path d="{sheet}" transform="translate(0 1)" fill="none" stroke="#00102e" stroke-opacity=".28" stroke-width="5" stroke-linejoin="round"/>'
                f'<path d="{sheet}" fill="{W}" stroke="{W}" stroke-width="3.600" stroke-linejoin="round"/><path d="{sheet}" fill="url(#t)"/>'
-               f'<path d="M39 4l13 13H43a4 4 0 0 1-4-4z" fill="{W}" fill-opacity=".6"/>{symbol}')
+               f'<path d="M39 4l13 13H43a4 4 0 0 1-4-4z" fill="{GLOW}"/>{symbol}')
 
 
 def line(d, width=4, colour=W):
@@ -76,32 +81,31 @@ def dot(x, y, r, colour=W, more=""):
 GEAR = "".join(f'<rect x="28.500" y="13" width="7" height="38" rx="2.500" fill="{W}" transform="rotate({a} 32 32)"/>' for a in (0, 45, 90, 135))
 
 APPS = {
-    # Microsoft 365, as web apps
-    "vatayana-word": tile("#5b9df5", "#1d57b8", box(17, 16, 30, 32, 4) + line("M23 25h18M23 32h18M23 39h11", 3, "CUT")),
-    "vatayana-excel": tile("#4fc07f", "#157243", box(15, 17, 34, 30, 4) + line("M15 27h34M15 37h34M26.500 17v30M37.500 17v30", 2.6, "CUT")),
-    "vatayana-powerpoint": tile("#ff9466", "#c9431c", line("M14 17h36", 4) + box(17, 17, 30, 22, 2) + line("M32 39v5M24 49l8-6 8 6", 3.4)
-                                + line("M24 33v-4M32 33v-9M40 33v-6", 3.6, "CUT")),
-    "vatayana-outlook": tile("#5cc3f7", "#1472c4", box(13, 19, 38, 27, 4) + line("M15 23l17 12 17-12", 3.2, "CUT")),
+    # Microsoft 365, as web apps: the same sheets as LibreOffice, with a letter
+    "vatayana-word": paper("#1d57b8", "#1d57b8", line("M18.500 29l5 21 8-16 8 16 5-21", 5.2)),
+    "vatayana-excel": paper("#157243", "#157243", line("M20.500 29l22 21M42.500 29l-22 21", 5.6)),
+    "vatayana-powerpoint": paper("#c9431c", "#c9431c", line("M23.500 51V29h9.500a7 7 0 0 1 0 14h-9.500", 5.6)),
+    "vatayana-outlook": tile("#5cc3f7", "#1472c4", box(13, 19, 38, 27, 4) + line("M15 23l17 12 17-12", 3.2, "TOUCH")),
     "vatayana-onedrive": tile("#8fd0ff", "#2f86d8", shape("M21 45a9 9 0 0 1-1.500-17.900A13 13 0 0 1 44 27.500 9 9 0 0 1 43.500 45z")),
     "vatayana-teams": tile("#9a92f0", "#5148b8", shape("M17 15h21a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H26l-7 6.500V36h-2a5 5 0 0 1-5-5V20a5 5 0 0 1 5-5z")
                            + shape("M47 26a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5v5.500L41 45h-8.500a5 5 0 0 1-4-2h.500L31.500 40H39a8 8 0 0 0 8-8z", W, 'fill-opacity=".72"')),
     # Everyday apps
     "plasmadiscover": tile("#ffc45a", "#d07d08", shape("M17 24h30l2.500 22a4 4 0 0 1-4 4.500h-27a4 4 0 0 1-4-4.500z") + line("M25 28v-7a7 7 0 0 1 14 0v7", 3.4)
-                           + line("M25 38l5 5 9-9", 3.8, "CUT")),
-    "preferences-system": tile("#9aa7b5", "#4c5866", GEAR + dot(32, 32, 14) + dot(32, 32, 6.5, "CUT")),
-    "accessories-calculator": tile("#7ed0c4", "#177f74", box(17, 12, 30, 40, 5) + box(22, 17, 20, 9, 2, "CUT")
+                           + line("M25 38l5 5 9-9", 4, "TOUCH")),
+    "preferences-system": tile("#9aa7b5", "#4c5866", GEAR + dot(32, 32, 14) + dot(32, 32, 6.5, "TOUCH")),
+    "accessories-calculator": tile("#7ed0c4", "#177f74", box(17, 12, 30, 40, 5) + box(22, 17, 20, 9, 2, "TOUCH")
                                    + "".join(dot(x, y, 2.6, "CUT") for x in (24.5, 32, 39.5) for y in (33, 39.5, 46))),
-    "utilities-terminal": tile("#5a5047", "#241c15", line("M18 22l10 10-10 10", 5) + line("M33 43h13", 5)),
-    "kate": tile("#ffd76a", "#dd9a12", shape("M20 44l2.500-9.500L41 16a4 4 0 0 1 5.700 0l1.300 1.300a4 4 0 0 1 0 5.700L29.500 41.500z") + line("M18 50h28", 3.6)
+    "utilities-terminal": tile("#5a5047", "#241c15", line("M18 22l10 10-10 10", 5) + line("M33 43h13", 5, "GLOW")),
+    "kate": tile("#ffd76a", "#dd9a12", shape("M20 44l2.500-9.500L41 16a4 4 0 0 1 5.700 0l1.300 1.300a4 4 0 0 1 0 5.700L29.500 41.500z") + line("M18 50h28", 3.6, "GLOW")
                  + line("M37.500 20.500l6 6", 2.6, "CUT")),
-    "utilities-system-monitor": tile("#7fd672", "#2c8a3b", line("M12 33h9l5-14 9 27 6-17 3 4h8", 4.2)),
+    "utilities-system-monitor": tile("#7fd672", "#2c8a3b", box(12, 15, 40, 34, 5) + line("M17 33h6l4-10 7 19 5-13 2 4h6", 3.8, "TOUCH")),
     "gwenview": tile("#7cc7f2", "#2a7cc0", box(13, 16, 38, 32, 5) + shape("M16 43l10-13 7.500 9 5-6L48 43a2 2 0 0 1-1.500 2.500h-29A2 2 0 0 1 16 43z", "CUT")
-                     + dot(41, 25, 3.8, "CUT")),
+                     + dot(41, 25, 4, "TOUCH")),
     "okular": tile("#f28a86", "#b8302f", shape("M31 19c-5-3.500-11-4-17-3v28c6-1 12-.500 17 3zM33 19c5-3.500 11-4 17-3v28c-6-1-12-.500-17 3z")),
     "spectacle": tile("#c99af0", "#7540b0", line("M15 24v-5a4 4 0 0 1 4-4h5M40 15h5a4 4 0 0 1 4 4v5M49 40v5a4 4 0 0 1-4 4h-5M24 49h-5a4 4 0 0 1-4-4v-5", 4)
-                      + dot(32, 32, 9) + dot(32, 32, 4.2, "CUT")),
-    "elisa": tile("#ff9fbe", "#c93468", line("M26 42V20l19-4v22", 4) + dot(21.5, 42.5, 5.5) + dot(40.5, 38.5, 5.5)),
-    "haruna": tile("#ff9a7a", "#cc3f2a", shape("M24 18.500a2.500 2.500 0 0 1 3.800-2.100l19 13.400a2.700 2.700 0 0 1 0 4.400l-19 13.400A2.500 2.500 0 0 1 24 45.500z")),
+                      + dot(32, 32, 9) + dot(32, 32, 4.6, "TOUCH")),
+    "elisa": tile("#ff9fbe", "#c93468", dot(32, 32, 20) + line("M28 39V24l11.500-2.500V36", 3.4, "CUT") + dot(24.8, 39.3, 4.4, "TOUCH") + dot(36.3, 36.3, 4.4, "TOUCH")),
+    "haruna": tile("#ff9a7a", "#cc3f2a", box(11, 15, 42, 34, 7) + shape("M26.500 24.500a1.800 1.800 0 0 1 2.700-1.500l12 7.500a1.800 1.800 0 0 1 0 3l-12 7.500a1.800 1.800 0 0 1-2.700-1.500z", "TOUCH")),
     "ark": tile("#c9a47c", "#80552c", box(13, 16, 38, 11, 3) + shape("M16 30h32v15a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z") + box(27, 34, 10, 5, 2.5, "CUT")),
     "kdeconnect": tile("#6fd0c0", "#1d7f8c", box(21, 11, 22, 42, 5) + box(24.5, 17, 15, 25, 1.5, "CUT") + dot(32, 47.5, 2.2, "CUT")),
     "partitionmanager": tile("#a9b4c0", "#58646f", dot(32, 32, 18) + shape("M32 32V14a18 18 0 0 1 15.600 27z", "CUT") + dot(32, 32, 4)),
@@ -109,7 +113,7 @@ APPS = {
     "preferences-desktop-theme": tile("#f6a3c8", "#8f4bb8", shape("M32 13c-11 0-19 8-19 18.500S21 50 31 50c3 0 4-2 3-4.500-1.200-3 .800-5.500 4-5.500h5c5 0 8-3.500 8-9C51 20 43 13 32 13z")
                                       + dot(23, 30, 3.2, "CUT") + dot(28.5, 21.5, 3.2, "CUT") + dot(38, 21.5, 3.2, "CUT") + dot(44, 29, 3.2, "CUT")),
     "vatayana-welcome": tile("#ffcf70", "#b8690c", shape("M29 13q2.500 15.500 18 18-15.500 2.500-18 18-2.500-15.500-18-18 15.500-2.500 18-18z")
-                             + shape("M46 38q1.200 6.800 8 8-6.800 1.200-8 8-1.200-6.800-8-8 6.800-1.200 8-8z", W, 'fill-opacity=".85"')),
+                             + shape("M46 38q1.200 6.800 8 8-6.800 1.200-8 8-1.200-6.800-8-8 6.800-1.200 8-8z", "GLOW")),
     "vatayana-onlyoffice": tile("#ffb27a", "#c4502a", shape("M32 13l19 9-19 9-19-9z") + line("M14 32l18 8.500 18-8.500", 4) + line("M14 41l18 8.500 18-8.500", 4)),
     "vatayana-restore": tile("#7fc6e8", "#24688f", line("M20 24a15.500 15.500 0 1 1-3 12M20 14v11h11", 4.6) + line("M33 24v10l7 4", 4)),
     "vatayana-backup": tile("#8fd3a0", "#27744a", box(15, 34, 34, 14, 4) + dot(42, 41, 2.6, "CUT") + line("M22 41h10", 3, "CUT")
@@ -121,9 +125,9 @@ APPS = {
     # Tools
     "vatayana-copy-text": tile("#a6b4ff", "#4450c0", line("M15 24v-5a4 4 0 0 1 4-4h5M40 15h5a4 4 0 0 1 4 4v5M49 40v5a4 4 0 0 1-4 4h-5M24 49h-5a4 4 0 0 1-4-4v-5", 4) + line("M24 25h16M32 25v15", 4.6)),
     "vatayana-windows": tile("#7fb6e8", "#2a5f9c", box(12, 15, 40, 27, 4) + box(17, 20, 30, 17, 1.5, "CUT") + line("M32 43v6M23 50h18", 4)),
-    "vatayana-network": tile("#7cc4ff", "#2468c0", line("M14 28a26 26 0 0 1 36 0M20.500 35a17 17 0 0 1 23 0M27 41.500a8 8 0 0 1 10 0", 4.4) + dot(32, 48, 3.4)),
+    "vatayana-network": tile("#7cc4ff", "#2468c0", line("M14 28a26 26 0 0 1 36 0M20.500 35a17 17 0 0 1 23 0M27 41.500a8 8 0 0 1 10 0", 4.4) + dot(32, 48, 3.8, "GLOW")),
     "vatayana-keyboard": tile("#b4bfcc", "#55616f", box(11, 19, 42, 27, 5) + "".join(box(x, y, 5, 5, 1, "CUT") for x in (16, 24.3, 32.6, 41) for y in (24, 31)) + box(22, 38, 20, 4, 1, "CUT")),
-    "org.kde.kclock": tile("#f6d58a", "#b57a14", dot(32, 32, 19) + line("M32 21v11l8 5", 4, "CUT")),
+    "org.kde.kclock": tile("#f6d58a", "#b57a14", dot(32, 32, 19) + line("M32 32l8 5", 4, "TOUCH") + line("M32 20v12", 4, "CUT")),
     "vatayana-recorder": tile("#ff9c94", "#bf3030", box(12, 15, 40, 29, 4) + dot(32, 29.5, 7, "CUT") + line("M24 50h16", 4)),
     "kamoso": tile("#9fb0c4", "#465a72", shape("M24 19l3-4h10l3 4h7a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V23a4 4 0 0 1 4-4z") + dot(32, 32.5, 9, "CUT") + dot(32, 32.5, 4.5)),
     "filelight": tile("#b7a3f2", "#5f45b0", dot(32, 32, 18) + dot(32, 32, 6.5, "CUT") + line("M32 32V13M32 32l16 9M32 32L15 40", 3, "CUT")),
@@ -156,10 +160,10 @@ APPS = {
     "libreoffice-startcenter": paper("#a7b0ba", "#525d68", line("M20 30h24M20 40h24M20 50h14", 3)),
 }
 # The button beside Start: two windows behind each other
-APPS["vatayana-all-windows"] = tile("#5b9df5", "#1d57b8", box(26, 27, 25, 20, 3.5, W, 'fill-opacity=".6"') + box(11.5, 14.5, 31, 24, 5, "CUT") + box(13.5, 16.5, 27, 20, 3.5))
+APPS["vatayana-all-windows"] = tile("#5b9df5", "#1d57b8", box(26, 27, 25, 20, 3.5, W, 'fill-opacity=".6"') + box(11.5, 14.5, 31, 24, 5, "#0f3f94") + box(13.5, 16.5, 27, 20, 3.5))
 # The browser: a globe
-APPS["firefox"] = tile("#5b9df5", "#1d57b8", '<g fill="none" stroke="#ffffff" stroke-width="3.400"><circle cx="32" cy="32" r="18"/>'
-                       '<ellipse cx="32" cy="32" rx="8" ry="18"/><path d="M14 32h36"/></g>')
+APPS["firefox"] = tile("#5b9df5", "#c9531c", dot(32, 32, 20) + '<g fill="none" stroke="CUT" stroke-width="3.200"><circle cx="32" cy="32" r="15"/>'
+                       '<ellipse cx="32" cy="32" rx="6.500" ry="15"/></g>' + line("M17.500 32h29", 3.2, "TOUCH"))
 for same, as_ in (("kwrite", "kate"), ("timeshift", "vatayana-restore"), ("calamares", "system-software-install"), ("org.kde.haruna", "haruna"),
                   ("org.kde.elisa", "elisa"), ("kmenuedit", "utilities-log-viewer"), ("internet-web-browser", "firefox")):
     APPS[same] = APPS[as_]
@@ -192,7 +196,7 @@ APPS["org.kde.dolphin"] = APPS["system-file-manager"] = svg(
     '<path d="M6 16a5 5 0 0 1 5-5h12.500a5 5 0 0 1 3.600 1.500L31 16.500h22a5 5 0 0 1 5 5V49a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill="url(#b)"/>'
     + box(11, 20, 42, 20, 2.5)
     + '<path d="M8 27h48a4 4 0 0 1 4 4.600l-2.600 18.200a5 5 0 0 1-5 4.200H11.600a5 5 0 0 1-5-4.200L4 31.600A4 4 0 0 1 8 27z" fill="url(#f)"/>'
-    + box(23, 42, 18, 5, 2.5))
+    + box(23, 42, 18, 5, 2.5, GLOW))
 
 PLACES["user-trash"], PLACES["user-trash-full"] = bin_icon(False), bin_icon(True)
 
@@ -204,6 +208,114 @@ for state, drawing in (("disabled", ARROW % "none"), ("enabled", ARROW % "curren
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><style type="text/css" id="current-color-scheme">'
         '.ColorScheme-Text { color: #232629; }</style><g class="ColorScheme-Text">' + drawing + "</g></svg>\n")
 
+def sign(body):
+    """A sign for the taskbar's right side: solid, and as dark (or light) as the text around it."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" width="22" height="22"><style type="text/css" id="current-color-scheme">'
+            '.ColorScheme-Text { color: #0b2350; } .ColorScheme-NegativeText { color: #c4161c; }</style>'
+            f'<g class="ColorScheme-Text" color="#0b2350">{body}</g></svg>\n')
+
+
+def solid(d, more=""):
+    return f'<path d="{d}" class="ColorScheme-Text" fill="currentColor" {more}/>'
+
+
+def stroke(d, width=2.4, more=""):
+    return (f'<path d="{d}" class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="{width}" '
+            f'stroke-linecap="round" stroke-linejoin="round" {more}/>')
+
+
+FAINT = 'opacity=".38"'
+CROSS = stroke("M15.200 15.200l5 5M20.200 15.200l-5 5", 2.3)
+LOCK = solid("M14.500 16h6.500v5h-6.500z") + stroke("M16 16v-1.200a1.750 1.750 0 0 1 3.500 0V16", 1.4)
+STATUS = {}
+
+
+def also(drawing, *names, plain=False):
+    for name in names:
+        STATUS[name + "-symbolic"] = sign(drawing)
+        if plain:
+            STATUS[name] = sign(drawing)
+
+
+SPEAKER = solid("M11 3.300v15.400a.8.8 0 0 1-1.300.6L5.300 15H2.500A1.500 1.500 0 0 1 1 13.500v-5A1.500 1.500 0 0 1 2.500 7h2.800l4.400-4.300a.8.8 0 0 1 1.300.6z")
+NEAR, FAR = "M14 8a4.300 4.300 0 0 1 0 6", "M17 4.800a8.800 8.800 0 0 1 0 12.400"
+also(SPEAKER + stroke("M14.500 8.200l5.600 5.600M20.100 8.200l-5.600 5.600"), "audio-volume-muted", "audio-volume-muted-blocking", plain=True)
+also(SPEAKER + stroke(NEAR) + stroke(FAR, more=FAINT), "audio-volume-low", plain=True)
+also(SPEAKER + stroke(NEAR) + stroke(FAR, more=FAINT), "audio-volume-medium", plain=True)
+also(SPEAKER + stroke(NEAR) + stroke(FAR), "audio-volume-high", "audio-volume-high-warning", "audio-volume-high-danger", "audio-volume-overamplified", plain=True)
+
+MICROPHONE = solid("M11 1.500a3.500 3.500 0 0 1 3.500 3.500v5.500a3.500 3.500 0 0 1-7 0V5A3.500 3.500 0 0 1 11 1.500z") + stroke("M4.500 10.500a6.500 6.500 0 0 0 13 0M11 17v3.200", 2.2)
+for state in ("low", "medium", "high"):
+    also(MICROPHONE, f"microphone-sensitivity-{state}", f"audio-input-microphone-{state}")
+also(solid("M9 1.500a3.500 3.500 0 0 1 3.500 3.500v5.500a3.500 3.500 0 0 1-7 0V5A3.500 3.500 0 0 1 9 1.500z") + stroke("M2.500 10.500A6.500 6.500 0 0 0 11 16.700M9 17v3.200", 2.2) + CROSS,
+     "microphone-sensitivity-muted", "audio-input-microphone-muted", "microphone-disabled", "microphone-hardware-disabled")
+
+ARCS = ("M7.700 14a4.800 4.800 0 0 1 6.600 0", "M4.700 10.600a9.300 9.300 0 0 1 12.600 0", "M1.700 7.200a13.700 13.700 0 0 1 18.600 0")
+
+
+def wifi(arcs, extra=""):
+    return "".join(stroke(d, 2.5, "" if i < arcs else FAINT) for i, d in enumerate(ARCS)) + '<circle cx="11" cy="17.600" r="2" class="ColorScheme-Text" fill="currentColor"/>' + extra
+
+
+for strength, arcs in ((0, 0), (20, 1), (25, 1), (40, 1), (50, 2), (60, 2), (75, 2), (80, 3), (100, 3)):
+    also(wifi(arcs), f"network-wireless-connected-{strength:02}", f"network-wireless-connected-{strength}", f"network-wireless-{strength}")
+    also(wifi(arcs, LOCK), f"network-wireless-{strength}-locked")
+    also(wifi(arcs, stroke("M18.200 13.500v3.200", 2.4) + stroke("M18.200 20.200h.01", 2.6)), f"network-wireless-{strength}-limited", f"network-wireless-connected-{strength:02}-limited")
+for strength, arcs in (("none", 0), ("weak", 1), ("ok", 2), ("good", 2), ("excellent", 3)):
+    also(wifi(arcs), f"network-wireless-signal-{strength}")
+    also(wifi(arcs, LOCK), f"network-wireless-signal-{strength}-secure")
+also(wifi(3), "network-wireless", "network-wireless-connected", "network-wireless-hotspot", "network-wireless-on")
+also(wifi(0, CROSS), "network-wireless-disconnected", "network-wireless-offline", "network-wireless-disabled", "network-wireless-hardware-disabled", "network-wireless-error")
+
+SCREEN = "M3 3h16a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 15H3a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 3 3z"
+STAND = stroke("M11 15.500v3.500M6.500 19.500h9", 2.4)
+NONE = stroke("M12.500 14H3.500a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 3.500 3h15A1.500 1.500 0 0 1 20 4.500V12M5 19h7M8.500 14.500V19", 2.2) + CROSS
+also(solid(SCREEN) + STAND, "network-wired", "network-wired-activated", "network-idle")
+also(stroke("M12.500 14H3.500a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 3.500 3h15A1.500 1.500 0 0 1 20 4.500V11M5 19h6M8.500 14.500V19", 2.2) + LOCK, "network-wired-activated-locked", "network-wired-secure", "network-vpn")
+also(NONE, "network-wired-disconnected", "network-wired-unavailable", "network-wired-offline", "network-wired-error", "network-disconnected", "network-unavailable", "network-offline", "network-error")
+also(solid("M11 1c1 0 1.700 1.200 1.700 2.700v4.200l7.800 5v2.300l-7.800-2.300v4.300l2.500 1.900V21L11 19.900 6.800 21v-1.900l2.500-1.900v-4.300l-7.800 2.300v-2.300l7.800-5V3.700C9.300 2.200 10 1 11 1z"),
+     "network-flightmode-on", "airplane-mode")
+
+RUNE = "M5.500 6.500l10 9L11 19.500v-17l4.500 4-10 9"
+also(stroke(RUNE, 2.2), "network-bluetooth", "network-bluetooth-activated", "bluetooth-active", "bluetooth-paired", "network-wireless-bluetooth")
+also(stroke("M3 6.500l9 8.500-4.200 4v-17l4.200 4-9 8.500", 2.2) + CROSS, "network-bluetooth-inactive", "bluetooth-disabled", "bluetooth-disconnected", "bluetooth-hardware-disabled")
+
+
+def battery(percent, charging):
+    """How full it is shows from afar. The flash stands beside the battery, not on it, so both stay clear."""
+    long = 12 if charging else 17
+    colour = "NegativeText" if percent <= 10 and not charging else "Text"
+    level = max((long - 3.9) * percent / 100, 1.6 if percent else 0)
+    return (stroke(f"M3.200 6h{long - 2.2}a1.800 1.800 0 0 1 1.800 1.800v6.400a1.800 1.800 0 0 1-1.800 1.800H3.200a1.800 1.800 0 0 1-1.800-1.800V7.800A1.800 1.800 0 0 1 3.200 6z", 1.9)
+            + (f'<path d="M3.500 8.100h{level:.2f}v5.800H3.500z" class="ColorScheme-{colour}" fill="currentColor"/>' if level else "")
+            + (solid("M19 4.500l-4.300 7.300h2.900l-1 5.700 4.700-7.800h-3z") if charging else stroke("M20.600 9.500v3", 1.8)))
+
+
+for percent in range(0, 101, 10):
+    for mode in ("", "-profile-balanced", "-profile-performance", "-profile-powersave"):
+        also(battery(percent, False), f"battery-{percent:03}{mode}")
+        also(battery(percent, True), f"battery-{percent:03}-charging{mode}")
+    also(battery(percent, False), f"battery-level-{percent}")
+    also(battery(percent, True), f"battery-level-{percent}-charging")
+for name, percent in (("empty", 0), ("caution", 10), ("low", 20), ("medium", 50), ("good", 80), ("full", 100)):
+    also(battery(percent, False), f"battery-{name}")
+    also(battery(percent, True), f"battery-{name}-charging")
+also(battery(100, True), "battery-full-charged", "battery-level-100-charged")
+
+RAYS = "".join(stroke("M11 1.700v1.800", 2.3, f'transform="rotate({turn} 11 11)"') for turn in range(0, 360, 45))
+also('<circle cx="11" cy="11" r="4.400" class="ColorScheme-Text" fill="currentColor"/>' + RAYS, "brightness-high", "brightness", "redshift-status-off", "redshift-status-day")
+also(solid("M9 2.500a8.800 8.800 0 1 0 10.700 11.300A7.800 7.800 0 0 1 9 2.500z"), "redshift-status-on")
+KEYBOARD = stroke("M3 5h16a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17H3a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 3 5z", 2) + stroke("M5.500 9h.01M9.200 9h.01M12.800 9h.01M16.500 9h.01M7.500 13h7", 2.2)
+also(KEYBOARD, "input-keyboard", "input-keyboard-virtual", "input-keyboard-virtual-on")
+also(solid("M8 1h6a1 1 0 0 1 1 1v.5h2A2 2 0 0 1 19 4.500V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4.500a2 2 0 0 1 2-2h2V2a1 1 0 0 1 1-1zM6 7.500v1.800h10V7.500zM6 11.500v1.800h10v-1.800zM6 15.500v1.800h6v-1.800z", 'fill-rule="evenodd"'), "klipper")
+
+BELL = "M11 2a6 6 0 0 1 6 6v4.200l1.700 2.700a1 1 0 0 1-.8 1.600H4.100a1 1 0 0 1-.8-1.600L5 12.200V8a6 6 0 0 1 6-6zM8.500 18h5a2.500 2.500 0 0 1-5 0z"
+also(solid(BELL), "notification", "notifications", "notification-active", "notification-inactive", "notification-new")
+also(stroke("M12.500 15.500H3.700L6 12V8a5 5 0 0 1 10 0v3.500", 2.2) + CROSS, "notification-disabled", "notifications-disabled", "notification-disabled-new")
+for way, d in (("up", "M4.500 14.200l6.500-6.500 6.500 6.500"), ("down", "M4.500 7.800l6.500 6.500 6.500-6.500"), ("left", "M14.200 4.500L7.700 11l6.500 6.500"), ("right", "M7.800 4.500l6.500 6.500-6.500 6.500")):
+    also(stroke(d, 2.6), f"arrow-{way}", plain=True)
+
+
 def golden(drawing):
     """The same icon for dark mode: gold in place of blue. Whatever was lighter blue becomes lighter gold."""
     def gold(found):
@@ -214,13 +326,14 @@ def golden(drawing):
         return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hls_to_rgb((48 - (1 - light) * 12) / 360, min(light * 1.06, 1), .84))
     # The white edge would glare on a dark desktop: a dark one does the same there
     drawing = drawing.replace(f'rx="15" fill="{W}"/>', 'rx="15" fill="#1a1206"/>').replace(f'fill="{W}" stroke="{W}" stroke-width="3.600"', 'fill="#1a1206" stroke="#1a1206" stroke-width="3.600"')
-    return re.sub("#([0-9a-f]{6})", gold, drawing)
+    drawing = re.sub("#([0-9a-f]{6})", gold, drawing)
+    return drawing.replace(TOUCH, "#1746A8").replace(GLOW, "#12357F")
 
 
 for name, base, shown in (("Vatayana", "Papirus", "Vatayana"), ("Vatayana-Dark", "Papirus-Dark", "Vatayana Dark")):
     theme = ICONS / name
     shutil.rmtree(theme, ignore_errors=True)
-    for kind, icons in (("apps", APPS), ("places", PLACES), ("devices", KEYS)):
+    for kind, icons in (("apps", APPS), ("places", PLACES), ("devices", KEYS), ("status", STATUS)):
         (theme / "scalable" / kind).mkdir(parents=True)
         for icon, drawing in icons.items():
             (theme / "scalable" / kind / f"{icon}.svg").write_text(golden(drawing) if kind == "apps" and "Dark" in name else drawing)
@@ -232,7 +345,7 @@ Example=system-file-manager
 FollowsColorScheme=true
 DesktopDefault=48
 ToolbarDefault=22
-Directories=scalable/apps,scalable/places,scalable/devices,scalable/links
+Directories=scalable/apps,scalable/places,scalable/devices,scalable/status,scalable/links
 
 [scalable/apps]
 Context=Applications
@@ -255,6 +368,13 @@ MinSize=8
 MaxSize=512
 Type=Scalable
 
+[scalable/status]
+Context=Status
+Size=22
+MinSize=8
+MaxSize=512
+Type=Scalable
+
 [scalable/links]
 Context=Applications
 Size=48
@@ -262,4 +382,4 @@ MinSize=8
 MaxSize=512
 Type=Scalable
 """)
-print(f"Drew {len(APPS) + len(PLACES)} icons for the light and dark themes.")
+print(f"Drew {len(APPS) + len(PLACES) + len(STATUS)} icons for the light and dark themes.")
