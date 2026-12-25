@@ -48,6 +48,13 @@ if [ ! -e /var/lib/vatayana/sysstat-off ]; then
     fi
     touch /var/lib/vatayana/sysstat-off || failed=1
 fi
+# These only cost time at each start (see customise.sh). Only switched off once, so whoever wants one can switch it on again.
+if [ ! -e /var/lib/vatayana/quicker-start ]; then
+    for unit in rsyslog lm-sensors e2scrub_reap; do
+        if systemctl is-enabled -q "$unit.service" 2>/dev/null; then systemctl disable -q "$unit.service" || failed=1; fi
+    done
+    touch /var/lib/vatayana/quicker-start || failed=1
+fi
 # Older versions closed a program without a word when the memory was full. A line someone changed stays as it is.
 if grep -q "^EARLYOOM_ARGS=\"-r 3600 -m 4 -s 10 --avoid '" /etc/default/earlyoom 2>/dev/null; then
     sed -i '/^EARLYOOM_ARGS=/s| --avoid | -P /usr/libexec/vatayana/memory-full&|' /etc/default/earlyoom && systemctl try-restart earlyoom.service || failed=1
@@ -61,7 +68,7 @@ if aa-enabled -q 2>/dev/null; then apparmor_parser -r /etc/apparmor.d/notify-sen
 if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /etc/grub.d/31_vatayana /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
     update-grub || failed=1
 fi
-if [ -n "$(find /usr/share/plymouth/themes/vatayana /usr/share/initramfs-tools/hooks/vatayana-disk-password /etc/crypttab -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
+if [ -n "$(find /usr/share/plymouth/themes/vatayana /usr/share/initramfs-tools/hooks/vatayana-disk-password /etc/initramfs-tools/hooks/vatayana-lighter /etc/crypttab -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
     update-initramfs -u || failed=1
 fi
 exit $failed

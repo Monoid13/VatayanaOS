@@ -270,6 +270,10 @@ class SwitchedOff(Folder):
         for auto in ("true", "echo 'E: No packages found' >&2; exit 100"):      # installed by name, or not there
             mark.unlink()
             self.assertEqual(run(auto), "")
+        self.assertTrue((self.top / "quicker-start").exists())
+        (self.top / "quicker-start").unlink()
+        self.assertEqual(re.findall(r"^disable -q (\S+)", run("true"), re.M), ["rsyslog.service", "lm-sensors.service", "e2scrub_reap.service"])
+        self.assertEqual(run("true"), "")
 
 
 class Helpers(unittest.TestCase):

@@ -76,7 +76,7 @@ sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf        # firewall on: noth
 systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.service
 # These only cost time at each start: a second copy of the system's diary, settings for sensors that nobody made,
 # and tidying up after disk checks that this system doesn't do.
-systemctl disable -q rsyslog.service lm-sensors.service e2scrub_reap.service
+systemctl disable -q rsyslog.service lm-sensors.service e2scrub_reap.service && mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/quicker-start
 
 echo "-- Keeping it running and up to date"
 # Never close the desktop itself, only the app that's using the memory. memory-full then tells its owner.
