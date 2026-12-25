@@ -118,7 +118,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 
 - Any real computer, real Windows beside it, a real phone, or a real Microsoft account.
 - The "Build and release" button on GitHub.
-- Any laptop's special keys, the Copilot key and mic light on real hardware, and **+** for a new desktop in Windows+Tab.
+- Any laptop's special keys, and the Copilot key and mic light on real hardware.
 - **Teach a key** with a real laptop's special keys.
 - On screen: keeping the live system awake, opening `.iso` and `.url` files, letting a phone through the firewall, **New > Word document**, laptop scrolling, and the on-screen keyboard on the lock screen while typing Chinese.
 

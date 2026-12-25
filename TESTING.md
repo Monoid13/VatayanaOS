@@ -2,16 +2,30 @@
 
 Results count only for the build named here. Mark each line **passed**, **failed**, **simulated** (a stand-in was used) or **not yet**, and say what was seen.
 
-- **Build to test (B):** commit ad9c943, SHA-256 `3e0d590df0c455f25a25b4c579f5daa843761393fa7116806ec06c3e13be3e9b`. `check-system.sh`: 104 passed, 0 failed.
-- **The build before it (A):** commit 08afb2c. Results marked A were seen there, and not yet again on B. Everything ran in a slow, emulated virtual machine.
+- **Newest build (C):** commit cf3ce58, 25 December 2026, SHA-256 `b424bb404be9f90b6ad53b8809efcdbf100ecaaaa00aaf3156b3c2c798ad2c25`. `check-system.sh`: 159 passed, 0 failed. What was seen on it is in the next part.
+- **Builds before it:** commit ad9c943 (B), commit 08afb2c (A). Results marked A or B were seen there, and not yet again on C. Everything ran in a slow, emulated virtual machine.
 - **Before it:** the automatic tests, `tools/test-docker.sh`, and `tools/check-system.sh` on the unpacked system.
+
+## Build C, 25 December 2026
+
+Seen on the finished image, with UEFI and Secure Boot, except where another build is named:
+
+- Started from the ISO. No crash and no failed service.
+- Installed with **Encrypt this computer** to an empty pretend disk: all 44 steps, about an hour here. It started alone, refused a wrong disk password in plain words, and took the right one. The encrypted disk passes on what's empty (`fstrim`).
+- First sign-in, Welcome, Terminal with Ctrl+Alt+T, Search with Windows+R.
+- Windows+Tab with **+** for a new desktop, the Task View button, and Ctrl+Windows+F4: the windows move to the desktop that's left.
+- A program was made to crash: one message, and **Open again** works. **Details**, and a crash of the taskbar (back by itself, without a message), were seen on the build before, with the same files copied in.
+- On that build too: a hard power cut (no damage), locking with Windows+L and unlocking, a pretend battery's icon, and Firefox without a data notice or sites chosen beforehand.
+- The desktop stayed black for over 8 minutes on a very busy computer. With the cure it took 3 and a half minutes under the same load.
+- `test-odd-input.py` passed inside it.
+- Failed here, as expected: the updater refuses this network's own certificate. `snapd.seeded` gives up waiting on so slow a computer; the apps arrive anyway.
 
 ## 1. Starting and installing
 
 | Test | Result |
 |---|---|
 | Start from the ISO through the normal menu (UEFI) | not yet |
-| Start with Secure Boot on, also after installing | **passed** (A) |
+| Start with Secure Boot on, also after installing | **passed** (A, C) |
 | Try it without installing: stays awake, changes no disk | not yet |
 | Install to an empty disk without internet, start without the ISO | **passed** (A, encrypted, Secure Boot) |
 | Install with **Encrypt this computer**, unlock, restart. Also with a French or German keyboard, and beside a stand-in Windows | **partly passed** (A): installed, unlocked and restarted with an English keyboard. The rest: not yet |
@@ -33,7 +47,7 @@ Results count only for the build named here. Mark each line **passed**, **failed
 
 | Test | Result |
 |---|---|
-| Password at sign-in and on the lock screen, wrong password, Caps Lock | **partly passed** (A): right and wrong password at sign-in. The rest: not yet |
+| Password at sign-in and on the lock screen, wrong password, Caps Lock | **partly passed** (A, C): right and wrong password at sign-in, right one on the lock screen. The rest: not yet |
 | PIN, and the password when the PIN is refused | not yet |
 | Locked after sleep | not yet |
 | Firewall on, Vatayana's helpers ask for the administrator | not yet |
@@ -66,7 +80,7 @@ Results count only for the build named here. Mark each line **passed**, **failed
 |---|---|
 | Start menu, search, pinning, taskbar previews, the three layouts, dark mode | not yet |
 | Screen at 100%, 125%, 150% and 200% | not yet |
-| Battery icon, with a pretend battery | not yet |
+| Battery icon, with a pretend battery | **passed** (between B and C) |
 | Snip, copy text from the screen, record the screen | not yet |
 | Open .iso, .url, Office, PDF, picture, sound and video files | not yet |
 | New > Word, Excel and PowerPoint document, save and open again | not yet |
