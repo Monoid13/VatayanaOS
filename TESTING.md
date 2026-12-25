@@ -2,7 +2,8 @@
 
 Results count only for the build named here. Mark each line **passed**, **failed**, **simulated** (a stand-in was used) or **not yet**, and say what was seen.
 
-- **Build to test:** not built yet. Write down the commit and the ISO's SHA-256 here.
+- **Build to test (B):** commit ad9c943, SHA-256 `3e0d590df0c455f25a25b4c579f5daa843761393fa7116806ec06c3e13be3e9b`. `check-system.sh`: 104 passed, 0 failed.
+- **The build before it (A):** commit 08afb2c. Results marked A were seen there, and not yet again on B. Everything ran in a slow, emulated virtual machine.
 - **Before it:** the automatic tests, `tools/test-docker.sh`, and `tools/check-system.sh` on the unpacked system.
 
 ## 1. Starting and installing
@@ -10,10 +11,10 @@ Results count only for the build named here. Mark each line **passed**, **failed
 | Test | Result |
 |---|---|
 | Start from the ISO through the normal menu (UEFI) | not yet |
-| Start with Secure Boot on, also after installing | not yet |
+| Start with Secure Boot on, also after installing | **passed** (A) |
 | Try it without installing: stays awake, changes no disk | not yet |
-| Install to an empty disk without internet, start without the ISO | not yet |
-| Install with **Encrypt this computer**, unlock, restart. Also with a French or German keyboard, and beside a stand-in Windows | not yet |
+| Install to an empty disk without internet, start without the ISO | **passed** (A, encrypted, Secure Boot) |
+| Install with **Encrypt this computer**, unlock, restart. Also with a French or German keyboard, and beside a stand-in Windows | **partly passed** (A): installed, unlocked and restarted with an English keyboard. The rest: not yet |
 | Divide the disk by hand with an encrypted `/` and no `/boot`: the installer says that it wouldn't start | not yet |
 | Install to an external drive: internal disk unchanged, starts from the drive alone | not yet |
 | Cancel the installer: disk unchanged | not yet |
@@ -32,7 +33,7 @@ Results count only for the build named here. Mark each line **passed**, **failed
 
 | Test | Result |
 |---|---|
-| Password at sign-in and on the lock screen, wrong password, Caps Lock | not yet |
+| Password at sign-in and on the lock screen, wrong password, Caps Lock | **partly passed** (A): right and wrong password at sign-in. The rest: not yet |
 | PIN, and the password when the PIN is refused | not yet |
 | Locked after sleep | not yet |
 | Firewall on, Vatayana's helpers ask for the administrator | not yet |
@@ -41,19 +42,19 @@ Results count only for the build named here. Mark each line **passed**, **failed
 
 | Test | Result |
 |---|---|
-| A signed update installs, a wrongly signed one is refused | not yet |
-| Switched off in the middle of an update, then started again | not yet |
-| Undo, and the undone version stays away | not yet |
+| A signed update installs, a wrongly signed one is refused | **passed** (A, to a test version made with a throwaway key). A file changed by hand was kept |
+| Switched off in the middle of an update, then started again | **passed** (A): it started with half the files, and the next ordinary update finished the rest. All files matched the list |
+| Undo, and the undone version stays away | **passed** (A), with the command and with **Go back** in Updates |
 | Make a restore point and go back to it | not yet |
 | Plug in an empty drive: asked once, backs up. Delete and change files, bring them back | not yet |
-| Encryption: change the disk password, make a recovery key, start with each | not yet |
+| Encryption: change the disk password, make a recovery key, start with each | **partly passed** (A, with the fixes of B): made a recovery key and started with it. Changing the password: not yet |
 | Make a locked folder, lock and open it | not yet |
 
 ## 5. Languages
 
 | Test | Result |
 |---|---|
-| Add Chinese typing on an English desktop, type in Firefox, LibreOffice and KWrite | not yet |
+| Add Chinese typing on an English desktop, type in Firefox, LibreOffice and KWrite | **partly passed** (A): KWrite only |
 | Windows+Space goes through every language, and the taskbar shows which | not yet |
 | Install and remove Japanese, Korean and one with other letters | not yet |
 | The desktop in each of the five languages | not yet |
