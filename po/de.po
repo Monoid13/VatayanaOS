@@ -2205,3 +2205,798 @@ msgstr "Das Passwort wurde nicht geändert. Noch einmal versuchen?"
 
 msgid "The password is changed. A PIN or a finger still works as before.\n\nPasswords that KDE saved are still locked with the old password. If you are asked for it and don't know it, press Cancel.\n\nRestart the computer now?"
 msgstr "Das Passwort ist geändert. Eine PIN oder ein Finger funktioniert weiter wie bisher.\n\nPasswörter, die KDE gespeichert hat, sind noch mit dem alten Passwort gesperrt. Werden Sie danach gefragt und kennen es nicht, drücken Sie auf Abbrechen.\n\nDen Computer jetzt neu starten?"
+
+msgid "Calculator"
+msgstr "Rechner"
+
+msgid "Sums, graphs, dates, units and currencies"
+msgstr "Rechnungen, Kurven, Daten, Einheiten und Währungen"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Scientific"
+msgstr "Wissenschaftlich"
+
+msgid "Graphing"
+msgstr "Grafik"
+
+msgid "Programmer"
+msgstr "Programmierer"
+
+msgid "Dates"
+msgstr "Datum"
+
+msgid "Clear the memory"
+msgstr "Speicher leeren"
+
+msgid "Take the number from the memory"
+msgstr "Zahl aus dem Speicher holen"
+
+msgid "Add to the memory"
+msgstr "Zum Speicher addieren"
+
+msgid "Take away from the memory"
+msgstr "Vom Speicher abziehen"
+
+msgid "Keep in the memory"
+msgstr "Im Speicher merken"
+
+msgid "Per cent"
+msgstr "Prozent"
+
+msgid "Clear this number"
+msgstr "Diese Zahl löschen"
+
+msgid "Clear everything"
+msgstr "Alles löschen"
+
+msgid "Delete the last digit"
+msgstr "Letzte Ziffer löschen"
+
+msgid "One divided by it"
+msgstr "Eins geteilt durch die Zahl"
+
+msgid "Square"
+msgstr "Quadrat"
+
+msgid "Cube"
+msgstr "Hoch drei"
+
+msgid "Square root"
+msgstr "Quadratwurzel"
+
+msgid "Cube root"
+msgstr "Kubikwurzel"
+
+msgid "Divide"
+msgstr "Geteilt durch"
+
+msgid "Multiply"
+msgstr "Mal"
+
+msgid "Minus"
+msgstr "Minus"
+
+msgid "Plus"
+msgstr "Plus"
+
+msgid "Plus or minus"
+msgstr "Vorzeichen wechseln"
+
+msgid "Decimal point"
+msgstr "Dezimalzeichen"
+
+msgid "Equals"
+msgstr "Gleich"
+
+msgid "Pi"
+msgstr "Pi"
+
+msgid "Euler's number"
+msgstr "Eulersche Zahl"
+
+msgid "What's left after dividing"
+msgstr "Rest beim Teilen"
+
+msgid "Show numbers with powers of ten"
+msgstr "Zahlen mit Zehnerpotenzen anzeigen"
+
+msgid "More functions"
+msgstr "Weitere Funktionen"
+
+msgid "Sine"
+msgstr "Sinus"
+
+msgid "Cosine"
+msgstr "Kosinus"
+
+msgid "Tangent"
+msgstr "Tangens"
+
+msgid "Inverse sine"
+msgstr "Arkussinus"
+
+msgid "Inverse cosine"
+msgstr "Arkuskosinus"
+
+msgid "Inverse tangent"
+msgstr "Arkustangens"
+
+msgid "Without its minus sign"
+msgstr "Ohne das Minuszeichen (Betrag)"
+
+msgid "Times ten to the power of"
+msgstr "Mal zehn hoch"
+
+msgid "Open bracket"
+msgstr "Klammer auf"
+
+msgid "Close bracket"
+msgstr "Klammer zu"
+
+msgid "Factorial"
+msgstr "Fakultät"
+
+msgid "To the power of"
+msgstr "Hoch"
+
+msgid "Another root"
+msgstr "Andere Wurzel"
+
+msgid "Ten to the power of"
+msgstr "Zehn hoch"
+
+msgid "Two to the power of"
+msgstr "Zwei hoch"
+
+msgid "e to the power of"
+msgstr "e hoch"
+
+msgid "Logarithm"
+msgstr "Logarithmus"
+
+msgid "Logarithm to base 2"
+msgstr "Logarithmus zur Basis 2"
+
+msgid "Natural logarithm"
+msgstr "Natürlicher Logarithmus"
+
+msgid "Move left"
+msgstr "Nach links verschieben"
+
+msgid "Move right"
+msgstr "Nach rechts verschieben"
+
+msgid "Zoom in"
+msgstr "Vergrößern"
+
+msgid "Zoom out"
+msgstr "Verkleinern"
+
+msgid "Fit the height to the curves"
+msgstr "Höhe an die Kurven anpassen"
+
+msgid "Back to the start"
+msgstr "Zurück zum Anfang"
+
+msgid "NAND (not and)"
+msgstr "NAND (nicht und)"
+
+msgid "NOR (not or)"
+msgstr "NOR (nicht oder)"
+
+msgid "Turn left (ROL)"
+msgstr "Links herum drehen (ROL)"
+
+msgid "Turn right (ROR)"
+msgstr "Rechts herum drehen (ROR)"
+
+msgid "Move right, filling with 0"
+msgstr "Nach rechts verschieben, mit 0 auffüllen"
+
+msgid "Years"
+msgstr "Jahre"
+
+msgid "Months"
+msgstr "Monate"
+
+msgid "Days"
+msgstr "Tage"
+
+msgid "In memory"
+msgstr "Speicher"
+
+msgid "Converter"
+msgstr "Umrechner"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "Sum"
+msgstr "Rechnung"
+
+msgid "Size of the numbers"
+msgstr "Größe der Zahlen"
+
+msgid "Show the bits"
+msgstr "Bits anzeigen"
+
+msgid "Graph"
+msgstr "Grafik"
+
+msgid "Show this curve"
+msgstr "Diese Kurve anzeigen"
+
+msgid "Remove this function"
+msgstr "Diese Funktion entfernen"
+
+msgid "Angles"
+msgstr "Winkel"
+
+msgid "Add a function"
+msgstr "Funktion hinzufügen"
+
+msgid "From"
+msgstr "Von"
+
+msgid "To"
+msgstr "Nach"
+
+msgid "Getting the exchange rates…"
+msgstr "Die Wechselkurse werden geholt …"
+
+msgid "Clear"
+msgstr "Leeren"
+
+msgid "Choose another calculator"
+msgstr "Einen anderen Rechner auswählen"
+
+msgid "History"
+msgstr "Verlauf"
+
+msgid "Paste"
+msgstr "Einfügen"
+
+msgid "Steps so far"
+msgstr "Bisherige Schritte"
+
+msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
+msgstr "Ziehen Sie die Grafik, um sie zu verschieben, und drehen Sie das Mausrad zum Zoomen. Zeigen Sie auf eine Kurve, um ihre Werte abzulesen."
+
+msgid "Between two dates"
+msgstr "Zwischen zwei Daten"
+
+msgid "Add to a date, or take away"
+msgstr "Zu einem Datum addieren oder davon abziehen"
+
+msgid "Starting date"
+msgstr "Anfangsdatum"
+
+msgid "Add this"
+msgstr "Addieren"
+
+msgid "Take this away"
+msgstr "Abziehen"
+
+msgid "Get new rates"
+msgstr "Neue Kurse holen"
+
+msgid "There are no exchange rates yet. They come from the internet."
+msgstr "Es gibt noch keine Wechselkurse. Sie kommen aus dem Internet."
+
+msgid "These are older rates."
+msgstr "Das sind ältere Kurse."
+
+msgid "Check that you're connected to the internet, and press Get new rates."
+msgstr "Prüfen Sie die Internetverbindung, und klicken Sie auf „Neue Kurse holen“."
+
+msgid "Earlier sums, and the memory"
+msgstr "Frühere Rechnungen und der Speicher"
+
+msgid "Angles in: {unit}"
+msgstr "Winkel in: {unit}"
+
+msgid "Function {n}"
+msgstr "Funktion {n}"
+
+msgid "for example {sum}"
+msgstr "zum Beispiel {sum}"
+
+msgid "The same day"
+msgstr "Derselbe Tag"
+
+msgid "1 day"
+msgstr "1 Tag"
+
+msgid "{n} days"
+msgstr "{n} Tage"
+
+msgid "1 week"
+msgstr "1 Woche"
+
+msgid "{n} weeks"
+msgstr "{n} Wochen"
+
+msgid "1 month"
+msgstr "1 Monat"
+
+msgid "{n} months"
+msgstr "{n} Monate"
+
+msgid "1 year"
+msgstr "1 Jahr"
+
+msgid "{n} years"
+msgstr "{n} Jahre"
+
+msgid "Unit"
+msgstr "Einheit"
+
+msgid "Currency"
+msgstr "Währung"
+
+msgid "Swap"
+msgstr "Tauschen"
+
+msgid "Also: {values}"
+msgstr "Auch: {values}"
+
+msgid "Your sums will be listed here."
+msgstr "Hier erscheinen Ihre Rechnungen."
+
+msgid "Nothing in the memory. MS keeps a number here."
+msgstr "Der Speicher ist leer. MS merkt sich hier eine Zahl."
+
+msgid "{n} bits"
+msgstr "{n} Bits"
+
+msgid "Bit {n}"
+msgstr "Bit {n}"
+
+msgid "Rates of the European Central Bank, {date}"
+msgstr "Kurse der Europäischen Zentralbank, {date}"
+
+msgid "Round down"
+msgstr "Abrunden"
+
+msgid "Round up"
+msgstr "Aufrunden"
+
+msgid "Round"
+msgstr "Runden"
+
+msgid "no value"
+msgstr "kein Wert"
+
+msgid "This isn't finished yet"
+msgstr "Hier fehlt noch etwas"
+
+msgid "This has no answer"
+msgstr "Dafür gibt es kein Ergebnis"
+
+msgid "The result is too big"
+msgstr "Das Ergebnis ist zu groß"
+
+msgid "You can't divide by zero"
+msgstr "Durch null kann man nicht teilen"
+
+msgid "“{text}” isn't a number"
+msgstr "„{text}“ ist keine Zahl"
+
+msgid "This number is too big for an angle"
+msgstr "Diese Zahl ist für einen Winkel zu groß"
+
+msgid "! needs a whole number from 0 to 3248"
+msgstr "! braucht eine ganze Zahl von 0 bis 3248"
+
+msgid "This is too long"
+msgstr "Das ist zu lang"
+
+msgid "Write it with y on its own, such as y = x² + 1"
+msgstr "Schreiben Sie es mit y allein auf einer Seite, zum Beispiel y = x² + 1"
+
+msgid "That date is too far away"
+msgstr "Dieses Datum ist zu weit weg"
+
+msgid "The calculator doesn't know “{text}”"
+msgstr "Der Rechner kennt „{text}“ nicht"
+
+msgid "A bracket is missing"
+msgstr "Es fehlt eine Klammer"
+
+msgid "There's a bracket too many"
+msgstr "Eine Klammer ist zu viel"
+
+msgid "Something is missing between two numbers"
+msgstr "Zwischen zwei Zahlen fehlt etwas"
+
+msgid "Nothing can be colder than −273.15 °C"
+msgstr "Nichts kann kälter sein als −273,15 °C"
+
+msgid "The exchange rates couldn't be read"
+msgstr "Die Wechselkurse konnten nicht gelesen werden"
+
+msgid "The exchange rates couldn't be fetched"
+msgstr "Die Wechselkurse konnten nicht geholt werden"
+
+msgid "Bits can't be moved by a negative number"
+msgstr "Bits können nicht um eine negative Zahl verschoben werden"
+
+msgid "“{text}” isn't a number here"
+msgstr "„{text}“ ist hier keine Zahl"
+
+msgid "This number doesn't fit into {bits} bits"
+msgstr "Diese Zahl passt nicht in {bits} Bits"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "Length"
+msgstr "Länge"
+
+msgid "Weight"
+msgstr "Gewicht"
+
+msgid "Temperature"
+msgstr "Temperatur"
+
+msgid "Energy"
+msgstr "Energie"
+
+msgid "Area"
+msgstr "Fläche"
+
+msgid "Speed"
+msgstr "Geschwindigkeit"
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "Data"
+msgstr "Daten"
+
+msgid "Pressure"
+msgstr "Druck"
+
+msgid "Angle"
+msgstr "Winkel"
+
+msgid "Millilitres"
+msgstr "Milliliter"
+
+msgid "Cubic centimetres"
+msgstr "Kubikzentimeter"
+
+msgid "Litres"
+msgstr "Liter"
+
+msgid "Cubic metres"
+msgstr "Kubikmeter"
+
+msgid "Teaspoons (US)"
+msgstr "Teelöffel (USA)"
+
+msgid "Tablespoons (US)"
+msgstr "Esslöffel (USA)"
+
+msgid "Fluid ounces (US)"
+msgstr "Flüssigunzen (USA)"
+
+msgid "Cups (US)"
+msgstr "Tassen (USA)"
+
+msgid "Pints (US)"
+msgstr "Pints (USA)"
+
+msgid "Quarts (US)"
+msgstr "Quarts (USA)"
+
+msgid "Gallons (US)"
+msgstr "Gallonen (USA)"
+
+msgid "Teaspoons (UK)"
+msgstr "Teelöffel (GB)"
+
+msgid "Tablespoons (UK)"
+msgstr "Esslöffel (GB)"
+
+msgid "Fluid ounces (UK)"
+msgstr "Flüssigunzen (GB)"
+
+msgid "Pints (UK)"
+msgstr "Pints (GB)"
+
+msgid "Quarts (UK)"
+msgstr "Quarts (GB)"
+
+msgid "Gallons (UK)"
+msgstr "Gallonen (GB)"
+
+msgid "Cubic inches"
+msgstr "Kubikzoll"
+
+msgid "Cubic feet"
+msgstr "Kubikfuß"
+
+msgid "Cubic yards"
+msgstr "Kubikyards"
+
+msgid "Nanometres"
+msgstr "Nanometer"
+
+msgid "Micrometres"
+msgstr "Mikrometer"
+
+msgid "Millimetres"
+msgstr "Millimeter"
+
+msgid "Centimetres"
+msgstr "Zentimeter"
+
+msgid "Metres"
+msgstr "Meter"
+
+msgid "Kilometres"
+msgstr "Kilometer"
+
+msgid "Inches"
+msgstr "Zoll"
+
+msgid "Feet"
+msgstr "Fuß"
+
+msgid "Yards"
+msgstr "Yards"
+
+msgid "Miles"
+msgstr "Meilen"
+
+msgid "Nautical miles"
+msgstr "Seemeilen"
+
+msgid "Milligrams"
+msgstr "Milligramm"
+
+msgid "Carats"
+msgstr "Karat"
+
+msgid "Grams"
+msgstr "Gramm"
+
+msgid "Kilograms"
+msgstr "Kilogramm"
+
+msgid "Tonnes"
+msgstr "Tonnen"
+
+msgid "Ounces"
+msgstr "Unzen"
+
+msgid "Pounds"
+msgstr "Pfund (britisch)"
+
+msgid "Stone"
+msgstr "Stone"
+
+msgid "Short tons (US)"
+msgstr "Tonnen (USA)"
+
+msgid "Long tons (UK)"
+msgstr "Tonnen (GB)"
+
+msgid "Celsius"
+msgstr "Celsius"
+
+msgid "Fahrenheit"
+msgstr "Fahrenheit"
+
+msgid "Kelvin"
+msgstr "Kelvin"
+
+msgid "Electronvolts"
+msgstr "Elektronenvolt"
+
+msgid "Joules"
+msgstr "Joule"
+
+msgid "Kilojoules"
+msgstr "Kilojoule"
+
+msgid "Calories"
+msgstr "Kalorien"
+
+msgid "Kilocalories (food)"
+msgstr "Kilokalorien (Lebensmittel)"
+
+msgid "Watt-hours"
+msgstr "Wattstunden"
+
+msgid "Kilowatt-hours"
+msgstr "Kilowattstunden"
+
+msgid "Foot-pounds"
+msgstr "Foot-pounds"
+
+msgid "British thermal units"
+msgstr "Britische Wärmeeinheiten"
+
+msgid "Square millimetres"
+msgstr "Quadratmillimeter"
+
+msgid "Square centimetres"
+msgstr "Quadratzentimeter"
+
+msgid "Square metres"
+msgstr "Quadratmeter"
+
+msgid "Hectares"
+msgstr "Hektar"
+
+msgid "Square kilometres"
+msgstr "Quadratkilometer"
+
+msgid "Square inches"
+msgstr "Quadratzoll"
+
+msgid "Square feet"
+msgstr "Quadratfuß"
+
+msgid "Square yards"
+msgstr "Quadratyards"
+
+msgid "Acres"
+msgstr "Acres"
+
+msgid "Square miles"
+msgstr "Quadratmeilen"
+
+msgid "Centimetres per second"
+msgstr "Zentimeter pro Sekunde"
+
+msgid "Metres per second"
+msgstr "Meter pro Sekunde"
+
+msgid "Kilometres per hour"
+msgstr "Kilometer pro Stunde"
+
+msgid "Feet per second"
+msgstr "Fuß pro Sekunde"
+
+msgid "Miles per hour"
+msgstr "Meilen pro Stunde"
+
+msgid "Knots"
+msgstr "Knoten"
+
+msgid "Mach (speed of sound)"
+msgstr "Mach (Schallgeschwindigkeit)"
+
+msgid "Microseconds"
+msgstr "Mikrosekunden"
+
+msgid "Milliseconds"
+msgstr "Millisekunden"
+
+msgid "Seconds"
+msgstr "Sekunden"
+
+msgid "Minutes"
+msgstr "Minuten"
+
+msgid "Hours"
+msgstr "Stunden"
+
+msgid "Weeks"
+msgstr "Wochen"
+
+msgid "Watts"
+msgstr "Watt"
+
+msgid "Kilowatts"
+msgstr "Kilowatt"
+
+msgid "Megawatts"
+msgstr "Megawatt"
+
+msgid "Horsepower (metric)"
+msgstr "Pferdestärken"
+
+msgid "Horsepower (US)"
+msgstr "Pferdestärken (USA)"
+
+msgid "Foot-pounds per minute"
+msgstr "Foot-pounds pro Minute"
+
+msgid "BTUs per minute"
+msgstr "BTU pro Minute"
+
+msgid "Bits"
+msgstr "Bits"
+
+msgid "Bytes"
+msgstr "Bytes"
+
+msgid "Kilobits"
+msgstr "Kilobits"
+
+msgid "Kilobytes"
+msgstr "Kilobytes"
+
+msgid "Kibibytes"
+msgstr "Kibibytes"
+
+msgid "Megabits"
+msgstr "Megabits"
+
+msgid "Megabytes"
+msgstr "Megabytes"
+
+msgid "Mebibytes"
+msgstr "Mebibytes"
+
+msgid "Gigabits"
+msgstr "Gigabits"
+
+msgid "Gigabytes"
+msgstr "Gigabytes"
+
+msgid "Gibibytes"
+msgstr "Gibibytes"
+
+msgid "Terabits"
+msgstr "Terabits"
+
+msgid "Terabytes"
+msgstr "Terabytes"
+
+msgid "Tebibytes"
+msgstr "Tebibytes"
+
+msgid "Petabits"
+msgstr "Petabits"
+
+msgid "Petabytes"
+msgstr "Petabytes"
+
+msgid "Pebibytes"
+msgstr "Pebibytes"
+
+msgid "Pascals"
+msgstr "Pascal"
+
+msgid "Hectopascals"
+msgstr "Hektopascal"
+
+msgid "Kilopascals"
+msgstr "Kilopascal"
+
+msgid "Bars"
+msgstr "Bar"
+
+msgid "Atmospheres"
+msgstr "Atmosphären"
+
+msgid "Millimetres of mercury"
+msgstr "Millimeter Quecksilbersäule"
+
+msgid "Pounds per square inch"
+msgstr "Pfund pro Quadratzoll"
+
+msgid "Degrees"
+msgstr "Grad"
+
+msgid "Radians"
+msgstr "Radiant"
+
+msgid "Gradians"
+msgstr "Gon"
+
+msgid "Engine power"
+msgstr "Leistung"
+
+msgid "First date"
+msgstr "Erstes Datum"
+
+msgid "Second date"
+msgstr "Zweites Datum"

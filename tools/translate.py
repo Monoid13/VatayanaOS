@@ -17,8 +17,8 @@ from xml.sax.saxutils import escape, unescape
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows"]
-CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step"}
+APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator"]
+CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted"}
 TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE"}
 RETURNS = {"checks", "diagnose", "connections"}
 
@@ -80,6 +80,9 @@ def python_words(file):
                     yield from constants(part)
         elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in TABLES:
             yield from constants(node.value)
+        elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "NAMES":
+            for value in node.value.values:         # what a key of the calculator is called. What's on it stays
+                yield from constants(value)
         elif isinstance(node, ast.FunctionDef) and node.name in RETURNS:
             for inside in ast.walk(node):
                 if isinstance(inside, (ast.Tuple, ast.Dict)):
@@ -114,6 +117,7 @@ def all_words():
     for app in APPS:
         found += python_words(OVERLAY / f"usr/bin/vatayana-{app}")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
+    found += python_words(OVERLAY / "usr/share/vatayana/vatayana_calculator.py")
     found += python_words(OVERLAY / "usr/libexec/vatayana/before-install")
     for script in ("office", "run-exe", "open-link"):
         found += re.findall(r'\$\((?:t|about) "([^"]+)"\)', (OVERLAY / f"usr/bin/vatayana-{script}").read_text())

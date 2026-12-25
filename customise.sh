@@ -25,6 +25,7 @@ echo "-- Taking out games and other distractions"
 apt-get -y -qq purge kpat kmines ksudoku kmahjongg neochat plasma-welcome \
     kdegames-card-data kdegames-mahjongg-data-kf6 libkdegames6-6 libkdegames6-i18n \
     kunifiedpush libkunifiedpush1 libkunifiedpush-data          # NeoChat's helper: nothing else uses it
+apt-get -y -qq purge kcalc          # Vatayana has its own calculator
 
 echo "-- Installing updates"
 dpkg --add-architecture i386          # many Windows programs are 32-bit

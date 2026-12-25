@@ -96,6 +96,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 - **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha.
 - **Capturar la pantalla:** pulsa Impr Pant y dibuja un recuadro. La imagen queda lista para pegar y también se guarda en **Imágenes → Capturas de pantalla**. La misma aplicación, **Recortes**, graba la pantalla en vídeo.
 - **Escribir una nota rápida:** abre **Editor de texto**.
+- **Calcular:** abre **Calculadora**, o pulsa la tecla de calculadora del teclado. El botón de arriba a la izquierda lleva a los cálculos científicos, las gráficas, los números para programar, las fechas, las unidades y las monedas. En **Estándar**, cada paso se calcula al momento, como en Windows: 2 + 3 × 4 da 20. En **Científica**, la multiplicación va antes que la suma y da 14. Los tipos de cambio vienen del Banco Central Europeo, y solo cuando abres **Moneda**.
 - **Escribir sin teclado:** abre **Teclado en pantalla**. Funciona con ratón o con pantalla táctil, y también hay un botón para él en las pantallas de inicio de sesión y de bloqueo.
 - **Escribir en chino, japonés u otro idioma:** mira **Idiomas**, más abajo.
 - **Cambiar el aspecto:** abre **Bienvenida** y elige **Aspecto**. Hay tres diseños, claro y oscuro, y ocho colores.

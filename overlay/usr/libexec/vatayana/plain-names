@@ -41,7 +41,6 @@ done <<'NAMES'
 org.kde.dolphin|Files|文件|Archivos|Fichiers|Dateien|File Explorer;Windows Explorer;This PC;My Computer;C drive;Datei-Explorer;Dieser PC;Arbeitsplatz;Explorador de archivos;Este equipo;Explorateur de fichiers;Ce PC;文件资源管理器;资源管理器;此电脑;我的电脑
 org.kde.discover|App Store|应用商店|Tienda de aplicaciones|Boutique d'applications|App Store|Add or remove programs;Programs and Features;Installed apps;Uninstall;Microsoft Store;Windows Store;Programme hinzufügen oder entfernen;Programme und Features;Deinstallieren;Agregar o quitar programas;Programas y características;Desinstalar;Ajouter ou supprimer des programmes;Programmes et fonctionnalités;Désinstaller;添加或删除程序;程序和功能;卸载程序;微软商店
 systemsettings|Settings|设置|Configuración|Paramètres|Einstellungen|Control Panel;PC settings;Systemsteuerung;Panel de control;Panneau de configuration;控制面板
-org.kde.kcalc|Calculator|计算器|Calculadora|Calculatrice|Rechner|calc
 org.kde.konsole|Terminal|终端|Terminal|Terminal|Terminal|cmd;Command Prompt;PowerShell;Windows Terminal;Eingabeaufforderung;Símbolo del sistema;Invite de commandes;命令提示符
 org.kde.kwrite|Text Editor|文本编辑器|Editor de texto|Éditeur de texte|Texteditor|Notepad;Editor;Bloc de notas;Bloc-notes;记事本
 org.kde.gwenview|Photos|照片|Fotos|Photos|Fotos|Windows Photo Viewer;Pictures;Bilder;Windows-Fotoanzeige;Imágenes;Images;图片;照片查看器
@@ -98,3 +97,15 @@ org.kubuntu.web.home
 synaptic
 vim
 HIDDEN
+
+# Vatayana has its own Calculator now. Up to 2.0, KCalc had that name, and a copy here says so. It leaves the menu once and
+# gives up the keyboard's calculator key, and someone's old pin opens the new one. Without a copy, someone installed KCalc
+# on purpose, so it stays as it is. The copy goes when KCalc is taken off, so it can be installed again and seen.
+if [ -f "$to/org.kde.kcalc.desktop" ] && [ ! -f "$from/org.kde.kcalc.desktop" ]; then
+    rm -f "$to/org.kde.kcalc.desktop"
+elif [ -f "$to/org.kde.kcalc.desktop" ] && ! grep -q '^Exec=vatayana-calculator' "$to/org.kde.kcalc.desktop"; then
+    awk '/^X-KDE-Shortcuts=/ { next } { print } $0 == "[Desktop Entry]" { print "NoDisplay=true" }' \
+        "$from/vatayana-calculator.desktop" > "$to/.org.kde.kcalc.new"
+    chmod 644 "$to/.org.kde.kcalc.new"
+    mv "$to/.org.kde.kcalc.new" "$to/org.kde.kcalc.desktop"
+fi

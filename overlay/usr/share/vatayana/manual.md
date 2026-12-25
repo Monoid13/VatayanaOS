@@ -96,6 +96,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right.
 - **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
 - **Write a quick note:** open **Text Editor**.
+- **Calculate:** open **Calculator**, or press the keyboard's calculator key. The button at the top left leads to scientific sums, graphs, programmer's numbers, dates, units and currencies. In **Standard**, each step is worked out right away, as in Windows, so 2 + 3 × 4 gives 20. In **Scientific**, × goes before +, and it gives 14. Exchange rates come from the European Central Bank, only when you open **Currency**.
 - **Type without a keyboard:** open **On-Screen Keyboard**. It works with a mouse or a touchscreen, and there's a button for it on the sign-in and lock screens too.
 - **Type in Chinese, Japanese or another language:** see **Languages** below.
 - **Change the look:** open **Welcome** and choose **Look**. There are three layouts, light and dark, and eight colours.
