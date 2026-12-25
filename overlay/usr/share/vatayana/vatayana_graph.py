@@ -7,6 +7,7 @@ tools/test-graph.py checks it all.
 import functools
 import math
 import re
+import threading
 import time
 from typing import NamedTuple
 
@@ -25,15 +26,15 @@ class Slow(BaseException):
     """It takes too long. No Exception, so that nothing takes it for a gap in the curve."""
 
 
-class Clock:
-    """When to give up. The window sets it before each piece of work."""
-    end = INF
+class Clock(threading.local):
+    """When to give up. The window sets it before each piece of work. What works beside the window has a clock of its own."""
+    end, asked = INF, staticmethod(lambda: False)               # asked: has something newer come?
 
     def give(self, seconds):
         self.end = time.monotonic() + seconds
 
     def look(self):
-        if time.monotonic() > self.end:
+        if time.monotonic() > self.end or self.asked():
             raise Slow
 
 
@@ -915,7 +916,7 @@ class Sheet:
         lines = [line if isinstance(line, Line) else Line(line) for line in lines]
         own = {}
         for at, line in enumerate(lines):
-            if (found := DEFINES.match(line.text)) and tidy_name(found[1]) not in ("x", "y", "z", "e", "r" if not space else ""):
+            if (found := DEFINES.match(line.text)) and tidy_name(found[1]) not in ("x", "y", "z", "e", "r"):
                 own.setdefault(tidy_name(found[1]), at)
         self.known = frozenset(own)
         self.trees = [read(line.text, style, self.known) if line.text.strip() else None for line in lines]
@@ -932,7 +933,7 @@ class Sheet:
             self.entries.append(self.entry(at, line))
 
     def reserved(self, name):
-        return name in self.axes or name == "θ" or name == "r" and not self.space or self.space and name in ("t", "u", "v", "ρ", "φ")
+        return name in self.axes or name in ("θ", "r") or self.space and name in ("t", "u", "v", "ρ", "φ")
 
     # What a name stands for
 
@@ -1326,11 +1327,14 @@ class Sheet:
         return less(self.plain(a), self.plain(b))
 
     def flat(self, tree):
-        """r and θ, where they aren't on their own, in x and y."""
-        if not self.space:
-            x, y = ("var", "x"), ("var", "y")
-            tree = swapped(tree, "r", ("√", ("+", ("^", x, number(2)), ("^", y, number(2)))))
-            return swapped(tree, "θ", over(("several", "atan2", y, x), number(self.unit)))
+        """r and θ, where they aren't on their own, in x and y. In space also ρ, from the middle, and φ, from the top."""
+        x, y, z = (("var", c) for c in "xyz")
+        flat = "+", ("^", x, number(2)), ("^", y, number(2))
+        ways = {"r": ("√", flat), "θ": over(("several", "atan2", y, x), number(self.unit))}
+        if self.space:
+            ways |= {"ρ": ("√", ("+", flat, ("^", z, number(2)))), "φ": over(("several", "atan2", ("√", flat), z), number(self.unit))}
+        for letter in names(tree) & set(ways):
+            tree = swapped(tree, letter, ways[letter])
         return tree
 
     def implicit(self, entry, found):
@@ -1356,7 +1360,7 @@ class Sheet:
                 return
             entry.name = name
             if self.space:
-                self.sheets(entry, name, trees, free)
+                self.sheets(entry, name, [self.flat(tree) for tree in trees], self.free([self.flat(tree) for tree in trees]))
             elif name == "y":
                 if free - {"x"}:                    # y = a letter without a number
                     raise self.unknown(free - {"x"})
@@ -1370,6 +1374,18 @@ class Sheet:
             else:
                 self.polar(entry, trees, free)
             return
+        if self.space and name in ("r", "ρ") and not any(tree[0] in ("point", "shape") for tree in trees):
+            if free <= ({"θ", "z"} if name == "r" else {"θ", "φ"}):
+                self.round_about(entry, name, trees)
+            else:
+                self.implicit(entry, self.each(lambda tree: less(("var", name), tree), found))
+            return
+        if (name == "θ" or name == "φ" and self.space) and not free:            # straight through the middle, or a cone
+            angles = [self.value(tree) * self.unit for tree in trees]
+            self.implicit(entry, [less(times(number(math.cos(v)), ("var", "y")), times(number(math.sin(v)), ("var", "x"))) if name == "θ" else less(("var", "φ"), number(v / self.unit)) for v in angles])
+            return
+        if self.reserved(name):
+            raise Problem("{name} can't have a value of its own here", name=name)
         if self.where.get(name) != at:
             raise Problem("There's already a line for {name}", name=name)
         found = self.meaning(name)
@@ -1430,7 +1446,7 @@ class Sheet:
         if trees[0][0] == "point":
             letters = [c for c in ("t", "θ", "u", "v", "s") if c in free] or sorted(free)
             if self.space and len(free) == 2:
-                self.moving(entry, trees, *sorted(free))
+                self.moving(entry, trees, *sorted(free, key=lambda c: (c not in "uvst", c)))
             elif len(free) == 1:
                 self.moving(entry, trees, letters[0])
             else:
@@ -1449,6 +1465,19 @@ class Sheet:
             raise Problem("Write it as an equation, such as x² + y² = 25")
         else:
             raise self.unknown(free - {"x"} if free - {"x"} else free)
+
+    def round_about(self, entry, name, trees):
+        """r = f(θ, z) stands round the z axis, and ρ = f(θ, φ) lies round the middle."""
+        turn = times(number(self.unit), ("var", "θ"))
+        other, ends = ("z", (-1e6, 1e6)) if name == "r" else ("φ", (0.0, math.pi / self.unit))
+        entry.kind, entry.letter, entry.limited = "surface", ("θ", other), True
+        for tree in trees:
+            if name == "r":
+                points = times(tree, ("cos", turn)), times(tree, ("sin", turn)), ("var", "z")
+            else:
+                tilt = times(number(self.unit), ("var", "φ"))
+                points = times(tree, times(("sin", tilt), ("cos", turn))), times(tree, times(("sin", tilt), ("sin", turn))), times(tree, ("cos", tilt))
+            entry.parts.append(Part("surface", tuple(self.quick(part, "θ", other) for part in points), ((0.0, 2 * math.pi / self.unit), ends), {"tall": name == "r"}))
 
     def polar(self, entry, trees, free):
         if free - {"θ"}:
@@ -1519,7 +1548,7 @@ class Sheet:
             for i in range(6):
                 a, b = work(.37 + i), work(.37 + i + turn)
                 if a == a and b == b and abs(a - b) > 1e-9 * max(1, abs(a)):
-                    return (0.0, 4 * turn) if self.space and len(works) == 3 and any(isinstance(w.tree, tuple) and w.tree[0] in TRIG for w in works) else (-10.0, 10.0)
+                    return (0.0, 4 * turn) if self.space and len(works) == 3 and any(turns(w.tree) for w in works) else (-10.0, 10.0)
         return 0.0, turn
 
     def points(self, entry, trees, name=""):
@@ -1553,6 +1582,18 @@ class Sheet:
                 raise Problem("Write points like this: {example}", example="(1; 2)" if self.style.point == "," else "(1, 2)")
             if name == "vector" and len(points) == 1:
                 points.insert(0, (0.0,) * size)
+            if name in ("sphere", "plane"):                     # as an equation with x, y and z
+                p = points[0]
+                gone = [less(("var", c), number(v)) for c, v in zip("xyz", p)]
+                if name == "sphere":
+                    tree = less(functools.reduce(add, (raised(v, number(2)) for v in gone)), number(others[0] ** 2))
+                else:
+                    (a, b, c), (d, e, f) = ([w - v for v, w in zip(p, q)] for q in points[1:])
+                    tree = functools.reduce(add, (times(number(k), v) for k, v in zip((b * f - c * e, c * d - a * f, a * e - b * d), gone)))
+                    if tree == ZERO:
+                        raise Problem("These three points are in one line")
+                entry.parts.append(Part("implicit", (Quick(tree, self.axes, self.tools),)))
+                continue
             entry.parts.append(Part(name, tuple(points), None, {"size": others[0] if others else None}))
 
     def shaded(self, entry, tree):
@@ -1598,14 +1639,15 @@ class Sheet:
     def sheets(self, entry, name, trees, free):
         """Surfaces in space: z = f(x, y), or x or y on its own side."""
         others = [axis for axis in "xyz" if axis != name]
-        if free & {"r", "θ"} and not free - {"r", "θ"}:         # z = r²: round about the z axis
-            x, y = ("var", "x"), ("var", "y")
-            trees = [swapped(swapped(tree, "r", ("√", ("+", ("^", x, number(2)), ("^", y, number(2))))), "θ", over(("several", "atan2", y, x), number(self.unit))) for tree in trees]
-            free = {"x", "y"}
         if free - set(others):
             raise self.unknown(free - set(others))
         entry.kind, entry.letter = "sheet", tuple(others)
         entry.parts = [Part("sheet", (self.quick(tree, *others),), None, {"axis": "xyz".index(name)}) for tree in trees]
+
+
+def turns(tree):
+    """Is there a sine or something like it in it?"""
+    return isinstance(tree, tuple) and (tree[0] in TRIG or any(map(turns, tree[1:])))
 
 
 class Functions(dict):
@@ -1941,7 +1983,7 @@ def path(works, low, high, place, budget=3000, count=240):
         m = seen(middle_)
         if m is None:
             return None
-        off = math.dist(m, ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2))
+        off = math.dist(m, [(v + w) / 2 for v, w in zip(p, q)])
         if off < .35 and gap < 40:
             return [middle_]
         first, second = between(a, middle_, deep - 1), between(middle_, b, deep - 1)

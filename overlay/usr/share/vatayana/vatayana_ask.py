@@ -354,20 +354,25 @@ class Algebra(QWidget):
 
     def show_card(self, card):
         if "graph" in card:
-            self.list.addWidget(self.drawing(card["graph"], card.get("view")))
+            self.list.addWidget(self.drawing([card["graph"]] if isinstance(card["graph"], str) else card["graph"], card.get("view")))
+            return
+        if "space" in card:
+            more = QPushButton(_("Open in 3D graphing"))
+            more.clicked.connect(lambda: self.graph(card["space"], "space"))
+            self.list.addWidget(more, alignment=Qt.AlignmentFlag.AlignLeft)
             return
         self.list.addWidget(Card(self, card, self.before))
         self.before = card["title"]
 
-    def drawing(self, text, view=None):
+    def drawing(self, texts, view=None):
         whole = QWidget()
         column = QVBoxLayout(whole)
         column.setContentsMargins(0, 0, 0, 0)
-        page = Drawn(self.style, [text])
+        page = Drawn(self.style, texts)
         plot = page.plot = Plot(page)
         plot.setFixedHeight(260)
         more = QPushButton(_("Open in Graphing"))
-        more.clicked.connect(lambda: self.graph(text))
+        more.clicked.connect(lambda: self.graph(texts))
         line = QHBoxLayout()
         line.addWidget(quiet(QLabel(_("Graph"))))
         line.addStretch()
@@ -377,9 +382,9 @@ class Algebra(QWidget):
         QTimer.singleShot(0, lambda: page.fit(view))
         return whole
 
-    def graph(self, text):
-        self.main.go("graphing")
-        if not self.main.page.take_lines(text):
+    def graph(self, texts, where="graphing"):
+        self.main.go(where)
+        if not self.main.page.take_lines(*texts):
             self.main.go("algebra")
             self.say(_("The graph is full. Remove a line there first."))
 

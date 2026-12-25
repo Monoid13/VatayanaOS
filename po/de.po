@@ -4572,3 +4572,135 @@ msgstr "Wo sie die y-Achse trifft"
 
 msgid "Where they cross"
 msgstr "Wo sie sich schneiden"
+
+msgid "3D graphing"
+msgstr "3D-Grafik"
+
+msgid "Open in 3D graphing"
+msgstr "In „3D-Grafik“ öffnen"
+
+msgid "These three points are in one line"
+msgstr "Diese drei Punkte liegen auf einer Geraden"
+
+msgid "Arrow between two points"
+msgstr "Pfeil zwischen zwei Punkten"
+
+msgid "Line between two points"
+msgstr "Strecke zwischen zwei Punkten"
+
+msgid "Plane through three points"
+msgstr "Ebene durch drei Punkte"
+
+msgid "Ball: its middle and its radius"
+msgstr "Kugel: Mittelpunkt und Radius"
+
+msgid "Height above each place"
+msgstr "Höhe über jeder Stelle"
+
+msgid "Curve in space"
+msgstr "Kurve im Raum"
+
+msgid "A line can be a surface, a curve in space, an equation, a point or a value: z = x² − y², (cos t, sin t, t÷5), x² + y² + z² = 9, (1, 2, 3), a = 2. Drag to turn it, hold Shift and drag to move it, and turn the mouse wheel to zoom."
+msgstr "Eine Zeile kann eine Fläche, eine Kurve im Raum, eine Gleichung, ein Punkt oder ein Wert sein: z = x² − y², (cos t; sin t; t÷5), x² + y² + z² = 9, (1; 2; 3), a = 2. Ziehen Sie, um alles zu drehen, ziehen Sie mit gedrückter Umschalttaste, um es zu verschieben, und drehen Sie das Mausrad zum Zoomen."
+
+msgid "Fit it into the cube"
+msgstr "In den Würfel einpassen"
+
+msgid "Turn slowly"
+msgstr "Langsam drehen"
+
+msgid "More about the chosen line"
+msgstr "Mehr über die gewählte Zeile"
+
+msgid "How it looks, and from where"
+msgstr "Wie es aussieht und von wo"
+
+msgid "From above"
+msgstr "Von oben"
+
+msgid "From the front"
+msgstr "Von vorn"
+
+msgid "From the side"
+msgstr "Von der Seite"
+
+msgid "From a corner"
+msgstr "Von einer Ecke"
+
+msgid "Lines on surfaces"
+msgstr "Linien auf Flächen"
+
+msgid "See-through surfaces"
+msgstr "Durchsichtige Flächen"
+
+msgid "Colour by height"
+msgstr "Farbe nach Höhe"
+
+msgid "Contour lines"
+msgstr "Höhenlinien"
+
+msgid "Binormal"
+msgstr "Binormale"
+
+msgid "Cut at the height"
+msgstr "Schnitt in der Höhe"
+
+msgid "Same scale everywhere"
+msgstr "Überall gleicher Maßstab"
+
+msgid "Place on the curve"
+msgstr "Stelle auf der Kurve"
+
+msgid "What's far away is smaller"
+msgstr "Fernes ist kleiner"
+
+msgid "From where to where…"
+msgstr "Von wo bis wo…"
+
+msgid "Draw a curve or a surface first."
+msgstr "Zeichnen Sie zuerst eine Kurve oder eine Fläche."
+
+msgid "There's nothing at this place."
+msgstr "An dieser Stelle ist nichts."
+
+msgid "Click on the surface to see its slope there."
+msgstr "Klicken Sie auf die Fläche, um dort ihre Steigung zu sehen."
+
+msgid "High point"
+msgstr "Hochpunkt"
+
+msgid "Low point"
+msgstr "Tiefpunkt"
+
+msgid "Saddle point"
+msgstr "Sattelpunkt"
+
+msgid "There's no slope at this place."
+msgstr "An dieser Stelle gibt es keine Steigung."
+
+msgid "Point: {value}"
+msgstr "Punkt: {value}"
+
+msgid "Gradient: {value}"
+msgstr "Gradient: {value}"
+
+msgid "Tangent plane: {value}"
+msgstr "Tangentialebene: {value}"
+
+msgid "Length of the whole curve: {value}"
+msgstr "Länge der ganzen Kurve: {value}"
+
+msgid "Curvature: {value}"
+msgstr "Krümmung: {value}"
+
+msgid "Torsion: {value}"
+msgstr "Torsion: {value}"
+
+msgid "Slope along {letter}: {value}"
+msgstr "Steigung entlang {letter}: {value}"
+
+msgid "High points: {high}, low points: {low}, saddle points: {saddle}"
+msgstr "Hochpunkte: {high}, Tiefpunkte: {low}, Sattelpunkte: {saddle}"
+
+msgid "{name} can't have a value of its own here"
+msgstr "{name} kann hier keinen eigenen Wert haben"

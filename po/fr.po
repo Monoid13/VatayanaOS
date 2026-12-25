@@ -4572,3 +4572,135 @@ msgstr "Là où elle coupe l’axe y"
 
 msgid "Where they cross"
 msgstr "Là où elles se croisent"
+
+msgid "3D graphing"
+msgstr "Graphique 3D"
+
+msgid "Open in 3D graphing"
+msgstr "Ouvrir dans Graphique 3D"
+
+msgid "These three points are in one line"
+msgstr "Ces trois points sont alignés"
+
+msgid "Arrow between two points"
+msgstr "Flèche entre deux points"
+
+msgid "Line between two points"
+msgstr "Segment entre deux points"
+
+msgid "Plane through three points"
+msgstr "Plan passant par trois points"
+
+msgid "Ball: its middle and its radius"
+msgstr "Sphère : son centre et son rayon"
+
+msgid "Height above each place"
+msgstr "Hauteur au-dessus de chaque endroit"
+
+msgid "Curve in space"
+msgstr "Courbe dans l’espace"
+
+msgid "A line can be a surface, a curve in space, an equation, a point or a value: z = x² − y², (cos t, sin t, t÷5), x² + y² + z² = 9, (1, 2, 3), a = 2. Drag to turn it, hold Shift and drag to move it, and turn the mouse wheel to zoom."
+msgstr "Une ligne peut être une surface, une courbe dans l’espace, une équation, un point ou une valeur : z = x² − y², (cos t; sin t; t÷5), x² + y² + z² = 9, (1; 2; 3), a = 2. Faites glisser pour tourner, faites glisser en maintenant Maj pour déplacer, et tournez la molette pour zoomer."
+
+msgid "Fit it into the cube"
+msgstr "Ajuster au cube"
+
+msgid "Turn slowly"
+msgstr "Tourner lentement"
+
+msgid "More about the chosen line"
+msgstr "En savoir plus sur la ligne choisie"
+
+msgid "How it looks, and from where"
+msgstr "Son aspect, et le point de vue"
+
+msgid "From above"
+msgstr "De dessus"
+
+msgid "From the front"
+msgstr "De face"
+
+msgid "From the side"
+msgstr "De côté"
+
+msgid "From a corner"
+msgstr "D’un coin"
+
+msgid "Lines on surfaces"
+msgstr "Lignes sur les surfaces"
+
+msgid "See-through surfaces"
+msgstr "Surfaces transparentes"
+
+msgid "Colour by height"
+msgstr "Couleur selon la hauteur"
+
+msgid "Contour lines"
+msgstr "Lignes de niveau"
+
+msgid "Binormal"
+msgstr "Binormale"
+
+msgid "Cut at the height"
+msgstr "Coupe à la hauteur"
+
+msgid "Same scale everywhere"
+msgstr "Même échelle partout"
+
+msgid "Place on the curve"
+msgstr "Endroit sur la courbe"
+
+msgid "What's far away is smaller"
+msgstr "Ce qui est loin est plus petit"
+
+msgid "From where to where…"
+msgstr "D’où à où…"
+
+msgid "Draw a curve or a surface first."
+msgstr "Dessinez d’abord une courbe ou une surface."
+
+msgid "There's nothing at this place."
+msgstr "Il n’y a rien à cet endroit."
+
+msgid "Click on the surface to see its slope there."
+msgstr "Cliquez sur la surface pour voir sa pente à cet endroit."
+
+msgid "High point"
+msgstr "Point haut"
+
+msgid "Low point"
+msgstr "Point bas"
+
+msgid "Saddle point"
+msgstr "Point-selle"
+
+msgid "There's no slope at this place."
+msgstr "Il n’y a pas de pente à cet endroit."
+
+msgid "Point: {value}"
+msgstr "Point : {value}"
+
+msgid "Gradient: {value}"
+msgstr "Gradient : {value}"
+
+msgid "Tangent plane: {value}"
+msgstr "Plan tangent : {value}"
+
+msgid "Length of the whole curve: {value}"
+msgstr "Longueur de toute la courbe : {value}"
+
+msgid "Curvature: {value}"
+msgstr "Courbure : {value}"
+
+msgid "Torsion: {value}"
+msgstr "Torsion : {value}"
+
+msgid "Slope along {letter}: {value}"
+msgstr "Pente suivant {letter} : {value}"
+
+msgid "High points: {high}, low points: {low}, saddle points: {saddle}"
+msgstr "Points hauts : {high}, points bas : {low}, points-selles : {saddle}"
+
+msgid "{name} can't have a value of its own here"
+msgstr "{name} ne peut pas avoir ici une valeur propre"

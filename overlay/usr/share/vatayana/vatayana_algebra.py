@@ -564,7 +564,7 @@ def with_bars(area, e, x):
 
 class Work:
     def __init__(self, text, style=sums.Style()):
-        self.q, self.shape, self.graph, self.view = Question(text, style), Shape(style), None, None
+        self.q, self.shape, self.graph, self.view, self.rules = Question(text, style), Shape(style), None, None, []
 
     def card(self, title, value, note=None, copy=None):
         box = value if isinstance(value, list) or isinstance(value, str) else self.shape(value)
@@ -708,8 +708,9 @@ class Work:
         if e.is_rational_function(x) and not e.is_polynomial(x):
             yield from new("Partial fractions", limited(lambda: s.apart(e, x) if len(e.free_symbols) == 1 else None, 3))
         alone = len(e.free_symbols) == 1
-        if alone:
+        if len(e.free_symbols) < 3:
             self.graph = e
+        if alone:
             yield from self.roots(s.Eq(e, 0, evaluate=False), [x], "Zero when")
         real = e.subs({v: s.Symbol(v.name, real=True) for v in e.free_symbols})
         at = s.Symbol(x.name, real=True)
@@ -783,7 +784,9 @@ class Work:
                 yield from self.roots(rules[0], [letter], "Solution")
             if len(there) == 1:
                 self.graph = rules[0].lhs - rules[0].rhs
+            self.rules = rules
         else:
+            self.rules = rules
             yield from self.system(rules, wanted or sorted(there, key=lambda v: v.name))
 
     def line(self, letter, value):
@@ -1023,8 +1026,9 @@ class Work:
         if found is not None:
             better = simple(found)
             yield self.card("Derivative", self.equal(s.Derivative(e, (x, count)), better))
-            if e.free_symbols == {x}:
+            if len(e.free_symbols) < 3:
                 self.graph = better
+            if e.free_symbols == {x}:
                 if better.free_symbols:
                     yield from self.roots(s.Eq(better.subs(x, s.Symbol(x.name)), 0, evaluate=False), [s.Symbol(x.name)], "Zero when")
 
@@ -1559,10 +1563,45 @@ class Work:
         yield from self.together(lambda v: s.lcm_list(v), "Least common multiple")
 
 
+def surface(work, style):
+    """A formula with two letters, for the 3D graph."""
+    letters = sorted(work.graph.free_symbols, key=lambda letter: letter.name)
+    line = flat(work.shape(work.graph.subs(list(zip(letters, s.symbols("x y"))), simultaneous=True)))
+    try:
+        entry = graph.Sheet(["z = " + line], style, space=True).entries[0]
+        if entry.problem or entry.kind != "sheet":
+            return
+        for a, b in ((.7, .4), (1.3, 2.1), (-.6, 1.7)):         # does it mean the same there?
+            right, there = complex(work.graph.subs(dict(zip(letters, (a, b)))).evalf()), entry.parts[0].work[0](a, b)
+            if abs(right.imag) < 1e-12 and not abs(right.real - there) <= 1e-8 * max(1, abs(there)):
+                return
+    except (Problem, TypeError, ValueError, ArithmeticError):
+        return
+    yield {"space": ["z = " + line]}
+
+
+def equations(work, style):
+    """Equations with x and y as curves, and with x, y and z as surfaces."""
+    letters = {letter.name for rule in work.rules for letter in rule.free_symbols}
+    if not all(isinstance(rule, s.Eq) and len(rule.free_symbols) > 1 for rule in work.rules) or not 1 <= len(work.rules) < 4 or letters not in ({"x", "y"}, {"x", "y", "z"}):
+        return
+    lines = [f"{flat(work.shape(rule.lhs))} = {flat(work.shape(rule.rhs))}" for rule in work.rules]
+    try:
+        entries = graph.Sheet(lines, style, space=len(letters) == 3).entries
+    except Problem:
+        return
+    if not any(entry.problem or entry.kind not in ("curve", "across", "implicit", "sheet") for entry in entries):
+        yield {"space": lines} if len(letters) == 3 else {"graph": lines, "letter": "x"} | ({"view": work.view} if work.view else {})
+
+
 def answers(text, style=sums.Style()):
     """Cards for the window, then what can be drawn, if anything: a formula with x in it."""
     work = Work(text, style)
     yield from work.cards()
+    if work.graph is not None and len(work.graph.free_symbols) == 2 and not work.graph.has(s.I):
+        yield from surface(work, style)
+    if work.rules:
+        yield from equations(work, style)
     if work.graph is not None and len(work.graph.free_symbols) == 1 and not work.graph.has(s.I):
         letter = next(iter(work.graph.free_symbols))
         line = flat(work.shape(work.graph.subs(letter, s.Symbol("x"))))

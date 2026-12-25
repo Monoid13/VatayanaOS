@@ -194,7 +194,7 @@ class Robust(unittest.TestCase):
             text = "".join(random.choice(pieces) for _ in range(random.randint(1, 12)))
             try:
                 for card in ask(text):
-                    self.assertTrue("graph" in card or card["title"] and card["text"].strip(), text)
+                    self.assertTrue("graph" in card or "space" in card or card["title"] and card["text"].strip(), text)
             except a.Problem as problem:
                 problem.what.format(**problem.facts)
             except Exception as problem:            # noqa: BLE001
@@ -221,7 +221,7 @@ try:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PyQt6.QtCore import QLocale, Qt
     from PyQt6.QtTest import QTest
-    from PyQt6.QtWidgets import QApplication
+    from PyQt6.QtWidgets import QApplication, QPushButton
 except ImportError:
     QApplication = None
 
@@ -330,8 +330,13 @@ class Window(unittest.TestCase):
         window = self.open()
         page = window.page
         self.answer(page, "x² − 4")
-        page.graph("x² − 4")
+        page.graph(["x² − 4"])
         self.assertIn("x² − 4", [row.text.text() for row in window.page.rows])
+        window.go("algebra")
+        self.answer(page, "x² − y²")
+        next(button for button in page.findChildren(QPushButton) if button.text() == "Open in 3D graphing").click()
+        self.assertTrue(window.page.space)
+        self.assertIn("z = x² − y²", [row.text.text() for row in window.page.rows])
 
 
 if __name__ == "__main__":

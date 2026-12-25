@@ -2,7 +2,7 @@
 """Calculator: Standard, Scientific, Graphing, Algebra, Programmer, dates, units and currencies.
 
   vatayana-calculator             open it as it was last time
-  vatayana-calculator MODE        open one part: standard, scientific, graphing, algebra, programmer, date, currency, length and so on
+  vatayana-calculator MODE        open one part: standard, scientific, graphing, space, algebra, programmer, date, currency, length and so on
 
 What it works out is in vatayana_calculator.py. This is only the window.
 """
@@ -24,7 +24,7 @@ from vatayana_keys import WIDE, Key, Pad, Typed, blend, chosen, numbers, quiet, 
 from vatayana_ui import _, heading, translation, words  # noqa: E402
 from vatayana_world import paint_world  # noqa: E402
 
-MODES = [("standard", "Standard"), ("scientific", "Scientific"), ("graphing", "Graphing"), ("programmer", "Programmer"), ("date", "Dates"), ("algebra", "Algebra")]
+MODES = [("standard", "Standard"), ("scientific", "Scientific"), ("graphing", "Graphing"), ("programmer", "Programmer"), ("date", "Dates"), ("algebra", "Algebra"), ("space", "3D graphing")]
 WITH_HISTORY = ("standard", "scientific", "programmer")
 SKY = 58                        # how much of the world is seen above the keys
 
@@ -1187,7 +1187,7 @@ class Calculator(QWidget):
 
     @staticmethod
     def kind(mode):
-        return "wide" if mode in ("graphing", "algebra") else "narrow"
+        return "wide" if mode in ("graphing", "algebra", "space") else "narrow"
 
     def go(self, mode):
         """Each part is only made when it's first needed, so the calculator opens fast."""
@@ -1200,6 +1200,8 @@ class Calculator(QWidget):
         if mode not in self.pages:
             if mode == "graphing":
                 from vatayana_graphing import Graphing as made
+            elif mode == "space":
+                from vatayana_spaceview import Space as made
             elif mode == "algebra":
                 from vatayana_ask import Algebra as made
             else:
@@ -1277,7 +1279,7 @@ class Calculator(QWidget):
             super().keyPressEvent(event)
 
     def closeEvent(self, event):
-        for mode in ("graphing", "algebra"):
+        for mode in ("graphing", "algebra", "space"):
             if mode in self.pages:
                 self.pages[mode].leave()
         if not self.isMaximized():

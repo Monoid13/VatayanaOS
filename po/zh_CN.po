@@ -4572,3 +4572,135 @@ msgstr "与 y 轴的交点"
 
 msgid "Where they cross"
 msgstr "它们的交点"
+
+msgid "3D graphing"
+msgstr "3D 绘图"
+
+msgid "Open in 3D graphing"
+msgstr "在 3D 绘图中打开"
+
+msgid "These three points are in one line"
+msgstr "这三个点在一条直线上"
+
+msgid "Arrow between two points"
+msgstr "两点之间的箭头"
+
+msgid "Line between two points"
+msgstr "两点之间的线段"
+
+msgid "Plane through three points"
+msgstr "过三个点的平面"
+
+msgid "Ball: its middle and its radius"
+msgstr "球：球心和半径"
+
+msgid "Height above each place"
+msgstr "每个位置上的高度"
+
+msgid "Curve in space"
+msgstr "空间曲线"
+
+msgid "A line can be a surface, a curve in space, an equation, a point or a value: z = x² − y², (cos t, sin t, t÷5), x² + y² + z² = 9, (1, 2, 3), a = 2. Drag to turn it, hold Shift and drag to move it, and turn the mouse wheel to zoom."
+msgstr "一行可以是曲面、空间曲线、方程、点或数值：z = x² − y²、(cos t, sin t, t÷5)、x² + y² + z² = 9、(1, 2, 3)、a = 2。拖动可以旋转，按住 Shift 拖动可以移动，转动鼠标滚轮可以缩放。"
+
+msgid "Fit it into the cube"
+msgstr "调整到立方体大小"
+
+msgid "Turn slowly"
+msgstr "缓慢旋转"
+
+msgid "More about the chosen line"
+msgstr "所选行的更多信息"
+
+msgid "How it looks, and from where"
+msgstr "外观和观察方向"
+
+msgid "From above"
+msgstr "从上方看"
+
+msgid "From the front"
+msgstr "从前面看"
+
+msgid "From the side"
+msgstr "从侧面看"
+
+msgid "From a corner"
+msgstr "从角上看"
+
+msgid "Lines on surfaces"
+msgstr "曲面上的网格线"
+
+msgid "See-through surfaces"
+msgstr "半透明曲面"
+
+msgid "Colour by height"
+msgstr "按高度着色"
+
+msgid "Contour lines"
+msgstr "等高线"
+
+msgid "Binormal"
+msgstr "副法线"
+
+msgid "Cut at the height"
+msgstr "在此高度切开"
+
+msgid "Same scale everywhere"
+msgstr "各方向比例相同"
+
+msgid "Place on the curve"
+msgstr "曲线上的位置"
+
+msgid "What's far away is smaller"
+msgstr "远处的显得更小"
+
+msgid "From where to where…"
+msgstr "显示范围…"
+
+msgid "Draw a curve or a surface first."
+msgstr "请先画一条曲线或一个曲面。"
+
+msgid "There's nothing at this place."
+msgstr "这个位置没有内容。"
+
+msgid "Click on the surface to see its slope there."
+msgstr "单击曲面可查看那里的斜率。"
+
+msgid "High point"
+msgstr "高点"
+
+msgid "Low point"
+msgstr "低点"
+
+msgid "Saddle point"
+msgstr "鞍点"
+
+msgid "There's no slope at this place."
+msgstr "这个位置没有斜率。"
+
+msgid "Point: {value}"
+msgstr "点：{value}"
+
+msgid "Gradient: {value}"
+msgstr "梯度：{value}"
+
+msgid "Tangent plane: {value}"
+msgstr "切平面：{value}"
+
+msgid "Length of the whole curve: {value}"
+msgstr "整条曲线的长度：{value}"
+
+msgid "Curvature: {value}"
+msgstr "曲率：{value}"
+
+msgid "Torsion: {value}"
+msgstr "挠率：{value}"
+
+msgid "Slope along {letter}: {value}"
+msgstr "沿 {letter} 方向的斜率：{value}"
+
+msgid "High points: {high}, low points: {low}, saddle points: {saddle}"
+msgstr "高点：{high}，低点：{low}，鞍点：{saddle}"
+
+msgid "{name} can't have a value of its own here"
+msgstr "{name} 在这里不能有自己的值"

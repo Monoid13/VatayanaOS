@@ -989,8 +989,8 @@ class Graphs(QWidget):
         field = self.field if self.field in [row.text for row in self.rows if isinstance(row, LineRow)] else next((row.text for row in self.rows if isinstance(row, LineRow)), None) or self.add().text
         if self.style.point != "," and typed not in ("²", "^"):
             typed = typed.replace("; ", ", ").replace(";", ",")
-        elif typed == "(, )":
-            typed = "(; )"
+        elif ", " in typed:                      # 1,5 is a number there
+            typed = typed.replace(", ", "; ")
         picked = field.selectedText()
         field.insert(typed[:len(typed) - back] + picked + typed[len(typed) - back:] if back else typed)
         field.setCursorPosition(field.cursorPosition() - back)
@@ -1217,6 +1217,19 @@ class Graphs(QWidget):
         self.take_view(state.get("view") if isinstance(state.get("view"), dict) else {})
         self.loading = False
         self.edited()
+
+    def take_lines(self, *texts):
+        """From another page: each goes into an empty line, or into a new one."""
+        self.angle_box.setCurrentIndex(self.angle_box.findData("radians"))
+        for text in texts:
+            free = next((row for row in self.rows if isinstance(row, LineRow) and not row.text.text().strip()), None)
+            if free:
+                free.text.setText(text)
+            elif len(self.rows) < MOST:
+                self.add("line", text)
+            else:
+                return False
+        return True
 
     def changed_later(self):
         if not self.loading:
@@ -1469,17 +1482,3 @@ class Graphing(Graphs):
             self.box.hide()
             self.box.deleteLater()
             self.box = None
-
-    def take_lines(self, *texts):
-        """From another page: each goes into an empty line, or into a new one."""
-        self.angle_box.setCurrentIndex(self.angle_box.findData("radians"))
-        for text in texts:
-            free = next((row for row in self.rows if isinstance(row, LineRow) and not row.text.text().strip()), None)
-            if free:
-                free.text.setText(text)
-            elif len(self.rows) < MOST:
-                self.add("line", text)
-            else:
-                return False
-        return True
-
