@@ -1,5 +1,9 @@
 #!/usr/bin/python3
-"""Network: what you're connected to, and what's wrong when the internet isn't working."""
+"""Network: what you're connected to, and what's wrong when the internet isn't working.
+
+  vatayana-network              open the app
+  vatayana-network firewall     open its page about the firewall
+"""
 import os
 import socket
 import ssl
@@ -153,18 +157,30 @@ class Network(QWidget):
         self.sign_in.clicked.connect(lambda: start("xdg-open", SIGN_IN))
         self.sign_in.hide()
         self.details = QStackedWidget()
+        self.pages = QStackedWidget()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
-        whole.addWidget(page(
+        whole.addWidget(self.pages)
+        self.pages.addWidget(page(
             heading("Network"), self.answer, self.advice, row(self.sign_in, self.check, self.fix),
             heading("Your connection", 13), self.details,
             action("network-wireless", "Choose a Wi-Fi network", "The same list as behind the network icon on the taskbar.", "Choose",
                    lambda: start("plasmawindowed", "org.kde.plasma.networkmanagement")),
             action("vatayana-network", "Saved networks", "Change a password, forget a network, or add a VPN.", "Open",
                    lambda: start("systemsettings", "kcm_networkmanagement")),
-            action("security-high", "Firewall", "Choose what other computers can reach.", "Open",
-                   lambda: start("systemsettings", "kcm_firewall"))))
+            action("security-high", "Firewall", "Whether this is your own network, what can reach this computer here, and what was kept out.", "Open",
+                   self.show_firewall)))
         self.begin(diagnose, "Checking your connection…")
+
+    def show_firewall(self, *_args):
+        from vatayana_firewall import Firewall      # only for those who look
+        self.pages.addWidget(Firewall(self.leave_firewall))
+        self.pages.setCurrentIndex(1)
+
+    def leave_firewall(self, *_args):
+        there = self.pages.widget(1)
+        self.pages.removeWidget(there)
+        there.deleteLater()
 
     def begin(self, work, text):
         self.answer.setText(_(text))
@@ -210,6 +226,8 @@ if __name__ == "__main__":
     app.setDesktopFileName("vatayana-network")
     app.setWindowIcon(QIcon.fromTheme("vatayana-network"))
     window = Network()
+    if sys.argv[1:] == ["firewall"]:
+        window.show_firewall()
     window.show()
     code = app.exec()
     window.job.wait()           # it may be switching the network on again

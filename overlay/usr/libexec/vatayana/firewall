@@ -1,0 +1,340 @@
+#!/usr/bin/python3 -I
+"""Tells home and public networks apart for the firewall, as Windows does. ufw does everything else.
+
+  firewall apply                      put the rules for the networks of this moment in place (vatayana-firewall.service)
+  firewall home|public <uuid>         this connection of NetworkManager's is the person's own network, or isn't any more
+  firewall phone [<uuid>]             phones with KDE Connect get in at home. With a number, that connection is home too
+  firewall no-phone
+  firewall open|close tcp|udp <port>  let others at home reach this port, or not any more
+  firewall forget <number>            take away one of ufw's own rules
+  firewall on|off
+
+Every network is public until someone says otherwise, and whenever something goes wrong. The rules are in two chains. What
+only closes comes before ufw's. What opens comes right after the rules people made themselves, so those always win:
+
+  vatayana-first    no answer to a ping, except at home
+  vatayana-then     at home, and only from there: phones, answers to a search for computers, and what was let in.
+                    Then it writes down who is kept out
+"""
+import fcntl
+import ipaddress
+import json
+import os
+import re
+import shlex
+import signal
+import socket
+import subprocess
+import sys
+import time
+import zlib
+from pathlib import Path
+
+FOLDER = Path("/var/lib/vatayana")
+STATE = FOLDER / "firewall.json"            # which networks are home, and what's let in there
+PHONE = FOLDER / "phones-at-home"           # phones are let in. Their helper looks for it too
+OLD_PHONE = FOLDER / "phone-let-in"         # by Vatayana 2.0, which opened ufw for phones on every network
+NOW = Path("/run/vatayana-firewall.json")   # how things are, for the page in Network. Anyone may read it
+LOCK = Path("/run/vatayana-firewall.lock")
+UFW = Path("/etc/ufw/ufw.conf")
+WRONG, NOT_HOME = 2, 3
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8", "LANGUAGE": "C"}
+UUID = r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+KINDS = {"802-11-wireless": "Wi-Fi", "802-3-ethernet": "Cable", "gsm": "Mobile", "cdma": "Mobile", "bluetooth": "Mobile"}
+REAL = ["en+", "eth+", "wl+", "ww+", "usb+", "bnep+"]       # what Linux calls them. A "+" is anything. Not VPNs, Docker or virtual computers
+NEW = "-m conntrack --ctstate NEW"
+
+
+def ask(*command, wait=15):
+    """What a command says, or None if it didn't work."""
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=wait, env=ENV, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def facts(*command):
+    """What ip says, as a list."""
+    try:
+        return [x for x in json.loads(ask("ip", "-j", *command) or "[]") if isinstance(x, dict)]
+    except ValueError:
+        return []
+
+
+def port(text):
+    return int(text) if re.fullmatch(r"[1-9][0-9]{0,4}", text) and int(text) < 65536 else None
+
+
+def write(file, content):
+    fresh = file.with_name(file.name + ".new")
+    fresh.write_text(json.dumps(content) + "\n")
+    fresh.chmod(0o644)
+    os.replace(fresh, file)
+
+
+def remembered():
+    """({connection: its routers}, [(tcp or udp, port)]). Whatever is damaged counts as not there. Only a cable has routers."""
+    try:
+        state = json.loads(STATE.read_text())
+        homes = {uuid: [str(mac) for mac in routers] for uuid, routers in state["home"].items() if re.fullmatch(UUID, uuid)}
+        return homes, [(kind, port(str(number))) for kind, number in state["ports"] if kind in ("tcp", "udp") and port(str(number))]
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return {}, []
+
+
+def router(device):
+    """The router's own number (MAC): one cable profile is used everywhere, so this tells two places apart."""
+    for family, kind in (("-4", socket.AF_INET), ("-6", socket.AF_INET6)):
+        way = next((r["gateway"] for r in facts(family, "route", "show", "default", "dev", device) if r.get("gateway")), None)
+        for again in range(10 if way else 0):
+            for near in facts("neigh", "show", way, "dev", device):
+                if re.fullmatch("([0-9a-f]{2}:){5}[0-9a-f]{2}", near.get("lladdr", "")):
+                    return near["lladdr"]
+            try:                                # nobody has talked to it yet: an empty message makes the computer look for it
+                with socket.socket(kind, socket.SOCK_DGRAM) as line:
+                    line.sendto(b"", (way, 9) if kind == socket.AF_INET else (way, 9, 0, socket.if_nametoindex(device)))
+            except OSError:
+                pass
+            time.sleep(.2)
+    return None
+
+
+def networks(homes):
+    """The connections of this moment. "why" says why one can't be home: open, company, router or mobile."""
+    found = []
+    for line in (ask("nmcli", "-t", "-f", "UUID,TYPE,DEVICE,STATE", "connection", "show", "--active") or "").splitlines():
+        uuid, kind, device, state = (line.split(":") + [""] * 4)[:4]
+        if kind not in KINDS or state != "activated" or not re.fullmatch(UUID, uuid):
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,15}", device):
+            continue
+
+        def setting(name, uuid=uuid):
+            return ask("nmcli", "-e", "no", "-g", name, "connection", "show", "uuid", uuid)
+        # The name comes last and alone: a stranger chooses it, and it can have anything in it.
+        one = {"uuid": uuid, "kind": KINDS[kind], "device": device, "home": False, "why": "", "router": None,
+               "name": " ".join((setting("connection.id") or "").split())}
+        if one["kind"] == "Wi-Fi":
+            safe = setting("802-11-wireless-security.key-mgmt")
+            if safe not in ("wpa-psk", "sae"):
+                one["why"] = "company" if safe and ("eap" in safe or "8021x" in safe) else "open"
+        elif one["kind"] == "Cable":
+            one["router"] = router(device)
+            one["why"] = "company" if setting("802-1x.eap") else "" if one["router"] else "router"
+        else:
+            one["why"] = "mobile"
+        one["home"] = not one["why"] and uuid in homes and (one["kind"] == "Wi-Fi" or one["router"] in homes[uuid])
+        found.append(one)
+    return found
+
+
+def around(device, six):
+    """The addresses that are in the same network, not behind a router."""
+    near = []
+    for way in facts("-6" if six else "-4", "route", "show", "dev", device):
+        try:
+            place = ipaddress.ip_network(way.get("dst", ""))
+        except ValueError:                      # "default"
+            continue
+        if not way.get("gateway") and not place.is_multicast and place.prefixlen:
+            near.append(str(place))
+    return near
+
+
+def rules(six, connected, ports, phone, log):
+    ping = "-p icmpv6 --icmpv6-type echo-request" if six else "-p icmp --icmp-type echo-request"
+    first, then = [], []
+    for one in connected:
+        if one["home"]:
+            first.append(f"-i {one['device']} -j RETURN")
+            for place in around(one["device"], six):
+                here = f"-i {one['device']} -s {place} {NEW}"
+                # Windows computers, scanners and the like answer from these ports when this computer looks for them.
+                then.append(f"{here} -p udp -m multiport --sports 1900,3702 -m udp --dport 32768:60999 -j ACCEPT")
+                if phone:
+                    then += [f"{here} -p {kind} --dport 1714:1764 -j ACCEPT" for kind in ("tcp", "udp")]
+                then += [f"{here} -p {kind} --dport {number} -j ACCEPT" for kind, number in ports]
+    public = [one["device"] for one in connected if not one["home"]]
+    first += [f"-i {name} {ping} -j DROP" for name in dict.fromkeys(REAL + public)]
+    if log:
+        # ufw writes down 3 a minute, and the chatter of a big network uses that up. This leaves the chatter out. A phone
+        # looks for computers by calling everyone, and that does count.
+        then.append("-m addrtype --dst-type MULTICAST -j RETURN")
+        if not six:
+            then.append("-p udp -m udp ! --dport 1714:1764 -m addrtype --dst-type BROADCAST -j RETURN")
+        for kind in ("tcp --syn", "udp"):
+            then.append(f"-p {kind} {NEW} -m hashlimit --hashlimit-upto 1/min --hashlimit-burst 2 --hashlimit-mode srcip,dstport "
+                        '--hashlimit-name vatayana -m limit --limit 5/min --limit-burst 20 -j LOG --log-prefix "[VATAYANA BLOCK] "')
+    return [f"-A vatayana-first {rule}" for rule in first] + [f"-A vatayana-then {rule}" for rule in then]
+
+
+def tool(six):
+    return "ip6tables" if six else "iptables"
+
+
+def there(six):
+    """INPUT as it is: its policy, and its rules in order."""
+    policy, *lines = (ask(tool(six), "-w", "-S", "INPUT") or "-P INPUT ACCEPT").splitlines()
+    return policy.split()[-1], [line.removeprefix("-A INPUT ") for line in lines]
+
+
+def change(six, lines):
+    """All of it or nothing, in one step."""
+    done = subprocess.run([tool(six) + "-restore", "-w", "--noflush"], text=True, capture_output=True, timeout=30, env=ENV,
+                          input="\n".join(["*filter", *lines, "COMMIT", ""]))
+    if done.returncode:
+        print(f"{tool(six)}: {done.stderr.strip()}", file=sys.stderr)
+    return done.returncode == 0
+
+
+def put(six, make):
+    """Put our two chains in place, in front of ufw's and right after the rules people made."""
+    policy, now = there(six)
+    after = "-j ufw6-before-input" if six else "-j ufw-before-input"
+    if after not in now:
+        return False
+    ours = [line for line in now if line in ("-j vatayana-first", "-j vatayana-then")]
+    rest = [line for line in now if line not in ours]
+    want = ["-j vatayana-first", *rest]
+    want.insert(want.index(after) + 1, "-j vatayana-then")
+    lines = [":vatayana-first - [0:0]", ":vatayana-then - [0:0]", *make(policy != "ACCEPT")]
+    if now != want:
+        lines += [f"-D INPUT {line}" for line in ours]
+        lines += [f"-I INPUT {want.index('-j vatayana-then')} -j vatayana-then", "-I INPUT 1 -j vatayana-first"]
+    return change(six, lines)
+
+
+def take_away(six):
+    """The firewall is off, so nothing of ours stays."""
+    if ask(tool(six), "-w", "-S", "vatayana-first") is not None:
+        lines = [f"-D INPUT {line}" for line in there(six)[1] if line in ("-j vatayana-first", "-j vatayana-then")]
+        change(six, [":vatayana-first - [0:0]", ":vatayana-then - [0:0]", *lines, "-X vatayana-first", "-X vatayana-then"])
+
+
+def says(file, name):
+    try:
+        found = re.findall(rf"^{name}=\"?(\w+)", file.read_text(errors="replace"), re.M)
+        return bool(found) and found[-1].lower() == "yes"
+    except OSError:
+        return False
+
+
+def running():
+    """Is ufw's part in place? While someone switches it on, that takes a moment. Switched on, but not started, also counts as off."""
+    for again in range(20):
+        if not says(UFW, "ENABLED"):
+            return False
+        if ask("iptables", "-w", "-S", "ufw-user-input") is not None and "-j ufw-before-input" in there(False)[1]:
+            return True
+        time.sleep(.5)
+    return False
+
+
+def own_rules():
+    """What people let in with KDE's window or with ufw itself: [(number, as ufw writes it)]"""
+    return [(zlib.crc32(line.encode()), line[4:]) for line in (ask("ufw", "show", "added", wait=60) or "").splitlines()
+            if line.startswith("ufw ")]
+
+
+def files():
+    """Changes when ufw's settings do."""
+    return [os.stat(f).st_mtime_ns if os.path.exists(f) else 0
+            for f in (UFW, "/etc/default/ufw", "/etc/ufw/user.rules", "/etc/ufw/user6.rules")]
+
+
+def apply():
+    # Vatayana 2.0 let phones in everywhere. From now on only at home.
+    if OLD_PHONE.exists() and ask("ufw", "delete", "allow", "KDEConnect", wait=60) is not None:
+        PHONE.touch()
+        OLD_PHONE.unlink()
+    while True:
+        before = files()
+        on, good = running(), True
+        homes, ports = remembered()
+        connected = networks(homes)
+        for six in (False, True):
+            if on and (not six or says(Path("/etc/default/ufw"), "IPV6")):
+                if not put(six, lambda log, six=six: rules(six, connected, ports, PHONE.exists(), log)):
+                    good = False                # what was there may belong to another network
+                    put(six, lambda _log, six=six: rules(six, [], [], False, False))
+            else:
+                take_away(six)
+        write(NOW, {"on": on, "good": good, "networks": connected, "phone": PHONE.exists(), "ports": ports,
+                    "rules": [{"number": number, "text": text} for number, text in own_rules()]})
+        if files() == before:
+            return 0 if good else 1
+
+
+def set_home(uuid, home):
+    homes, ports = remembered()
+    one = next((x for x in networks(homes) if x["uuid"] == uuid), None)
+    if home:
+        if one is None or one["why"]:
+            return NOT_HOME
+        homes[uuid] = sorted({*homes.get(uuid, []), one["router"]}) if one["router"] else []
+    else:
+        others = [mac for mac in homes.pop(uuid, []) if one and one["router"] and mac != one["router"]]
+        if others:                              # the same cable, but somewhere else
+            homes[uuid] = others
+    write(STATE, {"home": homes, "ports": ports})
+    return 0
+
+
+def forget(number):
+    for known, text in own_rules():
+        if known == number:
+            words = shlex.split(text)
+            if len(words) > 2 and words[-2] == "comment":
+                words = words[:-2]
+            where = ["route", "delete", *words[1:]] if words[0] == "route" else ["delete", *words]
+            return 0 if ask("ufw", *where, wait=60) is not None else 1
+    return 0                                    # it's gone already
+
+
+def do(what):
+    match what:
+        case ["apply"]:
+            return 0
+        case ["home" | "public" as word, uuid] if re.fullmatch(UUID, uuid):
+            return set_home(uuid, word == "home")
+        case ["phone", *uuid] if len(uuid) < 2 and all(re.fullmatch(UUID, x) for x in uuid):
+            PHONE.touch()
+            return set_home(uuid[0], True) if uuid else 0
+        case ["no-phone"]:
+            PHONE.unlink(missing_ok=True)
+            return 0
+        case ["open" | "close" as word, "tcp" | "udp" as kind, number] if port(number):
+            homes, ports = remembered()
+            ports = [x for x in ports if x != (kind, port(number))] + [(kind, port(number))] * (word == "open")
+            write(STATE, {"home": homes, "ports": ports})
+            return 0
+        case ["forget", number] if re.fullmatch(r"[0-9]{1,10}", number):
+            return forget(int(number))
+        case ["on"]:
+            # KDE's window also takes ufw out of what starts with the computer.
+            on = ask("systemctl", "enable", "ufw.service") is not None
+            return 0 if ask("ufw", "--force", "enable", wait=60) is not None and on else 1
+        case ["off"]:
+            return 0 if ask("ufw", "disable", wait=60) is not None else 1
+    return None
+
+
+def main():
+    if os.geteuid() != 0:
+        raise SystemExit("This needs to run as the administrator.")
+    # "restart" then means once more after this, never cut off halfway. What this starts ignores it too.
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    os.umask(0o022)
+    FOLDER.mkdir(exist_ok=True)
+    with open(LOCK, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        code = do(sys.argv[1:])
+        if code is None:
+            print(__doc__, file=sys.stderr)
+            return WRONG
+        return apply() or code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

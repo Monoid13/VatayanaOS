@@ -18,6 +18,7 @@ from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheck
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_firewall import now as firewall_now, phone_at_home  # noqa: E402
 from vatayana_typing import tell as kde_rereads  # noqa: E402
 from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, use_waves, waves, words  # noqa: E402
 from vatayana_world import Scene, clear, glass  # noqa: E402
@@ -256,15 +257,9 @@ class Welcome(QWidget):
         self.pages.setCurrentIndex(number)
 
     def connect_phone(self):
-        # The firewall keeps phones out too, until this has been pressed once.
-        if not os.path.exists("/var/lib/vatayana/phone-let-in"):
-            code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/let-phone-in"]).returncode)
-            if code:
-                if code != 126:         # 126: they changed their mind
-                    QMessageBox.warning(self, "Vatayana", _("The firewall couldn't be changed, so phones can't reach this computer. "
-                                                            "Restart the computer and try again."))
-                return
-        start("kdeconnect-app")
+        # The firewall keeps phones out, except at home and once this has been pressed.
+        if phone_at_home(self):
+            start("kdeconnect-app")
 
     def step(self, key, icon, title, about, button, run):
         """One of the first steps. It gets a tick once it's been done."""
@@ -533,7 +528,8 @@ class Welcome(QWidget):
                 return text in Path(file).read_text()
             except OSError:
                 return False
-        firewall = says("/etc/ufw/ufw.conf", "\nENABLED=yes")
+        state = firewall_now()
+        firewall = state["on"] if state else says("/etc/ufw/ufw.conf", "\nENABLED=yes")
         updates = says("/etc/apt/apt.conf.d/20auto-upgrades", 'Unattended-Upgrade "1"')
         live = trying_it_out()
         return page(
@@ -541,7 +537,7 @@ class Welcome(QWidget):
             action("security-high" if firewall else "security-low", "Firewall: on" if firewall else "Firewall: off",
                    "Other computers can't connect to yours unless you allow it." if firewall else
                    "Turn it on, so other computers can't connect to yours without asking.", "Settings",
-                   lambda: start("systemsettings", "kcm_firewall")),
+                   lambda: start("vatayana-network", "firewall")),
             action("vatayana-updates", "Updates: automatic" if updates and not live else "Updates",
                    "They start once you've installed Vatayana." if live else
                    "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
