@@ -108,7 +108,6 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right.
 - **Three fingers on a touchpad:** swipe up to see all windows, and down to go back or show the desktop.
 - **More than one desktop:** press the button beside Start, or Windows+Tab, and then **+** at the top. Three fingers left or right go from one desktop to the next, and they're still there after a restart.
-- **A special key does nothing:** open **Settings → Keyboard → Shortcuts**, press **Add New**, choose an app, and press the key when it asks for one. If the key doesn't appear there, your keyboard keeps it to itself or KDE has no name for it.
 - **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
 - **Write a quick note:** open **Text Editor**.
 - **Calculate:** open **Calculator**, or press the keyboard's calculator key. The button at the top left leads to scientific sums, graphs, programmer's numbers, dates, units and currencies. In **Standard**, each step is worked out right away, as in Windows, so 2 + 3 × 4 gives 20. In **Scientific**, × goes before +, and it gives 14. Exchange rates come from the European Central Bank, only when you open **Currency**.
@@ -296,6 +295,7 @@ An encrypted computer asks for a **disk password** at every start. Without it, n
 | **The computer is slow** | In **Settings**, search for **Animations** and make them faster. Then search for **Desktop Effects** and switch off **Blur**. With less than 5 GB of memory, both are done by themselves. Use fewer browser tabs at the same time. If the computer still has a hard disk, an SSD in its place helps the most. |
 | **An NVIDIA graphics card is slow** | Open **Drivers** from the Start menu, and choose the recommended NVIDIA driver. |
 | **Some letters type numbers** | On a small laptop, they double as a number pad. Press Num Lock, often together with Fn. To keep it off, open **Settings → Keyboard → NumLock on startup** and choose **Turn off**. |
+| **A special key on a laptop does nothing** | Try it together with Fn first. If that doesn't help, open **Settings → Keyboard → Teach a key**, press the key when it says so, and choose what it should do. If nothing arrives from the key, it says that too, and what else to try. |
 | **No sound** | Click the speaker on the taskbar and choose another output. |
 | **The printer isn't found** | Switch it on and connect it to the same Wi-Fi. Then open **Settings**, search for **Printers**, and press **Add Printer**. |
 | **An update broke something** | Open **Restore Points** and go back to one from before. If Vatayana's own parts are the problem, open **Updates** and press **Go back**. That version won't come back by itself, but the next one will be installed as usual. To get it back after all, open **Updates** again and press **Install**. |

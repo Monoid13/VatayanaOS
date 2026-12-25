@@ -10,14 +10,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import QCollator, QLocale, QProcess, Qt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QProgressBar,
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_typing as typing  # noqa: E402
 from vatayana_names import name  # noqa: E402
-from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, save, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, only_one, page, replace_page, row, save, setting, start, words  # noqa: E402
 
 HELPER = "/usr/libexec/vatayana/install-language"
 RECORD = Path("/var/lib/vatayana/languages.json")
@@ -487,49 +486,15 @@ class Languages(QWidget):
             self.hide()
 
 
-def only_one(window):
-    """Opened again, from Settings for example: the window that's there comes to the front."""
-    if not os.environ.get("XDG_RUNTIME_DIR"):
-        return False
-    place = os.environ["XDG_RUNTIME_DIR"] + "/vatayana-languages"
-    if window is None:
-        there = QLocalSocket()
-        there.connectToServer(place)
-        if not there.waitForConnected(1000):
-            return False
-        # KWin only lets a window come forward with this token, which belongs to the click.
-        there.write(os.environ.get("XDG_ACTIVATION_TOKEN", "").encode() + b"\n")
-        return there.waitForBytesWritten(1000)
-    server = QLocalServer(window)
-    server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
-
-    def asked():
-        there = server.nextPendingConnection()
-
-        def forward():
-            if there.canReadLine():
-                os.environ["XDG_ACTIVATION_TOKEN"] = bytes(there.readLine()).decode(errors="replace").strip()
-                window.show()
-                window.raise_()
-                window.activateWindow()
-        there.readyRead.connect(forward)
-        there.disconnected.connect(there.deleteLater)
-        forward()
-    server.newConnection.connect(asked)
-    QLocalServer.removeServer(place)
-    server.listen(place)
-    return False
-
-
 def main():
     app = QApplication(sys.argv[:1])
     app.setApplicationName("vatayana-languages")
     app.setDesktopFileName("vatayana-languages")
     app.setWindowIcon(QIcon.fromTheme("preferences-desktop-locale"))
-    if only_one(None):
+    if only_one(None, "languages"):
         return 0
     window = Languages()
-    only_one(window)
+    only_one(window, "languages")
     window.show()
     return app.exec()
 

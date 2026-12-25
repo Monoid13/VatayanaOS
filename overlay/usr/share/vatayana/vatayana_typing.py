@@ -236,7 +236,17 @@ def set_engines(wanted, languages, pairs, characters=None):
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-# Windows+Space
+# KDE's shortcuts
+
+KEYS = ("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel")
+
+
+def introduce(app):
+    """An app that never had a shortcut isn't known to KDE yet. It reads the app's file at the first question about it, and this
+    one is about nothing: a question about "_launch" itself would take the place of what the file says, until the next sign-in."""
+    bus(KEYS, "doRegister", "as", 4, app, "", "", "")
+    bus(KEYS, "unRegister", "as", 4, app, "", "", "")
+
 
 NEXT = "vatayana-next-language.desktop"
 META_SPACE = 0x10000000 | 0x20
@@ -248,10 +258,8 @@ def set_shortcut():
                            capture_output=True, text=True).stdout.strip()
     if known:                       # also if someone has chosen other keys, or none
         return
-    keys = ("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel")
     switcher = ["KDE Keyboard Layout Switcher", "Switch to Next Keyboard Layout", "", ""]
     if read("kglobalshortcutsrc", switcher[0], switcher[1]).split(",")[0] in ("", "Meta+Space"):
-        bus(keys, "setForeignShortcutKeys", "asa(ai)", 4, *switcher, 1, 4, 0, 0, 0, 0)
-    ours = [NEXT, "_launch", "", ""]
-    bus(keys, "doRegister", "as", 4, *ours)
-    bus(keys, "setForeignShortcutKeys", "asa(ai)", 4, *ours, 1, 4, META_SPACE, 0, 0, 0)
+        bus(KEYS, "setForeignShortcutKeys", "asa(ai)", 4, *switcher, 1, 4, 0, 0, 0, 0)
+    introduce(NEXT)
+    bus(KEYS, "setForeignShortcutKeys", "asa(ai)", 4, NEXT, "_launch", "", "", 1, 4, META_SPACE, 0, 0, 0)

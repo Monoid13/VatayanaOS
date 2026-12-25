@@ -17,8 +17,8 @@ from xml.sax.saxutils import escape, unescape
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator"]
-CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted"}
+APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key"]
+CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said"}
 TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE"}
 RETURNS = {"checks", "diagnose", "connections"}
 

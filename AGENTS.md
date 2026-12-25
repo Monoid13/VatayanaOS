@@ -105,6 +105,8 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - In a udev rule, `SUBSYSTEMS!="usb"` is true for USB devices too, because one of their parents is always something else. Only `==` works there.
 - KDE gives a key to one action only, and drops it without a word from whatever gets it second. Clear a clash in `kglobalshortcutsrc` first. `/etc/skel` only helps new accounts: put the same change in `libexec/vatayana/new-shortcuts`, which goes through KDE's service. Never write that file while someone is signed in.
 - KDE can only use keys that Qt has a name for. The Copilot key had none until `vatayana-copilot.sh` made F13 to F24 ordinary keys, and `/etc/xkb` took away what F23 means with Windows and Shift held. A mistake in `/etc/xkb/rules/evdev` leaves everyone without a keyboard, also on the sign-in screen. The kernel itself switches Wi-Fi and Bluetooth off for their keys, so binding them would switch twice.
+- To give an app its first shortcut, ask KDE about an empty action of its first (`doRegister`, then `unRegister`), as `introduce` in `vatayana_typing.py` does. Registering `_launch` itself hides what the app's file says, and the key does nothing until the next sign-in.
+- A taught key is a rule in `/etc/udev/hwdb.d`. The desktop asks only once which keys a keyboard has, so a new kind of key works after signing out and in.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 
@@ -113,6 +115,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - Any real computer, real Windows beside it, a real phone, or a real Microsoft account.
 - The "Build and release" button on GitHub.
 - Any laptop's special keys, the Copilot key and mic light on real hardware, and **+** for a new desktop in Windows+Tab.
+- **Teach a key** with a real laptop's special keys.
 - On screen: keeping the live system awake, opening `.iso` and `.url` files, letting a phone through the firewall, **New > Word document**, laptop scrolling, and the on-screen keyboard on the lock screen while typing Chinese.
 
 ## Rules for changes

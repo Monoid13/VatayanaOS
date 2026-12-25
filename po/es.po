@@ -3120,3 +3120,234 @@ msgstr "Abrir Actualizaciones"
 
 msgid "The security fixes install themselves. For the others, press Update now in Updates."
 msgstr "Las correcciones de seguridad se instalan solas. Para las demás, pulsa Actualizar ahora en Actualizaciones."
+
+msgid "Sound on or off"
+msgstr "Sonido sí o no"
+
+msgid "Quieter"
+msgstr "Bajar el volumen"
+
+msgid "Louder"
+msgstr "Subir el volumen"
+
+msgid "Microphone on or off"
+msgstr "Micrófono sí o no"
+
+msgid "Screen darker"
+msgstr "Pantalla más oscura"
+
+msgid "Screen brighter"
+msgstr "Pantalla más clara"
+
+msgid "Keyboard light on or off"
+msgstr "Luz del teclado sí o no"
+
+msgid "Touchpad on or off"
+msgstr "Panel táctil sí o no"
+
+msgid "Aeroplane mode: Wi-Fi and Bluetooth on or off"
+msgstr "Modo avión: wifi y Bluetooth sí o no"
+
+msgid "Choose the screen: this one, the other one or both"
+msgstr "Elegir la pantalla: esta, la otra o las dos"
+
+msgid "Take a screenshot"
+msgstr "Hacer una captura de pantalla"
+
+msgid "Lock the computer"
+msgstr "Bloquear el equipo"
+
+msgid "Open an app…"
+msgstr "Abrir una aplicación…"
+
+msgid "Nothing"
+msgstr "Nada"
+
+msgid "Teach a key"
+msgstr "Enseñar una tecla"
+
+msgid "Some laptops have a special key that does nothing here. Press it once, and choose what it should do. Ordinary keys, such as letters, digits and Enter, stay as they are."
+msgstr "Algunos portátiles tienen una tecla especial que aquí no hace nada. Púlsala una vez y elige qué debe hacer. Las teclas normales, como letras, cifras e Intro, se quedan como están."
+
+msgid "Keys you have taught"
+msgstr "Teclas que has enseñado"
+
+msgid "What the key should do"
+msgstr "Qué debe hacer la tecla"
+
+msgid "There's no room for another key like this. Remove one first."
+msgstr "No hay sitio para otra tecla como esta. Quita antes una."
+
+msgid "The desktop didn't take the new shortcut. Sign out and in, and try again."
+msgstr "El escritorio no aceptó el nuevo atajo. Cierra la sesión, vuelve a entrar e inténtalo otra vez."
+
+msgid "Removed. The key does what it did before."
+msgstr "Quitada. La tecla vuelve a hacer lo de antes."
+
+msgid "Removed. The keys do what they did before."
+msgstr "Quitadas. Las teclas vuelven a hacer lo de antes."
+
+msgid "The last change wasn't finished"
+msgstr "El último cambio no terminó"
+
+msgid "The computer was probably switched off in the middle of it."
+msgstr "Seguramente el equipo se apagó a la mitad."
+
+msgid "Finish"
+msgstr "Terminar"
+
+msgid "None yet."
+msgstr "Todavía ninguna."
+
+msgid "The computer asks for it because it's going to listen to the keyboard for a moment. It listens for one key only, and letters and digits are never shown or kept."
+msgstr "El equipo la pide porque va a escuchar el teclado un momento. Solo escucha una tecla, y las letras y las cifras nunca se muestran ni se guardan."
+
+msgid "It sends a signal, but the computer doesn't know what the key is for. Choose what it should do:"
+msgstr "Envía una señal, pero el equipo no sabe para qué es la tecla. Elige qué debe hacer:"
+
+msgid "Which app should it open?"
+msgstr "¿Qué aplicación debe abrir?"
+
+msgid "Done. Press the key to try it."
+msgstr "Listo. Pulsa la tecla para probarla."
+
+msgid "Done. The key works after you sign out and in again."
+msgstr "Listo. La tecla funcionará cuando cierres la sesión y vuelvas a entrar."
+
+msgid "The keyboard isn't there any more. Plug it in again, and teach the key once more."
+msgstr "El teclado ya no está. Vuelve a conectarlo y enseña la tecla otra vez."
+
+msgid "This is an ordinary key, so it stays as it is."
+msgstr "Es una tecla normal, así que se queda como está."
+
+msgid "Remove every key you have taught?"
+msgstr "¿Quitar todas las teclas que has enseñado?"
+
+msgid "Opens {app}"
+msgstr "Abre {app}"
+
+msgid "It does this for everyone on this computer."
+msgstr "Lo hace para todos en este equipo."
+
+msgid "The keyboard couldn't be listened to. Restart the computer and try again."
+msgstr "No se pudo escuchar el teclado. Reinicia el equipo e inténtalo otra vez."
+
+msgid "This key works"
+msgstr "Esta tecla funciona"
+
+msgid "The computer sees an ordinary key from F1 to F12. Apps use these keys, so they stay as they are."
+msgstr "El equipo ve una tecla normal, de F1 a F12. Las aplicaciones usan estas teclas, así que se quedan como están."
+
+msgid "It switches Wi-Fi or Bluetooth on and off. You can still give it something else to do:"
+msgstr "Enciende y apaga el wifi o el Bluetooth. Aun así, puedes darle otra función:"
+
+msgid "Something that another person here chose"
+msgstr "Algo que eligió otra persona de este equipo"
+
+msgid "Key {number} on the built-in keyboard."
+msgstr "Tecla {number} del teclado integrado."
+
+msgid "Key {number} on “{keyboard}”."
+msgstr "Tecla {number} de «{keyboard}»."
+
+msgid "Remove all"
+msgstr "Quitar todas"
+
+msgid "Press the key now"
+msgstr "Pulsa ahora la tecla"
+
+msgid "To stop, click Cancel with the mouse, or just wait."
+msgstr "Para dejarlo, haz clic en Cancelar con el ratón o simplemente espera."
+
+msgid "Nothing arrived"
+msgstr "No llegó nada"
+
+msgid "The computer got no signal from the key, so there's nothing to teach. This isn't something that Vatayana can change."
+msgstr "El equipo no recibió ninguna señal de la tecla, así que no hay nada que enseñar. Vatayana no puede cambiar eso."
+
+msgid "The row with F1 to F12 often has a second meaning. Try the key again while you hold Fn. On many laptops Fn+Esc, or a key with a small lock on it, switches between the two for good."
+msgstr "La fila de F1 a F12 suele tener un segundo significado. Prueba la tecla otra vez manteniendo pulsada Fn. En muchos portátiles, Fn+Esc o una tecla con un candadito cambia entre los dos de forma permanente."
+
+msgid "Some laptops have a choice for it in their start-up settings (BIOS or UEFI), called “Action Keys Mode”, “Hotkey Mode” or “Function Key Behavior”."
+msgstr "Algunos portátiles tienen una opción para ello en los ajustes de arranque (BIOS o UEFI), llamada «Action Keys Mode», «Hotkey Mode» o «Function Key Behavior»."
+
+msgid "Some keys are only for Windows, or work inside the laptop without telling the computer."
+msgstr "Algunas teclas son solo para Windows, o actúan dentro del portátil sin avisar al equipo."
+
+msgid "That's the Fn key"
+msgstr "Es la tecla Fn"
+
+msgid "It works. It gives the other keys their second meaning, so it stays as it is."
+msgstr "Funciona. Da a las demás teclas su segundo significado, así que se queda como está."
+
+msgid "To teach a key that needs Fn, hold Fn and press the other key too."
+msgstr "Para enseñar una tecla que necesita Fn, mantén pulsada Fn y pulsa también la otra tecla."
+
+msgid "It presses the Windows key and another key together, as you could yourself. That shortcut stays as it is."
+msgstr "Pulsa la tecla Windows junto con otra, como podrías hacer tú. Ese atajo se queda como está."
+
+msgid "Shortcuts can be changed in Settings, under Keyboard and then Shortcuts."
+msgstr "Los atajos se cambian en Configuración, en Teclado y después Atajos de teclado."
+
+msgid "Open Shortcuts"
+msgstr "Abrir Atajos de teclado"
+
+msgid "It's an ordinary key, such as a letter, a digit or Enter. These stay as they are. Which key it was hasn't been shown or kept."
+msgstr "Es una tecla normal, como una letra, una cifra o Intro. Estas se quedan como están. No se ha mostrado ni guardado cuál era."
+
+msgid "It's the power button. It stays as it is, so that the computer can always be switched off."
+msgstr "Es el botón de encendido. Se queda como está, para que el equipo siempre se pueda apagar."
+
+msgid "What it does can be chosen in Settings, under Power Management."
+msgstr "Lo que hace se elige en Configuración, en Gestión de energía."
+
+msgid "Linux doesn't know this key yet"
+msgstr "Linux aún no conoce esta tecla"
+
+msgid "The laptop's own driver noticed the key, but has no name for it. It can't be given anything to do from here."
+msgstr "El controlador del portátil notó la tecla, pero no tiene nombre para ella. Desde aquí no se le puede dar ninguna función."
+
+msgid "A later update may bring it. Updates come by themselves."
+msgstr "Puede que llegue con una actualización. Las actualizaciones llegan solas."
+
+msgid "The computer noticed the key"
+msgstr "El equipo notó la tecla"
+
+msgid "The computer sees the key"
+msgstr "El equipo ve la tecla"
+
+msgid "Use this"
+msgstr "Usar esto"
+
+msgid "Someone has changed {file} by hand, so it's left alone here."
+msgstr "Alguien ha cambiado {file} a mano, así que aquí no se toca."
+
+msgid "It didn't work, and nothing was changed."
+msgstr "No funcionó y no se cambió nada."
+
+msgid "The key “{key}”. Only for you."
+msgstr "La tecla «{key}». Solo para ti."
+
+msgid "It does this: {what} ({where}). You can still give it something else to do:"
+msgstr "Hace esto: {what} ({where}). Aun así, puedes darle otra función:"
+
+msgid "Some apps use it, a web browser for example. The desktop itself does nothing with it. You can give it something else to do:"
+msgstr "Algunas aplicaciones la usan, por ejemplo un navegador. El escritorio no hace nada con ella. Puedes darle otra función:"
+
+msgid "It sends a signal, but nothing answers it. Choose what it should do:"
+msgstr "Envía una señal, pero nada responde. Elige qué debe hacer:"
+
+msgid "This key can't be changed"
+msgstr "Esta tecla no se puede cambiar"
+
+msgid "Something in the desktop uses it already, and this keyboard doesn't let its keys be changed."
+msgstr "Algo del escritorio ya la usa, y este teclado no permite cambiar sus teclas."
+
+msgid "Give a key that does nothing something to do"
+msgstr "Dar una función a una tecla que no hace nada"
+
+msgid "Enter your password to listen for one key, or to change what it does"
+msgstr "Escribe tu contraseña para escuchar una tecla o cambiar lo que hace"
+
+msgid "Press the key that does nothing, once. If it needs Fn, hold Fn as well."
+msgstr "Pulsa una vez la tecla que no hace nada. Si necesita Fn, mantén pulsada también Fn."

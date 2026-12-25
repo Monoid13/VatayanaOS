@@ -18,7 +18,7 @@ print(language, ui._("Updates"))
 
 for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office", "Window"),
                     ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("languages", "Languages"), ("updates", "Updates"),
-                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows"), ("calculator", "Calculator")]:
+                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows"), ("calculator", "Calculator"), ("teach-key", "TeachKey")]:
     module = runpy.run_path("/usr/bin/vatayana-" + suffix)
     if suffix == "network":
         # The desktop can be translated, but the states we parse must stay in English.
@@ -87,6 +87,18 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
             window.go(mode)
             app.processEvents()
             assert window.page is window.pages[mode] and not window.grab().isNull()
+    if suffix == "teach-key":
+        titles = set()
+        for kind in ("none", "fn", "function", "windows", "ordinary", "power", "driver", "unknown", "special"):
+            window.show_result({"kind": kind, "code": 148 * (kind == "special"), "with": [], "can": True, "keyboard": "event1-0", "scan": "d6"})
+            app.processEvents()
+            assert not window.grab().isNull()
+            titles.add(window.pages.currentWidget().findChildren(QLabel)[0].text())
+        assert len(titles) == 6                         # four kinds of keys simply work
+        assert window.list.count() == 17                 # no aeroplane mode: there's no such keyboard here
+        window.show_result({"kind": "unknown", "code": 0, "with": [], "can": False})
+        assert not window.pages.currentWidget().findChildren(QListWidget)       # nothing to choose if it can't be done
+        window.show_first()
     if suffix == "network":
         assert window.job.wait(5000)
         app.processEvents()

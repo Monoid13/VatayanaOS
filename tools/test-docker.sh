@@ -89,6 +89,7 @@ python3 tools/test-light.py -v
 python3 tools/test-backup.py -v
 python3 tools/test-from-windows.py -v
 python3 tools/test-odd-input.py -v
+python3 tools/test-teach.py -v
 SAFE
 
 run vatayana-test:26.04 <<'DESKTOP'
@@ -97,8 +98,8 @@ cp -r overlay /tmp/tree
 tools/translate.py install /tmp/tree
 tar -C /tmp/tree --mode='u+rwX,go+rX,go-w' -cf /tmp/desktop.tar usr
 tar -C / --no-overwrite-dir -xpf /tmp/desktop.tar
-# The folder with an addition to one of systemd's own services is checked through that service.
-systemd-analyze verify --man=no $(find overlay/usr/lib/systemd/system -maxdepth 1 -type f) systemd-sysctl.service
+# The folders with an addition to one of systemd's own services are checked through that service.
+systemd-analyze verify --man=no $(find overlay/usr/lib/systemd/system -maxdepth 1 -type f) systemd-sysctl.service systemd-hwdb-update.service
 install -m 644 tools/test-desktop.py /tmp/test-desktop.py
 cd /tmp
 for lang in en de es fr zh_CN; do

@@ -104,7 +104,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
@@ -189,4 +189,15 @@ none "the keys for mail, the browser and Files open something" "$(for p in syste
 grep -q '^ *fkeys:basic_13-24' "$ROOT/usr/share/X11/xkb/rules/evdev" && grep -q 'fkeys:basic_13-24,vatayana:copilot' "$ROOT/etc/xdg/plasma-workspace/env/vatayana-copilot.sh" &&
     grep -q 'vatayana:copilot = +vatayana(copilot)' "$ROOT/etc/xkb/rules/evdev" && [ -e "$ROOT/etc/xkb/symbols/vatayana" ] &&
     grep -q '^activate application launcher=.*Meta+Shift+F23.*,' "$shortcuts"; check "the Copilot key opens the search" $?
+page=$ROOT/usr/share/plasma/systemsettings/externalmodules/vatayana-teach-key.desktop
+[ -x "$ROOT$(sed -n 's|^Exec=|/usr/bin/|p' "$page")" ] && grep -q '^Name\[zh_CN\]=' "$page" &&
+    grep -qx "X-KDE-System-Settings-Category=$(sed -n 's/^X-KDE-System-Settings-Parent-Category=//p' "$page")" "$ROOT"/usr/share/systemsettings/categories/*.desktop; check "Teach a key is a page in Settings, under Keyboard" $?
+grep -q '<allow_active>auth_admin\(_keep\)\?</allow_active>' "$ROOT/usr/share/polkit-1/actions/org.vatayana.teach-key.policy" &&
+    [ "$(grep -c '<allow_\(any\|inactive\)>no<' "$ROOT/usr/share/polkit-1/actions/org.vatayana.teach-key.policy")" = 2 ] &&
+    grep -q 'exec.path">/usr/libexec/vatayana/teach-key<' "$ROOT/usr/share/polkit-1/actions/org.vatayana.teach-key.policy"; check "listening for a key asks for the password" $?
+[ "$(stat -c '%a %u' "$ROOT/usr/share/vatayana/vatayana_teach.py")" = "644 0" ] && [ -x "$ROOT/usr/bin/systemd-hwdb" ] && [ -x "$ROOT/usr/bin/udevadm" ] &&
+    grep -q 'IMPORT{builtin}="hwdb .evdev:atkbd:$attr{\[dmi/id\]modalias}' "$ROOT/usr/lib/udev/rules.d/60-evdev.rules" &&
+    grep -q 'IMPORT{builtin}="hwdb --subsystem=input --lookup-prefix=evdev:"' "$ROOT/usr/lib/udev/rules.d/60-evdev.rules" &&
+    grep -q '^ExecStart=systemd-hwdb --usr update$' "$ROOT/usr/lib/systemd/system/systemd-hwdb-update.service.d/50-vatayana.conf"; check "a taught key is found again after a restart" $?
+none "no key is taught yet, and nobody may listen to the keyboard" "$(ls "$ROOT"/etc/udev/hwdb.d/*vatayana* "$ROOT/etc/udev/hwdb.bin" 2>/dev/null; sed -n 's/^input:.*:\([^:][^:]*\)$/\1/p' "$ROOT/etc/group")"
 exit $bad

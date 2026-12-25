@@ -1,0 +1,498 @@
+#!/usr/bin/python3 -I
+"""The part of Teach a key that needs the administrator.
+
+  teach-key listen                       waits a few seconds for one key, and says what the computer got from it
+  teach-key give <keyboard> <key> <name>  the key becomes this from now on, for everyone
+  teach-key remove <key> <keyboard's match>, or teach-key remove all
+  teach-key finish                       does the rest of a change that was cut off
+
+Listening means seeing key presses, so an ordinary key (letters, digits, Enter...) is only ever called "ordinary": which one
+it was never leaves this program. The same keys can't be given another meaning, so nobody can lock themselves out.
+It answers in JSON, one line each. Closing its standard input stops it.
+"""
+import errno
+import fcntl
+import hashlib
+import json
+import os
+import re
+import select
+import signal
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_teach import BECOMES, BINS, F_KEYS, FILE, FN, HEAD, HELD, MOST, NOTHING, POWER, SPECIAL, read  # noqa: E402
+
+NEW_KINDS = "/run/vatayana-teach-key"        # keys that came since the start: the desktop may not know them yet. Also the lock
+WRONG, GONE, PROTECTED, CHANGED, FAILED, FULL = 2, 3, 4, 5, 6, 7
+SECONDS = 10
+SETTLE = .3             # one press can arrive in two ways: the better one may come a moment later
+INPUT = Path("/sys/class/input")
+DMI = Path("/sys/class/dmi/id/modalias")
+AT = ("evdev:atkbd:", "evdev:input:b0011")   # a laptop's own keyboard. "!": some of its special keys never say that they came up again
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8"}
+EV_SYN, EV_KEY, EV_MSC, MSC_SCAN, SYN_DROPPED = 0, 1, 4, 4, 3
+GRAB, GET_KEYCODE, SET_KEYCODE, KEYS_DOWN = 0x40044590, 0x80284504, 0x40284504, 0x80604518
+ENTRY, EVENT = struct.Struct("=BBHI32s"), struct.Struct("@llHHi")
+KEY_A, BTN_LEFT, BTN_GAMEPAD, BTN_TOUCH = 30, 0x110, 0x130, 0x14a
+# A laptop's own driver says this when it doesn't know a key: "hp_wmi: Unknown key code - 0x21a8"
+DRIVER = re.compile(r"[\w .:-]*(wmi|laptop|acpi|hotkey|hid)[\w .:-]*:.*\b(unknown|unhandled)\b.*\b(key|hotkey|event|code)\b", re.I)
+
+
+class Stop(Exception):
+    pass
+
+
+def text(file):
+    try:
+        return file.read_text(errors="replace").strip("\n")
+    except OSError:
+        return ""
+
+
+def bits(words):
+    """The keys a device can send, from sysfs: words of 64 bits, the highest first."""
+    whole = 0
+    for word in words.split():
+        whole = whole << 64 | int(word, 16)
+    return {n for n in range(whole.bit_length()) if whole >> n & 1}
+
+
+def quoted(part):
+    """A piece of a match that means just itself. "?" and "*" fit any letter."""
+    return re.sub(r"[^A-Za-z0-9 ._+,()/&=@!~;-]", "?", part)
+
+
+class Keyboard:
+    def __init__(self, name):
+        if not re.fullmatch(r"event\d{1,4}", name):
+            raise Stop(WRONG)
+        self.name, self.device = name, INPUT / name / "device"
+        self.keys = bits(text(self.device / "capabilities/key"))
+        self.called = text(self.device / "name")
+        self.at = os.path.basename(os.path.realpath(self.device / "device/driver")) == "atkbd"
+        self.pointer = bool(self.keys & {BTN_LEFT, BTN_TOUCH})
+
+    def fits(self):
+        """A keyboard, or a laptop's special keys. Not a mouse, a gamepad or just a power button."""
+        if not self.keys or self.keys <= set(POWER):
+            return False
+        return KEY_A in self.keys or (bool(self.keys & (SPECIAL | {240})) and not self.pointer and BTN_GAMEPAD not in self.keys)
+
+    def open(self):
+        """Its device, after making sure that it's really this one."""
+        try:
+            there = os.open(f"/dev/input/{self.name}", os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC | os.O_NOFOLLOW)
+        except OSError:
+            raise Stop(GONE) from None
+        number = os.fstat(there).st_rdev
+        if f"{os.major(number)}:{os.minor(number)}" != text(INPUT / self.name / "dev"):
+            os.close(there)
+            raise Stop(GONE)
+        return there
+
+    def match(self):
+        """How systemd's 60-evdev.rules finds this keyboard again after a restart. None if it can't."""
+        model = text(DMI)
+        if self.at and "'" not in model:                # a quote would end the rule's text too early
+            made, product = (re.search(rf":{part}([^:]+)", model) for part in ("svn", "pn"))
+            if made and product:
+                return f"evdev:atkbd:dmi:*:svn{quoted(made[1])}:pn{quoted(product[1])}:*"
+        bus, vendor, product = (text(self.device / "id" / x).upper() for x in ("bustype", "vendor", "product"))
+        if re.fullmatch("[0-9A-F]{4}", bus + vendor + product) or not re.fullmatch("[0-9A-F]{12}", bus + vendor + product):
+            return None
+        if vendor + product != "00000000":
+            return f"evdev:input:b{bus}v{vendor}p{product}*"
+        if self.called and self.called.isascii() and "'" not in self.called + model:
+            return f"evdev:name:{quoted(self.called)}:*"
+        return None
+
+    def token(self):
+        """This keyboard, for the window to give back. It's another one if it has been unplugged since."""
+        return f"{self.name}-{hashlib.sha256(repr((self.match(), self.called)).encode()).hexdigest()[:12]}"
+
+
+def keyboards():
+    found = [Keyboard(x) for x in os.listdir(INPUT) if re.fullmatch(r"event\d{1,4}", x)]
+    return [x for x in found if x.fits()]
+
+
+def meaning(there, scan):
+    """What a key is now. None if this keyboard has no place to write down another meaning."""
+    entry = bytearray(ENTRY.pack(0, 4, 0, 0, struct.pack("=I", scan)))
+    try:
+        fcntl.ioctl(there, GET_KEYCODE, entry)
+    except OSError:
+        return None
+    return ENTRY.unpack(entry)[3]
+
+
+def make(there, scan, code):
+    fcntl.ioctl(there, SET_KEYCODE, ENTRY.pack(0, 4, 0, code, struct.pack("=I", scan)))
+
+
+def down(there):
+    state = bytearray(96)
+    try:
+        fcntl.ioctl(there, KEYS_DOWN, state)
+    except OSError:
+        return False
+    return any(state)
+
+
+# Listening
+
+class Ear:
+    """Works out from the raw events what one press was."""
+
+    def __init__(self, ask):
+        self.ask = ask                      # (keyboard, scan) -> what it is now
+        self.held, self.fn, self.best, self.until = {}, False, None, None
+        self.rank = 0
+
+    def packet(self, board, scan, keys, now):
+        """Everything one device said at one moment. keys: [(code, value)]"""
+        for code, value in keys:
+            # A key that never said that it came up only repeats itself from then on. That's one we may name, or it's just held.
+            if value == 1 or value == 2 and (code in SPECIAL or code in NOTHING):
+                self.press(board, scan, code, now)
+            elif value == 0 and code in self.held:
+                del self.held[code]
+                if not self.held and not self.best:
+                    self.keep(3, {"kind": "ordinary"}, now, 0)
+        if scan is not None and not keys:
+            # Only a number. The kernel has no key for it, or it's an ordinary one that's still held down.
+            code = self.ask(board, scan)
+            if code is None or code in NOTHING:
+                self.keep(1, self.about("unknown", board, scan, 0, code is not None), now, SETTLE)
+
+    def press(self, board, scan, code, now):
+        if code in HELD:
+            self.held[code] = HELD[code]
+        elif code in FN:
+            self.fn = True
+        elif code in POWER:
+            self.keep(4, {"kind": "power"}, now, 0)
+        elif code in NOTHING:
+            self.keep(1, self.about("unknown", board, scan, 0, scan is not None and self.ask(board, scan) is not None), now, SETTLE)
+        elif code in SPECIAL:
+            known = scan is not None and self.ask(board, scan) == code
+            self.keep(2, self.about("special", board, scan, code, known), now, SETTLE)
+        else:
+            windows = "meta" in self.held.values()
+            self.keep(3, {"kind": "windows" if windows else "function" if code in F_KEYS else "ordinary"}, now, 0)
+
+    def about(self, kind, board, scan, code, can):
+        found = {"kind": kind, "code": code, "with": sorted(set(self.held.values())), "can": bool(can)}
+        if can:
+            found.update(keyboard=board, scan=f"{scan:x}")
+        return found
+
+    def keep(self, rank, found, now, wait):
+        if rank > self.rank:
+            self.rank, self.best = rank, found
+            self.until = min(self.until or now + wait, now + wait)
+
+    def driver(self, now):
+        self.keep(.5, {"kind": "driver"}, now, SETTLE)
+
+
+def say(**facts):
+    print(json.dumps(facts), flush=True)
+
+
+def kernel_log():
+    try:
+        log = os.open("/dev/kmsg", os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+        os.lseek(log, 0, os.SEEK_END)
+        return log
+    except OSError:
+        return None
+
+
+def driver_said(line):
+    """True for a line of the kernel itself in which a laptop's driver says that it doesn't know a key."""
+    head, _, message = line.decode(errors="replace").partition(";")
+    level = head.split(",")[0]
+    return level.isdigit() and int(level) >> 3 == 0 and bool(DRIVER.match(message.split("\n")[0]))
+
+
+def listen():
+    signal.alarm(SECONDS + 10)              # whatever happens, the keyboard is free again after that
+    opened, packets, grabbed = {}, {}, []
+    for board in keyboards():
+        try:
+            opened[board.open()] = board
+        except Stop:
+            continue
+    if not opened:
+        raise Stop(GONE)
+    # The Enter key that started this has to come up first, or the desktop would think it's still held.
+    patience = time.monotonic() + 2
+    while time.monotonic() < patience and any(down(x) for x in opened):
+        time.sleep(.02)
+    for there, board in opened.items():
+        # While we listen the key does nothing else: it could be the one for sleep. The mouse goes on working.
+        if not board.pointer and not down(there):
+            try:
+                fcntl.ioctl(there, GRAB, 1)
+                grabbed.append(there)
+            except OSError:
+                pass
+    by_token = {board.token(): there for there, board in opened.items()}
+    ear, log = Ear(lambda token, scan: meaning(by_token[token], scan)), kernel_log()
+    waiting = [*opened, sys.stdin.fileno(), *([log] if log is not None else [])]
+    for there in opened:                    # what was typed before doesn't count
+        try:
+            while os.read(there, EVENT.size * 64):
+                pass
+        except OSError:
+            pass
+    say(state="ready", seconds=SECONDS)
+    end = time.monotonic() + SECONDS
+    while True:
+        now = time.monotonic()
+        limit = min(end, ear.until) if ear.until else end
+        if now >= limit:
+            break
+        ready = select.select(waiting, [], [], limit - now)[0]
+        now = time.monotonic()
+        for there in ready:
+            if there == sys.stdin.fileno():
+                return                      # the window was closed, or Cancel was pressed
+            if there == log:
+                try:
+                    if driver_said(os.read(log, 8192)):
+                        ear.driver(now)
+                except OSError:
+                    pass
+                continue
+            try:
+                data = os.read(there, EVENT.size * 64)
+            except OSError as problem:
+                if problem.errno != errno.EAGAIN:
+                    waiting.remove(there)   # unplugged
+                continue
+            scan, keys = packets.get(there, (None, []))
+            for _s, _u, kind, code, value in EVENT.iter_unpack(data):
+                if kind == EV_KEY:
+                    keys.append((code, value))
+                elif kind == EV_MSC and code == MSC_SCAN:
+                    scan = value & 0xffffffff
+                elif kind == EV_SYN:
+                    if code != SYN_DROPPED:
+                        ear.packet(opened[there].token(), scan, keys, now)
+                    scan, keys = None, []
+            packets[there] = scan, keys
+    say(**(ear.best or {"kind": "fn" if ear.fn else "none"}))
+    # The desktop never saw the key go down, so it shouldn't see it come up either.
+    patience = time.monotonic() + 1.5
+    while time.monotonic() < patience and any(down(x) for x in grabbed):
+        time.sleep(.02)
+
+
+# Remembering
+
+def ours():
+    """The keys in our file. It must be ours alone, or it's left as it is."""
+    try:
+        there = os.open(FILE, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    except FileNotFoundError:
+        return []
+    except OSError:
+        raise Stop(CHANGED) from None
+    with open(there, "rb") as file:
+        found = read(file.read(1 << 20).decode("ascii", errors="replace"))
+    if found is None:
+        raise Stop(CHANGED)
+    return found
+
+
+def write(entries):
+    """All or nothing: at every moment there's a whole file, the old one or the new one."""
+    folder = os.path.dirname(FILE)
+    os.makedirs(folder, exist_ok=True)
+    content = HEAD
+    for x in entries:
+        comes_up = "!" if x["match"].startswith(AT) else ""
+        content += f"\n# key {x['scan']:x}, was {x['was']}, on: {x['on']}\n{x['match']}\n KEYBOARD_KEY_{x['scan']:x}={comes_up}{x['name']}\n"
+    if read(content) is None:               # we couldn't change it any more: a computer with an endless name, for example
+        raise Stop(FAILED)
+    new = f"{folder}/.vatayana-taught-keys.new"
+    try:
+        os.unlink(new)                      # left over from a change that was cut off
+    except FileNotFoundError:
+        pass
+    with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644), "w") as file:
+        os.fchmod(file.fileno(), 0o644)
+        file.write(content)
+        file.flush()
+        os.fsync(file.fileno())
+    os.rename(new, FILE)
+    there = os.open(folder, os.O_RDONLY)
+    os.fsync(there)
+    os.close(there)
+
+
+def run(*command):
+    try:
+        return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, env=ENV, timeout=60).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def collect():
+    """systemd's own collection of all such files, where Ubuntu keeps it. Another one in /etc would win, so that one is renewed too."""
+    done = run("systemd-hwdb", "--usr", "update")
+    return (not os.path.exists(BINS[0]) or run("systemd-hwdb", "update")) and done
+
+
+def apply(boards):
+    return not boards or run("udevadm", "trigger", "--action=change", "--settle", *(str(INPUT / x.name) for x in boards))
+
+
+def mates(match):
+    """Every device that the match fits: a USB keyboard has several."""
+    return [x for x in (Keyboard(n) for n in os.listdir(INPUT) if re.fullmatch(r"event\d{1,4}", n)) if x.match() == match]
+
+
+def back(entry):
+    """What the key was before, at once. After a restart it's that by itself."""
+    changed = []
+    for board in mates(entry["match"]):
+        try:
+            there = board.open()
+        except Stop:
+            continue
+        if meaning(there, entry["scan"]) == BECOMES[entry["name"]]:
+            changed.append(there)
+        else:
+            os.close(there)
+    # All of them, although the first one already changes the key for its mates: only this tells each that it has such a key.
+    for there in changed:
+        try:
+            make(there, entry["scan"], entry["was"])
+        except OSError:
+            pass
+        os.close(there)
+
+
+def give(token, scan, name):
+    if name not in BECOMES or not re.fullmatch(r"event\d{1,4}-[0-9a-f]{12}", token) or not re.fullmatch(r"[0-9a-f]{1,8}", scan):
+        raise Stop(WRONG)
+    scan, before = int(scan, 16), ours()
+    board = Keyboard(token.split("-")[0])
+    match = board.match()
+    if board.token() != token or not board.fits():
+        raise Stop(GONE)
+    if match is None:
+        raise Stop(FAILED)
+    old = next((x for x in before if (x["match"], x["scan"]) == (match, scan)), None)
+    # On every device it would reach, the key has to be a special one, or one without a meaning.
+    there, now, known = board.open(), None, set(board.keys)
+    for each in mates(match):
+        handle = each.open()
+        what = meaning(handle, scan)
+        os.close(handle)
+        if what is not None and what not in SPECIAL and what not in NOTHING:
+            raise Stop(PROTECTED)
+        if each.name == board.name:
+            now = what
+    if now is None:
+        raise Stop(FAILED)
+    if not old and len(before) >= MOST:
+        raise Stop(FULL)
+    entry = {"scan": scan, "was": old["was"] if old else now, "on": re.sub(r"[^ -~]", "?", board.called)[:60], "match": match, "name": name}
+    write([*(x for x in before if x is not old), entry])
+    make(there, scan, entry["was"])         # so that it's really the new rule that changes it, below
+    done = collect() and apply(mates(match)) and meaning(there, scan) == BECOMES[name]
+    if not done:
+        write(before)
+        collect()
+        back(entry)
+        apply(mates(match))
+        raise Stop(FAILED)
+    # The desktop only looks once at which keys a keyboard has.
+    kind, new = f"{board.name}:{BECOMES[name]}", text(Path(NEW_KINDS)).split()
+    now = name == "unknown" or BECOMES[name] in known and kind not in new
+    if not now and kind not in new:
+        Path(NEW_KINDS).write_text(" ".join([*new, kind]))
+    say(done=True, now=now)
+
+
+def remove(which):
+    entries = ours()
+    if which == ["all"]:
+        going = entries
+    elif len(which) == 2 and re.fullmatch(r"[0-9a-f]{1,8}", which[0]):
+        going = [x for x in entries if (x["scan"], x["match"]) == (int(which[0], 16), which[1])]
+        if not going:
+            raise Stop(GONE)
+    else:
+        raise Stop(WRONG)
+    left = [x for x in entries if x not in going]
+    write(left)
+    if not collect():
+        write(entries)
+        collect()
+        raise Stop(FAILED)
+    for entry in going:
+        back(entry)
+    apply([x for match in dict.fromkeys(x["match"] for x in going) for x in mates(match)])
+    if not left:
+        os.unlink(FILE)
+    say(done=True)
+
+
+def finish():
+    """After a power cut, for example. The file is whole; what systemd made of it may be from before."""
+    entries = ours()
+    if not collect():
+        raise Stop(FAILED)
+    apply([x for match in dict.fromkeys(x["match"] for x in entries) for x in mates(match)])
+    if not entries and os.path.exists(FILE):
+        os.unlink(FILE)
+    say(done=True)
+
+
+def main(asked):
+    os.umask(0o022)
+    # Whoever started this chose what it does with signals. The alarm has to work, and Ctrl+Z mustn't stop it with the keyboard in its hands.
+    signal.pthread_sigmask(signal.SIG_SETMASK, [])
+    for each in (signal.SIGALRM, signal.SIGCHLD):
+        signal.signal(each, signal.SIG_DFL)
+    for each in (signal.SIGTSTP, signal.SIGTTIN, signal.SIGTTOU):
+        signal.signal(each, signal.SIG_IGN)
+    try:
+        if asked == ["listen"]:
+            listen()
+            return 0
+        if not (asked[:1] == ["give"] and len(asked) == 4 or asked[:1] == ["remove"] and len(asked) in (2, 3) or asked == ["finish"]):
+            return WRONG
+        # A change that has begun is finished, even if the window is closed. Two never run at the same time.
+        for each in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM, signal.SIGPIPE):
+            signal.signal(each, signal.SIG_IGN)
+        lock = os.open(NEW_KINDS, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if asked[0] == "give":
+            give(*asked[1:])
+        elif asked[0] == "remove":
+            remove(asked[1:])
+        else:
+            finish()
+        return 0
+    except Stop as stop:
+        return stop.args[0]
+    except BrokenPipeError:                 # the window is gone. The change is done
+        return 0
+    except (OSError, subprocess.SubprocessError) as problem:
+        print(problem, file=sys.stderr)
+        return FAILED
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

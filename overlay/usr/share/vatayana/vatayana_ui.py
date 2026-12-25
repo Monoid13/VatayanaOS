@@ -79,6 +79,41 @@ def meanwhile(window, work):
     return job.result
 
 
+def only_one(window, name):
+    """Opened again, from Settings for example: the window that's there comes to the front."""
+    from PyQt6.QtNetwork import QLocalServer, QLocalSocket      # only a few apps need it
+    if not os.environ.get("XDG_RUNTIME_DIR"):
+        return False
+    place = os.environ["XDG_RUNTIME_DIR"] + f"/vatayana-{name}"
+    if window is None:
+        there = QLocalSocket()
+        there.connectToServer(place)
+        if not there.waitForConnected(1000):
+            return False
+        # KWin only lets a window come forward with this token, which belongs to the click.
+        there.write(os.environ.get("XDG_ACTIVATION_TOKEN", "").encode() + b"\n")
+        return there.waitForBytesWritten(1000)
+    server = QLocalServer(window)
+    server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+
+    def asked():
+        there = server.nextPendingConnection()
+
+        def forward():
+            if there.canReadLine():
+                os.environ["XDG_ACTIVATION_TOKEN"] = bytes(there.readLine()).decode(errors="replace").strip()
+                window.show()
+                window.raise_()
+                window.activateWindow()
+        there.readyRead.connect(forward)
+        there.disconnected.connect(there.deleteLater)
+        forward()
+    server.newConnection.connect(asked)
+    QLocalServer.removeServer(place)
+    server.listen(place)
+    return False
+
+
 def version():
     try:
         return Path("/usr/share/vatayana/version").read_text().strip()
