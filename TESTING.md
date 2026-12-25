@@ -2,9 +2,20 @@
 
 Results count only for the build named here. Mark each line **passed**, **failed**, **simulated** (a stand-in was used) or **not yet**, and say what was seen.
 
-- **Newest build (C):** commit cf3ce58, 25 December 2026, SHA-256 `b424bb404be9f90b6ad53b8809efcdbf100ecaaaa00aaf3156b3c2c798ad2c25`. `check-system.sh`: 159 passed, 0 failed. What was seen on it is in the next part.
+- **Newest build (E):** see the next part.
+- **Build C:** commit cf3ce58, 25 December 2026, SHA-256 `b424bb404be9f90b6ad53b8809efcdbf100ecaaaa00aaf3156b3c2c798ad2c25`. `check-system.sh`: 159 passed, 0 failed. What was seen on it is below.
 - **Builds before it:** commit ad9c943 (B), commit 08afb2c (A). Results marked A or B were seen there, and not yet again on C. Everything ran in a slow, emulated virtual machine.
 - **Before it:** the automatic tests, `tools/test-docker.sh`, and `tools/check-system.sh` on the unpacked system.
+
+## Build E, 25 December 2026
+
+Commit e9ab455, SHA-256 `b0d2a3549e7b90999e9c5b2379fe33f147824aed7cb9afab1f7f53a99bb7be7c`. `check-system.sh`: 176 passed, 0 failed. New: a faster start, clearer icons, and a ring around the Start button.
+
+- **Faster start**: with the same changes on an installed, encrypted system, the sign-in screen began to load after 60 seconds instead of 76, counted from the end of the start-up file. That's one run each in a very slow virtual machine, so a real computer's numbers will be different. In that run Firefox's preparation also gave way to everything else. That was taken out again afterwards, because it then missed its time limit, and the time wasn't measured again. The start-up file went from 94 to 70 MB. Unlocking, signing in and the network worked, and no service failed.
+- **Started from the ISO** with UEFI and Secure Boot: the desktop is complete, with the new ring and icons, and nothing crashed. `snapd.service` ran into Ubuntu's time limit of 90 seconds, so `snapd.seeded` failed. It started again by itself and Firefox was there. The machine was very busy with other tests then; build C did the same.
+- **Pinning**, in the desktop of the build just before, which differs only in the setting for Firefox: **Pin to taskbar**, **Add to Desktop**, **Pin to Start** and **Unpin from Start** all work, and the icon on the desktop opens the app.
+- **Updating** the installed system from a test address, with throwaway keys: an update signed by a stranger and a damaged one were refused, and nothing changed. A good one was installed, switched the unneeded helpers off and made the smaller start-up file by itself. **Going back** worked, the version wasn't installed again by itself, and `--again` brought it back.
+- The battery's and Wi-Fi's new signs were only seen as drawings. This image itself wasn't installed: the build before it was, with encryption, all 44 steps.
 
 ## Build D, 25 December 2026
 
