@@ -15,6 +15,8 @@ from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette
 from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QMessageBox, QPushButton,
                              QScrollArea, QVBoxLayout, QWidget)
 
+from vatayana_world import Band, Scene, clear, glass
+
 translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
 # "English, then German" would give German, because there's no file for English.
 if next(filter(None, map(os.environ.get, ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"))), "").startswith("en"):
@@ -151,6 +153,7 @@ def heading(text, size=17):
     label.setFont(font)
     label.setWordWrap(True)
     label.setTextFormat(Qt.TextFormat.PlainText)            # it can be the name of a drive, with < in it
+    label.is_title = size == 17
     return label
 
 
@@ -161,10 +164,14 @@ def words(text):
     return label
 
 
-def page(*widgets):
+def page(*widgets, about=None):
+    """A page of an app. Its title, if it comes first, stands on the picture above, and `about` under it."""
+    title = widgets[0] if getattr(widgets[0], "is_title", False) else None
+    if title:
+        widgets = widgets[1:]
     inside = QWidget()
     column = QVBoxLayout(inside)
-    column.setContentsMargins(32, 28, 32, 28)
+    column.setContentsMargins(28, 20, 28, 24)
     column.setSpacing(14)
     for w in widgets:
         column.addLayout(w) if isinstance(w, QLayout) else column.addWidget(w)
@@ -173,7 +180,15 @@ def page(*widgets):
     scroll.setFrameShape(QFrame.Shape.NoFrame)
     scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     scroll.setWidget(inside)
-    return scroll
+    clear(scroll)
+    whole = Scene() if title else Scene(0)
+    lines = QVBoxLayout(whole)
+    lines.setContentsMargins(0, 0, 0, 0)
+    lines.setSpacing(0)
+    if title:
+        lines.addWidget(Band(title, about))
+    lines.addWidget(scroll, 1)
+    return whole
 
 
 def replace_page(stack, new):
@@ -200,9 +215,7 @@ class Box(QWidget):
     def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(self.palette().color(QPalette.ColorRole.Mid))
-        p.setBrush(self.palette().color(QPalette.ColorRole.Base))
-        p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), 8, 8)
+        glass(self, p)
 
 
 def action(icon, title, about, button_text=None, run=None):

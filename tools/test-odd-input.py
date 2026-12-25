@@ -26,7 +26,7 @@ os.environ["LANGUAGE"] = "en"
 sys.path.insert(0, str(HERE / "overlay/usr/share/vatayana"))
 
 from PyQt6.QtCore import QTimer  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QScrollArea  # noqa: E402
 
 app = QApplication([])
 YES, NO = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
@@ -420,7 +420,7 @@ class OddInput(unittest.TestCase):
             for button in (window.fixed, window.again, window.cancel, window.report):
                 button.show()
             app.processEvents()
-            area = window.pages.currentWidget()
+            area = window.pages.currentWidget().findChild(QScrollArea)
             self.assertLessEqual(area.widget().minimumSizeHint().width(), area.viewport().width())
             window.close()
 

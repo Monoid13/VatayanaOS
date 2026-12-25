@@ -12,18 +12,18 @@ import sys
 from pathlib import Path
 
 from PyQt6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer
-from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPixmap
+from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPen
 from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
-                             QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSizePolicy,
+                             QListWidget, QListWidgetItem, QMessageBox, QPushButton,
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_typing import tell as kde_rereads  # noqa: E402
 from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, use_waves, waves, words  # noqa: E402
+from vatayana_world import Scene, clear, glass  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 SEEN = CONFIG / "vatayana-welcome-seen"
-WALLPAPER = "/usr/share/wallpapers/Vatayana/contents/images/1920x1080.jpg"
 
 LAYOUTS = [
     ("org.vatayana.desktop", "Modern", "Start and apps in the middle"),
@@ -112,13 +112,7 @@ class Card(QAbstractButton):
         colours = self.palette()
         box = QRectF(self.rect()).adjusted(2, 2, -2, -2)
         strong = self.isChecked() or self.hasFocus()
-        border = colours.color(QPalette.ColorRole.Highlight) if strong or self.underMouse() else colours.color(QPalette.ColorRole.Mid)
-        pen = p.pen()
-        pen.setColor(border)
-        pen.setWidthF(3 if self.isChecked() else 1.5)
-        p.setPen(pen)
-        p.setBrush(colours.color(QPalette.ColorRole.Base))
-        p.drawRoundedRect(box, 10, 10)
+        glass(self, p, 10, QPen(colours.color(QPalette.ColorRole.Highlight), 3 if self.isChecked() else 1.5) if strong or self.underMouse() else None)
         picture = QRectF(box.x() + 12, box.y() + 12, box.width() - 24, box.height() - 68)
         p.save()
         self.draw(p, picture)
@@ -205,36 +199,6 @@ class Swatch(QAbstractButton):
         p.drawEllipse(self.rect().adjusted(6, 6, -6, -6))
 
 
-class Banner(QLabel):
-    """The golden sea across the top of the first page, with a greeting on it."""
-
-    def __init__(self):
-        super().__init__()
-        self.photo = QPixmap(WALLPAPER)
-        self.setMinimumHeight(140)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self.setAccessibleName(_("Welcome to Vatayana"))
-
-    def paintEvent(self, _event):
-        p = QPainter(self)
-        p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
-        if not self.photo.isNull():
-            scaled = self.photo.scaledToWidth(self.width(), Qt.TransformationMode.SmoothTransformation)
-            p.drawPixmap(0, -int(scaled.height() * .30), scaled)
-        p.fillRect(self.rect(), QColor(40, 20, 0, 95))
-        QIcon.fromTheme("vatayana-start").paint(p, 32, 30, 80, 80)
-        p.setPen(Qt.GlobalColor.white)
-        font = self.font()
-        font.setPointSize(23)
-        font.setWeight(QFont.Weight.DemiBold)
-        p.setFont(font)
-        p.drawText(self.rect().adjusted(134, 0, -20, -26), Qt.AlignmentFlag.AlignVCenter, _("Welcome to Vatayana"))
-        font.setPointSize(11)
-        font.setWeight(QFont.Weight.Normal)
-        p.setFont(font)
-        p.drawText(self.rect().adjusted(136, 52, -20, 0), Qt.AlignmentFlag.AlignVCenter, _("A familiar desktop, with a new view."))
-
-
 def column(*items):
     whole = QWidget()
     lines = QVBoxLayout(whole)
@@ -273,7 +237,11 @@ class Welcome(QWidget):
         whole = QHBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.setSpacing(0)
-        whole.addWidget(self.menu)
+        side = Scene(0)
+        QVBoxLayout(side).addWidget(self.menu)
+        side.layout().setContentsMargins(6, 10, 6, 10)
+        clear(self.menu)
+        whole.addWidget(side)
         whole.addWidget(self.pages, 1)
 
     def make(self, number):
@@ -375,14 +343,7 @@ class Welcome(QWidget):
             action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
                    "Connect", self.connect_phone),
         ]
-        content = page(*items)
-        whole = QWidget()
-        column = QVBoxLayout(whole)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(0)
-        column.addWidget(Banner())
-        column.addWidget(content, 1)
-        return whole
+        return page(heading("Welcome to Vatayana"), *items, about=words("A familiar desktop, with a new view."))
 
     def look_page(self):
         self.layouts, self.modes, self.accents = QButtonGroup(self), QButtonGroup(self), QButtonGroup(self)
@@ -421,10 +382,10 @@ class Welcome(QWidget):
         self.every_screen = QCheckBox(_("Taskbar on every screen"))
         self.every_screen.setChecked(setting("vatayanarc", "Look", "EveryScreen", "false") == "true")
         self.every_screen.clicked.connect(self.use_every_screen)
-        return page(heading("Layout"), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
+        return page(heading("Look"), heading("Layout", 13), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
                     row(*cards), self.every_screen,
                     words("For a computer with two screens or more. The notification area stays on the main one."),
-                    heading("Light or dark"), row(*modes, column(night, self.waves)), heading("Colour"), row(*swatches))
+                    heading("Light or dark", 13), row(*modes, column(night, self.waves)), heading("Colour", 13), row(*swatches))
 
     def use_layout(self, i):
         package = LAYOUTS[i][0]

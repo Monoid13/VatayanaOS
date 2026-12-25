@@ -3,11 +3,12 @@
 import sys
 from pathlib import Path
 
-from PyQt6.QtGui import QIcon, QTextCursor
-from PyQt6.QtWidgets import QApplication, QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
+from PyQt6.QtGui import QIcon, QPainter, QTextCursor
+from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, translation  # noqa: E402
+from vatayana_ui import _, heading, translation  # noqa: E402
+from vatayana_world import Band, clear, paint_world  # noqa: E402
 
 FOLDER = Path("/usr/share/vatayana")
 
@@ -51,10 +52,21 @@ class Manual(QWidget):
         left = QVBoxLayout()
         left.addWidget(self.search)
         left.addWidget(self.contents)
-        whole = QHBoxLayout(self)
-        whole.addLayout(left)
-        whole.addWidget(self.page, 1)
+        clear(self.contents)
+        self.contents.setFrameShape(QFrame.Shape.NoFrame)
+        parts = QHBoxLayout()
+        parts.setContentsMargins(12, 12, 12, 12)
+        parts.addLayout(left)
+        parts.addWidget(self.page, 1)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.setSpacing(0)
+        whole.addWidget(Band(heading("Manual")))
+        whole.addLayout(parts, 1)
         self.search.setFocus()
+
+    def paintEvent(self, _event):
+        paint_world(self, QPainter(self))
 
     def tidy_tables(self):
         for frame in self.page.document().rootFrame().childFrames():

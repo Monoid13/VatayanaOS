@@ -10,13 +10,14 @@ import time
 from pathlib import Path
 
 from PyQt6.QtCore import QDate, QLocale, Qt
-from PyQt6.QtGui import QFont, QIcon, QTextDocument
+from PyQt6.QtGui import QFont, QIcon, QPainter, QTextDocument
 from PyQt6.QtPrintSupport import QPrintDialog, QPrinter
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QInputDialog, QLabel, QLineEdit, QMessageBox,
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, start, words  # noqa: E402
+from vatayana_world import Band, paint_world  # noqa: E402
 
 MADE = Path("/var/lib/vatayana/recovery-key-made")
 LOCKED = ("dbus-send", "--session", "--dest=org.kde.kded6", "/modules/plasmavault", "org.kde.plasmavault.requestNewVault")
@@ -85,16 +86,21 @@ class Key(QDialog):
         done.clicked.connect(self.accept)
         stick.clicked.connect(self.save)
         paper.clicked.connect(self.print)
-        column = QVBoxLayout(self)
-        column.setContentsMargins(28, 24, 28, 24)
+        whole, column = QVBoxLayout(self), QVBoxLayout()
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(Band(heading("Your recovery key")))
+        whole.addLayout(column)
+        column.setContentsMargins(28, 16, 28, 24)
         column.setSpacing(14)
-        column.addWidget(heading("Your recovery key"))
         column.addWidget(words("Write it down, print it or save it to a USB drive now. It's shown only this once, and this computer doesn't "
                                "keep it. Anyone who has it and this computer can read your files, so don't keep the two together."))
         column.addWidget(numbers)
         column.addLayout(row(stick, paper))
         column.addWidget(self.kept)
         column.addLayout(row(done))
+
+    def paintEvent(self, _event):
+        paint_world(self, QPainter(self))
 
     def reject(self):
         if self.kept.isChecked() or QMessageBox.question(self, self.windowTitle(), _(

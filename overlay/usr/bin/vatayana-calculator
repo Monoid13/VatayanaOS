@@ -15,7 +15,7 @@ import time
 from decimal import Decimal
 
 from PyQt6.QtCore import QDate, QEvent, QLocale, QPointF, QProcess, QRectF, QSettings, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QActionGroup, QColor, QFont, QFontMetricsF, QIcon, QKeySequence, QPainter, QPainterPath, QPalette, QPen
+from PyQt6.QtGui import QActionGroup, QColor, QFont, QFontMetricsF, QIcon, QKeySequence, QLinearGradient, QPainter, QPainterPath, QPalette, QPen
 from PyQt6.QtWidgets import (QAbstractButton, QApplication, QBoxLayout, QComboBox, QDateEdit, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QLineEdit, QListWidget, QListWidgetItem, QMenu, QPushButton, QRadioButton, QScrollArea, QSizePolicy, QSpinBox,
                              QStackedWidget, QStyledItemDelegate, QToolButton, QVBoxLayout, QWidget)
@@ -24,11 +24,13 @@ sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_calculator as sums  # noqa: E402
 from vatayana_calculator import Problem  # noqa: E402
 from vatayana_ui import _, heading, translation, words  # noqa: E402
+from vatayana_world import GOLD, clear, glass, paint_world  # noqa: E402
 
 MODES = [("standard", "Standard"), ("scientific", "Scientific"), ("graphing", "Graphing"), ("programmer", "Programmer"), ("date", "Dates"), ("algebra", "Algebra")]
 WITH_HISTORY = ("standard", "scientific", "programmer")
 ALGEBRA = "/usr/libexec/vatayana/algebra"
 ACROSS = 13                     # keys in a row
+SKY = 58                        # how much of the world is seen above the keys
 WIDE = 640                      # from here on, the history has a place beside the keys
 CURVES = {False: ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"),        # easy to tell apart, also for the colour-blind
           True: ("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23")}
@@ -122,15 +124,30 @@ class Key(QAbstractButton):
         main = self.kind == "main" or self.isChecked()
         face = colour(QPalette.ColorRole.Highlight) if main else {
             "number": blend(ground, colour(QPalette.ColorRole.Base), 1) if ground.lightness() > 127 else blend(ground, ink, .13),
-            "small": ground}.get(self.kind, blend(ground, ink, .055))
+            "small": QColor(0, 0, 0, 0), "sky": QColor(24, 12, 4, 120)}.get(self.kind, blend(ground, ink, .055))
+        if self.kind == "sky":              # it stands on the picture
+            ground, ink = QColor(60, 34, 14), QColor("white")
+        elif face.alpha() == 0 and (self.isDown() or self.underMouse()):
+            face = ground
         if self.isDown():
             face = blend(face, ink, .16)
         elif self.underMouse() and self.isEnabled():
             face = blend(face, ink, .08)
         box = QRectF(self.rect()).adjusted(1, 1, -1, -1)
-        p.setPen(QPen(blend(ground, ink, .13), 1) if self.kind != "small" and not main else Qt.PenStyle.NoPen)
-        p.setBrush(face)
-        p.drawRoundedRect(box, 5, 5)
+        gold, light = QColor(GOLD[ground.lightness() < 128]), QLinearGradient(box.topLeft(), box.bottomLeft())
+        gold.setAlpha(80 if self.kind == "number" else 150 if self.kind == "sky" else 50)
+        if self.kind in ("small", "sky"):
+            light.setColorAt(0, face)
+        else:                               # rounded a little, with light from above
+            light.setColorAt(0, blend(face, QColor("white"), .16 if main else .05))
+            box.adjust(0, 0, 0, -1)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(50, 25, 0, 26 if ground.lightness() > 127 else 90))
+            p.drawRoundedRect(box.translated(0, 1), 6, 6)
+        light.setColorAt(1, face)
+        p.setPen(QPen(gold, 1) if self.kind != "small" and not main else Qt.PenStyle.NoPen)
+        p.setBrush(light)
+        p.drawRoundedRect(box, 6, 6)
         if self.hasFocus():
             p.setPen(QPen(ink if main else colour(QPalette.ColorRole.Highlight), 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
@@ -1202,6 +1219,7 @@ class Graphing(QWidget):
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidget(inside)
+        clear(self.scroll)
         tools, _keys = small_row(("+", "in"), ("−", "out"), ("↕", "fit"), ("⌂", "home"), press=self.press)
         tools.addStretch()
         for key in _keys.values():
@@ -1286,12 +1304,9 @@ class Card(QFrame):
         super().__init__()
         from vatayana_formula import Formula
         self.page, self.text = page, sums.flat(card["box"], _)
-        self.setFrameShape(QFrame.Shape.StyledPanel)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        self.setBackgroundRole(QPalette.ColorRole.Base)
-        self.setAutoFillBackground(True)
         column = QVBoxLayout(self)
-        column.setContentsMargins(12, 8, 8, 8)
+        column.setContentsMargins(16, 10, 10, 11)
         column.setSpacing(2)
         self.title = quiet(QLabel(_(card["title"])))
         self.formula = Formula(card["box"], f"{_(card['title'])}: {self.text}", 15)
@@ -1327,6 +1342,11 @@ class Card(QFrame):
         self.fit()
 
     showEvent = resizeEvent
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        glass(self, p)
 
 
 class Algebra(QWidget):
@@ -1453,6 +1473,7 @@ class Algebra(QWidget):
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidget(inside)
+        clear(self.scroll)
         self.state = words("")
         self.state.hide()
         whole = QVBoxLayout(self)
@@ -2111,20 +2132,20 @@ class Calculator(QWidget):
         self.style_, self.pages, self.memory, self.mode, self.page, self.peeking = style(), {}, [], None, None, False
         self.history = {mode: [] for mode in WITH_HISTORY}
         self.titles = dict(MODES) | {"currency": "Currency"} | {key: found[0] for key, found in sums.CONVERTERS.items()}
-        self.menu_button = Key("", "", "small", 13)
+        self.menu_button = Key("", "", "sky", 13)
         font = self.menu_button.font()
         font.setWeight(QFont.Weight.DemiBold)
         self.menu_button.setFont(font)
         self.menu_button.setToolTip(_("Choose another calculator"))
         self.fill_menu()
-        self.history_button = Key(_("History"), _("History"), "small", 10)
+        self.history_button = Key(_("History"), _("History"), "sky", 10)
         self.history_button.setCheckable(True)
         for button in (self.menu_button, self.history_button):
             button.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.history_button.setToolTip(_("Earlier sums, and the memory") + " (Ctrl+H)")
         self.history_button.clicked.connect(self.show_history)
         top = QHBoxLayout()
-        top.setContentsMargins(6, 6, 6, 0)
+        top.setContentsMargins(10, 0, 10, 0)
         top.addWidget(self.menu_button)
         top.addStretch()
         top.addWidget(self.history_button)
@@ -2139,9 +2160,15 @@ class Calculator(QWidget):
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.setSpacing(4)
-        whole.addLayout(top)
+        sky = QWidget()
+        sky.setFixedHeight(SKY)
+        sky.setLayout(top)
+        whole.addWidget(sky)
         whole.addLayout(self.middle, 1)
         self.go(mode if mode in self.titles else chosen("mode", self.titles, "standard"))
+
+    def paintEvent(self, _event):
+        paint_world(self, QPainter(self), SKY)
 
     def fill_menu(self):
         menu, group = QMenu(self), QActionGroup(self)
