@@ -1,0 +1,11 @@
+[Unit]
+Description=See whether updates are waiting
+ConditionUser=!@system
+
+[Timer]
+OnStartupSec=20min
+# Not at fixed times: someone may have signed in just before one.
+OnUnitInactiveSec=6h
+
+[Install]
+WantedBy=timers.target

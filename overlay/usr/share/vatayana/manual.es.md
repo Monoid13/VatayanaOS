@@ -88,6 +88,18 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 | Ctrl+Alt+Supr | Las mismas teclas: ahí puedes reiniciar, apagar o cerrar la sesión |
 | Símbolo del sistema, PowerShell | **Terminal**, con otras órdenes que en Windows |
 
+## ¿Cómo se hace?
+
+| Para | Haz esto |
+|---|---|
+| Firmar un PDF | Haz clic derecho en él y ábrelo con **Firefox**. Pulsa **Añadir firma** arriba, dibuja o escribe tu nombre, colócalo en su sitio y guarda el archivo |
+| Escanear una página | Enciende el escáner, abre **Escáner**, pulsa **Escanear** y guárdala como PDF o como imagen |
+| Usar un proyector o una segunda pantalla | Conéctalo, pulsa Windows+P y elige |
+| Conectar auriculares Bluetooth | Mantén pulsado el botón de los auriculares hasta que parpadee su luz. Luego haz clic en el símbolo de Bluetooth de la barra de tareas y añádelos como dispositivo nuevo |
+| Cambiar la zona horaria | Haz clic derecho en el reloj de la barra de tareas, abre los ajustes de fecha y hora y elige la zona horaria |
+| Prestar el portátil a alguien | Abre **Configuración → Usuarios** y añade un usuario de tipo **Estándar**. Luego cierra la sesión. Tendrá su propio escritorio, y no podrá abrir tus archivos ni cambiar el sistema |
+| Crear un escritorio nuevo | Pulsa Windows+Tab y haz clic en el signo más de arriba. Con Windows+Ctrl+Izquierda y Derecha pasas de uno a otro |
+
 ## El escritorio
 
 - **Menú Inicio:** pulsa la tecla Windows y escribe para buscar aplicaciones, ajustes y archivos.
@@ -219,6 +231,20 @@ Puedes poner una nueva mientras arranca el equipo. Esta parte está en inglés e
 - **Dejar de cargar al 80 %** cuida más la batería: abre **Configuración → Gestión de energía → Configurar preferencias avanzadas** y busca **Límite de carga**. Solo aparece si este sistema puede hacerlo con tu portátil. Con un Acer todavía no puede: la aplicación de Acer para Windows sí.
 - **¿Conectado a través de un móvil?** Abre **Actualizaciones** y pulsa **Activar** junto a **¿Conectado a través de un móvil o con un límite de datos?** Así no se descarga nada por sí solo con esa conexión. Muchos móviles Android se reconocen sin hacerlo, pero los iPhone no.
 
+## Tu teléfono
+
+Tu teléfono y este equipo pueden trabajar juntos con **KDE Connect**, una aplicación gratuita y sin cuenta.
+
+1. Instala **KDE Connect** en el teléfono, desde Google Play o la App Store de Apple.
+2. Conecta el teléfono al mismo wifi que este equipo.
+3. Aquí, abre **Bienvenida** y pulsa **Conectar** junto a **Conecta tu teléfono**. La primera vez te pide la contraseña, para dejar pasar los teléfonos por el cortafuegos.
+4. Elige el teléfono en la lista y pídele que se vincule. Acepta en el teléfono si los dos muestran el mismo código.
+
+- **Con Android:** ve y responde aquí notificaciones y mensajes de texto, envía archivos en los dos sentidos, comparte lo que copias, usa el teléfono como panel táctil y pausa la música cuando suene.
+- **Con un iPhone:** envía archivos, fotos y lo que copias, y úsalo como panel táctil. Solo funciona mientras KDE Connect está abierto en el iPhone. Apple no le deja pasar notificaciones ni mensajes.
+- **No en un wifi público,** como el de una cafetería o un hotel. Suele mantener separados los dispositivos, y allí los desconocidos podrían ver el nombre de este equipo. No aceptes nunca un teléfono que no conozcas.
+- **Si no aparece el teléfono,** comprueba que no esté usando datos móviles, una VPN o el wifi de invitados.
+
 ## Actualizaciones
 
 Vatayana se actualiza solo:
@@ -228,6 +254,8 @@ Vatayana se actualiza solo:
 - **Las partes propias de Vatayana** (el menú Inicio, los aspectos y aplicaciones como esta) se comprueban cada día.
 
 Esperan mientras un portátil funciona con la batería, o mientras la conexión tiene un límite de datos, como la de un móvil. **Actualizaciones** lo dice entonces. Al cabo de una semana se instalan también con la batería, si le queda al menos un 40 %. Con un límite de datos, esperan un mes como máximo.
+
+Las demás correcciones del sistema te esperan. Una vez por semana, un mensaje lo dice si hay alguna. Pulsa en él **Abrir Actualizaciones** y luego **Actualizar ahora**.
 
 Para tenerlo todo ya, abre **Actualizaciones** desde el menú Inicio y pulsa **Actualizar ahora**. Si después te pide reiniciar, guarda tu trabajo y reinicia cuando te venga bien.
 

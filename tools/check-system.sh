@@ -18,7 +18,7 @@ grep -q '^DEFAULT_INPUT_POLICY="DROP"' "$ROOT/etc/default/ufw"; check "the firew
 grep -q 'Unattended-Upgrade "1"' "$ROOT/etc/apt/apt.conf.d/20auto-upgrades"; check "security updates install themselves" $?
 [ "$(readlink "$ROOT/etc/systemd/system/cups-browsed.service")" = /dev/null ]; check "the risky printer-listening service is off" $?
 [ "$(readlink "$ROOT/etc/resolv.conf")" = ../run/systemd/resolve/stub-resolv.conf ]; check "network name lookup is set up normally" $?
-none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" "$ROOT/tmp/customise.sh" 2>/dev/null)"
+none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" "$ROOT/tmp/customise.sh" "$ROOT/tmp/ready-rules.py" 2>/dev/null)"
 [ "$(ls "$ROOT"/boot/vmlinuz-* | wc -l)" = 1 ]; check "only the newest kernel is installed" $?
 [ -e "$ROOT/usr/lib/libreoffice/share/registry/main.xcd" ] && [ -e "$ROOT/usr/lib/libreoffice/share/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
@@ -49,7 +49,24 @@ has "a full memory won't freeze the computer" etc/systemd/system/multi-user.targ
 has "memory can be compressed when it gets tight" usr/lib/systemd/zram-generator.conf
 none "programs find icons quickly" "$(for t in Papirus Papirus-Dark breeze breeze-dark; do d=$ROOT/usr/share/icons/$t; [ -e "$d/icon-theme.cache" ] && [ "$(stat -c %Y "$d/icon-theme.cache")" -ge "$(stat -c %Y "$d")" ] || echo "$t"; done)"
 notifier=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$ROOT/etc/xdg/autostart/org.kde.discover.notifier.desktop")
-grep -q "^ExecStart=$notifier " "$ROOT/usr/lib/systemd/user/app-org.kde.discover.notifier@autostart.service.d/50-vatayana.conf" && [ -x "$ROOT$notifier" ]; check "news of updates still shows" $?
+kdes=$ROOT/usr/lib/systemd/user/app-org.kde.discover.notifier@autostart.service.d/50-vatayana.conf
+grep -q "^ExecStart=$notifier " "$kdes" && [ -x "$ROOT$notifier" ] && grep -q '^ExecCondition=.*PlasmaDiscoverUpdates.*UseUnattendedUpdates)" = true \]' "$kdes" &&
+    LC_ALL=C grep -qa UseUnattendedUpdates "$ROOT$notifier"; check "KDE's message about updates only comes to those who let it install them" $?
+[ -L "$ROOT/etc/systemd/user/timers.target.wants/vatayana-tell-updates.timer" ] && [ -e "$ROOT/usr/lib/systemd/user/vatayana-tell-updates.timer" ] &&
+    grep -qx 'ExecStart=/usr/libexec/vatayana/tell-updates' "$ROOT/usr/lib/systemd/user/vatayana-tell-updates.service" && [ -x "$ROOT/usr/libexec/vatayana/tell-updates" ] &&
+    grep -q 'exec vatayana-updates$' "$ROOT/usr/libexec/vatayana/tell-updates" && [ -x "$ROOT/usr/bin/vatayana-updates" ] && [ -x "$ROOT/usr/bin/notify-send" ] &&
+    [ -x "$ROOT/usr/bin/kreadconfig6" ]; check "news of updates still shows, and opens Updates" $?
+for f in apt-daily-upgrade.service.d/50-vatayana.conf:system vatayana-app-updates.service:apps vatayana-update.service:vatayana; do
+    grep -q "^ExecStartPost=-/usr/libexec/vatayana/update-everything fixed ${f#*:}$" "$ROOT/usr/lib/systemd/system/${f%:*}"; check "an update that works later is noticed (${f#*:})" $?; done
+# The last file by name wins.
+[ "$(for f in "$ROOT"/etc/systemd/system.conf "$ROOT"/usr/lib/systemd/system.conf.d/*.conf "$ROOT"/etc/systemd/system.conf.d/*.conf; do
+    sed -n 's/^DefaultTimeoutStopSec=//p' "$f" 2>/dev/null; done | tail -n 1)" = 20s ]; check "one stuck program doesn't hold up switching off" $?
+stops() { for f in "$1" "$1".d/*.conf "$ROOT/etc/systemd/system/${1##*/}".d/*.conf; do sed -n 's/^Timeout\(Stop\)\{0,1\}Sec=//p' "$f" 2>/dev/null; done | tail -n 1; }
+none "what installs things gets time to finish when switching off" "$(cd "$ROOT/usr/lib/systemd/system" && for u in $({ grep -lE '^Exec(Start|Stop)=.*(apt\.systemd|apt-get|snapd/snapd$|flatpak|fwupd/fwupd$|packagekit|pkcon|timeshift|vatayana-update|update-apps|update-everything|restore-point|unattended|ubuntu-drivers|sbkeysync|udisksd|finalrd)' ./*.service
+    ls ./snapd.service ./packagekit.service ./packagekit-offline-update.service ./flatpak-system-helper.service ./ubuntu-drivers.service ./secureboot-db.service ./udisks2.service ./finalrd.service ./apt-daily.service \
+        ./apt-daily-upgrade.service ./unattended-upgrades.service ./vatayana-update.service ./vatayana-update-everything.service ./vatayana-app-updates.service ./vatayana-restore-point.service; } 2>&1 | sort -u); do
+    stops "$ROOT/usr/lib/systemd/system/${u#./}" | grep -qxE '0|infinity|9[0-9]s?|[0-9]{3,}s?|[0-9]+min' || echo "${u#./}"; done)"
+none "the first start needn't work out the rules that keep apps apart" "$(python3 -I "$(dirname "$0")/ready-rules.py" check "$ROOT" 2>&1)"
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
 none "slow computers get time to start every desktop helper" "$(for f in $(grep -l '^TimeoutSec=5' "$ROOT"/usr/lib/systemd/user/*.service); do [ -e "$f.d/50-vatayana.conf" ] || basename "$f"; done)"
 has "the Network app is there" usr/bin/vatayana-network

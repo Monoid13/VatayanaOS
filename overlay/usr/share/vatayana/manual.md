@@ -88,6 +88,18 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 | Ctrl+Alt+Del | The same keys: restart, shut down or sign out there |
 | Command Prompt, PowerShell | **Terminal**, with other commands than Windows |
 
+## How do I...?
+
+| To | Do this |
+|---|---|
+| Sign a PDF | Right-click it, and open it with **Firefox**. Press **Add signature** at the top, draw or type your name, put it in its place, and save the file |
+| Scan a page | Switch the scanner on, open **Scanner**, press **Scan**, and save it as a PDF or a picture |
+| Use a projector or a second screen | Connect it, press Windows+P, and choose |
+| Connect Bluetooth headphones | Hold the headphones' button until their light blinks. Then click the Bluetooth sign on the taskbar, and add them as a new device |
+| Change the time zone | Right-click the clock on the taskbar, open the settings for date and time, and choose the time zone |
+| Lend the laptop to someone | Open **Settings → Users**, and add a user of the type **Standard**. Then sign out. They get a desktop of their own, and can't open your files or change the system |
+| Make a new desktop | Press Windows+Tab, and click the plus sign at the top. Windows+Ctrl+Left and Right go from one to the next |
+
 ## The desktop
 
 - **Start menu:** press the Windows key, and type to search for apps, settings and files.
@@ -219,6 +231,20 @@ You can set a new one while the computer starts. This part is partly in English.
 - **To stop charging at 80%,** which is kinder to the battery, open **Settings → Power Management → Configure Advanced Settings** and look for **Charge Limit**. It's only there if this system can do it with your laptop. With an Acer it can't yet: Acer's own app in Windows can.
 - **Online through a phone?** Open **Updates**, and press **Switch on** beside **Online through a phone, or with a data limit?** Then nothing is downloaded by itself on that connection. Many Android phones are recognised without it, but iPhones aren't.
 
+## Your phone
+
+Your phone and this computer can work together through **KDE Connect**, a free app without an account.
+
+1. Install **KDE Connect** on the phone, from Google Play or Apple's App Store.
+2. Connect the phone to the same Wi-Fi as this computer.
+3. Here, open **Welcome** and press **Connect** beside **Connect your phone**. The first time, it asks for your password, to let phones through the firewall.
+4. Choose the phone in the list and ask it to pair. Accept on the phone, if both show the same code.
+
+- **With Android:** see and answer notifications and text messages here, send files both ways, share what you copied, use the phone as a touchpad, and pause the music when it rings.
+- **With an iPhone:** send files, photos and what you copied, and use it as a touchpad. It only works while KDE Connect is open on the iPhone. Apple doesn't let it pass on notifications or messages.
+- **Not on public Wi-Fi,** such as in a café or hotel. It usually keeps devices apart, and strangers could see this computer's name there. Never accept a phone you don't know.
+- **If the phone isn't found,** check that it isn't using mobile data, a VPN or the Wi-Fi for guests.
+
 ## Updates
 
 Vatayana updates itself:
@@ -228,6 +254,8 @@ Vatayana updates itself:
 - **Vatayana's own parts** (the Start menu, looks and apps like this one) are checked every day.
 
 They wait while a laptop runs on its battery, or while the connection has a data limit, such as a phone's. **Updates** then says so. After a week they install on the battery too, if it's at least 40% full. With a data limit, they wait for a month at most.
+
+Other fixes for the system wait for you. Once a week, a message says so if there are any. Press **Open Updates** in it, and then **Update now**.
 
 To get everything right away, open **Updates** from the Start menu and press **Update now**. If it asks for a restart afterwards, save your work and restart when it suits you.
 

@@ -3078,3 +3078,45 @@ msgstr "Activer le pavé tactile"
 
 msgid "Turn the touchpad off"
 msgstr "Désactiver le pavé tactile"
+
+msgid "Printer"
+msgstr "Imprimante"
+
+msgid "Antivirus"
+msgstr "Antivirus"
+
+msgid "OneDrive works here too. Sign in, and your files appear in Files."
+msgstr "OneDrive marche ici aussi. Connectez-vous, et vos fichiers apparaissent dans Fichiers."
+
+msgid "WhatsApp has no app for this system, but its website does the same. You connect it with the phone you use WhatsApp on."
+msgstr "WhatsApp n'a pas d'appli pour ce système, mais son site web fait la même chose. Vous le connectez avec le téléphone sur lequel vous utilisez WhatsApp."
+
+msgid "Open the website"
+msgstr "Ouvrir le site web"
+
+msgid "You don't need {app} here. PDF files open when you double-click them, and you can fill in forms and write on them."
+msgstr "Vous n'avez pas besoin de {app} ici. Les fichiers PDF s'ouvrent par un double-clic, et vous pouvez remplir des formulaires et écrire dessus."
+
+msgid "Open PDF Reader"
+msgstr "Ouvrir Lecteur PDF"
+
+msgid "You don't need {app} here. Zip, 7z and RAR files open when you double-click them."
+msgstr "Vous n'avez pas besoin de {app} ici. Les fichiers ZIP, 7z et RAR s'ouvrent par un double-clic."
+
+msgid "Open Zip Files"
+msgstr "Ouvrir Fichiers ZIP"
+
+msgid "This looks like the software for a printer or scanner. It's made for Windows and can't set one up here. Most work without it: switch the printer on, connect it to the computer or to the same Wi-Fi, and add it in the printer settings."
+msgstr "On dirait le logiciel d'une imprimante ou d'un scanner. Il est fait pour Windows et ne peut pas les installer ici. La plupart marchent sans lui : allumez l'imprimante, reliez-la à l'ordinateur ou au même Wi-Fi, et ajoutez-la dans les réglages des imprimantes."
+
+msgid "Open the printer settings"
+msgstr "Ouvrir les réglages des imprimantes"
+
+msgid "An antivirus made for Windows can't look after this computer. It only sees the Windows programs it runs beside, not the system. What keeps you safe here is the firewall, the security fixes that install every day, and getting apps from the App Store. Viruses made for Windows can still harm your files if you run them, so only open programs you trust."
+msgstr "Un antivirus fait pour Windows ne peut pas veiller sur cet ordinateur. Il ne voit que les programmes Windows à côté desquels il tourne, pas le système. Ce qui vous protège ici, c'est le pare-feu, les correctifs de sécurité installés chaque jour et les applis venant de la boutique. Les virus faits pour Windows peuvent quand même abîmer vos fichiers si vous les lancez : n'ouvrez donc que des programmes de confiance."
+
+msgid "Open Updates"
+msgstr "Ouvrir Mises à jour"
+
+msgid "The security fixes install themselves. For the others, press Update now in Updates."
+msgstr "Les correctifs de sécurité s'installent tout seuls. Pour les autres, appuyez sur Mettre à jour dans Mises à jour."

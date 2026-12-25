@@ -3078,3 +3078,45 @@ msgstr "Touchpad einschalten"
 
 msgid "Turn the touchpad off"
 msgstr "Touchpad ausschalten"
+
+msgid "Printer"
+msgstr "Drucker"
+
+msgid "Antivirus"
+msgstr "Virenschutz"
+
+msgid "OneDrive works here too. Sign in, and your files appear in Files."
+msgstr "OneDrive funktioniert auch hier. Melden Sie sich an, dann erscheinen Ihre Dateien in „Dateien“."
+
+msgid "WhatsApp has no app for this system, but its website does the same. You connect it with the phone you use WhatsApp on."
+msgstr "WhatsApp hat keine App für dieses System, aber die Website kann dasselbe. Sie verbinden sie mit dem Handy, auf dem Sie WhatsApp nutzen."
+
+msgid "Open the website"
+msgstr "Website öffnen"
+
+msgid "You don't need {app} here. PDF files open when you double-click them, and you can fill in forms and write on them."
+msgstr "Sie brauchen {app} hier nicht. PDF-Dateien öffnen sich mit einem Doppelklick, und Sie können Formulare ausfüllen und hineinschreiben."
+
+msgid "Open PDF Reader"
+msgstr "PDF-Reader öffnen"
+
+msgid "You don't need {app} here. Zip, 7z and RAR files open when you double-click them."
+msgstr "Sie brauchen {app} hier nicht. ZIP-, 7z- und RAR-Dateien öffnen sich mit einem Doppelklick."
+
+msgid "Open Zip Files"
+msgstr "ZIP-Dateien öffnen"
+
+msgid "This looks like the software for a printer or scanner. It's made for Windows and can't set one up here. Most work without it: switch the printer on, connect it to the computer or to the same Wi-Fi, and add it in the printer settings."
+msgstr "Das sieht nach der Software für einen Drucker oder Scanner aus. Sie ist für Windows gemacht und kann hier keinen einrichten. Die meisten funktionieren ohne sie: Schalten Sie den Drucker ein, verbinden Sie ihn mit dem Computer oder demselben WLAN, und fügen Sie ihn in den Druckereinstellungen hinzu."
+
+msgid "Open the printer settings"
+msgstr "Druckereinstellungen öffnen"
+
+msgid "An antivirus made for Windows can't look after this computer. It only sees the Windows programs it runs beside, not the system. What keeps you safe here is the firewall, the security fixes that install every day, and getting apps from the App Store. Viruses made for Windows can still harm your files if you run them, so only open programs you trust."
+msgstr "Ein Virenschutz für Windows kann auf diesen Computer nicht aufpassen. Er sieht nur die Windows-Programme, neben denen er läuft, nicht das System. Hier schützen Sie die Firewall, die täglichen Sicherheitskorrekturen und Apps aus dem App Store. Viren für Windows können Ihren Dateien trotzdem schaden, wenn Sie sie starten. Öffnen Sie also nur Programme, denen Sie vertrauen."
+
+msgid "Open Updates"
+msgstr "Updates öffnen"
+
+msgid "The security fixes install themselves. For the others, press Update now in Updates."
+msgstr "Die Sicherheitskorrekturen werden von selbst installiert. Für die übrigen drücken Sie in „Updates“ auf „Jetzt aktualisieren“."

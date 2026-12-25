@@ -108,11 +108,11 @@ mount -t proc proc root/proc
 mount --bind debs root/var/cache/apt/archives     # keep downloads for next time
 mv root/etc/resolv.conf resolv.conf.original
 cp /etc/resolv.conf root/etc/resolv.conf
-cp "$HERE/customise.sh" root/tmp/customise.sh
+cp "$HERE/customise.sh" "$HERE/tools/ready-rules.py" root/tmp/
 env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root ${http_proxy:+http_proxy="$http_proxy"} \
     chroot root /bin/sh /tmp/customise.sh
 chroot root python3 -I - < "$HERE/tools/check-keyboard.py"
-rm -f root/tmp/customise.sh root/etc/resolv.conf
+rm -f root/tmp/customise.sh root/tmp/ready-rules.py root/etc/resolv.conf
 mv resolv.conf.original root/etc/resolv.conf
 give_back
 

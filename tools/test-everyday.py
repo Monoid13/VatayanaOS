@@ -109,7 +109,8 @@ class WindowsPrograms(unittest.TestCase):
         """Opens a file of that name, gives that answer, and returns what was run."""
         with tempfile.TemporaryDirectory() as top:
             Path(top, name).touch()
-            for program in ("kdialog", "plasma-discover", "wine", "firefox", "vatayana-office", "libreoffice"):
+            for program in ("kdialog", "plasma-discover", "wine", "firefox", "vatayana-office", "libreoffice", "vatayana-onedrive", "vatayana-updates",
+                            "okular", "ark", "systemsettings", "xdg-open"):
                 Path(top, "bin").mkdir(exist_ok=True)
                 file = Path(top, "bin", program)
                 file.write_text(f'#!/bin/sh\necho "{program} $*" >> "{top}/log"\n' + (f"exit {answer}\n" if program == "kdialog" else ""))
@@ -122,8 +123,31 @@ class WindowsPrograms(unittest.TestCase):
         for name, page in (("ChromeSetup.exe", "com.google.Chrome"), ("SpotifySetup.exe", "com.spotify.Client"),
                            ("ZoomInstallerFull.exe", "us.zoom.Zoom"), ("vlc-3.0.21-win64.exe", "org.videolan.VLC"),
                            ("Thunderbird Setup 140.0.exe", "org.mozilla.thunderbird"), ("BraveBrowserSetup-ABC123.exe", "com.brave.Browser"),
-                           ("inkscape-1.4.2.msi", "org.inkscape.Inkscape"), ("krita-x64-5.2.9-setup.exe", "org.kde.krita")):
+                           ("inkscape-1.4.2.msi", "org.inkscape.Inkscape"), ("krita-x64-5.2.9-setup.exe", "org.kde.krita"),
+                           ("DropboxInstaller.exe", "com.dropbox.Client"), ("AnyDesk.exe", "com.anydesk.Anydesk"),
+                           ("signal-desktop-win-7.80.0.exe", "org.signal.Signal"), ("Bitwarden-Installer-2026.11.0.exe", "com.bitwarden.desktop"),
+                           ("FileZilla_3.69.3_win64-setup.exe", "org.filezillaproject.Filezilla")):
             self.assertIn(f"plasma-discover --application appstream://{page}\n", self.ask(name, 0), name)
+
+    def test_what_is_here_already(self):
+        for names, opens in ((("OneDriveSetup.exe",), "vatayana-onedrive "), (("WhatsApp Installer.exe", "WhatsAppSetup.exe"), "xdg-open https://web.whatsapp.com/"),
+                             (("AcroRdrDC2600120345_en_US.exe", "Reader_en_install.exe", "readerdc64_de_xa_crd_install.exe"), "okular "),
+                             (("7z2601-x64.exe", "7z2601-x64.msi", "winrar-x64-720.exe", "wrar720.exe"), "ark "),
+                             (("HPEasyStart_17_4.exe", "win-mg3600-1_1-mcd.exe", "win-mg3600-1_1-mcd (1).exe", "MFC-L2710DW-inst-C1.EXE", "HL-L2350DW-inst-B1-EU.EXE", "HL-1110-inst-B1.EXE",
+                               "Epson_ET-2850_Setup.exe"), "systemsettings kcm_printer_manager"),
+                             (("avast_free_antivirus_setup_online.exe", "MBSetup.exe", "eset_internet_security_live_installer.exe",
+                               "eset_home_security_essential_live_installer.exe", "avg_internet_security_setup.exe", "Norton360.exe"), "vatayana-updates ")):
+            for name in names:
+                said = self.ask(name, 0).splitlines()
+                self.assertEqual(said[-1], opens, name)
+                self.assertNotIn("wine", " ".join(said[1:]), name)
+                self.assertIn("--no-label Run the Windows file anyway", said[0], name)
+
+    def test_names_that_only_look_like_it(self):
+        for name in ("FileZilla_Server_1.10.1_win64-setup.exe", "Brotherhood.exe", "setupdf.exe", "essential.exe", "reader.exe", "winmine.exe", "SprinterSetup.exe",
+                     "Blueprinter Setup.exe", "PDFPrinterSetup.exe", "MFCLibraryInstaller.exe", "HL2-Installer.exe", "Printer Simulator.exe", "Signal Generator.exe",
+                     "SophosConnect_2.3.1_IPsec.msi", "avast_secure_browser_setup.exe", "setup.exe"):
+            self.assertIn("wine start /unix", self.ask(name, 0), name)
 
     def test_the_windows_one_anyway(self):
         said = self.ask("krita-x64-5.2.9-setup.exe", 2)

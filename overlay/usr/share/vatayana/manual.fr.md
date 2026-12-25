@@ -88,6 +88,18 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 | Ctrl+Alt+Suppr | Les mêmes touches : vous pouvez y redémarrer, arrêter ou vous déconnecter |
 | Invite de commandes, PowerShell | **Terminal**, avec d'autres commandes que dans Windows |
 
+## Comment faire ?
+
+| Pour | Faites ceci |
+|---|---|
+| Signer un PDF | Faites un clic droit dessus et ouvrez-le avec **Firefox**. Appuyez sur **Ajouter une signature** en haut, dessinez ou tapez votre nom, placez-le où il faut, et enregistrez le fichier |
+| Scanner une page | Allumez le scanner, ouvrez **Scanner**, appuyez sur **Numériser**, et enregistrez la page en PDF ou en image |
+| Utiliser un projecteur ou un deuxième écran | Branchez-le, appuyez sur Windows+P, et choisissez |
+| Connecter un casque Bluetooth | Gardez le bouton du casque enfoncé jusqu'à ce que son voyant clignote. Cliquez ensuite sur le signe Bluetooth de la barre des tâches, et ajoutez-le comme nouvel appareil |
+| Changer le fuseau horaire | Faites un clic droit sur l'horloge de la barre des tâches, ouvrez les réglages de la date et de l'heure, et choisissez le fuseau horaire |
+| Prêter le portable à quelqu'un | Ouvrez **Paramètres → Utilisateurs**, et ajoutez un utilisateur de type **Standard**. Fermez ensuite la session. Cette personne a son propre bureau, et ne peut ni ouvrir vos fichiers ni modifier le système |
+| Créer un nouveau bureau | Appuyez sur Windows+Tab, et cliquez sur le signe plus en haut. Windows+Ctrl+Gauche et Droite passent de l'un à l'autre |
+
 ## Le bureau
 
 - **Menu Démarrer :** appuyez sur la touche Windows, et tapez pour chercher des applis, des réglages et des fichiers.
@@ -219,6 +231,20 @@ Vous pouvez en choisir un nouveau au démarrage de l'ordinateur. Cette partie es
 - **Arrêter la charge à 80 %** ménage la batterie : ouvrez **Paramètres → Système de gestion de l'énergie → Configurer les paramètres avancés** et cherchez **Limite de charge**. Elle n'y est que si ce système sait le faire avec votre portable. Avec un Acer, il ne sait pas encore : l'appli d'Acer pour Windows, oui.
 - **Connecté par un téléphone ?** Ouvrez **Mises à jour**, et appuyez sur **Activer** à côté de **Connecté par un téléphone, ou avec un forfait limité ?** Rien ne se télécharge alors tout seul avec cette connexion. Beaucoup de téléphones Android sont reconnus sans cela, mais pas les iPhone.
 
+## Votre téléphone
+
+Votre téléphone et cet ordinateur peuvent travailler ensemble avec **KDE Connect**, une appli gratuite et sans compte.
+
+1. Installez **KDE Connect** sur le téléphone, depuis Google Play ou l'App Store d'Apple.
+2. Connectez le téléphone au même Wi-Fi que cet ordinateur.
+3. Ici, ouvrez **Bienvenue** et appuyez sur **Connecter** à côté de **Connectez votre téléphone**. La première fois, votre mot de passe est demandé, pour laisser les téléphones passer le pare-feu.
+4. Choisissez le téléphone dans la liste et demandez-lui de s'associer. Acceptez sur le téléphone si les deux affichent le même code.
+
+- **Avec Android :** voyez les notifications et les SMS ici et répondez-y, envoyez des fichiers dans les deux sens, partagez ce que vous copiez, utilisez le téléphone comme pavé tactile, et mettez la musique en pause quand il sonne.
+- **Avec un iPhone :** envoyez des fichiers, des photos et ce que vous copiez, et utilisez-le comme pavé tactile. Cela ne marche que tant que KDE Connect est ouvert sur l'iPhone. Apple ne le laisse pas transmettre les notifications ni les messages.
+- **Pas sur un Wi-Fi public,** comme dans un café ou un hôtel. Il sépare en général les appareils, et des inconnus pourraient y voir le nom de cet ordinateur. N'acceptez jamais un téléphone que vous ne connaissez pas.
+- **Si le téléphone n'apparaît pas,** vérifiez qu'il n'utilise pas les données mobiles, un VPN ou le Wi-Fi des invités.
+
 ## Mises à jour
 
 Vatayana se met à jour tout seul :
@@ -228,6 +254,8 @@ Vatayana se met à jour tout seul :
 - **Les parties propres à Vatayana** (le menu Démarrer, les apparences et les applis comme celle-ci) sont vérifiées chaque jour.
 
 Elles attendent tant qu'un portable est sur batterie, ou que la connexion a un forfait limité, comme celle d'un téléphone. **Mises à jour** le dit alors. Au bout d'une semaine, elles s'installent aussi sur batterie, s'il reste au moins 40 %. Avec un forfait limité, elles attendent un mois au plus.
+
+Les autres correctifs du système vous attendent. Une fois par semaine, un message le dit s'il y en a. Appuyez dedans sur **Ouvrir Mises à jour**, puis sur **Mettre à jour**.
 
 Pour tout avoir tout de suite, ouvrez **Mises à jour** depuis le menu Démarrer et appuyez sur **Mettre à jour**. Si un redémarrage est demandé ensuite, enregistrez votre travail et redémarrez quand cela vous convient.
 

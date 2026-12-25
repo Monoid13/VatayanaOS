@@ -3078,3 +3078,45 @@ msgstr "Activar el panel táctil"
 
 msgid "Turn the touchpad off"
 msgstr "Desactivar el panel táctil"
+
+msgid "Printer"
+msgstr "Impresora"
+
+msgid "Antivirus"
+msgstr "Antivirus"
+
+msgid "OneDrive works here too. Sign in, and your files appear in Files."
+msgstr "OneDrive también funciona aquí. Inicia sesión y tus archivos aparecerán en Archivos."
+
+msgid "WhatsApp has no app for this system, but its website does the same. You connect it with the phone you use WhatsApp on."
+msgstr "WhatsApp no tiene aplicación para este sistema, pero su sitio web hace lo mismo. Se conecta con el teléfono en el que usas WhatsApp."
+
+msgid "Open the website"
+msgstr "Abrir el sitio web"
+
+msgid "You don't need {app} here. PDF files open when you double-click them, and you can fill in forms and write on them."
+msgstr "Aquí no necesitas {app}. Los archivos PDF se abren con un doble clic, y puedes rellenar formularios y escribir en ellos."
+
+msgid "Open PDF Reader"
+msgstr "Abrir Lector de PDF"
+
+msgid "You don't need {app} here. Zip, 7z and RAR files open when you double-click them."
+msgstr "Aquí no necesitas {app}. Los archivos ZIP, 7z y RAR se abren con un doble clic."
+
+msgid "Open Zip Files"
+msgstr "Abrir Archivos ZIP"
+
+msgid "This looks like the software for a printer or scanner. It's made for Windows and can't set one up here. Most work without it: switch the printer on, connect it to the computer or to the same Wi-Fi, and add it in the printer settings."
+msgstr "Parece el software de una impresora o un escáner. Está hecho para Windows y aquí no puede configurarlos. La mayoría funciona sin él: enciende la impresora, conéctala al equipo o al mismo wifi y añádela en los ajustes de impresoras."
+
+msgid "Open the printer settings"
+msgstr "Abrir los ajustes de impresoras"
+
+msgid "An antivirus made for Windows can't look after this computer. It only sees the Windows programs it runs beside, not the system. What keeps you safe here is the firewall, the security fixes that install every day, and getting apps from the App Store. Viruses made for Windows can still harm your files if you run them, so only open programs you trust."
+msgstr "Un antivirus hecho para Windows no puede cuidar de este equipo. Solo ve los programas de Windows junto a los que se ejecuta, no el sistema. Lo que te protege aquí es el cortafuegos, las correcciones de seguridad que se instalan cada día y conseguir las aplicaciones en la tienda. Los virus hechos para Windows aún pueden dañar tus archivos si los ejecutas, así que abre solo programas en los que confíes."
+
+msgid "Open Updates"
+msgstr "Abrir Actualizaciones"
+
+msgid "The security fixes install themselves. For the others, press Update now in Updates."
+msgstr "Las correcciones de seguridad se instalan solas. Para las demás, pulsa Actualizar ahora en Actualizaciones."

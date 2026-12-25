@@ -126,6 +126,9 @@ echo "-- Making the start-up files for the ISO"
 CASPER_GENERATE_UUID=1 update-initramfs -u -k "$newest"
 echo "$newest" > /tmp/kernel-version
 
+echo "-- Working out the rules that keep apps apart, so the first start doesn't have to"
+python3 -I /tmp/ready-rules.py
+
 echo "-- Checking nothing is left out of date"
 left=$(apt -s dist-upgrade | grep -c '^Inst' || true)
 echo "$left updates left"

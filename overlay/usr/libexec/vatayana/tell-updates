@@ -1,0 +1,35 @@
+#!/bin/sh
+# Ordinary fixes don't install by themselves. Once a week, this says that some are waiting, and opens Updates. It runs
+# for whoever is signed in, from vatayana-tell-updates.timer. KDE's own message steps aside (see
+# app-org.kde.discover.notifier@autostart.service.d): it leads to the App Store.
+set -u
+# English first means English, although there's no file for it.
+t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }
+
+# Only an administrator can install them.
+id -nG | tr ' ' '\n' | grep -qxE 'sudo|admin' || exit 0
+# Whoever let KDE install them by itself gets KDE's own messages.
+[ "$(kreadconfig6 --file PlasmaDiscoverUpdates --group Global --key UseUnattendedUpdates 2>/dev/null)" != true ] || exit 0
+told=${XDG_STATE_HOME:-$HOME/.local/state}/vatayana-told-updates
+now=$(date +%s)
+for when in $(stat -c %Y "$told" /var/lib/vatayana/updated 2>/dev/null); do
+    # A date still to come was written while the clock was wrong. It says nothing.
+    if [ "$when" -le "$now" ] && [ $((now - when)) -lt 604800 ]; then exit 0; fi
+done
+# While something installs, apt may see only half of it, and that isn't an update that was cut off.
+if systemctl is-active vatayana-update-everything.service vatayana-update.service apt-daily.service apt-daily-upgrade.service \
+    packagekit-offline-update.service | grep -qxE 'active|activating'; then exit 0; fi
+/usr/libexec/vatayana/good-time system > /dev/null || exit 0
+
+title=$(t "Updates are ready") about=$(t "The security fixes install themselves. For the others, press Update now in Updates.")
+if [ -e /run/reboot-required ]; then
+    title=$(t "Restart to finish updating") about=$(t "Save your work first.")
+elif all=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade 2>/dev/null); then
+    # Those with a security fix in them install by themselves within a day.
+    echo "$all" | grep '^Inst ' | grep -qvE -- '-security|edge stable' || exit 0
+fi      # If apt can't even look, an update was cut off. Update now puts that right too.
+
+mkdir -p "${told%/*}" && touch "$told" || exit 0        # or it would come back every few hours
+answer=$(notify-send -t 0 -a "$(t "Updates")" -i vatayana-updates -h string:desktop-entry:vatayana-updates \
+    -A "default=$(t "Open Updates")" -A "open=$(t "Open Updates")" -- "$title" "$about") || exit 0
+[ -z "$answer" ] || exec vatayana-updates

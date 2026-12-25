@@ -88,6 +88,18 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 | Strg+Alt+Entf | Dieselben Tasten: Dort können Sie neu starten, herunterfahren oder sich abmelden |
 | Eingabeaufforderung, PowerShell | **Terminal**, mit anderen Befehlen als in Windows |
 
+## Wie geht das?
+
+| Um das zu tun | So geht's |
+|---|---|
+| Ein PDF unterschreiben | Klicken Sie mit der rechten Maustaste darauf und öffnen Sie es mit **Firefox**. Drücken Sie oben auf **Unterschrift hinzufügen**, zeichnen oder tippen Sie Ihren Namen, schieben Sie ihn an seinen Platz, und speichern Sie die Datei |
+| Eine Seite scannen | Schalten Sie den Scanner ein, öffnen Sie **Scanner**, drücken Sie auf **Scannen**, und speichern Sie die Seite als PDF oder Bild |
+| Einen Beamer oder zweiten Bildschirm nutzen | Schließen Sie ihn an, drücken Sie Windows+P, und wählen Sie |
+| Bluetooth-Kopfhörer verbinden | Halten Sie die Taste der Kopfhörer gedrückt, bis ihr Licht blinkt. Klicken Sie dann auf das Bluetooth-Zeichen in der Taskleiste, und fügen Sie sie als neues Gerät hinzu |
+| Die Zeitzone ändern | Klicken Sie mit der rechten Maustaste auf die Uhr in der Taskleiste, öffnen Sie die Einstellungen für Datum und Zeit, und wählen Sie die Zeitzone |
+| Den Laptop verleihen | Öffnen Sie **Einstellungen → Benutzer**, und fügen Sie einen Benutzer vom Typ **Standard** hinzu. Melden Sie sich dann ab. Er bekommt einen eigenen Desktop und kann weder Ihre Dateien öffnen noch das System ändern |
+| Einen neuen Desktop anlegen | Drücken Sie Windows+Tab, und klicken Sie oben auf das Pluszeichen. Mit Windows+Strg+Links und Rechts wechseln Sie zwischen ihnen |
+
 ## Der Desktop
 
 - **Startmenü:** Drücken Sie die Windows-Taste und tippen Sie, um Apps, Einstellungen und Dateien zu suchen.
@@ -219,6 +231,20 @@ Sie können beim Starten des Computers ein neues festlegen. Dieser Teil ist zum 
 - **Bei 80 % mit dem Laden aufzuhören** schont den Akku: Öffnen Sie **Einstellungen → Energieverwaltung → Erweiterte Einstellungen einrichten** und suchen Sie **Ladebegrenzung**. Sie steht nur da, wenn dieses System das mit Ihrem Laptop kann. Mit einem Acer geht es noch nicht: Acers eigene App in Windows kann es.
 - **Online über ein Handy?** Öffnen Sie **Updates** und drücken Sie **Einschalten** neben **Über ein Handy oder mit begrenztem Datenvolumen online?** Dann wird über diese Verbindung nichts von selbst heruntergeladen. Viele Android-Handys werden auch so erkannt, iPhones aber nicht.
 
+## Ihr Handy
+
+Ihr Handy und dieser Computer können über **KDE Connect** zusammenarbeiten, eine kostenlose App ohne Konto.
+
+1. Installieren Sie **KDE Connect** auf dem Handy, aus Google Play oder Apples App Store.
+2. Verbinden Sie das Handy mit demselben WLAN wie diesen Computer.
+3. Öffnen Sie hier **Willkommen**, und drücken Sie neben **Verbinden Sie Ihr Handy** auf **Verbinden**. Beim ersten Mal werden Sie nach Ihrem Passwort gefragt, damit Handys durch die Firewall kommen.
+4. Wählen Sie das Handy in der Liste, und bitten Sie es um die Kopplung. Nehmen Sie auf dem Handy an, wenn beide denselben Code zeigen.
+
+- **Mit Android:** Benachrichtigungen und SMS hier sehen und beantworten, Dateien in beide Richtungen senden, Kopiertes teilen, das Handy als Touchpad nutzen, und die Musik anhalten, wenn es klingelt.
+- **Mit einem iPhone:** Dateien, Fotos und Kopiertes senden, und es als Touchpad nutzen. Das geht nur, solange KDE Connect auf dem iPhone geöffnet ist. Benachrichtigungen und Nachrichten darf es bei Apple nicht weitergeben.
+- **Nicht in öffentlichem WLAN,** etwa im Café oder Hotel. Es trennt die Geräte meist voneinander, und Fremde könnten dort den Namen dieses Computers sehen. Nehmen Sie nie ein Handy an, das Sie nicht kennen.
+- **Wird das Handy nicht gefunden,** prüfen Sie, ob es mobile Daten, ein VPN oder das Gäste-WLAN nutzt.
+
 ## Updates
 
 Vatayana aktualisiert sich selbst:
@@ -228,6 +254,8 @@ Vatayana aktualisiert sich selbst:
 - **Vatayanas eigene Teile** (Startmenü, Aussehen und Apps wie diese) werden jeden Tag geprüft.
 
 Sie warten, solange ein Laptop im Akkubetrieb läuft oder das Datenvolumen der Verbindung begrenzt ist, etwa bei einem Handy. **Updates** sagt das dann. Nach einer Woche werden sie auch im Akkubetrieb installiert, wenn der Akku mindestens 40 % hat. Bei begrenztem Datenvolumen warten sie höchstens einen Monat.
+
+Andere Korrekturen für das System warten auf Sie. Einmal in der Woche sagt das eine Nachricht, wenn es welche gibt. Drücken Sie darin auf **Updates öffnen** und dann auf **Jetzt aktualisieren**.
 
 Um alles sofort zu bekommen, öffnen Sie **Updates** im Startmenü und drücken Sie **Jetzt aktualisieren**. Werden Sie danach um einen Neustart gebeten, speichern Sie Ihre Arbeit und starten Sie neu, wann es Ihnen passt.
 

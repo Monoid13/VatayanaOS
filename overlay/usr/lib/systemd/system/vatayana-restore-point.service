@@ -10,6 +10,7 @@ ConditionPathExists=!/cdrom/casper
 Type=oneshot
 ExecStart=/usr/libexec/vatayana/restore-point
 Environment=HOME=/root
+TimeoutStopSec=90
 Nice=19
 Slice=updates.slice
 CPUSchedulingPolicy=idle

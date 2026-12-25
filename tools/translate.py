@@ -121,6 +121,7 @@ def all_words():
     found += python_words(OVERLAY / "usr/libexec/vatayana/before-install")
     for script in ("office", "run-exe", "open-link"):
         found += re.findall(r'\$\((?:t|about) "([^"]+)"\)', (OVERLAY / f"usr/bin/vatayana-{script}").read_text())
+    found += re.findall(r'\$\(t "([^"]+)"\)', (OVERLAY / "usr/libexec/vatayana/tell-updates").read_text())
     found += re.findall(r'\$\(say "([^"]+)"\)', (OVERLAY / "usr/share/initramfs-tools/hooks/vatayana-disk-password").read_text())
     found += re.findall(r'\bsay "([^"]+)"', (OVERLAY / "usr/lib/recovery-mode/options/vatayana-password").read_text())
     for file in (*(OVERLAY / "usr/share/plasma").rglob("*.qml"), *(OVERLAY / "usr/share/sddm").rglob("*.qml"),

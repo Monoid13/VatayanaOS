@@ -3078,3 +3078,45 @@ msgstr "打开触摸板"
 
 msgid "Turn the touchpad off"
 msgstr "关闭触摸板"
+
+msgid "Printer"
+msgstr "打印机"
+
+msgid "Antivirus"
+msgstr "杀毒软件"
+
+msgid "OneDrive works here too. Sign in, and your files appear in Files."
+msgstr "OneDrive 在这里也能用。登录后，你的文件会出现在文件管理器中。"
+
+msgid "WhatsApp has no app for this system, but its website does the same. You connect it with the phone you use WhatsApp on."
+msgstr "WhatsApp 没有适用于本系统的应用，但它的网站功能相同。用你使用 WhatsApp 的手机连接即可。"
+
+msgid "Open the website"
+msgstr "打开网站"
+
+msgid "You don't need {app} here. PDF files open when you double-click them, and you can fill in forms and write on them."
+msgstr "这里不需要 {app}。双击即可打开 PDF 文件，还可以填写表单和添加批注。"
+
+msgid "Open PDF Reader"
+msgstr "打开 PDF 阅读器"
+
+msgid "You don't need {app} here. Zip, 7z and RAR files open when you double-click them."
+msgstr "这里不需要 {app}。双击即可打开 ZIP、7z 和 RAR 文件。"
+
+msgid "Open Zip Files"
+msgstr "打开“压缩文件”"
+
+msgid "This looks like the software for a printer or scanner. It's made for Windows and can't set one up here. Most work without it: switch the printer on, connect it to the computer or to the same Wi-Fi, and add it in the printer settings."
+msgstr "这看起来是打印机或扫描仪的软件。它是为 Windows 制作的，无法在这里安装设备。大多数设备不需要它：打开打印机，把它连接到电脑或同一个 Wi-Fi，然后在打印机设置中添加。"
+
+msgid "Open the printer settings"
+msgstr "打开打印机设置"
+
+msgid "An antivirus made for Windows can't look after this computer. It only sees the Windows programs it runs beside, not the system. What keeps you safe here is the firewall, the security fixes that install every day, and getting apps from the App Store. Viruses made for Windows can still harm your files if you run them, so only open programs you trust."
+msgstr "为 Windows 制作的杀毒软件无法保护这台电脑。它只能看到与它一起运行的 Windows 程序，看不到系统本身。在这里保护你的是防火墙、每天自动安装的安全修复，以及从应用商店获取应用。为 Windows 制作的病毒一旦运行，仍可能损坏你的文件，所以只打开你信任的程序。"
+
+msgid "Open Updates"
+msgstr "打开“更新”"
+
+msgid "The security fixes install themselves. For the others, press Update now in Updates."
+msgstr "安全修复会自动安装。其他更新请在“更新”中点击“立即更新”。"
