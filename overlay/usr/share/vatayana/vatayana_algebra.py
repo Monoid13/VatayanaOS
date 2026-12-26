@@ -18,6 +18,7 @@ import vatayana_kept as keeping
 import vatayana_sentences as sentences
 import vatayana_steps as steps
 import vatayana_symbols as more
+import vatayana_units as units
 from vatayana_calculator import Problem, flat
 
 LONGEST = 4000                  # letters in a question: lists can be long
@@ -181,7 +182,7 @@ def tidy(text):
     text = re.sub(r"⌊([^⌊⌋]*)⌋", r" floor(\1) ", re.sub(r"⌈([^⌈⌉]*)⌉", r" ceil(\1) ", text))
     text = text.replace("∞", " infinity ").replace("−", "-").replace("–", "-").replace("′", "'").replace("″", "''").replace("’", "'").replace("’", "'")
     text = re.sub(r"\b(?:inf|oo)\b", "infinity", text, flags=re.I)
-    return re.sub(r"(\d+(?:[.,]\d+)?)\s*°", r"(\1×π÷180)", text)
+    return re.sub(r"(\d+(?:[.,]\d+)?)\s*°(?!\s?[CF](?![a-zA-Z]))", r"(\1×π÷180)", text)
 
 
 class Question:
@@ -190,6 +191,12 @@ class Question:
         self.kept = keeping.Kept(self, kept or {}, {*sums.FUNCTIONS, *sums.SAME, *sums.CONSTANTS, *more.CALLS, "mod", "infinity", *LETTERS, *GREEK, *GREEK.values(), *SPECIAL})
         if len(text) > LONGEST:
             raise Problem("This is too long")
+        self.wish = self.wish_name = None          # for units: the one that's asked for, those that were typed, and the constants in it
+        self.typed, self.named, self.rounded, self.constants, self.asked = [], [], False, True, set()
+        self.strong = units.fits(text, self.names())
+        self.units = self.strong or any(units.alone(self.kept.all[name]["is"]) for name in self.names() if re.search(rf"(?<![{keeping.LETTER}]){re.escape(name)}(?![{keeping.LETTER}])", text))
+        if self.units:
+            text, self.wish, self.wish_name = units.turned(text)
         text = tidy(text)
         if not text:
             raise sums.unfinished()
@@ -219,6 +226,9 @@ class Question:
             found[1] for found in re.finditer(r"\bat\s+([a-zα-ω])\s*=", text)}
         if self.kept.all:
             self.leave_one(text)
+
+    def names(self):
+        return {name for name in self.kept.all if name not in self.kept.free}
 
     def leave_one(self, text):
         """x² = 4 is about x, also when x was kept as 5, if there's no other letter it could be about."""
@@ -322,8 +332,13 @@ class Question:
         self.known[STANDINS[used]] = value
         return f" {STANDINS[used]} "
 
+    def read_plain(self, text):
+        return build(Reader(text, self.style).tree(), {})
+
     def read(self, text):
         try:
+            if self.units:
+                text = units.swap(self, text, {letter for here in self.kept.here for letter in here} | (self.names() if not self.kept.deep else set()))
             numbered = [letter for letter in "abcdfghjklmnopqrstuvwxyz" if len({*re.findall(rf"(?<![a-zA-Z]){letter}([0-9]+)", self.text)} - {""}) > 1]       # x1 + x2
             text = self.calls(self.matrices(self.kept.swap(text, numbered)))
             tree = Reader(text, self.style, [key for key in self.known if key in STANDINS]).tree()
@@ -393,7 +408,7 @@ class Shape:
     """Makes the boxes. With both, whatever isn't a plain number comes as ["either", exact, decimal], and the window shows one of them."""
 
     def __init__(self, style, both=False):
-        self.style, self.both = style, both
+        self.style, self.both, self.typed = style, both, []
 
     def number(self, value, count=None):
         if value.is_Integer:
@@ -426,6 +441,8 @@ class Shape:
     def make(self, e):
         if isinstance(e, str):
             return e
+        if units.has(e) and isinstance(e, s.Expr):
+            return units.box(self, e)
         if isinstance(e, (list, tuple, s.Tuple)):
             out = []
             for item in e:
@@ -686,11 +703,12 @@ def with_bars(area, e, x):
 import vatayana_functions as functions          # noqa: E402  It uses what's above
 
 
-class Work(functions.Functions):
+class Work(functions.Functions, units.Units):
     def __init__(self, text, style=sums.Style(), kept=None):
         self.q, self.shape, self.graph, self.view, self.rules, self.ways, self.values_ = Question(text, style, kept), Shape(style, both=True), None, None, [], [], []
 
-        self.exact, self.last, self.drawn, self.spaces = Shape(style), None, [], []
+        self.exact, self.last, self.last_text, self.drawn, self.spaces = Shape(style), None, None, [], []
+        self.shape.typed = self.exact.typed = self.q.typed
 
     def typed(self, e):
         return self.shape(e) if self.has_decimals() else self.exact(e)
@@ -702,6 +720,8 @@ class Work(functions.Functions):
 
     def answer(self):
         """The answer as it can be typed again, for “ans” in the next question."""
+        if self.last_text or self.last is None:
+            return self.last_text
         for form in (self.last, nearly(self.last, 15)):
             text = flat(self.exact(form))
             again = limited(lambda: Question("0", self.q.style).read(tidy(text)), 2)              # noqa: B023
@@ -772,13 +792,21 @@ class Work(functions.Functions):
         if re.search(r"[{∅]", q.text):
             yield from self.sets()
             return
-        if re.search(r"y\s*'", q.text):
+        if re.search(r"(?<![a-zA-Z])y\s*'", q.text):
             yield from self.differential()
             return
         parts = cut(q.text, q.style)
         if any(re.search(r"[=<>≤≥≠]", part) for part in parts):
             yield from self.do_solve()
             return
+        if q.units:
+            try:
+                yield from list(self.with_units(parts))
+                return
+            except Problem:
+                if q.strong != 1:
+                    raise
+                q.units = False                 # 2 s + 3 t: letters after all
         if len(parts) > 1 and "[" not in q.text:
             yield from self.do_data()
             return
@@ -929,8 +957,11 @@ class Work(functions.Functions):
         parts = [part for part in cut(text, q.style) if part]
         while len(parts) > 1 and re.fullmatch(r"[a-z]", parts[-1], re.I):
             letters.insert(0, parts.pop())
-        if any(re.search(r"y\s*'", part) for part in parts):
+        if any(re.search(r"(?<![a-zA-Z])y\s*'", part) for part in parts):
             yield from self.differential()
+            return
+        if q.units:
+            yield from self.units_solved(parts, letters)
             return
         rules = [q.statement(part) for part in parts]
         there = set().union(*(rule.free_symbols for rule in rules))
@@ -1771,7 +1802,7 @@ class Work(functions.Functions):
     # Lists of numbers
 
     def numbers(self):
-        text = self.q.text.strip("[]{} ")
+        text = re.sub(r"\s*,?\s+and\s+", ", ", self.q.text.strip("[]{} "))
         parts = cut(text, self.q.style)
         if len(parts) == 1:
             parts = text.split()
@@ -1905,8 +1936,8 @@ def keep(text, style, kept):
     Question("0", style, {**kept, name: one}).read(name)                # says so if they'd go round in a circle
     number = re.fullmatch(r"[−-]?[\d.,]+", what)
     here = row(work.exact(s.Symbol(name)) if len(neat := keeping.neat(name)) == 1 or neat[-1] in "₀₁₂₃₄₅₆₇₈₉" and len(re.sub("[₀-₉]", "", neat)) == 1 else ["name", name], ["paren", work.exact([s.Symbol(letter) for letter in letters])] if letters else "")
-    card = work.card("Kept", row(here, " = ", what.replace("-", "−") if number else work.exact(value) if letters else work.shape(simple(value))))
-    return card | {"keep": {"name": name} | one}, number or getattr(value, "is_Matrix", False)
+    card = work.card("Kept", row(here, " = ", what.replace("-", "−") if number or work.q.units or units.alone(what) else work.exact(value) if letters else work.shape(simple(value))))
+    return card | {"keep": {"name": name} | one}, number or work.q.units or units.alone(what) or getattr(value, "is_Matrix", False)
 
 
 WHERE = re.compile(rf"(.+?)[,;]?\s+(?:at|when|where|for|with|if|given)\s+({keeping.NAME}\s*=\s*[^=<>≤≥≠]+?(?:\s*(?:,|;|\band\b)\s*{keeping.NAME}\s*=\s*[^=<>≤≥≠]+?)*)", re.I)
@@ -1916,10 +1947,10 @@ def answers(text, style=sums.Style(), kept=None):
     """Cards for the window, then what can be drawn, if anything: a formula with x in it."""
     kept, typed = keeping.good(kept or {}), text
     text = sentences.plainer(sums.plain(text))
-    for word in re.findall("[A-Za-z]{5,}", text):               # a slip of the keyboard isn't i·n·t·g·r·a·l
+    for word in [] if units.fits(text) else re.findall("[A-Za-z]{5,}", text):               # a slip of the keyboard isn't i·n·t·g·r·a·l
         if word.lower() not in KNOWN_WORDS and word not in kept and not any(name in word.lower() for name in sums.FUNCTIONS if len(name) > 2) and sentences.nearest(word, KNOWN_WORDS):
             raise Problem("The calculator doesn't know “{text}”", text=word)
-    if (found := WHERE.fullmatch(text)) and not any(text.lower().startswith(word) for word, _kind in FIRST if len(word) > 2):        # x² + y at x = 2, y = 3
+    if (found := WHERE.fullmatch(text)) and (re.match(r"solve\s.*=.*\sfor\s+[a-z][,;]?\s+(?:with|when|where|if|given)\s", text, re.I) or not any(text.lower().startswith(word) for word, _kind in FIRST if len(word) > 2)):        # x² + y at x = 2, y = 3
         for name, value in re.findall(rf"({keeping.NAME})\s*=\s*((?:(?!\s*(?:[,;]|\band\b)\s*{keeping.NAME}\s*=).)+)", found[2], re.I | re.S):
             if not keeping.taken(name):
                 kept[keeping.neat(name)] = {"of": [], "is": value.strip()}
@@ -1941,7 +1972,7 @@ def answers(text, style=sums.Style(), kept=None):
             yield card
     if work.q.kept.used:
         yield {"used": work.q.kept.said()}
-    if work.last is not None and (said := work.answer()):
+    if said := work.answer():
         yield {"answer": said}
     done = set()
     for title, way in work.ways:
