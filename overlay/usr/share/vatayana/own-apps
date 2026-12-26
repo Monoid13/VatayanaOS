@@ -1,0 +1,27 @@
+# The apps that come with Vatayana as ordinary packages. update-own-apps updates them every day, so nobody has to look after them.
+# Firefox and apps from Flathub or Snap update themselves in their own way. The desktop itself (Settings, the taskbar, the App Store)
+# isn't here on purpose: changing it while someone uses it is left to Update now. A * stands for any ending.
+ark
+dolphin
+elisa
+filelight
+gwenview
+haruna
+kamoso
+kcharselect
+kclock
+kcolorchooser
+kde-spectacle
+kdeconnect
+kolourpaint
+konsole
+kwalletmanager
+kwrite
+libreoffice*
+okular
+partitionmanager
+qrca
+remmina
+skanpage
+timeshift
+usb-creator-kde

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Updates the apps in /usr/share/vatayana/own-apps, such as Music and Videos, and what they need. Ubuntu's updater only installs
+# security fixes by itself. So this runs it a second time, right after that, for these apps alone: it knows how to stop safely
+# when the computer is switched off. Started by apt-daily-upgrade.service, when good-time has said yes.
+set -eu
+rules=/run/vatayana-own-apps.conf
+{
+    cat /run/vatayana-apt.conf 2>/dev/null || true          # good-time's word about batteries and data limits
+    echo 'Unattended-Upgrade::Allowed-Origins { "${distro_id}:${distro_codename}-updates"; };'
+    echo 'Unattended-Upgrade::Package-Whitelist {'
+    sed -n 's/\*/.*/; s/^[a-z0-9][a-z0-9+.*-]*$/    "&$";/p' /usr/share/vatayana/own-apps
+    echo '};'
+} > $rules
+# Without a list, it would update everything.
+grep -q '^    "' $rules || { echo "There's no list of apps." >&2; exit 1; }
+APT_CONFIG=$rules exec unattended-upgrade
