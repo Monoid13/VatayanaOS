@@ -322,10 +322,10 @@ if len(sys.argv) == 1:          # the installer, and the start-up screen
         <linearGradient id="blue" x2="0" y2="1"><stop offset="0" stop-color="#071a30" stop-opacity="0"/><stop offset=".3" stop-color="#071a30" stop-opacity=".5"/>
         <stop offset="1" stop-color="#071a30" stop-opacity=".72"/></linearGradient><rect y="125" width="800" height="175" fill="url(#blue)"/>
         <filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
-        <text x="262" y="199" font-family="Inter" font-size="62" font-weight="600" fill="#020b18" fill-opacity=".75" filter="url(#soft)">VatayanaOS</text>
-        <g fill="#fff" font-family="Inter"><text x="262" y="197" font-size="62" font-weight="600">Vatayana<tspan fill="#6db8ff">OS</tspan></text>
-        <text x="265" y="235" font-size="22">A familiar desktop, with a new view</text></g>
-        <text x="265" y="277" font-family="Inter, Noto Sans Devanagari" font-size="15.500" fill="#ffe9b8">Vatayana (वातायन): Sanskrit for “window” (vāta: wind, ayana: path)</text></svg>""".encode()).stdout
+        <text text-anchor="middle" x="400" y="199" font-family="Inter" font-size="62" font-weight="600" fill="#020b18" fill-opacity=".75" filter="url(#soft)">VatayanaOS</text>
+        <g fill="#fff" font-family="Inter"><text text-anchor="middle" x="400" y="197" font-size="62" font-weight="600">Vatayana<tspan fill="#6db8ff">OS</tspan></text>
+        <text text-anchor="middle" x="400" y="235" font-size="22">A familiar desktop, with a new view</text></g>
+        <text text-anchor="middle" x="400" y="277" font-family="Inter, Noto Sans Devanagari" font-size="15.500" fill="#ffe9b8">Vatayana (वातायन): Sanskrit for “window” (vāta: wind, ayana: path)</text></svg>""".encode()).stdout
     sea.alpha_composite(Image.open(io.BytesIO(words)).convert("RGBA"))
-    sea.alpha_composite(smaller(big, 190), (48, 55))
+    sea.alpha_composite(smaller(big, 164), (24, 74))
     sea.convert("RGB").save(branding / "welcome.png", optimize=True)
