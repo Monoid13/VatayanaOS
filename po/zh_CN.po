@@ -5463,3 +5463,33 @@ msgstr "以前的问题"
 
 msgid "Forget earlier questions"
 msgstr "清除以前的问题"
+
+msgid "Kept"
+msgstr "已保存"
+
+msgid "Kept values"
+msgstr "已保存的数值"
+
+msgid "With {values}"
+msgstr "其中 {values}"
+
+msgid "Put it in the question"
+msgstr "插入到问题中"
+
+msgid "Change it"
+msgstr "修改"
+
+msgid "Forget it"
+msgstr "删除"
+
+msgid "Forget everything kept"
+msgstr "删除所有已保存的内容"
+
+msgid "“{name}” already means something else. Choose another name."
+msgstr "“{name}”已有其他含义，请换一个名称。"
+
+msgid "These use each other in a circle: {names}"
+msgstr "它们互相循环引用：{names}"
+
+msgid "There's no room for more. Forget one first."
+msgstr "已经存满了，请先删除一个。"

@@ -5463,3 +5463,33 @@ msgstr "Preguntas anteriores"
 
 msgid "Forget earlier questions"
 msgstr "Olvidar las preguntas anteriores"
+
+msgid "Kept"
+msgstr "Guardado"
+
+msgid "Kept values"
+msgstr "Valores guardados"
+
+msgid "With {values}"
+msgstr "Con {values}"
+
+msgid "Put it in the question"
+msgstr "Ponerlo en la pregunta"
+
+msgid "Change it"
+msgstr "Cambiarlo"
+
+msgid "Forget it"
+msgstr "Olvidarlo"
+
+msgid "Forget everything kept"
+msgstr "Olvidar todo lo guardado"
+
+msgid "“{name}” already means something else. Choose another name."
+msgstr "«{name}» ya significa otra cosa. Elige otro nombre."
+
+msgid "These use each other in a circle: {names}"
+msgstr "Estos se usan unos a otros en círculo: {names}"
+
+msgid "There's no room for more. Forget one first."
+msgstr "No cabe más. Olvida uno primero."

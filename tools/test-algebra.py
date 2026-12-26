@@ -91,6 +91,41 @@ class Right(unittest.TestCase):
             with self.subTest(text):
                 self.assertEqual(texts(text, title)[0], right)
 
+    def test_kept_values(self):
+        kept = {}
+
+        def say(text, title="Result"):
+            out = []
+            for card in a.answers(text, ENGLISH, kept):
+                if "keep" in card:
+                    kept[card["keep"]["name"]] = {"of": card["keep"]["of"], "is": card["keep"]["is"]}
+                if "answer" in card:
+                    kept["ans"] = {"of": [], "is": card["answer"]}
+                if card.get("title") == title:
+                    out.append(card["text"])
+            return out
+        for text in ("a := 5", "let b = a + 1", "f(x) := x² + a", "g(x) = f(x + 1)", "A := [[1, 2], [3, 4]]", "u := [1; 1]", "v0 := 12", "mass := 2.5", "E := 200", "h(x, y) := x y + f(x)"):
+            self.assertEqual(len(say(text, "Kept")), 1, text)
+        for text, right in (("a b", "30"), ("ans + 1", "31"), ("f(3)", "14"), ("f'(3)", "6"), ("f''(3)", "2"), ("f(f(1))", "41"), ("g(2)", "14"), ("g'(2)", "6"), ("det(A)·a", "−10"), ("A u", "[[3], [7]]"), ("v_0 + v0 + v₀", "36"), ("mass·E", "500"),
+                            ("E + e", "e + 200"), ("h(2, 3)", "15"), ("xsin(a)", None), ("sin(a)", "sin(5)"), ("2a²", "50"), ("a + 1", "6")):
+            self.assertEqual(say(text), [right] if right else [], text)
+        for text, title, right in (("f(x) = 9", "Solution", ["x = −2", "x = 2"]), ("derivative of f", "Derivative", ["d/dx(x² + 5) = 2x"]), ("∫ f(x) dx, 0…3", "Integral", ["∫[0…3] (x² + 5) dx = 24"]), ("a x = 10", "Solution", ["x = 2"]),
+                                   ("x₁ + x₂ = 5, x₁ − x₂ = 1", "Solution", ["x₁ = 3,   x₂ = 2"]), ("x1 + x2 = 5, x1 − x2 = 1", "Solution", ["x₁ = 3,   x₂ = 2"])):
+            self.assertEqual(say(text, title), right, text)
+        say("a := a + 1")
+        self.assertEqual(say("f(0)"), ["6"])                    # f follows a
+        say("x := 3")
+        self.assertEqual(say("x² = 4", "Solution"), ["x = −2", "x = 2"])
+        self.assertEqual(say("x² + 1"), ["10"])
+        self.assertEqual(say("∫ x² dx", "Integral"), ["∫ x² dx = x³/3 + C"])
+        self.assertEqual(say("f(2)"), ["10"])
+        for text in ("e := 3", "sin := 2", "k(x) := k(x) + 1", "a := b", "f(x, x) := 2", "a :=", "f(1, 2)", "h(1)"):
+            with self.assertRaises(a.Problem, msg=text):
+                say(text, "Kept")
+        self.assertEqual(kept["a"]["is"], "6")
+        for wrong in ({"a": 5}, {"a": {"is": 5}}, {"a b": {"is": "1"}}, {"f": {"of": ["xx"], "is": "1"}}, {"f": {"of": "x", "is": "1"}}, [], "a", {"a": {"of": [], "is": "("}}):
+            self.assertEqual([card["text"] for card in a.answers("1 + 1", ENGLISH, wrong)if "text" in card], ["2"])
+
     def test_exact_or_decimal(self):
         """Every answer comes with both, and they mean the same."""
         def both(text, title):
@@ -189,7 +224,7 @@ class Right(unittest.TestCase):
     def test_numbers_of_other_languages(self):
         self.assertEqual(texts("2,5·2", style=GERMAN)[0], "5")
         self.assertEqual(texts("mean(2,5; 3,5) + 1", style=GERMAN)[0], "4")
-        self.assertIn("As a decimal number", [card["title"] for card in ask("1/4", GERMAN)])
+        self.assertIn("As a decimal number", [card.get("title") for card in ask("1/4", GERMAN)])
         self.assertEqual(texts("1/4", "As a decimal number", GERMAN), ["0,25"])
         self.assertEqual(texts("x + y = 5; x − y = 1", "Solution", GERMAN), ["x = 3,   y = 2"])
 
@@ -229,7 +264,7 @@ class Robust(unittest.TestCase):
             text = "".join(random.choice(pieces) for _ in range(random.randint(1, 12)))
             try:
                 for card in ask(text):
-                    self.assertTrue(card.keys() & {"graph", "space", "steps"} or card["title"] and card["text"].strip(), text)
+                    self.assertTrue(card.keys() & {"graph", "space", "steps", "answer", "used", "decimals"} or card["title"] and card["text"].strip(), text)
             except a.Problem as problem:
                 problem.what.format(**problem.facts)
             except Exception as problem:            # noqa: BLE001
@@ -248,7 +283,7 @@ class Helper(unittest.TestCase):
         said = self.run_it("1+1", "hello", "x² = 4")
         self.assertEqual(said[0], {"ready": True})
         self.assertEqual(said[1]["card"]["text"], "2")
-        self.assertIn("problem", said[3])
+        self.assertEqual(sum("problem" in one for one in said), 1)
         self.assertEqual(said[-1], {"done": True})
 
 
@@ -256,7 +291,7 @@ try:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PyQt6.QtCore import QLocale, Qt
     from PyQt6.QtTest import QTest
-    from PyQt6.QtWidgets import QApplication, QLabel, QPushButton
+    from PyQt6.QtWidgets import QAbstractButton, QApplication, QLabel, QPushButton
 except ImportError:
     QApplication = None
 
@@ -329,6 +364,39 @@ class Window(unittest.TestCase):
         self.assertEqual(card.show_way.text(), "Hide steps")
         card.show_way.click()
         self.assertFalse(card.way.isVisible())
+
+    def test_kept_values_stay(self):
+        page = self.open().page
+        self.assertTrue(page.kept.isHidden())
+        self.answer(page, "a := 5")
+        self.answer(page, "f(x) := x²/2.5")
+        self.assertEqual([key.text() for key in page.kept.findChildren(QAbstractButton) if key.isVisible()], ["a = 5", "f(x) = x²/2.5"])
+        self.answer(page, "f(a) + 1/4")
+        self.assertEqual(page.state.text(), "With f(x) = x²/2.5,   a = 5")
+        self.assertIn("10.25", self.answer(page, "f(a) + 1/4"))             # decimals were typed, so they're shown
+        self.assertIn("11.25", self.answer(page, "ans + 1"))
+        self.assertTrue(page.exact.isChecked() or page.decimal.isChecked())
+        self.answer(page, "1/3 + 1/4")
+        self.assertTrue(page.exact.isChecked())
+        page.window().close()
+        again = self.it["Calculator"]("algebra")
+        self.addCleanup(again.close)
+        kept = again.page.kept
+        self.assertEqual(kept.line("f"), "f(x) = x²/2.5")
+        actions = kept.menu("f").actions()
+        actions[0].trigger()
+        self.assertEqual((again.page.text.text(), again.page.text.cursorPosition()), ("f()", 2))
+        actions[1].trigger()
+        self.assertEqual(again.page.text.text(), "f(x) := x²/2.5")
+        actions[2].trigger()
+        self.assertEqual(list(kept.all), ["a"])
+        kept.forget()
+        self.assertTrue(kept.isHidden())
+        for wrong in ("[", "5", '{"a": 1}', '{"a": {"is": "1"}}'):
+            self.it["settings"]().setValue("kept", wrong)
+            other = self.it["Calculator"]("algebra")
+            self.assertEqual(other.page.kept.all, {})
+            other.close()
 
     def test_earlier_questions(self):
         page = self.open().page

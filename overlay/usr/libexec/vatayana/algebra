@@ -25,7 +25,7 @@ tell(ready=True)
 for line in sys.stdin:
     question = json.loads(line)
     try:
-        for card in algebra.answers(question["text"], algebra.sums.Style(*question["style"])):
+        for card in algebra.answers(question["text"], algebra.sums.Style(*question["style"]), question.get("kept")):
             tell(card=card)
         tell(done=True)
     except algebra.Problem as problem:

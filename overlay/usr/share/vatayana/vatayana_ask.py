@@ -2,9 +2,9 @@
 import json
 import re
 
-from PyQt6.QtCore import QProcess, QSize, Qt, QTimer
+from PyQt6.QtCore import QPoint, QProcess, QRect, QSize, Qt, QTimer
 from PyQt6.QtGui import QAction, QIcon, QPainter
-from PyQt6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
 
 import vatayana_calculator as sums
 from vatayana_formula import Formula
@@ -87,6 +87,114 @@ class Asked(Typed):
             QLineEdit.keyPressEvent(self, event)
         else:
             super().keyPressEvent(event)
+
+
+class Flow(QLayout):
+    """One after the other, and on in the next row where there's no room."""
+
+    def __init__(self):
+        super().__init__()
+        self.items = []
+        self.setContentsMargins(0, 0, 0, 0)
+
+    def addItem(self, item):
+        self.items.append(item)
+
+    def count(self):
+        return len(self.items)
+
+    def itemAt(self, at):
+        return self.items[at] if 0 <= at < len(self.items) else None
+
+    def takeAt(self, at):
+        return self.items.pop(at) if 0 <= at < len(self.items) else None
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, wide):
+        return self.place(wide, False)
+
+    def sizeHint(self):
+        return QSize(200, self.place(self.geometry().width() or 700, False))
+
+    def minimumSize(self):
+        return QSize(60, 0)
+
+    def setGeometry(self, box):
+        super().setGeometry(box)
+        self.place(box.width(), True)
+
+    def place(self, wide, really):
+        x = y = high = 0
+        for item in self.items:
+            size = item.sizeHint()
+            if x and x + size.width() > wide:
+                x, y = 0, y + high + 2
+            if really:
+                item.setGeometry(QRect(self.geometry().topLeft() + QPoint(x, y), QSize(min(size.width(), wide), size.height())))
+            x, high = x + size.width() + 4, max(high, size.height()) if x else size.height()
+        return y + high
+
+
+class Kept(QWidget):
+    """The values and functions that are kept, below the question. The answer before this one is kept too, as ans."""
+
+    def __init__(self, page):
+        super().__init__()
+        self.page, self.all, self.last = page, {}, None
+        try:
+            kept = json.loads(settings().value("kept") or "{}")
+            self.all = {name: {"of": [str(letter) for letter in one["of"]], "is": str(one["is"])} for name, one in kept.items()}
+        except (TypeError, ValueError, KeyError, AttributeError):
+            pass
+        self.setLayout(Flow())
+        self.setAccessibleName(_("Kept values"))
+        self.show_them()
+
+    def everything(self):
+        return self.all | ({"ans": {"of": [], "is": self.last}} if self.last else {})
+
+    def line(self, name):
+        one = self.all[name]
+        return name + (f"({', '.join(one['of'])})" if one["of"] else "") + " = " + one["is"]
+
+    def show_them(self):
+        while item := self.layout().takeAt(0):
+            item.widget().hide()
+            item.widget().deleteLater()
+        for name in self.all:
+            text = self.line(name)
+            key = Key(text if len(text) < 28 else text[:26] + "…", f"{_('Kept')}: {text}", "number", 10)
+            key.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+            key.setToolTip(text if len(text) < 300 else text[:300] + "…")
+            key.clicked.connect(lambda _on, name=name, key=key: self.menu(name).popup(key.mapToGlobal(key.rect().bottomLeft())))
+            self.layout().addWidget(key)
+            key.show()
+        self.setVisible(bool(self.all))
+        self.updateGeometry()
+
+    def menu(self, name):
+        menu, page = QMenu(self), self.page
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        menu.addAction(_("Put it in the question"), lambda: page.put(name + ("()" if self.all[name]["of"] else ""), 1 if self.all[name]["of"] else 0))
+        menu.addAction(_("Change it"), lambda: (page.text.setText(self.line(name).replace(" = ", " := ", 1)), page.text.setFocus()))
+        menu.addAction(_("Forget it"), lambda: self.forget(name))
+        if len(self.all) > 1:
+            menu.addAction(_("Forget everything kept"), self.forget)
+        return menu
+
+    def keep(self, one):
+        self.all[one["name"]] = {"of": one["of"], "is": one["is"]}
+        self.save()
+
+    def forget(self, name=None):
+        self.all = {other: one for other, one in self.all.items() if name is not None and other != name}
+        self.save()
+
+    def save(self):
+        settings().setValue("kept", json.dumps(self.all, ensure_ascii=False))
+        self.show_them()
 
 
 class Card(QFrame):
@@ -353,6 +461,7 @@ class Algebra(QWidget):
             self.sheets.append((grid, sheet))
         self.pads.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.near = settings().value("answers") == "decimal"
+        self.kept = Kept(self)
         self.forms = QWidget()                  # which kind of numbers the answers have
         line = QHBoxLayout(self.forms)
         line.setContentsMargins(0, 0, 0, 0)
@@ -388,6 +497,7 @@ class Algebra(QWidget):
         whole.setContentsMargins(10, 4, 10, 8)
         whole.setSpacing(6)
         whole.addLayout(top)
+        whole.addWidget(self.kept)
         whole.addLayout(groups)
         whole.addWidget(self.pads)
         whole.addWidget(self.state)
@@ -479,13 +589,14 @@ class Algebra(QWidget):
             self.start()
         self.empty()
         self.text.remember(text)
-        self.waiting, self.before = text, None
+        self.waiting, self.before, self.used = text, None, ""
+        self.look_near(settings().value("answers") == "decimal")
         self.say(_("Working it out…"))
         self.clock.start()
         if not self.worker:                     # it couldn't even start
             self.finish(_("The part for algebra isn't installed yet. It comes with the next update."))
             return
-        self.worker.write(json.dumps({"text": text, "style": list(self.style)}).encode() + b"\n")
+        self.worker.write(json.dumps({"text": text, "style": list(self.style), "kept": self.kept.everything()}).encode() + b"\n")
 
     def hear(self):
         *lines, self.said = (self.said + self.worker.readAllStandardOutput().data()).split(b"\n")
@@ -504,7 +615,7 @@ class Algebra(QWidget):
             elif "problem" in what:
                 self.finish(_(what["problem"]).format(**what["facts"]))
             elif what.get("done"):
-                self.finish()
+                self.finish(self.used)
 
     def too_long(self):
         self.stop()
@@ -523,10 +634,13 @@ class Algebra(QWidget):
 
     # What's shown
 
-    def turn(self, near):
+    def look_near(self, near):
         self.near = near
         self.exact.setChecked(not near)
         self.decimal.setChecked(near)
+
+    def turn(self, near):
+        self.look_near(near)
         settings().setValue("answers", "decimal" if near else "exact")
         for at in range(self.list.count()):
             if isinstance(card := self.list.itemAt(at).widget(), Card):
@@ -549,6 +663,17 @@ class Algebra(QWidget):
         self.empty()
 
     def show_card(self, card):
+        if "decimals" in card:                  # who types 2.5 wants to read 0.4
+            self.look_near(True)
+            return
+        if "used" in card:
+            self.used = _("With {values}").format(values=card["used"])
+            return
+        if "answer" in card:
+            self.kept.last = card["answer"]
+            return
+        if "keep" in card:
+            self.kept.keep(card["keep"])
         if "graph" in card:
             self.list.addWidget(self.drawing([card["graph"]] if isinstance(card["graph"], str) else card["graph"], card.get("view")))
             return

@@ -144,7 +144,7 @@ def all_words():
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
     for part in ("calculator", "keys", "ask", "graph", "graphing", "plot", "space", "spaceview", "steps"):              # the calculator's
         found += python_words(OVERLAY / f"usr/share/vatayana/vatayana_{part}.py")
-    found += [*algebra_words(OVERLAY / "usr/share/vatayana/vatayana_algebra.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_symbols.py")]
+    found += [*algebra_words(OVERLAY / "usr/share/vatayana/vatayana_algebra.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_symbols.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_kept.py")]
     found += symbol_words(OVERLAY / "usr/share/vatayana/vatayana_ask.py")
     found += python_words(OVERLAY / "usr/libexec/vatayana/algebra")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_settings.py")

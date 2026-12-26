@@ -14,6 +14,7 @@ import sympy as s
 
 import vatayana_calculator as sums
 import vatayana_graph as graph
+import vatayana_kept as keeping
 import vatayana_steps as steps
 import vatayana_symbols as more
 from vatayana_calculator import Problem, flat
@@ -26,7 +27,7 @@ LETTERS = [c for c in "abcdfghjklmnopqrstuvwxyz"]       # e and i are numbers
 GREEK = {"alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "eta": "η", "theta": "θ", "kappa": "κ", "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ",
          "rho": "ρ", "sigma": "σ", "tau": "τ", "phi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω"}
 SPECIAL = {"π": s.pi, "e": s.E, "i": s.I, "infinity": s.oo}
-STANDINS = "אבגדהוזחטיכלמנסעפצקרשת" + "".join(map(chr, range(0x3041, 0x3091)))      # one letter each for a matrix, y′ and so on, while the rest is read
+STANDINS = "אבגדהוזחטיכלמנסעפצקרשת" + "".join(map(chr, [*range(0x3041, 0x3091), *range(0x30a1, 0x30f1), *range(0x3105, 0x3125)]))      # one letter each for a matrix, y′ and so on, while the rest is read
 n = s.Symbol("n", integer=True)
 sys.set_int_max_str_digits(100000)
 LOGIC = re.compile(r"(?=.*(?:⊕|\b(?:not|and|or|xor)\b))(?:\s|[()¬∧∨⊕⇒⇔]|\b(?:not|and|or|xor|[a-z])\b)+", re.I)       # p and not q
@@ -178,8 +179,9 @@ def tidy(text):
 
 
 class Question:
-    def __init__(self, text, style=sums.Style()):
+    def __init__(self, text, style=sums.Style(), kept=None):
         self.style, self.known, self.real = style, {}, False
+        self.kept = keeping.Kept(self, kept or {}, {*sums.FUNCTIONS, *sums.SAME, *sums.CONSTANTS, *more.CALLS, "mod", "infinity", *LETTERS, *GREEK, *GREEK.values(), *SPECIAL})
         if len(text) > LONGEST:
             raise Problem("This is too long")
         text = tidy(text)
@@ -203,6 +205,47 @@ class Question:
         if not text:
             raise sums.unfinished()
         self.text = text
+
+        # A letter that something is worked out for isn't its kept value there: x in ∫ … dx, or in “for x from 1 to 5”.
+        self.kept.free |= {letter for letter, _count in self.by or ()} | {found[1] for found in re.finditer(
+            r"(?:\bd|\bfor\s+|\bto\s+(?=[a-z]\s*$)|respect to\s+|\bwrt\s+)([a-zα-ω])(?![a-zα-ω(])", text)} | {found[1] for found in re.finditer(
+            r"(?<![a-zα-ω])([a-zα-ω])\s*(?:->|→|(?:=|from\s)[^=,;]*(?:…|\.\.|\bto\b))|\bat\s+([a-zα-ω])\s*=", text) if found[1]} | {
+            found[1] for found in re.finditer(r"\bat\s+([a-zα-ω])\s*=", text)}
+        if self.kept.all:
+            self.leave_one(text)
+
+    def leave_one(self, text):
+        """x² = 4 is about x, also when x was kept as 5, if there's no other letter it could be about."""
+        if self.kind in ("all", "prime", "gcd", "lcm", "data", "det", "inverse", "rank", "transpose", "reduce", "eigen", "lu", "qr", "svd", "fit", "confidence", "ttest", "polar") and not re.search("[=<>≤≥≠]", text):
+            return
+        there = []
+        for run in re.findall(rf"[{keeping.LETTER}]+(?:_?[0-9]+|[₀-₉]+)?", text):
+            if run in self.kept.all:
+                there += [run] if not self.kept.all[run]["of"] else self.kept.all[run]["of"]
+            elif run.lower() not in self.kept.known or len(run) == 1:
+                there += list(run)
+        single = {name for name in there if len(name) == 1 and name.islower() and name not in "ei"}
+        if single and all(name in self.kept.all and name not in self.kept.free for name in single):
+            self.kept.free.add(min(single, key=lambda name: ("xyztnuvw".find(name) % 99, name)))
+
+    def neat(self, text):
+        return tidy(text)
+
+    def cut(self, text):
+        return cut(text, self.style)
+
+    @staticmethod
+    def bracket(text, at):
+        """What's in the bracket there, and where it ends. None if there's none."""
+        start = re.compile(r"\s*\(").match(text, at)
+        if not start:
+            return None
+        deep = 0
+        for end in range(start.end() - 1, len(text)):
+            deep += (text[end] in "([{") - (text[end] in ")]}")
+            if not deep:
+                return text[start.end():end], end + 1
+        return text[start.end():], len(text)
 
     def goes_on(self, word, rest):
         """det(…) + 1 is a sum with det in it. Only det(…) alone asks for everything about it. And lu = 2 is about l and u."""
@@ -275,7 +318,8 @@ class Question:
 
     def read(self, text):
         try:
-            text = self.calls(self.matrices(text))
+            numbered = [letter for letter in "abcdfghjklmnopqrstuvwxyz" if len({*re.findall(rf"(?<![a-zA-Z]){letter}([0-9]+)", self.text)} - {""}) > 1]       # x1 + x2
+            text = self.calls(self.matrices(self.kept.swap(text, numbered)))
             tree = Reader(text, self.style, [key for key in self.known if key in STANDINS]).tree()
             return build(tree, self.known | {"real": self.real or None})
         except (TypeError, ValueError, AttributeError, NotImplementedError, s.ShapeError, s.matrices.exceptions.MatrixError):
@@ -297,7 +341,9 @@ class Question:
     def symbol(self, text):
         text = text.strip().lower()
         text = GREEK.get(text, text)
-        if text not in LETTERS and text not in GREEK.values():
+        if found := re.fullmatch(r"([a-zα-ω])_?([0-9]+|[₀-₉]+)", text):
+            text = found[1] + found[2].translate(keeping.BELOW)
+        elif text not in LETTERS and text not in GREEK.values():
             raise Problem("The calculator doesn't know “{text}”", text=text or " ")
         return s.Symbol(text, real=self.real or None)
 
@@ -404,6 +450,8 @@ class Shape:
         return row("−", made) if e < 0 else made
 
     def do_Symbol(self, e):
+        if re.fullmatch(r"[a-zα-ωA-ZΑ-Ω][₀-₉]+", e.name):
+            return row(["letter", e.name[0]], e.name[1:])
         if re.fullmatch(r"C\d", e.name):          # any number, in the answer to a differential equation
             return row(["letter", "C"], "₀₁₂₃₄₅₆₇₈₉"[int(e.name[1])])
         return ["letter", e.name]
@@ -628,10 +676,27 @@ def with_bars(area, e, x):
 
 
 class Work:
-    def __init__(self, text, style=sums.Style()):
-        self.q, self.shape, self.graph, self.view, self.rules, self.ways, self.values_ = Question(text, style), Shape(style, both=True), None, None, [], [], []
+    def __init__(self, text, style=sums.Style(), kept=None):
+        self.q, self.shape, self.graph, self.view, self.rules, self.ways, self.values_ = Question(text, style, kept), Shape(style, both=True), None, None, [], [], []
 
-        self.exact = Shape(style)
+        self.exact, self.last = Shape(style), None
+
+    def typed(self, e):
+        return self.shape(e) if self.has_decimals() else self.exact(e)
+
+    def has_decimals(self):
+        """Whoever types 2.5 wants to read 0.4, not 2/5."""
+        typed = [self.q.text, *(self.q.kept.all[name]["is"] for name in self.q.kept.used if name != "ans")]
+        return any(re.search(rf"\d{re.escape(self.q.style.point)}\d", text) for text in typed)
+
+    def answer(self):
+        """The answer as it can be typed again, for “ans” in the next question."""
+        for form in (self.last, nearly(self.last, 15)):
+            text = flat(self.exact(form))
+            again = limited(lambda: Question("0", self.q.style).read(tidy(text)), 2)              # noqa: B023
+            if again is not None and limited(lambda: again == form or (again - form).is_zero_matrix if getattr(form, "is_Matrix", False) else abs(s.N((again - form).subs({v: s.Rational(7, 5) for v in form.free_symbols | again.free_symbols}))) < 1e-9, 2):     # noqa: B023
+                return text
+        return None
 
     def way(self, title, work, *facts):
         """How to get to the card with this title, for whoever wants to know."""
@@ -667,6 +732,7 @@ class Work:
     def result(self, title, e, **more):
         yield self.card(title, e, **more)
         if isinstance(e, s.Basic):
+            self.last = e if self.last is None else self.last
             yield from self.decimal(e)
 
     def cards(self):
@@ -723,11 +789,12 @@ class Work:
             parts = [simple(part) for part in parts]
             if not any(part.has(s.re, s.im, s.arg) for part in parts):
                 better = parts[0] + s.I * parts[1]
-        first = re.search(r"\d[.,]\d", self.q.text) and better.is_Rational          # who types 0.1 wants to read 0.3, not 3/10
+        first = self.has_decimals() and better.is_Rational          # who types 0.1 wants to read 0.3, not 3/10
         if first:
             yield from self.decimal(better, only=None)
         title = "As a fraction" if first and not better.is_Integer else "Result"
         yield self.card(title, self.exact(better) if first else better)
+        self.last = better
         if better.is_Rational and "[" not in self.q.text:
             self.way(title, lambda shape: steps.counting(shape, Reader(self.q.text, self.q.style).tree(), better))
         if better.is_Rational and not better.is_Integer:
@@ -786,7 +853,7 @@ class Work:
             if value is not None and not value.has(s.Limit, s.polygamma, s.Subs) and (text := flat(self.shape(value))) not in seen and len(text) < 600:
                 seen.add(text)
                 yield self.card(title, value)
-        yield self.card("You typed", self.exact(e))
+        yield self.card("You typed", self.typed(e))
         yield from new("Simplified", simple(e))
         parts = limited(lambda: s.factor(e), 3)
         for card in new("Factorised", parts):
@@ -866,7 +933,7 @@ class Work:
         wanted = [q.symbol(letter) for letter in letters]
         if unknown := [letter for letter in wanted if letter not in there]:
             raise Problem("There's no {letter} in it", letter=unknown[0].name)
-        yield self.card("You typed", row(*[part for at, rule in enumerate(rules) for part in ([",  "] if at else []) + [self.exact(rule)]]))
+        yield self.card("You typed", row(*[part for at, rule in enumerate(rules) for part in ([",  "] if at else []) + [self.typed(rule)]]))
         if any(not isinstance(rule, s.Eq) for rule in rules):
             yield from self.unequal(rules, there)
         elif len(rules) == 1:
@@ -892,6 +959,8 @@ class Work:
         if not some and not self.values_ and len(rule.free_symbols) == 1 and limited(lambda: steps.equation(self.exact, rule, x, []), 4):
             yield self.card(title, ["word", "There's no solution"])
         if (values := self.values_) is not None:
+            if len(values) == 1 and values[0] is not s.nan and title == "Solution":
+                self.last = values[0]
             self.way(title, steps.equation, rule, x, values)
             self.look_at(values)
 
@@ -1088,7 +1157,7 @@ class Work:
                 rules.append(q.statement(swap(part)))
         if len(rules) != 1:
             raise Problem("Write one equation at a time, with a comma between them")
-        yield self.card("You typed", self.exact(rules[0]))
+        yield self.card("You typed", self.typed(rules[0]))
         found = limited(lambda: s.dsolve(rules[0], y(x), ics=starts or None), 12)
         for answer in (found if isinstance(found, list) else [found] if found is not None else [])[:4]:
             yield self.card("Solution", answer, note=None if starts else "C₁ and C₂ can be any number")
@@ -1195,6 +1264,7 @@ class Work:
         if found is not None:
             better = simple(found)
             yield self.card("Derivative", self.equal(s.Derivative(e, (x, count)), better))
+            self.last = better
             self.way("Derivative", steps.derivative, e, x, count, better)
             if len(e.free_symbols) < 3:
                 self.graph = better
@@ -1225,6 +1295,7 @@ class Work:
                 raise Problem("This integral has no formula that could be found. Add “from 0 to 1” for a number.")
             better = with_bars(s.expand(found) if e.is_polynomial(x) else simple(found), e, x)
             yield self.card("Integral", self.equal(s.Integral(e, x), better, constant=True))
+            self.last = better
             self.way("Integral", steps.integral, e, x, None, better)
             if e.free_symbols == {x}:
                 self.graph = e
@@ -1235,6 +1306,7 @@ class Work:
         if found is not None and not found.has(s.Integral, s.nan):
             better = simple(found)
             yield self.card("Integral", self.equal(whole, better))
+            self.last = better
             if better in (s.oo, -s.oo):
                 return
             yield from self.decimal(better)
@@ -1267,6 +1339,7 @@ class Work:
                 yield self.card("Limit", ["word", "There's no limit: it keeps going up and down"])
             else:
                 yield self.card("Limit", self.equal(whole("+"), found))
+                self.last = found
                 yield from self.decimal(found)
                 self.way("Limit", steps.limit, e, x, to, way, found)
         elif way == "+-":
@@ -1318,6 +1391,7 @@ class Work:
         if found is not None and not found.has(s.Sum, s.Product):
             found = simple(found)
             yield self.card(title, self.equal(whole, found))
+            self.last = found
             yield from self.decimal(found)
         elif (near := limited(lambda: whole.evalf(12), 8)) is not None and near.is_Float:
             yield self.card(title, row(self.shape(whole), " ≈ ", self.shape(near)))
@@ -1634,6 +1708,7 @@ class Work:
         return e
 
     def matrix(self, e):
+        self.last = e
         yield self.card("Result", e)
         if e.rows == e.cols and e.rows > 1:
             found = limited(lambda: s.simplify(e.det()))
@@ -1657,6 +1732,7 @@ class Work:
 
     def backwards(self, e):
         if (found := limited(lambda: e.inv().applyfunc(s.simplify))) is not None:
+            self.last = found if self.last is None else self.last
             yield self.card("Inverse", found)
             self.way("Inverse", steps.rows, e.row_join(s.eye(e.rows)), found, e.rows)
 
@@ -1781,10 +1857,55 @@ def equations(work, style):
         yield {"space": lines} if len(letters) == 3 else {"graph": lines, "letter": "x"} | ({"view": work.view} if work.view else {})
 
 
-def answers(text, style=sums.Style()):
+def keep(text, style, kept):
+    """a := 5 or f(x) := x²: a card with it, for the window to keep. None if the text says nothing like that."""
+    found = keeping.read(sums.plain(text).strip(), kept)
+    if not found:
+        return None
+    name, letters, what = found
+    if not what:
+        raise sums.unfinished()
+    if len(kept) >= keeping.MOST and name not in kept:
+        raise Problem("There's no room for more. Forget one first.")
+    work = Work("0", style, kept)
+    work.q.text = what
+    if letters and re.search(rf"(?<![{keeping.LETTER}]){name}'*\s*\(", what):
+        raise Problem("These use each other in a circle: {names}", names=name)
+    if name in kept and re.search(rf"(?<![{keeping.LETTER}]){re.escape(name)}(?![{keeping.LETTER}0-9₀-₉_])", what):          # a := a + 1 counts on from the old value
+        if letters or kept[name]["of"]:
+            raise Problem("These use each other in a circle: {names}", names=name)
+        what = flat(work.exact(simple(work.q.kept.body(what, {}))))
+    value = work.q.kept.body(what, {}, letters)
+    one = {"of": letters, "is": what}
+    Question("0", style, {**kept, name: one}).read(name)                # says so if they'd go round in a circle
+    number = re.fullmatch(r"[−-]?[\d.,]+", what)
+    here = row(work.exact(s.Symbol(name)) if len(neat := keeping.neat(name)) == 1 or neat[-1] in "₀₁₂₃₄₅₆₇₈₉" and len(re.sub("[₀-₉]", "", neat)) == 1 else ["name", name], ["paren", work.exact([s.Symbol(letter) for letter in letters])] if letters else "")
+    card = work.card("Kept", row(here, " = ", what.replace("-", "−") if number else work.exact(value) if letters else work.shape(simple(value))))
+    return card | {"keep": {"name": name} | one}, number or getattr(value, "is_Matrix", False)
+
+
+def answers(text, style=sums.Style(), kept=None):
     """Cards for the window, then what can be drawn, if anything: a formula with x in it."""
-    work = Work(text, style)
-    yield from work.cards()
+    kept = keeping.good(kept or {})
+    if made := keep(text, style, kept):
+        card, enough = made
+        yield card
+        if enough:
+            return
+        kept[card["keep"]["name"]] = {"of": card["keep"]["of"], "is": card["keep"]["is"]}
+        text = card["keep"]["is"]
+        kept = {name: one for name, one in kept.items() if name not in card["keep"]["of"]}
+    work = Work(text, style, kept)
+    said = False
+    for card in work.cards():
+        if not said and (said := work.has_decimals()):
+            yield {"decimals": True}
+        if not (made and card["title"] == "You typed"):
+            yield card
+    if work.q.kept.used:
+        yield {"used": work.q.kept.said()}
+    if work.last is not None and (said := work.answer()):
+        yield {"answer": said}
     done = set()
     for title, way in work.ways:
         if title not in done and (found := limited(way, 5)):
