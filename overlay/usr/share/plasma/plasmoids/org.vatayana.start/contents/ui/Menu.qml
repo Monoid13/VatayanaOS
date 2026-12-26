@@ -1,5 +1,5 @@
 /* The Start menu: search, the pinned apps with all others right below, and you and the power button at the bottom.
-   Recent files are on a page of their own. */
+   All apps without the pinned ones, and recent files, are on pages of their own. */
 import QtQuick
 import QtQuick.Window
 import QtQuick.Layouts
@@ -19,6 +19,7 @@ PlasmaCore.Dialog {
     property Item button
     property bool justClosed: false
     property bool showRecent: false
+    property bool showAll: false        // only the apps from A to Z, without the pinned ones
     property bool ready: false          // all the apps' pictures are made once and stay, a moment after signing in
     readonly property bool searching: search.text.trim() !== ""
     readonly property int gap: 12
@@ -28,12 +29,17 @@ PlasmaCore.Dialog {
     flags: Qt.WindowStaysOnTopHint
     hideOnWindowDeactivate: true
 
-    function open() {
-        ready = true;
-        showRecent = false;
-        search.text = "";
+    function turnTo(page) {             // "all", "recent", or nothing for the first one
+        showAll = page === "all";
+        showRecent = page === "recent";
         home.at = files.at = -1;
         home.contentY = 0;
+        search.forceActiveFocus();
+    }
+    function open() {
+        ready = true;
+        search.text = "";
+        turnTo("");
         source.recent.refresh();
         // In the middle above a middle button, at the edge above an edge button; below a bar at the top.
         const screen = Plasmoid.containment.screenGeometry;
@@ -84,7 +90,7 @@ PlasmaCore.Dialog {
 
         LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
-        Keys.onEscapePressed: menu.searching ? search.text = "" : menu.showRecent ? menu.showRecent = false : menu.close()
+        Keys.onEscapePressed: menu.searching ? search.text = "" : menu.showRecent || menu.showAll ? menu.turnTo("") : menu.close()
 
         //-- Search ------------------------------------------------------------------------------------
         Rectangle {
@@ -155,9 +161,10 @@ PlasmaCore.Dialog {
             contentHeight: page.height
 
             property int at: -1             // the app the arrow keys are on
-            readonly property Tile currentItem: at < 0 ? null : at < pinned.count ? pinned.itemAt(at) : all.itemAt(at - pinned.count)
+            readonly property int above: menu.showAll ? 0 : pinned.count        // how many pinned ones come first
+            readonly property Tile currentItem: at < 0 ? null : at < above ? pinned.itemAt(at) : all.itemAt(at - above)
             function move(way) {
-                at = Steps.step(at, way, pinned.count, all.count, body.columns);
+                at = Steps.step(at, way, above, all.count, body.columns);
                 if (at < body.columns) { contentY = 0; return; }
                 const top = currentItem.mapToItem(page, 0, 0).y;
                 contentY = Math.max(Math.min(contentY, top - 36), top + currentItem.height - height);
@@ -170,27 +177,36 @@ PlasmaCore.Dialog {
                 spacing: 4
                 Item {
                     width: parent.width; height: 28
-                    Title { anchors.left: parent.left; text: i18nd("vatayana", "Pinned") }
-                    Pill {
+                    Title { anchors.left: parent.left; text: menu.showAll ? i18nd("vatayana", "All apps") : i18nd("vatayana", "Pinned") }
+                    Row {
                         anchors { right: parent.right; rightMargin: 8 }
-                        text: i18nd("vatayana", "Recent files") + "  ›"
-                        onClicked: { menu.showRecent = true; search.forceActiveFocus(); }
+                        spacing: 8
+                        Pill {
+                            text: menu.showAll ? "‹  " + i18nd("vatayana", "Back") : i18nd("vatayana", "All apps") + "  ›"
+                            onClicked: menu.turnTo(menu.showAll ? "" : "all")
+                        }
+                        Pill {
+                            visible: !menu.showAll
+                            text: i18nd("vatayana", "Recent files") + "  ›"
+                            onClicked: menu.turnTo("recent")
+                        }
                     }
                 }
                 Tiles {
                     id: pinned
+                    visible: !menu.showAll
                     columns: body.columns
                     apps: menu.source.apps.favoritesModel
                     chosen: home.at
                     onOpened: row => menu.run(apps, row)
                     onMenuWanted: (tile, row, entry) => options.show(tile, apps, row, entry, true)
                 }
-                Title { width: parent.width; height: 36; horizontalAlignment: Text.AlignLeft; text: i18nd("vatayana", "All apps") }
+                Title { visible: !menu.showAll; width: parent.width; height: 36; horizontalAlignment: Text.AlignLeft; text: i18nd("vatayana", "All apps") }
                 Tiles {
                     id: all
                     columns: body.columns
                     apps: menu.ready ? menu.source.all : null
-                    chosen: home.at - pinned.count
+                    chosen: home.at - home.above
                     onOpened: row => menu.run(apps, row)
                     onMenuWanted: (tile, row, entry) => options.show(tile, apps, row, entry, true)
                 }
@@ -213,7 +229,7 @@ PlasmaCore.Dialog {
             Pill {
                 anchors { right: parent.right; rightMargin: 8 }
                 text: "‹  " + i18nd("vatayana", "Back")
-                onClicked: { menu.showRecent = false; search.forceActiveFocus(); }
+                onClicked: menu.turnTo("")
             }
             PC3.Label {
                 anchors { top: parent.top; topMargin: 42; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }

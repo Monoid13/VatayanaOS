@@ -174,7 +174,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 ## Der Desktop
 
-- **Startmenü:** Drücken Sie die Windows-Taste. Es zeigt Ihre angehefteten Apps und gleich darunter alle anderen von A bis Z. Tippen Sie, um Apps, Einstellungen und Dateien zu suchen. Die zuletzt geöffneten Dateien sind hinter **Letzte Dateien**.
+- **Startmenü:** Drücken Sie die Windows-Taste. Es zeigt Ihre angehefteten Apps und gleich darunter alle anderen von A bis Z. **Alle Apps** zeigt nur die ganze Liste. Tippen Sie, um Apps, Einstellungen und Dateien zu suchen. Die zuletzt geöffneten Dateien sind hinter **Letzte Dateien**.
 - **Eine App anheften:** Klicken Sie sie im Startmenü mit der rechten Maustaste an.
 - **Rechtsklick auf Start** zeigt Task-Manager, Einstellungen, Dateien und ein paar weitere.
 - **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts. Auf der freien Seite erscheinen dann Ihre anderen Fenster: Klicken Sie eines an, um es dort zu platzieren.

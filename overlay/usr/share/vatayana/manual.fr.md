@@ -174,7 +174,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 
 ## Le bureau
 
-- **Menu Démarrer :** appuyez sur la touche Windows. Il montre vos applis épinglées et, juste en dessous, toutes les autres de A à Z. Tapez pour chercher des applis, des réglages et des fichiers. Les derniers fichiers ouverts sont derrière **Fichiers récents**.
+- **Menu Démarrer :** appuyez sur la touche Windows. Il montre vos applis épinglées et, juste en dessous, toutes les autres de A à Z. **Toutes les applis** ne montre que la liste complète. Tapez pour chercher des applis, des réglages et des fichiers. Les derniers fichiers ouverts sont derrière **Fichiers récents**.
 - **Épingler une appli :** cliquez dessus avec le bouton droit dans le menu Démarrer.
 - **Clic droit sur Démarrer** pour le Gestionnaire des tâches, Paramètres, Fichiers et quelques autres.
 - **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite. Le côté libre affiche alors vos autres fenêtres : cliquez sur l'une d'elles pour l'y placer.

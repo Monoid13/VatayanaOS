@@ -174,7 +174,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 
 ## El escritorio
 
-- **Menú Inicio:** pulsa la tecla Windows. Muestra tus aplicaciones ancladas y, justo debajo, todas las demás de la A a la Z. Escribe para buscar aplicaciones, ajustes y archivos. Los últimos archivos que has abierto están en **Archivos recientes**.
+- **Menú Inicio:** pulsa la tecla Windows. Muestra tus aplicaciones ancladas y, justo debajo, todas las demás de la A a la Z. **Todas las aplicaciones** muestra solo la lista completa. Escribe para buscar aplicaciones, ajustes y archivos. Los últimos archivos que has abierto están en **Archivos recientes**.
 - **Anclar una aplicación:** haz clic derecho sobre ella en el menú Inicio.
 - **Clic derecho en Inicio** para el Administrador de tareas, Configuración, Archivos y algunas más.
 - **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha. En el lado libre aparecen tus otras ventanas: haz clic en una para ponerla ahí.

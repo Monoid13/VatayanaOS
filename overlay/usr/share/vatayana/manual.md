@@ -174,7 +174,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 
 ## The desktop
 
-- **Start menu:** press the Windows key. It shows your pinned apps, and right below them all others from A to Z. Type to search for apps, settings and files. The files you opened last are behind **Recent files**.
+- **Start menu:** press the Windows key. It shows your pinned apps, and right below them all others from A to Z. **All apps** shows only the full list. Type to search for apps, settings and files. The files you opened last are behind **Recent files**.
 - **Pin an app:** right-click it in the Start menu.
 - **Right-click Start** for Task Manager, Settings, Files and a few more.
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right. The free side then shows your other windows: click one to put it there.
