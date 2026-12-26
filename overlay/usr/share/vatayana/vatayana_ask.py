@@ -2,7 +2,7 @@
 import json
 import re
 
-from PyQt6.QtCore import QPoint, QProcess, QRect, QSize, Qt, QTimer
+from PyQt6.QtCore import QDate, QLocale, QPoint, QProcess, QRect, QSize, Qt, QTimer
 from PyQt6.QtGui import QAction, QIcon, QPainter
 from PyQt6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
 
@@ -195,6 +195,13 @@ class Kept(QWidget):
     def save(self):
         settings().setValue("kept", json.dumps(self.all, ensure_ascii=False))
         self.show_them()
+
+
+def dated(box):
+    """Days as this language writes them, such as Saturday, 4 July 2026."""
+    if isinstance(box, list) and box[:1] == ["day"]:
+        return QLocale().toString(QDate.fromString(box[1], Qt.DateFormat.ISODate), QLocale.FormatType.LongFormat)
+    return [dated(part) for part in box] if isinstance(box, list) else box
 
 
 class Card(QFrame):
@@ -693,6 +700,8 @@ class Algebra(QWidget):
         self.ask()
 
     def show_card(self, card):
+        if "box" in card:
+            card["box"] = dated(card["box"])
         if "meant" in card:
             self.show_meant(card["meant"])
             return
@@ -708,7 +717,7 @@ class Algebra(QWidget):
         if "keep" in card:
             self.kept.keep(card["keep"])
         if "graph" in card:
-            self.list.addWidget(self.drawing([card["graph"]] if isinstance(card["graph"], str) else card["graph"], card.get("view")))
+            self.list.addWidget(self.drawing([card["graph"]] if isinstance(card["graph"], str) else card["graph"], card.get("view"), card.get("joined", False)))
             return
         if "steps" in card:
             for at in range(self.list.count() - 1, -1, -1):
@@ -727,11 +736,11 @@ class Algebra(QWidget):
             self.forms.show()
         self.before = card["title"]
 
-    def drawing(self, texts, view=None):
+    def drawing(self, texts, view=None, joined=False):
         whole = QWidget()
         column = QVBoxLayout(whole)
         column.setContentsMargins(0, 0, 0, 0)
-        page = Drawn(self.style, texts)
+        page = Drawn(self.style, texts, joined)
         plot = page.plot = Plot(page)
         plot.setFixedHeight(260)
         more = QPushButton(_("Open in Graphing"))

@@ -361,6 +361,10 @@ def best(e, typed, dims):
         if value.free_symbols and same(value, e) and value not in (KELVIN, r(5, 9) * KELVIN):
             return named(text), value
     base = of(dims)
+    lengths = {named(text): value for _names, value, text in typed if value.free_symbols and sizes(value) == {METRE: 1}}
+    if len(lengths) == 1 and dims in ({METRE: 2}, {METRE: 3}):                  # 5 cm × 3 cm is 15 cm²
+        ((name, value),) = lengths.items()
+        return name + ("²" if dims[METRE] == 2 else "³"), value ** dims[METRE]
     for sign, value in DERIVED:
         if sizes(value) == dims:
             size = s.N(s.Abs(amount(e, value)))
@@ -534,13 +538,12 @@ class Units:
         plain = size.free_symbols or not (size.is_Rational or q.rounded or self.has_decimals() or q.named) and s.count_ops(size) < 9
         box = self.shape(size) if plain else number(size, self)
         said = named(name) if isinstance(name, str) else name
-        yield self.card(title, ["row", *start, box, " ", said])
+        more = ["  ≈ ", number(size, self), " ", said] if plain and not size.free_symbols else []
+        yield self.card(title, ["row", *start, box, " ", said, *more])
         self.last_text = f"({flat(self.exact(size) if plain else number(size, self, 15))} {flat(said)})" if not size.free_symbols else None
         if size.free_symbols:
             return
         others = []
-        if plain:
-            others.append(["row", "≈ ", number(size, self), " ", said])
         if dims == {SECOND: 1} and (spelled := clock(e, self.exact)):
             others.append(spelled)
         for other in OTHER.get(of(dims), ()):
