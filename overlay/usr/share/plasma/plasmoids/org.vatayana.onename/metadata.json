@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Category": "Windows and Tasks",
+        "Icon": "vatayana-start",
+        "Id": "org.vatayana.onename",
+        "License": "GPL",
+        "Name": "Only the window's title in previews"
+    },
+    "NoDisplay": true,
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

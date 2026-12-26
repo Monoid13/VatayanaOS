@@ -125,6 +125,7 @@ PlasmoidItem {
                 source: "vatayana-start"
             }
         }
+        OneName { }     // the taskbar's previews: only the window's own title
         Menu {
             id: menu
             source: everything

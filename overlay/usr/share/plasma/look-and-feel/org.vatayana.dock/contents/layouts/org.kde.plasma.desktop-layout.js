@@ -42,6 +42,7 @@ var apps = dock.addWidget("org.kde.plasma.icontasks");
 apps.currentConfigGroup = ["General"];
 apps.writeConfig("launchers", pinnedToBar);
 apps.writeConfig("groupedTaskVisualization", 1);       // an app with several windows shows them all, to choose one
+dock.addWidget("org.vatayana.onename");                 // previews with only the window's own title
 
 // The desktop: the sea under a golden sky, and icons you can double-click.
 var desktops = desktopsForActivity(currentActivity());
