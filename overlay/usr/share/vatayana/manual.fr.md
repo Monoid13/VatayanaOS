@@ -286,7 +286,7 @@ Un ordinateur chiffré demande un **mot de passe du disque** à chaque démarrag
 
 | Problème | Essayez ceci |
 |---|---|
-| **Internet ne marche pas** | Ouvrez **Réseau**. Il dit ce qui ne va pas et comment le réparer. |
+| **Internet ne marche pas** | Ouvrez **Réseau**. Il dit ce qui ne va pas et comment le réparer. Pour savoir ce qui le ralentit, ouvrez-y **Mesurer la connexion**. **Partager ce Wi-Fi** montre son mot de passe et un code pour l'appareil photo d'un téléphone. |
 | **Une appli est bloquée** | Appuyez sur Ctrl+Maj+Échap, cliquez sur l'appli, puis sur **Fermer une application**. |
 | **Le bureau ou la barre des tâches a disparu** | Attendez une minute. Si rien ne revient, appuyez sur Ctrl+Alt+Suppr, déconnectez-vous et reconnectez-vous. S'il manque toujours quelque chose, appuyez sur Windows+R, ouvrez **Bienvenue dans Vatayana**, choisissez **Apparence** et cliquez sur votre disposition. Cela crée une nouvelle barre des tâches. |
 | **Tout est figé** | Attendez une minute. Maintenez ensuite le bouton d'alimentation pendant dix secondes, et rallumez. Ce que vous aviez enregistré est toujours là. |

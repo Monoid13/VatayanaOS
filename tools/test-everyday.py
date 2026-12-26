@@ -1,16 +1,21 @@
 """Run with python3 tools/test-everyday.py. Plain app names, what a Windows installer leads to, the password boxes,
 sign-in pages of public Wi-Fi, reading text off the screen, a forgotten password, shortcuts, swipes and USB drives."""
 import contextlib
+import ctypes
+import http.server
+import importlib.util
 import json
 import os
 import re
 import shutil
 import socket
 import ssl
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import types
 import unittest
 import xml.etree.ElementTree as ET
@@ -314,6 +319,36 @@ class PublicWifi(unittest.TestCase):
         for numbers in ("", "other"):
             self.assertIn("can't reach the internet", self.diagnose("full", "", numbers)[1])
 
+    def test_step_by_step(self):
+        """The first part that doesn't work is found, also when the router itself has gone or a VPN is in the way."""
+        def look(neighbour, vpn="", numbers=""):
+            steps = {}
+
+            def ask(*command, **_):
+                return {"ip": f"192.168.1.1 {neighbour}", "ping": ""}.get(command[0], f"802-3-ethernet:Cable\n{vpn}" if "TYPE,NAME" in command else "limited" if command[-1] == "check" else "enabled")
+            with patch.multiple(self.app, ask=ask, opens_a_site=lambda: "", answers=lambda *_: numbers,
+                                connections=lambda: [("Wi-Fi", "wlan0", {"address": "192.168.1.5", "router": "192.168.1.1"})]):
+                return self.app.diagnose(steps.__setitem__)[1], steps
+        self.assertEqual(look("lladdr 02:00:00:00:00:01 REACHABLE"), ("This computer reaches your network, but the network can't reach the internet.", {0: True, 1: True, 2: False}))
+        for gone in ("FAILED", "INCOMPLETE"):
+            self.assertEqual(look(gone), ("The router doesn't answer.", {0: True, 1: False}))
+        self.assertEqual(look("STALE", "wireguard:Work: Berlin")[0], "A VPN is switched on, and nothing comes through it.")
+        self.assertEqual(look("STALE", "wireguard:Work", "real"), ("The internet works, but looking up website names doesn't.", {0: True, 1: True, 2: True, 3: False}))
+
+    def test_what_kind_of_wifi(self):
+        said = " :90:2412 MHz:130 Mbit/s:WPA2\n*:58:5955 MHz:1201 Mbit/s:WPA3\n"
+        with patch.object(self.app, "ask", lambda *_, **_m: said):
+            self.assertEqual(self.app.about_wifi("wlan0"), (58, "58 % · 6 GHz · 1201 Mbit/s · WPA3"))
+        with patch.object(self.app, "ask", lambda *_, **_m: "*::::"):
+            self.assertIsNone(self.app.about_wifi("wlan0"))
+
+    def test_news_from_the_system(self):
+        def news(*kinds):
+            return b"".join(struct.pack("=IHHII", 18, kind, 0, 0, 0) + b"ab" + bytes(2) for kind in kinds)
+        self.assertEqual(self.app.message_kinds(news(16, 20, 24)), {16, 20, 24})
+        self.assertEqual(self.app.message_kinds(news(16)[:9] + b"x"), set())
+        self.assertEqual(self.app.message_kinds(bytes(40)), {0})        # a length of nothing doesn't go on for ever
+
     def test_the_page_is_not_https(self):
         """Or the network couldn't put its own page in its place."""
         self.assertEqual(self.app.SIGN_IN, "http://connectivity-check.ubuntu.com/")
@@ -394,6 +429,103 @@ class PublicWifi(unittest.TestCase):
         text = (OVERLAY / "etc/xdg/networkmanagement.notifyrc").read_text()
         self.assertIn("[Event/LimitedConnectivity]\nAction=None\n", text)
         self.assertNotIn("[Event/CaptivePortal]", text)
+
+
+@unittest.skipUnless(importlib.util.find_spec("PyQt6"), "needs PyQt6")
+class Measuring(unittest.TestCase):
+    """Network's page for measuring, and the code for phones."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(OVERLAY / "usr/share/vatayana"))
+        try:
+            import vatayana_measure
+        finally:
+            sys.path.pop(0)
+        cls.it = vatayana_measure
+
+    def test_what_ping_says(self):
+        some = "64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=12.3 ms\n64 bytes from 1.1.1.1: icmp_seq=3 ttl=57 time=0.941 ms\n\n3 packets transmitted, 2 received, 33.3% packet loss, time 402ms\n"
+        self.assertEqual(self.it.replies(some), (12.3, 3, 1))
+        self.assertEqual(self.it.replies("3 packets transmitted, 0 received, 100% packet loss, time 402ms"), (None, 3, 3))
+        self.assertEqual(self.it.replies("ping: connect: Network is unreachable"), (None, 0, 0))
+        self.assertEqual([self.it.percent(x) for x in (-30, -50, -75, -100, -110)], [100, 100, 50, 0, 0])
+
+    def test_where_the_slow_part_is(self):
+        good, slow, lost, none = [(3, 3, 0)] * 8, [(180, 3, 0)] * 8, [(3, 3, 0)] * 5 + [(4, 3, 2)] * 3, [(None, 3, 3)] * 8
+        for signal, router, internet, wifi, said in (
+                ([80], good, good, True, "answers quickly"), ([80], none, good, True, "answers quickly"), ([80], good, [(70, 3, 0)] * 8, True, "Only fast games"),
+                ([25], good, good, True, "weak here"), ([25], lost, slow, True, "weak here"), ([80], lost, lost, True, "The Wi-Fi is the slow part"),
+                ([], slow, slow, False, "The way to the router"), ([80], good, slow, True, "Your own network is fine"), ([], good, lost, False, "Your own network is fine"),
+                ([80], none, slow, True, "next to the router"), ([], [], slow, False, "Restart the router"), ([80], good, none, True, "Nothing comes back")):
+            self.assertIn(said, self.it.verdict(signal, router, internet, wifi))
+
+    @contextlib.contextmanager
+    def server(self, size, code=200):
+        """Sends that many bytes, 50 kB every hundredth of a second to each who asks."""
+        class Answer(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(code)
+                self.send_header("Content-Length", str(size))
+                self.end_headers()
+                with contextlib.suppress(OSError):
+                    for _part in range(size // 50_000):
+                        self.wfile.write(bytes(50_000))
+                        time.sleep(.01)
+
+            def log_message(self, *_):
+                pass
+        there = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+        there.daemon_threads = True
+        threading.Thread(target=there.serve_forever, daemon=True).start()
+        with patch.dict(os.environ, {"no_proxy": "127.0.0.1"}):
+            yield f"http://127.0.0.1:{there.server_port}/"
+        there.shutdown()
+        there.server_close()
+
+    def test_how_fast(self):
+        with self.server(1_000_000) as address, patch.object(self.it, "ALONG", 2.5):      # it's asked for again and again
+            bits = self.it.Speed(address).measure()
+            self.assertTrue(80e6 < bits < 165e6, bits)              # four times 5 MB in a second, less what the pauses really take
+            with patch.object(self.it, "MOST", 3_000_000):
+                few = self.it.Speed(address)
+                self.assertTrue(few.measure())
+                self.assertLess(few.got, 6_000_000)
+            stopped = self.it.Speed(address)
+            threading.Timer(.4, setattr, (stopped, "stopped", True)).start()
+            began = time.monotonic()
+            self.assertIsNone(stopped.measure())
+            self.assertLess(time.monotonic() - began, 1.5)
+        with self.server(9, 404) as address:
+            self.assertIsNone(self.it.Speed(address).measure())
+        self.assertIsNone(self.it.Speed("http://127.0.0.1:9/").measure())
+
+    def test_the_code_can_be_read(self):
+        """With odd names and passwords, by another program than the one that made it."""
+        from PyQt6.QtGui import QGuiApplication, QImage
+        try:
+            reader = ctypes.CDLL("libZXing.so.3")
+            ctypes.CDLL("libqrencode.so.4")
+        except OSError as missing:
+            self.skipTest(str(missing))
+        self.app = QGuiApplication.instance() or QGuiApplication(["test", "-platform", "offscreen"])
+        for name in ("ZXing_ImageView_new", "ZXing_ReadBarcodes", "ZXing_Barcodes_at"):
+            getattr(reader, name).restype = ctypes.c_void_p
+        reader.ZXing_ImageView_new.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 5
+        reader.ZXing_ReadBarcodes.argtypes = [ctypes.c_void_p] * 2
+        reader.ZXing_Barcodes_at.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        reader.ZXing_Barcode_text.argtypes, reader.ZXing_Barcode_text.restype = [ctypes.c_void_p], ctypes.c_char_p
+        for name, password in (("Home", "correct horse"), ('Bo; "5G"', 'a\\b:c;d,"'), ("Größe 客厅", "ü" * 31), ("Café", "")):
+            text = self.it.for_phones(name, "wpa-psk", password)
+            picture = self.it.code(text).toImage().convertToFormat(QImage.Format.Format_Grayscale8)
+            bits = picture.constBits()
+            bits.setsize(picture.sizeInBytes())
+            data = bytes(bits)
+            view = reader.ZXing_ImageView_new(data, picture.width(), picture.height(), 0x01000000, picture.bytesPerLine(), 1)
+            found = reader.ZXing_ReadBarcodes(view, None)
+            self.assertEqual(reader.ZXing_Barcode_text(reader.ZXing_Barcodes_at(found, 0)).decode(), text)
+        self.assertEqual(self.it.for_phones('B;o', "wpa-psk", "x:y"), r"WIFI:T:WPA;S:B\;o;P:x\:y;;")
+        self.assertEqual(self.it.for_phones("Café", "", ""), "WIFI:T:nopass;S:Café;;")
 
 
 class SharedPython(unittest.TestCase):

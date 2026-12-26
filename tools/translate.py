@@ -18,7 +18,7 @@ from xml.sax.saxutils import escape, unescape
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
 APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email", "graphics"]
-CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said", "chain"}
+CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said", "chain", "begin"}
 TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE", "ABOUT", "TOOLS", "COLOURS", "LINES", "WIDTHS", "FITS", "KEYS_", "KEYS_SPACE", "KNOWN"}
 RETURNS = {"checks", "diagnose", "connections", "in_words"}
 
@@ -143,6 +143,7 @@ def all_words():
         found += python_words(OVERLAY / f"usr/bin/vatayana-{app}")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_versions.py")
+    found += python_words(OVERLAY / "usr/share/vatayana/vatayana_measure.py")
     for part in ("calculator", "keys", "ask", "graph", "graphing", "plot", "space", "spaceview", "steps"):              # the calculator's
         found += python_words(OVERLAY / f"usr/share/vatayana/vatayana_{part}.py")
     found += [*algebra_words(OVERLAY / "usr/share/vatayana/vatayana_algebra.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_symbols.py")]

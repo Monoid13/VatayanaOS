@@ -286,7 +286,7 @@ An encrypted computer asks for a **disk password** at every start. Without it, n
 
 | Problem | Try this |
 |---|---|
-| **The internet doesn't work** | Open **Network**. It says what's wrong and how to fix it. |
+| **The internet doesn't work** | Open **Network**. It says what's wrong and how to fix it. To find out what makes it slow, open **Measure the connection** there. **Share this Wi-Fi** shows its password, and a code for a phone's camera. |
 | **An app is stuck** | Press Ctrl+Shift+Esc, click the app, then **Quit Application**. |
 | **The desktop or taskbar is gone** | Wait a minute. If it doesn't come back, press Ctrl+Alt+Delete, sign out and sign in again. If it's still gone, press Windows+R, open **Welcome to Vatayana**, choose **Look** and click your layout. That builds a new taskbar. |
 | **Everything is frozen** | Wait a minute. Then hold the power button for ten seconds, and start again. What you had saved is still there. |

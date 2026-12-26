@@ -337,9 +337,6 @@ msgstr "Drücken Sie „Verbindung neu starten“."
 msgid "Wi-Fi is switched off, or the computer is in flight mode."
 msgstr "WLAN ist ausgeschaltet, oder der Computer ist im Flugmodus."
 
-msgid "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
-msgstr "Schalten Sie es über das Netzwerksymbol in der Taskleiste ein. Manche Laptops haben auch eine Taste dafür."
-
 msgid "You're not connected to any network."
 msgstr "Sie sind mit keinem Netzwerk verbunden."
 
@@ -5607,3 +5604,189 @@ msgstr "Auf diesem Computer ist nicht genug Platz."
 
 msgid "It couldn't be brought back. Check that the drive is still plugged in, or try another version."
 msgstr "Es konnte nicht zurückgeholt werden. Prüfen Sie, ob das Laufwerk noch angeschlossen ist, oder versuchen Sie eine andere Version."
+
+msgid "Press Switch Wi-Fi on. If it stays off, look for a key or a switch for it on the laptop."
+msgstr "Drücken Sie „WLAN einschalten“. Bleibt es aus, suchen Sie am Laptop nach einer Taste oder einem Schalter dafür."
+
+msgid "The router doesn't answer."
+msgstr "Der Router antwortet nicht."
+
+msgid "Go closer to it if you use Wi-Fi. Otherwise switch it off for 30 seconds and on again."
+msgstr "Gehen Sie näher heran, wenn Sie WLAN benutzen. Sonst schalten Sie ihn für 30 Sekunden aus und wieder ein."
+
+msgid "A VPN is switched on, and nothing comes through it."
+msgstr "Ein VPN ist eingeschaltet, und es kommt nichts durch."
+
+msgid "Switch the VPN off from the network icon on the taskbar, then press Check again."
+msgstr "Schalten Sie das VPN über das Netzwerksymbol in der Taskleiste aus und drücken Sie dann „Erneut prüfen“."
+
+msgid "Wi-Fi or cable"
+msgstr "WLAN oder Kabel"
+
+msgid "Router"
+msgstr "Router"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Website names"
+msgstr "Namen von Websites"
+
+msgid "Share this Wi-Fi"
+msgstr "Dieses WLAN teilen"
+
+msgid "Its password, and a code for a phone's camera."
+msgstr "Das Passwort und ein Code für die Handykamera."
+
+msgid "Measure the connection"
+msgstr "Verbindung messen"
+
+msgid "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are."
+msgstr "Wie stark das WLAN ist, wie schnell Antworten kommen und wie schnell Downloads sind."
+
+msgid "Signal"
+msgstr "Signal"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "Data used"
+msgstr "Datenverbrauch"
+
+msgid "{down} received, {up} sent since the computer started"
+msgstr "{down} empfangen, {up} gesendet seit dem Start des Computers"
+
+msgid "Switch Wi-Fi on"
+msgstr "WLAN einschalten"
+
+msgid "Switching Wi-Fi on…"
+msgstr "WLAN wird eingeschaltet …"
+
+msgid "Restarting the connection…"
+msgstr "Die Verbindung wird neu gestartet …"
+
+msgid "Copy these details"
+msgstr "Angaben kopieren"
+
+msgid "Copied"
+msgstr "Kopiert"
+
+msgid "works"
+msgstr "funktioniert"
+
+msgid "doesn't work"
+msgstr "funktioniert nicht"
+
+msgid "not checked"
+msgstr "nicht geprüft"
+
+msgid "not protected"
+msgstr "nicht geschützt"
+
+msgid "Your own network is fine. The slow part comes after the router: somebody else may be using the connection now, or it's the internet company."
+msgstr "Ihr eigenes Netzwerk ist in Ordnung. Langsam ist es hinter dem Router: Vielleicht benutzt gerade jemand anderes die Verbindung, oder es liegt am Internetanbieter."
+
+msgid "Nothing comes back from the internet. Go back and press Check again."
+msgstr "Aus dem Internet kommt nichts zurück. Gehen Sie zurück und drücken Sie „Erneut prüfen“."
+
+msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
+msgstr "Das WLAN ist hier schwach. Gehen Sie näher zum Router, oder stellen Sie ihn höher und weg von Wänden und Metall."
+
+msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
+msgstr "Lädt 8 Sekunden lang vom Server für Updates, höchstens 400 MB. Nichts davon bleibt."
+
+msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
+msgstr "Ihre Verbindung antwortet schnell und verliert nichts. Das reicht auch gut für Anrufe und Spiele."
+
+msgid "Your connection is fine. Only fast games may notice a delay."
+msgstr "Ihre Verbindung ist in Ordnung. Nur bei schnellen Spielen merkt man vielleicht eine Verzögerung."
+
+msgid "The Wi-Fi is the slow part. Try the 5 GHz network if the router has one, move away from microwaves and other radios, or use a cable."
+msgstr "Das WLAN ist der langsame Teil. Probieren Sie das 5-GHz-Netz, falls der Router eines hat, gehen Sie weg von Mikrowellen und anderen Funkgeräten, oder nehmen Sie ein Kabel."
+
+msgid "The way to the router is the slow part. Try another cable or another socket on the router."
+msgstr "Der Weg zum Router ist der langsame Teil. Probieren Sie ein anderes Kabel oder eine andere Buchse am Router."
+
+msgid "Answers from the internet are slow or get lost. Try it again next to the router, to find out if it's the Wi-Fi."
+msgstr "Antworten aus dem Internet sind langsam oder gehen verloren. Versuchen Sie es noch einmal neben dem Router, um herauszufinden, ob es am WLAN liegt."
+
+msgid "Answers from the internet are slow or get lost. Restart the router. If it stays like this, ask your internet company."
+msgstr "Antworten aus dem Internet sind langsam oder gehen verloren. Starten Sie den Router neu. Bleibt es so, fragen Sie Ihren Internetanbieter."
+
+msgid "Measuring…"
+msgstr "Es wird gemessen …"
+
+msgid "Download speed"
+msgstr "Download-Geschwindigkeit"
+
+msgid "One moment…"
+msgstr "Einen Moment …"
+
+msgid "Only show this to people who may use your network."
+msgstr "Zeigen Sie das nur Leuten, die Ihr Netzwerk benutzen dürfen."
+
+msgid "Point a phone's camera at the code to connect it."
+msgstr "Richten Sie eine Handykamera auf den Code, um das Handy zu verbinden."
+
+msgid "Wi-Fi signal"
+msgstr "WLAN-Signal"
+
+msgid "Answers from the router"
+msgstr "Antworten vom Router"
+
+msgid "Answers from the internet"
+msgstr "Antworten aus dem Internet"
+
+msgid "Measure"
+msgstr "Messen"
+
+msgid "Walk around with the laptop and watch how the signal changes."
+msgstr "Gehen Sie mit dem Laptop umher und sehen Sie, wie sich das Signal ändert."
+
+msgid "The lines show the last minute."
+msgstr "Die Linien zeigen die letzte Minute."
+
+msgid "The password couldn't be read. Only an administrator of this computer may see it."
+msgstr "Das Passwort konnte nicht gelesen werden. Nur ein Administrator dieses Computers darf es sehen."
+
+msgid "Everyone signs in to this network with their own name, so there's no password to share."
+msgstr "In diesem Netzwerk meldet sich jeder mit dem eigenen Namen an, also gibt es kein Passwort zum Teilen."
+
+msgid "Type this password on the other device."
+msgstr "Tippen Sie dieses Passwort auf dem anderen Gerät ein."
+
+msgid "Got lost"
+msgstr "Verloren gegangen"
+
+msgid "some got lost"
+msgstr "einige gingen verloren"
+
+msgid "{speed} Mbit/s"
+msgstr "{speed} Mbit/s"
+
+msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
+msgstr "Diese Verbindung kostet vielleicht Geld oder hat eine Grenze. Trotzdem bis zu 400 MB herunterladen?"
+
+msgid "{count} seconds"
+msgstr "{count} Sekunden"
+
+msgid "{count} minutes"
+msgstr "{count} Minuten"
+
+msgid "{count} hours"
+msgstr "{count} Stunden"
+
+msgid "Usually {middle}, from {least} to {most}"
+msgstr "Meist {middle}, von {least} bis {most}"
+
+msgid "Stopped."
+msgstr "Angehalten."
+
+msgid "That's {size} in a second. A file of 1 GB takes about {time}. The server can be the slow part, so your connection may be even faster."
+msgstr "Das sind {size} in der Sekunde. Eine Datei mit 1 GB dauert etwa {time}. Der Server kann der langsame Teil sein, also ist Ihre Verbindung vielleicht noch schneller."
+
+msgid "The server for updates didn't answer. Try again later."
+msgstr "Der Server für Updates hat nicht geantwortet. Versuchen Sie es später noch einmal."
+
+msgid "Too little arrived to say how fast it is."
+msgstr "Es ist zu wenig angekommen, um zu sagen, wie schnell es ist."

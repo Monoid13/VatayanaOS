@@ -286,7 +286,7 @@ Un equipo cifrado pide una **contraseña del disco** cada vez que se enciende. S
 
 | Problema | Prueba esto |
 |---|---|
-| **Internet no funciona** | Abre **Red**. Te dice qué va mal y cómo arreglarlo. |
+| **Internet no funciona** | Abre **Red**. Te dice qué va mal y cómo arreglarlo. Para saber qué lo hace lento, abre allí **Medir la conexión**. **Compartir este Wi-Fi** muestra la contraseña y un código para la cámara del móvil. |
 | **Una aplicación no responde** | Pulsa Ctrl+Mayús+Esc, haz clic en la aplicación y después en **Salir de la aplicación**. |
 | **Han desaparecido el escritorio o la barra de tareas** | Espera un minuto. Si no vuelven, pulsa Ctrl+Alt+Supr, cierra la sesión y vuelve a entrar. Si siguen sin aparecer, pulsa Windows+R, abre **Te damos la bienvenida a Vatayana**, elige **Aspecto** y haz clic en tu diseño. Eso crea una barra de tareas nueva. |
 | **Todo está congelado** | Espera un minuto. Después mantén pulsado el botón de encendido diez segundos y enciende de nuevo. Lo que habías guardado sigue ahí. |

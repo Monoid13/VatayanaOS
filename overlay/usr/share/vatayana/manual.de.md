@@ -286,7 +286,7 @@ Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpass
 
 | Problem | Versuchen Sie das |
 |---|---|
-| **Das Internet geht nicht** | Öffnen Sie **Netzwerk**. Es sagt, was nicht stimmt und wie Sie es beheben. |
+| **Das Internet geht nicht** | Öffnen Sie **Netzwerk**. Es sagt, was nicht stimmt und wie Sie es beheben. Um herauszufinden, was es langsam macht, öffnen Sie dort **Verbindung messen**. **Dieses WLAN teilen** zeigt das Passwort und einen Code für die Handykamera. |
 | **Eine App hängt** | Drücken Sie Strg+Umschalt+Esc, klicken Sie auf die App und dann auf **Anwendung beenden**. |
 | **Desktop oder Taskleiste sind weg** | Warten Sie eine Minute. Kommen sie nicht wieder, drücken Sie Strg+Alt+Entf, melden Sie sich ab und wieder an. Fehlen sie immer noch, drücken Sie Windows+R, öffnen Sie **Willkommen bei Vatayana**, wählen Sie **Aussehen** und klicken Sie auf Ihre Anordnung. Das baut eine neue Taskleiste. |
 | **Alles ist eingefroren** | Warten Sie eine Minute. Halten Sie dann den Einschaltknopf zehn Sekunden lang gedrückt und starten Sie neu. Was Sie gespeichert hatten, ist noch da. |

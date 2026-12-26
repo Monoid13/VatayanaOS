@@ -337,9 +337,6 @@ msgstr "请按“重新连接”。"
 msgid "Wi-Fi is switched off, or the computer is in flight mode."
 msgstr "Wi-Fi 已关闭，或电脑处于飞行模式。"
 
-msgid "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
-msgstr "请点击任务栏上的网络图标将其打开。有些笔记本电脑也有专门的按键。"
-
 msgid "You're not connected to any network."
 msgstr "你没有连接到任何网络。"
 
@@ -5607,3 +5604,189 @@ msgstr "这台电脑上的空间不够。"
 
 msgid "It couldn't be brought back. Check that the drive is still plugged in, or try another version."
 msgstr "无法恢复。请检查驱动器是否仍然连接，或试试其他版本。"
+
+msgid "Press Switch Wi-Fi on. If it stays off, look for a key or a switch for it on the laptop."
+msgstr "请点击“打开 Wi-Fi”。如果仍然关闭，请在笔记本电脑上找一找它的按键或开关。"
+
+msgid "The router doesn't answer."
+msgstr "路由器没有回应。"
+
+msgid "Go closer to it if you use Wi-Fi. Otherwise switch it off for 30 seconds and on again."
+msgstr "如果使用 Wi-Fi，请靠近一些。否则请关闭路由器 30 秒，再重新打开。"
+
+msgid "A VPN is switched on, and nothing comes through it."
+msgstr "VPN 已打开，但没有任何数据通过。"
+
+msgid "Switch the VPN off from the network icon on the taskbar, then press Check again."
+msgstr "请通过任务栏上的网络图标关闭 VPN，然后点击“重新检查”。"
+
+msgid "Wi-Fi or cable"
+msgstr "Wi-Fi 或网线"
+
+msgid "Router"
+msgstr "路由器"
+
+msgid "Internet"
+msgstr "互联网"
+
+msgid "Website names"
+msgstr "网站名称"
+
+msgid "Share this Wi-Fi"
+msgstr "共享此 Wi-Fi"
+
+msgid "Its password, and a code for a phone's camera."
+msgstr "显示密码，以及可用手机相机扫描的二维码。"
+
+msgid "Measure the connection"
+msgstr "测量连接"
+
+msgid "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are."
+msgstr "查看 Wi-Fi 信号强度、响应快慢和下载速度。"
+
+msgid "Signal"
+msgstr "信号"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "Data used"
+msgstr "已用流量"
+
+msgid "{down} received, {up} sent since the computer started"
+msgstr "自开机以来接收 {down}，发送 {up}"
+
+msgid "Switch Wi-Fi on"
+msgstr "打开 Wi-Fi"
+
+msgid "Switching Wi-Fi on…"
+msgstr "正在打开 Wi-Fi…"
+
+msgid "Restarting the connection…"
+msgstr "正在重新启动连接…"
+
+msgid "Copy these details"
+msgstr "复制这些信息"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "works"
+msgstr "正常"
+
+msgid "doesn't work"
+msgstr "不正常"
+
+msgid "not checked"
+msgstr "未检查"
+
+msgid "not protected"
+msgstr "未加密"
+
+msgid "Your own network is fine. The slow part comes after the router: somebody else may be using the connection now, or it's the internet company."
+msgstr "你自己的网络没有问题。慢的部分在路由器之后：可能有其他人正在使用网络，或者是网络运营商的问题。"
+
+msgid "Nothing comes back from the internet. Go back and press Check again."
+msgstr "没有收到来自互联网的回应。请返回并点击“重新检查”。"
+
+msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
+msgstr "这里的 Wi-Fi 信号较弱。请靠近路由器，或把它放高一些，远离墙壁和金属。"
+
+msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
+msgstr "从更新服务器下载 8 秒，最多 400 MB。不会保留任何内容。"
+
+msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
+msgstr "你的连接响应迅速，没有丢失数据。通话和游戏也没问题。"
+
+msgid "Your connection is fine. Only fast games may notice a delay."
+msgstr "你的连接没有问题。只有快节奏的游戏可能会有延迟。"
+
+msgid "The Wi-Fi is the slow part. Try the 5 GHz network if the router has one, move away from microwaves and other radios, or use a cable."
+msgstr "慢的部分是 Wi-Fi。如果路由器有 5 GHz 网络，请试试它；远离微波炉和其他无线设备，或使用网线。"
+
+msgid "The way to the router is the slow part. Try another cable or another socket on the router."
+msgstr "慢的部分是到路由器的线路。请换一根网线，或换用路由器上的另一个接口。"
+
+msgid "Answers from the internet are slow or get lost. Try it again next to the router, to find out if it's the Wi-Fi."
+msgstr "来自互联网的回应很慢或丢失。请在路由器旁边再试一次，看看是不是 Wi-Fi 的问题。"
+
+msgid "Answers from the internet are slow or get lost. Restart the router. If it stays like this, ask your internet company."
+msgstr "来自互联网的回应很慢或丢失。请重启路由器。如果仍然如此，请联系网络运营商。"
+
+msgid "Measuring…"
+msgstr "正在测量…"
+
+msgid "Download speed"
+msgstr "下载速度"
+
+msgid "One moment…"
+msgstr "请稍候…"
+
+msgid "Only show this to people who may use your network."
+msgstr "请只给可以使用你网络的人看。"
+
+msgid "Point a phone's camera at the code to connect it."
+msgstr "用手机相机对准二维码即可连接。"
+
+msgid "Wi-Fi signal"
+msgstr "Wi-Fi 信号"
+
+msgid "Answers from the router"
+msgstr "路由器的响应"
+
+msgid "Answers from the internet"
+msgstr "互联网的响应"
+
+msgid "Measure"
+msgstr "测量"
+
+msgid "Walk around with the laptop and watch how the signal changes."
+msgstr "拿着笔记本电脑走动，观察信号如何变化。"
+
+msgid "The lines show the last minute."
+msgstr "线条显示最近一分钟的情况。"
+
+msgid "The password couldn't be read. Only an administrator of this computer may see it."
+msgstr "无法读取密码。只有这台电脑的管理员可以查看。"
+
+msgid "Everyone signs in to this network with their own name, so there's no password to share."
+msgstr "这个网络的每位用户都用自己的账户登录，因此没有可共享的密码。"
+
+msgid "Type this password on the other device."
+msgstr "请在另一台设备上输入此密码。"
+
+msgid "Got lost"
+msgstr "已丢失"
+
+msgid "some got lost"
+msgstr "部分丢失"
+
+msgid "{speed} Mbit/s"
+msgstr "{speed} Mbit/s"
+
+msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
+msgstr "此连接可能收费或有流量限制。仍要下载最多 400 MB 吗？"
+
+msgid "{count} seconds"
+msgstr "{count} 秒"
+
+msgid "{count} minutes"
+msgstr "{count} 分钟"
+
+msgid "{count} hours"
+msgstr "{count} 小时"
+
+msgid "Usually {middle}, from {least} to {most}"
+msgstr "通常 {middle}，范围 {least} 到 {most}"
+
+msgid "Stopped."
+msgstr "已停止。"
+
+msgid "That's {size} in a second. A file of 1 GB takes about {time}. The server can be the slow part, so your connection may be even faster."
+msgstr "即每秒 {size}。下载一个 1 GB 的文件大约需要 {time}。慢的部分可能是服务器，所以你的连接也许更快。"
+
+msgid "The server for updates didn't answer. Try again later."
+msgstr "更新服务器没有回应。请稍后再试。"
+
+msgid "Too little arrived to say how fast it is."
+msgstr "收到的数据太少，无法判断速度。"
