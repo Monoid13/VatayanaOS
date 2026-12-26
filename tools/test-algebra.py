@@ -286,6 +286,13 @@ class Helper(unittest.TestCase):
         self.assertEqual(sum("problem" in one for one in said), 1)
         self.assertEqual(said[-1], {"done": True})
 
+    def test_an_answer_that_is_too_long_to_draw(self):
+        """Drawing two million letters held the window up for 24 seconds."""
+        said = self.run_it("expand (x+y+z+1)^40", "expand (x+1)^300")
+        self.assertEqual([one["problem"] for one in said if "problem" in one], ["The result is too big"])
+        self.assertLess(max(len(json.dumps(one)) for one in said), 120000)
+        self.assertEqual(said[-1], {"done": True})
+
 
 try:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
