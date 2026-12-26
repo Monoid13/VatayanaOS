@@ -34,7 +34,7 @@ MouseArea {
         x: tile.mirrored ? tile.width - width - 2 : 2
         anchors.verticalCenter: parent.verticalCenter
         width: 3.5; height: 18; radius: 1.75
-        color: Kirigami.Theme.highlightColor
+        color: Kirigami.Theme.textColor.hslLightness > 0.5 ? Qt.lighter(Kirigami.Theme.highlightColor, 1.7) : Kirigami.Theme.highlightColor      // seen at night too
     }
     Kirigami.Icon {
         id: icon
