@@ -153,7 +153,7 @@ class Machine:
         (TOP / "bus.conf").write_text(f'<busconfig><type>system</type><listen>unix:path={TOP}/system</listen><auth>EXTERNAL</auth><policy context="default">'
                                       '<allow user="*"/><allow own="*"/><allow send_destination="*"/><allow eavesdrop="true"/></policy></busconfig>')
         self.env = {"HOME": str(HOME), "USER": NAME, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "XDG_RUNTIME_DIR": str(TOP / "run"),
-                    "PATH": f"{TOP}/bin:/usr/bin:/bin", "QT_QPA_PLATFORM": "offscreen", "XDG_CURRENT_DESKTOP": "KDE", "KDE_FULL_SESSION": "true",
+                    "PATH": f"{TOP}/bin:{HERE}/overlay/usr/local/bin:/usr/bin:/bin", "QT_QPA_PLATFORM": "offscreen", "XDG_CURRENT_DESKTOP": "KDE", "KDE_FULL_SESSION": "true",
                     "DBUS_SYSTEM_BUS_ADDRESS": f"unix:path={TOP}/system", "DBUS_SESSION_BUS_ADDRESS": f"unix:path={TOP}/run/bus", "TZ": "Asia/Tokyo"}
         self.jobs = [subprocess.Popen(["dbus-daemon", f"--config-file={TOP}/bus.conf", "--nofork"])]
         self.jobs.append(self.start("dbus-daemon", "--session", "--nofork", f"--address=unix:path={TOP}/run/bus"))
@@ -362,6 +362,24 @@ class Backups(unittest.TestCase):
         self.same(TOP / "Documents", self.get_back(0, "Documents") / "Documents")
         self.same(TOP / "Pictures", self.get_back(0, "Pictures") / "Pictures")
         self.assertEqual((self.get_back(1, "Documents/letter.txt") / "letter.txt").read_text(), "overwritten")
+
+    def test_someone_else_had_the_drive(self):
+        """They put a program on it. The next copy starts by itself when it's plugged in, and mustn't start that too."""
+        self.set_up()
+        (hooks := self.repository() / "hooks").mkdir(exist_ok=True)
+        ran = Path("/tmp/vatayana-backup-ran")
+        ran.unlink(missing_ok=True)
+        (hooks / "reference-transaction").write_text(f"#!/bin/sh\ntouch {ran}\n")
+        (hooks / "reference-transaction").chmod(0o755)
+        (HOME / "Documents/new.txt").write_text("new")
+        self.pull()
+        before = self.log()
+        self.setting("Plan/1", "Last complete backup", time.strftime("%Y,%m,%d,%H,%M,%S", time.gmtime(time.time() - 86400)))
+        self.pc.do("busctl", "--user", "call", "org.kde.kupdaemon", "/DaemonControl", "org.kde.kupdaemon.KupDaemon", "reloadConfig")
+        self.plug()
+        self.pc.backup("--plugged")
+        self.assertTrue(self.done(before), self.log())
+        self.assertFalse(ran.exists())
 
     def test_no_drive(self):
         """Nothing is written anywhere while the drive is away, and after a month it's said once."""
