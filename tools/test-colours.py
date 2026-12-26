@@ -14,7 +14,7 @@ from PyQt6.QtGui import QColor, QFont, QFontInfo, QPalette  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 import vatayana_world as world  # noqa: E402
-from vatayana_colours import ACCENT, DAY, NIGHT, SCHEMES, contrast  # noqa: E402
+from vatayana_colours import ACCENT, DAY, MIXED, NIGHT, SCHEMES, contrast  # noqa: E402
 
 app = QApplication(sys.argv)
 world.WORLD = OVERLAY / "share/vatayana/world"
@@ -99,6 +99,10 @@ class Colours(unittest.TestCase):
                 self.assertEqual(tuple(map(int, accent.groups())), ACCENT)
         wear("#f3f3f3")
         self.assertEqual(world.colours().main.name(), DAY["main"])
+        for window, colours in (("#f3f3f3", DAY), ("#202020", NIGHT)):          # someone has switched between light and dark
+            for gold in MIXED:
+                wear(window, gold)
+                self.assertEqual(world.colours().main.name(), colours["main"])
         wear("#eff0f1")
         self.assertEqual(world.colours().ground.name(), "#eff0f1")
 

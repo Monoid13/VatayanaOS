@@ -28,6 +28,7 @@ ROUND = 8                       # corners of cards. Buttons have 6
 
 # The windows' colours in Vatayana's two colour schemes, and its gold. With any others, the apps take on those.
 SCHEMES, ACCENT = {(243, 243, 243): DAY, (32, 32, 32): NIGHT}, (166, 106, 0)
+MIXED = {(192, 150, 76), (127, 85, 11)}         # KDE mixes the gold with the window's colour, once someone has switched between light and dark
 
 
 def brightness(colour):

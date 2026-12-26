@@ -10,7 +10,7 @@ from PyQt6.QtCore import QPoint, QPointF, QRect, QRectF, Qt
 from PyQt6.QtGui import QColor, QGuiApplication, QIcon, QLinearGradient, QPainter, QPalette, QPen, QPixmap
 from PyQt6.QtWidgets import QApplication, QFocusFrame, QHBoxLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
-from vatayana_colours import ACCENT, DAY, HAZE, NIGHT, ROUND, SCHEMES, SIDE, WIDEST, contrast
+from vatayana_colours import ACCENT, DAY, HAZE, MIXED, NIGHT, ROUND, SCHEMES, SIDE, WIDEST, contrast
 
 WORLD = Path("/usr/share/vatayana/world")
 BAND, LOW, SHORT = 104, 64, 480     # how high the picture is that nothing covers, and in a window that's shorter than the last one
@@ -44,7 +44,7 @@ def colours():
     if not ours:
         c.ground, c.card, c.ink, c.face = (theirs.color(GROUP.Active, x) for x in (ROLE.Window, ROLE.Base, ROLE.WindowText, ROLE.Button))
         c.quiet, c.edge, c.rim, c.pale = mix(c.ground, c.ink, .75), mix(c.ground, c.ink, .55), mix(c.ground, c.ink, .25), mix(c.card, accent, .2)
-    if not ours or accent.getRgb()[:3] != ACCENT:
+    if not ours or accent.getRgb()[:3] not in {ACCENT, *MIXED}:
         c.main = accent
         for _step in range(20):         # one that's hardly seen here comes nearer to the words' colour
             if contrast(c.main.getRgb()[:3], c.card.getRgb()[:3]) < 3:
