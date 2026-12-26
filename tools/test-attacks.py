@@ -93,5 +93,45 @@ class BackupDrive(Folder):
         self.bup_does("gc", "--unsafe")
 
 
+@unittest.skipUnless(os.geteuid() == 0, "needs root")
+class RestorePoint(Folder):
+    """A restore point keeps the old sudo, with the administrator's rights and with mistakes that are repaired since."""
+
+    def setUp(self):
+        super().setUp()
+        self.points = self.top / "timeshift/snapshots"
+        self.old = self.points / "2026-12-01_10-00-00/localhost/usr/bin/id"
+        self.old.parent.mkdir(parents=True)
+        shutil.copy("/usr/bin/id", self.old)                # it says whose rights it has
+        self.old.chmod(0o4755)
+        text = (OVERLAY / "usr/libexec/vatayana/restore-point").read_text().replace('Path("/timeshift/snapshots")', f'Path("{self.points}")')
+        self.assertTrue(text.endswith("\nmain()\n"))
+        self.program = self.top / "restore-point"
+        self.program.write_text(text[:-len("main()\n")] + "timeshift = lambda *what: None\nmain()\n")
+
+    def runs(self, **who):
+        try:
+            return run(self.old, "-u", **who).stdout.strip() == "0"
+        except PermissionError:
+            return False
+
+    def test_an_old_program_with_a_mistake(self):
+        nobody, sudo = pwd.getpwnam("nobody"), run("getent", "group", "sudo").stdout.split(":")
+        who = {"user": nobody.pw_uid, "group": nobody.pw_gid, "extra_groups": []}
+        self.assertTrue(self.runs(**who))
+        done = run(sys.executable, "-I", self.program, "room")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertFalse(self.runs(**who))
+        # Timeshift's own button opens the folder as the person, so an administrator can still look.
+        self.assertTrue(self.runs(**{**who, "extra_groups": [int(sudo[2])]}))
+        self.assertEqual(self.old.stat().st_mode & 0o7777, 0o4755)       # going back needs it as it was
+
+    def test_a_choice_of_ones_own(self):
+        top = self.points.parent
+        top.chmod(0o700)
+        run(sys.executable, "-I", self.program, "room", check=True)
+        self.assertEqual((top.stat().st_mode & 0o777, top.stat().st_gid), (0o700, 0))
+
+
 if __name__ == "__main__":
     unittest.main()
