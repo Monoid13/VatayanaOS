@@ -1,9 +1,10 @@
 """Draws the calculator's graphs: axes, curves, areas and points. What's to be drawn comes from vatayana_graph.py."""
 import math
+import threading
 import time
 from decimal import Decimal
 
-from PyQt6.QtCore import QEvent, QPointF, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, QPointF, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter, QPainterPath, QPalette, QPen, QPixmap, QPolygonF
 from PyQt6.QtWidgets import QRubberBand, QSizePolicy, QWidget
 
@@ -16,6 +17,8 @@ from vatayana_ui import _
 CURVES = {False: ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#7a4fd0", "#cf2f3c", "#8c6239", "#4a4a4a"),
           True: ("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9d7cf0", "#f0616b", "#b98a5c", "#c4c4c4")}
 FAR = 1e5                       # farther away than that, drawing gets slow
+QUICK = .05                     # seconds that a picture may spend on following curves. What takes longer is done beside the window
+PATIENCE = 4                    # seconds for one curve, beside the window. Then it says that this one takes too long
 SLOW = .045                     # seconds: a picture that takes longer isn't made again for each step of the mouse
 PI_STEPS = [(1, 12), (1, 6), (1, 4), (1, 2), (1, 1), (2, 1), (5, 1), (10, 1), (20, 1), (50, 1), (100, 1), (1000, 1)]
 DEGREES = (1, 5, 10, 15, 30, 45, 90, 180, 360, 720, 1800, 3600)
@@ -79,6 +82,62 @@ def derived(work):
     return graph.Quick(graph.slope(work.tree, work.letters[0]), work.letters, work.tools)
 
 
+class Tracer(QObject):
+    """Follows the curves that take longer, beside the window. The newest wish comes next."""
+    done = pyqtSignal(object, object, object, float, int)
+
+    def __init__(self):
+        super().__init__()
+        self.wish, self.count, self.came, self.ended, self.bell, self.thread = None, 0, 0, False, threading.Event(), None
+
+    @property
+    def busy(self):
+        """Is the newest wish still open?"""
+        return self.came != self.count
+
+    def ask(self, *wish):
+        self.count += 1
+        self.wish = *wish, self.count
+        self.bell.set()
+        if not self.thread:
+            self.thread = threading.Thread(target=self.work, daemon=True)
+            self.thread.start()
+
+    def end(self, *_what):
+        self.ended = True
+        self.bell.set()
+
+    def work(self):
+        while True:
+            self.bell.wait()
+            self.bell.clear()
+            if self.ended:
+                return
+            wish, self.wish = self.wish, None
+            if wish is None:
+                continue
+            jobs, items, view, number = wish
+            start, found = time.monotonic(), {}
+            graph.clock.asked = lambda start=start: self.ended or self.wish is not None and time.monotonic() > start + .5
+            for key, do in jobs.items():
+                graph.clock.give(PATIENCE)
+                try:
+                    found[key] = do()
+                except graph.Slow:
+                    if self.wish is None:
+                        found[key] = None                   # too slow, whoever draws it
+                except (ArithmeticError, ValueError, TypeError, MemoryError, RecursionError):
+                    found[key] = None
+            try:
+                self.done.emit(found, items, view, time.monotonic() - start, number)
+            except RuntimeError:                            # the window is gone
+                return
+
+
+class Later(Exception):
+    """This curve is still being followed."""
+
+
 class Plot(QWidget):
     """The graph. Drag to move, turn the wheel to zoom, point at a curve to read it."""
     chose, moved, dropped = pyqtSignal(object), pyqtSignal(object, int, float, float), pyqtSignal()
@@ -97,6 +156,11 @@ class Plot(QWidget):
         self.options = self.usual()
         self.held = self.at = self.spot = self.grip = self.band = None
         self.boxing, self.went, self.cost, self.shapes, self.known = False, False, 0, [], {}
+        self.slow, self.late_keys, self.asked = 0.0, set(), None
+        self.before, self.traces, self.used, self.jobs, self.spent = None, {}, set(), None, 0.0
+        self.tracer = Tracer()
+        self.tracer.done.connect(self.traced)
+        self.destroyed.connect(self.tracer.end)
         self.rest = QTimer(self, singleShot=True, interval=130)
         self.rest.timeout.connect(self.finer)
         self.home()
@@ -374,7 +438,73 @@ class Plot(QWidget):
         font.setPointSizeF(max(7.5, font.pointSizeF() - 1.5))
         return font
 
-    def render_to(self, device, rough=False):
+    # Following the curves
+
+    def view(self):
+        return *self.bounds(), self.width(), self.height(), *self.options["log"]
+
+    def trace(self, kind, part, rough, do):
+        """What do() finds. If the picture has taken long enough already, it's worked out beside the window."""
+        key = kind, tuple(part.work), tuple(part.ends or ()), rough, self.view()
+        self.used.add(key)
+        if key not in self.traces:
+            if self.jobs is None:                           # a picture to keep: it waits for everything
+                graph.clock.give(PATIENCE)
+                return do()
+            start, end = time.monotonic(), graph.clock.end
+            try:
+                if self.spent > QUICK:
+                    raise graph.Slow
+                graph.clock.give(QUICK)
+                self.traces[key] = do()
+            except graph.Slow:
+                self.jobs[key] = do
+                raise Later from None
+            finally:
+                graph.clock.end = end
+                self.spent += time.monotonic() - start
+        if self.traces[key] is None:
+            raise graph.Slow
+        return self.traces[key]
+
+    def renew(self, items=None):
+        """A new picture. While something in it takes longer, the one before stays."""
+        ratio = self.devicePixelRatioF()
+        layer = QPixmap(round(self.width() * ratio), round(self.height() * ratio))
+        layer.setDevicePixelRatio(ratio)
+        start, self.jobs, self.spent, self.used = time.monotonic(), {}, 0.0, set()
+        rough, shown = self.rough and self.cost > SLOW / 3, items or self.page.items()
+        self.render_to(layer, rough, shown)
+        jobs, self.jobs = self.jobs, None
+        if jobs and items:
+            return
+        self.layer, self.stale = layer, False
+        if jobs:
+            if not (self.tracer.busy and self.asked == jobs.keys()):
+                self.asked = jobs.keys()
+                self.tracer.ask(jobs, shown, (self.view(), self.rough))
+            if self.before and self.before[0].size() == layer.size():
+                (self.layer, self.seen), self.stale = self.before, True
+                return
+        else:
+            self.before = layer, self.bounds()
+            self.traces = {key: found for key, found in self.traces.items() if key in self.used}
+            if not self.rough:
+                self.cost = max(time.monotonic() - start, self.slow if self.slow and self.used & self.late_keys else 0)
+        self.seen = self.bounds()
+
+    def traced(self, found, items, view, seconds, number):
+        self.tracer.came = number
+        self.traces |= found
+        self.slow, self.late_keys = seconds, set(found)
+        if self.tracer.busy and view == (self.view(), self.rough):          # already moved on, but this is what it was a moment ago
+            self.renew(items)
+            self.stale = True
+        elif not self.tracer.busy:
+            self.layer = None
+        self.update()
+
+    def render_to(self, device, rough=False, items=None):
         """Everything except what follows the mouse."""
         p = QPainter(device)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -384,7 +514,7 @@ class Plot(QWidget):
         texts = []
         self.draw_grid(p, colours, texts)
         self.shapes, self.known = [], {}
-        items = self.page.items()
+        items = self.page.items() if items is None else items
         graph.clock.give(1.2)
         late = []
         dark = night(self)
@@ -392,6 +522,8 @@ class Plot(QWidget):
             for part in item.parts:
                 try:
                     getattr(self, "draw_" + part.kind)(p, item, part, tint(item.colour, dark), rough)
+                except Later:
+                    pass
                 except graph.Slow:
                     late.append(item)
                     graph.clock.give(.3)
@@ -421,14 +553,7 @@ class Plot(QWidget):
         p.setClipPath(round_)
         ratio = self.devicePixelRatioF()
         if self.layer is None or self.layer.size() != QSize(round(self.width() * ratio), round(self.height() * ratio)):
-            layer = QPixmap(round(self.width() * ratio), round(self.height() * ratio))
-            layer.setDevicePixelRatio(ratio)
-            start = time.monotonic()
-            self.render_to(layer, self.rough and self.cost > SLOW / 3)
-            if not self.rough:
-                self.cost = time.monotonic() - start
-            self.layer, self.stale = layer, False
-            self.seen = self.bounds()
+            self.renew()
         if self.stale:                          # the old picture, moved and stretched, until there's time for a new one
             left, right, low, high = self.seen
             a, u = self.scale()
@@ -458,10 +583,15 @@ class Plot(QWidget):
         style = {"dashes": Qt.PenStyle.DashLine, "dots": Qt.PenStyle.DotLine}.get(item.style, Qt.PenStyle.SolidLine)
         return QPen(colour, item.wide * (1.45 if item.chosen else 1), style, Qt.PenCapStyle.RoundCap if style == Qt.PenStyle.SolidLine else Qt.PenCapStyle.FlatCap, Qt.PenJoinStyle.RoundJoin)
 
-    def on_screen(self, lines, swap=False):
-        """Lines in steps of the axes, as pixels."""
+    def where(self):
+        """What turns steps of the axes into pixels. Beside the window, the values from before are used."""
         a, u = self.scale()
-        left, top = self.width() / 2 - self.x / a, self.height() / 2 + self.y / u
+        return a, u, self.width() / 2 - self.x / a, self.height() / 2 + self.y / u
+
+    @staticmethod
+    def on_screen(lines, swap, where):
+        """Lines in steps of the axes, as pixels."""
+        a, u, left, top = where
         out = []
         for line in lines:
             if swap:
@@ -470,10 +600,10 @@ class Plot(QWidget):
                 out.append([(min(FAR, max(-FAR, left + x / a)), min(FAR, max(-FAR, top - y / u))) for x, y in line])
         return out
 
-    def strokes(self, p, item, part, lines, pen, given=None):
+    def strokes(self, p, item, part, lines, pen, given=None, thin=None):
         p.setPen(pen)
         p.setBrush(Qt.BrushStyle.NoBrush)
-        for line in lines:
+        for at, line in enumerate(lines):
             if len(line) == 1 or len(line) == 2 and line[0] == line[1]:
                 p.setPen(Qt.PenStyle.NoPen)
                 p.setBrush(pen.color())
@@ -481,8 +611,20 @@ class Plot(QWidget):
                 p.setPen(pen)
                 p.setBrush(Qt.BrushStyle.NoBrush)
             else:
-                p.drawPolyline(QPolygonF([QPointF(x, y) for x, y in line]))
+                p.drawPolyline(QPolygonF([QPointF(x, y) for x, y in line]) if thin is None else thin[at])
         self.shapes.append((item, part, lines, given))
+
+    @staticmethod
+    def thinner(lines):
+        """The same lines to draw, without points that are too close together to be seen."""
+        out = []
+        for line in lines:
+            kept = line[:1]
+            for x, y in line[1:-1]:
+                if abs(x - kept[-1][0]) + abs(y - kept[-1][1]) > 1.6:
+                    kept.append((x, y))
+            out.append(QPolygonF([QPointF(x, y) for x, y in kept + line[1:][-1:]]))
+        return out
 
     def draw_curve(self, p, item, part, colour, rough, swap=False):
         left, right, low, high = self.bounds()
@@ -495,17 +637,24 @@ class Plot(QWidget):
             work = Through(work, up if log_x else None, down if log_y else None)
         count = max(60, min(size, 1600) // (3 if rough else 1))
         pen = self.pen(item, colour)
-        if strokes := graph.wild(work, left, right, min(size, 1600), high - low):
+
+        where = self.where()
+
+        def follow():
+            strokes = graph.wild(work, left, right, min(size, 1600), high - low)
+            return strokes, [] if strokes and len(strokes) > count * .6 else self.on_screen(graph.lines(work, left, right, count, high - low, 800 if rough else 4000), swap, where)
+        strokes, lines = self.trace("across" if swap else "curve", part, rough, follow)
+        if strokes:
             shade = QColor(colour)
             shade.setAlpha(190)
             p.setPen(QPen(shade, max(1.0, size / min(size, 1600)) + .3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap))
-            lines = self.on_screen([[(x, a), (x, b)] for x, a, b in strokes], swap)
-            for (x0, y0), (x1, y1) in lines:
+            bars = self.on_screen([[(x, a), (x, b)] for x, a, b in strokes], swap, where)
+            for (x0, y0), (x1, y1) in bars:
                 p.drawLine(QPointF(x0, y0), QPointF(x1, y1 + .5))
             if len(strokes) > count * .6:
-                self.shapes.append((item, part, lines, None))
+                self.shapes.append((item, part, bars, None))
                 return
-        self.strokes(p, item, part, self.on_screen(graph.lines(work, left, right, count, high - low, 800 if rough else 4000), swap), pen)
+        self.strokes(p, item, part, lines, pen)
 
     def draw_across(self, p, item, part, colour, rough):
         self.draw_curve(p, item, part, colour, rough, True)
@@ -518,17 +667,27 @@ class Plot(QWidget):
         def place(x, y):
             x, y = down(x) if log_x else x, down(y) if log_y else y
             return (-FAR, -FAR) if x != x or y != y else (min(FAR, max(-FAR, left + x / a)), min(FAR, max(-FAR, top - y / u)))
-        found = graph.path(part.work, *part.ends, place, 600 if rough else 5000, 150 if rough else 360)
-        self.strokes(p, item, part, [[place(x, y) for x, y, _t in line] for line in found], self.pen(item, colour), found)
 
-    def level(self, work, rough):
-        left, right, low, high = self.bounds()
-        log_x, log_y = self.options["log"]
+        def follow():
+            found = graph.path(part.work, *part.ends, place, 600 if rough else 5000, 150 if rough else 360)
+            return [[place(x, y) for x, y, _t in line] for line in found], found
+        lines, found = self.trace("path", part, rough, follow)
+        self.strokes(p, item, part, lines, self.pen(item, colour), found)
+
+    @staticmethod
+    def level(work, rough, view):
+        left, right, low, high, wide, tall, log_x, log_y = view
         size = 15 if rough else 10
-        return graph.level(work, left, right, low, high, max(8, self.width() // size), max(8, self.height() // size), up if log_x else None, up if log_y else None, 3 if rough else 4)
+        return graph.level(work, left, right, low, high, max(8, wide // size), max(8, tall // size), up if log_x else None, up if log_y else None, 3 if rough else 4)
 
     def draw_implicit(self, p, item, part, colour, rough):
-        self.strokes(p, item, part, self.on_screen(self.level(part.work[0], rough)), self.pen(item, colour))
+        where, view = self.where(), self.view()
+
+        def follow():
+            lines = self.on_screen(self.level(part.work[0], rough, view), False, where)
+            return lines, self.thinner(lines)
+        lines, thin = self.trace("implicit", part, rough, follow)
+        self.strokes(p, item, part, lines, self.pen(item, colour), None, thin)
 
     def draw_region(self, p, item, part, colour, rough):
         left, right, low, high = self.bounds()
@@ -537,35 +696,45 @@ class Plot(QWidget):
         x0, y0 = self.width() / 2 - self.x / a, self.height() / 2 + self.y / u
         shade = QColor(colour)
         shade.setAlpha(62 if night(self) else 48)
-        area = QPainterPath()
-        area.setFillRule(Qt.FillRule.WindingFill)
-        for one, two, y, three, four, z in graph.region(part.work, left, right, low, high, max(8, self.width() // (14 if rough else 8)), max(8, self.height() // (5 if rough else 2)), up if log_x else None, up if log_y else None):
-            y, z = y0 - y / u, y0 - z / u
-            area.addPolygon(QPolygonF([QPointF(x0 + one / a, y), QPointF(x0 + two / a, y), QPointF(x0 + four / a, z), QPointF(x0 + three / a, z)]))
+        wide, tall, where, view = self.width(), self.height(), self.where(), self.view()
+
+        def follow():
+            area = QPainterPath()
+            area.setFillRule(Qt.FillRule.WindingFill)
+            for one, two, y, three, four, z in graph.region(part.work, left, right, low, high, max(8, wide // (14 if rough else 8)), max(8, tall // (5 if rough else 2)), up if log_x else None, up if log_y else None):
+                y, z = y0 - y / u, y0 - z / u
+                area.addPolygon(QPolygonF([QPointF(x0 + one / a, y), QPointF(x0 + two / a, y), QPointF(x0 + four / a, z), QPointF(x0 + three / a, z)]))
+            return area, [self.edge(part, at, rough, view, where) for at in range(len(part.work))]
+        area, edges = self.trace("region", part, rough, follow)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, False)            # or fine lines would be seen between the strips
         p.fillPath(area, shade)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        for at, (work, strict) in enumerate(zip(part.work, part.facts["strict"])):
-            lines = self.level(work, rough)
-            others = [other for i, other in enumerate(part.work) if i != at]
-            if others:                                                      # only where the others are true as well
-                kept = []
-                for line in lines:
-                    now = []
-                    for x, y in line:
-                        if all(other(up(x) if log_x else x, up(y) if log_y else y) > -1e-9 for other in others):
-                            now.append((x, y))
-                        elif now:
-                            kept.append(now)
-                            now = []
-                    if now:
-                        kept.append(now)
-                lines = kept
+        for lines, strict in zip(edges, part.facts["strict"]):
             pen = self.pen(item, colour)
             if strict:
                 pen.setStyle(Qt.PenStyle.DashLine)
                 pen.setCapStyle(Qt.PenCapStyle.FlatCap)
-            self.strokes(p, item, part, self.on_screen(lines), pen)
+            self.strokes(p, item, part, lines, pen)
+
+    def edge(self, part, at, rough, view, where):
+        """The edge that one of the conditions makes, only where the others are true as well."""
+        log_x, log_y = view[-2:]
+        lines = self.level(part.work[at], rough, view)
+        others = [other for i, other in enumerate(part.work) if i != at]
+        if others:
+            kept = []
+            for line in lines:
+                now = []
+                for x, y in line:
+                    if all(other(up(x) if log_x else x, up(y) if log_y else y) > -1e-9 for other in others):
+                        now.append((x, y))
+                    elif now:
+                        kept.append(now)
+                        now = []
+                if now:
+                    kept.append(now)
+            lines = kept
+        return self.on_screen(lines, False, where)
 
     def draw_points(self, p, item, part, colour, rough):
         spots = [self.place(x, y) for x, y in part.work]

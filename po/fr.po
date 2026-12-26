@@ -4613,7 +4613,7 @@ msgid "1, 10, 100, 1000 are the same distance apart"
 msgstr "1, 10, 100, 1000 sont à la même distance"
 
 msgid "Copy as a picture"
-msgstr "Copier comme image"
+msgstr "Copier en image"
 
 msgid "The copies on the drive are whole."
 msgstr "Les copies sur le disque sont complètes et intactes."
@@ -5829,3 +5829,216 @@ msgstr "Comme à l'écran"
 
 msgid "Without line breaks"
 msgstr "Sans retours à la ligne"
+
+msgid "Exact"
+msgstr "Exact"
+
+msgid "Decimal"
+msgstr "Décimal"
+
+msgid "Answers with fractions and roots"
+msgstr "Réponses avec des fractions et des racines"
+
+msgid "Answers as decimal numbers"
+msgstr "Réponses en nombres décimaux"
+
+msgid "More digits"
+msgstr "Plus de chiffres"
+
+msgid "Copy as text"
+msgstr "Copier en texte"
+
+msgid "Copy as LaTeX"
+msgstr "Copier en LaTeX"
+
+msgid "Copy with the steps"
+msgstr "Copier avec les étapes"
+
+msgid "Earlier questions"
+msgstr "Questions précédentes"
+
+msgid "Forget earlier questions"
+msgstr "Oublier les questions précédentes"
+
+msgid "Kept"
+msgstr "Gardé"
+
+msgid "Kept values"
+msgstr "Valeurs gardées"
+
+msgid "With {values}"
+msgstr "Avec {values}"
+
+msgid "Put it in the question"
+msgstr "Le mettre dans la question"
+
+msgid "Change it"
+msgstr "Le modifier"
+
+msgid "Forget it"
+msgstr "L’oublier"
+
+msgid "Forget everything kept"
+msgstr "Oublier tout ce qui est gardé"
+
+msgid "“{name}” already means something else. Choose another name."
+msgstr "« {name} » a déjà un autre sens. Choisissez un autre nom."
+
+msgid "These use each other in a circle: {names}"
+msgstr "Ceux-ci s’utilisent en boucle : {names}"
+
+msgid "There's no room for more. Forget one first."
+msgstr "Il n’y a plus de place. Oubliez-en un d’abord."
+
+msgid "Did you mean {text}?"
+msgstr "Vouliez-vous dire {text} ?"
+
+msgid "Level, but neither highest nor lowest"
+msgstr "Horizontal, mais ni maximum ni minimum"
+
+msgid "Highest of all"
+msgstr "Le plus haut de tous"
+
+msgid "It has no highest point"
+msgstr "Il n'y a pas de point le plus haut"
+
+msgid "Lowest of all"
+msgstr "Le plus bas de tous"
+
+msgid "It has no lowest point"
+msgstr "Il n'y a pas de point le plus bas"
+
+msgid "Saddle"
+msgstr "Point-selle"
+
+msgid "Upright to the curve"
+msgstr "Perpendiculaire à la courbe"
+
+msgid "This can't be drawn"
+msgstr "Impossible à dessiner"
+
+msgid "Write it like this: area between x² and x + 2"
+msgstr "Écrivez-le ainsi : aire entre x² et x + 2"
+
+msgid "This is endless"
+msgstr "C'est infini"
+
+msgid "Say from where to where, for example: from 0 to 2"
+msgstr "Indiquez les bornes, par exemple : de 0 à 2"
+
+msgid "Worked out as"
+msgstr "Calculé ainsi"
+
+msgid "Average value"
+msgstr "Valeur moyenne"
+
+msgid "Write it like this: intersection of x² and x + 2"
+msgstr "Écrivez-le ainsi : intersection de x² et x + 2"
+
+msgid "Between −20 and 20. There may be more."
+msgstr "Entre −20 et 20. Il peut y en avoir d'autres."
+
+msgid "Has a value for"
+msgstr "A une valeur pour"
+
+msgid "every number"
+msgstr "tous les nombres"
+
+msgid "no number"
+msgstr "aucun nombre"
+
+msgid "Takes the values"
+msgstr "Prend les valeurs"
+
+msgid "No inverse function was found"
+msgstr "Aucune fonction réciproque trouvée"
+
+msgid "Repeats after"
+msgstr "Se répète tous les"
+
+msgid "Slope there"
+msgstr "Pente à cet endroit"
+
+msgid "Value there"
+msgstr "Valeur à cet endroit"
+
+msgid "This needs an equation with x and y, such as x² + y² = 25"
+msgstr "Il faut une équation avec x et y, par exemple x² + y² = 25"
+
+msgid "Slope of the curve"
+msgstr "Pente de la courbe"
+
+msgid "They don't enclose an area. Say from where to where, for example: from 0 to 2"
+msgstr "Elles n'entourent aucune surface. Indiquez les bornes, par exemple : de 0 à 2"
+
+msgid "They meet at"
+msgstr "Elles se croisent en"
+
+msgid "Bends the other way at"
+msgstr "Change de courbure en"
+
+msgid "Level line"
+msgstr "Ligne horizontale"
+
+msgid "Slanted line"
+msgstr "Ligne oblique"
+
+msgid "Far away, the curve comes ever closer to it"
+msgstr "Au loin, la courbe s'en approche toujours plus"
+
+msgid "Asymptotes"
+msgstr "Asymptotes"
+
+msgid "Range"
+msgstr "Étendue"
+
+msgid "Inverse function"
+msgstr "Fonction réciproque"
+
+msgid "It turns back only a part of the curve"
+msgstr "Elle n'inverse qu'une partie de la courbe"
+
+msgid "This only works with the letters x and y"
+msgstr "Cela ne marche qu'avec les lettres x et y"
+
+msgid "The curve doesn't go through this point"
+msgstr "La courbe ne passe pas par ce point"
+
+msgid "They never meet"
+msgstr "Elles ne se croisent jamais"
+
+msgid "Nowhere"
+msgstr "Nulle part"
+
+msgid "Upright line"
+msgstr "Ligne verticale"
+
+msgid "Close to it, the curve goes up or down without end"
+msgstr "Près d'elle, la courbe monte ou descend sans fin"
+
+msgid "There are none"
+msgstr "Il n'y en a pas"
+
+msgid "Parts below the axis count as area too"
+msgstr "Les parties sous l'axe comptent aussi"
+
+msgid "It never repeats"
+msgstr "Elle ne se répète jamais"
+
+msgid "Curves"
+msgstr "Courbes"
+
+msgid "Highest and lowest points"
+msgstr "Points les plus hauts et les plus bas"
+
+msgid "Where it bends the other way"
+msgstr "Où la courbure change"
+
+msgid "Where two curves meet"
+msgstr "Où deux courbes se croisent"
+
+msgid "Volume when it turns around the axis"
+msgstr "Volume en tournant autour de l'axe"
+
+msgid "Draw it"
+msgstr "Dessiner"

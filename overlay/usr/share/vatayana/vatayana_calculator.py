@@ -1067,6 +1067,8 @@ def flat(box, say=lambda word: word):
         return box
     kind, rest = box[0], box[1:]
     go = lambda part: flat(part, say)       # noqa: E731
+    if kind == "either":
+        return go(rest[0])
 
     def one(part):
         """In brackets, unless it's a single thing already."""
@@ -1103,3 +1105,79 @@ def flat(box, say=lambda word: word):
     if kind == "under":
         return f"{rest[0]} {go(rest[1])}"
     return ""
+
+
+def pick(box, near):
+    """The boxes with either exact values or decimal ones."""
+    if not isinstance(box, list):
+        return box
+    if box and box[0] == "either":
+        return pick(box[2 if near else 1], near)
+    return [pick(part, near) for part in box]
+
+
+# Formulas as LaTeX, for people who write with it
+
+TEX = {"·": r"\cdot ", "×": r"\times ", "÷": r"\div ", "−": "-", "±": r"\pm ", "≈": r"\approx ", "≤": r"\le ", "≥": r"\ge ", "≠": r"\ne ", "→": r"\to ", "∞": r"\infty ", "π": r"\pi ", "°": r"^{\circ}", "′": "'",
+       "%": r"\%", "{": r"\{", "}": r"\}", "∅": r"\emptyset ", "¬": r"\lnot ", "∧": r"\land ", "∨": r"\lor ", "⊕": r"\oplus ", "⇒": r"\Rightarrow ", "⇔": r"\Leftrightarrow ", "∈": r"\in ", "…": r"\dots ",
+       "α": r"\alpha ", "β": r"\beta ", "γ": r"\gamma ", "δ": r"\delta ", "ε": r"\varepsilon ", "η": r"\eta ", "θ": r"\theta ", "κ": r"\kappa ", "λ": r"\lambda ", "μ": r"\mu ", "ν": r"\nu ", "ξ": r"\xi ", "ρ": r"\rho ",
+       "σ": r"\sigma ", "τ": r"\tau ", "φ": r"\varphi ", "χ": r"\chi ", "ψ": r"\psi ", "ω": r"\omega ", "ζ": r"\zeta ", "Γ": r"\Gamma ", "Δ": r"\Delta ", "Ω": r"\Omega ", "∫": r"\int", "∑": r"\sum", "∏": r"\prod",
+       "\\": r"\backslash ", "#": r"\#", "&": r"\&", "_": r"\_", "$": r"\$", "~": r"\sim ", "^": r"\hat{}"}
+TEX_NAMES = {"asin": r"\arcsin", "acos": r"\arccos", "atan": r"\arctan", "Re": r"\operatorname{Re}", "Im": r"\operatorname{Im}", "Γ": r"\Gamma", "ζ": r"\zeta", "θ": r"\theta", "δ": r"\delta",
+             **{name: "\\" + name for name in ("sin", "cos", "tan", "sec", "csc", "cot", "sinh", "cosh", "tanh", "coth", "ln", "log", "max", "min", "arg", "det", "exp")}}
+LOWER, HIGHER = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"), str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻", "0123456789-")
+
+
+def latex(box, say=lambda word: word):
+    if box is None:
+        return ""
+    if isinstance(box, str):
+        text = re.sub(r"(\d(?:[\d.,]*\d)?)E([+−]?)(\d+)", lambda m: f"{m[1]}×10⁅{m[2].replace('+', '')}{m[3]}⁆", box)
+        text = re.sub(r"[A-Za-z]{2,}", lambda m: f"⟦{m[0]}⟧", text)                       # words among the signs
+        text = "".join(TEX.get(c, c) for c in re.sub("  +", "⁑", text))
+        text = re.sub("[₀-₉]+", lambda m: f"_{{{m[0].translate(LOWER)}}}", re.sub("[⁰¹²³⁴-⁹⁻]+", lambda m: f"^{{{m[0].translate(HIGHER)}}}", text))
+        text = re.sub(r"(?<=\d),(?=\d)", "{,}", text)                                    # a decimal comma
+        return re.sub(" +", " ", text).replace("⁑", r"\quad ").replace("⁅", "^{").replace("⁆", "}").replace("⟦", r"\text{").replace("⟧", "}")
+    kind, rest = box[0], box[1:]
+    go = lambda part: latex(part, say)       # noqa: E731
+    if kind == "either":
+        return go(rest[0])
+    if kind == "row":
+        return "".join(map(go, rest))
+    if kind == "word":
+        return rf"\text{{{say(rest[0])}}}"
+    if kind == "letter":
+        return go(rest[0]) if len(rest[0]) == 1 or not rest[0].isalpha() else rf"\mathrm{{{rest[0]}}}"
+    if kind == "name":
+        name, small = re.fullmatch("(.*?)([₀-₉]*)", rest[0]).groups()
+        return TEX_NAMES.get(name, rf"\operatorname{{{name}}}") + (f"_{{{small.translate(LOWER)}}}" if small else "")
+    if kind == "frac":
+        return rf"\frac{{{go(rest[0])}}}{{{go(rest[1])}}}"
+    if kind == "sup":
+        base = go(rest[0])
+        return (base if re.fullmatch(r"\w|\\[a-z]+ ?|\\left\(.*\\right\)", base) else f"{{{base}}}") + f"^{{{go(rest[1])}}}"
+    if kind == "root":
+        return r"\sqrt" + (f"[{rest[1]}]" if rest[1] else "") + f"{{{go(rest[0])}}}"
+    if kind == "paren":
+        return rf"\left({go(rest[0])}\right)"
+    if kind == "bars":
+        inside = rest[0]
+        return rf"\begin{{vmatrix}}{tex_rows(inside[1], go)}\end{{vmatrix}}" if inside[0] == "matrix" else rf"\left|{go(inside)}\right|"
+    if kind == "matrix":
+        return rf"\begin{{bmatrix}}{tex_rows(rest[0], go)}\end{{bmatrix}}"
+    if kind == "table":
+        first, *others = rest[0]
+        return rf"\begin{{array}}{{{'c' * (len(first) - 1)}|c}}{tex_rows([first], go)} \\ \hline {tex_rows(others, go)}\end{{array}}"
+    if kind == "cases":
+        return rf"\begin{{cases}}{tex_rows([[value, when] for value, when in rest[0]], go)}\end{{cases}}"
+    if kind == "lines":
+        return rf"\begin{{cases}}{tex_rows(rest[0], go)}\end{{cases}}"
+    if kind == "big":
+        return go(rest[0]) + (f"_{{{go(rest[2])}}}" if rest[2] else "") + (f"^{{{go(rest[1])}}}" if rest[1] else "") + " "
+    if kind == "under":
+        return rf"\{rest[0]}_{{{go(rest[1])}}}" if rest[0] == "lim" else rf"\underset{{{go(rest[1])}}}{{\text{{{rest[0]}}}}}"
+    return ""
+
+
+def tex_rows(rows, go):
+    return r" \\ ".join(" & ".join(go(cell) for cell in line) for line in rows)

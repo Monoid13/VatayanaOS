@@ -277,6 +277,17 @@ class Window(unittest.TestCase):
             window.page.plot.grab()
         return window.page
 
+    def whole(self, plot):
+        """The finished picture, also of what's worked out beside the window."""
+        plot.grab()
+        end = time.monotonic() + 60
+        while plot.tracer.busy and time.monotonic() < end:
+            QTest.qWait(10)
+        QTest.qWait(1)
+        picture = plot.grab().toImage()
+        self.assertFalse(plot.tracer.busy or plot.stale)
+        return picture
+
     def press(self, plot, *spots, keys=Qt.KeyboardModifier.NoModifier):
         """Press at the first place, go to the others, and let go."""
         spots = [plot.place(*spot).toPoint() if isinstance(spot, tuple) else spot for spot in spots]
@@ -317,7 +328,7 @@ class Window(unittest.TestCase):
     def test_what_is_seen(self):
         """The colour of a curve is where the curve is."""
         page = self.open("x² + y² = 9")
-        picture = page.plot.grab().toImage()
+        picture = self.whole(page.plot)
         colour = self.page.tint(0, False)
 
         def near(x, y):
@@ -536,6 +547,53 @@ class Window(unittest.TestCase):
             page.plot.keep_near(True)
             page.plot.grab()
         self.assertLess((time.monotonic() - start) / 10, .15)
+
+    def test_a_heavy_curve_never_blocks_the_window(self):
+        """It's followed beside the window. What's drawn in the end is the same as in one go."""
+        page = self.open("x² + y² = 4")
+        plot, longest = page.plot, []
+        page.window().resize(1100, 760)
+        self.whole(plot)
+        draw = plot.renew
+
+        def timed(*what):
+            start = time.thread_time()
+            draw(*what)
+            longest.append(time.thread_time() - start)
+        plot.renew = timed
+        page.take({"rows": [{"text": "sin(x² + y²) = cos(x y)"}, {"text": "a = 1"}, {"text": "sin(a x²) > cos(y³)"}]})
+        plot.home()
+        plot.grab()
+        self.assertTrue(plot.tracer.busy)
+        self.assertTrue(plot.stale)                                 # the picture before is still there
+        picture = self.whole(plot)
+        self.assertLess(max(longest), .4)                           # about 0.09 on an ordinary computer; all in one go it would be 1.5
+        self.assertFalse(any(row.late for row in page.rows if hasattr(row, "late")))
+        plot.jobs = None                                            # now everything in one go
+        plot.traces.clear()
+        again = plot.picture(1)
+        same = sum(picture.pixel(x, y) == again.pixel(x, y) for x in range(12, plot.width() - 12, 3) for y in range(12, plot.height() - 12, 3))
+        self.assertGreater(same / len(range(12, plot.width() - 12, 3)) / len(range(12, plot.height() - 12, 3)), .97)
+
+    def test_moving_a_slider_with_a_heavy_curve(self):
+        page = self.open("a = 1", "sin(x² + a y²) = cos(x y)")
+        plot, seen = page.plot, []
+        page.window().resize(1100, 760)
+        self.whole(plot)
+        draw = plot.renew
+        plot.renew = lambda *what: (draw(*what), seen.append(bool(what)))
+        for at in range(12):
+            page.rows[0].text.setText(f"a = {1 + at / 10}")
+            QTest.qWait(120)
+        self.assertIn(True, seen)                                   # steps on the way are seen as well
+        self.whole(plot)
+        self.assertEqual(page.rows[0].entry.value, 2.1)
+        self.assertLess(len(plot.traces), 4)                        # nothing piles up
+        page.plot.x += 3
+        page.plot.changed()
+        plot.grab()
+        page.window().close()                                       # in the middle of it
+        QTest.qWait(200)
 
     def test_names_for_screen_readers(self):
         page = self.open("a = 2", "(cos t, sin t)", {"kind": "table", "cells": [["x₁", "y₁"]]}, {"kind": "note", "text": ""}, "k x")

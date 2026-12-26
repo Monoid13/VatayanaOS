@@ -2072,6 +2072,7 @@ def level(work, left, right, low, high, across, up, to_x=None, to_y=None, fine=4
         crossings[key] = out
         return out
     while waiting and len(seen) < 20000:
+        clock.look()
         ci, cj = waiting.pop()
         for i in range(ci * fine, ci * fine + fine):
             for j in range(cj * fine, cj * fine + fine):

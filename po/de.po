@@ -5829,3 +5829,216 @@ msgstr "Wie auf dem Bildschirm"
 
 msgid "Without line breaks"
 msgstr "Ohne Zeilenumbrüche"
+
+msgid "Exact"
+msgstr "Genau"
+
+msgid "Decimal"
+msgstr "Dezimal"
+
+msgid "Answers with fractions and roots"
+msgstr "Antworten mit Brüchen und Wurzeln"
+
+msgid "Answers as decimal numbers"
+msgstr "Antworten als Dezimalzahlen"
+
+msgid "More digits"
+msgstr "Mehr Stellen"
+
+msgid "Copy as text"
+msgstr "Als Text kopieren"
+
+msgid "Copy as LaTeX"
+msgstr "Als LaTeX kopieren"
+
+msgid "Copy with the steps"
+msgstr "Mit dem Rechenweg kopieren"
+
+msgid "Earlier questions"
+msgstr "Frühere Fragen"
+
+msgid "Forget earlier questions"
+msgstr "Frühere Fragen vergessen"
+
+msgid "Kept"
+msgstr "Gemerkt"
+
+msgid "Kept values"
+msgstr "Gemerkte Werte"
+
+msgid "With {values}"
+msgstr "Mit {values}"
+
+msgid "Put it in the question"
+msgstr "In die Frage einfügen"
+
+msgid "Change it"
+msgstr "Ändern"
+
+msgid "Forget it"
+msgstr "Vergessen"
+
+msgid "Forget everything kept"
+msgstr "Alles Gemerkte vergessen"
+
+msgid "“{name}” already means something else. Choose another name."
+msgstr "„{name}“ bedeutet schon etwas anderes. Wählen Sie einen anderen Namen."
+
+msgid "These use each other in a circle: {names}"
+msgstr "Diese verwenden sich gegenseitig im Kreis: {names}"
+
+msgid "There's no room for more. Forget one first."
+msgstr "Es ist kein Platz mehr. Vergessen Sie zuerst etwas."
+
+msgid "Did you mean {text}?"
+msgstr "Meinten Sie {text}?"
+
+msgid "Level, but neither highest nor lowest"
+msgstr "Waagerecht, aber weder höchster noch tiefster Punkt"
+
+msgid "Highest of all"
+msgstr "Höchster Punkt von allen"
+
+msgid "It has no highest point"
+msgstr "Es gibt keinen höchsten Punkt"
+
+msgid "Lowest of all"
+msgstr "Tiefster Punkt von allen"
+
+msgid "It has no lowest point"
+msgstr "Es gibt keinen tiefsten Punkt"
+
+msgid "Saddle"
+msgstr "Sattelpunkt"
+
+msgid "Upright to the curve"
+msgstr "Senkrecht zur Kurve"
+
+msgid "This can't be drawn"
+msgstr "Das lässt sich nicht zeichnen"
+
+msgid "Write it like this: area between x² and x + 2"
+msgstr "Schreiben Sie es so: Fläche zwischen x² und x + 2"
+
+msgid "This is endless"
+msgstr "Das ist unendlich groß"
+
+msgid "Say from where to where, for example: from 0 to 2"
+msgstr "Geben Sie an, von wo bis wo, zum Beispiel: von 0 bis 2"
+
+msgid "Worked out as"
+msgstr "Berechnet als"
+
+msgid "Average value"
+msgstr "Mittelwert der Funktion"
+
+msgid "Write it like this: intersection of x² and x + 2"
+msgstr "Schreiben Sie es so: Schnittpunkte von x² und x + 2"
+
+msgid "Between −20 and 20. There may be more."
+msgstr "Zwischen −20 und 20. Es kann weitere geben."
+
+msgid "Has a value for"
+msgstr "Hat einen Wert für"
+
+msgid "every number"
+msgstr "jede Zahl"
+
+msgid "no number"
+msgstr "keine Zahl"
+
+msgid "Takes the values"
+msgstr "Nimmt die Werte an"
+
+msgid "No inverse function was found"
+msgstr "Es wurde keine Umkehrfunktion gefunden"
+
+msgid "Repeats after"
+msgstr "Wiederholt sich nach"
+
+msgid "Slope there"
+msgstr "Steigung dort"
+
+msgid "Value there"
+msgstr "Wert dort"
+
+msgid "This needs an equation with x and y, such as x² + y² = 25"
+msgstr "Dafür ist eine Gleichung mit x und y nötig, zum Beispiel x² + y² = 25"
+
+msgid "Slope of the curve"
+msgstr "Steigung der Kurve"
+
+msgid "They don't enclose an area. Say from where to where, for example: from 0 to 2"
+msgstr "Sie schließen keine Fläche ein. Geben Sie an, von wo bis wo, zum Beispiel: von 0 bis 2"
+
+msgid "They meet at"
+msgstr "Sie treffen sich bei"
+
+msgid "Bends the other way at"
+msgstr "Krümmung wechselt bei"
+
+msgid "Level line"
+msgstr "Waagerechte Linie"
+
+msgid "Slanted line"
+msgstr "Schräge Linie"
+
+msgid "Far away, the curve comes ever closer to it"
+msgstr "Weit draußen kommt die Kurve ihr immer näher"
+
+msgid "Asymptotes"
+msgstr "Asymptoten"
+
+msgid "Range"
+msgstr "Spannweite"
+
+msgid "Inverse function"
+msgstr "Umkehrfunktion"
+
+msgid "It turns back only a part of the curve"
+msgstr "Sie kehrt nur einen Teil der Kurve um"
+
+msgid "This only works with the letters x and y"
+msgstr "Das geht nur mit den Buchstaben x und y"
+
+msgid "The curve doesn't go through this point"
+msgstr "Die Kurve geht nicht durch diesen Punkt"
+
+msgid "They never meet"
+msgstr "Sie treffen sich nie"
+
+msgid "Nowhere"
+msgstr "Nirgends"
+
+msgid "Upright line"
+msgstr "Senkrechte Linie"
+
+msgid "Close to it, the curve goes up or down without end"
+msgstr "Nahe bei ihr steigt oder fällt die Kurve ohne Ende"
+
+msgid "There are none"
+msgstr "Es gibt keine"
+
+msgid "Parts below the axis count as area too"
+msgstr "Teile unter der Achse zählen auch als Fläche"
+
+msgid "It never repeats"
+msgstr "Sie wiederholt sich nie"
+
+msgid "Curves"
+msgstr "Kurven"
+
+msgid "Highest and lowest points"
+msgstr "Höchste und tiefste Punkte"
+
+msgid "Where it bends the other way"
+msgstr "Wo die Krümmung wechselt"
+
+msgid "Where two curves meet"
+msgstr "Wo zwei Kurven sich treffen"
+
+msgid "Volume when it turns around the axis"
+msgstr "Volumen, wenn sie sich um die Achse dreht"
+
+msgid "Draw it"
+msgstr "Zeichnen"
