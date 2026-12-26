@@ -1,0 +1,3 @@
+# Discover's own first page would recommend apps from a list on KDE's website. This one is empty.
+[Software]
+FeaturedListingURL=file:///usr/share/vatayana/featured.json

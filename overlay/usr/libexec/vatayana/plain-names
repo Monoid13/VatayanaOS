@@ -37,25 +37,25 @@ while IFS='|' read -r app name zh es fr de words; do
         { print }
         END { finish() }' "$original" > "$to/.$app.new"
     if [ "$app" = org.kubuntu.driver-manager ]; then sed -i "s/^Icon=.*/Icon=vatayana-drivers/" "$to/.$app.new"; fi
-    if [ "$app" = org.kde.discover ]; then          # it shows Flathub, Snap or both. See app-store
+    if [ "$app" = org.kde.discover ]; then          # its first page, or one of the two stores. See app-store
         sed -i -e '0,/^Actions=/s/^Actions=/&Flathub;Snap;/' -e 's|^Exec=plasma-discover %F$|Exec=/usr/libexec/vatayana/app-store %F|' "$to/.$app.new"
         cat >> "$to/.$app.new" <<'ACTIONS'
 
 [Desktop Action Flathub]
-Name=Only apps from Flathub
-Name[de]=Nur Apps von Flathub
-Name[es]=Solo aplicaciones de Flathub
-Name[fr]=Seulement les applis de Flathub
-Name[zh_CN]=仅显示 Flathub 应用
+Name=Flatpak store
+Name[de]=Flatpak-Store
+Name[es]=Tienda Flatpak
+Name[fr]=Boutique Flatpak
+Name[zh_CN]=Flatpak 商店
 Icon=plasmadiscover
 Exec=/usr/libexec/vatayana/app-store flathub
 
 [Desktop Action Snap]
-Name=Only apps from Snap
-Name[de]=Nur Apps von Snap
-Name[es]=Solo aplicaciones de Snap
-Name[fr]=Seulement les applis de Snap
-Name[zh_CN]=仅显示 Snap 应用
+Name=Snap store
+Name[de]=Snap-Store
+Name[es]=Tienda Snap
+Name[fr]=Boutique Snap
+Name[zh_CN]=Snap 商店
 Icon=plasmadiscover
 Exec=/usr/libexec/vatayana/app-store snap
 ACTIONS
@@ -93,6 +93,14 @@ org.kde.plasma-systemmonitor|Task Manager|任务管理器|Administrador de tarea
 org.kubuntu.driver-manager|Drivers|驱动程序|Controladores|Pilotes|Treiber|Graphics card;显卡
 org.kde.kolourpaint|Paint|画图|Paint|Paint|Paint|draw;drawing;malen;zeichnen;dibujar;dessiner;绘图
 NAMES
+
+# Addresses that lead to the App Store. It says so if the one that's open can't show them. See app-store.
+for app in org.kde.discover.urlhandler org.kde.discover.apt.urlhandler org.kde.discover.snap org.kde.discover.flatpak; do
+    [ -f "$from/$app.desktop" ] || { rm -f "$to/$app.desktop"; continue; }
+    sed 's|^Exec=plasma-discover %U$|Exec=/usr/libexec/vatayana/app-store %U|' "$from/$app.desktop" > "$to/.$app.new"
+    chmod 644 "$to/.$app.new"
+    mv "$to/.$app.new" "$to/$app.desktop"
+done
 
 # Tools for experts and leftovers from Kubuntu. They still work, but don't crowd the Start menu.
 while read -r app; do

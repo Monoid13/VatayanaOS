@@ -89,7 +89,7 @@ $say" || answer=$?
                printer)     exec systemsettings kcm_printer_manager ;;
                antivirus)   exec vatayana-updates ;;
                libreoffice) exec libreoffice ;;
-               *)           exec plasma-discover --application "appstream://$get" ;;
+               *)           exec /usr/libexec/vatayana/app-store app "$get" ;;
            esac ;;
         1) ;;
         *) exit 0 ;;

@@ -21,8 +21,8 @@ from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFrame
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_firewall import now as firewall_now, phone_at_home  # noqa: E402
 from vatayana_typing import tell as kde_rereads  # noqa: E402
-from vatayana_ui import (_, Button, Choice, Entry, Facts, Line, Slider, Switch, action, heading, meanwhile, nothing, page,  # noqa: E402
-                         quiet, row, save, setting, start, use_waves, waves, words)
+from vatayana_ui import (_, Button, Choice, Entry, Facts, Line, Slider, Switch, action, heading, meanwhile, nothing, online,  # noqa: E402
+                         page, quiet, row, save, setting, start, use_waves, waves, words)
 from vatayana_world import Scene, by_keys, clear, colours, glass, mix  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -60,7 +60,7 @@ WHERE = [
     ("File Explorer, This PC", "Files. Windows+E opens it too.", ("dolphin",)),
     ("C: and D:", "There are no drive letters. Other disks and USB sticks are on the left in Files.", ("dolphin",)),
     ("Recycle Bin", "On the desktop, and on the left in Files.", ("dolphin", "trash:/")),
-    ("Add or remove programs", "App Store, under Installed.", ("plasma-discover", "--mode", "installed")),
+    ("Add or remove programs", "App Store, under Installed apps.", ("/usr/libexec/vatayana/app-store", "installed")),
     ("Windows Update", "Updates. Most of them install by themselves.", ("systemsettings", "vatayana_updates")),
     ("Windows Security", "The Safety page, on the left here.", ("safety",)),
     ("Device Manager", "Drivers. What's inside the computer is in System Information.", ("kubuntu-driver-manager",)),
@@ -111,14 +111,6 @@ def windows_files():
     """Is there a Windows drive?"""
     found = subprocess.run(["lsblk", "--raw", "--noheadings", "--output", "FSTYPE"], capture_output=True, text=True).stdout.split()
     return "ntfs" in found or "BitLocker" in found
-
-
-def online():
-    try:
-        return subprocess.run(["nmcli", "-t", "-f", "STATE", "general"], capture_output=True, text=True, timeout=3,
-                              env=dict(os.environ, LC_ALL="C", LANGUAGE="C")).stdout.startswith("connected")
-    except (OSError, subprocess.TimeoutExpired):
-        return False
 
 
 def plainly(text):
@@ -625,7 +617,7 @@ class Welcome(QWidget):
                    lambda: start("libreoffice")),
             action("vatayana-onlyoffice", "ONLYOFFICE",
                    "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the App Store.",
-                   "Get", lambda: start("plasma-discover", "--application", "appstream://org.onlyoffice.desktopeditors")),
+                   "Get", lambda: start(APP_STORE, "app", "org.onlyoffice.desktopeditors")),
             heading("The full desktop Office", 13),
             action("vatayana-windows", "Office on this computer",
                    "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro "
@@ -654,13 +646,13 @@ class Welcome(QWidget):
                                                     "Windows and Vatayana together: there are other ways."))
 
     def app_source(self):
-        """Where the App Store gets its apps from. It looks at this each time it opens."""
+        """The store that Enter opens in the App Store. It looks at this each time it opens."""
         choice = Choice()
-        for name, value in (("Apps from Flathub and Snap", "both"), ("Only apps from Flathub", "flathub"), ("Only apps from Snap", "snap")):
+        for name, value in (("Flatpak store", "flathub"), ("Snap store", "snap"), ("Both stores together", "both")):
             choice.addItem(_(name), value)
-        choice.setCurrentIndex(max(0, choice.findData(setting("vatayanarc", "AppStore", "From"))))
-        choice.setAccessibleName(_("The App Store shows"))
-        choice.setToolTip(_("This counts from the next time it opens. Everything you've installed stays, and goes on being updated."))
+        choice.setCurrentIndex(max(0, choice.findData(setting("vatayanarc", "AppStore", "From", "flathub"))))
+        choice.setAccessibleName(_("The App Store starts with"))
+        choice.setToolTip(_("Pressing Enter in the App Store opens this one. Everything you've installed stays, and goes on being updated."))
         choice.wheelEvent = lambda event: event.ignore()        # scrolling the page mustn't change it
         choice.activated.connect(lambda: save("vatayanarc", "AppStore", "From", choice.currentData()))
         return choice
@@ -672,9 +664,8 @@ class Welcome(QWidget):
             heading("Apps"),
             action("vatayana-word", "Office", "Word, Excel, PowerPoint and Outlook, and other ways to work on documents.", "Choose",
                    self.go("office")),
-            action("plasmadiscover", "App Store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
-                   "Search for the one you want.", "Open", lambda: start(APP_STORE)),
-            row(words("The App Store shows"), self.app_source()),
+            action("plasmadiscover", "App Store", "Thousands of free apps. Choose between the Flatpak store and the Snap store.", "Open", lambda: start(APP_STORE)),
+            row(words("The App Store starts with"), self.app_source()),
             action("vatayana-programs", "Windows programs",
                    "Double-click an .exe or .msi file to run it. Many work, but not all. "
                    "For Microsoft Office, see the Office page.", *remove),

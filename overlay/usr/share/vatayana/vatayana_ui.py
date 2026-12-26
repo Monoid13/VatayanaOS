@@ -192,6 +192,14 @@ def show(window, name):
     QApplication.instance().aboutToQuit.connect(keep)
 
 
+def online():
+    try:
+        return subprocess.run(["nmcli", "-t", "-f", "STATE", "general"], capture_output=True, text=True, timeout=3,
+                              env=dict(os.environ, LC_ALL="C", LANGUAGE="C")).stdout.startswith("connected")
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def much(size):
     """How big something is, as people say it: 12.3 GB."""
     return QLocale().formattedDataSize(int(size), 0 if size < 1e6 else 1, QLocale.DataSizeFormat.DataSizeSIFormat)

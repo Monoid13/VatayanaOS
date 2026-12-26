@@ -17,7 +17,7 @@ from xml.sax.saxutils import escape, unescape
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email", "graphics"]
+APPS = ["welcome", "app-store", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email", "graphics"]
 CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said", "chain", "begin", "Table", "card", "nothing"}
 TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE", "ABOUT", "TOOLS", "COLOURS", "LINES", "WIDTHS", "FITS", "KEYS_", "KEYS_SPACE", "KNOWN", "SERVICES", "SPEEDS"}
 RETURNS = {"checks", "wrong", "diagnose", "connections", "in_words"}
@@ -160,7 +160,8 @@ def all_words():
         found += python_words(OVERLAY / f"usr/libexec/vatayana/{helper}")
     for script in ("office", "run-exe", "open-link"):
         found += re.findall(r'\$\((?:t|about) "([^"]+)"\)', (OVERLAY / f"usr/bin/vatayana-{script}").read_text())
-    found += re.findall(r'\$\(t "([^"]+)"\)', (OVERLAY / "usr/libexec/vatayana/tell-updates").read_text())
+    for helper in ("tell-updates", "app-store"):
+        found += re.findall(r'\$\(t "([^"]+)"\)', (OVERLAY / f"usr/libexec/vatayana/{helper}").read_text())
     found += re.findall(r'\$\(say "([^"]+)"\)', (OVERLAY / "usr/share/initramfs-tools/hooks/vatayana-disk-password").read_text())
     found += re.findall(r'\bsay "([^"]+)"', (OVERLAY / "usr/lib/recovery-mode/options/vatayana-password").read_text())
     for file in (*(OVERLAY / "usr/share/plasma").rglob("*.qml"), *(OVERLAY / "usr/share/sddm").rglob("*.qml"),

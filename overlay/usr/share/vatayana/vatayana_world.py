@@ -23,7 +23,7 @@ PLACES = {
     "vatayana-local-office": ("vatayana-word", 5, .72), "vatayana-sign-in": ("vatayana-sign-in", 2, .8), "vatayana-languages": ("preferences-desktop-locale", 1, .84),
     "vatayana-teach-key": ("preferences-desktop-keyboard-shortcut", 2, .6), "vatayana-welcome": ("vatayana-welcome", 3, .8),
     "vatayana-graphics": ("preferences-desktop-effects", 1, .66), "vatayana-copy-text": ("vatayana-copy-text", 5, .8),
-    "vatayana-calculator": ("accessories-calculator", 4, .5),
+    "vatayana-calculator": ("accessories-calculator", 4, .5), "org.kde.discover": ("plasmadiscover", 1, .82),
     "vatayana-updates": ("vatayana-updates", 4, .76), "vatayana-onedrive-folder": ("vatayana-onedrive", 3, .72), "vatayana-manual": ("vatayana-manual", 5, .8),
     "vatayana-network": ("vatayana-network", 5, .76), "vatayana-encryption": ("security-high", 5, .84)}
 GOLD = {False: QColor(DAY["gold"]), True: QColor(NIGHT["gold"])}

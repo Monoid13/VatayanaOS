@@ -205,9 +205,6 @@ msgstr "本机 Office"
 msgid "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free."
 msgstr "真正的 Word、Excel、PowerPoint 和 Outlook，无需联网即可使用。你需要自备 Windows 11 专业版和 Microsoft 365 许可证、8 GB 内存（16 GB 更佳）以及 60 GB 可用空间。"
 
-msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
-msgstr "数千款免费应用，包括 Spotify、Zoom、VLC 和 GIMP。搜索你想要的应用。"
-
 msgid "Windows programs"
 msgstr "Windows 程序"
 
@@ -1000,12 +997,6 @@ msgstr "安全修复"
 msgid "The Start menu, looks and apps like this one are checked every day."
 msgstr "开始菜单、外观以及本应用这样的组件每天都会检查更新。"
 
-msgid "Choose updates one by one"
-msgstr "逐个选择更新"
-
-msgid "See each update in the App Store, and what it changes."
-msgstr "在应用商店中查看每个更新及其改动。"
-
 msgid "You can keep working, or close this window. Please don't switch the computer off."
 msgstr "你可以继续工作，或关闭此窗口。请不要关闭电脑。"
 
@@ -1446,9 +1437,6 @@ msgstr "在桌面上，也在“文件”的左侧。"
 
 msgid "Add or remove programs"
 msgstr "添加或删除程序"
-
-msgid "App Store, under Installed."
-msgstr "应用商店的“已安装”中。"
 
 msgid "Windows Update"
 msgstr "Windows 更新"
@@ -2067,9 +2055,6 @@ msgstr "关闭"
 
 msgid "Installed every day, for the whole system."
 msgstr "每天为整个系统安装。"
-
-msgid "Apps from the App Store are updated every day."
-msgstr "应用商店里的应用每天更新。"
 
 msgid "Waiting for now, because this connection has a data limit. Update now still works, and uses some of it."
 msgstr "更新暂时等待中，因为这个连接的流量有限。仍可按“立即更新”，但会用掉一些流量。"
@@ -4261,9 +4246,6 @@ msgstr "隐藏"
 msgid "Show"
 msgstr "显示"
 
-msgid "The App Store is open already. Close it first, then try again."
-msgstr "应用商店已经打开。请先关闭它，然后重试。"
-
 msgid "The graph is full. Remove a line there first."
 msgstr "图形已满，请先在那里删除一行。"
 
@@ -5412,21 +5394,6 @@ msgstr "求和"
 
 msgid "Plus or minus"
 msgstr "正或负"
-
-msgid "The App Store shows"
-msgstr "应用商店显示"
-
-msgid "Apps from Flathub and Snap"
-msgstr "来自 Flathub 和 Snap 的应用"
-
-msgid "Only apps from Flathub"
-msgstr "仅来自 Flathub 的应用"
-
-msgid "Only apps from Snap"
-msgstr "仅来自 Snap 的应用"
-
-msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
-msgstr "下次打开时生效。已安装的应用都会保留，并继续更新。"
 
 msgid "Music"
 msgstr "音乐"
@@ -6909,3 +6876,69 @@ msgstr "八进制数"
 
 msgid "Firefox"
 msgstr "Firefox"
+
+msgid "App Store, under Installed apps."
+msgstr "应用商店的“已安装的应用”中。"
+
+msgid "Search for an app"
+msgstr "搜索应用"
+
+msgid "Installed apps"
+msgstr "已安装的应用"
+
+msgid "There's no internet now"
+msgstr "现在没有网络"
+
+msgid "You can see and remove the apps you have. To get others, connect first."
+msgstr "您可以查看和删除已有的应用。要获取其他应用，请先联网。"
+
+msgid "Flatpak store"
+msgstr "Flatpak 商店"
+
+msgid "Apps from Flathub, the shared store of many Linux systems."
+msgstr "来自 Flathub 的应用，它是许多 Linux 系统共用的商店。"
+
+msgid "Snap store"
+msgstr "Snap 商店"
+
+msgid "Apps from snapcraft.io, the store of the makers of Ubuntu."
+msgstr "来自 snapcraft.io 的应用，它是 Ubuntu 开发商的商店。"
+
+msgid "On this computer"
+msgstr "在这台电脑上"
+
+msgid "Both stores together"
+msgstr "两个商店一起"
+
+msgid "Choose a store. Type a name first to search in it."
+msgstr "请选择一个商店。要在其中搜索，请先输入名称。"
+
+msgid "Close and switch"
+msgstr "关闭并切换"
+
+msgid "Another store is open. Close it and switch? If it's installing or removing an app, wait until that's done."
+msgstr "另一个商店已打开。要关闭它并切换吗？如果它正在安装或删除应用，请等它完成。"
+
+msgid "Thousands of free apps. Choose between the Flatpak store and the Snap store."
+msgstr "数千款免费应用。可在 Flatpak 商店和 Snap 商店之间选择。"
+
+msgid "The App Store starts with"
+msgstr "应用商店默认使用"
+
+msgid "Pressing Enter in the App Store opens this one. Everything you've installed stays, and goes on being updated."
+msgstr "在应用商店中按 Enter 键会打开这一个。已安装的应用都会保留，并继续更新。"
+
+msgid "Flathub and Snap in one window. The same app can be there twice."
+msgstr "在一个窗口中显示 Flathub 和 Snap。同一个应用可能出现两次。"
+
+msgid "See the apps you got from these stores, and remove what you don't need."
+msgstr "查看从这些商店获取的应用，并删除不需要的。"
+
+msgid "Remove a built-in app"
+msgstr "删除自带的应用"
+
+msgid "The apps that came with this system. They update by themselves."
+msgstr "随本系统自带的应用。它们会自动更新。"
+
+msgid "The ones that came with Vatayana, such as Music and Videos, and those from the App Store are updated every day."
+msgstr "Vatayana 自带的应用（例如音乐和视频）以及来自应用商店的应用每天都会更新。"

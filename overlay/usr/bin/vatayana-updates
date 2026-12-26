@@ -138,12 +138,10 @@ class Updates(QWidget):
             heading("What updates by itself", 13),
             self.why,
             action("security-high", "Security fixes", "Installed every day, for the whole system."),
-            action("plasmadiscover", "Apps", "Apps from the App Store are updated every day."),
+            action("plasmadiscover", "Apps", "The ones that came with Vatayana, such as Music and Videos, and those from the App Store are updated every day."),
             action("vatayana-welcome", _("Vatayana {version}").format(version=version()),
                    "The Start menu, looks and apps like this one are checked every day."),
             self.limit,
-            action("plasmadiscover", "Choose updates one by one", "See each update in the App Store, and what it changes.", "Open",
-                   lambda: start("plasma-discover", "--mode", "update")),
             action("org.kde.kclock", "Update history", "What was updated, and when.", "Show", self.show_history),
             *self.going_back())
         self.stack.addWidget(self.first)

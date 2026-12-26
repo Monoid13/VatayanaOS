@@ -99,6 +99,10 @@ store=$ROOT/usr/local/share/applications/org.kde.discover.desktop
 [ "$(grep -cE '^(Actions=Flathub;Snap;.*|Exec=/usr/libexec/vatayana/app-store (%F|flathub|snap))$' "$store")" = 4 ] &&
     [ -e "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/discover/flatpak-backend.so" ] && [ -e "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/discover/snap-backend.so" ]
 check "the App Store can show Flathub, Snap or both" $?
+none "the App Store has its first page, and nothing recommends apps" "$(cd "$ROOT" && for f in usr/bin/vatayana-app-store usr/libexec/vatayana/app-store; do [ -x "$f" ] || echo "$f"; done
+    f=$(sed -n 's|^FeaturedListingURL=file:///||p' usr/share/discover/featuredurlrc); [ "$(cat "$f")" = "[]" ] || echo "Discover recommends apps: $f"
+    grep -qx krunner_appstreamEnabled=false etc/xdg/krunnerrc && [ -e usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/krunner/krunner_appstream.so ] || echo "the Start menu's search recommends apps"
+    grep -aq FeaturedListingURL usr/bin/plasma-discover || echo "Discover doesn't read featuredurlrc any more")"
 none "slow computers get time to start every desktop helper" "$(for f in $(grep -l '^TimeoutSec=5' "$ROOT"/usr/lib/systemd/user/*.service); do [ -e "$f.d/50-vatayana.conf" ] || basename "$f"; done)"
 has "the Network app is there" usr/bin/vatayana-network
 none "the Terminal has its own look" "$(for f in usr/share/konsole/$(sed -n 's/^DefaultProfile=//p' "$ROOT/etc/xdg/konsolerc") usr/share/konsole/$(sed -n 's/^ColorScheme=//p' "$ROOT/usr/share/konsole/Vatayana.profile").colorscheme $(sed -n 's|^TabBarUserStyleSheetFile=file:///||p' "$ROOT/etc/xdg/konsolerc"); do [ -s "$ROOT/$f" ] || echo "$f"; done)"

@@ -1,24 +1,51 @@
 #!/bin/sh
 # Opens the App Store. It chooses where it looks for apps when it starts, and only opens once.
 #
-#   app-store [file or address]     with what was chosen in Welcome: Flathub, Snap or both. "Both" also has Ubuntu's own packages
-#   app-store flathub|snap          with only those, just this once (the App Store's right-click menu, see plain-names)
+#   app-store                       its first page, to choose a store: vatayana-app-store
+#   app-store flathub|snap|both [words]     that store: all its apps from A to Z, or what the words find
+#   app-store app <name>            the page of one app, by its name on Flathub
+#   app-store installed             the apps that came from these stores
+#   app-store built-in              the ones that came with the system too, to remove one
+#   app-store <file or address>...
+#
+# Only the last two know Ubuntu's packages. With them, the store would also offer updates of apps like Music and Videos,
+# and those update by themselves: see update-own-apps.
 set -eu
 t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }        # in the person's own language
 
-asked=
-case ${1:-} in
-    flathub|snap) asked=$1; from=$1 ;;
-    "") from=$(kreadconfig6 --file vatayanarc --group AppStore --key From) ;;
-    *) exec plasma-discover "$@" ;;             # a file can be of any kind, so that needs everything
+[ $# -gt 0 ] || exec vatayana-app-store
+asked=$1
+case $asked in
+    flathub|app|flatpak+https:*|*.flatpakref) from=flatpak-backend ;;
+    snap|snap://*) from=snap-backend ;;
+    both|installed) from=flatpak-backend,snap-backend ;;
+    *) from=flatpak-backend,snap-backend,packagekit-backend ;;      # a file or an address can be of any kind
 esac
-if busctl --user status org.kde.discover >/dev/null 2>&1; then
-    [ -n "$asked" ] || exec plasma-discover                 # comes to the front
-    # Closing it from here could stop something it's installing.
-    exec kdialog --title "$(t "App Store")" --sorry "$(t "The App Store is open already. Close it first, then try again.")"
+case $asked in
+    flathub|snap|both)
+        # Not Discover's own first page: that one recommends apps.
+        if [ -n "${2:-}" ]; then set -- --search "$2"; else set -- --category "All Applications"; fi ;;
+    app) set -- --application "appstream://$2" ;;
+    installed|built-in) set -- --mode installed ;;
+esac
+
+if now=$(busctl --user status org.kde.discover 2>/dev/null); then
+    open=$(printf '%s\n' "$now" | sed -n 's/^CommandLine=.*--backends \([^ ]*\).*/\1/p')
+    # It comes to the front, and shows what was asked for if it knows it.
+    if [ "$open" = "$from" ]; then exec plasma-discover "$@"; fi
+    case $asked:,$open, in
+        flathub:,*|snap:,*|both:,*|installed:,*|built-in:,*) ;;
+        *",$from,"*) exec plasma-discover "$@" ;;
+    esac
+    # It must start again to look somewhere else. That could stop something it's installing, so ask.
+    kdialog --title "$(t "App Store")" --yes-label "$(t "Close and switch")" --no-label "$(t "Cancel")" \
+        --warningyesno "$(t "Another store is open. Close it and switch? If it's installing or removing an app, wait until that's done.")" || exit 0
+    busctl --user call org.kde.discover /MainApplication org.qtproject.Qt.QCoreApplication quit || true
+    n=0
+    while busctl --user status org.kde.discover >/dev/null 2>&1; do
+        n=$((n + 1))
+        [ $n -lt 50 ] || exit 1
+        sleep 0.2
+    done
 fi
-case $from in
-    flathub) exec plasma-discover --backends flatpak-backend ;;
-    snap) exec plasma-discover --backends snap-backend ;;
-    *) exec plasma-discover ;;
-esac
+exec plasma-discover --backends "$from" "$@"

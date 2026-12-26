@@ -75,7 +75,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 | Explorer, Dieser PC | **Dateien** (Windows+E) |
 | C: und D: | Es gibt keine Laufwerksbuchstaben. Andere Festplatten und USB-Sticks stehen links in **Dateien** |
 | Papierkorb | Auf dem Desktop, und links in **Dateien** |
-| Programme hinzufügen oder entfernen | **App Store**, unter **Installiert** |
+| Programme hinzufügen oder entfernen | **App Store**, unter **Installierte Apps** |
 | Windows Update | **Updates** |
 | Windows-Sicherheit | **Willkommen → Sicherheit** |
 | Geräte-Manager | **Treiber**. Was im Computer steckt, steht in **Systeminformationen** |
@@ -102,7 +102,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 ## Der Desktop
 
-- **Startmenü:** Drücken Sie die Windows-Taste und tippen Sie, um Apps, Einstellungen und Dateien zu suchen.
+- **Startmenü:** Drücken Sie die Windows-Taste. Es zeigt Ihre angehefteten Apps und gleich darunter alle anderen von A bis Z. Tippen Sie, um Apps, Einstellungen und Dateien zu suchen. Die zuletzt geöffneten Dateien sind hinter **Letzte Dateien**.
 - **Eine App anheften:** Klicken Sie sie im Startmenü mit der rechten Maustaste an.
 - **Rechtsklick auf Start** zeigt Task-Manager, Einstellungen, Dateien und ein paar weitere.
 - **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts. Auf der freien Seite erscheinen dann Ihre anderen Fenster: Klicken Sie eines an, um es dort zu platzieren.
@@ -192,10 +192,10 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 ## Apps bekommen
 
-- **App Store:** Suchen Sie die App, die Sie möchten, und drücken Sie „Installieren“. Fangen Sie hier an. Spotify, Zoom, VLC und Tausende mehr sind dabei. Er zeigt die Apps von Flathub (Flatpak) und Snap. Unter **Willkommen → Apps** können Sie nur eines davon wählen. Für ein einziges Mal geht das auch mit einem Rechtsklick auf das Symbol des App Stores.
+- **App Store:** Fangen Sie hier an und wählen Sie den **Flatpak-Store** oder den **Snap-Store**. Zum Suchen tippen Sie zuerst einen Namen ein. Drücken Sie „Installieren“, und die neue App erscheint von selbst im Startmenü. Unter **Willkommen → Apps** wählen Sie, welchen Store die Eingabetaste öffnet, oder beide zusammen. Direkt zu einem kommen Sie mit einem Rechtsklick auf das Symbol des App Stores.
 - **Windows-Programme (.exe und .msi):** Doppelklicken Sie auf die Datei. Viele funktionieren, aber nicht alle. Spiele mit Anti-Cheat und Programme, die eigene Treiber brauchen, meist nicht. Gibt es eine Fassung für dieses System, bietet Vatayana sie zuerst an.
 - **Dateien für Linux:** Eine Website bietet vielleicht mehrere an. Sehen Sie zuerst im App Store nach: Apps von dort aktualisieren sich selbst. Brauchen Sie eine Datei, nehmen Sie die, die auf **.deb** endet. Doppelklicken Sie darauf, und der App Store installiert sie. Eine Datei, die auf **.AppImage** endet, wird nicht installiert: Doppelklicken Sie darauf, und die App läuft. Öffnen Sie nur Dateien von Websites, denen Sie vertrauen.
-- **Eine App entfernen** Sie im App Store unter **Installiert**. Windows-Programme entfernen Sie unter **Willkommen → Apps** neben **Windows-Programme**.
+- **Eine App entfernen** Sie im App Store unter **Installierte Apps**. Das geht auch mit denen, die bei Vatayana dabei waren. Windows-Programme entfernen Sie unter **Willkommen → Apps** neben **Windows-Programme**.
 
 ## Word, Excel und PowerPoint
 

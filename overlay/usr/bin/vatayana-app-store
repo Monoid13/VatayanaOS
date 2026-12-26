@@ -1,0 +1,103 @@
+#!/usr/bin/python3
+"""The App Store's first page: choose between the Flatpak store and the Snap store, search in either, or see what's installed.
+
+It recommends nothing. The stores themselves are Discover, KDE's app store. app-store in libexec/vatayana opens it.
+"""
+import sys
+
+from PyQt6.QtCore import QEvent
+from PyQt6.QtGui import QIcon, QKeySequence, QShortcut
+from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
+
+sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_ui import (_, Button, Line, action, every, heading, later, online, only_one, page, setting, show, start,  # noqa: E402
+                         words)
+
+APP_STORE = "/usr/libexec/vatayana/app-store"
+
+
+class Store(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(_("App Store"))
+        self.resize(760, 560)
+        self.looking = False
+        self.search = Line(placeholderText=_("Search for an app"), clearButtonEnabled=True)
+        self.search.setAccessibleName(_("Search for an app"))
+        self.search.textChanged.connect(self.name_buttons)
+        self.search.returnPressed.connect(lambda: self.open(self.first))
+        QShortcut(QKeySequence.StandardKey.Find, self, self.search.setFocus)
+        self.offline = action("vatayana-network", "There's no internet now", "You can see and remove the apps you have. To get others, connect first.",
+                              "Connect", lambda: start("plasmawindowed", "org.kde.plasma.networkmanagement"), state="warn")
+        self.offline.hide()
+        stores = {"flathub": (_("Flatpak store"), _("Apps from Flathub, the shared store of many Linux systems.")),
+                  "snap": (_("Snap store"), _("Apps from snapcraft.io, the store of the makers of Ubuntu."))}
+        # What was chosen in Welcome. Enter opens it.
+        self.first = setting("vatayanarc", "AppStore", "From", "flathub")
+        if self.first == "both":
+            stores = {"both": (_("Both stores together"), _("Flathub and Snap in one window. The same app can be there twice.")), **stores}
+        elif self.first not in stores:
+            self.first = "flathub"
+        self.buttons, cards = {}, []
+        for which, (name, about) in stores.items():
+            card = action("plasmadiscover", name, about, "Open", lambda _on, which=which: self.open(which), main=which == self.first)
+            self.buttons[which] = card.findChild(Button), name
+            cards.append(card)
+        here = [action("plasmadiscover", "Installed apps", "See the apps you got from these stores, and remove what you don't need.", "Open",
+                       lambda: start(APP_STORE, "installed")),
+                action("vatayana-remove", "Remove a built-in app", "The apps that came with this system. They update by themselves.", "Open",
+                       lambda: start(APP_STORE, "built-in"))]
+        self.name_buttons()
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(page(heading("App Store"), self.search, self.offline, *cards, heading("On this computer", 13), *here,
+                             about=words("Choose a store. Type a name first to search in it.")))
+        self.search.setFocus()
+        self.watch = every(self, 5, self.look)      # only while there's no internet
+        self.look()
+
+    def name_buttons(self, *_typed):
+        says = _("Search") if self.search.text().strip() else _("Open")
+        for button, name in self.buttons.values():
+            button.setText(says)
+            button.setAccessibleName(f"{says}: {name}")
+
+    def open(self, which):
+        text = self.search.text().strip()
+        start(APP_STORE, which, *([text] if text else []))
+
+    def look(self):
+        """Is there internet? It can take a moment to find out, so the window doesn't wait."""
+        if not self.looking:
+            self.looking = True
+            later(self, online, self.mark)
+
+    def mark(self, connected):
+        self.looking = False
+        self.offline.setVisible(not connected)
+        if connected:
+            self.watch.stop()
+        elif not self.watch.isActive():
+            self.watch.start()
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow():
+            self.look()
+        super().changeEvent(event)
+
+
+def main():
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName("vatayana-app-store")
+    app.setDesktopFileName("org.kde.discover")          # so it belongs to the App Store on the taskbar
+    app.setWindowIcon(QIcon.fromTheme("plasmadiscover"))
+    if only_one(None, "app-store"):
+        return 0
+    window = Store()
+    only_one(window, "app-store")
+    show(window, "app-store")
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

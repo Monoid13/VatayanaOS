@@ -101,7 +101,7 @@ class Asked(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.home, ignore_errors=True)
         (self.home / "bin").mkdir()
         self.log = self.home / "log"
-        for program in ("xdg-open", "xdg-mime", "plasma-discover", "postbox"):
+        for program in ("xdg-open", "xdg-mime", "app-store", "postbox"):
             (self.home / "bin" / program).write_text(
                 f"#!/usr/bin/python3\nimport json, sys\nopen({str(self.log)!r}, 'a').write(json.dumps([{program!r}, *sys.argv[1:]]) + '\\n')\n"
                 + ("print('vatayana-email.desktop' if 'query' in sys.argv else '', end='')\n" if program == "xdg-mime" else ""))
@@ -111,9 +111,10 @@ class Asked(unittest.TestCase):
                              PATH=f"{self.home}/bin:{os.environ['PATH']}")
         changed.start()
         self.addCleanup(changed.stop)
-        there = patch.object(it, "CHOSEN", self.home / ".config/vatayana-email")
-        there.start()
-        self.addCleanup(there.stop)
+        for name, value in (("CHOSEN", self.home / ".config/vatayana-email"), ("APP_STORE", str(self.home / "bin/app-store"))):
+            there = patch.object(it, name, value)
+            there.start()
+            self.addCleanup(there.stop)
 
     def said(self, wait=0):
         end = time.monotonic() + 5
@@ -211,7 +212,7 @@ class Asked(unittest.TestCase):
 
     def test_thunderbird_from_the_app_store(self):
         self.window(it.read("mailto:a@b.c"), "Show it: Another mail program")
-        self.assertCountEqual(self.said(2), [["plasma-discover", "--application", "appstream://org.mozilla.thunderbird"],
+        self.assertCountEqual(self.said(2), [["app-store", "app", "org.mozilla.thunderbird"],
                                              ["xdg-mime", "default", "org.mozilla.thunderbird.desktop", it.MAILTO]])
         self.program("org.mozilla.thunderbird.desktop", name="Thunderbird")
         self.assertNotIn("Another mail program", self.window(it.read("mailto:a@b.c"), "Use this: Thunderbird")[0])

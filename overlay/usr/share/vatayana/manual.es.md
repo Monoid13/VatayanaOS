@@ -75,7 +75,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 | Explorador de archivos, Este equipo | **Archivos** (Windows+E) |
 | C: y D: | No hay letras de unidad. Los demás discos y memorias USB están a la izquierda en **Archivos** |
 | Papelera de reciclaje | En el escritorio, y a la izquierda en **Archivos** |
-| Agregar o quitar programas | **Tienda de aplicaciones**, en **Instalado** |
+| Agregar o quitar programas | **Tienda de aplicaciones**, en **Aplicaciones instaladas** |
 | Windows Update | **Actualizaciones** |
 | Seguridad de Windows | **Bienvenida → Seguridad** |
 | Administrador de dispositivos | **Controladores**. Lo que hay dentro del equipo está en **Información del sistema** |
@@ -102,7 +102,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 
 ## El escritorio
 
-- **Menú Inicio:** pulsa la tecla Windows y escribe para buscar aplicaciones, ajustes y archivos.
+- **Menú Inicio:** pulsa la tecla Windows. Muestra tus aplicaciones ancladas y, justo debajo, todas las demás de la A a la Z. Escribe para buscar aplicaciones, ajustes y archivos. Los últimos archivos que has abierto están en **Archivos recientes**.
 - **Anclar una aplicación:** haz clic derecho sobre ella en el menú Inicio.
 - **Clic derecho en Inicio** para el Administrador de tareas, Configuración, Archivos y algunas más.
 - **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha. En el lado libre aparecen tus otras ventanas: haz clic en una para ponerla ahí.
@@ -192,10 +192,10 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 
 ## Conseguir aplicaciones
 
-- **Tienda de aplicaciones:** busca la aplicación que quieras y pulsa Instalar. Empieza por aquí. Tiene Spotify, Zoom, VLC y miles más. Muestra las aplicaciones de Flathub (Flatpak) y de Snap. En **Bienvenida → Aplicaciones** puedes elegir solo una de las dos fuentes. Para una sola vez, haz clic derecho en el icono de la tienda.
+- **Tienda de aplicaciones:** empieza por aquí y elige la **Tienda Flatpak** o la **Tienda Snap**. Para buscar, escribe antes un nombre. Pulsa Instalar y la aplicación nueva aparece sola en el menú Inicio. En **Bienvenida → Aplicaciones** puedes elegir qué tienda abre Intro, o las dos juntas. Para ir directamente a una, haz clic derecho en el icono de la tienda.
 - **Programas de Windows (.exe y .msi):** haz doble clic en el archivo. Muchos funcionan, pero no todos. Los juegos con antitrampas y los programas que necesitan sus propios controladores no suelen funcionar. Si hay una versión hecha para este sistema, Vatayana te la ofrece primero.
 - **Archivos para Linux:** una página web puede ofrecer varios. Mira antes en la tienda: las aplicaciones de ahí se actualizan solas. Si necesitas un archivo, coge el que termina en **.deb**. Haz doble clic en él y la tienda lo instala. Un archivo que termina en **.AppImage** no se instala: haz doble clic en él y la aplicación se abre. Abre solo archivos de páginas web en las que confíes.
-- **Quita una aplicación** en la tienda, en **Instalado**. Los programas de Windows se quitan en **Bienvenida → Aplicaciones**, junto a **Programas de Windows**.
+- **Quita una aplicación** en la tienda, en **Aplicaciones instaladas**. También sirve para las que venían con Vatayana. Los programas de Windows se quitan en **Bienvenida → Aplicaciones**, junto a **Programas de Windows**.
 
 ## Word, Excel y PowerPoint
 

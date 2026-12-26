@@ -75,7 +75,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 | Explorateur de fichiers, Ce PC | **Fichiers** (Windows+E) |
 | C: et D: | Il n'y a pas de lettres de lecteur. Les autres disques et les clés USB sont à gauche dans **Fichiers** |
 | Corbeille | Sur le bureau, et à gauche dans **Fichiers** |
-| Ajouter ou supprimer des programmes | **Boutique d'applications**, sous **Installé(s)** |
+| Ajouter ou supprimer des programmes | **Boutique d'applications**, sous **Applis installées** |
 | Windows Update | **Mises à jour** |
 | Sécurité Windows | **Bienvenue → Sécurité** |
 | Gestionnaire de périphériques | **Pilotes**. Ce que contient l'ordinateur est dans **Informations système** |
@@ -102,7 +102,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 
 ## Le bureau
 
-- **Menu Démarrer :** appuyez sur la touche Windows, et tapez pour chercher des applis, des réglages et des fichiers.
+- **Menu Démarrer :** appuyez sur la touche Windows. Il montre vos applis épinglées et, juste en dessous, toutes les autres de A à Z. Tapez pour chercher des applis, des réglages et des fichiers. Les derniers fichiers ouverts sont derrière **Fichiers récents**.
 - **Épingler une appli :** cliquez dessus avec le bouton droit dans le menu Démarrer.
 - **Clic droit sur Démarrer** pour le Gestionnaire des tâches, Paramètres, Fichiers et quelques autres.
 - **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite. Le côté libre affiche alors vos autres fenêtres : cliquez sur l'une d'elles pour l'y placer.
@@ -192,10 +192,10 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 
 ## Obtenir des applis
 
-- **Boutique d'applications :** cherchez l'appli que vous voulez, puis appuyez sur Installer. Commencez ici. Spotify, Zoom, VLC et des milliers d'autres y sont. Elle affiche les applis de Flathub (Flatpak) et de Snap. Dans **Bienvenue → Applis**, vous pouvez n'en choisir qu'une source. Pour une seule fois, faites un clic droit sur l'icône de la boutique.
+- **Boutique d'applications :** commencez ici et choisissez la **Boutique Flatpak** ou la **Boutique Snap**. Pour chercher, tapez d'abord un nom. Appuyez sur Installer, et la nouvelle appli apparaît d'elle-même dans le menu Démarrer. Dans **Bienvenue → Applis**, vous pouvez choisir la boutique qu'ouvre la touche Entrée, ou les deux ensemble. Pour aller directement dans l'une d'elles, faites un clic droit sur l'icône de la boutique.
 - **Programmes Windows (.exe et .msi) :** double-cliquez sur le fichier. Beaucoup marchent, mais pas tous. Les jeux avec anti-triche, et les programmes qui ont besoin de leurs propres pilotes, ne marchent en général pas. S'il existe une version faite pour ce système, Vatayana la propose d'abord.
 - **Fichiers pour Linux :** un site web peut en proposer plusieurs. Regardez d'abord dans la boutique : les applis qui en viennent se mettent à jour toutes seules. S'il vous faut un fichier, prenez celui qui finit par **.deb**. Double-cliquez dessus, et la boutique l'installe. Un fichier qui finit par **.AppImage** ne s'installe pas : double-cliquez dessus, et l'appli s'ouvre. N'ouvrez que des fichiers de sites auxquels vous faites confiance.
-- **Supprimez une appli** dans la boutique, sous **Installé(s)**. Les programmes Windows se suppriment dans **Bienvenue → Applis**, à côté de **Programmes Windows**.
+- **Supprimez une appli** dans la boutique, sous **Applis installées**. Cela marche aussi pour celles qui étaient là avec Vatayana. Les programmes Windows se suppriment dans **Bienvenue → Applis**, à côté de **Programmes Windows**.
 
 ## Word, Excel et PowerPoint
 

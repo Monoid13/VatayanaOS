@@ -83,6 +83,15 @@ class PlainNames(unittest.TestCase):
         self.assertFalse((self.top / "to/org.kde.kamoso.desktop").exists())
         self.assertTrue((self.top / "to/org.kde.dolphin.desktop").exists())
 
+    def test_addresses_go_through_the_app_store(self):
+        one = self.top / "from/org.kde.discover.snap.desktop"
+        one.write_text("[Desktop Entry]\nExec=plasma-discover %U\nMimeType=x-scheme-handler/snap;\n\n[Desktop Action Updates]\nExec=plasma-discover --mode update\n")
+        self.assertEqual(self.run_it("install").returncode, 0)
+        self.assertEqual(self.made("org.kde.discover.snap"), one.read_text().replace("plasma-discover %U", "/usr/libexec/vatayana/app-store %U"))
+        one.unlink()
+        self.assertEqual(self.run_it().returncode, 0)
+        self.assertFalse((self.top / "to/org.kde.discover.snap.desktop").exists())
+
     def test_kcalc_is_only_hidden_once(self):
         there, copy, ours = (self.top / x for x in ("from/org.kde.kcalc.desktop", "to/org.kde.kcalc.desktop", "from/vatayana-calculator.desktop"))
         ours.write_text((OVERLAY / "usr/share/applications/vatayana-calculator.desktop").read_text())
@@ -114,13 +123,15 @@ class WindowsPrograms(unittest.TestCase):
         """Opens a file of that name, gives that answer, and returns what was run."""
         with tempfile.TemporaryDirectory() as top:
             Path(top, name).touch()
-            for program in ("kdialog", "plasma-discover", "wine", "firefox", "vatayana-office", "libreoffice", "vatayana-onedrive", "vatayana-updates",
+            for program in ("kdialog", "app-store", "wine", "firefox", "vatayana-office", "libreoffice", "vatayana-onedrive", "vatayana-updates",
                             "okular", "ark", "systemsettings", "xdg-open"):
                 Path(top, "bin").mkdir(exist_ok=True)
                 file = Path(top, "bin", program)
                 file.write_text(f'#!/bin/sh\necho "{program} $*" >> "{top}/log"\n' + (f"exit {answer}\n" if program == "kdialog" else ""))
                 file.chmod(0o755)
-            subprocess.run(["sh", OVERLAY / "usr/bin/vatayana-run-exe", Path(top, name)], check=True, timeout=20,
+            script = Path(top, "bin/vatayana-run-exe")
+            script.write_text((OVERLAY / "usr/bin/vatayana-run-exe").read_text().replace("/usr/libexec/vatayana/app-store", "app-store"))
+            subprocess.run(["sh", script, Path(top, name)], check=True, timeout=20,
                            env={**os.environ, "PATH": f"{top}/bin:{os.environ['PATH']}", "LANGUAGE": "en", "HOME": top})
             return Path(top, "log").read_text()
 
@@ -132,7 +143,7 @@ class WindowsPrograms(unittest.TestCase):
                            ("DropboxInstaller.exe", "com.dropbox.Client"), ("AnyDesk.exe", "com.anydesk.Anydesk"),
                            ("signal-desktop-win-7.80.0.exe", "org.signal.Signal"), ("Bitwarden-Installer-2026.11.0.exe", "com.bitwarden.desktop"),
                            ("FileZilla_3.69.3_win64-setup.exe", "org.filezillaproject.Filezilla")):
-            self.assertIn(f"plasma-discover --application appstream://{page}\n", self.ask(name, 0), name)
+            self.assertIn(f"app-store app {page}\n", self.ask(name, 0), name)
 
     def test_what_is_here_already(self):
         for names, opens in ((("OneDriveSetup.exe",), "vatayana-onedrive "), (("WhatsApp Installer.exe", "WhatsAppSetup.exe"), "xdg-open https://web.whatsapp.com/"),
@@ -234,7 +245,7 @@ class WindowsPrograms(unittest.TestCase):
         said = self.ask("krita-x64-5.2.9-setup.exe", 2)
         self.assertNotIn("wine", said)
         self.assertIn("wine start /unix", self.ask("setup.exe", 0))
-        self.assertNotIn("discover", self.ask("setup.exe", 0))
+        self.assertNotIn("app-store", self.ask("setup.exe", 0))
 
 
 class PasswordBoxes(unittest.TestCase):
@@ -896,28 +907,70 @@ class UsbDrives(unittest.TestCase):
 
 
 class AppStore(unittest.TestCase):
-    """Flathub, Snap or both. Every program is a stand-in."""
-    def open(self, *args, chosen="", already=False):
+    """The Flatpak store, the Snap store or both. Every program is a stand-in."""
+    FLATHUB, SNAP = "store --backends flatpak-backend", "store --backends snap-backend"
+    BOTH = "store --backends flatpak-backend,snap-backend"
+    ALL = BOTH + ",packagekit-backend"              # with Ubuntu's packages, and so with updates for them
+    LIST = " --category All Applications"           # and not Discover's first page, which recommends apps
+
+    def open(self, *args, already=None, answer=0, stays=False):
+        """`already`: how the one that's open was started. `answer`: 0 closes it."""
         with tempfile.TemporaryDirectory() as folder:
-            for name, text in (("busctl", f'[ "$*" = "--user status org.kde.discover" ] || exit 9; exit {0 if already else 1}'),
-                               ("kreadconfig6", f'[ "$*" = "--file vatayanarc --group AppStore --key From" ] && echo "{chosen}"'),
-                               ("plasma-discover", 'echo "store $*"'), ("kdialog", 'echo "says $4"')):
+            if already is not None:
+                (Path(folder) / "open").touch()
+            for name, text in (("busctl", f"""case "$*" in
+                                    "--user status org.kde.discover") [ -e {folder}/open ] && printf "PID=7\\nComm=plasma-discover\\nCommandLine=plasma-discover {already}\\n" ;;
+                                    "--user call org.kde.discover /MainApplication org.qtproject.Qt.QCoreApplication quit") echo closed; {":" if stays else f"rm {folder}/open"} ;;
+                                    *) exit 9 ;; esac"""),
+                               ("vatayana-app-store", 'echo "first page $*"'), ("plasma-discover", 'echo "store $*"'), ("sleep", ":"),
+                               ("kdialog", f"echo asks; exit {answer}")):
                 (Path(folder) / name).write_text("#!/bin/sh\n" + text + "\n")
                 (Path(folder) / name).chmod(0o755)
             return subprocess.run(["sh", OVERLAY / "usr/libexec/vatayana/app-store", *args], capture_output=True, text=True,
                                   env={"PATH": f"{folder}:/usr/bin:/bin", "LANGUAGE": "en"}).stdout.strip()
 
-    def test_what_was_chosen(self):
-        for chosen, opens in (("", "store"), ("both", "store"), ("flathub", "store --backends flatpak-backend"), ("snap", "store --backends snap-backend"),
-                              ("something else", "store")):
-            self.assertEqual(self.open(chosen=chosen), opens)
-        self.assertEqual(self.open("snap", chosen="flathub"), "store --backends snap-backend")          # just this once
-        self.assertEqual(self.open("flathub"), "store --backends flatpak-backend")
-        self.assertEqual(self.open("/a b/x.deb", chosen="snap"), "store /a b/x.deb")
+    def test_each_store(self):
+        self.assertEqual(self.open(), "first page")
+        for which, opens in (("flathub", self.FLATHUB), ("snap", self.SNAP), ("both", self.BOTH)):
+            self.assertEqual(self.open(which), opens + self.LIST)
+            self.assertEqual(self.open(which, ""), opens + self.LIST)
+            self.assertEqual(self.open(which, "my  words"), opens + " --search my  words")
 
-    def test_never_closes_an_open_store(self):
-        self.assertEqual(self.open(chosen="snap", already=True), "store")
-        self.assertEqual(self.open("snap", already=True), "says The App Store is open already. Close it first, then try again.")
+    def test_the_rest(self):
+        self.assertEqual(self.open("app", "org.x.Y"), self.FLATHUB + " --application appstream://org.x.Y")
+        self.assertEqual(self.open("installed"), self.BOTH + " --mode installed")
+        self.assertEqual(self.open("/a/x.flatpakref"), self.FLATHUB + " /a/x.flatpakref")
+        self.assertEqual(self.open("snap://x"), self.SNAP + " snap://x")
+        for what in ("/a b/x.deb", "appstream://org.x.Y", "apt://x"):
+            self.assertEqual(self.open(what), f"{self.ALL} {what}")
+        self.assertEqual(self.open("built-in"), self.ALL + " --mode installed")
+
+    def test_one_is_open_already(self):
+        flathub, snap, everything = (x.removeprefix("store ") for x in (self.FLATHUB, self.SNAP, self.ALL))
+        self.assertEqual(self.open(already=snap), "first page")
+        # What it knows, it shows.
+        self.assertEqual(self.open("flathub", already=flathub + " --search z"), "store" + self.LIST)
+        self.assertEqual(self.open("snap", "x", already=snap), "store --search x")
+        for already in (flathub, everything):
+            self.assertEqual(self.open("app", "org.x.Y", already=already), "store --application appstream://org.x.Y")
+        self.assertEqual(self.open("snap://x", already=everything), "store snap://x")
+        self.assertEqual(self.open("/a b/x.deb", already=everything), "store /a b/x.deb")
+        self.assertEqual(self.open("built-in", already=everything), "store --mode installed")
+
+    def test_switching_asks_first(self):
+        """Closing it could stop something it's installing."""
+        flathub, snap, everything = (x.removeprefix("store ") for x in (self.FLATHUB, self.SNAP, self.ALL))
+        for args, already, opens in ((["snap"], flathub, self.SNAP + self.LIST), (["flathub", "x"], snap, self.FLATHUB + " --search x"),
+                                     (["both"], snap, self.BOTH + self.LIST), (["installed"], flathub, self.BOTH + " --mode installed"),
+                                     (["built-in"], flathub, self.ALL + " --mode installed"), (["/a b/x.deb"], flathub, self.ALL + " /a b/x.deb"),
+                                     (["app", "org.x.Y"], snap, self.FLATHUB + " --application appstream://org.x.Y"),
+                                     # Ubuntu's packages, or started by something else: they'd show their updates
+                                     (["snap"], everything, self.SNAP + self.LIST), (["installed"], everything, self.BOTH + " --mode installed"),
+                                     (["flathub"], "", self.FLATHUB + self.LIST), (["both"], "--mode update", self.BOTH + self.LIST)):
+            self.assertEqual(self.open(*args, already=already), f"asks\nclosed\n{opens}")
+            for no in (1, 2):
+                self.assertEqual(self.open(*args, already=already, answer=no), "asks")
+        self.assertEqual(self.open("snap", already=flathub, stays=True), "asks\nclosed")          # it didn't close: leave it
 
 
 @unittest.skipIf(os.geteuid(), "needs the administrator")

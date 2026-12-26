@@ -205,9 +205,6 @@ msgstr "Office auf diesem Computer"
 msgid "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free."
 msgstr "Das echte Word, Excel, PowerPoint und Outlook, auch ohne Internet. Sie brauchen eigene Lizenzen für Windows 11 Pro und Microsoft 365, 8 GB Arbeitsspeicher (besser 16) und 60 GB freien Platz."
 
-msgid "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. Search for the one you want."
-msgstr "Tausende kostenlose Apps, darunter Spotify, Zoom, VLC und GIMP. Suchen Sie die gewünschte."
-
 msgid "Windows programs"
 msgstr "Windows-Programme"
 
@@ -1000,12 +997,6 @@ msgstr "Sicherheitskorrekturen"
 msgid "The Start menu, looks and apps like this one are checked every day."
 msgstr "Für Startmenü, Aussehen und Apps wie diese wird täglich nach Updates gesucht."
 
-msgid "Choose updates one by one"
-msgstr "Updates einzeln auswählen"
-
-msgid "See each update in the App Store, and what it changes."
-msgstr "Sehen Sie im App Store jedes Update und was es ändert."
-
 msgid "You can keep working, or close this window. Please don't switch the computer off."
 msgstr "Sie können weiterarbeiten oder dieses Fenster schließen. Bitte schalten Sie den Computer nicht aus."
 
@@ -1446,9 +1437,6 @@ msgstr "Auf dem Desktop und links in Dateien."
 
 msgid "Add or remove programs"
 msgstr "Programme hinzufügen oder entfernen"
-
-msgid "App Store, under Installed."
-msgstr "App Store, unter Installiert."
 
 msgid "Windows Update"
 msgstr "Windows Update"
@@ -2067,9 +2055,6 @@ msgstr "Ausschalten"
 
 msgid "Installed every day, for the whole system."
 msgstr "Werden täglich für das ganze System installiert."
-
-msgid "Apps from the App Store are updated every day."
-msgstr "Apps aus dem App Store werden täglich aktualisiert."
 
 msgid "Waiting for now, because this connection has a data limit. Update now still works, and uses some of it."
 msgstr "Updates warten gerade, weil das Datenvolumen dieser Verbindung begrenzt ist. „Jetzt aktualisieren“ geht trotzdem und verbraucht etwas davon."
@@ -4261,9 +4246,6 @@ msgstr "Ausblenden"
 msgid "Show"
 msgstr "Anzeigen"
 
-msgid "The App Store is open already. Close it first, then try again."
-msgstr "Der App Store ist schon geöffnet. Schließen Sie ihn zuerst und versuchen Sie es dann noch einmal."
-
 msgid "The graph is full. Remove a line there first."
 msgstr "Der Graph ist voll. Entfernen Sie dort zuerst eine Zeile."
 
@@ -5412,21 +5394,6 @@ msgstr "Summe"
 
 msgid "Plus or minus"
 msgstr "Plus oder minus"
-
-msgid "The App Store shows"
-msgstr "Der App Store zeigt"
-
-msgid "Apps from Flathub and Snap"
-msgstr "Apps von Flathub und Snap"
-
-msgid "Only apps from Flathub"
-msgstr "Nur Apps von Flathub"
-
-msgid "Only apps from Snap"
-msgstr "Nur Apps von Snap"
-
-msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
-msgstr "Das gilt ab dem nächsten Öffnen. Alles, was Sie installiert haben, bleibt und wird weiter aktualisiert."
 
 msgid "Music"
 msgstr "Musik"
@@ -6909,3 +6876,69 @@ msgstr "Oktalzahl"
 
 msgid "Firefox"
 msgstr "Firefox"
+
+msgid "App Store, under Installed apps."
+msgstr "App Store, unter „Installierte Apps“."
+
+msgid "Search for an app"
+msgstr "Nach einer App suchen"
+
+msgid "Installed apps"
+msgstr "Installierte Apps"
+
+msgid "There's no internet now"
+msgstr "Gerade gibt es kein Internet"
+
+msgid "You can see and remove the apps you have. To get others, connect first."
+msgstr "Ihre vorhandenen Apps können Sie ansehen und entfernen. Um andere zu holen, verbinden Sie sich zuerst."
+
+msgid "Flatpak store"
+msgstr "Flatpak-Store"
+
+msgid "Apps from Flathub, the shared store of many Linux systems."
+msgstr "Apps von Flathub, dem gemeinsamen Store vieler Linux-Systeme."
+
+msgid "Snap store"
+msgstr "Snap-Store"
+
+msgid "Apps from snapcraft.io, the store of the makers of Ubuntu."
+msgstr "Apps von snapcraft.io, dem Store der Hersteller von Ubuntu."
+
+msgid "On this computer"
+msgstr "Auf diesem Computer"
+
+msgid "Both stores together"
+msgstr "Beide Stores zusammen"
+
+msgid "Choose a store. Type a name first to search in it."
+msgstr "Wählen Sie einen Store. Zum Suchen tippen Sie zuerst einen Namen ein."
+
+msgid "Close and switch"
+msgstr "Schließen und wechseln"
+
+msgid "Another store is open. Close it and switch? If it's installing or removing an app, wait until that's done."
+msgstr "Ein anderer Store ist geöffnet. Schließen und wechseln? Wenn er gerade eine App installiert oder entfernt, warten Sie, bis das fertig ist."
+
+msgid "Thousands of free apps. Choose between the Flatpak store and the Snap store."
+msgstr "Tausende kostenlose Apps. Wählen Sie zwischen dem Flatpak-Store und dem Snap-Store."
+
+msgid "The App Store starts with"
+msgstr "Der App Store beginnt mit"
+
+msgid "Pressing Enter in the App Store opens this one. Everything you've installed stays, and goes on being updated."
+msgstr "Die Eingabetaste öffnet im App Store diesen. Alles, was Sie installiert haben, bleibt und wird weiter aktualisiert."
+
+msgid "Flathub and Snap in one window. The same app can be there twice."
+msgstr "Flathub und Snap in einem Fenster. Dieselbe App kann doppelt da sein."
+
+msgid "See the apps you got from these stores, and remove what you don't need."
+msgstr "Sehen Sie die Apps aus diesen Stores, und entfernen Sie, was Sie nicht brauchen."
+
+msgid "Remove a built-in app"
+msgstr "Eine mitgelieferte App entfernen"
+
+msgid "The apps that came with this system. They update by themselves."
+msgstr "Die Apps, die mit diesem System kamen. Sie aktualisieren sich von selbst."
+
+msgid "The ones that came with Vatayana, such as Music and Videos, and those from the App Store are updated every day."
+msgstr "Die mitgelieferten, etwa Musik und Videos, und die aus dem App Store werden jeden Tag aktualisiert."

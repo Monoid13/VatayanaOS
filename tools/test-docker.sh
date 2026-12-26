@@ -74,6 +74,7 @@ python3 tools/test-files.py
 python3 tools/test-office.py -v
 python3 tools/test-dual-boot.py -v
 python3 tools/test-everyday.py -v
+python3 tools/test-app-store.py -v
 python3 tools/test-waiting.py -v
 python3 tools/test-background.py -v
 python3 tools/test-colours.py -v

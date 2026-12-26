@@ -75,7 +75,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 | File Explorer, This PC | **Files** (Windows+E) |
 | C: and D: | There are no drive letters. Other disks and USB sticks are on the left in **Files** |
 | Recycle Bin | On the desktop, and on the left in **Files** |
-| Add or remove programs | **App Store**, under **Installed** |
+| Add or remove programs | **App Store**, under **Installed apps** |
 | Windows Update | **Updates** |
 | Windows Security | **Welcome → Safety** |
 | Device Manager | **Drivers**. What's inside the computer is in **System Information** |
@@ -102,7 +102,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 
 ## The desktop
 
-- **Start menu:** press the Windows key, and type to search for apps, settings and files.
+- **Start menu:** press the Windows key. It shows your pinned apps, and right below them all others from A to Z. Type to search for apps, settings and files. The files you opened last are behind **Recent files**.
 - **Pin an app:** right-click it in the Start menu.
 - **Right-click Start** for Task Manager, Settings, Files and a few more.
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right. The free side then shows your other windows: click one to put it there.
@@ -192,10 +192,10 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 
 ## Getting apps
 
-- **App Store:** search for the app you want, then press Install. Start here. Spotify, Zoom, VLC and thousands more are in it. It shows the apps from Flathub (Flatpak) and Snap. In **Welcome → Apps** you can choose only one of them. For just once, right-click the App Store's icon.
+- **App Store:** start here, and choose the **Flatpak store** or the **Snap store**. To search, type a name first. Press Install, and the new app shows up in the Start menu by itself. In **Welcome → Apps** you can choose which store Enter opens, or both together. To go straight to one, right-click the App Store's icon.
 - **Windows programs (.exe and .msi):** double-click the file. Many work, but not all. Games with anti-cheat, and programs that need their own drivers, usually don't. If there's a version made for this system, Vatayana offers that first.
 - **Files for Linux:** a website may offer several. Look in the App Store first: apps from there update themselves. If you need a file, take the one that ends in **.deb**. Double-click it, and the App Store installs it. A file that ends in **.AppImage** isn't installed: double-click it, and the app runs. Only open files from websites you trust.
-- **Remove an app** in the App Store, under **Installed**. Windows programs are removed in **Welcome → Apps**, next to **Windows programs**.
+- **Remove an app** in the App Store, under **Installed apps**. That also works for those that came with Vatayana. Windows programs are removed in **Welcome → Apps**, next to **Windows programs**.
 
 ## Word, Excel and PowerPoint
 

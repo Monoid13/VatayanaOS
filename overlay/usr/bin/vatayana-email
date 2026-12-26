@@ -14,6 +14,7 @@ from urllib.parse import quote, unquote
 
 OURS, MAILTO = "vatayana-email.desktop", "x-scheme-handler/mailto"
 THUNDERBIRD = "org.mozilla.thunderbird"
+APP_STORE = "/usr/libexec/vatayana/app-store"
 CHOSEN = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "vatayana-email"
 WEB = {"outlook": "https://outlook.live.com/mail/0/deeplink/compose?",
        "work": "https://outlook.office.com/mail/deeplink/compose?",
@@ -196,7 +197,7 @@ def show(message):
                 QMessageBox.warning(self, _("E-mail links"), _("Something unexpected went wrong."))
 
         def get_thunderbird(self):
-            start("plasma-discover", "--application", f"appstream://{THUNDERBIRD}")
+            start(APP_STORE, "app", THUNDERBIRD)
             self.remember(f"{THUNDERBIRD}.desktop")     # until it's there, clicking an address asks again
             if self.now:
                 self.now = ""
