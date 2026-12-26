@@ -6213,3 +6213,27 @@ msgstr "动画关闭时它保持静止。"
 
 msgid "It keeps still now, because the computer runs on its battery."
 msgstr "它现在保持静止，因为电脑正在使用电池。"
+
+msgid "Room"
+msgstr "空间"
+
+msgid "All your changes have been sent."
+msgstr "你的所有更改都已发送。"
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "还有 1 个文件正在发送。请不要关闭电脑。"
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "还有 {count} 个文件正在发送。请不要关闭电脑。"
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "其中 {size} 也保存在这台电脑上，以便快速打开。"
+
+msgid "{used} of {all} is used."
+msgstr "已使用 {used}，共 {all}。"
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "你更改的 1 个文件还没有发送到 OneDrive。如果现在断开连接，这些更改将会丢失。仍要断开吗？"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "这台电脑上还没有保存任何内容。"

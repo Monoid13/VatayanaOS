@@ -6213,3 +6213,27 @@ msgstr "Se queda quieta mientras las animaciones estén desactivadas."
 
 msgid "It keeps still now, because the computer runs on its battery."
 msgstr "Ahora está quieta porque el ordenador funciona con la batería."
+
+msgid "Room"
+msgstr "Espacio"
+
+msgid "All your changes have been sent."
+msgstr "Todos tus cambios se han enviado."
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "Todavía se está enviando un archivo. No apagues el ordenador."
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "Todavía se están enviando {count} archivos. No apagues el ordenador."
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "{size} están también en este ordenador, para que se abran rápido."
+
+msgid "{used} of {all} is used."
+msgstr "Se usan {used} de {all}."
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "Un archivo que has cambiado todavía no se ha enviado a OneDrive. Si desconectas ahora, esos cambios se pierden. ¿Desconectar de todos modos?"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "Todavía no hay nada guardado en este ordenador."

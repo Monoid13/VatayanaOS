@@ -905,14 +905,31 @@ exec sleep 60
             (folder / "thesis.txt").write_text("important")
             self.answer = NO
             window.disconnect_drive()
-            self.assertIn("1 files you changed haven't been sent", self.told[-1])
+            self.assertIn("One file you changed hasn't been sent", self.told[-1])
             self.assertTrue(it.connected() and os.path.ismount(folder))
+
+            def shown(part):                            # the page says how it is by itself
+                until = time.monotonic() + 30
+                while part not in window.facts[0].text() and time.monotonic() < until:
+                    window.look()
+                    app.processEvents()
+                    time.sleep(.05)
+                return [x.text() for x in window.facts]
+            window.refresh()
+            self.assertIn("One file is still being sent.", shown("being sent")[0])
             self.assertFalse(it.switch_off())           # changed after the question
             self.assertTrue(it.connected() and os.path.ismount(folder))
             until = time.monotonic() + 30
             while it.unsent() and time.monotonic() < until:
                 time.sleep(.5)
             self.assertEqual([file.name for file in (self.home / "ann").iterdir()], ["thesis.txt.bin"])
+            window.refresh()
+            sent, room = shown("All your changes")
+            self.assertIn("All your changes have been sent.", sent)
+            self.assertRegex(room, r"^[\d.]+ .B of [\d.]+ .B is used\. .* also kept on this computer")
+            disk = shutil.disk_usage(self.home / "ann")         # what stands in for Microsoft
+            self.assertAlmostEqual(it.room()[1] / disk.total, 1, 2)
+            self.assertGreater(it.kept_here(), 0)
             (folder / "last.txt").write_text("too late")
             self.answer = YES
             window.disconnect_drive()

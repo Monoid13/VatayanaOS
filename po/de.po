@@ -6213,3 +6213,27 @@ msgstr "Es steht still, solange die Animationen aus sind."
 
 msgid "It keeps still now, because the computer runs on its battery."
 msgstr "Es steht jetzt still, weil der Computer im Akkubetrieb läuft."
+
+msgid "Room"
+msgstr "Platz"
+
+msgid "All your changes have been sent."
+msgstr "Alle Ihre Änderungen sind gesendet."
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "Eine Datei wird noch gesendet. Lassen Sie den Computer an."
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "{count} Dateien werden noch gesendet. Lassen Sie den Computer an."
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "{size} davon liegen auch auf diesem Computer, damit sie schnell öffnen."
+
+msgid "{used} of {all} is used."
+msgstr "{used} von {all} sind belegt."
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "Eine Datei, die Sie geändert haben, wurde noch nicht an OneDrive gesendet. Wenn Sie jetzt trennen, gehen diese Änderungen verloren. Trotzdem trennen?"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "Auf diesem Computer liegt noch nichts davon."
