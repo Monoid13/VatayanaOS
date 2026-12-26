@@ -2,6 +2,7 @@
 # Looks for a Windows on this computer at each start, and makes the two get on:
 # Windows is in the start-up menu, both clocks agree, and Start has "Restart into Windows".
 #   windows-beside next     the next start goes to Windows, once
+#   windows-beside here     is there a Windows the computer itself could start?
 #   windows-beside first    puts Vatayana first in the computer's start-up list again. Only when someone asks:
 #                           nobody can tell if a Windows update moved it, or its owner wanted it so.
 set -eu
@@ -26,6 +27,9 @@ firmware_entry() {
 }
 
 case ${1:-} in
+here)
+    [ -n "$(firmware_entry)" ]
+    exit ;;
 next)
     number=$(firmware_entry)
     [ -n "$number" ] || { echo "This computer has no Windows to start." >&2; exit 1; }

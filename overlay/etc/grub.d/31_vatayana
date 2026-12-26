@@ -22,3 +22,7 @@ if [ "${timeout}" = 0 ]; then
   set timeout=1
 fi
 MENU
+
+# Windows starts by itself, not from this menu. Otherwise it can refuse its PIN.
+windows=/usr/libexec/vatayana/start-up-windows
+if [ -f /proc/$$/fd/1 ] && [ -x $windows ]; then $windows /proc/$$/fd/1 || true; fi

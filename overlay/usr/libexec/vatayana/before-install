@@ -38,6 +38,9 @@ TEXTS = {
     "four": ("No place for another partition",
              "This older disk (MBR) can only hold four, and all are used. Empty space doesn't help. To keep Windows, put "
              "Vatayana on another disk."),
+    "three": ("Encryption needs one more partition",
+              "This older disk (MBR) can only hold four, and three are used. Vatayana still fits, but not with “Encrypt this "
+              "computer”: that needs two. To encrypt it, put Vatayana on another disk."),
     "old-way": ("The USB stick was started the older way",
                 "Restart, and open the boot menu. Choose the line for the stick that says UEFI, as Windows uses it too. "
                 "Otherwise you can't choose between Windows and Vatayana."),
@@ -103,9 +106,9 @@ def look(found, uefi):
         if disk["pttype"] == "dos" and windows:
             starts_old = starts_old or any(p["partflags"] == "0x80" for p in windows)
             # Logical partitions are numbered from 5. An extended one (0x5, 0xf) can hold more.
-            if len([p for p in parts if int(p["partn"] or 9) < 5]) == 4 and not any(
-                    p["parttype"] in ("0x5", "0xf") for p in parts):
-                problems.add("four")
+            used = len([p for p in parts if int(p["partn"] or 9) < 5])
+            if used in (3, 4) and not any(p["parttype"] in ("0x5", "0xf") for p in parts):
+                problems.add("four" if used == 4 else "three")      # an encrypted Vatayana takes two
     if starts_new and not uefi:
         problems.add("old-way")
     if starts_old and not starts_new and uefi:

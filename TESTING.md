@@ -69,7 +69,7 @@ Seen on the finished image, with UEFI and Secure Boot, except where another buil
 | Start with Secure Boot on, also after installing | **passed** (A, C) |
 | Try it without installing: stays awake, changes no disk | not yet |
 | Install to an empty disk without internet, start without the ISO | **passed** (A, encrypted, Secure Boot) |
-| Install with **Encrypt this computer**, unlock, restart. Also with a French or German keyboard, and beside a stand-in Windows | **partly passed** (A): installed, unlocked and restarted with an English keyboard. The rest: not yet |
+| Install with **Encrypt this computer**, unlock, restart. Also with a French or German keyboard, and beside a stand-in Windows | **partly passed** (A): installed, unlocked and restarted with an English keyboard. Beside a stand-in Windows: see part 2. Other keyboards: not yet |
 | Divide the disk by hand with an encrypted `/` and no `/boot`: the installer says that it wouldn't start | not yet |
 | Install to an external drive: internal disk unchanged, starts from the drive alone | not yet |
 | Cancel the installer: disk unchanged | not yet |
@@ -78,8 +78,11 @@ Seen on the finished image, with UEFI and Secure Boot, except where another buil
 
 | Test | Result |
 |---|---|
-| Install beside a stand-in Windows, its files unchanged | not yet |
-| Start each from the menu, and Restart into Windows | **simulated** (an installed system from before 2.0 with the start-up menu of 26 December copied in, UEFI, no Secure Boot, not encrypted; a stand-in for Windows' start-up program on a second disk): the menu shows both, starts Vatayana by itself after 10 seconds, and starts the stand-in when it's chosen. **Restart into Windows**: not yet |
+| Install beside a stand-in Windows, its files unchanged | **simulated** (the released 2.0, with less software to save time, UEFI, no Secure Boot): with **Encrypt this computer** and **Replace a partition**, once in empty space and once over an encrypted Vatayana that was cut off. The first try stopped because the test's own copy lacked files, the second went through all steps but the log's. `EFI/Microsoft` and the beginning of Windows' parts are unchanged. Ubuntu's start-up program replaces `EFI/Boot/bootx64.efi`, as Ubuntu always does |
+| The same without `/var/log/syslog`, as builds before 2.0 were | **simulated**: "Installation Failed" at the end, but it starts, takes the disk password, refuses a wrong one, and the desktop is complete |
+| Start each from the menu, and Restart into Windows | **simulated** (an installed system from before 2.0 with the start-up menu of 26 December copied in, UEFI, no Secure Boot, not encrypted; a stand-in for Windows' start-up program on a second disk): the menu shows both, starts Vatayana by itself after 10 seconds, and starts the stand-in when it's chosen. **Restart into Windows**: see the next line |
+| Windows' PIN: what the computer's TPM has measured when Windows starts | **simulated** (a stand-in that reads the TPM). Through the old menu it differs from a direct start, with Secure Boot on. Through the new one it's the same, with Secure Boot on (start-up files only) and on an encrypted computer without Secure Boot, where **Restart into Windows** also gives the same |
+| Secure Boot's list of unsafe files stays as it is, from the stick and beside Windows | **simulated**: the released 2.0 changed it from the stick alone. With the fix it doesn't |
 | A disk locked with BitLocker, and a Windows that is only half shut down | not yet |
 | **Files from Windows** beside a stand-in Windows: asks for the password, copies, leaves the drive unchanged | not yet |
 | A real Windows | not yet: needs a real computer |

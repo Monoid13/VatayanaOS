@@ -10,7 +10,7 @@ Sie brauchen die Vatayana-Datei (.iso) und einen USB-Stick mit 8 GB.
 
 ### 1. Den USB-Stick machen
 
-**Das löscht den Stick.**
+**Das löscht den Stick.** Merken Sie sich auch Ihr Windows-Passwort, nicht nur die PIN.
 
 1. Stecken Sie ihn in einen beliebigen Computer.
 2. Öffnen Sie [balenaEtcher](https://etcher.balena.io/).
@@ -109,8 +109,8 @@ Meist können Sie sie später wieder einschalten. Soll sie an bleiben, siehe **W
 
 - Speichern Sie zuerst den Wiederherstellungsschlüssel außerhalb dieses Computers.
 - Machen Sie in Windows Platz, wie oben.
-- Starten Sie Windows mit **Neu starten mit Windows** oder über das Boot-Menü des Computers.
-- Aus dem Menü von Vatayana fragt Windows vielleicht jedes Mal nach dem Wiederherstellungsschlüssel.
+- Starten Sie Windows aus dem Menü von Vatayana, mit **Neu starten mit Windows** oder über das Boot-Menü des Computers.
+- Fragt es aus dem Menü von Vatayana jedes Mal nach dem Wiederherstellungsschlüssel? Nehmen Sie einen der anderen Wege.
 
 ### Wenn Windows startet, ohne zu fragen
 
@@ -127,6 +127,7 @@ Das kann nach einem großen Windows-Update passieren.
 |---|---|
 | Windows-Dateien gehen auf, lassen sich aber nicht ändern | Schalten Sie den Schnellstart aus, wie oben. |
 | Windows fragt nach einem BitLocker-Wiederherstellungsschlüssel | Geben Sie den gespeicherten ein. |
+| Windows sagt, dass Ihre PIN nicht verfügbar ist | Melden Sie sich mit dem Passwort an. Richten Sie die PIN dann neu ein: **Einstellungen → Konten → Anmeldeoptionen**. Löschen Sie dafür nie das TPM: Damit gehen auch andere Schlüssel verloren. |
 | Die Uhr geht im Frühjahr oder Herbst falsch | Gehen Sie eine Minute online. |
 | Die Uhr geht falsch, und Windows steht auf Weltzeit (UTC) | Öffnen Sie in Vatayana **Terminal** und führen Sie `sudo timedatectl set-local-rtc 0` aus. |
 | **Neu starten mit Windows** gibt es nicht | Starten Sie neu und wählen Sie Windows im Menü. |

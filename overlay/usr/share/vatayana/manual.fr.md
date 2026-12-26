@@ -10,7 +10,7 @@ Il vous faut le fichier de Vatayana (.iso) et une clé USB de 8 Go.
 
 ### 1. Préparer la clé USB
 
-**Cela efface la clé.**
+**Cela efface la clé.** Il vous faut aussi votre mot de passe Windows, pas seulement le code PIN.
 
 1. Branchez-la sur n'importe quel ordinateur.
 2. Ouvrez [balenaEtcher](https://etcher.balena.io/).
@@ -109,8 +109,8 @@ Vous pourrez en général le réactiver plus tard. Pour le laisser activé, voir
 
 - Enregistrez d'abord la clé de récupération en dehors de cet ordinateur.
 - Faites de la place dans Windows, comme ci-dessus.
-- Démarrez Windows avec **Redémarrer sous Windows**, ou depuis le menu de démarrage de l'ordinateur.
-- Depuis le menu de Vatayana, Windows peut demander la clé de récupération à chaque fois.
+- Démarrez Windows depuis le menu de Vatayana, avec **Redémarrer sous Windows**, ou depuis le menu de démarrage de l'ordinateur.
+- Il demande la clé de récupération à chaque fois depuis le menu de Vatayana ? Utilisez une des autres façons.
 
 ### Si Windows démarre sans rien demander
 
@@ -127,6 +127,7 @@ Une grande mise à jour de Windows peut en être la cause.
 |---|---|
 | Les fichiers Windows s'ouvrent, mais ne se modifient pas | Désactivez le démarrage rapide, comme ci-dessus. |
 | Windows demande une clé de récupération BitLocker | Tapez celle que vous avez enregistrée. |
+| Windows dit que votre code PIN n'est pas disponible | Connectez-vous avec le mot de passe. Configurez ensuite le code PIN à nouveau : **Paramètres → Comptes → Options de connexion**. N'effacez jamais le TPM pour cela : d'autres clés seraient perdues aussi. |
 | L'heure est fausse au printemps ou en automne | Mettez-vous en ligne une minute. |
 | L'heure est fausse, et Windows est à l'heure universelle (UTC) | Dans Vatayana, ouvrez **Terminal** et lancez `sudo timedatectl set-local-rtc 0`. |
 | Il n'y a pas de **Redémarrer sous Windows** | Redémarrez, et choisissez Windows dans le menu. |

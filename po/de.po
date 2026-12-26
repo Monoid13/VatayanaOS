@@ -1219,6 +1219,12 @@ msgstr "Kein Platz für eine weitere Partition"
 msgid "This older disk (MBR) can only hold four, and all are used. Empty space doesn't help. To keep Windows, put Vatayana on another disk."
 msgstr "Dieser ältere Datenträger (MBR) kann nur vier enthalten, und alle sind belegt. Leerer Platz hilft nicht. Um Windows zu behalten, installieren Sie Vatayana auf einem anderen Datenträger."
 
+msgid "Encryption needs one more partition"
+msgstr "Verschlüsselung braucht eine Partition mehr"
+
+msgid "This older disk (MBR) can only hold four, and three are used. Vatayana still fits, but not with “Encrypt this computer”: that needs two. To encrypt it, put Vatayana on another disk."
+msgstr "Dieser ältere Datenträger (MBR) kann nur vier enthalten, und drei sind belegt. Vatayana passt noch, aber nicht mit „Diesen Computer verschlüsseln“: Das braucht zwei. Um ihn zu verschlüsseln, installieren Sie Vatayana auf einem anderen Datenträger."
+
 msgid "The USB stick was started the older way"
 msgstr "Der USB-Stick wurde auf die ältere Art gestartet"
 

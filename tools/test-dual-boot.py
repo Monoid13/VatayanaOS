@@ -251,6 +251,82 @@ class Beside(Computer):
         self.assertEqual(self.read("changes"), "")
 
 
+class UnsafeList(Computer):
+    """Windows ties its PIN and BitLocker to Secure Boot's list of unsafe start-up files."""
+    FILE = ROOT / "overlay/usr/lib/systemd/system/secureboot-db.service.d/50-vatayana.conf"
+
+    def changes_it(self, entries):
+        self.write("entries", entries)
+        self.program("efibootmgr", EFIBOOTMGR)
+        command = re.search(r"^ExecCondition=/bin/sh -c '(.*)'$", self.FILE.read_text(), re.M)[1]
+        return subprocess.run(["/bin/sh", "-c", command], env={"T": str(self.top), "PATH": f"{self.top}/bin:/usr/bin:/bin"}).returncode
+
+    def test_beside_windows_it_stays_as_it_is(self):
+        self.assertEqual(self.changes_it(ENTRIES), 2, "with 1, systemd would go on: the unit has SuccessExitStatus=1")
+
+    def test_without_windows_it_is_kept_up_to_date(self):
+        self.assertEqual(self.changes_it("".join(line for line in ENTRIES.splitlines(True) if "Windows" not in line)), 0)
+
+    def test_only_trying_it_out(self):
+        self.assertIn("\n[Unit]\nConditionPathExists=!/cdrom/casper\n", self.FILE.read_text())
+
+
+class WindowsItself(Computer):
+    """The start-up menu lets the computer start Windows itself, so its PIN and BitLocker notice nothing."""
+    WAY = "function windows_itself {\ninsmod part_gpt\nlinux /vmlinuz quiet vatayana.windows\ninitrd /initrd.img\n}\n"
+
+    @staticmethod
+    def windows(id="ABCD-1234", file="/EFI/Microsoft/Boot/bootmgfw.efi"):
+        return ("if [ \"$grub_platform\" = \"efi\" ]; then\nmenuentry 'Windows Boot Manager (on /dev/sda1)' --class windows --class os "
+                f"$menuentry_id_option 'osprober-efi-{id}' {{\n\tinsmod part_gpt\n\tif [ x$feature_platform_search_hint = xy ]; then\n"
+                f"\t  search --no-floppy --fs-uuid --set=root {id}\n\tfi\n\tchainloader {file}\n}}\nfi\n")
+
+    def after(self, menu, checked=0):
+        self.program("grub-script-check", f"exit {checked}")
+        file = self.write("menu", menu)
+        text = (HELPERS / "start-up-windows").read_text().replace("python3 -I", "python3")
+        run = self.write("run/start-up-windows", text)
+        done = subprocess.run([sys.executable, run, file], env={"PATH": f"{self.top}/bin:/usr/bin:/bin"}, capture_output=True, text=True)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        return file.read_text()
+
+    def test_only_one_line_changes(self):
+        before = self.WAY + self.windows() + "### END ###\n"
+        after = self.after(before)
+        self.assertEqual(len(after), len(before))
+        changed = [(a, b.rstrip()) for a, b in zip(before.split("\n"), after.split("\n")) if a != b]
+        self.assertEqual(changed, [("\tchainloader /EFI/Microsoft/Boot/bootmgfw.efi", "\twindows_itself")])
+
+    def test_when_in_doubt_nothing_changes(self):
+        one = self.windows()
+        for menu in (one, self.WAY, self.WAY + one + self.windows("BEEF-0002"), self.WAY + self.windows(file="/EFI/debian/shimx64.efi"),
+                     self.WAY + one.replace("osprober-efi", "osprober-chain"), self.WAY * 2 + one):
+            self.assertEqual(self.after(menu), menu)
+        self.assertEqual(self.after(self.WAY + one, checked=1), self.WAY + one)
+
+    def test_is_there_a_windows_to_start(self):
+        self.write("entries", ENTRIES)
+        self.program("efibootmgr", EFIBOOTMGR)
+        self.assertEqual(self.helper("windows-beside", "here", moved=("/dev/disk",)).returncode, 1, "its disk is gone")
+        self.write(f"dev/disk/by-partuuid/{WINDOWS}")
+        self.assertEqual(self.helper("windows-beside", "here", moved=("/dev/disk",)).returncode, 0)
+        self.write("no-efi")
+        self.assertEqual(self.helper("windows-beside", "here", moved=("/dev/disk",)).returncode, 1)
+        self.assertEqual(self.read("changes"), "")
+
+    def test_nothing_happens_at_an_ordinary_start(self):
+        script = (ROOT / "overlay/usr/share/initramfs-tools/scripts/init-premount/vatayana-windows").read_text()
+        for words, told in (("quiet splash", ""), ("quiet vatayana.windows", "next\n")):
+            self.write("cmdline", words)
+            self.write("told")
+            self.program("beside", 'echo "$@" >> "$T/told"')
+            self.program("mount", ":")
+            self.program("reboot", 'kill $PPID')
+            text = script.replace("/proc/cmdline", f"{self.top}/cmdline").replace("/usr/libexec/vatayana/windows-beside", f"{self.top}/bin/beside")
+            subprocess.run(["sh", self.write("script", text)], env={"T": str(self.top), "PATH": f"{self.top}/bin:/usr/bin:/bin"}, timeout=20)
+            self.assertEqual(self.read("told"), told)
+
+
 class StartUpFiles(Computer):
     INSTALL = ["--target=x86_64-efi", "--efi-directory=/boot/efi", "--bootloader-id=ubuntu", "--force"]
 
@@ -395,9 +471,11 @@ class BeforeInstall(Computer):
     def test_four_partitions(self):
         parts = [self.part(1, flags="0x80", parttype="0x7"), *(self.part(n, parttype="0x7") for n in (2, 3, 4))]
         self.assertEqual(self.look(self.disk(*parts, table="dos"), uefi=False), ["four"])
-        self.assertEqual(self.look(self.disk(*parts[:3], table="dos"), uefi=False), [])
+        self.assertEqual(self.look(self.disk(*parts[:3], table="dos"), uefi=False), ["three"])
+        self.assertEqual(self.look(self.disk(*parts[:2], table="dos"), uefi=False), [])
         more = [*parts[:3], self.part(4, None, "0xf"), self.part(5), self.part(6)]
         self.assertEqual(self.look(self.disk(*more, table="dos"), uefi=False), [])
+        self.assertEqual(self.look(self.disk(*parts[:2], *more[3:], table="dos"), uefi=False), [])
 
     def test_the_stick_was_started_the_wrong_way(self):
         self.assertEqual(self.look(self.windows(), uefi=False), ["old-way"])

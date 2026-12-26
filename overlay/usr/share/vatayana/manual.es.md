@@ -10,7 +10,7 @@ Necesitas el archivo de Vatayana (.iso) y una memoria USB de 8 GB.
 
 ### 1. Prepara la memoria USB
 
-**Esto borra la memoria.**
+**Esto borra la memoria.** Ten a mano también tu contraseña de Windows, no solo el PIN.
 
 1. Conéctala a cualquier equipo.
 2. Abre [balenaEtcher](https://etcher.balena.io/).
@@ -109,8 +109,8 @@ Casi siempre puedes volver a activarlo después. Para dejarlo activado, mira **S
 
 - Guarda antes la clave de recuperación fuera de este equipo.
 - Haz sitio en Windows, como arriba.
-- Arranca Windows con **Reiniciar en Windows** o desde el menú de arranque del equipo.
-- Desde el menú de Vatayana, Windows puede pedir la clave de recuperación cada vez.
+- Arranca Windows desde el menú de Vatayana, con **Reiniciar en Windows** o desde el menú de arranque del equipo.
+- ¿Pide la clave de recuperación cada vez desde el menú de Vatayana? Usa una de las otras formas.
 
 ### Si arranca Windows sin preguntar
 
@@ -127,6 +127,7 @@ Puede pasar tras una actualización grande de Windows.
 |---|---|
 | Los archivos de Windows se abren, pero no se pueden cambiar | Desactiva el inicio rápido, como arriba. |
 | Windows pide una clave de recuperación de BitLocker | Escribe la que guardaste. |
+| Windows dice que tu PIN no está disponible | Inicia sesión con la contraseña. Después configura el PIN otra vez: **Configuración → Cuentas → Opciones de inicio de sesión**. Nunca borres el TPM por eso: también elimina otras claves. |
 | El reloj va mal en primavera u otoño | Conéctate a internet un minuto. |
 | El reloj va mal y Windows usa la hora universal (UTC) | En Vatayana, abre **Terminal** y ejecuta `sudo timedatectl set-local-rtc 0`. |
 | No aparece **Reiniciar en Windows** | Reinicia y elige Windows en el menú. |

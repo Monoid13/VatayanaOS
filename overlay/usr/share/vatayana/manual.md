@@ -10,7 +10,7 @@ You need the Vatayana file (.iso) and an 8 GB USB stick.
 
 ### 1. Make the USB stick
 
-**This erases the stick.**
+**This erases the stick.** Know your Windows password too, not only the PIN.
 
 1. Plug it into any computer.
 2. Open [balenaEtcher](https://etcher.balena.io/).
@@ -109,8 +109,8 @@ You can usually turn it on again later. To leave it on, see **If Windows stays e
 
 - Save the recovery key outside this computer first.
 - Make room in Windows, as above.
-- Start Windows with **Restart into Windows**, or from the computer's boot menu.
-- From Vatayana's menu, Windows may ask for the recovery key each time.
+- Start Windows from Vatayana's menu, with **Restart into Windows**, or from the computer's boot menu.
+- Asks for the recovery key each time from Vatayana's menu? Use one of the others.
 
 ### If Windows starts without asking
 
@@ -127,6 +127,7 @@ A big Windows update can cause this.
 |---|---|
 | Windows files open, but can't be changed | Turn off Fast Startup, as above. |
 | Windows asks for a BitLocker recovery key | Type the one you saved. |
+| Windows says that your PIN isn't available | Sign in with your password. Then set the PIN again: **Settings → Accounts → Sign-in options**. Never clear the TPM for it: that deletes other keys too. |
 | The clock is wrong in spring or autumn | Go online for a minute. |
 | The clock is wrong, and Windows is set to world time (UTC) | In Vatayana, open **Terminal** and run `sudo timedatectl set-local-rtc 0`. |
 | There's no **Restart into Windows** | Restart, and choose Windows in the menu. |

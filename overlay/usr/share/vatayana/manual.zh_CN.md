@@ -10,7 +10,7 @@
 
 ### 1. 制作 U 盘
 
-**这会清空 U 盘。**
+**这会清空 U 盘。**也请记住 Windows 的密码，而不只是 PIN。
 
 1. 把 U 盘插入任意电脑。
 2. 打开 [balenaEtcher](https://etcher.balena.io/)。
@@ -109,8 +109,8 @@
 
 - 先把恢复密钥保存到这台电脑以外的地方。
 - 按上面的方法在 Windows 中腾出空间。
-- 用**重启到 Windows** 或电脑自己的启动菜单来启动 Windows。
-- 从 Vatayana 的菜单启动时，Windows 可能每次都要恢复密钥。
+- 可以从 Vatayana 的菜单、用**重启到 Windows**，或从电脑自己的启动菜单启动 Windows。
+- 如果每次从 Vatayana 的菜单启动时都要求恢复密钥，请改用另外两种方式。
 
 ### 如果直接启动了 Windows
 
@@ -127,6 +127,7 @@ Windows 大更新之后可能会这样。
 |---|---|
 | Windows 的文件能打开，但不能修改 | 按上面的方法关闭快速启动。 |
 | Windows 要求输入 BitLocker 恢复密钥 | 输入你保存的那一个。 |
+| Windows 提示 PIN 不可用 | 用密码登录，然后重新设置 PIN：**设置 → 帐户 → 登录选项**。绝不要为此清除 TPM：那会连其他密钥一起删除。 |
 | 夏令时切换后时间不对 | 联网一分钟。 |
 | 时间不对，而且 Windows 设为世界时间（UTC） | 在 Vatayana 中打开**终端**，运行 `sudo timedatectl set-local-rtc 0`。 |
 | 没有**重启到 Windows** | 重启，在菜单中选择 Windows。 |
