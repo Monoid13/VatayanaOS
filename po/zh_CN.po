@@ -1228,6 +1228,12 @@ msgstr "无法再添加分区"
 msgid "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. To keep Windows, put Vatayana on another disk."
 msgstr "这种较旧的磁盘（MBR）最多只能有四个分区，而且都已用完。上面的空白空间也用不了。要保留 Windows，请把 Vatayana 装到另一个磁盘上。"
 
+msgid "Encryption needs one more partition"
+msgstr "加密还需要多一个分区"
+
+msgid "This older disk (MBR) can only hold four, and three are used. Vatayana still fits, but not with “Encrypt this computer”: that needs two. To encrypt it, put Vatayana on another disk."
+msgstr "这种较旧的磁盘（MBR）最多只能有四个分区，已用了三个。Vatayana 还装得下，但不能同时勾选“加密这台电脑”：那需要两个分区。要加密，请把 Vatayana 装到另一个磁盘上。"
+
 msgid "The USB stick was started the older way"
 msgstr "U 盘是用旧方式启动的"
 

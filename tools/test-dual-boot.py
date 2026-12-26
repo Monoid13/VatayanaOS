@@ -471,9 +471,11 @@ class BeforeInstall(Computer):
     def test_four_partitions(self):
         parts = [self.part(1, flags="0x80", parttype="0x7"), *(self.part(n, parttype="0x7") for n in (2, 3, 4))]
         self.assertEqual(self.look(self.disk(*parts, table="dos"), uefi=False), ["four"])
-        self.assertEqual(self.look(self.disk(*parts[:3], table="dos"), uefi=False), [])
+        self.assertEqual(self.look(self.disk(*parts[:3], table="dos"), uefi=False), ["three"])
+        self.assertEqual(self.look(self.disk(*parts[:2], table="dos"), uefi=False), [])
         more = [*parts[:3], self.part(4, None, "0xf"), self.part(5), self.part(6)]
         self.assertEqual(self.look(self.disk(*more, table="dos"), uefi=False), [])
+        self.assertEqual(self.look(self.disk(*parts[:2], *more[3:], table="dos"), uefi=False), [])
 
     def test_the_stick_was_started_the_wrong_way(self):
         self.assertEqual(self.look(self.windows(), uefi=False), ["old-way"])

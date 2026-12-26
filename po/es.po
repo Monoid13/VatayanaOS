@@ -1228,6 +1228,12 @@ msgstr "No cabe otra partición"
 msgid "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. To keep Windows, put Vatayana on another disk."
 msgstr "Este tipo de disco antiguo (MBR) admite cuatro, y todas están en uso. El espacio vacío no sirve. Para conservar Windows, pon Vatayana en otro disco."
 
+msgid "Encryption needs one more partition"
+msgstr "El cifrado necesita una partición más"
+
+msgid "This older disk (MBR) can only hold four, and three are used. Vatayana still fits, but not with “Encrypt this computer”: that needs two. To encrypt it, put Vatayana on another disk."
+msgstr "Este disco antiguo (MBR) solo admite cuatro, y tres están en uso. Vatayana aún cabe, pero no con «Cifrar este equipo»: eso necesita dos. Para cifrarlo, pon Vatayana en otro disco."
+
 msgid "The USB stick was started the older way"
 msgstr "La memoria USB se inició de la forma antigua"
 
