@@ -88,7 +88,7 @@ class Shapes:
         if units.has(e):
             yield from self.measured_(e, title, short=True)
             return
-        yield self.card(title, ["row", self.shape(e), *self.near(e)])
+        yield self.card(title, ["row", *["≈ "] * e.is_Float, self.shape(e), *self.near(e)])
         self.last = e if self.last is None else self.last
 
     def spot_box(self, point):
@@ -225,12 +225,13 @@ class Shapes:
         found = self.all_triangles(sides, angles)
         if not found:
             raise Problem("There's no such triangle")
+        short = lambda e: s.N(e, 12) if e.is_number and not units.has(e) and algebra.simple(e).has(s.sin, s.cos, s.tan, s.asin, s.acos, s.atan) else e            # noqa: E731  nobody wants √(4 + 32·sin(π/9))
         for at, (three, turns) in enumerate(found):
             if len(found) > 1:
                 yield self.card("Triangle", str(at + 1), note="Two triangles fit" if not at else None)
             for name in "abc":
                 if name not in sides:
-                    yield self.sized("Side", name, three[name])
+                    yield self.sized("Side", name, short(three[name]))
             for name in "abc":
                 if name not in angles:
                     turn = turns[name] * 180 / PI
@@ -242,8 +243,8 @@ class Shapes:
                 area = s.expand(three["a"] * three["b"] * three["c"] / three[name] * s.sin(angles[name]) / 2)
             else:
                 area = algebra.simple(s.sqrt(s.simplify(half * (half - three["a"]) * (half - three["b"]) * (half - three["c"]))))
-            yield from self.exactly("Area", area, not angles)
-            yield from self.exactly("Way around", 2 * half, not angles)
+            yield from self.exactly("Area", short(area), not angles)
+            yield from self.exactly("Way around", short(2 * half), not angles)
             if PI / 2 in turns.values():
                 yield self.card("Kind", ["word", "It has a right angle"])
             if not at and not any(units.has(v) for v in three.values()) and all(v.is_number for v in three.values()):
@@ -255,7 +256,7 @@ class Shapes:
         """a = 5 cm"""
         if units.has(e):
             return next(self.measured_(e, title, ["letter", name], True))
-        return self.card(title, ["row", ["letter", name], " = ", self.shape(e), *self.near(e)])
+        return self.card(title, ["row", ["letter", name], " ≈ " if e.is_Float else " = ", self.shape(e), *self.near(e)])
 
     def all_triangles(self, sides, angles):
         """Every triangle that fits: (sides, angles). With two sides and an angle that isn't between them, there may be two."""

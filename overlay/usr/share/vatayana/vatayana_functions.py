@@ -22,11 +22,11 @@ MANY = 700                      # places that are looked at
 
 def quick(e, x):
     """The function for plain numbers. None where it has no value."""
-    made = algebra.limited(lambda: s.lambdify(x, e, "math"), 3) if not e.has(s.Integral, s.Si, s.Ci, s.erf, s.gamma, s.zeta) else None
+    made = algebra.limited(lambda: algebra.for_numbers(e, x), 3) if not e.has(s.Integral, s.Si, s.Ci, s.erf, s.gamma, s.zeta) else None
 
     def work(at):
         try:
-            value = made(at) if made else complex(e.subs(x, at).evalf(15))
+            value = made(at) if made else complex(algebra.real_roots(e.subs(x, at)).evalf(15))
             if isinstance(value, complex):
                 value = value.real if abs(value.imag) < 1e-12 * max(1, abs(value)) else math.nan
             value = float(value)
@@ -54,8 +54,10 @@ def zeros(e, x, low=-s.oo, high=s.oo):
         return [] if e != 0 else None
     where = s.Interval(low, high)
     found = algebra.limited(lambda: s.solveset(e, x, where), 5)
-    exact = None
-    if isinstance(found, s.FiniteSet):
+    exact, work = None, quick(e, x)
+    if odd := algebra.odd_bases(e):
+        exact = [at for at in algebra.limited(lambda: algebra.solve(e, x), 5) or [] if (near := number(at)) is not None and low <= near <= high and abs(work(near) or 0) < 1e-9 * max(1, abs(near)) and work(near) is not None]
+    elif isinstance(found, s.FiniteSet):
         exact = list(found)
     elif found == s.S.EmptySet:
         exact = []
@@ -72,9 +74,8 @@ def zeros(e, x, low=-s.oo, high=s.oo):
                         return None
                     if low <= (at := value.subs(n, k)) <= high:
                         exact.append(at)
-    work = quick(e, x)
     crossed = []
-    if low.is_finite and high.is_finite or exact is None:
+    if low.is_finite and high.is_finite or exact is None or odd:
         before = None
         for at in sorted(places(low, high, 3 * MANY)):
             now = work(at)
@@ -232,7 +233,7 @@ class Functions:
         near = counted(quick(s.Abs(gap), x), low, high, sorted({*cuts, *self.torn(gap, x, low, high)}, key=float))
         exact, sure = 0, breaks(gap, x, low, high) == [] and low.is_finite and high.is_finite
         for a, b in zip([low, *cuts], [*cuts, high]):
-            part = algebra.limited(lambda: s.integrate(gap, (x, a, b)), 8)                       # noqa: B023
+            part = algebra.limited(lambda: algebra.integral(gap, x, a, b), 8)                       # noqa: B023
             if part is not None and part.has(s.oo, s.zoo):
                 raise Problem("This is endless")
             exact = None if part is None or exact is None or part.has(s.Integral, s.nan) else exact + part * (1 if (number(part) or 0) >= 0 else -1)
@@ -271,7 +272,7 @@ class Functions:
     def measured(self, title, inside, x, low, high, times=1):
         """An integral, exact if it can be, with its decimal number."""
         near = counted(quick(inside, x), low, high, self.torn(inside, x, low, high))
-        exact = algebra.limited(lambda: s.integrate(algebra.simple(inside), (x, low, high)), 8)
+        exact = algebra.limited(lambda: algebra.integral(algebra.simple(inside), x, low, high), 8)
         if exact is not None and exact.has(s.oo, s.zoo):
             raise Problem("This is endless")
         if breaks(inside, x, low, high) != [] or not (low.is_finite and high.is_finite):            # plain counting could miss that it's endless
@@ -472,12 +473,12 @@ class Functions:
         torn = breaks(e, x, low, high)
         if torn is None:
             return
-        torn = [value for at in torn for side in "+-" if (value := algebra.limited(lambda: s.limit(e, x, at, side), 3)) is not None and not value.has(s.AccumBounds, s.I)]          # noqa: B023
+        torn = [value for at in torn for side in "+-" if (value := algebra.limited(lambda: algebra.limit(e, x, at, side), 3)) is not None and not value.has(s.AccumBounds, s.I)]          # noqa: B023
         for way, title, none in ((1, "Highest of all", "It has no highest point"), (-1, "Lowest of all", "It has no lowest point")):
             if wanted not in ("both", "highest" if way == 1 else "lowest"):
                 continue
             best = max((way * up for up, _at in spots), default=None)
-            far = [algebra.limited(lambda end=end: s.limit(e, x, end), 3) for end in (s.oo, -s.oo) if not (high if end > 0 else low).is_finite]
+            far = [algebra.limited(lambda end=end: algebra.limit(e, x, end), 3) for end in (s.oo, -s.oo) if not (high if end > 0 else low).is_finite]
             if math.inf not in [way * float(value) for value in torn if value.is_infinite] and any(value is None or value.has(s.AccumBounds) for value in far):
                 continue
             far = [value for value in far if value is not None and not value.has(s.AccumBounds)]
@@ -563,7 +564,7 @@ class Functions:
         if found is None:
             raise no_answer()
         work, some = quick(bend, x), False
-        for at in found:
+        for at in sorted([*found, *(breaks(bend, x, *(ends or ())) or [])] if algebra.odd_bases(e) else found, key=number):           # ∛x bends at 0, where it goes straight up
             near = number(at)
             step = 1e-3 * max(1, abs(near))
             left, right = work(near - step), work(near + step)
@@ -594,7 +595,7 @@ class Functions:
                 candidates += found
 
         def endless(at):
-            sides = [algebra.limited(lambda: s.limit(e, x, at, side), 4) for side in "+-" if work(number(at) + (1e-6 if side == "+" else -1e-6)) is not None]       # noqa: B023
+            sides = [algebra.limited(lambda: algebra.limit(e, x, at, side), 4) for side in "+-" if work(number(at) + (1e-6 if side == "+" else -1e-6)) is not None]       # noqa: B023
             return any(side in (s.oo, -s.oo) for side in sides if side is not None)
         for at in sorted({algebra.simple(v) for v in candidates}, key=number):
             if endless(at):
@@ -609,10 +610,10 @@ class Functions:
         for end in (s.oo, -s.oo):
             if all(work(float(end / abs(end) if False else (1 if end > 0 else -1)) * far) is None for far in (1e3, 1e4)):
                 continue
-            slope = algebra.limited(lambda: s.limit(e / x, x, end), 5)          # noqa: B023
+            slope = algebra.limited(lambda: algebra.limit(e / x, x, end), 5)          # noqa: B023
             if slope is None or slope.has(s.AccumBounds) or not slope.is_finite:
                 continue
-            start = algebra.limited(lambda: s.limit(e - slope * x, x, end), 5)          # noqa: B023
+            start = algebra.limited(lambda: algebra.limit(e - slope * x, x, end), 5)          # noqa: B023
             if start is None or start.has(s.AccumBounds) or not start.is_finite:
                 continue
             line = algebra.simple(slope * x + start)
@@ -768,7 +769,12 @@ class Functions:
     @staticmethod
     def reached(e, x, where, work):
         """The values it takes, or None. Every place on the curve must fit, and the ends must really be neared."""
-        found = algebra.limited(lambda: s.calculus.util.function_range(e, x, where), 10)
+        cuts = [at for base in algebra.odd_bases(e) for at in zeros(base, x) or []]
+        if cuts:                                                            # SymPy sees only one side of a cube root's zero
+            pieces = [part for low, high in zip([-s.oo, *sorted(cuts, key=number)], [*sorted(cuts, key=number), s.oo]) if (part := where & s.Interval(low, high)).measure]
+            found = algebra.limited(lambda: s.Union(*(s.calculus.util.function_range(algebra.beside(e, x, part.inf + 1 if not part.sup.is_finite else part.sup - 1 if not part.inf.is_finite else (part.inf + part.sup) / 2), x, part) for part in pieces)), 10)
+        else:
+            found = algebra.limited(lambda: s.calculus.util.function_range(e, x, where), 10)
         if not isinstance(found, (s.Interval, s.Union, s.FiniteSet)) or isinstance(found, s.Union) and not all(isinstance(part, (s.Interval, s.FiniteSet)) for part in found.args):
             return None
         low, high = (float(v) if v.is_finite else v for v in (where.inf, where.sup))
@@ -924,7 +930,7 @@ class Functions:
             slope, up = algebra.limited(lambda: algebra.simple(s.diff(e, x).subs(x, at))), algebra.simple(e.subs(x, at))
             drawn = e
             if slope is not None and slope.has(s.zoo) and up.is_finite:                 # straight up, as √x at 0
-                steep = algebra.limited(lambda: s.limit(s.Abs(s.diff(e, x)), x, at, "+"), 3)
+                steep = algebra.limited(lambda: algebra.limit(s.Abs(s.diff(e, x)), x, at, "+"), 3)
                 slope = s.oo if steep == s.oo else None
         if slope is None or slope.has(s.nan, s.zoo) or not up.is_finite:
             raise no_answer()

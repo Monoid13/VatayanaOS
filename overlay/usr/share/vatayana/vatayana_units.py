@@ -8,7 +8,7 @@ import re
 import sympy as s
 
 import vatayana_algebra as algebra
-from vatayana_calculator import Problem, flat, show
+from vatayana_calculator import Problem, flat
 from vatayana_kept import LETTER
 
 BASES = METRE, KILOGRAM, SECOND, AMPERE, KELVIN, MOLE, CANDELA, BIT = s.symbols("m_ kg_ s_ A_ K_ mol_ cd_ bit_", positive=True)
@@ -362,6 +362,11 @@ def best(e, typed, dims):
     for names, value, text in typed:
         if value.free_symbols and same(value, e) and value not in (KELVIN, r(5, 9) * KELVIN):
             return named(text), value
+    if dims == {METRE: 1}:                                                      # 60 mph × 2 h is 120 miles
+        for _names, _value, text in typed:
+            text = {"mph": "mi", "kph": "km", "kmh": "km", "kn": "nmi"}.get(text) or text.split("/")[0].strip()
+            if text in ("mi", "km", "nmi", "ft", "cm", "mm"):
+                return text, whole_unit(text)[0]
     base = of(dims)
     lengths = {named(text): value for _names, value, text in typed if value.free_symbols and sizes(value) == {METRE: 1}}
     if len(lengths) == 1 and dims in ({METRE: 2}, {METRE: 3}):                  # 5 cm × 3 cm is 15 cm²

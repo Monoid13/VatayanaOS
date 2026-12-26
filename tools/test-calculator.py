@@ -539,6 +539,13 @@ class WindowTests(unittest.TestCase):
             wait.set()
             QTest.qWait(50)
 
+    def test_the_graph_doesnt_keep_the_window_wide(self):
+        window = self.open("standard")
+        for mode in ("graphing", "standard"):
+            window.go(mode)
+            self.app.processEvents()
+        self.assertLess(window.minimumSizeHint().width(), 360)
+
     def test_the_tab_key_reaches_everything(self):
         window = self.open("date")
         for mode, wanted in (("date", lambda p: [p.apart, p.first, p.second]), ("graphing", lambda p: [p.rows[0].dot, p.rows[0].text, p.more, p.angle_box, p.plot])):
