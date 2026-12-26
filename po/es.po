@@ -5692,8 +5692,8 @@ msgstr "No llega nada de internet. Vuelve atrás y pulsa «Comprobar de nuevo».
 msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
 msgstr "El wifi es débil aquí. Acércate al router, o ponlo más alto y lejos de paredes y metal."
 
-msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
-msgstr "Descarga durante 8 segundos del servidor de actualizaciones, como mucho 400 MB. No se guarda nada."
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "Descarga durante 5 segundos del servidor de actualizaciones, como mucho 150 MB. No se guarda nada."
 
 msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
 msgstr "Tu conexión responde rápido y no pierde nada. También va bien para llamadas y juegos."
@@ -5764,8 +5764,8 @@ msgstr "algunas se perdieron"
 msgid "{speed} Mbit/s"
 msgstr "{speed} Mbit/s"
 
-msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
-msgstr "Esta conexión puede costar dinero o tener un límite. ¿Descargar hasta 400 MB de todos modos?"
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "Esta conexión puede costar dinero o tener un límite. ¿Descargar hasta 150 MB de todos modos?"
 
 msgid "{count} seconds"
 msgstr "{count} segundos"

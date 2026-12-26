@@ -484,6 +484,8 @@ class Measuring(unittest.TestCase):
         there.server_close()
 
     def test_how_fast(self):
+        self.assertLessEqual(self.it.MOST, 150_000_000)             # other people use that server too
+        self.assertLessEqual(self.it.ALONG, 5)
         with self.server(1_000_000) as address, patch.object(self.it, "ALONG", 2.5):      # it's asked for again and again
             bits = self.it.Speed(address).measure()
             self.assertTrue(80e6 < bits < 165e6, bits)              # four times 5 MB in a second, less what the pauses really take

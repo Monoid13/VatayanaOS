@@ -199,6 +199,13 @@ c.look_at()
 wait(lambda: "letter.txt" in names())
 said["documents"] = names()
 pick("letter.txt")
+sizes = []
+for width, height in ((760, 600), (640, 420)):          # the room goes to the list, not between the lines above it
+    window.resize(width, height)
+    wait(lambda: window.height() == height, 2)
+    wait(most=.3)
+    sizes.append([c.versions.height(), c.facts.y() - c.about.geometry().bottom()])
+said["sizes"] = sizes
 said["versions"] = [int(c.versions.item(i).text().split("\\n")[1].split()[0]) for i in range(c.versions.count())]
 c.versions.setCurrentRow(1)
 bring(c.see)
@@ -516,6 +523,10 @@ class Backups(unittest.TestCase):
         self.assertEqual(said["first"], ["Desktop", "Documents", "Downloads", "Music", "Pictures", "Stuff I made", "Videos"])
         self.assertEqual(said["documents"], ["Größe", ".hidden", "letter.txt", "link"])
         self.assertEqual(said["versions"], [10, 5])
+        (tall, above), (short, above_too) = said["sizes"]
+        self.assertGreaterEqual(tall, 150)
+        self.assertGreaterEqual(short, 100)
+        self.assertLess(max(above, above_too), 12)
         self.assertEqual(said["found"], ["ß, ü.txt"])               # deleted, so only an older day has it
         self.assertEqual(said["gone"], "It isn't on this computer any more.")
         self.assertEqual(said["nothing"], "Nothing with this name was found.")

@@ -5692,8 +5692,8 @@ msgstr "没有收到来自互联网的回应。请返回并点击“重新检查
 msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
 msgstr "这里的 Wi-Fi 信号较弱。请靠近路由器，或把它放高一些，远离墙壁和金属。"
 
-msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
-msgstr "从更新服务器下载 8 秒，最多 400 MB。不会保留任何内容。"
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "从更新服务器下载 5 秒，最多 150 MB。不会保留任何内容。"
 
 msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
 msgstr "你的连接响应迅速，没有丢失数据。通话和游戏也没问题。"
@@ -5764,8 +5764,8 @@ msgstr "部分丢失"
 msgid "{speed} Mbit/s"
 msgstr "{speed} Mbit/s"
 
-msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
-msgstr "此连接可能收费或有流量限制。仍要下载最多 400 MB 吗？"
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "此连接可能收费或有流量限制。仍要下载最多 150 MB 吗？"
 
 msgid "{count} seconds"
 msgstr "{count} 秒"

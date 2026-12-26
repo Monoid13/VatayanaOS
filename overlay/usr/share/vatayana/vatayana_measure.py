@@ -17,8 +17,8 @@ from PyQt6.QtWidgets import QApplication, QHBoxLayout, QLabel, QLineEdit, QMessa
 from vatayana_ui import _, Box, every, heading, later, much, page, row, words
 
 SECONDS = 60                                    # how far back the lines go
-ALONG = 8                                       # how long the download is measured
-MOST = 400_000_000                              # and how much it may be
+ALONG = 5                                       # how long the download is measured
+MOST = 150_000_000                              # and how much it may be
 
 
 def percent(signal):
@@ -199,7 +199,7 @@ class Measure:
         line.setContentsMargins(16, 12, 16, 12)
         text.addWidget(heading("Download speed", 11))
         text.addWidget(self.result)
-        self.about = words("Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept.")
+        self.about = words("Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept.")
         text.addWidget(self.about)
         self.result.hide()
         line.addLayout(text, 1)
@@ -269,7 +269,7 @@ class Measure:
         if self.speed:
             self.speed.stopped = True
             return
-        if self.costs and QMessageBox.question(self.window, _("Network"), _("This connection may cost money or have a limit. Download up to 400 MB anyway?")) != QMessageBox.StandardButton.Yes:
+        if self.costs and QMessageBox.question(self.window, _("Network"), _("This connection may cost money or have a limit. Download up to 150 MB anyway?")) != QMessageBox.StandardButton.Yes:
             return
         self.speed = Speed(servers())
         self.go.setText(_("Stop"))

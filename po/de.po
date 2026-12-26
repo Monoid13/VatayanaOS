@@ -5692,8 +5692,8 @@ msgstr "Aus dem Internet kommt nichts zurück. Gehen Sie zurück und drücken Si
 msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
 msgstr "Das WLAN ist hier schwach. Gehen Sie näher zum Router, oder stellen Sie ihn höher und weg von Wänden und Metall."
 
-msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
-msgstr "Lädt 8 Sekunden lang vom Server für Updates, höchstens 400 MB. Nichts davon bleibt."
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "Lädt 5 Sekunden lang vom Server für Updates, höchstens 150 MB. Nichts davon bleibt."
 
 msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
 msgstr "Ihre Verbindung antwortet schnell und verliert nichts. Das reicht auch gut für Anrufe und Spiele."
@@ -5764,8 +5764,8 @@ msgstr "einige gingen verloren"
 msgid "{speed} Mbit/s"
 msgstr "{speed} Mbit/s"
 
-msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
-msgstr "Diese Verbindung kostet vielleicht Geld oder hat eine Grenze. Trotzdem bis zu 400 MB herunterladen?"
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "Diese Verbindung kostet vielleicht Geld oder hat eine Grenze. Trotzdem bis zu 150 MB herunterladen?"
 
 msgid "{count} seconds"
 msgstr "{count} Sekunden"
