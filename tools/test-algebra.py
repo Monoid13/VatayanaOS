@@ -289,9 +289,9 @@ class Helper(unittest.TestCase):
 
 try:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PyQt6.QtCore import QLocale, Qt
+    from PyQt6.QtCore import QEvent, QLocale, QObject, Qt
     from PyQt6.QtTest import QTest
-    from PyQt6.QtWidgets import QAbstractButton, QApplication, QLabel, QPushButton
+    from PyQt6.QtWidgets import QAbstractButton, QApplication, QLabel, QPushButton, QWidget
 except ImportError:
     QApplication = None
 
@@ -397,6 +397,31 @@ class Window(unittest.TestCase):
             other = self.it["Calculator"]("algebra")
             self.assertEqual(other.page.kept.all, {})
             other.close()
+
+    def test_no_card_is_a_window_of_its_own(self):
+        """A card that's shown before it has its place in the page flashes up beside the calculator."""
+        page, seen = self.open().page, []
+
+        class Watch(QObject):
+            def eventFilter(self, it, event):
+                if event.type() == QEvent.Type.Show and isinstance(it, QWidget) and it.isWindow():
+                    seen.append(type(it).__name__)
+                return False
+
+        watch = Watch()
+        QApplication.instance().installEventFilter(watch)
+        self.addCleanup(QApplication.instance().removeEventFilter, watch)
+        for text in ("x² − 5x + 6 = 0", "area between x² and x + 2", "2^2000", "z = x² + y²", "a := 5", "derivitive of x²", "1/3 + 1/4"):
+            self.answer(page, text)
+        page.turn(True)
+        page.turn(False)
+        self.it["settings"]().setValue("kept", '{"a": {"of": [], "is": "5"}}')          # and nothing flashes up while a page is made
+        other = self.it["Calculator"]("algebra")
+        self.addCleanup(other.close)
+        for mode in ("standard", "scientific", "graphing", "programmer", "date", "space", "length", "algebra"):
+            other.go(mode)
+            QTest.qWait(50)
+        self.assertEqual([name for name in seen if name != "Calculator"], [])
 
     def test_did_you_mean(self):
         page = self.open().page

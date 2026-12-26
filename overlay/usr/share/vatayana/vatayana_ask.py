@@ -141,7 +141,7 @@ class Kept(QWidget):
     """The values and functions that are kept, below the question. The answer before this one is kept too, as ans."""
 
     def __init__(self, page):
-        super().__init__()
+        super().__init__(page)
         self.page, self.all, self.last = page, {}, None
         try:
             kept = json.loads(settings().value("kept") or "{}")
@@ -235,7 +235,8 @@ class Card(QFrame):
             column.addWidget(self.digits, 0, Qt.AlignmentFlag.AlignLeft)
         if card.get("note"):
             column.addWidget(quiet(words(_(card["note"]))))
-        self.setVisible(not (page.near and card.get("only") == "exact"))
+        if page.near and card.get("only") == "exact":
+            self.hide()                         # never show() here: without a place in the page yet, it would be a window of its own
         self.fit()
 
     def turn(self):
