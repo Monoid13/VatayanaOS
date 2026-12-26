@@ -151,6 +151,7 @@ for pair in "org.kde.dolphin;Dolphin" "org.kde.kwrite;KWrite" "org.kde.okular;Ok
     grep -q "^Keywords=.*;${pair#*;};\|^Keywords=${pair#*;};" "$ROOT/usr/local/share/applications/${pair%%;*}.desktop"; check "search finds ${pair#*;}" $?
 done
 grep -q '^application/pdf=vatayana-open-pdf.desktop;okular' "$ROOT/etc/xdg/mimeapps.list" && [ -x "$ROOT/usr/bin/vatayana-open-pdf" ] && [ -e "$ROOT/usr/share/applications/okularApplication_pdf.desktop" ]; check "PDF files open in Firefox" $?
+none "Kate's Projects can't run a stranger's program" "$(find "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins" -name '*kateprojectplugin*'; grep -q "/kateprojectplugin.so$" "$ROOT/var/lib/dpkg/diversions" || echo "it can come back")"
 none "the readers with known holes are off" "$(find "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins" -name '*kimg_exr*' -o -name '*exrthumbnail*' -o -name '*Generator_fax*')$(for p in qt6/plugins/imageformats/kimg_exr.so qt6/plugins/okular_generators/okularGenerator_fax.so; do grep -qx "/usr/lib/x86_64-linux-gnu/$p" "$ROOT/var/lib/dpkg/diversions" || echo "$p can come back"; done)"
 none "everything under Where is it? can be opened" "$(sed -n '/^WHERE = \[/,/^\]/s/.*, ("\([a-z-]*\)".*/\1/p' "$ROOT/usr/bin/vatayana-welcome" | grep -vx safety | while read -r p; do [ -e "$ROOT/usr/bin/$p" ] || echo "$p"; done)"
 has "Wi-Fi can be chosen from Welcome" usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/org.kde.plasma.networkmanagement.so

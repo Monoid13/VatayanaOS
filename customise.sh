@@ -148,6 +148,11 @@ for part in qt6/plugins/imageformats/kimg_exr.so qt6/plugins/kf6/thumbcreator/ex
     dpkg-divert --quiet --local --rename --divert "/usr/lib/vatayana-off/${part##*/}" --add "/usr/lib/x86_64-linux-gnu/$part"
 done
 dpkg-divert --quiet --local --rename --divert /usr/lib/vatayana-off/okularApplication_fax.desktop --add /usr/share/applications/okularApplication_fax.desktop
+# Text Editor is built on Kate, so that has to stay. Its Projects run programs that a hidden folder beside a file asks for,
+# and one double-click on a prepared shortcut is enough. Kate from the App Store has them.
+projects=qt6/plugins/kf6/ktexteditor/kateprojectplugin.so
+[ -e "/usr/lib/x86_64-linux-gnu/$projects" ]
+dpkg-divert --quiet --local --rename --divert /usr/lib/vatayana-off/kateprojectplugin.so --add "/usr/lib/x86_64-linux-gnu/$projects"
 # Word and the others: the installer takes them away again if nobody ticks Windows and Office.
 /usr/libexec/vatayana/office-apps ticked
 mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/office-apps
