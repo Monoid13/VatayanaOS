@@ -232,9 +232,9 @@ def show_window(picture, text, rows):
     """The picture above and the text below, to put right what was read wrongly before it's copied."""
     from PyQt6.QtCore import QMimeData, Qt
     from PyQt6.QtGui import QIcon, QPixmap
-    from PyQt6.QtWidgets import QApplication, QButtonGroup, QLabel, QPlainTextEdit, QPushButton, QRadioButton, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+    from PyQt6.QtWidgets import QApplication, QButtonGroup, QLabel, QPlainTextEdit, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
-    from vatayana_ui import _, heading, page, row, show, start
+    from vatayana_ui import _, Box, Button, Radio, heading, listed, page, row, show, start
     app = QApplication.instance() or QApplication(["vatayana-copy-text"])
     app.setApplicationName(_("Copy Text"))
     app.setDesktopFileName("vatayana-copy-text")
@@ -247,7 +247,10 @@ def show_window(picture, text, rows):
     small = small.scaled(min(640, small.width()), min(190, small.height()), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
     seen.setPixmap(small)
     seen.setAccessibleName(_("The picture"))
-    ways, kind = [QRadioButton(_("As on the screen")), QRadioButton(_("Without line breaks")), QRadioButton(_("As a table"))], QButtonGroup(window)
+    seen.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    shown = Box()
+    QVBoxLayout(shown).addWidget(seen)
+    ways, kind = [Radio(_("As on the screen")), Radio(_("Without line breaks")), Radio(_("As a table"))], QButtonGroup(window)
     for number, way in enumerate(ways):
         kind.addButton(way, number)
     ways[2].setVisible(bool(rows))
@@ -260,10 +263,10 @@ def show_window(picture, text, rows):
         for x, cell in enumerate(line):
             table.setItem(y, x, QTableWidgetItem(cell))
     table.resizeColumnsToContents()
-    stack.addWidget(edit)
-    stack.addWidget(table)
+    stack.addWidget(listed(edit))
+    stack.addWidget(listed(table))
     stack.setMinimumHeight(220)
-    copy, away, link = QPushButton(_("Copy")), QPushButton(_("Close")), QPushButton(_("Open link"))
+    copy, away, link = Button(_("Copy"), main=True), Button(_("Close")), Button(_("Open link"))
     now = {"way": 2 if rows else 0, "text": text}
 
     def change(way):
@@ -301,7 +304,7 @@ def show_window(picture, text, rows):
     look()
     whole = QVBoxLayout(window)
     whole.setContentsMargins(0, 0, 0, 0)
-    whole.addWidget(page(heading("Copy Text"), seen, row(*ways), stack, row(copy, link, away)))
+    whole.addWidget(page(heading("Copy Text"), shown, row(*ways), stack, row(copy, link, away)))
     window.parts = {"copy": copy, "link": link, "edit": edit, "table": table, "ways": ways}
     show(window, "copy-text")
     return window

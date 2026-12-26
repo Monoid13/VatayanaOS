@@ -13,13 +13,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import QProcess, QSize, Qt, QTimer
 from PyQt6.QtGui import QIcon, QKeySequence
-from PyQt6.QtWidgets import (QApplication, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QStackedWidget, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtWidgets import QApplication, QListWidget, QListWidgetItem, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_teach as teach  # noqa: E402
 from vatayana_typing import KEYS, bus, introduce  # noqa: E402
-from vatayana_ui import _, action, end, heading, meanwhile, only_one, page, replace_page, row, save, setting, show, start, words  # noqa: E402
+from vatayana_ui import (_, Button, Line, Status, action, end, heading, listed, meanwhile, nothing, only_one, page, quiet, replace_page,  # noqa: E402
+                         row, save, setting, show, start, words)
 
 HELPER = "/usr/libexec/vatayana/teach-key"
 HELD = {"shift": 0x02000000, "ctrl": 0x04000000, "alt": 0x08000000, "meta": 0x10000000}
@@ -29,11 +29,11 @@ TEXTS = {"mute": "Sound on or off", "volumedown": "Quieter", "volumeup": "Louder
          "touchpad_toggle": "Touchpad on or off", "rfkill": "Aeroplane mode: Wi-Fi and Bluetooth on or off",
          "switchvideomode": "Choose the screen: this one, the other one or both", "print": "Take a screenshot", "screenlock": "Lock the computer",
          "sleep": "Sleep", "calc": "Calculator", "settings": "Settings", "search": "Search", "app": "Open an app…", "unknown": "Nothing"}
-ICONS = {"mute": "audio-volume-muted", "volumedown": "audio-volume-low", "volumeup": "audio-volume-high", "micmute": "audio-input-microphone",
-         "brightnessdown": "brightness-low", "brightnessup": "brightness-high", "kbdillumtoggle": "input-keyboard-brightness",
-         "touchpad_toggle": "input-touchpad", "rfkill": "network-flightmode-on", "switchvideomode": "video-display", "print": "spectacle",
-         "screenlock": "system-lock-screen", "sleep": "system-suspend", "calc": "accessories-calculator", "settings": "preferences-system",
-         "search": "search", "app": "applications-other", "unknown": "edit-none"}
+ICONS = {"mute": "audio-volume-muted", "volumedown": "audio-volume-low", "volumeup": "audio-volume-high", "micmute": "audio-input-microphone-high-symbolic",
+         "brightnessdown": "brightness-symbolic", "brightnessup": "brightness-high-symbolic", "kbdillumtoggle": "input-keyboard-symbolic",
+         "touchpad_toggle": "input-touchpad-symbolic", "rfkill": "network-flightmode-on-symbolic", "switchvideomode": "video-display-symbolic", "print": "spectacle",
+         "screenlock": "vatayana-sign-in", "sleep": "vatayana-power", "calc": "accessories-calculator", "settings": "preferences-system",
+         "search": "vatayana-search", "app": "vatayana-more-apps", "unknown": "vatayana-remove"}
 # The same things as KDE knows them: a part of the desktop, and what it can do.
 ACTIONS = {"mute": ("kmix", "mute"), "volumedown": ("kmix", "decrease_volume"), "volumeup": ("kmix", "increase_volume"), "micmute": ("kmix", "mic_mute"),
            "brightnessdown": ("org_kde_powerdevil", "Decrease Screen Brightness"), "brightnessup": ("org_kde_powerdevil", "Increase Screen Brightness"),
@@ -165,8 +165,8 @@ class TeachKey(QWidget):
         self.show_first()
 
     def button(self, text, run, main=False):
-        button = QPushButton(text)
-        button.setMinimumSize(130, 38)
+        button = Button(text, main)
+        button.setMinimumWidth(130)
         button.clicked.connect(run)
         button.setDefault(main)
         return button
@@ -202,7 +202,7 @@ class TeachKey(QWidget):
             if own:
                 does, icon = self.does(own)
             elif entry["name"] in teach.SPARE:
-                does, icon = _("Something that another person here chose"), "system-users"
+                does, icon = _("Something that another person here chose"), "vatayana-person"
             else:
                 does, icon = _(TEXTS[entry["name"]]), ICONS[entry["name"]]
             built_in = entry["match"].startswith(("evdev:atkbd:", "evdev:input:b0011"))
@@ -227,16 +227,16 @@ class TeachKey(QWidget):
         news = self.said(self.news) if self.news else None
         self.news = ""
         if news:
-            parts.append(news)
+            parts.append(Status(news))
         if cut_off():
-            parts.append(action("dialog-warning", "The last change wasn't finished", "The computer was probably switched off in the middle of it.", "Finish",
-                                lambda: self.administrator(["finish"], lambda _said: None)))
+            parts.append(action("preferences-desktop-keyboard-shortcut", "The last change wasn't finished", "The computer was probably switched off in the middle of it.", "Finish",
+                                lambda: self.administrator(["finish"], lambda _said: None), state="warn"))
         go = self.button(_("Teach a key"), self.listen, True)
         parts.append(row(go))
         if system is None:
             parts.append(words(_("Someone has changed {file} by hand, so it's left alone here.").format(file=teach.FILE)))
         parts.append(heading("Keys you have taught", 13))
-        parts += taught or [words("None yet.")]
+        parts += taught or [nothing("vatayana-keyboard", _("None yet."))]
         if len(taught) > 1:
             parts.append(row(self.button(_("Remove all"), self.remove_all)))
         self.turn(page(*parts), news or go)
@@ -266,12 +266,16 @@ class TeachKey(QWidget):
                 self.left = said["seconds"]
                 self.number = heading(str(self.left), 40)
                 cancel = self.button(_("Cancel"), self.stop)
-                self.turn(page(heading("Press the key now"), self.said("Press the key that does nothing, once. If it needs Fn, hold Fn as well."),
-                               self.number, words("To stop, click Cancel with the mouse, or just wait."), row(cancel)))
+                self.turn(page(heading("Press the key now"), self.listening(cancel)))
                 self.clock.start()
             else:
                 self.clock.stop()
                 self.heard = said
+
+    def listening(self, cancel):
+        self.number.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        return Status(self.said("Press the key that does nothing, once. If it needs Fn, hold Fn as well."), self.number,
+                      quiet(words("To stop, click Cancel with the mouse, or just wait.")), row(cancel), state="busy")
 
     def tick(self):
         self.left = max(0, self.left - 1)
@@ -299,8 +303,9 @@ class TeachKey(QWidget):
 
     def result(self, title, *texts, more=()):
         first = self.said(texts[0])
-        again = row(self.button(_("Try again"), self.listen), self.button(_("Back"), self.show_first))
-        self.turn(page(heading(title), first, *(words(x) for x in texts[1:]), *more, again), first)
+        again = row(self.button(_("Try again"), self.listen, True), self.button(_("Back"), self.show_first))
+        good = self.found and self.found.get("kind") in ("fn", "function", "windows", "ordinary", "power")
+        self.turn(page(heading(title), Status(first, *(quiet(words(x)) for x in texts[1:]), *more, state="good" if good else "warn"), again), first)
 
     def show_result(self, found):
         kind, self.found = found.get("kind"), found
@@ -374,7 +379,6 @@ class TeachKey(QWidget):
         self.list = QListWidget()
         self.list.setAccessibleName(_("What the key should do"))
         self.list.setIconSize(QSize(24, 24))
-        self.list.setMinimumHeight(330)
         for choice in possible:
             item = QListWidgetItem(QIcon.fromTheme(ICONS[choice]), _(TEXTS[choice]))
             item.setData(Qt.ItemDataRole.UserRole, choice)
@@ -382,7 +386,7 @@ class TeachKey(QWidget):
         self.list.setCurrentRow(0)
         self.list.itemActivated.connect(self.chosen)
         first = self.said(about)
-        self.turn(page(heading(title), first, self.list, row(self.button(_("Use this"), self.chosen, True), self.button(_("Cancel"), self.show_first))), first)
+        self.turn(page(heading(title), first, listed(self.list, 330), row(self.button(_("Use this"), self.chosen, True), self.button(_("Cancel"), self.show_first))), first)
 
     def chosen(self, *_args):
         if not self.list.currentItem():
@@ -394,13 +398,12 @@ class TeachKey(QWidget):
             self.give(choice)
 
     def show_apps(self):
-        search, results = QLineEdit(), QListWidget()
+        search, results = Line(), QListWidget()
         search.setPlaceholderText(_("Search"))
         search.setAccessibleName(_("Search"))
         search.setClearButtonEnabled(True)
         results.setAccessibleName(_("Apps"))
         results.setIconSize(QSize(24, 24))
-        results.setMinimumHeight(330)
         for name, icon, file in meanwhile(self, apps):
             item = QListWidgetItem(QIcon(icon) if icon.startswith("/") else QIcon.fromTheme(icon, QIcon.fromTheme("application-x-executable")), name)
             item.setData(Qt.ItemDataRole.UserRole, file)
@@ -418,8 +421,8 @@ class TeachKey(QWidget):
         search.returnPressed.connect(choose)
         results.itemActivated.connect(choose)
         look("")
-        self.turn(page(heading("Which app should it open?"), search, results,
-                       row(self.button(_("Use this"), choose), self.button(_("Back"), self.show_choices))), search)
+        self.turn(page(heading("Which app should it open?"), search, listed(results, 330),
+                       row(self.button(_("Use this"), choose, True), self.button(_("Back"), self.show_choices))), search)
 
     # Doing it
 

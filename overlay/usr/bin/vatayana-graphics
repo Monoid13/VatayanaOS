@@ -5,11 +5,11 @@ import sys
 
 from PyQt6.QtCore import QEvent
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QCheckBox, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_typing import tell  # noqa: E402
-from vatayana_ui import _, desktops, heading, only_one, page, save, setting, show, use_waves, waves, words  # noqa: E402
+from vatayana_ui import _, Switch, desktops, heading, only_one, page, quiet, save, setting, show, use_waves, waves, words  # noqa: E402
 
 
 class Graphics(QWidget):
@@ -28,7 +28,7 @@ class Graphics(QWidget):
         whole.setContentsMargins(0, 0, 0, 0)
         whole.addWidget(page(
             heading("Graphics effects"), words("Switch these off if the computer feels slow, or to make the battery last longer."),
-            self.water, self.battery, words("Without a graphics chip, or without animations, the water always keeps still."),
+            self.water, self.battery, quiet(words("Without a graphics chip, or without animations, the water always keeps still.")),
             self.animations, self.blur))
 
     def changeEvent(self, event):
@@ -40,7 +40,7 @@ class Graphics(QWidget):
 
     @staticmethod
     def box(text, on, use):
-        box = QCheckBox(_(text))
+        box = Switch(_(text))
         box.setChecked(on)
         box.clicked.connect(use)
         return box

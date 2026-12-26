@@ -619,7 +619,7 @@ exec sleep 60
                     it.SIZE.write_text(said)
                 window.show_page(window.size_page())
                 with patch.object(it, "box", return_value=SimpleNamespace(returncode=0, stderr="")) as asked:
-                    next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.text() == "Save").click()
+                    next(x for x in window.pages.currentWidget().findChildren(it.Button) if x.text() == "Save").click()
                 self.assertEqual(json.loads(asked.call_args.kwargs["input"]), {"memory": 4, "cores": 2} if said and '"memory": 4' in said else {"memory": 0, "cores": 0})
             for page in (window.programs_page(), window.found_page({}), window.found_page(it.understood(['{"name": "A&B", "path": "C:\\\\a.exe", "icon": ""}']))):
                 window.show_page(page)
@@ -659,7 +659,7 @@ exec sleep 60
         parts = {"words": some, "typing": nothing, "spelling": nothing, "pictures": some, "fonts": nothing}
         window.ask = lambda _code: {"parts": parts, "lists": True, "shared": False, "added": None}
         window.show_search()
-        for kind in (it.QLineEdit, it.QListWidget):             # for a screen reader
+        for kind in (it.Line, it.QListWidget):             # for a screen reader
             self.assertTrue(window.findChildren(kind)[-1].accessibleName())
         window.show_choice("zh_TW")
         self.assertEqual(set(window.boxes), {"words", "pictures"})

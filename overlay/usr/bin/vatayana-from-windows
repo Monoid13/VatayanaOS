@@ -15,10 +15,11 @@ from pathlib import Path
 
 from PyQt6.QtCore import QStandardPaths, Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QCheckBox, QGridLayout, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QMessageBox, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, Box, action, heading, meanwhile, much, on_taskbar, page, row, show, start, time_left, when_drives_change, words  # noqa: E402
+from vatayana_ui import (_, Bar, Button, Check, Facts, Status, action, heading, meanwhile, much, on_taskbar, page, quiet, row, show, start,  # noqa: E402
+                         time_left, when_drives_change, words)
 
 DISKS = "org.freedesktop.UDisks2"
 WHERE = QStandardPaths.StandardLocation
@@ -353,12 +354,12 @@ class FromWindows(QWidget):
         for drive in windows_drives():
             name = f"{drive['label'] or _('Windows drive')}, {int(drive['size']) / 1e9:.0f} GB"
             if drive["fstype"] == "BitLocker":
-                lines.append(action("security-high", name, "Windows has locked this drive, so it can't be read here. Start Windows and switch off device "
-                                    "encryption or BitLocker, or copy your files to a USB drive there."))
+                lines.append(action("vatayana-windows", name, "Windows has locked this drive, so it can't be read here. Start Windows and switch off device "
+                                    "encryption or BitLocker, or copy your files to a USB drive there.", state="warn"))
             elif int(drive["size"]) > 5e9:              # the small ones only help Windows to start
-                lines.append(action("vatayana-windows", name, "Look for your files on this drive.", "Look", lambda _on, drive=drive: self.look(drive)))
+                lines.append(action("vatayana-windows", name, "Look for your files on this drive.", "Look", lambda _on, drive=drive: self.look(drive), main=True))
         if len(lines) == 1:
-            lines.append(action("drive-harddisk", "No Windows drive found", "Plug in the disk with your Windows files.", "Look again", self.choose_drive))
+            lines.append(action("vatayana-disk", "No Windows drive found", "Plug in the disk with your Windows files.", "Look again", self.choose_drive, main=True))
         self.show_page(*lines)
         self.choosing = True
 
@@ -384,7 +385,7 @@ class FromWindows(QWidget):
         if len(people) == 1:
             self.ask(people[0])
             return
-        self.show_page(words("Whose files?"), *(action("user-identity", person.name, _("Copy these files to your own folders here."), "Choose",
+        self.show_page(words("Whose files?"), *(action("vatayana-person", person.name, _("Copy these files to your own folders here."), "Choose",
                                                        lambda _on, person=person: self.ask(person)) for person in people))
 
     def ask(self, person):
@@ -415,22 +416,21 @@ class FromWindows(QWidget):
             self.show_page(heading(person.name, 13), words("There's nothing to copy here."), *([words(self.about_onedrive())] if online else []),
                            row(self.back()))
             return
-        box, self.ticks = Box(), {}
-        table = QGridLayout(box)
-        table.setContentsMargins(18, 14, 18, 16)
-        table.setHorizontalSpacing(28)
+        box, self.ticks = Facts(28), {}
+        table = box.table
+        table.setVerticalSpacing(9)
         table.setColumnStretch(0, 1)
         right = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         for column, text in ((1, "Files"), (2, "Size")):
-            table.addWidget(heading(text, 10), 0, column, right)
+            table.addWidget(quiet(heading(text, 10)), 0, column, right)
         for number, (folder, name, count, size) in enumerate(lines, 1):
-            tick = self.ticks[folder] = QCheckBox(name.replace("&", "&&"))
+            tick = self.ticks[folder] = Check(name.replace("&", "&&"))
             tick.setChecked(True)
             tick.setAccessibleDescription(f"{count:n}, {size}" if size else f"{count:n}")
             table.addWidget(tick, number, 0)
             for column, text in ((1, f"{count:n}"), (2, size)):
                 table.addWidget(words(text), number, column, right)
-        room, go = words(""), QPushButton(_("Copy"))
+        room, go = words(""), Button(_("Copy"), main=True)
         go.setMinimumWidth(110)
         go.setDefault(True)
 
@@ -455,7 +455,7 @@ class FromWindows(QWidget):
         go.setFocus()
 
     def back(self):
-        button = QPushButton(_("Back"))
+        button = Button(_("Back"))
         button.setMinimumWidth(110)
         button.clicked.connect(self.choose_drive)
         return button
@@ -473,14 +473,14 @@ class FromWindows(QWidget):
             self.only.close()
             QMessageBox.information(self, _("Files from Windows"), _("Files are already being copied in another window. Wait until it's done."))
             return
-        bar = QProgressBar(maximum=1000)
-        stop = QPushButton(_("Stop"))
+        bar = Bar(1000)
+        stop = Button(_("Stop"))
         self.far, self.rest = words(""), words("")
         self.job = Copying(person, files, with_bookmarks)
         self.job.went_on.connect(bar.setValue)
         self.job.finished.connect(lambda: self.finished(online, unreadable))
         stop.clicked.connect(self.stop)
-        self.show_page(words("Copying your files. You can go on working."), bar, self.far, self.rest, row(stop))
+        self.show_page(Status(words("Copying your files. You can go on working."), bar, self.far, quiet(self.rest), row(stop), state="busy"))
         self.begun = time.monotonic()
         self.tell()
         self.clock.start()
@@ -519,8 +519,8 @@ class FromWindows(QWidget):
             lines.append(self.about_onedrive())
         if job.failed or unreadable:
             lines.append(_("Files that couldn't be read: {count}").format(count=f"{len(job.failed) + unreadable:n}") + "\n" + "\n".join(job.failed[:10]))
-        self.show_page(words("\n\n".join(lines)), action("system-file-manager", "Look at your files", "They open in Files.", "Open",
-                                                         lambda: start("dolphin", str(Path.home()))))
+        self.show_page(Status(words("\n\n".join(lines)), state="warn" if job.stop or job.full or job.failed or unreadable else "good"), action("system-file-manager", "Look at your files", "They open in Files.", "Open",
+                                                         lambda: start("dolphin", str(Path.home())), main=True))
 
     def closeEvent(self, event):
         if self.job:

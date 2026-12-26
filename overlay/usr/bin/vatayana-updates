@@ -11,12 +11,12 @@ from pathlib import Path
 
 from PyQt6.QtCore import QDate, QLocale, QProcess, QSize, Qt, QTimer
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QApplication, QFrame, QHeaderView, QMessageBox, QProgressBar, QPushButton, QScrollArea, QStackedWidget, QTreeWidget,
-                             QTreeWidgetItem, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QHeaderView, QMessageBox, QPushButton, QScrollArea, QStackedWidget, QTreeWidget, QTreeWidgetItem,
+                             QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, Box, action, every, heading, later, meanwhile, much, page, row, show, start, version, words  # noqa: E402
-from vatayana_world import clear  # noqa: E402
+from vatayana_ui import (_, Bar, Button, Status, action, every, heading, later, listed, meanwhile, much, nothing, page, row, show, start,  # noqa: E402
+                         version, words)
 
 STATE = Path("/run/vatayana-updates")
 LAST = Path("/var/lib/vatayana/updated")
@@ -117,24 +117,24 @@ class Updates(QWidget):
         self.setWindowTitle(_("Updates"))
         self.resize(680, 540)
         self.title, self.about = heading(""), words("")
-        self.bar = QProgressBar()
+        self.bar = Bar()
         self.bar.setRange(0, 0)
-        self.go, self.restart = QPushButton(_("Update now")), QPushButton(_("Restart"))
+        self.go, self.restart = Button(_("Update now"), main=True), Button(_("Restart"), main=True)
         for button, does in ((self.go, self.begin), (self.restart, self.start_again)):
-            button.setMinimumSize(150, 38)
+            button.setMinimumWidth(130)
             button.clicked.connect(does)
         self.why = words("")
-        self.limit = action("network-wireless", "Online through a phone, or with a data limit?",
+        self.limit = action("vatayana-network", "Online through a phone, or with a data limit?",
                             "When this is on, nothing is downloaded by itself on the connection you're using.", "Switch on", self.save_data)
-        self.which = QPushButton(_("Which ones?"))
-        self.which.setMinimumSize(110, 38)
+        self.which = Button(_("Which ones?"))
         self.which.clicked.connect(self.show_waiting)
         self.stack = QStackedWidget()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.addWidget(self.stack)
+        self.now = Status(self.about, self.bar, row(self.restart, self.go, self.which))
         self.first = page(
-            self.title, self.about, self.bar, row(self.go, self.restart, self.which),
+            self.title, self.now,
             heading("What updates by itself", 13),
             self.why,
             action("security-high", "Security fixes", "Installed every day, for the whole system."),
@@ -144,7 +144,7 @@ class Updates(QWidget):
             self.limit,
             action("plasmadiscover", "Choose updates one by one", "See each update in the App Store, and what it changes.", "Open",
                    lambda: start("plasma-discover", "--mode", "update")),
-            action("view-history", "Update history", "What was updated, and when.", "Show", self.show_history),
+            action("org.kde.kclock", "Update history", "What was updated, and when.", "Show", self.show_history),
             *self.going_back())
         self.stack.addWidget(self.first)
         self.job = None
@@ -189,11 +189,7 @@ class Updates(QWidget):
         tree.setColumnCount(2)
         tree.setHeaderHidden(True)
         tree.setAllColumnsShowFocus(True)
-        tree.setFrameShape(QFrame.Shape.NoFrame)
-        clear(tree)
-        box = Box()
-        QVBoxLayout(box).addWidget(tree)
-        tree.setMinimumHeight(280)
+        box = listed(tree, 280)
         tree.setAccessibleName(title)
         tree.header().setStretchLastSection(False)
         tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -214,12 +210,12 @@ class Updates(QWidget):
             tree.addTopLevelItem(top)
             top.setFirstColumnSpanned(True)
             top.setExpanded(number == 0)
-        back = QPushButton(_("Back"))
-        back.setMinimumSize(110, 38)
+        back = Button(_("Back"))
+        back.setMinimumWidth(110)
         back.clicked.connect(lambda: self.stack.setCurrentWidget(self.first))
         if self.stack.count() > 1:
             self.stack.removeWidget(self.stack.widget(1))
-        lines = page(heading(title), *([words(about)] if about else []), *([box] if groups else []), row(back))
+        lines = page(heading(title), *([words(about)] if about and groups else []), box if groups else nothing("org.kde.kclock", about), row(back))
         lines.findChild(QScrollArea).widget().layout().setStretchFactor(box, 1000)     # the list takes all the room there is
         self.stack.addWidget(lines)
         self.stack.setCurrentWidget(lines)
@@ -239,7 +235,7 @@ class Updates(QWidget):
     def going_back(self):
         if BEFORE.is_dir():
             return [heading("If an update made something worse", 13),
-                    action("edit-undo", "Go back to the Vatayana from before",
+                    action("vatayana-restore", "Go back to the Vatayana from before",
                            "For the Start menu, looks and apps like this one. Your own files and settings stay.", "Go back",
                            lambda: self.change("--undo"))]
         if UNDONE.exists() and UNDONE.read_text().strip():
@@ -264,14 +260,17 @@ class Updates(QWidget):
         if code:
             self.look()
 
-    def say(self, title, about, busy=False):
+    def say(self, title, about, busy=False, state=""):
         self.title.setText(title)
         self.about.setText(about)
         self.about.setVisible(bool(about))
         self.which.setVisible(not busy and bool(self.waiting and self.waiting > 0 and self.found[0]))
         self.bar.setVisible(busy)
         self.go.setVisible(not busy)
-        self.restart.setVisible(not busy and RESTART.exists())
+        again = not busy and RESTART.exists()
+        self.restart.setVisible(again)
+        self.go.set_main(not again)
+        self.now.show_state("busy" if busy else state or ("warn" if again else "good"))
 
     def look(self):
         if not self.isEnabled():                        # busy with going back
@@ -291,9 +290,9 @@ class Updates(QWidget):
         self.timer.stop()
         if state and state[0] != "done":
             self.say(_("Some updates didn't install"), _("Check your internet connection and try again.") if shutil.disk_usage("/").free > 2 * 10 ** 9
-                     else _("The disk is almost full. Make some room and try again."))
+                     else _("The disk is almost full. Make some room and try again."), state="bad")
         elif Path("/cdrom/casper").exists():
-            self.say(_("Updates"), _("They start once you've installed Vatayana."))
+            self.say(_("Updates"), _("They start once you've installed Vatayana."), state="warn")
             self.go.hide()
         elif RESTART.exists():
             self.say(_("Restart to finish updating"), _("Save your work first."))
@@ -301,10 +300,10 @@ class Updates(QWidget):
             self.say(_("Looking for updates…"), "", True)
             self.count.start("sh", ["-c", LOOK])
         elif self.waiting < 0:
-            self.say(_("Couldn't look for updates"), _("Press Update now. That also repairs an update that was cut off."))
+            self.say(_("Couldn't look for updates"), _("Press Update now. That also repairs an update that was cut off."), state="warn")
         elif self.waiting:
             size = " " + _("To download: {size}").format(size=much(self.found[2])) if self.found[2] else ""
-            self.say(_("Updates are ready"), _("Waiting to be installed: {count}").format(count=self.waiting) + "." * bool(size) + size)
+            self.say(_("Updates are ready"), _("Waiting to be installed: {count}").format(count=self.waiting) + "." * bool(size) + size, state="warn")
         else:
             over = " " + _("Security fixes for this version end in April 2029. Install the newest Vatayana before then.")
             self.say(_("You're up to date"), self.last() + (over if date.today() >= NEARLY_OVER else ""))

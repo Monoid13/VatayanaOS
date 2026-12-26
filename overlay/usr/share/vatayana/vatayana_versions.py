@@ -10,10 +10,9 @@ from pathlib import Path
 
 from PyQt6.QtCore import QAbstractTableModel, QDateTime, QFile, QLocale, QMimeDatabase, QModelIndex, QProcess, QSize, Qt, QTimer
 from PyQt6.QtGui import QIcon, QKeySequence, QShortcut
-from PyQt6.QtWidgets import (QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
-                             QProgressBar, QPushButton, QScrollArea, QSizePolicy, QTreeView, QVBoxLayout)
+from PyQt6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QListWidget, QListWidgetItem, QMessageBox, QScrollArea, QSizePolicy, QTreeView, QVBoxLayout
 
-from vatayana_ui import _, Box, heading, much, page, row, start, words
+from vatayana_ui import _, Arrow, Bar, Box, Button, Choice, Entry, Line, Slider, heading, listed, much, page, quiet, row, start, words
 from vatayana_world import clear
 
 LOOK = "/usr/libexec/vatayana/look-in-backup"
@@ -107,13 +106,13 @@ class Copies:
         self.window, self.place, self.leave = window, place, leave
         self.saves, self.path, self.home, self.waiting, self.asked, self.job, self.chosen = [], "", "", {}, 0, None, None
         shutil.rmtree(OLD, ignore_errors=True)          # what someone looked at the last time
-        self.search, self.days = QLineEdit(placeholderText=_("Search all days for a name"), clearButtonEnabled=True), QComboBox()
+        self.search, self.days = Line(placeholderText=_("Search all days for a name"), clearButtonEnabled=True), Choice()
         self.search.setAccessibleName(_("Search all days for a name"))
         self.search.setMinimumWidth(150)
         self.days.setAccessibleName(_("Day"))
         self.days.setToolTip(_("Day"))
         self.days.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
-        self.up, self.where = QPushButton(QIcon.fromTheme("go-up"), ""), words("")
+        self.up, self.where = Arrow(True), words("")
         self.up.setAccessibleName(_("Up"))
         self.up.setToolTip(_("Up"))
         self.model, self.tree = Files(window), QTreeView()
@@ -121,31 +120,32 @@ class Copies:
         self.tree.setRootIsDecorated(False)
         self.tree.setUniformRowHeights(True)
         self.tree.setAllColumnsShowFocus(True)
-        self.tree.setFrameShape(QFrame.Shape.NoFrame)
         self.tree.setSortingEnabled(True)
         self.tree.sortByColumn(0, Qt.SortOrder.AscendingOrder)
         self.tree.setMinimumHeight(190)
         self.tree.setAccessibleName(_("Files"))
         self.tree.header().setStretchLastSection(False)
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        clear(self.tree)
-        self.about, self.facts, self.versions = heading("", 11), words(""), QListWidget()
-        self.versions.setFrameShape(QFrame.Shape.NoFrame)
+        self.about, self.facts, self.versions = heading("", 11), quiet(words("")), QListWidget()
+        self.versions.setFrameShape(QListWidget.Shape.NoFrame)
+        self.versions.setItemDelegate(Entry(self.versions))
+        self.versions.setVerticalScrollBar(Slider())
+        self.versions.setMouseTracking(True)
         self.versions.setAccessibleName(_("Versions"))
         self.versions.setMinimumHeight(60)
         self.versions.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)       # it takes the room that's left
         self.versions.setSpacing(1)
         clear(self.versions)
-        self.see, self.back, self.elsewhere = QPushButton(_("Look at it")), QPushButton(_("Bring it back")), QPushButton(_("Put it elsewhere…"))
-        self.state, self.bar, self.stop = words(""), QProgressBar(), QPushButton(_("Stop"))
+        self.see, self.back, self.elsewhere = Button(_("Look at it")), Button(_("Bring it back"), main=True), Button(_("Put it elsewhere…"))
+        self.state, self.bar, self.stop = words(""), Bar(), Button(_("Stop"))
         self.bar.setRange(0, 0)
-        away = QPushButton(_("Back"))
+        away = Button(_("Back"))
         away.setMinimumWidth(110)
 
-        left, right, both, top = Box(), Box(), QHBoxLayout(), QHBoxLayout()
-        QVBoxLayout(left).addWidget(self.tree)
+        left, right, both, top = listed(self.tree), Box(), QHBoxLayout(), QHBoxLayout()
         column = QVBoxLayout(right)
-        column.setContentsMargins(14, 12, 14, 14)
+        column.setContentsMargins(14, 12, 14, 15)
+        column.setSpacing(5)
         for part in (self.about, self.facts, self.versions, self.see, self.back, self.elsewhere):
             column.addWidget(part, 1 if part is self.versions else 0)
         right.setFixedWidth(230)
@@ -261,8 +261,8 @@ class Copies:
             self.tree.setCurrentIndex(self.model.index(0, 0))
 
     def widths(self):
-        self.tree.setColumnWidth(1, 190 if self.model.searching else 90)
-        self.tree.setColumnWidth(2, 130)
+        self.tree.setColumnWidth(1, 190 if self.model.searching else 78)
+        self.tree.setColumnWidth(2, 156)
         self.tree.setColumnHidden(2, self.model.searching)
 
     def opened(self, index):

@@ -11,12 +11,13 @@ import threading
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QSocketNotifier, Qt, QThread, QTimer, pyqtSignal
-from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QGridLayout, QHBoxLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import QEvent, QPoint, QSocketNotifier, Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtGui import QIcon, QPainter
+from PyQt6.QtWidgets import QApplication, QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, Box, action, heading, much, page, replace_page, row, show, start, words  # noqa: E402
+from vatayana_ui import _, Button, Facts, Sign, Status, action, heading, much, page, quiet, replace_page, row, show, start, words  # noqa: E402
+from vatayana_world import colours  # noqa: E402
 
 SIGN_IN = "http://connectivity-check.ubuntu.com/"       # not https: a café's network couldn't put its sign-in page in its place
 
@@ -197,18 +198,20 @@ class Job(QThread):
         self.done.emit(self.work(self.step.emit))
 
 
-class Steps(Box):
+class Steps(QWidget):
     """The way from this computer to a website, and how far it works."""
 
     def __init__(self):
         super().__init__()
         line, self.marks = QHBoxLayout(self), []
-        line.setContentsMargins(12, 12, 12, 12)
+        line.setContentsMargins(0, 6, 0, 4)
+        line.setSpacing(0)
         for name in (_("Wi-Fi or cable"), _("Router"), _("Internet"), _("Website names")):
-            mark, text, cell = heading("·", 15), words(name), QVBoxLayout()
-            for part in (mark, text):
-                part.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-                cell.addWidget(part)
+            mark, text, cell = Sign(size=28), quiet(words(name)), QVBoxLayout()
+            text.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+            cell.setSpacing(4)
+            cell.addWidget(mark, 0, Qt.AlignmentFlag.AlignHCenter)
+            cell.addWidget(text)
             cell.addStretch()
             line.addLayout(cell, 1)
             self.marks.append((mark, name))
@@ -224,8 +227,20 @@ class Steps(Box):
 
     def draw(self):
         for (mark, name), good in zip(self.marks, self.how):
-            mark.setText({True: "✓", False: "✕", None: "·"}[good])
+            mark.show_state({True: "good", False: "bad", None: ""}[good])
             mark.setAccessibleName(name + ": " + {True: _("works"), False: _("doesn't work"), None: _("not checked")}[good])
+        self.update()
+
+    def paintEvent(self, _event):
+        # The way itself, between one sign and the next: as far as it works, it's green.
+        p, c, places = QPainter(self), colours(), [mark.mapTo(self, QPoint(0, mark.height() // 2)) for mark, _name in self.marks]
+        for here, there, good in zip(places, places[1:], self.how[1:]):
+            left, right = here.x() + 34, there.x() - 6
+            if good:
+                p.fillRect(left, here.y() - 1, right - left, 3, c.good)
+            else:
+                for x in range(left, right - 3, 9):
+                    p.fillRect(x, here.y() - 1, 4, 2, c.edge)
 
 
 def restart(tell=lambda *_: None):
@@ -247,13 +262,13 @@ class Network(QWidget):
         self.setWindowTitle(_("Network"))
         self.resize(680, 620)
         self.answer, self.advice = heading("Checking your connection…", 13), words("")
-        self.check, self.fix = QPushButton(_("Check again")), QPushButton(_("Restart the connection"))
+        self.check, self.fix = Button(_("Check again")), Button(_("Restart the connection"))
         self.check.clicked.connect(lambda: self.begin(diagnose, "Checking your connection…"))
         self.fix.clicked.connect(lambda: self.begin(restart, "Restarting the connection…"))
-        self.sign_in = QPushButton(_("Open the sign-in page"))
+        self.sign_in = Button(_("Open the sign-in page"), main=True)
         self.sign_in.clicked.connect(lambda: start("xdg-open", SIGN_IN))
         self.sign_in.hide()
-        self.wifi = QPushButton(_("Switch Wi-Fi on"))
+        self.wifi = Button(_("Switch Wi-Fi on"), main=True)
         self.wifi.clicked.connect(lambda: self.begin(wifi_on, "Switching Wi-Fi on…"))
         self.wifi.hide()
         self.steps, self.found, self.changed, self.other = Steps(), [], False, None
@@ -261,18 +276,19 @@ class Network(QWidget):
         self.share = action("vatayana-network", "Share this Wi-Fi", "Its password, and a code for a phone's camera.", "Show", self.show_share)
         self.measure = action("vatayana-network", "Measure the connection", "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are.",
                               "Open", self.show_measure)
-        self.copy = QPushButton(_("Copy these details"))
+        self.copy = Button(_("Copy these details"))
         self.copy.clicked.connect(self.copy_details)
+        self.now = Status(self.answer, self.advice, self.steps, row(self.wifi, self.sign_in, self.fix, self.check))
         self.pages = QStackedWidget()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.addWidget(self.pages)
         self.pages.addWidget(page(
-            heading("Network"), self.answer, self.advice, self.steps, row(self.wifi, self.sign_in, self.check, self.fix),
+            heading("Network"), self.now,
             heading("Your connection", 13), self.details, row(self.copy), self.measure, self.share,
-            action("network-wireless", "Choose a Wi-Fi network", "The same list as behind the network icon on the taskbar.", "Choose",
+            action("vatayana-network", "Choose a Wi-Fi network", "The same list as behind the network icon on the taskbar.", "Choose",
                    lambda: start("plasmawindowed", "org.kde.plasma.networkmanagement")),
-            action("vatayana-network", "Saved networks", "Change a password, forget a network, or add a VPN.", "Open",
+            action("vatayana-options", "Saved networks", "Change a password, forget a network, or add a VPN.", "Open",
                    lambda: start("systemsettings", "kcm_networkmanagement")),
             action("security-high", "Firewall", "Choose what other computers can reach.", "Open",
                    lambda: start("systemsettings", "kcm_firewall"))))
@@ -338,7 +354,9 @@ class Network(QWidget):
 
     def begin(self, work, text):
         self.answer.setText(_(text))
-        self.advice.setText("")
+        self.fix.set_main(False)
+        self.advice.hide()
+        self.now.show_state("busy")
         self.check.setEnabled(False)
         self.fix.setEnabled(False)
         self.sign_in.hide()
@@ -375,15 +393,16 @@ class Network(QWidget):
         self.measure.setVisible(bool(found))
         self.share.setVisible(any(kind == "Wi-Fi" for kind, _device, _facts in found))
         self.copy.setVisible(bool(found))
-        self.answer.setText(("✓  " if works is True else "✕  ") + _(what))
+        self.answer.setText(_(what))
         self.advice.setText(_(advice))
+        self.advice.setVisible(bool(advice))
+        self.now.show_state("good" if works is True else "warn" if works == "sign-in" else "bad")
+        self.fix.set_main(not works and self.wifi.isHidden())
         self.check.setEnabled(True)
         self.fix.setEnabled(True)
         self.sign_in.setVisible(works == "sign-in")
-        facts_box = QWidget()
-        table = QGridLayout(facts_box)
-        table.setContentsMargins(0, 0, 0, 0)
-        table.setHorizontalSpacing(24)
+        facts_box = Facts()
+        table = facts_box.table
         table.setColumnStretch(1, 1)
         line = 0
         for kind, device, facts in found:
@@ -396,7 +415,7 @@ class Network(QWidget):
                     shown = words(value)
                     shown.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                     self.lines.append((_(name), value))
-                    table.addWidget(words(name), line, 0)
+                    table.addWidget(quiet(words(name)), line, 0)
                     table.addWidget(shown, line, 1)
                     line += 1
         if not found:
