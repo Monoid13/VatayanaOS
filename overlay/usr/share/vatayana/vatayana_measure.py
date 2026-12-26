@@ -386,7 +386,7 @@ class Share:
             self.state.setText(_("The password couldn't be read. Only an administrator of this computer may see it."))
             return
         name, kind, password = found
-        if kind and not password:
+        if kind not in ("", "owe") and not password:             # "owe" is an open network that is protected anyway
             self.state.setText(_("Everyone signs in to this network with their own name, so there's no password to share."))
             return
         self.state.setText(_("Point a phone's camera at the code to connect it."))
