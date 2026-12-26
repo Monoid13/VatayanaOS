@@ -380,6 +380,14 @@ class Algebra(QWidget):
             ("∇·", "∇· [, , ]", 5, "Divergence", "∇· [x²; y z; z]"), ("∇×", "∇× [, , ]", 5, "Curl", "∇× [y; −x; 0]"), ("∇²", "∇² ()", 1, "Laplacian", "∇² (x² y)"),
             ("H", "hessian ", 0, "Hessian matrix", "hessian x³ + y³"), ("J", "jacobian [, ]", 3, "Jacobian matrix", "jacobian [x y; x + y]"), ("ℒ", "ℒ ", 0, "Laplace transform", "ℒ sin(2t)"),
             ("ℒ⁻¹", "ℒ⁻¹ ", 0, "Inverse Laplace transform", "ℒ⁻¹ 1/(s² + 4)")]),
+        ("Curves", [
+            ("↕", "critical points of ", 0, "Highest and lowest points", "critical points of x³ − 3x"), ("∿", "inflection points of ", 0, "Where it bends the other way", "inflection points of x³ − 3x²"),
+            ("∩", "intersection of  and ", 5, "Where two curves meet", "intersection of x² and x + 2"), ("A", "area between  and ", 5, "Area", "area between x² and x + 2"),
+            ("L", "arc length of  from 0 to 1", 12, "Length", "arc length of x² from 0 to 1"), ("V", "volume of revolution of  from 0 to 1", 12, "Volume when it turns around the axis", "volume of revolution of √(x) from 0 to 4"),
+            ("f̄", "average value of  from 0 to 1", 12, "Average value", "average value of x² from 0 to 3"), ("⟋", "tangent to  at x = 1", 9, "Tangent line", "tangent to x² at x = 3"), ("⊥", "normal to  at x = 1", 9, "Upright to the curve", "normal to x² at x = 1"),
+            ("dy/dx", "implicit derivative of ", 0, "Slope of the curve", "implicit derivative of x² + y² = 25"), ("⇥", "asymptotes of ", 0, "Asymptotes", "asymptotes of (x² + 1)/(x − 1)"), ("f⁻¹", "inverse function of ", 0, "Inverse function", "inverse function of 2x + 3"),
+            ("x ∈", "domain of ", 0, "Has a value for", "domain of ln(x)/(x − 3)"), ("y ∈", "range of ", 0, "Takes the values", "range of x² + 1"), ("T", "period of ", 0, "Repeats after", "period of sin(2x)"),
+            ("✎", "plot ", 0, "Draw it", "plot x² + y² = 9")]),
         ("Matrices", [
             ("[2×2]", "[[, ], [, ]]", 9, "Matrix with 2 rows", "[[1, 2], [3, 4]]"), ("[3×3]", "[[, , ], [, , ], [, , ]]", 21, "Matrix with 3 rows", "[[1, 2, 3], [0, 1, 4], [5, 6, 0]]"),
             ("v⃗", "[, , ]", 5, "Vector", "[1, 2, 3]"), ("·", " · ", 0, "Dot product", "[1, 2, 3] · [4, 5, 6]"), ("×", " × ", 0, "Cross product", "[1, 2, 3] × [4, 5, 6]"),
@@ -493,6 +501,10 @@ class Algebra(QWidget):
         clear(self.scroll)
         self.state = words("")
         self.state.hide()
+        self.meant = Key("", _("Did you mean {text}?").format(text="…"), "number", 10)
+        self.meant.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.meant.clicked.connect(self.ask_that)
+        self.meant.hide()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(10, 4, 10, 8)
         whole.setSpacing(6)
@@ -501,6 +513,7 @@ class Algebra(QWidget):
         whole.addLayout(groups)
         whole.addWidget(self.pads)
         whole.addWidget(self.state)
+        whole.addWidget(self.meant)
         whole.addWidget(self.forms)
         whole.addWidget(self.scroll, 1)
         self.clock = QTimer(self, singleShot=True, interval=self.LONGEST * 1000)
@@ -614,6 +627,7 @@ class Algebra(QWidget):
                 self.show_card(what["card"])
             elif "problem" in what:
                 self.finish(_(what["problem"]).format(**what["facts"]))
+                self.show_meant(what.get("meant"))
             elif what.get("done"):
                 self.finish(self.used)
 
@@ -648,6 +662,7 @@ class Algebra(QWidget):
 
     def empty(self):
         self.forms.hide()
+        self.show_meant(None)
         while self.list.count():
             widget = self.list.takeAt(0).widget()
             widget.hide()
@@ -662,7 +677,24 @@ class Algebra(QWidget):
         self.say("")
         self.empty()
 
+    def show_meant(self, text):
+        """What was probably meant: one click asks that."""
+        self.better = text or ""
+        shown = _("Did you mean {text}?").format(text="“" + (text if len(text) < 60 else text[:58] + "…") + "”") if text else ""
+        self.meant.setText(shown)
+        self.meant.setAccessibleName(shown or self.meant.accessibleName())
+        self.meant.setVisible(bool(text))
+        self.meant.updateGeometry()
+
+    def ask_that(self):
+        self.text.setText(self.better)
+        self.text.setFocus()
+        self.ask()
+
     def show_card(self, card):
+        if "meant" in card:
+            self.show_meant(card["meant"])
+            return
         if "decimals" in card:                  # who types 2.5 wants to read 0.4
             self.look_near(True)
             return

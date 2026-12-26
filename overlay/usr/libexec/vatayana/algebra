@@ -29,7 +29,7 @@ for line in sys.stdin:
             tell(card=card)
         tell(done=True)
     except algebra.Problem as problem:
-        tell(problem=problem.what, facts=problem.facts, unfinished=problem.unfinished)
+        tell(problem=problem.what, facts=problem.facts, unfinished=problem.unfinished, meant=algebra.meant(question["text"], problem, algebra.sums.Style(*question["style"]), question.get("kept")))
     except (MemoryError, RecursionError):
         tell(problem="This is too long", facts={}, unfinished=False)
     except Exception as problem:            # SymPy has many kinds of its own; one odd question mustn't end this

@@ -94,14 +94,16 @@ def python_words(file):
 def algebra_words(file):
     """The titles and notes of the calculator's answers."""
     for node in ast.walk(ast.parse(file.read_text())):
-        if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", "")) in {"card", "result", "show", "Problem", "many", "roots", "together"}:
+        if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", "")) in {"card", "result", "show", "Problem", "many", "roots", "together", "measured", "solved"}:
             for part in (*node.args[:3], *(extra.value for extra in node.keywords if extra.arg == "note")):
                 if isinstance(part, (ast.Constant, ast.IfExp)):
                     yield from constants(part)
         elif isinstance(node, ast.List) and len(node.elts) == 2 and getattr(node.elts[0], "value", None) == "word":
             yield from constants(node.elts[1])
-        elif isinstance(node, ast.For) and isinstance(node.iter, ast.Tuple) or isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "note":
+        elif isinstance(node, ast.For) and isinstance(node.iter, ast.Tuple) or isinstance(node, ast.Assign) and {"note", "title", "kind"} & {getattr(name, "id", "") for target in node.targets for name in ast.walk(target)}:
             yield from (text for text in constants(node.iter if isinstance(node, ast.For) else node.value) if text[:1].isupper())
+        elif isinstance(node, ast.FunctionDef) and node.name == "kind_of":
+            yield from (text for part in ast.walk(node) if isinstance(part, ast.Return) and part.value for text in constants(part.value))
 
 
 def symbol_words(file):
@@ -144,7 +146,8 @@ def all_words():
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
     for part in ("calculator", "keys", "ask", "graph", "graphing", "plot", "space", "spaceview", "steps"):              # the calculator's
         found += python_words(OVERLAY / f"usr/share/vatayana/vatayana_{part}.py")
-    found += [*algebra_words(OVERLAY / "usr/share/vatayana/vatayana_algebra.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_symbols.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_kept.py")]
+    found += [*algebra_words(OVERLAY / "usr/share/vatayana/vatayana_algebra.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_symbols.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_kept.py"),
+              *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_functions.py")]
     found += symbol_words(OVERLAY / "usr/share/vatayana/vatayana_ask.py")
     found += python_words(OVERLAY / "usr/libexec/vatayana/algebra")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_settings.py")

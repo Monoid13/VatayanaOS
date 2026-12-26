@@ -15,6 +15,7 @@ import sympy as s
 import vatayana_calculator as sums
 import vatayana_graph as graph
 import vatayana_kept as keeping
+import vatayana_sentences as sentences
 import vatayana_steps as steps
 import vatayana_symbols as more
 from vatayana_calculator import Problem, flat
@@ -42,10 +43,15 @@ WORDS = {
     "eigen": "eigenvalues of, eigenvectors of, eigenvalues, eigenvectors", "rank": "rank of, rank", "transpose": "transpose of, transpose",
     "reduce": "row reduce, rref", "characteristic": "characteristic polynomial of, charpoly", "diagonal": "diagonalise, diagonalize", "lu": "lu", "qr": "qr", "svd": "svd, singular values of",
     "gradient": "gradient of, gradient, grad, ∇", "divergence": "divergence of, divergence, div, ∇·, ∇ ·", "curl": "curl of, curl, ∇×, ∇ ×", "laplacian": "laplacian of, laplacian, ∇²",
-    "hessian": "hessian of, hessian", "jacobian": "jacobian of, jacobian", "tangent": "tangent of, tangent line of, tangent", "laplace": "laplace transform of, laplace, ℒ",
+    "hessian": "hessian of, hessian", "jacobian": "jacobian of, jacobian", "tangent": "tangent line to, tangent line of, tangent of, tangent to, tangent", "laplace": "laplace transform of, laplace, ℒ",
     "unlaplace": "inverse laplace transform of, inverse laplace, ℒ⁻¹", "manyfold": "double integral of, triple integral of, ∬, ∭",
     "fit": "linear regression, line of best fit, linreg, fit", "confidence": "confidence interval, confidence", "ttest": "t-test, ttest", "polar": "polar form of, polar", "data": "statistics of, statistics, stats, mean of, mean, average of, average, median of, median, standard deviation of, variance of",
     "square": "complete the square of, complete the square, completing the square", "division": "long division of, long division, polynomial division of, polynomial division, divide",
+    "area": "area between, area under, area enclosed by, area bounded by, area below, area of the region between, area", "length": "arc length of, length of the curve, arc length", "turnedbody": "volume of revolution of, volume of revolution, volume of the solid of revolution of",
+    "middlevalue": "average value of, mean value of", "cross": "intersection points of, intersections of, intersection of, intersect", "peaks": "critical points of, stationary points of, turning points of, local extrema of, extrema of, extreme values of, optimise, optimize",
+    "highest": "maximum value of, maximum of, highest point of, max of, maximise, maximize", "lowest": "minimum value of, minimum of, lowest point of, min of, minimise, minimize", "bends": "inflection points of, inflection point of, points of inflection of, point of inflection of",
+    "asymptotes": "asymptotes of, asymptote of, asymptotes", "domain": "domain of, domain", "range": "range of", "backfunction": "inverse function of", "period": "period of", "slope": "slope of, slope", "normal": "normal line to, normal line of, normal to, normal line",
+    "implicit": "implicit derivative of, implicit differentiation of, implicitly differentiate, dy/dx of, dy/dx", "share": "share", "plot": "plot of, plot, graph of, graph, draw, sketch",
     "gcd": "gcd of, gcd, greatest common divisor of", "lcm": "lcm of, lcm, least common multiple of", "prime": "is prime, prime",
 }
 FIRST = sorted(((word.strip(), kind) for kind, words in WORDS.items() for word in words.split(",")), key=lambda pair: -len(pair[0]))
@@ -200,7 +206,7 @@ class Question:
                 break
         if found := re.fullmatch(r"is\s+(.+?)\s+(?:a\s+)?prime(?:\s+number)?", text, re.I):
             self.kind, text = "prime", found[1]
-        if self.kind != "all" and self.wrapped(text):           # solve(…, x), as programs write it
+        if self.kind not in ("all", "plot") and self.wrapped(text):           # solve(…, x), as programs write it
             text = text[1:-1].strip()
         if not text:
             raise sums.unfinished()
@@ -531,6 +537,8 @@ class Shape:
         return ["sup", self.held(base, tight=True), self(high)]
 
     def do_exp(self, e):
+        if e.exp.is_Integer and e.exp < 0:
+            return ["frac", "1", self(s.exp(-e.exp))]
         return ["sup", "e", self(e.exp)]
 
     def do_factorial(self, e):
@@ -675,11 +683,14 @@ def with_bars(area, e, x):
     return area
 
 
-class Work:
+import vatayana_functions as functions          # noqa: E402  It uses what's above
+
+
+class Work(functions.Functions):
     def __init__(self, text, style=sums.Style(), kept=None):
         self.q, self.shape, self.graph, self.view, self.rules, self.ways, self.values_ = Question(text, style, kept), Shape(style, both=True), None, None, [], [], []
 
-        self.exact, self.last = Shape(style), None
+        self.exact, self.last, self.drawn, self.spaces = Shape(style), None, [], []
 
     def typed(self, e):
         return self.shape(e) if self.has_decimals() else self.exact(e)
@@ -1022,7 +1033,7 @@ class Work:
         if poly is not None and poly.degree() > 0 and e.free_symbols == {x} and (not answers or len(answers) > 8 or any(s.count_ops(a) > LONG for a in answers) or poly.degree() > 4):
             if poly.degree() > 40:
                 return
-            near = limited(lambda: poly.nroots(n=15, maxsteps=200))
+            near = limited(lambda: poly.sqf_part().nroots(n=15, maxsteps=200))             # each one only once
             if near:
                 exact = {about(a): a for a in answers or [] if s.count_ops(a) <= LONG}
                 for at, value in enumerate(near[:12]):
@@ -1477,22 +1488,6 @@ class Work:
         elif not whole.free_symbols and (near := limited(lambda: whole.evalf(8), 15)) is not None and near.is_Float:
             yield self.card("Integral", row(self.shape(whole), " ≈ ", self.shape(near)))
 
-    def do_tangent(self):
-        """tangent x² at x = 3"""
-        q = self.q
-        found = re.fullmatch(r"(.+?)(?:\s+at\s+|\s*,\s*)([a-z])\s*=\s*(.+)", q.text, re.I)
-        if not found:
-            raise Problem("Say where, for example: tangent x² at x = 3", unfinished=True)
-        q.real = True
-        e, x, at = q.read(found[1]), q.symbol(found[2]), q.read(found[3])
-        slope, high = limited(lambda: s.diff(e, x).subs(x, at)), e.subs(x, at)
-        if slope is None or not slope.is_finite or not high.is_finite:
-            raise sums.no_answer()
-        yield self.card("Tangent line", row(["letter", "y"], " = ", self.shape(s.expand(simple(slope) * (x - at) + high))))
-        yield from self.result("Slope", simple(slope))
-        yield self.card("Point", row(self.line(x, at), ",   ", self.line(s.Symbol("y"), simple(high))))
-        self.graph = e
-
     def do_laplace(self):
         if self.q.text.startswith("⁻¹"):
             self.q.text = self.q.text[2:].strip()
@@ -1751,6 +1746,9 @@ class Work:
         self.way("Determinant", steps.determinant, e, found)
 
     def do_inverse(self):
+        if "[" not in self.q.text and (e := self.q.read(self.q.text)).__class__ and not e.is_Matrix and e.free_symbols:          # of a function
+            yield from self.do_backfunction()
+            return
         e = self.square()
         if limited(lambda: s.simplify(e.det())) == 0:
             raise Problem("This matrix has no inverse, because its determinant is 0")
@@ -1857,6 +1855,33 @@ def equations(work, style):
         yield {"space": lines} if len(letters) == 3 else {"graph": lines, "letter": "x"} | ({"view": work.view} if work.view else {})
 
 
+KNOWN_WORDS = {word for phrase, _kind in FIRST for word in re.findall("[a-z]{4,}", phrase)} | {name for name in (*sums.FUNCTIONS, *sums.SAME, *more.CALLS) if len(name) > 3} | set(
+    "with respect from between where when approaches infinity squared cubed plus minus times divided square root cube percent increase decrease subject first second third numbers integers distance points matrix equation function curve given derivative theta alpha beta gamma lambda omega sigma".split())
+
+
+def meant(text, problem, style=sums.Style(), kept=None):
+    """What was probably meant, if a small change is enough to understand it."""
+    better = text
+    if "doesn't know" in problem.what and "\\" not in text:
+        for word in re.findall("[A-Za-z]{4,}", text):
+            if word.lower() not in KNOWN_WORDS and (near := sentences.nearest(word, KNOWN_WORDS)):
+                better = re.sub(rf"\b{word}\b", near, better)
+    elif text.count("(") > text.count(")"):
+        better = text + ")" * (text.count("(") - text.count(")"))
+    elif text.count(")") > text.count("("):
+        better = "(" * (text.count(")") - text.count("(")) + text
+    if better == text:
+        return None
+
+    def works():
+        for card in answers(better, style, kept):
+            return "title" in card or "decimals" in card
+    try:
+        return better if limited(works, 3) else None
+    except Problem:
+        return None
+
+
 def keep(text, style, kept):
     """a := 5 or f(x) := x²: a card with it, for the window to keep. None if the text says nothing like that."""
     found = keeping.read(sums.plain(text).strip(), kept)
@@ -1884,9 +1909,21 @@ def keep(text, style, kept):
     return card | {"keep": {"name": name} | one}, number or getattr(value, "is_Matrix", False)
 
 
+WHERE = re.compile(rf"(.+?)[,;]?\s+(?:at|when|where|for|with|if|given)\s+({keeping.NAME}\s*=\s*[^=<>≤≥≠]+?(?:\s*(?:,|;|\band\b)\s*{keeping.NAME}\s*=\s*[^=<>≤≥≠]+?)*)", re.I)
+
+
 def answers(text, style=sums.Style(), kept=None):
     """Cards for the window, then what can be drawn, if anything: a formula with x in it."""
-    kept = keeping.good(kept or {})
+    kept, typed = keeping.good(kept or {}), text
+    text = sentences.plainer(sums.plain(text))
+    for word in re.findall("[A-Za-z]{5,}", text):               # a slip of the keyboard isn't i·n·t·g·r·a·l
+        if word.lower() not in KNOWN_WORDS and word not in kept and not any(name in word.lower() for name in sums.FUNCTIONS if len(name) > 2) and sentences.nearest(word, KNOWN_WORDS):
+            raise Problem("The calculator doesn't know “{text}”", text=word)
+    if (found := WHERE.fullmatch(text)) and not any(text.lower().startswith(word) for word, _kind in FIRST if len(word) > 2):        # x² + y at x = 2, y = 3
+        for name, value in re.findall(rf"({keeping.NAME})\s*=\s*((?:(?!\s*(?:[,;]|\band\b)\s*{keeping.NAME}\s*=).)+)", found[2], re.I | re.S):
+            if not keeping.taken(name):
+                kept[keeping.neat(name)] = {"of": [], "is": value.strip()}
+        text = found[1]
     if made := keep(text, style, kept):
         card, enough = made
         yield card
@@ -1911,6 +1948,14 @@ def answers(text, style=sums.Style(), kept=None):
         if title not in done and (found := limited(way, 5)):
             done.add(title)
             yield {"steps": found, "to": title}
+    mixed = re.findall(r"(?<![a-zA-Z0-9])([a-z])([0-9]+)", typed)
+    if any("2" <= count <= "9" and len({other for name, other in mixed if name == letter}) == 1 for letter, count in mixed):          # x2, but not x1 + x2
+        yield {"meant": re.sub(r"(?<![a-zA-Z0-9])([a-z])([2-9])(?![0-9])", lambda m: m[1] + m[2].translate(sums.HIGH) if not m[1] in kept else m[0], typed)}
+    if work.spaces:
+        yield {"space": work.spaces}
+    if work.drawn:
+        yield {"graph": work.drawn, "letter": "x"} | ({"view": work.view} if work.view else {})
+        return
     if work.graph is not None and len(work.graph.free_symbols) == 2 and not work.graph.has(s.I):
         yield from surface(work, style)
     if work.rules:

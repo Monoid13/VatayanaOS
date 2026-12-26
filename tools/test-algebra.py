@@ -264,7 +264,7 @@ class Robust(unittest.TestCase):
             text = "".join(random.choice(pieces) for _ in range(random.randint(1, 12)))
             try:
                 for card in ask(text):
-                    self.assertTrue(card.keys() & {"graph", "space", "steps", "answer", "used", "decimals"} or card["title"] and card["text"].strip(), text)
+                    self.assertTrue(card.keys() & {"graph", "space", "steps", "answer", "used", "decimals", "meant"} or card["title"] and card["text"].strip(), text)
             except a.Problem as problem:
                 problem.what.format(**problem.facts)
             except Exception as problem:            # noqa: BLE001
@@ -397,6 +397,22 @@ class Window(unittest.TestCase):
             other = self.it["Calculator"]("algebra")
             self.assertEqual(other.page.kept.all, {})
             other.close()
+
+    def test_did_you_mean(self):
+        page = self.open().page
+        self.assertTrue(page.meant.isHidden())
+        self.answer(page, "derivitive of x²")
+        self.assertEqual(page.meant.text(), "Did you mean “derivative of x²”?")
+        self.assertTrue(page.meant.isVisible())
+        page.meant.setFocus()
+        QTest.keyClick(page.meant, Qt.Key.Key_Space)
+        self.assertEqual(page.text.text(), "derivative of x²")
+        self.assertTrue(page.meant.isHidden())
+        self.assertIn("d/dx(x²) = 2x", self.answer(page, "derivative of x²"))
+        self.answer(page, "x2 + 3x")                        # answered as it was typed, and the other way offered
+        self.assertIn("x² + 3x", page.meant.text())
+        self.answer(page, "x² + 3x")
+        self.assertTrue(page.meant.isHidden())
 
     def test_earlier_questions(self):
         page = self.open().page

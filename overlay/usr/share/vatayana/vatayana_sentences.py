@@ -16,8 +16,9 @@ LANGUAGES = [
     ({r"l[öo]e?se|gleichung": "solve", r"(?:die\s+)?(?:erste\s+)?ableitung\s+(?:von|der\s+funktion)": "derivative of", r"(?:die\s+)?zweite\s+ableitung\s+von": "second derivative of", r"leite(?=.*\sab$)": "derivative of",
       r"(?:das\s+)?integral\s+(?:von|über)|integriere|(?:die\s+)?stammfunktion\s+(?:von|zu)": "integral of", r"(?:der\s+)?grenzwert\s+von|limes\s+von": "limit of", r"faktorisiere": "factor", r"multipliziere(?=.*\saus$)|ausmultiplizieren": "expand",
       r"vereinfache": "simplify", r"(?:die\s+)?nullstellen\s+von": "roots of", r"(?:die\s+)?tangente\s+an": "tangent to", r"(?:die\s+)?fläche\s+zwischen": "area between", r"(?:die\s+)?fläche\s+unter": "area under", r"(?:die\s+)?wendepunkte?\s+von": "inflection points of",
-      r"(?:die\s+)?(?:extrempunkte|extremwerte|extremstellen)\s+von": "critical points of", r"(?:der\s+|das\s+)?(?:hochpunkt|höchster\s+punkt|maximum)\s+von": "maximum of", r"(?:der\s+|das\s+)?(?:tiefpunkt|tiefster\s+punkt|minimum)\s+von": "minimum of",
-      r"(?:der\s+)?definitionsbereich\s+von": "domain of", r"(?:der\s+)?wertebereich\s+von": "range of", r"(?:die\s+)?umkehrfunktion\s+von": "inverse function of", r"(?:die\s+)?asymptoten\s+von": "asymptotes of", r"zeichne": "plot", r"(?:die\s+)?determinante\s+von": "determinant of",
+      r"(?:die\s+)?(?:extrempunkte|extremwerte|extremstellen)\s+von": "critical points of", r"(?:der\s+|das\s+)?(?:die\s+)?(?:hochpunkte?|höchster\s+punkt|maximum)\s+von": "maximum of", r"(?:der\s+|das\s+)?(?:die\s+)?(?:tiefpunkte?|tiefster\s+punkt|minimum)\s+von": "minimum of",
+      r"(?:der\s+)?definitionsbereich\s+von": "domain of", r"(?:der\s+)?wertebereich\s+von": "range of", r"(?:die\s+)?umkehrfunktion\s+von": "inverse function of", r"(?:die\s+)?asymptoten\s+von": "asymptotes of", r"zeichne": "plot", r"(?:die\s+|der\s+)?schnittpunkte?\s+von": "intersection of", r"(?:die\s+)?normale\s+an": "normal to", r"(?:die\s+)?periode\s+von": "period of",
+      r"(?:die\s+)?bogenlänge\s+von": "arc length of", r"(?:das\s+)?rotationsvolumen\s+von": "volume of revolution of", r"(?:die\s+)?steigung\s+von": "slope of", r"(?:die\s+)?determinante\s+von": "determinant of",
       r"(?:die\s+)?inverse\s+von": "inverse of", r"(?:die\s+)?eigenwerte\s+von": "eigenvalues of", r"(?:der\s+)?mittelwert\s+von": "mean of", r"(?:die\s+)?wurzel\s+(?:aus|von)": "square root of", r"(?:die\s+)?primfaktoren\s+von": "prime factors of", r"(?:der\s+)?ggt\s+von": "gcd of",
       r"(?:das\s+)?kgv\s+von": "lcm of", r"was\s+ist|berechne|wie\s+viel\s+ist": ""},
      {r"\s+(?:ab|aus)$": "", r"\s+von\s+(\S+)\s+bis\s+": r" from \1 to ", r"\s+nach\s+([a-z])$": r" for \1", r"\s+für\s+([a-z])\s*(?:→|->|gegen)\s*": r" as \1 approaches ", r"\s+für\s+([a-z])$": r" for \1", r"\s+(?:bei|an\s+der\s+stelle)\s+([a-z])\s*=": r" at \1 =",
@@ -25,20 +26,22 @@ LANGUAGES = [
     ({r"resuelve|resolver": "solve", r"(?:la\s+)?derivada\s+de|deriva|derivar": "derivative of", r"(?:la\s+)?segunda\s+derivada\s+de": "second derivative of", r"(?:la\s+)?integral\s+de|integra|integrar": "integral of", r"(?:el\s+)?l[íi]mite\s+de": "limit of", r"factoriza|factorizar": "factor",
       r"desarrolla|expande|expandir": "expand", r"simplifica|simplificar": "simplify", r"(?:las\s+)?ra[íi]ces\s+de|(?:los\s+)?ceros\s+de": "roots of", r"(?:la\s+)?(?:recta\s+)?tangente\s+(?:a|de)": "tangent to", r"(?:el\s+)?[áa]rea\s+entre": "area between", r"(?:el\s+)?[áa]rea\s+bajo": "area under",
       r"(?:los\s+)?puntos?\s+de\s+inflexi[óo]n\s+de": "inflection points of", r"(?:los\s+)?puntos\s+cr[íi]ticos\s+de|(?:los\s+)?extremos\s+de": "critical points of", r"(?:el\s+)?m[áa]ximo\s+de": "maximum of", r"(?:el\s+)?m[íi]nimo\s+de": "minimum of", r"(?:el\s+)?dominio\s+de": "domain of",
-      r"(?:el\s+)?(?:rango|recorrido)\s+de": "range of", r"(?:la\s+)?funci[óo]n\s+inversa\s+de": "inverse function of", r"(?:las\s+)?as[íi]ntotas\s+de": "asymptotes of", r"dibuja|grafica|representa": "plot", r"(?:el\s+)?determinante\s+de": "determinant of", r"(?:la\s+)?inversa\s+de": "inverse of",
+      r"(?:el\s+)?(?:rango|recorrido)\s+de": "range of", r"(?:la\s+)?funci[óo]n\s+inversa\s+de": "inverse function of", r"(?:las\s+)?as[íi]ntotas\s+de": "asymptotes of", r"dibuja|grafica|representa": "plot", r"(?:la\s+|los\s+)?(?:intersecci[óo]n|puntos?\s+de\s+corte)\s+(?:de|entre)": "intersection of", r"(?:la\s+)?(?:recta\s+)?normal\s+a": "normal to", r"(?:el\s+)?per[íi]odo\s+de": "period of",
+      r"(?:la\s+)?longitud\s+de\s+arco\s+de": "arc length of", r"(?:el\s+)?volumen\s+de\s+revoluci[óo]n\s+de": "volume of revolution of", r"(?:la\s+)?pendiente\s+de": "slope of", r"(?:el\s+)?determinante\s+de": "determinant of", r"(?:la\s+)?inversa\s+de": "inverse of",
       r"(?:los\s+)?valores\s+propios\s+de|(?:los\s+)?autovalores\s+de": "eigenvalues of", r"(?:la\s+)?media\s+de": "mean of", r"(?:la\s+)?ra[íi]z\s+cuadrada\s+de": "square root of", r"¿?cu[áa]nto\s+es|calcula": ""},
      {r"\s+(?:de|desde)\s+(\S+)\s+(?:a|hasta)\s+(?=\S+$)": r" from \1 to ", r"\s+(?:cuando|si)\s+([a-z])\s*(?:→|->|tiende\s+a)\s*": r" as \1 approaches ", r"\s+para\s+([a-z])$": r" for \1", r"\s+respecto\s+(?:a|de)\s+([a-z])$": r" with respect to \1", r"\s+en\s+([a-z])\s*=": r" at \1 =",
       r"\s+y\s+": " and ", r"\binfinito\b": "∞", r"%\s+de\s+": "% of "}),
     ({r"r[ée]sous|r[ée]soudre|r[ée]solvez": "solve", r"(?:la\s+)?d[ée]riv[ée]e\s+(?:de|du)|d[ée]rive[rz]?": "derivative of", r"(?:la\s+)?d[ée]riv[ée]e\s+seconde\s+de": "second derivative of", r"(?:l['’])?int[ée]grale\s+de|(?:une\s+)?primitive\s+de|int[èe]gre[rz]?|int[ée]grer": "integral of",
       r"(?:la\s+)?limite\s+de": "limit of", r"factorise[rz]?": "factor", r"d[ée]veloppe[rz]?": "expand", r"simplifie[rz]?": "simplify", r"(?:les\s+)?(?:racines|z[ée]ros)\s+de": "roots of", r"(?:la\s+)?tangente\s+(?:à|de)": "tangent to", r"(?:l['’])?aire\s+entre": "area between", r"(?:l['’])?aire\s+sous": "area under",
-      r"(?:les\s+)?points?\s+d['’]inflexion\s+de": "inflection points of", r"(?:les\s+)?points\s+critiques\s+de|(?:les\s+)?extrem(?:a|ums)\s+de": "critical points of", r"le\s+maximum\s+de": "maximum of", r"le\s+minimum\s+de": "minimum of", r"(?:le\s+|l['’])?(?:domaine|ensemble)\s+de\s+d[ée]finition\s+de": "domain of",
-      r"(?:l['’])?ensemble\s+image\s+de": "range of", r"(?:la\s+)?(?:fonction\s+)?r[ée]ciproque\s+de": "inverse function of", r"(?:les\s+)?asymptotes\s+de": "asymptotes of", r"trace[rz]|dessine[rz]?": "plot", r"(?:le\s+)?d[ée]terminant\s+de": "determinant of", r"(?:l['’])?inverse\s+de": "inverse of",
+      r"(?:les\s+)?points?\s+d['’]inflexion\s+de": "inflection points of", r"(?:les\s+)?points\s+critiques\s+de|(?:les\s+)?extrem(?:a|ums)\s+de": "critical points of", r"(?:le\s+)?maximum\s+de": "maximum of", r"(?:le\s+)?minimum\s+de": "minimum of", r"(?:le\s+|l['’])?(?:domaine|ensemble)(?:\s+de\s+d[ée]finition)?\s+de": "domain of",
+      r"(?:l['’])?ensemble\s+image\s+de": "range of", r"(?:la\s+)?(?:fonction\s+)?r[ée]ciproque\s+de": "inverse function of", r"(?:les\s+)?asymptotes\s+de": "asymptotes of", r"trace[rz]|dessine[rz]?": "plot", r"(?:l['’]|les\s+)?(?:intersections?|points?\s+d['’]intersection)\s+(?:de|entre)": "intersection of", r"(?:la\s+)?normale\s+à": "normal to", r"(?:la\s+)?p[ée]riode\s+de": "period of",
+      r"(?:la\s+)?longueur\s+d['’]arc\s+de": "arc length of", r"(?:le\s+)?volume\s+de\s+r[ée]volution\s+de": "volume of revolution of", r"(?:la\s+)?pente\s+de": "slope of", r"(?:le\s+)?d[ée]terminant\s+de": "determinant of", r"(?:l['’])?inverse\s+de": "inverse of",
       r"(?:les\s+)?valeurs\s+propres\s+de": "eigenvalues of", r"(?:la\s+)?moyenne\s+de": "mean of", r"(?:la\s+)?racine\s+carr[ée]e\s+de": "square root of", r"combien\s+font|calcule[rz]?": ""},
      {r"\s+(?:de|entre)\s+(\S+)\s+(?:à|et)\s+(?=\S+$)": r" from \1 to ", r"\s+quand\s+([a-z])\s*(?:→|->|tend\s+vers)\s*": r" as \1 approaches ", r"\s+pour\s+([a-z])$": r" for \1", r"\s+par\s+rapport\s+à\s+([a-z])$": r" with respect to \1", r"\s+en\s+([a-z])\s*=": r" at \1 =",
       r"\s+et\s+": " and ", r"\bl['’]infini\b|\binfini\b": "∞", r"%\s+de\s+": "% of "}),
 ]
 CHINESE = {"二阶导数": "second derivative of", "导数": "derivative of", "求导": "derivative of", "不定积分": "integral of", "定积分": "integral of", "积分": "integral of", "极限": "limit of", "因式分解": "factor", "展开": "expand", "化简": "simplify", "零点": "roots of", "切线": "tangent to",
-           "拐点": "inflection points of", "极值": "critical points of", "最大值": "maximum of", "最小值": "minimum of", "定义域": "domain of", "值域": "range of", "反函数": "inverse function of", "渐近线": "asymptotes of", "画图": "plot", "画出": "plot", "行列式": "determinant of", "逆矩阵": "inverse of",
+           "拐点": "inflection points of", "极值": "critical points of", "最大值": "maximum of", "最小值": "minimum of", "定义域": "domain of", "值域": "range of", "反函数": "inverse function of", "渐近线": "asymptotes of", "画图": "plot", "交点": "intersection of", "周期": "period of", "弧长": "arc length of", "法线": "normal to", "斜率": "slope of", "画出": "plot", "行列式": "determinant of", "逆矩阵": "inverse of",
            "特征值": "eigenvalues of", "平均值": "mean of", "平均数": "mean of", "平方根": "square root of", "质因数": "prime factors of", "最大公约数": "gcd of", "最小公倍数": "lcm of", "解方程": "solve", "求解": "solve", "解": "solve"}
 
 GREEK = {name: name for name in "alpha beta gamma delta epsilon eta theta kappa lambda mu nu xi rho sigma tau phi chi psi omega".split()} | {"varepsilon": "ε", "varphi": "φ", "vartheta": "θ"}
@@ -160,6 +163,8 @@ def other_language(text):
     for starts, between in LANGUAGES:
         for first, meant in starts.items():
             if found := re.match(rf"(?:{first})(?![a-zäöüßáéíóúñàèùâêîôûç])\s*:?\s*", text, re.I):
+                if not meant:                   # “was ist die Ableitung …”: what matters comes next
+                    return other_language(text[found.end():])
                 rest = " " + text[found.end():]
                 for pattern, to in between.items():
                     rest = re.sub(pattern, to, rest, flags=re.I)
@@ -214,7 +219,7 @@ def words_to_signs(text):
     return THINGS.sub("", text)
 
 
-LISTS = r"(?:mean|average|median|mode|gcd|lcm|greatest common divisor|least common multiple|standard deviation|variance|stdev|statistics)"
+LISTS = r"(?:maximum|minimum|largest|smallest|range|mean|average|median|mode|gcd|lcm|greatest common divisor|least common multiple|standard deviation|variance|stdev|statistics)"
 BY = r"(\s+(?:with\s+respect\s+to|wrt)\s+[a-z])?"
 WHOLE = [(re.compile(pattern, re.I), to) for pattern, to in (          # the whole sentence, and what it means. The first that fits counts.
     (rf"(?:solve\s+for|find|what(?:'s|\s+is))\s+([a-z])\s*(?:if|when|where|such\s+that|given\s+that|given|in\s+the\s+equation|in|:|,)\s*(.+[{RELATION}].+)", r"solve \2 for \1"),
@@ -231,7 +236,6 @@ WHOLE = [(re.compile(pattern, re.I), to) for pattern, to in (          # the who
     (r"sum\s+of\s+(?:the\s+)?first\s+(\w+)\s+squares", r"sum k² for k from 1 to \1"),
     (r"sum\s+of\s+(?:the\s+)?first\s+(\w+)\s+cubes", r"sum k³ for k from 1 to \1"),
     (r"(?:sum\s+of\s+|add\s+)(?:all\s+|the\s+)*(?:numbers\s+|integers\s+)?(?:from\s+)?([−-]?\d+)\s+to\s+(\d+|n)", r"sum k for k from \1 to \2"),
-    (r"1\s*\+\s*2\s*\+(?:\s*3\s*\+)?\s*(?:…|\.\.\.)\s*\+\s*(\w+)", r"sum k for k from 1 to \1"),
     (r"(sum|product)\s+(?:from\s+|for\s+)?([a-z])\s*(?:=|from)\s*(\S+)\s+to\s+(\S+)\s+(?:of\s+)?(.+)", r"\1 \5 for \2 from \3 to \4"),
     (r"sum\s+of\s+([^,;=]+?)\s+and\s+([^,;=]+)", r"(\1) + (\2)"),
     (r"product\s+of\s+([^,;=]+?)\s+and\s+([^,;=]+)", r"(\1)·(\2)"),
@@ -266,6 +270,8 @@ def plainer(text):
     text = re.sub(r"\s+", " ", text).strip()
     if "\\" in text or re.search(r"\^\{|_\{", text):
         text = re.sub(r"\s+", " ", from_latex(text)).strip()
+    if found := re.fullmatch(r"1\s*\+\s*2\s*\+(?:\s*3\s*\+)?\s*(?:…|\.\.\.)\s*\+\s*(\w+)", text):
+        return f"sum k for k from 1 to {found[1]}"
     if not re.search(r"[^\W\d_]{3}|[\u4e00-\u9fff]", text):
         return text
     if not text.endswith("!"):
