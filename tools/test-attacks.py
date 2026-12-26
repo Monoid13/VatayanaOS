@@ -317,7 +317,7 @@ print("copying" if window.copying else "quiet")
         shared.mkdir()
         shared.chmod(0o1777)
         there = subprocess.Popen([sys.executable, "-c", self.SERVER, str(shared / "kup-daemon-somebody"), words, str(account)],
-                                 stdout=subprocess.PIPE, text=True)
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         self.addCleanup(there.stdout.close)
         self.addCleanup(there.wait)
         self.addCleanup(there.kill)
