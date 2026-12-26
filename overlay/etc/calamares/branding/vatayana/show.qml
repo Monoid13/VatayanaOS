@@ -17,6 +17,8 @@ Rectangle {
     function onLeave() { timer.stop() }
 
     Image { anchors.fill: parent; source: "sea.jpg"; fillMode: Image.PreserveAspectCrop }
+    // The sea stays as bright as on the desktop, so the words get a dark blue card.
+    Rectangle { anchors { fill: tip; margins: -26 } radius: 14; color: "#d00c2238"; border { width: 1; color: "#80ffd27a" } }
     Column {
         id: tip
         anchors.centerIn: parent
@@ -32,7 +34,9 @@ Rectangle {
             text: Words.find(show.tips[show.current][1], Qt.locale().name); color: "#fff0cf"; font { family: "Inter"; pixelSize: 18 }
         }
     }
+    Rectangle { anchors { fill: dots; margins: -7 } radius: 12; color: "#d00c2238" }
     Row {
+        id: dots
         anchors { bottom: parent.bottom; bottomMargin: 26; horizontalCenter: parent.horizontalCenter }
         spacing: 9
         Repeater {
