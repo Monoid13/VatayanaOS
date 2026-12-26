@@ -119,7 +119,7 @@ def symbol_words(file):
 
 
 def desktop_files():
-    return sorted(f for folder in ("usr/share/applications", "usr/local/share/templates", "etc/skel/Desktop",
+    return sorted(f for folder in ("usr/share/applications", "usr/share/vatayana/office", "usr/local/share/templates", "etc/skel/Desktop",
                                  "usr/share/kglobalaccel")
                   for f in (OVERLAY / folder).glob("*.desktop"))
 

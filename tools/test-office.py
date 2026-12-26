@@ -200,18 +200,20 @@ class InTheStartMenu(unittest.TestCase):
         return result.stdout.strip()
 
     def seen(self):
-        """What KDE would show: the first file with that name counts."""
+        """What KDE would show: the first file with that name counts. One that says Hidden doesn't count, so there mustn't be any."""
         found = []
         for app in self.APPS:
-            file = next(folder / f"vatayana-{app}.desktop" for folder in (self.own, self.everyone, self.system)
-                        if (folder / f"vatayana-{app}.desktop").exists())
-            text = file.read_text()
-            if "\nHidden=true\n" not in text:
+            file = next((folder / f"vatayana-{app}.desktop" for folder in (self.own, self.everyone)
+                         if (folder / f"vatayana-{app}.desktop").exists()), None)
+            text = file.read_text() if file else ""
+            self.assertNotIn("\nHidden", text)
+            if file and "\nNoDisplay=true\n" not in text:
                 self.assertIn(f"Exec=vatayana-office {app}", text)
                 found.append(app)
         return found
 
     def test_without_the_tick(self):
+        self.office("ticked")
         self.assertEqual((self.office(), self.seen()), ("on", list(self.APPS)))        # as it was until now, also after an update
         person, self.env = self.env, {name: value for name, value in self.env.items() if name not in ("HOME", "XDG_DATA_HOME")}
         self.office("not-ticked")               # the installer has no home folder
@@ -220,17 +222,19 @@ class InTheStartMenu(unittest.TestCase):
         self.assertFalse(self.own.exists())
 
     def test_with_the_tick(self):
+        self.office("ticked")                   # so it is on the disc
         self.office("not-ticked")               # the installer always does this first
+        self.assertEqual(list(self.everyone.iterdir()), [])
         (self.everyone / "vatayana-word.desktop").write_text("[Desktop Entry]\nName=Mine\nExec=vatayana-office word\n")
         self.office("ticked")
         self.assertEqual((self.office(), self.seen()), ("on", list(self.APPS)))
-        self.assertEqual([file.name for file in self.everyone.iterdir()], ["vatayana-word.desktop"])
+        self.assertEqual([file.name for file in self.everyone.iterdir() if not file.is_symlink()], ["vatayana-word.desktop"])
+        self.assertFalse(any(file.readlink().is_absolute() for file in self.everyone.iterdir() if file.is_symlink()))
         self.assertFalse(self.own.exists())
 
     def test_changing_ones_mind(self):
         for ticked in (True, False):
-            if not ticked:
-                self.office("not-ticked")
+            self.office("ticked" if ticked else "not-ticked")
             for change, shown in (("on", list(self.APPS)), ("on", list(self.APPS)), ("off", []), ("off", []), ("on", list(self.APPS))):
                 self.office(change)
                 self.assertEqual((self.office(), self.seen()), (change, shown))
@@ -244,6 +248,11 @@ class InTheStartMenu(unittest.TestCase):
         file.write_text(text)
         self.office("not-ticked")
         self.assertEqual((self.office(), self.seen()), ("on", ["word"]))               # Office on this computer has been set up
+        self.office("off")
+        self.assertEqual((self.office(), self.seen()), ("off", []))
+        self.office("on")
+        self.assertEqual((file.read_text(), self.seen()), (text, list(self.APPS)))
+        self.office("ticked")
         self.office("off")
         self.assertEqual((self.office(), self.seen()), ("off", []))
         self.office("on")

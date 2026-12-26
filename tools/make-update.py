@@ -108,7 +108,7 @@ def checked_update(folder, verify):
 def files(system):
     names = {str(f.relative_to(HERE / "overlay")) for f in (HERE / "overlay").rglob("*") if f.is_file()}
     for pattern in MADE:
-        names |= {str(f.relative_to(system)) for f in system.glob(pattern)}
+        names |= {str(f.relative_to(system)) for f in system.glob(pattern) if not f.is_symlink()}     # the links are office-apps' choice
     return sorted(n for n in names if n != MANIFEST and not n.startswith(SKIP))
 
 

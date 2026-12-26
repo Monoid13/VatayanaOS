@@ -139,6 +139,9 @@ sed -i 's/^allowWeakPasswordsDefault: false$/allowWeakPasswordsDefault: true/; /
 
 echo "-- Plain names for the everyday apps"
 /usr/libexec/vatayana/plain-names install
+# Word and the others: the installer takes them away again if nobody ticks Windows and Office.
+/usr/libexec/vatayana/office-apps ticked
+mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/office-apps
 
 echo "-- Sparing new accounts KDE's converters for old settings"
 # They're about 20 programs, all run at the first sign-in, and a new account has nothing old to convert. Whatever KDE
