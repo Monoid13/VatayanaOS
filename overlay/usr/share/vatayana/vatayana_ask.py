@@ -163,7 +163,7 @@ class Algebra(QWidget):
             ("∬", "∬  dx dy; x=0…1; y=0…1", 21, "Double integral", "∬ x y dx dy; x=0…1; y=0…2"), ("∭", "∭  dx dy dz; x=0…1; y=0…1; z=0…1", 31, "Triple integral", "∭ x y z dx dy dz; x=0…1; y=0…1; z=0…2"),
             ("lim", "lim x→0 ()", 1, "Limit", "lim x→0 sin(x)/x"), ("∑", "∑ ; n=1…∞", 7, "Sum", "∑ 1/n²; n=1…∞"), ("∏", "∏ ; n=1…5", 7, "Product", "∏ n; n=1…5"),
             ("y′", "y' ", 0, "Differential equation", "y' = 2y; y(0) = 3"), ("y″", "y'' ", 0, "Second-order differential equation", "y'' + y = 0"),
-            ("O(xⁿ)", "series ", 0, "Taylor series", "series e^x"), ("⟋", "tangent  at x = 1", 9, "Tangent", "tangent x² at x = 3"), ("∇", "∇ ()", 1, "Gradient", "∇ (x² + y² − 2x)"),
+            ("O(xⁿ)", "series ", 0, "Taylor series", "series e^x"), ("⟋", "tangent  at x = 1", 9, "Tangent line", "tangent x² at x = 3"), ("∇", "∇ ()", 1, "Gradient", "∇ (x² + y² − 2x)"),
             ("∇·", "∇· [, , ]", 5, "Divergence", "∇· [x²; y z; z]"), ("∇×", "∇× [, , ]", 5, "Curl", "∇× [y; −x; 0]"), ("∇²", "∇² ()", 1, "Laplacian", "∇² (x² y)"),
             ("H", "hessian ", 0, "Hessian matrix", "hessian x³ + y³"), ("J", "jacobian [, ]", 3, "Jacobian matrix", "jacobian [x y; x + y]"), ("ℒ", "ℒ ", 0, "Laplace transform", "ℒ sin(2t)"),
             ("ℒ⁻¹", "ℒ⁻¹ ", 0, "Inverse Laplace transform", "ℒ⁻¹ 1/(s² + 4)")]),

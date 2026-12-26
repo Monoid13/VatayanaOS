@@ -76,7 +76,7 @@ class Right(unittest.TestCase):
                 ("∑ k from k=1 to n", "Sum", "∑[k=1…n] k = (n·(n + 1))/2"), ("∏ k, k=1…5", "Product", "∏[k=1…5] k = 120"), ("factor x³ − x", "Factorised", "x·(x − 1)·(x + 1)"),
                 ("expand (x+1)³", "Multiplied out", "x³ + 3x² + 3x + 1"), ("simplify sin(x)²+cos(x)²", "Simplified", "1"), ("x² − 4 ≥ 0", "Solution", "x ≤ −2 or x ≥ 2"), ("x² < 4", "Solution", "−2 < x < 2"),
                 ("x² ≠ 4", "Solution", "x ≠ −2 and x ≠ 2"), ("x + y = 5, x − y = 1", "Solution", "x = 3,   y = 2"), ("x+y=1, x+y=2", "Solution", "There's no solution"), ("y' = 2y, y(0) = 3", "Solution", "y = 3e^(2x)"),
-                ("y'' + y = 0", "Solution", "y = C₁·sin(x) + C₂·cos(x)"), ("tangent x² at x = 3", "Tangent", "y = 6x − 9"), ("∂/∂y (x² y³)", "Derivative", "d/dy(x²·y³) = 3x²·y²"), ("∂²/∂x∂y (x² y³)", "Derivative", "6x·y²"),
+                ("y'' + y = 0", "Solution", "y = C₁·sin(x) + C₂·cos(x)"), ("tangent x² at x = 3", "Tangent line", "y = 6x − 9"), ("∂/∂y (x² y³)", "Derivative", "d/dy(x²·y³) = 3x²·y²"), ("∂²/∂x∂y (x² y³)", "Derivative", "6x·y²"),
                 ("ℒ sin(2t)", "Laplace transform", "2/(s² + 4)"), ("ℒ⁻¹ 1/(s²+4)", "Inverse Laplace transform", "sin(2t)/2"), ("∇× [y, −x, 0]", "Curl", "[[0], [0], [−2]]"), ("∇² (x² y)", "Laplacian", "2y"),
                 ("∬ x y dx dy, x=0…1, y=0…2", "Integral", "∫[0…2] ∫[0…1] x·y dx dy = 1"), ("360", "Prime factors", "2³·3²·5"), ("(1+2i)/(3−i)", "Result", "1/10 + 7i/10"), ("sin(30°)", "Result", "1/2"),
                 ("nCr(n, 2)", "You typed", "(n·(n − 1))/2"), ("root(−8, 3)", "Result", "−2"), ("modinv(3, 11)", "Result", "4"), ("2 ± √9", "Result", "5"), ("totient(36)", "Result", "12"), ("polar 1+i", "Polar form", "√(2)·e^(i·π/4)")):

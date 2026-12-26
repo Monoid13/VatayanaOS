@@ -2287,9 +2287,6 @@ msgstr "Moins"
 msgid "Plus"
 msgstr "Plus"
 
-msgid "Plus or minus"
-msgstr "Changer le signe"
-
 msgid "Decimal point"
 msgstr "Séparateur décimal"
 
@@ -2418,9 +2415,6 @@ msgstr "Convertisseur"
 
 msgid "Result"
 msgstr "Résultat"
-
-msgid "Sum"
-msgstr "Calcul"
 
 msgid "Size of the numbers"
 msgstr "Taille des nombres"
@@ -4639,9 +4633,6 @@ msgstr "Couleur selon la hauteur"
 msgid "Contour lines"
 msgstr "Lignes de niveau"
 
-msgid "Binormal"
-msgstr "Binormale"
-
 msgid "Cut at the height"
 msgstr "Coupe à la hauteur"
 
@@ -5307,3 +5298,30 @@ msgstr "Compléter le carré"
 
 msgid "Long division"
 msgstr "Division posée"
+
+msgid "Tangent line"
+msgstr "Tangente"
+
+msgid "Tangent vector"
+msgstr "Vecteur tangent"
+
+msgid "Normal vector"
+msgstr "Vecteur normal"
+
+msgid "Binormal vector"
+msgstr "Vecteur binormal"
+
+msgid "Calculation"
+msgstr "Calcul"
+
+msgid "Change the sign"
+msgstr "Changer le signe"
+
+msgid "Up to"
+msgstr "Jusqu'à"
+
+msgid "Sum"
+msgstr "Somme"
+
+msgid "Plus or minus"
+msgstr "Plus ou moins"

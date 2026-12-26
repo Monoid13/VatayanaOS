@@ -14,7 +14,7 @@ WIDE = 640                      # from here on, there's a place beside the keys
 NAMES = {
     "MC": "Clear the memory", "MR": "Take the number from the memory", "M+": "Add to the memory", "M−": "Take away from the memory", "MS": "Keep in the memory",
     "%": "Per cent", "CE": "Clear this number", "C": "Clear everything", "⌫": "Delete the last digit", "1/x": "One divided by it", "⁻¹": "One divided by it",
-    "²": "Square", "³": "Cube", "√": "Square root", "∛": "Cube root", "÷": "Divide", "×": "Multiply", "−": "Minus", "+": "Plus", "±": "Plus or minus",
+    "²": "Square", "³": "Cube", "√": "Square root", "∛": "Cube root", "÷": "Divide", "×": "Multiply", "−": "Minus", "+": "Plus", "±": "Change the sign",
     ".": "Decimal point", ",": "Decimal point", "=": "Equals", "π": "Pi", "e": "Euler's number", " mod ": "What's left after dividing",
     " MOD ": "What's left after dividing", "F-E": "Show numbers with powers of ten", "2nd": "More functions", "sin": "Sine", "cos": "Cosine", "tan": "Tangent",
     "asin": "Inverse sine", "acos": "Inverse cosine", "atan": "Inverse tangent", "|x|": "Without its minus sign", "E": "Times ten to the power of",

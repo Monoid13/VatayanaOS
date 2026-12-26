@@ -1362,7 +1362,7 @@ class Work:
         slope, high = limited(lambda: s.diff(e, x).subs(x, at)), e.subs(x, at)
         if slope is None or not slope.is_finite or not high.is_finite:
             raise sums.no_answer()
-        yield self.card("Tangent", row(["letter", "y"], " = ", self.shape(s.expand(simple(slope) * (x - at) + high))))
+        yield self.card("Tangent line", row(["letter", "y"], " = ", self.shape(s.expand(simple(slope) * (x - at) + high))))
         yield from self.result("Slope", simple(slope))
         yield self.card("Point", row(self.line(x, at), ",   ", self.line(s.Symbol("y"), simple(high))))
         self.graph = e

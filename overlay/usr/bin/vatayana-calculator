@@ -338,7 +338,7 @@ class Scientific(Written):
     def __init__(self, window):
         super().__init__(window)
         self.value, self.known, self.powers = Decimal(0), {}, False
-        self.begin(_("Sum"))
+        self.begin(_("Calculation"))
         self.memory_row()
         self.angle = chosen("angle", ("degrees", "radians", "gradians"), "degrees")
         row, keys = small_row(("DEG", "angle"), ("π", "π"), ("e", "e"), ("mod", " mod "),
@@ -546,7 +546,7 @@ class Programmer(Written):
         self.value = 0
         self.base = chosen("base", sums.BASES, "DEC")
         self.bits = int(chosen("bits", ("64", "32", "16", "8"), "64"))
-        self.begin(_("Sum"))
+        self.begin(_("Calculation"))
         self.rows = {}
         for base in sums.BASES:
             row = self.rows[base] = Row(base)

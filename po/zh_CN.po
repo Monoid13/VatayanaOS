@@ -2287,9 +2287,6 @@ msgstr "减"
 msgid "Plus"
 msgstr "加"
 
-msgid "Plus or minus"
-msgstr "正负号"
-
 msgid "Decimal point"
 msgstr "小数点"
 
@@ -2418,9 +2415,6 @@ msgstr "转换器"
 
 msgid "Result"
 msgstr "结果"
-
-msgid "Sum"
-msgstr "算式"
 
 msgid "Size of the numbers"
 msgstr "数字的位数"
@@ -4639,9 +4633,6 @@ msgstr "按高度着色"
 msgid "Contour lines"
 msgstr "等高线"
 
-msgid "Binormal"
-msgstr "副法线"
-
 msgid "Cut at the height"
 msgstr "在此高度切开"
 
@@ -5307,3 +5298,30 @@ msgstr "配方"
 
 msgid "Long division"
 msgstr "长除法"
+
+msgid "Tangent line"
+msgstr "切线"
+
+msgid "Tangent vector"
+msgstr "切向量"
+
+msgid "Normal vector"
+msgstr "法向量"
+
+msgid "Binormal vector"
+msgstr "副法向量"
+
+msgid "Calculation"
+msgstr "算式"
+
+msgid "Change the sign"
+msgstr "正负号"
+
+msgid "Up to"
+msgstr "到"
+
+msgid "Sum"
+msgstr "求和"
+
+msgid "Plus or minus"
+msgstr "正或负"

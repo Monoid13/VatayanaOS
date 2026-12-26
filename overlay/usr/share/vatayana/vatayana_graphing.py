@@ -418,7 +418,7 @@ class LineRow(Row):
         self.range_lines.setSpacing(4)
         self.fields = []
         for row in range(2):
-            name, middle, low, high = QLabel(), QLabel("…"), Small(_("From"), 70), Small(_("To"), 70)
+            name, middle, low, high = QLabel(), QLabel("…"), Small(_("From"), 70), Small(_("Up to"), 70)
             for field in (low, high):
                 field.editingFinished.connect(self.ranged)
             for column, part in enumerate((name, low, middle, high)):
@@ -1357,12 +1357,12 @@ class ViewBox(QDialog):
         self.setWindowTitle(_("View"))
         lines = QGridLayout(self)
         lines.setVerticalSpacing(8)
-        for column, text in enumerate((_("From"), _("To"), _("Name"), _("Numbers"), _("Steps ×10")), 1):
+        for column, text in enumerate((_("From"), _("Up to"), _("Name"), _("Numbers"), _("Steps ×10")), 1):
             lines.addWidget(quiet(QLabel(text)), 0, column)
         self.fields, self.names, self.steps, self.logs = [], [], [], []
         for way, axis in enumerate("xy"):
             lines.addWidget(QLabel(axis), way + 1, 0)
-            for at, title in enumerate((_("From"), _("To"))):
+            for at, title in enumerate((_("From"), _("Up to"))):
                 field = Small(f"{axis}: {title}", 90)
                 field.editingFinished.connect(self.use)
                 self.fields.append(field)

@@ -763,12 +763,12 @@ class ViewBox(QDialog):
         self.setWindowTitle(_("View"))
         lines = QGridLayout(self)
         lines.setVerticalSpacing(8)
-        for column, text in enumerate((_("From"), _("To"), _("Name")), 1):
+        for column, text in enumerate((_("From"), _("Up to"), _("Name")), 1):
             lines.addWidget(quiet(QLabel(text)), 0, column)
         self.fields, self.names = [], []
         for way, axis in enumerate("xyz"):
             lines.addWidget(QLabel(axis), way + 1, 0)
-            for at, title in enumerate((_("From"), _("To"))):
+            for at, title in enumerate((_("From"), _("Up to"))):
                 field = Small(f"{axis}: {title}", 90)
                 field.editingFinished.connect(self.use)
                 self.fields.append(field)
@@ -897,7 +897,7 @@ class Details(QFrame):
         if "point" in found:
             said.append(_("Point: {value}").format(value=self.triple(found["point"])))
             size = min(self.page.plot.box.half) * .42
-            for name, tint_, word in (("tangent", 7, _("Tangent")), ("normal", 2, _("Normal")), ("binormal", 0, _("Binormal"))):
+            for name, tint_, word in (("tangent", 7, _("Tangent vector")), ("normal", 2, _("Normal vector")), ("binormal", 0, _("Binormal vector"))):
                 if name in found:
                     extra.append(("arrow", found["point"], tuple(p + size * v for p, v in zip(found["point"], found[name])), tint_, word))
                     said.append(f"{word}: {self.triple(found[name], 4)}")
@@ -967,7 +967,7 @@ class Details(QFrame):
         one = space.scaled(one, 1 / space.size_of(one))
         two, far = space.cross(up, one), min(box.half) * .32
         extra.append(("plane", [tuple(p + far * (i * v + j * w) for p, v, w in zip(point, one, two)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1 if self.row.colour != 1 else 0))
-        extra.append(("arrow", point, tuple(p + far * v for p, v in zip(point, up)), 7, _("Normal")))
+        extra.append(("arrow", point, tuple(p + far * v for p, v in zip(point, up)), 7, _("Normal vector")))
         most = max(map(abs, steep))
         parts = [v / most for v in steep]
         said += [_("Point: {value}").format(value=self.triple(point)), _("Gradient: {value}").format(value=self.triple(steep)),
