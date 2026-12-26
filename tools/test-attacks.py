@@ -130,6 +130,54 @@ class Disc(Folder):
                 self.assertEqual(self.opened(image), [f"mount --filesystem-type {kind} --block-device /dev/loop2"])
 
 
+class WindowsDrive(Folder):
+    """A drive from a stranger, in Files from Windows. The child gets little memory and time, so that it can't hurt us either."""
+
+    LOOK = """
+import importlib.machinery, importlib.util, resource, signal, sys
+from pathlib import Path
+signal.alarm(20)
+resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
+sys.path.insert(0, sys.argv[1] + "/usr/share/vatayana")
+import vatayana_ui                          # this one, and not one that's installed
+loader = importlib.machinery.SourceFileLoader("windows", sys.argv[1] + "/usr/bin/vatayana-from-windows")
+windows = importlib.util.module_from_spec(importlib.util.spec_from_loader("windows", loader))
+loader.exec_module(windows)
+person = Path(sys.argv[2])
+files, online, unreadable = windows.look_over(person)
+print(len(files), unreadable, windows.bookmarks(person)[1])
+for folder, name, _size in files:
+    windows.copy(person / folder / name, person.parent / "here" / name, lambda: False)
+"""
+
+    def look(self):
+        done = run(sys.executable, "-c", self.LOOK, OVERLAY, self.person, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, timeout=60)
+        if "No module named 'PyQt6'" in done.stderr:
+            self.skipTest("needs PyQt6")
+        self.assertEqual(done.returncode, 0, done.stderr[-600:])
+        return done.stdout.split()
+
+    def setUp(self):
+        super().setUp()
+        self.person = self.top / "drive"
+        (self.person / "Documents").mkdir(parents=True)
+        (self.person / "Documents/letter.txt").write_text("hello")
+        self.edge = self.person / "AppData/Local/Microsoft/Edge/User Data/Default"
+        self.edge.mkdir(parents=True)
+
+    def test_bookmarks(self):
+        (self.edge / "Bookmarks").write_text('{"roots": {"bar": {"type": "folder", "children": [{"type": "url", "name": "A", "url": "https://example.org/"}]}}}')
+        self.assertEqual(self.look(), ["1", "0", "1"])
+
+    def test_bookmarks_without_an_end(self):
+        (self.edge / "Bookmarks").symlink_to("/dev/zero")
+        self.assertEqual(self.look(), ["1", "0", "0"])
+
+    def test_a_pipe_that_nobody_fills(self):
+        os.mkfifo(self.person / "Documents/essay.docx")
+        self.assertEqual(self.look(), ["1", "1", "0"])
+
+
 @unittest.skipUnless(os.geteuid() == 0, "needs root")
 class RestorePoint(Folder):
     """A restore point keeps the old sudo, with the administrator's rights and with mistakes that are repaired since."""
