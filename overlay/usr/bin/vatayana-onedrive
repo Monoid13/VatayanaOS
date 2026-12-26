@@ -310,7 +310,7 @@ class OneDrive(QWidget):
         self.refresh()
 
     def disconnect_drive(self):
-        waiting = unsent()
+        waiting = meanwhile(self, unsent)
         sure = _("One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?") if waiting == 1 else \
             _("{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. "
               "Disconnect anyway?").format(count=waiting) if waiting else _("Your last changes have been sent. Disconnect OneDrive?")

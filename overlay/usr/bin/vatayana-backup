@@ -208,6 +208,8 @@ def set_up(drive):
         save("kuprc", "Plan/1", key, value)
     save("kuprc", "Kup settings", "Number of backups", "1")
     save("kuprc", "Kup settings", "Backups enabled", "true")
+    if not is_on():                     # nothing can be written down: the disk of this computer is full
+        raise Problem(_("There isn't enough room on this computer."))
     remember("Asked", "true")
     remember("Since", int(time.time()))
     remember("Drive", drive["name"])

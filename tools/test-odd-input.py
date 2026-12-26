@@ -19,7 +19,7 @@ import unittest
 import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parents[1]
@@ -756,7 +756,7 @@ exec sleep 60
         (place / "objects/pack").mkdir(parents=True)
         (place / "vatayana-test").write_text("mine")
         with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
-                patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup"):
+                patch.object(it, "save"), patch.object(it, "is_on", return_value=True), patch.object(it, "remember"), patch.object(it, "kup"):
             it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
         self.assertEqual((place / "vatayana-test").read_text(), "mine")
 
@@ -764,7 +764,7 @@ exec sleep 60
         it = self.load("backup")
         for replies in ([False], [True, False]):
             with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
-                    patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup", side_effect=replies), \
+                    patch.object(it, "save"), patch.object(it, "is_on", return_value=True), patch.object(it, "remember"), patch.object(it, "kup", side_effect=replies), \
                     self.assertRaisesRegex(it.Problem, "couldn't be started"):
                 it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
 
@@ -774,10 +774,37 @@ exec sleep 60
         place.parent.mkdir()
         place.write_text("mine")
         with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
-                patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup"):
+                patch.object(it, "save"), patch.object(it, "is_on", return_value=True), patch.object(it, "remember"), patch.object(it, "kup"):
             it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
         self.assertEqual(place.read_text(), "mine")
         self.assertTrue(place.with_name(place.name + " 2").is_dir())
+
+    def test_a_full_computer(self):
+        """Nothing can be written down here: it's said, and no window ends."""
+        it = self.load("backup")
+        with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), patch.object(it, "save"), \
+                patch.object(it, "is_on", return_value=False), patch.object(it, "remember"), patch.object(it, "kup") as kup, \
+                self.assertRaisesRegex(it.Problem, "enough room on this computer"):
+            it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
+        kup.assert_not_called()
+        import vatayana_versions as versions
+        full = OSError(28, "No space left on device")
+        page = MagicMock(chosen=("a.txt", False, 1, 1, "/home/ann/a.txt", "2026-12-25-183000"), version=lambda: ("2026-12-25-183000", 1.0))
+        page.fetch.side_effect = full
+        with patch.object(versions, "OLD", self.home / "old"), patch.object(versions.QMessageBox, "warning") as said:
+            versions.Copies.look_at(page)
+        self.assertIn("enough room", said.call_args.args[2])
+        it, window = self.languages()
+        with patch.object(window.person, "type_in", side_effect=full), patch.object(window.person, "stop_typing", side_effect=full), \
+                patch.object(window.person, "keep") as keep, patch.object(it.QMessageBox, "warning") as said:
+            window.wishes = ("de", ["typing"], False, False, "")
+            window.added()
+            self.assertNotIn("then type", window.news)
+            keep.reset_mock()
+            window.going = "de"
+            window.removed()
+            keep.assert_not_called()
+        self.assertEqual(said.call_count, 2)
 
     def test_backup_full_drive_keeps_existing_empty_folder(self):
         it = self.load("backup")
@@ -1197,7 +1224,9 @@ exec sleep 60
 
             def data(self, index, role):
                 name = self.lines[index.row()]
-                return {b"display": name, b"decoration": "x-" + name, b"favoriteId": name}.get(roles.get(role, b""), "")
+                page = name.startswith("kcm_") and self is matches      # KDE's search only gives a page's place
+                return {b"display": name, b"decoration": "x-" + name, b"favoriteId": "" if page else name,
+                        b"url": f"file:///usr/share/applications/{name}" if page else ""}.get(roles.get(role, b""), "")
 
             def become(self, wanted):               # as KDE's: rows go, come and move one by one
                 for i in range(len(self.lines) - 1, -1, -1):
@@ -1232,6 +1261,15 @@ exec sleep 60
             def modelForRow(self, _row):
                 return matches
 
+        class Meant(Matches):                       # as KDE's: all at once, and only what's installed
+            favorites = pyqtProperty("QVariant", lambda self: self.lines, lambda self, wanted: self.fill(wanted))
+
+            def fill(self, wanted):
+                self.beginResetModel()
+                self.lines = [x for x in wanted.toVariant() if x != "org.remmina.Remmina.desktop"]
+                self.endResetModel()
+        meant = Meant()
+
         class Words(QObject):
             @pyqtSlot(str, str, result=str)
             @pyqtSlot(str, str, str, result=str)
@@ -1246,11 +1284,12 @@ exec sleep 60
                 function go() { results.open(); }
                 function rows() { return below(results.contentItem, []); }
                 function below(from, all) { for (const x of from.children) { if (x.visible) { x.title === undefined ? below(x, all) : all.push([x.title, x.y, x.height]); } } return all; }
-                Results { id: results; anchors.fill: parent; source: search; searching: typed !== ""; onRun: (model, row) => top.ran = [...top.ran, model.data(model.index(row, 0), Qt.DisplayRole)] } }""")
+                Results { id: results; anchors.fill: parent; source: search; meant: meantModel; searching: typed !== ""; onRun: (model, row) => top.ran = [...top.ran, model.data(model.index(row, 0), Qt.DisplayRole)] } }""")
         view, search, words = QQuickView(), Search(), Words()
         self.addCleanup(view.destroy)
         view.rootContext().setContextObject(words)
         view.rootContext().setContextProperty("search", search)
+        view.rootContext().setContextProperty("meantModel", meant)
         view.setSource(QUrl.fromLocalFile(str(self.home / "Try.qml")))
         self.assertEqual([x.toString() for x in view.errors()], [])
         view.show()
@@ -1282,34 +1321,45 @@ exec sleep 60
             rest(.06)
             rows = sorted(top.rows().toVariant(), key=lambda x: x[1])
             self.assertEqual(len({x[0] for x in rows}), len(rows), (turn, rows))
-            self.assertTrue(all(x[0] in names[typed] for x in rows), (turn, typed, rows))
-            self.assertEqual(len(rows), len(names[typed]))
+            self.assertTrue(all(x[0] in names[typed] + meant.lines for x in rows), (turn, typed, rows))
+            self.assertEqual(len(rows), len(names[typed]) + len(meant.lines))
             for a, b in zip(rows, rows[1:]):
                 self.assertGreaterEqual(b[1], a[1] + a[2], (turn, rows))
         # Enter before the search has ended: not what the letters before had found.
-        top.setProperty("typed", "paint")
+        top.setProperty("typed", "draft")
         top.go()
         rest(.02)
         self.assertEqual(top.property("ran").toVariant(), [])
         matches.work(True)
         rest(.05)
-        matches.become(["Kolour", "Paint"])
+        matches.become(["Copy", "Draft"])
         rest(.03)
         self.assertEqual(top.property("ran").toVariant(), [])
         matches.work(False)
         rest(.1)
-        self.assertEqual(top.property("ran").toVariant(), ["Paint"])
+        self.assertEqual(top.property("ran").toVariant(), ["Draft"])
         # The name begins with it: at once. And a search that never ends is not waited for.
-        top.setProperty("typed", "pai")
+        top.setProperty("typed", "dra")
         top.go()
-        self.assertEqual(top.property("ran").toVariant(), ["Paint", "Paint"])
-        top.setProperty("typed", "draw")
+        self.assertEqual(top.property("ran").toVariant(), ["Draft", "Draft"])
+        top.setProperty("typed", "sketch")
         matches.work(True)
         top.go()
         rest(.2)
         self.assertEqual(len(top.property("ran").toVariant()), 2)
         rest(1.6)
         self.assertEqual(len(top.property("ran").toVariant()), 3)
+        # A name from Windows: what it means here is on top before the search has said anything, and only once.
+        top.setProperty("typed", "Volume mixer")
+        top.go()
+        self.assertEqual(top.property("ran").toVariant()[3:], ["kcm_pulseaudio.desktop"])
+        matches.become(["Mixer", "kcm_pulseaudio.desktop"])
+        rest(.05)
+        self.assertEqual([x[0] for x in sorted(top.rows().toVariant(), key=lambda x: x[1])], ["kcm_pulseaudio.desktop", "Mixer"])
+        # Not installed: what the search finds.
+        top.setProperty("typed", "mstsc")
+        rest(.05)
+        self.assertEqual({x[0] for x in top.rows().toVariant()}, {"Mixer", "kcm_pulseaudio.desktop"})
 
     def test_the_order_of_what_was_found(self):
         """An exact name first, whether app or setting, no page twice, and otherwise KDE's own order."""

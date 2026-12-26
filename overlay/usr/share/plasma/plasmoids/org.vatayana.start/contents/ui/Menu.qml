@@ -174,30 +174,31 @@ PlasmaCore.Dialog {
             PC3.Label {
                 anchors { top: recentTitle.bottom; topMargin: 6; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
                 wrapMode: Text.Wrap
-                visible: files.count === 0 && files.visible
+                visible: recent.count === 0 && files.visible
                 text: i18nd("vatayana", "Files you open will show up here.")
                 font.pixelSize: 13
                 opacity: 0.65
             }
-            GridView {
+            Grid {      // no GridView: that one can leave old tiles under the new ones when the list changes quickly
                 id: files
                 anchors { left: parent.left; right: parent.right; top: recentTitle.bottom; topMargin: 4 }
-                cellWidth: Math.floor(width / 2)
-                cellHeight: 54
-                readonly property int rows: Math.max(0, Math.min(3, Math.floor((home.height - y) / cellHeight)))
-                height: rows * cellHeight
-                visible: rows > 0
-                clip: true
-                interactive: false
-                model: menu.source.recent
-                delegate: Tile {
-                    width: files.cellWidth; height: files.cellHeight
-                    line: true
-                    picture: model.decoration
-                    title: model.display || ""
-                    note: model.description || ""
-                    onOpened: menu.run(files.model, index)
-                    onMenuWanted: options.show(this, files.model, index, model, false)
+                columns: 2
+                readonly property int tile: 54
+                readonly property int fit: Math.max(0, Math.min(3, Math.floor((home.height - y) / tile))) * columns
+                visible: fit > 0
+                Repeater {
+                    id: recent
+                    model: menu.source.recent
+                    Tile {
+                        visible: index < files.fit
+                        width: Math.floor(files.width / files.columns); height: files.tile
+                        line: true
+                        picture: model.decoration
+                        title: model.display || ""
+                        note: model.description || ""
+                        onOpened: menu.run(recent.model, index)
+                        onMenuWanted: options.show(this, recent.model, index, model, false)
+                    }
                 }
             }
         }
@@ -249,6 +250,7 @@ PlasmaCore.Dialog {
                 id: results
                 anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
                 source: menu.source.found
+                meant: menu.source.meant
                 searching: menu.searching
                 typed: search.text
                 onRun: (model, row) => menu.run(model, row)
