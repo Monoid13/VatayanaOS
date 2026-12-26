@@ -14,6 +14,7 @@ import json
 import os
 import re
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -421,11 +422,16 @@ class Backup(QWidget):
     def call_kup(self):
         """Kup says by itself when it starts and when it's done, to whoever has asked once."""
         self.line = socket.socket(socket.AF_UNIX)
+        self.line.setblocking(False)            # before anything else, or whoever is there could keep the window waiting
         try:
             self.line.connect(os.path.join(tempfile.gettempdir(), "kup-daemon-" + os.environ.get("USER", "")))
-            self.line.setblocking(False)
+            # Every account can write in that folder, and another one may have been there first.
+            _pid, who, _group = struct.unpack("3i", self.line.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+            if who != os.getuid():
+                raise PermissionError
             self.line.send(b'{"operation name": "get status"}')
         except OSError:                 # it isn't there yet
+            self.line.close()
             self.line = None
             return
         self.ear = QSocketNotifier(self.line.fileno(), QSocketNotifier.Type.Read, self)

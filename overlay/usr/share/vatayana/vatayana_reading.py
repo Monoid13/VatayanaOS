@@ -191,6 +191,15 @@ def links(text):
     return [x.rstrip(".,;:!?)]}>\"'”»") for x in re.findall(r"\bhttps?://[^\s<>\"]+", text)]
 
 
+def said_first(text, link=""):
+    """What fits in the message. A link that can be opened from there is shown itself: long words before it would hide where it leads."""
+    for one in (text, link):
+        said = (one if len(one) < 90 else one[:90] + "…").replace("\n", " ")
+        if link[:60] in said:
+            break
+    return said
+
+
 def as_table(rows):
     """The table for apps that know more than text."""
     return "<table>" + "".join("<tr>" + "".join(f"<td>{html.escape(cell)}</td>" for cell in row) + "</tr>" for row in rows) + "</table>"

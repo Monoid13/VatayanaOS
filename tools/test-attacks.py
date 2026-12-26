@@ -272,5 +272,80 @@ class RestorePoint(Folder):
         self.assertEqual((top.stat().st_mode & 0o777, top.stat().st_gid), (0o700, 0))
 
 
+@unittest.skipUnless(os.geteuid() == 0, "needs root")
+class KupsLine(Folder):
+    """Kup says how it's getting on in a place where every account can write. Another account may be there first."""
+
+    SERVER = """
+import os, socket, sys, time
+os.setuid(int(sys.argv[3]))
+line = socket.socket(socket.AF_UNIX)
+line.bind(sys.argv[1])
+os.chmod(sys.argv[1], 0o777)
+line.listen(0)
+print("ready", flush=True)
+if sys.argv[2] == "nothing":                # nobody ever answers, and there's no room to wait
+    first = socket.socket(socket.AF_UNIX)
+    first.connect(sys.argv[1])
+else:
+    there = line.accept()[0]
+    there.sendall(b"[" * 100_000 if sys.argv[2] == "endless" else sys.argv[2].encode())
+print("said", flush=True)
+time.sleep(60)
+"""
+    WINDOW = """
+import importlib.machinery, importlib.util, signal, sys, time
+signal.alarm(20)
+sys.path.insert(0, sys.argv[1] + "/usr/share/vatayana")
+import vatayana_ui                          # this one, and not one that's installed
+loader = importlib.machinery.SourceFileLoader("backup", sys.argv[1] + "/usr/bin/vatayana-backup")
+backup = importlib.util.module_from_spec(importlib.util.spec_from_loader("backup", loader))
+loader.exec_module(backup)
+app = backup.QApplication([])
+backup.Backup.refresh = lambda self: None
+window = backup.Backup()
+window.call_kup()
+until = time.monotonic() + 1.5
+while time.monotonic() < until:
+    app.processEvents()
+    time.sleep(.02)
+print("copying" if window.copying else "quiet")
+"""
+
+    def window_says(self, words, account=0):
+        shared = self.top / "tmp"
+        shared.mkdir()
+        shared.chmod(0o1777)
+        there = subprocess.Popen([sys.executable, "-c", self.SERVER, str(shared / "kup-daemon-somebody"), words, str(account)],
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.addCleanup(there.stdout.close)
+        self.addCleanup(there.wait)
+        self.addCleanup(there.kill)
+        self.assertEqual(there.stdout.readline(), "ready\n")
+        if words == "nothing":
+            self.assertEqual(there.stdout.readline(), "said\n")
+        done = run(sys.executable, "-c", self.WINDOW, OVERLAY,
+                   env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "TMPDIR": str(shared), "USER": "somebody"}, timeout=60)
+        if "No module named 'PyQt6'" in done.stderr:
+            self.skipTest("needs PyQt6")
+        self.assertEqual(done.returncode, 0, done.stderr[-600:])
+        return done.stdout.strip()
+
+    OTHER = pwd.getpwnam("nobody").pw_uid
+    BUSY = '{"plans": [{"busy": true}]}'
+
+    def test_kup_itself(self):
+        self.assertEqual(self.window_says(self.BUSY), "copying")
+
+    def test_another_account_says_that_it_copies(self):
+        self.assertEqual(self.window_says(self.BUSY, account=self.OTHER), "quiet")
+
+    def test_another_account_talks_nonsense(self):
+        self.assertEqual(self.window_says("endless", account=self.OTHER), "quiet")
+
+    def test_another_account_never_answers(self):
+        self.assertEqual(self.window_says("nothing", account=self.OTHER), "quiet")
+
+
 if __name__ == "__main__":
     unittest.main()
