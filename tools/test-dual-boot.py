@@ -442,6 +442,25 @@ class Menu(Computer):
         self.assertNotIn("set timeout=10", text)
         self.assertIn("set timeout=1", text)
 
+    def test_a_stick_adds_no_commands(self):
+        """What another Linux on a USB stick says about how it starts ends up in our menu, word for word."""
+        good = "/dev/sdb2:/dev/sdb1:Fedora (6.1) 40; it's:/boot/vmlinuz-6.1:/boot/ucode.img /boot/initrd.img:root=UUID=1-2 ro resume=/dev/sdb3 ip=::1 $vt_handoff"
+        lines = {good: good,
+                 "/dev/sdb1:/dev/sdb1:L:/boot/k:/boot/i:quiet ; } ; set timeout=0 ; a$(b) x;y {z} \"q ro": "/dev/sdb1:/dev/sdb1:L:/boot/k:/boot/i:quiet set timeout=0 ro",
+                 "/dev/sdb1:/dev/sdb1:L:/boot/k::": "/dev/sdb1:/dev/sdb1:L:/boot/k::",
+                 "/dev/sdb1:/dev/sdb1:L:/boot/k;x:/boot/i:ro": None, "/dev/sdb1:/dev/sdb1:L:/boot/k:/boot/i }:ro": None, "nonsense": None}
+        self.write("said", "\n".join(lines) + "\n")
+        self.write("usr/bin/linux-boot-prober", '#!/bin/sh\n[ "$*" = "btrfs 1 2" ] && cat "$T/said"\n').chmod(0o755)
+        result = self.helper("start-up-menu/linux-boot-prober", "btrfs", 1, 2, moved=("/usr/bin/linux-boot-prober",))
+        self.assertEqual(result.stdout.splitlines(), [x for x in lines.values() if x])
+
+    def test_ours_is_asked_first(self):
+        """Only while the menu is made: other programs read the same settings."""
+        for name, first in (("grub-mkconfig", "/usr/libexec/vatayana/start-up-menu"), ("grub-install", "/usr/bin")):
+            file = self.write(name, f'. "{ROOT}/overlay/etc/default/grub.d/50-vatayana.cfg"; echo "$PATH"\n')
+            said = subprocess.run(["/bin/sh", file], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"}, check=True).stdout
+            self.assertEqual(said.split(":")[0], first)
+
     def test_no_file_no_waiting(self):
         result = subprocess.run(["sh", ROOT / "overlay/etc/grub.d/31_vatayana"], capture_output=True, text=True, timeout=10)
         self.assertIn("set timeout=1", result.stdout)
