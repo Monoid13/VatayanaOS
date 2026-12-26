@@ -9,6 +9,7 @@ import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.components as PC3
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
+import "rank.js" as Rank
 
 PlasmaCore.Dialog {
     id: menu
@@ -244,13 +245,39 @@ PlasmaCore.Dialog {
         Item {
             anchors.fill: home
             visible: menu.searching
-            Title { height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : i18nd("vatayana", "Nothing found yet") }
+            Title { height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : menu.source.found.querying ? i18nd("vatayana", "Searching…") : i18nd("vatayana", "Nothing found") }
             ListView {
                 id: results
                 anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                model: menu.searching && menu.source.found.count > 0 ? menu.source.found.modelForRow(0) : null
+                model: []
+                readonly property Instantiator all: Instantiator {      // as KDE gives it. Each part of the search answers by itself, so it grows
+                    model: menu.searching && menu.source.found.count > 0 ? menu.source.found.modelForRow(0) : null
+                    delegate: QtObject {
+                        required property var model
+                        required property int index
+                        readonly property string name: model.display || ""
+                        onNameChanged: results.again.restart()
+                    }
+                    onObjectAdded: results.again.restart()
+                    onObjectRemoved: results.again.restart()
+                }
+                readonly property Timer again: Timer {
+                    interval: 15
+                    onTriggered: {
+                        const found = [];
+                        for (let i = 0; i < results.all.count; ++i) found.push(results.all.objectAt(i));
+                        const settings = i18nd("systemsettings", "System Settings"), at = results.currentItem?.modelData;
+                        const offer = i18nd("plasma_runner_appstream", "Get %1…", "\n").split("\n");       // what the App Store could install
+                        results.model = Rank.order(search.text, found.map(x => ({
+                            name: x.name, note: x.model.description || "", icon: x.model.decoration, app: x.model.favoriteId || "",
+                            setting: x.model.group === settings, page: String(x.model.url || "") !== "",
+                            store: !x.model.favoriteId && offer.length === 2 && x.name.startsWith(offer[0]) && x.name.endsWith(offer[1])
+                        }))).map(row => found[row]);
+                        if (results.moved) results.currentIndex = Math.max(0, results.model.indexOf(at));
+                    }
+                }
                 // Better matches can come in above the first ones. Stay on the best, until an arrow key is pressed.
                 property bool moved: false
                 function toTop() { if (!moved && count > 0) { currentIndex = 0; positionViewAtBeginning(); } }
@@ -261,12 +288,14 @@ PlasmaCore.Dialog {
                 delegate: Tile {
                     width: results.width; height: index === 0 ? 64 : 46
                     line: true; iconSize: index === 0 ? 40 : 24
-                    picture: model.decoration
-                    title: model.display || ""
-                    note: model.description || ""
+                    required property var modelData
+                    required property int index
+                    picture: modelData?.model?.decoration
+                    title: modelData?.name ?? ""
+                    note: modelData?.model?.description ?? ""
                     chosen: ListView.isCurrentItem
-                    onOpened: menu.run(results.model, index)
-                    onMenuWanted: options.show(this, results.model, index, model, true)
+                    onOpened: if (modelData) menu.run(results.all.model, modelData.index)
+                    onMenuWanted: if (modelData) options.show(this, results.all.model, modelData.index, modelData.model, true)
                 }
                 PC3.ScrollBar.vertical: PC3.ScrollBar {}
             }

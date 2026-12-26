@@ -808,9 +808,6 @@ msgstr "Atrás"
 msgid "Best matches"
 msgstr "Mejores resultados"
 
-msgid "Nothing found yet"
-msgstr "Aún no se ha encontrado nada"
-
 msgid "Power"
 msgstr "Inicio/apagado"
 
@@ -5683,9 +5680,6 @@ msgstr "No llega nada de internet. Vuelve atrás y pulsa «Comprobar de nuevo».
 msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
 msgstr "El wifi es débil aquí. Acércate al router, o ponlo más alto y lejos de paredes y metal."
 
-msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
-msgstr "Descarga durante 8 segundos del servidor de actualizaciones, como mucho 400 MB. No se guarda nada."
-
 msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
 msgstr "Tu conexión responde rápido y no pierde nada. También va bien para llamadas y juegos."
 
@@ -5754,9 +5748,6 @@ msgstr "algunas se perdieron"
 
 msgid "{speed} Mbit/s"
 msgstr "{speed} Mbit/s"
-
-msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
-msgstr "Esta conexión puede costar dinero o tener un límite. ¿Descargar hasta 400 MB de todos modos?"
 
 msgid "{count} seconds"
 msgstr "{count} segundos"
@@ -6201,3 +6192,72 @@ msgstr "Volumen al girar alrededor del eje"
 
 msgid "Draw it"
 msgstr "Dibujarlo"
+
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "Descarga durante 5 segundos del servidor de actualizaciones, como mucho 150 MB. No se guarda nada."
+
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "Esta conexión puede costar dinero o tener un límite. ¿Descargar hasta 150 MB de todos modos?"
+
+msgid "Show the digits"
+msgstr "Mostrar los dígitos"
+
+msgid "Hide the digits"
+msgstr "Ocultar los dígitos"
+
+msgid "Change PIN"
+msgstr "Cambiar el PIN"
+
+msgid "You have a PIN. To change it, type a new one."
+msgstr "Tienes un PIN. Para cambiarlo, escribe uno nuevo."
+
+msgid "You don't have a PIN yet."
+msgstr "Todavía no tienes un PIN."
+
+msgid "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password."
+msgstr "Tu PIN está desactivado tras demasiados intentos fallidos. Escribe uno nuevo o inicia sesión con tu contraseña."
+
+msgid "Searching…"
+msgstr "Buscando…"
+
+msgid "Type how it sounds, such as nihao. Space takes the first word, and a number takes another."
+msgstr "Escribe cómo suena, por ejemplo nihao. La barra espaciadora toma la primera palabra y un número toma otra."
+
+msgid "Each key is a Zhuyin sign, as on a Taiwanese keyboard. Space ends a syllable without a tone key, the down arrow shows other characters, and Enter takes the text."
+msgstr "Cada tecla es un signo zhuyin, como en un teclado taiwanés. La barra espaciadora termina una sílaba sin tecla de tono, la flecha abajo muestra otros caracteres e Intro acepta el texto."
+
+msgid "Each letter is a part of the character. Space finishes it, and a number takes another one."
+msgstr "Cada letra es una parte del carácter. La barra espaciadora lo termina y un número toma otro."
+
+msgid "Type only the first and the last part of the character, then its number."
+msgstr "Escribe solo la primera y la última parte del carácter, y luego su número."
+
+msgid "Type how it sounds in Cantonese, such as neihou. Space takes the first word, and a number takes another."
+msgstr "Escribe cómo suena en cantonés, por ejemplo neihou. La barra espaciadora toma la primera palabra y un número toma otra."
+
+msgid "Type how it sounds, such as nihon. Space shows it in kanji, Space again goes to the next one, and Enter takes it."
+msgstr "Escribe cómo suena, por ejemplo nihon. La barra espaciadora lo muestra en kanji, otra vez pasa al siguiente e Intro lo acepta."
+
+msgid "The keys are placed as on a Korean keyboard, and the letters join into syllables by themselves."
+msgstr "Las teclas están como en un teclado coreano, y las letras se unen solas en sílabas."
+
+msgid "Type the marks after the letters (Telex): aa gives â, dd gives đ, and s, f, r, x and j give the tones. So tieengs gives tiếng."
+msgstr "Escribe los signos después de las letras (Telex): aa da â, dd da đ, y s, f, r, x y j dan los tonos. Así, tieengs da tiếng."
+
+msgid "No language here has that name. Try its English name, or its own."
+msgstr "Ningún idioma se llama así. Prueba con su nombre en inglés o en el propio idioma."
+
+msgid "Try it here"
+msgstr "Pruébalo aquí"
+
+msgid "How to type"
+msgstr "Cómo se escribe"
+
+msgid "The letters and signs are where they are on keyboards made for this language, whatever is printed on yours."
+msgstr "Las letras y los signos están donde los tienen los teclados hechos para este idioma, ponga lo que ponga en el tuyo."
+
+msgid "Press Windows+Space until {language} appears. The taskbar shows which language you're in."
+msgstr "Pulsa Windows+Espacio hasta que aparezca {language}. La barra de tareas muestra en qué idioma estás."
+
+msgid "Show the keyboard"
+msgstr "Mostrar el teclado"
