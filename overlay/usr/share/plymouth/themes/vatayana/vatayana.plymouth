@@ -17,9 +17,9 @@ WatermarkHorizontalAlignment=.5
 WatermarkVerticalAlignment=.42
 Transition=none
 TransitionDuration=0.0
-BackgroundStartColor=0x1c0f03
-BackgroundEndColor=0x1c0f03
-ProgressBarBackgroundColor=0x5a3a14
+BackgroundStartColor=0x07131d
+BackgroundEndColor=0x07131d
+ProgressBarBackgroundColor=0x1f3a52
 ProgressBarForegroundColor=0xffd27a
 MessageBelowAnimation=true
 
