@@ -82,6 +82,8 @@ systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.serv
 # These only cost time at each start: a second copy of the system's diary, settings for sensors that nobody made,
 # and tidying up after disk checks that this system doesn't do.
 systemctl disable -q rsyslog.service lm-sensors.service e2scrub_reap.service && mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/quicker-start
+# rsyslog made this file. The installer copies it as its very last step, and without it says that the installation failed.
+install -m 640 -o syslog -g adm /dev/null /var/log/syslog
 
 echo "-- Keeping it running and up to date"
 # Never close the desktop itself, only the app that's using the memory. memory-full then tells its owner.
@@ -115,14 +117,17 @@ page=/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodu
 modules=/etc/calamares/modules/pkgselect_context.conf
 perl -0pi -e 's/Web browser, utilities, office software, games, and media players/Web browser, utilities, office software and media players\0\0\0\0\0\0\0\0/; s/Only the desktop environment/Without music and video apps/' "$page"
 # The tick box for a tool to run virtual machines (it's in the App Store) becomes the one for Windows and Office. Without
-# the tick, Word and the others don't show anywhere. With it, Welcome offers to set Windows up after the first sign-in.
+# the tick, Word and the others don't show anywhere: a step before takes them away, and the tick brings them back. It has to be
+# this way round, because the installer forgets a box that isn't ticked. With it, Welcome offers to set Windows up after the first sign-in.
 perl -0pi -e 'sub same { my ($new, $old) = @_; $new . "\0" x (length($old) - length($new)) }
     s/(Virtual Machine Manager)/same("Windows and Office", $1)/e;
     s/(Desktop user interface for managing virtual machines through libvirt)/same("Word, Excel, Outlook and more. Needs your own Windows and Office", $1)/e' "$page"
-perl -0pi -e 's/("packages\.virtmanagerButton":\n).*?(?=^"|\z)/$1    true: "-true"\n    "*": "\/usr\/libexec\/vatayana\/office-apps not-ticked"\n/ms' "$modules"
+perl -0pi -e 's/("packages\.virtmanagerButton":\n).*?(?=^"|\z)/$1    true: "\/usr\/libexec\/vatayana\/office-apps ticked"\n/ms' "$modules"
+before=/etc/calamares/modules/shellprocess_add386arch.conf
+echo '    - command: "/usr/libexec/vatayana/office-apps not-ticked"' >> "$before"
 sed -i 's/--purge remove kmahjongg .*"$/--purge remove elisa haruna"/; /apt-get -y autoremove/d; s/--force-confnew/--force-confold/' "$modules"
 if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa haruna"' "$modules" || grep -q 'confnew' "$modules" ||
-    ! grep -q 'Windows and Office' "$page" || ! grep -q 'office-apps not-ticked' "$modules" || grep -q 'virt-manager' "$modules"; then
+    ! grep -q 'Windows and Office' "$page" || ! grep -q 'office-apps ticked' "$modules" || ! sed -n '/^script:$/,$p' "$before" | grep -q 'office-apps not-ticked' || grep -q 'virt-manager' "$modules"; then
     echo "The installer's software page has changed: look at it again." >&2; exit 1
 fi
 
@@ -134,6 +139,9 @@ sed -i 's/^allowWeakPasswordsDefault: false$/allowWeakPasswordsDefault: true/; /
 
 echo "-- Plain names for the everyday apps"
 /usr/libexec/vatayana/plain-names install
+# Word and the others: the installer takes them away again if nobody ticks Windows and Office.
+/usr/libexec/vatayana/office-apps ticked
+mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/office-apps
 
 echo "-- Sparing new accounts KDE's converters for old settings"
 # They're about 20 programs, all run at the first sign-in, and a new account has nothing old to convert. Whatever KDE

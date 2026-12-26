@@ -106,6 +106,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - KDE compares a drive's number (UUID) in small letters, but Windows' drives have capital ones. Kup never found the drive until `vatayana-backup` wrote it down in small letters.
 - A key is only taken off an encrypted disk after another one has been tried and opens it. `disk-password` does that; don't call `cryptsetup luksKillSlot` elsewhere.
 - After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
+- The installer's last step copies `/var/log/syslog` and calls the whole installation failed if it isn't there. `customise.sh` makes an empty one, because `rsyslog` is switched off. Before switching a service off, search `/etc/calamares` and `/usr/bin/calamares-logs-helper` for what it makes.
 - systemd's `After=` can't be taken away with a drop-in, only with a whole file in `/etc/systemd/system`. That's why `systemd-user-sessions.service` is there: Ubuntu's own made the sign-in screen wait for the network. `check-system.sh` compares the two.
 - Start-up files are made in `/etc/initramfs-tools/hooks` last, but what earlier steps asked for is copied only after that. `vatayana-lighter` therefore calls `apply_add_modules` first, or the drivers it takes out would come back.
 - Don't give `snapd` a low priority while the computer starts. It then missed its own time limit on a slow computer and was started three times, and Firefox had to wait.

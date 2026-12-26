@@ -3,27 +3,30 @@
 #
 #   office-apps             says "on" or "off", for whoever asks
 #   office-apps on|off      changes it for whoever asks
-#   office-apps not-ticked  takes them away for everyone: the installer does this, as the administrator. Each person can still
-#                           switch them on.
+#   office-apps not-ticked  takes them away for everyone: the installer always does this, as the administrator. Each person can
+#                           still switch them on.
+#   office-apps ticked      brings them back for everyone: what the installer does next if the box is ticked.
 #
-# KDE looks for an app's file in a person's own folder first, then in /usr/local, then in /usr. The first one it finds counts,
-# also when all it says is "Hidden". So an update can replace the files in /usr, and the choice stays.
+# Their files wait in a folder of their own, where KDE doesn't look, and are only linked to where it does. Hiding them there
+# isn't enough: KDE passes over a file that says "Hidden" and takes the next one of that name, and an app that's only left out
+# of the list ("NoDisplay") stays pinned.
 set -eu
 apps="word excel powerpoint outlook onedrive teams"
 own=${XDG_DATA_HOME:-${HOME:-/root}/.local/share}/applications          # the installer has no home folder
 all=${VATAYANA_LOCAL_APPS:-/usr/local/share/applications}
-ours=${VATAYANA_APPS:-/usr/share/applications}
+ours=${VATAYANA_APPS:-/usr/share/vatayana/office}
+sign=X-Vatayana-Off=true
 
-hidden() { grep -qx 'Hidden=true' "$1"; }
-hide() { printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$2" > "$1"; }
-mine() { [ ! -L "$1" ] && [ -f "$1" ] && grep -q '^Exec=' "$1"; }          # someone changed this app themselves
+left_out() { grep -q '^NoDisplay=true' "$1"; }
+mine() { [ ! -L "$1" ] && [ -f "$1" ] && ! grep -qx "$sign" "$1"; }         # someone changed this app themselves
+leave_out() { sed -e '/^NoDisplay=/d' -e "/^\[Desktop Entry\]\$/a NoDisplay=true${2:+\\n$2}" "$1"; }
 
 case ${1:-} in
     "")
-        for folder in "$own" "$all" "$ours"; do
+        for folder in "$own" "$all"; do
             file=$folder/vatayana-word.desktop
             [ -e "$file" ] || continue
-            if hidden "$file"; then echo off; else echo on; fi
+            if left_out "$file"; then echo off; else echo on; fi
             exit
         done
         echo off
@@ -33,10 +36,10 @@ case ${1:-} in
         for app in $apps; do
             file=$own/vatayana-$app.desktop
             if mine "$file"; then
-                sed -i '/^Hidden=/d' "$file"
+                sed -i '/^NoDisplay=/d' "$file"
             else
                 rm -f "$file"
-                [ ! -e "$all/vatayana-$app.desktop" ] || ln -s "$ours/vatayana-$app.desktop" "$file"
+                [ -e "$all/vatayana-$app.desktop" ] || ln -s "$ours/vatayana-$app.desktop" "$file"
             fi
         done ;;
     off)
@@ -44,17 +47,26 @@ case ${1:-} in
         for app in $apps; do
             file=$own/vatayana-$app.desktop
             if mine "$file"; then
-                sed -i -e '/^Hidden=/d' -e '/^\[Desktop Entry\]$/a Hidden=true' "$file"
+                leave_out "$file" > "$file.new"
+                mv "$file.new" "$file"
             else
                 rm -f "$file"
-                hide "$file" "$app"
+                # Others here keep theirs, so for this person it's only left out of the list.
+                [ ! -e "$all/vatayana-$app.desktop" ] || leave_out "$ours/vatayana-$app.desktop" "$sign" > "$file"
             fi
         done ;;
     not-ticked)
-        mkdir -p "$all"
-        for app in $apps; do hide "$all/vatayana-$app.desktop" "$app"; done
+        for app in $apps; do
+            [ ! -L "$all/vatayana-$app.desktop" ] || rm "$all/vatayana-$app.desktop"
+        done
         exit ;;
-    *) echo "Usage: $0 [on|off|not-ticked]" >&2; exit 2 ;;
+    ticked)
+        mkdir -p "$all"
+        for app in $apps; do
+            [ -e "$all/vatayana-$app.desktop" ] || ln -srf "$ours/vatayana-$app.desktop" "$all/"
+        done
+        exit ;;
+    *) echo "Usage: $0 [on|off|not-ticked|ticked]" >&2; exit 2 ;;
 esac
 # So that it shows at once.
 if command -v kbuildsycoca6 >/dev/null; then kbuildsycoca6 >/dev/null 2>&1 || true; fi

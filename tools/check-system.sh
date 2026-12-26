@@ -123,8 +123,13 @@ has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
 grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
 grep -aq 'Windows and Office' "$ROOT/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodule_pkgselect.so" &&
-    grep -A 2 '^"packages.virtmanagerButton":$' "$ROOT/etc/calamares/modules/pkgselect_context.conf" | grep -q 'office-apps not-ticked' &&
+    grep -A 1 '^"packages.virtmanagerButton":$' "$ROOT/etc/calamares/modules/pkgselect_context.conf" | grep -q 'true: "/usr/libexec/vatayana/office-apps ticked"' &&
+    grep -q 'office-apps not-ticked' "$ROOT/etc/calamares/modules/shellprocess_add386arch.conf" &&
+    sed -n '/shellprocess@add386arch/,/contextualprocess@pkgselect_action/p' "$ROOT/etc/calamares/settings.conf" | grep -q pkgselect_action &&
     [ -x "$ROOT/usr/libexec/vatayana/office-apps" ]; check "the installer asks about Windows and Office" $?
+none "Word and the others show, and only through their links" "$(for app in word excel powerpoint outlook onedrive teams; do
+    [ ! -e "$ROOT/usr/share/applications/vatayana-$app.desktop" ] || echo "$app is in /usr/share/applications"
+    [ -L "$ROOT/usr/local/share/applications/vatayana-$app.desktop" ] && [ -e "$ROOT/usr/local/share/applications/vatayana-$app.desktop" ] || echo "$app has no link"; done)"
 has "the Welcome app is there" usr/bin/vatayana-welcome
 [ -x "$ROOT/usr/bin/vatayana-calculator" ] && [ -e "$ROOT/usr/share/vatayana/vatayana_calculator.py" ] && grep -q '^X-KDE-Shortcuts=Calculator$' "$ROOT/usr/share/applications/vatayana-calculator.desktop"; check "the calculator is there, also for the calculator key" $?
 [ "$(chroot "$ROOT" sh -c 'echo "{\"text\": \"x² = 9\", \"style\": [\".\", \",\", 4]}" | setpriv --reuid=65534 --regid=65534 --clear-groups /usr/libexec/vatayana/algebra' 2> /dev/null | grep -c '"text": "x = \(3\|\\u22123\)"')" = 2 ]; check "the calculator can solve an equation" $?
@@ -209,7 +214,7 @@ none "Vatayana's own pages are in Settings" "$(for f in "$(dirname "$0")"/settin
     LC_ALL=C grep -qaF "$(sed -n 's/^Name=//p' "$f")" "$so" || echo "$app: make.py wasn't run again"; done)"
 [ -e "$ROOT/usr/share/language-selector/data/pkg_depends" ] && [ -e "$ROOT/usr/lib/python3/dist-packages/language_support_pkgs.py" ] && [ -e "$ROOT/usr/share/iso-codes/json/iso_639-3.json" ]; check "it's known which packages belong to a language" $?
 has "OneDrive can appear in Files" usr/bin/rclone
-none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"
+none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop "$ROOT"/usr/share/vatayana/office/*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"
 # The last file by name wins, wherever it is.
 userns=$(for f in "$ROOT"/etc/sysctl.d/*.conf "$ROOT"/usr/lib/sysctl.d/*.conf; do echo "${f##*/} $f"; done | LC_ALL=C sort | while read -r _ f; do
     sed -n 's/^kernel\.apparmor_restrict_unprivileged_userns *= *//p' "$f"; done | tail -n 1)
@@ -271,6 +276,8 @@ none "the firewall has no way in at first" "$(grep -hs '^### tuple' "$ROOT/etc/u
 ours=$ROOT/etc/systemd/system/systemd-user-sessions.service
 [ "$(grep -v '^#' "$ours" | grep .)" = "$(grep -v '^#' "$ROOT/usr/lib/systemd/system/systemd-user-sessions.service" | grep . | sed '/^After=/s/ network\.target//')" ]; check "the sign-in screen doesn't wait for the network" $?
 none "no helper starts for nothing" "$(for u in rsyslog lm-sensors e2scrub_reap; do ls "$ROOT/etc/systemd/system/multi-user.target.wants/$u.service" 2>/dev/null; done)"
+# The start of the live system makes casper.log, and the disc brings its own files.
+none "the installer's last step finds the files it copies" "$(for f in $(sed -n 's/^cp \(\/var\/[^ ]*\) .*/\1/p' "$ROOT/usr/bin/calamares-logs-helper"); do [ "$f" = /var/log/casper.log ] || ls "$ROOT$f" 2>&1 >/dev/null; done)"
 inside=$(chroot "$ROOT" lsinitramfs "/boot/$(ls "$ROOT/boot" | grep '^initrd.img-' | tail -1)" 2>/dev/null)
 none "the start-up file has all it needs to open a disk, and no network drivers" "$(for part in nvme/host/nvme.ko ata/ahci.ko usb/storage/uas.ko usb/storage/usb-storage.ko pci/controller/vmd.ko md/dm-crypt.ko mmc/host/sdhci-pci.ko sbin/cryptsetup askpass \
     drivers/hid/usbhid/usbhid.ko watermark.png; do echo "$inside" | grep -q "$part" || grep -q "/$part" "$ROOT"/lib/modules/*/modules.builtin || echo "missing: $part"; done; echo "$inside" | grep -m3 'drivers/net/ethernet/.*\.ko')"
