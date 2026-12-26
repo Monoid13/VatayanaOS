@@ -11,7 +11,10 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/` | Copied onto the system as it is. `overlay/etc/xdg/kwinrc` becomes `/etc/xdg/kwinrc` |
 | `overlay/usr/bin/vatayana-*` | Vatayana's own apps (Python with PyQt6, or sh) |
 | `overlay/usr/share/vatayana/vatayana_ui.py` | What those apps share: `action`, `start`, `meanwhile`, `_` for translations |
-| `overlay/usr/share/vatayana/vatayana_world.py` | The look of those apps: the taskbar's world behind them, and cards of glass. A page's first `heading` stands on the picture |
+| `overlay/usr/share/vatayana/vatayana_world.py` | The look of those apps: a painting of the taskbar's world fills the window, and words stand on frosted glass. A page's first `heading` stands on the sky |
+| `overlay/usr/share/vatayana/vatayana_colours.py` | Every colour of those apps, by day and at night. After changing one, run `python3 tools/test-colours.py`: it measures whether everything can still be read |
+| `overlay/usr/share/vatayana/vatayana_controls.py` | Their buttons, switches, ticks and boxes. One button on a page is the main one: `main=True` |
+| `overlay/usr/share/vatayana/vatayana_graph.py`, `vatayana_space.py`, `vatayana_algebra.py`, `vatayana_functions.py`, `vatayana_steps.py`, `vatayana_kept.py`, `vatayana_sentences.py`, `vatayana_units.py`, `vatayana_change.py`, `vatayana_tests.py`, `vatayana_shapes.py`, `vatayana_matter.py`, `vatayana_everyday.py` | What the calculator works out for graphs, 3D graphs, algebra, questions about curves, steps and kept values, how it reads sentences, units, differential equations and sequences, statistical tests, geometry, chemistry, money and dates, all without a window. After a change, run `tools/test-graph.py`, `test-space.py`, `test-algebra.py`, `test-questions.py`, `test-subjects.py`, `test-steps.py` and `test-calculator.py` |
 | `overlay/usr/libexec/vatayana/` | Helpers. Many run as the administrator |
 | `overlay/usr/share/vatayana/packages` | Extra software to install |
 | `overlay/usr/share/vatayana/lighter/` | Lighter settings for slower computers. `vatayana-lighter.sh` in `overlay/etc/xdg/plasma-workspace/env/` chooses among them |
@@ -24,7 +27,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `po/` | German, Spanish, French and Simplified Chinese |
 | `tools/` | Checks, drawing tools, and `vm.py`, which drives a virtual machine |
 
-Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`) and the larger one behind the apps, the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
+Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`) the ten paintings behind the apps (`make-scenes.py`, which also evens out the ones for behind words), the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
 
 ## Quick checks, without a build
 
@@ -87,6 +90,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 | Updating | `journalctl -u vatayana-update -u vatayana-update-everything`; `/run/vatayana-updates` |
 | A setting is ignored | `kreadconfig6 --file <file> --group <group> --key <key>`. A person's `~/.config` wins over `/etc/xdg` |
 | Wrong app opens a file | `xdg-mime query default <type>`; `overlay/etc/xdg/mimeapps.list` |
+| Something can't connect to this computer | `cat /run/vatayana-firewall.json`; `sudo iptables -S`; `journalctl -k -g BLOCK`; `journalctl -u vatayana-firewall` |
 | Installer | `/root/.cache/calamares/session.log` in the live system |
 
 ## Things that have gone wrong before
@@ -105,6 +109,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - KDE compares a drive's number (UUID) in small letters, but Windows' drives have capital ones. Kup never found the drive until `vatayana-backup` wrote it down in small letters.
 - A key is only taken off an encrypted disk after another one has been tried and opens it. `disk-password` does that; don't call `cryptsetup luksKillSlot` elsewhere.
 - After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
+- The installer's last step copies `/var/log/syslog` and calls the whole installation failed if it isn't there. `customise.sh` makes an empty one, because `rsyslog` is switched off. Before switching a service off, search `/etc/calamares` and `/usr/bin/calamares-logs-helper` for what it makes.
 - systemd's `After=` can't be taken away with a drop-in, only with a whole file in `/etc/systemd/system`. That's why `systemd-user-sessions.service` is there: Ubuntu's own made the sign-in screen wait for the network. `check-system.sh` compares the two.
 - Start-up files are made in `/etc/initramfs-tools/hooks` last, but what earlier steps asked for is copied only after that. `vatayana-lighter` therefore calls `apply_add_modules` first, or the drivers it takes out would come back.
 - Don't give `snapd` a low priority while the computer starts. It then missed its own time limit on a slow computer and was started three times, and Firefox had to wait.
@@ -119,9 +124,12 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - When a service ends, systemd closes everything it started, also in a new session. Start a program from one with `kstart --application <name>`.
 - `earlyoom` runs `-N` after a program is gone, when nobody can say which app it was. `memory-full` therefore uses `-P`, just before. It must stay quick: `earlyoom` waits for it, 0.2 seconds at most.
 - Qt never shows a QML `Window` whose parent is an `Item` without a window. Give it a `QtObject` as its parent.
+- A backup drive is a git repository, and git runs what a repository tells it to. `/usr/local/bin/bup` stops that, so nothing may call `/usr/bin/bup` directly.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 - The taskbar has two pictures, one per mode: the styles `vatayana` and `vatayana-dark`. Whatever switches between light and dark must switch them as well.
+- ufw's rules don't know which network they're in. `libexec/vatayana/firewall` therefore keeps two chains of its own around ufw's in INPUT (and `vatayana-quiet` in OUTPUT, which keeps the computer's name to itself in public): `vatayana-first` only closes, `vatayana-then` only opens, after the rules people made. Never jump into ufw's own chains: it couldn't take them away any more. `ufw reload` switches ufw off and on, and `vatayana-firewall.path` then puts ours back within a second.
+- KDE's firewall window also disables `ufw.service` when it switches the firewall off. `ufw enable` alone would then only last until the next start.
 
 ## Not tried yet
 

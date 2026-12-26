@@ -1,6 +1,6 @@
 """Shows a formula as in a schoolbook: fractions, powers, roots, matrices. vatayana_algebra.py makes them, as boxes inside boxes."""
 from PyQt6.QtCore import QPointF, QRectF, QSize, Qt
-from PyQt6.QtGui import QFont, QFontMetricsF, QPainter, QPainterPath, QPalette, QPen
+from PyQt6.QtGui import QFont, QFontMetricsF, QImage, QPainter, QPainterPath, QPalette, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from vatayana_ui import _
@@ -82,6 +82,15 @@ class Setter:
             high.draw(p, x + base.wide + size * .05, y - lift)
         return Piece(base.wide + high.wide + size * .1, max(base.up, lift + high.up), base.down, draw)
 
+    def do_sub(self, size, base, low):
+        base, low = self(base, size), self(low, size * .7)
+        drop = size * .22
+
+        def draw(p, x, y):
+            base.draw(p, x, y)
+            low.draw(p, x + base.wide + size * .03, y + drop)
+        return Piece(base.wide + low.wide + size * .08, base.up, max(base.down, drop + low.down), draw)
+
     def do_root(self, size, inside, count):
         inside = self(inside, size)
         thick, _middle = self.line(size)
@@ -134,7 +143,8 @@ class Setter:
         return self.around(size, self(inside, size), "round")
 
     def do_bars(self, size, inside):
-        return self.around(size, self(inside, size), "line")
+        """|x|, or a determinant: then the lines stand in place of the matrix's own brackets."""
+        return self.around(size, self.table(size, inside[1], size * .9) if inside[0] == "matrix" else self(inside, size), "line")
 
     def table(self, size, rows, space, left=False):
         made = [[self(cell, size) for cell in line] for line in rows]
@@ -170,7 +180,11 @@ class Setter:
         return Piece(inside.wide, inside.up, inside.down, draw)
 
     def do_cases(self, size, rows):
-        inside = self.table(size * .92, [[value, ["row", ["word", "if"], " ", when] if when != ["word", "otherwise"] else when] for value, when in rows], size, left=True)
+        return self.do_lines(size, [[value, ["row", ["word", "if"], " ", when] if when != ["word", "otherwise"] else when] for value, when in rows])
+
+    def do_lines(self, size, rows):
+        """Equations below each other, with one large bracket."""
+        inside = self.table(size * .92, rows, size, left=True)
         edge = size * .7
 
         def draw(p, x, y):
@@ -236,6 +250,24 @@ class Formula(QWidget):
         self.setToolTip("")
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.fit(10 ** 6)
+
+    def show_box(self, box, text):
+        self.box = box
+        self.setAccessibleName(text)
+        self.fit(10 ** 6)
+
+    def picture(self, size=36):
+        """Black on white, and large enough to print, for a document."""
+        piece = Setter(self.font())(self.box, size)
+        edge = size * .5
+        made = QImage(min(16000, round(piece.wide + 2 * edge)), min(16000, round(piece.up + piece.down + 2 * edge)), QImage.Format.Format_RGB32)
+        made.fill(Qt.GlobalColor.white)
+        p = QPainter(made)
+        p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
+        p.setPen(Qt.GlobalColor.black)
+        piece.draw(p, edge, edge + piece.up)
+        p.end()
+        return made
 
     def fit(self, room):
         for size in (self.size_, self.size_ * .87, self.size_ * .75):

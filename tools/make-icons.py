@@ -3,8 +3,8 @@
 
 Usage: python3 tools/make-icons.py
 
-One rule keeps the set together: apps are plain tiles with a white symbol, blue in
-light mode and golden in dark mode, with one small touch of the other colour. Office's papers have letters. The signs beside the clock are solid and have one colour; places (files, computer, bin) are objects; LibreOffice's
+One rule keeps the set together: apps are plain tiles, dark blue with a golden symbol in
+light mode, golden with a white symbol in dark mode. Office's papers have letters. The signs beside the clock are solid and have one colour; places (files, computer, bin) are objects; LibreOffice's
 programs are sheets of paper. Any icon not drawn here comes from Papirus.
 The drawings are original and free to use (CC0). They avoid clipping, masks and
 filters, because some of the desktop's software ignores those.
@@ -38,6 +38,7 @@ def blue(colour, light):
 
 # One small touch in each app: gold on the blue tiles, deep blue on the golden ones. In capitals, so `golden` can find them.
 TOUCH, GLOW = "#C98200", "#FFC83D"          # on white, on the tile itself
+GOLD = "#ffc445"                            # the symbols of light mode
 
 
 def tile(top, bottom, symbol, extra=""):
@@ -159,8 +160,38 @@ APPS = {
     "libreoffice-math": paper("#a7b0ba", "#1d57b8", line("M18 39h4l4 10 6-22h13", 3.2)),
     "libreoffice-startcenter": paper("#a7b0ba", "#525d68", line("M20 30h24M20 40h24M20 50h14", 3)),
 }
+# The mail program: an open letter. Drivers: a chip.
+APPS["thunderbird"] = tile("#5b9df5", "#1d57b8", shape("M32 11l19 13.500v22a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4v-22z") + box(20, 20, 24, 18, 2, "CUT") + line("M25 26h14M25 31.500h9", 2.8)
+                           + line("M15 27l17 13 17-13", 3.2, "TOUCH"))
+APPS["vatayana-drivers"] = tile("#5b9df5", "#24688f", line("M25 12v40M32 12v40M39 12v40M12 25h40M12 32h40M12 39h40", 3.2) + box(17.5, 17.5, 29, 29, 5) + box(25, 25, 14, 14, 3, "TOUCH"))
 # The button beside Start: two windows behind each other
 APPS["vatayana-all-windows"] = tile("#5b9df5", "#1d57b8", box(26, 27, 25, 20, 3.5, W, 'fill-opacity=".6"') + box(11.5, 14.5, 31, 24, 5, "#0f3f94") + box(13.5, 16.5, 27, 20, 3.5))
+# What Vatayana's own apps show beside their lines, so nothing grey stands among the others there
+APPS |= {
+    "vatayana-options": tile("#5b9df5", "#465a72", "".join(f'<rect x="28" y="11.500" width="8" height="41" rx="2.500" fill="{W}" transform="rotate({turn} 32 32)"/>' for turn in (0, 45, 90, 135))
+                             + dot(32, 32, 14.5) + dot(32, 32, 6, "CUT")),
+    "vatayana-programs": tile("#5b9df5", "#1d57b8", box(11, 14, 42, 35, 5) + box(15, 23, 34, 22, 2, "CUT") + dot(17, 18.5, 1.7, "CUT") + dot(22.500, 18.5, 1.7, "CUT")
+                              + shape("M27.500 27.500a1.500 1.500 0 0 1 2.300-1.300l9.500 6.300a1.500 1.500 0 0 1 0 2.600l-9.500 6.300a1.500 1.500 0 0 1-2.300-1.300z", "GLOW")),
+    "vatayana-wallpaper": tile("#5b9df5", "#2468c0", box(11, 14, 42, 36, 5) + box(15, 18, 34, 28, 2, "CUT") + dot(39.5, 26, 3.8, "GLOW")
+                               + line("M18 35c3.500-3.500 7-3.500 10.500 0s7 3.500 10.500 0 5-3.300 7-2.500M18 41.500c3.500-3.500 7-3.500 10.500 0s7 3.500 10.500 0 5-3.300 7-2.500", 2.8)),
+    "vatayana-animations": tile("#5b9df5", "#5f45b0", box(27, 19, 25, 26, 4.5) + line("M21 21h-7M21 28h-10M21 35h-10M21 42h-7", 3.6, "GLOW")),
+    "vatayana-home": tile("#5b9df5", "#27744a", line("M12.500 31.500 32 14l19.500 17.500", 5) + shape("M18 33.500 32 21l14 12.500V48a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3z") + box(28, 38, 8, 13, 1, "CUT")),
+    "vatayana-person": tile("#5b9df5", "#2468c0", dot(32, 23.5, 9) + shape("M14.500 50a17.500 15 0 0 1 35 0 2 2 0 0 1-2 2h-31a2 2 0 0 1-2-2z")),
+    "vatayana-fingerprint": tile("#5b9df5", "#5f45b0", line("M17 38v-6a15 15 0 0 1 30 0v7M22.500 45V32a9.500 9.500 0 0 1 19 0v11M28 49.500V32a4 4 0 0 1 8 0v18", 3.4)),
+    "vatayana-password": tile("#5b9df5", "#b57a14", dot(23.5, 32, 9.5) + line("M32 32h16M41.500 33v6.500M48 33v4.500", 4.8) + dot(23.5, 32, 3.6, "CUT")),
+    "vatayana-calendar": tile("#5b9df5", "#24688f", box(13, 15, 38, 36, 5) + box(17, 25, 30, 22, 2, "CUT") + line("M23 12v6M41 12v6", 4.4)
+                              + "".join(box(x, y, 5, 5, 1, W if x + y > 50 else "GLOW") for x in (21, 29.5, 38) for y in (28.5, 37.5))),
+    "vatayana-remove": tile("#5b9df5", "#b0413a", line("M15 20h34M26.500 19v-5h11v5", 4) + shape("M18 25h28l-2 24.500a4 4 0 0 1-4 3.500H24a4 4 0 0 1-4-3.500z")
+                            + line("M27 31l.8 15M37 31l-.8 15", 3, "CUT")),
+    "vatayana-power": tile("#5b9df5", "#b0413a", line("M22.500 20a16 16 0 1 0 19 0M32 12v18", 5)),
+    "vatayana-more-apps": tile("#5b9df5", "#1d57b8", "".join(box(x, y, 15, 15, 3.5) for x, y in ((14, 14), (35, 14), (14, 35))) + line("M42.500 35.500v14M35.500 42.500h14", 4.4, "GLOW")),
+    "vatayana-ease": tile("#5b9df5", "#1d7f8c", dot(32, 15.5, 4.8) + line("M16 25l11 2.500v10l-4.500 13.500M48 25l-11 2.500v10l4.500 13.500", 4.4) + box(26, 25.5, 12, 14, 2)),
+    "vatayana-locked-folder": tile("#5b9df5", "#1d57b8", shape("M12 19a4 4 0 0 1 4-4h10l5 5h17a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z") + box(24.5, 33, 15, 11, 2, "CUT")
+                                   + line("M27.500 33v-3a4.500 4.500 0 0 1 9 0v3", 3, "CUT")),
+    "vatayana-download": tile("#5b9df5", "#27744a", line("M32 13v23M22 27l10 10 10-10", 5) + line("M15 41v5a5 5 0 0 0 5 5h24a5 5 0 0 0 5-5v-5", 4.6)),
+    "vatayana-search": tile("#5b9df5", "#2468c0", line("M40 40l11 11", 6) + '<circle cx="28.500" cy="28.500" r="13" fill="none" stroke="#ffffff" stroke-width="4.800"/>'),
+    "vatayana-disk": tile("#5b9df5", "#465a72", box(16, 11, 32, 42, 5) + dot(32, 27, 11, "CUT") + dot(32, 27, 3.4) + line("M22 45h8", 3, "CUT") + dot(41, 45, 2, "CUT")),
+}
 # The browser: a globe
 APPS["firefox"] = tile("#5b9df5", "#c9531c", dot(32, 32, 20) + '<g fill="none" stroke="CUT" stroke-width="3.200"><circle cx="32" cy="32" r="15"/>'
                        '<ellipse cx="32" cy="32" rx="6.500" ry="15"/></g>' + line("M17.500 32h29", 3.2, "TOUCH"))
@@ -316,6 +347,22 @@ for way, d in (("up", "M4.500 14.200l6.500-6.500 6.500 6.500"), ("down", "M4.500
     also(stroke(d, 2.6), f"arrow-{way}", plain=True)
 
 
+def deep(drawing):
+    """The same icon for light mode: dark blue with a golden symbol, which stands out on the pale taskbar."""
+    def navy(found):
+        red, green, b = (int(found[1][i:i + 2], 16) / 255 for i in (0, 2, 4))
+        hue, light, strength = colorsys.rgb_to_hls(red, green, b)
+        if light > .9 or light < .15 or strength < .5:              # white, shadows and grey stay
+            return found[0]
+        return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hls_to_rgb((hue * 360 + 219) / 720, light * .56, .78))
+    drawing = re.sub("#([0-9a-f]{6})", navy, drawing)
+    dark = "#" + re.search('stop-color="#([0-9a-f]{6})"/></linearGradient>', drawing)[1]
+    edges = f'rx="15" fill="{W}"/>', f'fill="{W}" stroke="{W}" stroke-width="3.600"'        # the edge round it stays white
+    for edge in edges:
+        drawing = drawing.replace(edge, edge.replace(W, "EDGE"))
+    return drawing.replace(TOUCH, dark).replace(W, GOLD).replace(GLOW, GOLD).replace("EDGE", W)
+
+
 def golden(drawing):
     """The same icon for dark mode: gold in place of blue. Whatever was lighter blue becomes lighter gold."""
     def gold(found):
@@ -336,7 +383,7 @@ for name, base, shown in (("Vatayana", "Papirus", "Vatayana"), ("Vatayana-Dark",
     for kind, icons in (("apps", APPS), ("places", PLACES), ("devices", KEYS), ("status", STATUS)):
         (theme / "scalable" / kind).mkdir(parents=True)
         for icon, drawing in icons.items():
-            (theme / "scalable" / kind / f"{icon}.svg").write_text(golden(drawing) if kind == "apps" and "Dark" in name else drawing)
+            (theme / "scalable" / kind / f"{icon}.svg").write_text((golden if "Dark" in name else deep)(drawing) if kind == "apps" else drawing)
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name={shown}
 Comment=Vatayana's own app icons, with Papirus for everything else

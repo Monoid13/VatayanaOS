@@ -23,6 +23,8 @@ fi
 /usr/libexec/vatayana/switch-on || failed=1
 systemctl daemon-reload || failed=1
 systemctl start vatayana-pin.socket || failed=1
+# Home and public networks. What it does cuts no connection, and the update doesn't wait for it.
+systemctl start vatayana-firewall.path && systemctl start --no-block vatayana-firewall.service || failed=1
 for timer in vatayana-update.timer vatayana-app-updates.timer vatayana-restore-point.timer; do
     if systemctl is-enabled --quiet "$timer"; then systemctl start "$timer" || failed=1; fi
 done
@@ -39,6 +41,10 @@ for theme in /usr/share/icons/Papirus* /usr/share/icons/breeze /usr/share/icons/
     [ -e "$theme/icon-theme.cache" ] || gtk-update-icon-cache -qf "$theme" 2>/dev/null || true
 done
 /usr/libexec/vatayana/plain-names || failed=1
+# Older versions always had Word and the others in the Start menu, so they stay there. Only once: later it's each person's choice.
+if [ ! -e /var/lib/vatayana/office-apps ]; then
+    /usr/libexec/vatayana/office-apps ticked && touch /var/lib/vatayana/office-apps || failed=1
+fi
 update-desktop-database -q /usr/share/applications /usr/local/share/applications 2>/dev/null || true
 
 # This measured the computer every ten minutes, for nobody. Only switched off once, and not if someone installed it by name.

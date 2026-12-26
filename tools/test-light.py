@@ -284,7 +284,7 @@ class Helpers(unittest.TestCase):
             if shutil.which("systemd-escape"):
                 self.assertEqual(unit, "app-" + subprocess.run(["systemd-escape", name], capture_output=True, text=True, check=True).stdout.strip() + "@autostart.service")
             self.assertIn("\n[Unit]\nCondition", (OVERLAY / f"usr/lib/systemd/user/{unit}.d/50-vatayana.conf").read_text())
-        self.assertIn("touch /var/lib/vatayana/phone-let-in", (HELPERS / "let-phone-in").read_text())
+        self.assertIn('PHONE = FOLDER / "phones-at-home"', (HELPERS / "firewall").read_text())
 
 
 
@@ -340,7 +340,7 @@ class Phone(Folder):
         trusted.write_text("[abc]\n")
         self.assertTrue(started())
         trusted.unlink()
-        (self.top / "phone-let-in").touch()                     # Welcome has let phones in
+        (self.top / "phones-at-home").touch()                     # Welcome has let phones in
         self.assertTrue(started())
 
 

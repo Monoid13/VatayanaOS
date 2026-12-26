@@ -76,10 +76,16 @@ python3 tools/test-dual-boot.py -v
 python3 tools/test-everyday.py -v
 python3 tools/test-waiting.py -v
 python3 tools/test-background.py -v
+python3 tools/test-colours.py -v
 python3 tools/test-calculator.py -v
 python3 tools/test-algebra.py -v
+python3 tools/test-steps.py -v
+python3 tools/test-questions.py -v
+python3 tools/test-subjects.py -v
+python3 tools/test-graph.py -v
+python3 tools/test-space.py -v
 for file in po/*.po; do msgfmt -o /dev/null --check-format "$file"; done
-desktop-file-validate overlay/usr/share/applications/*.desktop overlay/etc/xdg/autostart/*.desktop
+desktop-file-validate overlay/usr/share/applications/*.desktop overlay/usr/share/vatayana/office/*.desktop overlay/etc/xdg/autostart/*.desktop
 find overlay -name '*.qml' -print > /tmp/qml
 while read -r file; do /usr/lib/qt6/bin/qmlformat "$file" >/dev/null; done < /tmp/qml
 shellcheck -S error build.sh customise.sh tools/*.sh $(grep -rl '^#!/bin/sh' overlay)

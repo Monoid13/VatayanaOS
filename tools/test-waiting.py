@@ -160,7 +160,7 @@ class Shortcuts(unittest.TestCase):
             for program, script in {
                 "losetup": 'echo "$EXISTING"',
                 "udisksctl": 'echo "$1" >> "$LOG"; case "$1" in loop-setup) echo "Mapped image as /dev/loop2.";; mount) exit 1;; esac',
-                "udevadm": "exit 0", "findmnt": "exit 1", "ark": 'echo "$1"'
+                "blkid": "echo udf", "udevadm": "exit 0", "findmnt": "exit 1", "ark": 'echo "$1"'
             }.items():
                 Path(top, program).write_text("#!/bin/sh\n" + script + "\n")
                 Path(top, program).chmod(0o755)

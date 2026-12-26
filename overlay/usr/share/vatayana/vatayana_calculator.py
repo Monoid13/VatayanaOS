@@ -473,13 +473,28 @@ class Reader:
         if (kind, what) == ("name", "x"):
             return ("x",)
         if kind == "name" and what in FUNCTIONS:
-            if self.next() == ("sign", "("):
-                self.at += 1
-                return what, self.inside(")")
-            if self.take("−"):
-                return what, ("neg", self.argument(what))
-            return what, self.argument(what)
+            high = self.high() if what not in "√∛" else None
+            if high == -1 and "a" + what in FUNCTIONS:
+                what, high = "a" + what, None                   # sin^−1
+            if self.take("("):
+                node = what, self.inside(")")
+            elif self.take("−"):
+                node = what, ("neg", self.argument(what))
+            else:
+                node = what, self.argument(what)
+            return ("^", node, ("number", high)) if high is not None else node
         raise unfinished()
+
+    def high(self):
+        """The 2 in sin²x and sin^2 x."""
+        if self.next()[0] == "small":
+            self.at += 1
+            return self.parts[self.at - 1][1]
+        minus = self.parts[self.at + 1:self.at + 2] == [("sign", "−")]
+        if self.next() == ("sign", "^") and self.parts[self.at + 1 + minus:self.at + 2 + minus] and self.parts[self.at + 1 + minus][0] == "number":
+            self.at += 2 + minus
+            return self.parts[self.at - 1][1] * (-1 if minus else 1)
+        return None
 
     def argument(self, function):
         """Without brackets: sin 2x is sin(2x), but √9x is √(9)x."""
@@ -809,115 +824,6 @@ def rebase(text, old, new, bits, style=Style()):
     return out
 
 
-# Graphs
-
-def curve(text, style=Style(), angle="radians"):
-    """What gives y for an x, or nan where there's none. It's quick rather than exact."""
-    text = re.sub(r"^\s*(?:y|f\s*\(\s*x\s*\))\s*=", "", plain(text), flags=re.I)
-    if "=" in text or re.search(r"(?<![a-z])y(?![a-z])", text, re.I):
-        raise Problem("Write it with y on its own, such as y = x² + 1")
-    unit = {"degrees": math.pi / 180, "gradians": math.pi / 200}.get(angle, 1)
-
-    def over_float(a, b):
-        return a / b if b else math.nan
-
-    def ready(work, inward=False, outward=False):
-        return lambda a: lambda x: work(a(x) * (unit if inward else 1)) / (unit if outward else 1)
-    plans = {name: ready(getattr(math, name), inward=True) for name in ("sin", "cos", "tan")}
-    plans |= {name: ready(getattr(math, name), outward=True) for name in ("asin", "acos", "atan")}
-    plans |= {name: ready(getattr(math, name)) for name in ("sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "exp", "floor", "ceil")}
-    plans |= {"sec": ready(lambda v: 1 / math.cos(v), True), "csc": ready(lambda v: over_float(1, math.sin(v)), True),
-              "cot": ready(lambda v: over_float(math.cos(v), math.sin(v)), True),
-              "ln": ready(math.log), "log": ready(math.log10), "log₂": ready(math.log2), "√": ready(math.sqrt), "∛": ready(math.cbrt),
-              "abs": ready(abs), "round": ready(lambda v: math.floor(v + .5)), "neg": ready(lambda v: -v), "%": ready(lambda v: v / 100),
-              "!": ready(lambda v: float(math.factorial(int(v))) if v == int(v) and 0 <= v <= 170 else math.nan)}
-
-    def pair(kind, a, b, odd):
-        def raised(x):
-            base, high = a(x), b(x)
-            if base < 0 and high != int(high):
-                return -((-base) ** high) if odd else math.nan
-            return base ** high
-        return {"+": lambda x: a(x) + b(x), "−": lambda x: a(x) - b(x), "×": lambda x: a(x) * b(x), "÷": lambda x: over_float(a(x), b(x)),
-                "mod": lambda x: a(x) % b(x), "+%": lambda x: a(x) * (1 + b(x) / 100), "−%": lambda x: a(x) * (1 - b(x) / 100),
-                "^": raised}[kind]
-
-    def build(node):
-        if node[0] == "number":
-            value = float(node[1])
-            return lambda x: value
-        if node[0] == "x":
-            return lambda x: x
-        if len(node) == 2:
-            return plans[node[0]](build(node[1]))
-        return pair(node[0], build(node[1]), build(node[2]), is_odd_root(node[2]))
-    whole = safely(lambda: build(Reader(text, style, letter=True).tree()))
-
-    def y(x):
-        try:
-            value = whole(x)
-            return value if math.isfinite(value) else math.nan
-        except (ArithmeticError, ValueError, RecursionError):
-            return math.nan
-    return y
-
-
-def lines(y, left, right, count, height):
-    """The curve as lines of (x, y). A line ends where there's no y, and where the curve jumps."""
-    found, now, before, looks = [], [], None, 0
-
-    def jumps(a, b):
-        """Coming closer, a steep curve gets flat. A jump stays a jump."""
-        nonlocal looks
-        looks += 1
-        if looks > 400:                     # too wild to see anything in it, and it has to stay quick
-            return False
-        first = abs(b[1] - a[1])
-        for _ in range(24):
-            x = (a[0] + b[0]) / 2
-            middle = x, y(x)
-            if math.isnan(middle[1]):
-                return True
-            a, b = (a, middle) if abs(middle[1] - a[1]) > abs(b[1] - middle[1]) else (middle, b)
-            if abs(b[1] - a[1]) < first / 50:
-                return False
-        return True
-
-    def edge(good, bad):
-        """Where the curve really ends, between two points."""
-        for _ in range(20):
-            x = (good[0] + bad) / 2
-            value = y(x)
-            good, bad = ((x, value), bad) if not math.isnan(value) else (good, x)
-        return good
-    for i in range(count + 1):
-        x = left + (right - left) * i / count
-        point = x, y(x)
-        if math.isnan(point[1]):
-            if now:
-                now.append(edge(now[-1], x))
-                found.append(now)
-            now = []
-        else:
-            if not now and i:
-                now = [edge(point, before)]
-            elif now and abs(point[1] - now[-1][1]) > height / 50 and jumps(now[-1], point):
-                found.append(now)
-                now = []
-            now.append(point)
-        before = x
-    return [*found, now] if now else found
-
-
-def ticks(low, high, room):
-    """Round numbers for an axis, with about so many steps: 1, 2 or 5 and noughts."""
-    step = (high - low) / max(room, 1)
-    size = 10.0 ** math.floor(math.log10(step))
-    step = next(size * n for n in (1, 2, 5, 10) if size * n >= step * .999)
-    first = math.ceil(low / step)
-    return step, [n * step for n in range(first, min(int(math.floor(high / step)), first + 100) + 1)]
-
-
 # Dates
 
 def months_later(day, count):
@@ -1166,6 +1072,7 @@ def exchange(rates, value, old, new):
 # Formulas as text. vatayana_algebra.py makes them, as boxes inside boxes.
 
 HIGH = str.maketrans("0123456789−", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+LOW = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 
 
 def flat(box, say=lambda word: word):
@@ -1176,6 +1083,8 @@ def flat(box, say=lambda word: word):
         return box
     kind, rest = box[0], box[1:]
     go = lambda part: flat(part, say)       # noqa: E731
+    if kind == "either":
+        return go(rest[0])
 
     def one(part):
         """In brackets, unless it's a single thing already."""
@@ -1190,6 +1099,11 @@ def flat(box, say=lambda word: word):
     if kind == "frac":
         above = go(rest[0])
         return f"{above if re.fullmatch(r'[\w·⁰¹²³⁴-⁹]+', above) else one(rest[0])}/{one(rest[1])}"
+    if kind == "day":
+        return rest[0]
+    if kind == "sub":
+        low = go(rest[1])
+        return go(rest[0]) + (low.translate(LOW) if low.isdigit() else f"({low})")
     if kind == "sup":
         high = go(rest[1])
         return go(rest[0]) + (high.translate(HIGH) if re.fullmatch(r"−?\d+", high) else f"^{one(rest[1])}")
@@ -1205,8 +1119,88 @@ def flat(box, say=lambda word: word):
         return "\n".join("\t".join(map(go, line)) for line in rest[0])
     if kind == "cases":
         return "; ".join(f"{go(value)} ({go(when)})" for value, when in rest[0])
+    if kind == "lines":
+        return "; ".join(" ".join(filter(None, map(go, line))) for line in rest[0])
     if kind == "big":
         return rest[0] + (f"[{go(rest[2])}…{go(rest[1])}] " if rest[1] else " ")
     if kind == "under":
         return f"{rest[0]} {go(rest[1])}"
     return ""
+
+
+def pick(box, near):
+    """The boxes with either exact values or decimal ones."""
+    if not isinstance(box, list):
+        return box
+    if box and box[0] == "either":
+        return pick(box[2 if near else 1], near)
+    return [pick(part, near) for part in box]
+
+
+# Formulas as LaTeX, for people who write with it
+
+TEX = {"·": r"\cdot ", "×": r"\times ", "÷": r"\div ", "−": "-", "±": r"\pm ", "≈": r"\approx ", "≤": r"\le ", "≥": r"\ge ", "≠": r"\ne ", "→": r"\to ", "∞": r"\infty ", "π": r"\pi ", "°": r"^{\circ}", "′": "'",
+       "%": r"\%", "{": r"\{", "}": r"\}", "∅": r"\emptyset ", "¬": r"\lnot ", "∧": r"\land ", "∨": r"\lor ", "⊕": r"\oplus ", "⇒": r"\Rightarrow ", "⇔": r"\Leftrightarrow ", "∈": r"\in ", "…": r"\dots ",
+       "α": r"\alpha ", "β": r"\beta ", "γ": r"\gamma ", "δ": r"\delta ", "ε": r"\varepsilon ", "η": r"\eta ", "θ": r"\theta ", "κ": r"\kappa ", "λ": r"\lambda ", "μ": r"\mu ", "ν": r"\nu ", "ξ": r"\xi ", "ρ": r"\rho ",
+       "σ": r"\sigma ", "τ": r"\tau ", "φ": r"\varphi ", "χ": r"\chi ", "ψ": r"\psi ", "ω": r"\omega ", "ζ": r"\zeta ", "Γ": r"\Gamma ", "Δ": r"\Delta ", "Ω": r"\Omega ", "∫": r"\int", "∑": r"\sum", "∏": r"\prod",
+       "\\": r"\backslash ", "#": r"\#", "&": r"\&", "_": r"\_", "$": r"\$", "~": r"\sim ", "^": r"\hat{}"}
+TEX_NAMES = {"asin": r"\arcsin", "acos": r"\arccos", "atan": r"\arctan", "Re": r"\operatorname{Re}", "Im": r"\operatorname{Im}", "Γ": r"\Gamma", "ζ": r"\zeta", "θ": r"\theta", "δ": r"\delta",
+             **{name: "\\" + name for name in ("sin", "cos", "tan", "sec", "csc", "cot", "sinh", "cosh", "tanh", "coth", "ln", "log", "max", "min", "arg", "det", "exp")}}
+LOWER, HIGHER = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"), str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻", "0123456789-")
+
+
+def latex(box, say=lambda word: word):
+    if box is None:
+        return ""
+    if isinstance(box, str):
+        text = re.sub(r"(\d(?:[\d.,]*\d)?)E([+−]?)(\d+)", lambda m: f"{m[1]}×10⁅{m[2].replace('+', '')}{m[3]}⁆", box)
+        text = re.sub(r"[A-Za-z]{2,}", lambda m: f"⟦{m[0]}⟧", text)                       # words among the signs
+        text = "".join(TEX.get(c, c) for c in re.sub("  +", "⁑", text))
+        text = re.sub("[₀-₉]+", lambda m: f"_{{{m[0].translate(LOWER)}}}", re.sub("[⁰¹²³⁴-⁹⁻]+", lambda m: f"^{{{m[0].translate(HIGHER)}}}", text))
+        text = re.sub(r"(?<=\d),(?=\d)", "{,}", text)                                    # a decimal comma
+        return re.sub(" +", " ", text).replace("⁑", r"\quad ").replace("⁅", "^{").replace("⁆", "}").replace("⟦", r"\text{").replace("⟧", "}")
+    kind, rest = box[0], box[1:]
+    go = lambda part: latex(part, say)       # noqa: E731
+    if kind == "either":
+        return go(rest[0])
+    if kind == "row":
+        return "".join(map(go, rest))
+    if kind == "word":
+        return rf"\text{{{say(rest[0])}}}"
+    if kind == "letter":
+        return go(rest[0]) if len(rest[0]) == 1 or not rest[0].isalpha() else rf"\mathrm{{{rest[0]}}}"
+    if kind == "name":
+        name, small = re.fullmatch("(.*?)([₀-₉]*)", rest[0]).groups()
+        return TEX_NAMES.get(name, rf"\operatorname{{{name}}}") + (f"_{{{small.translate(LOWER)}}}" if small else "")
+    if kind == "frac":
+        return rf"\frac{{{go(rest[0])}}}{{{go(rest[1])}}}"
+    if kind == "sub":
+        return f"{go(rest[0])}_{{{go(rest[1])}}}"
+    if kind == "sup":
+        base = go(rest[0])
+        return (base if re.fullmatch(r"\w|\\[a-z]+ ?|\\left\(.*\\right\)", base) else f"{{{base}}}") + f"^{{{go(rest[1])}}}"
+    if kind == "root":
+        return r"\sqrt" + (f"[{rest[1]}]" if rest[1] else "") + f"{{{go(rest[0])}}}"
+    if kind == "paren":
+        return rf"\left({go(rest[0])}\right)"
+    if kind == "bars":
+        inside = rest[0]
+        return rf"\begin{{vmatrix}}{tex_rows(inside[1], go)}\end{{vmatrix}}" if inside[0] == "matrix" else rf"\left|{go(inside)}\right|"
+    if kind == "matrix":
+        return rf"\begin{{bmatrix}}{tex_rows(rest[0], go)}\end{{bmatrix}}"
+    if kind == "table":
+        first, *others = rest[0]
+        return rf"\begin{{array}}{{{'c' * (len(first) - 1)}|c}}{tex_rows([first], go)} \\ \hline {tex_rows(others, go)}\end{{array}}"
+    if kind == "cases":
+        return rf"\begin{{cases}}{tex_rows([[value, when] for value, when in rest[0]], go)}\end{{cases}}"
+    if kind == "lines":
+        return rf"\begin{{cases}}{tex_rows(rest[0], go)}\end{{cases}}"
+    if kind == "big":
+        return go(rest[0]) + (f"_{{{go(rest[2])}}}" if rest[2] else "") + (f"^{{{go(rest[1])}}}" if rest[1] else "") + " "
+    if kind == "under":
+        return rf"\{rest[0]}_{{{go(rest[1])}}}" if rest[0] == "lim" else rf"\underset{{{go(rest[1])}}}{{\text{{{rest[0]}}}}}"
+    return ""
+
+
+def tex_rows(rows, go):
+    return r" \\ ".join(" & ".join(go(cell) for cell in line) for line in rows)

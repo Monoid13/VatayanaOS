@@ -1,0 +1,72 @@
+#!/bin/sh
+# Are Microsoft's apps (Word, Excel, PowerPoint, Outlook, OneDrive and Teams) in the Start menu and in searches?
+#
+#   office-apps             says "on" or "off", for whoever asks
+#   office-apps on|off      changes it for whoever asks
+#   office-apps not-ticked  takes them away for everyone: the installer always does this, as the administrator. Each person can
+#                           still switch them on.
+#   office-apps ticked      brings them back for everyone: what the installer does next if the box is ticked.
+#
+# Their files wait in a folder of their own, where KDE doesn't look, and are only linked to where it does. Hiding them there
+# isn't enough: KDE passes over a file that says "Hidden" and takes the next one of that name, and an app that's only left out
+# of the list ("NoDisplay") stays pinned.
+set -eu
+apps="word excel powerpoint outlook onedrive teams"
+own=${XDG_DATA_HOME:-${HOME:-/root}/.local/share}/applications          # the installer has no home folder
+all=${VATAYANA_LOCAL_APPS:-/usr/local/share/applications}
+ours=${VATAYANA_APPS:-/usr/share/vatayana/office}
+sign=X-Vatayana-Off=true
+
+left_out() { grep -q '^NoDisplay=true' "$1"; }
+mine() { [ ! -L "$1" ] && [ -f "$1" ] && ! grep -qx "$sign" "$1"; }         # someone changed this app themselves
+leave_out() { sed -e '/^NoDisplay=/d' -e "/^\[Desktop Entry\]\$/a NoDisplay=true${2:+\\n$2}" "$1"; }
+
+case ${1:-} in
+    "")
+        for folder in "$own" "$all"; do
+            file=$folder/vatayana-word.desktop
+            [ -e "$file" ] || continue
+            if left_out "$file"; then echo off; else echo on; fi
+            exit
+        done
+        echo off
+        exit ;;
+    on)
+        mkdir -p "$own"
+        for app in $apps; do
+            file=$own/vatayana-$app.desktop
+            if mine "$file"; then
+                sed -i '/^NoDisplay=/d' "$file"
+            else
+                rm -f "$file"
+                [ -e "$all/vatayana-$app.desktop" ] || ln -s "$ours/vatayana-$app.desktop" "$file"
+            fi
+        done ;;
+    off)
+        mkdir -p "$own"
+        for app in $apps; do
+            file=$own/vatayana-$app.desktop
+            if mine "$file"; then
+                leave_out "$file" > "$file.new"
+                mv "$file.new" "$file"
+            else
+                rm -f "$file"
+                # Others here keep theirs, so for this person it's only left out of the list.
+                [ ! -e "$all/vatayana-$app.desktop" ] || leave_out "$ours/vatayana-$app.desktop" "$sign" > "$file"
+            fi
+        done ;;
+    not-ticked)
+        for app in $apps; do
+            [ ! -L "$all/vatayana-$app.desktop" ] || rm "$all/vatayana-$app.desktop"
+        done
+        exit ;;
+    ticked)
+        mkdir -p "$all"
+        for app in $apps; do
+            [ -e "$all/vatayana-$app.desktop" ] || ln -srf "$ours/vatayana-$app.desktop" "$all/"
+        done
+        exit ;;
+    *) echo "Usage: $0 [on|off|not-ticked|ticked]" >&2; exit 2 ;;
+esac
+# So that it shows at once.
+if command -v kbuildsycoca6 >/dev/null; then kbuildsycoca6 >/dev/null 2>&1 || true; fi

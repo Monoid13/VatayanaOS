@@ -1,19 +1,27 @@
 #!/usr/bin/python3
-"""Network: what you're connected to, and what's wrong when the internet isn't working."""
+"""Network: what you're connected to, and what's wrong when the internet isn't working.
+
+  vatayana-network              open the app
+  vatayana-network firewall     open its page about the firewall
+"""
 import os
+import re
 import socket
 import ssl
+import struct
 import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
-from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QGridLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import QEvent, QPoint, QSocketNotifier, Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtGui import QIcon, QPainter
+from PyQt6.QtWidgets import QApplication, QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, replace_page, row, start, words  # noqa: E402
+from vatayana_ui import _, Button, Facts, Sign, Status, action, heading, much, page, quiet, replace_page, row, show, start, words  # noqa: E402
+from vatayana_world import colours  # noqa: E402
 
 SIGN_IN = "http://connectivity-check.ubuntu.com/"       # not https: a café's network couldn't put its sign-in page in its place
 
@@ -50,6 +58,46 @@ def connections():
     return found
 
 
+def about_wifi(device):
+    """How strong the Wi-Fi is, and what kind: (signal in percent, what people can read), or nothing."""
+    for line in ask("nmcli", "-t", "-e", "no", "-f", "IN-USE,SIGNAL,FREQ,RATE,SECURITY", "device", "wifi", "list", "ifname", device, "--rescan", "no").splitlines():
+        used, signal, wave, rate, *safe = line.split(":")
+        if used == "*" and signal.isdigit():
+            band = int(wave.split()[0]) if wave.split() and wave.split()[0].isdigit() else 0
+            band = "6 GHz" if band >= 5925 else "5 GHz" if band >= 4900 else "2.4 GHz" if band else ""
+            return int(signal), " · ".join(x for x in (signal + " %", band, rate, "".join(safe) or _("not protected")) if x)
+    return None
+
+
+def moved(device):
+    """How much came and went through it since the computer started."""
+    try:
+        return [int(Path(f"/sys/class/net/{device}/statistics/{way}_bytes").read_text()) for way in ("rx", "tx")]
+    except (OSError, ValueError):
+        return None
+
+
+def message_kinds(data):
+    """The kinds of news in what the system sent: 16 and 17 a link, 20 and 21 an address, 24 and 25 a way."""
+    kinds = set()
+    while len(data) >= 16:
+        length, kind = struct.unpack("=IH", data[:6])
+        kinds.add(kind)
+        data = data[max(16, (length + 3) & ~3):]
+    return kinds
+
+
+def silent(router, device):
+    """Does nobody say that they have the router's address?"""
+    return re.search("FAILED|INCOMPLETE", ask("ip", "neigh", "show", router, "dev", device)) is not None
+
+
+def private_ways():
+    """The VPNs that are on."""
+    return [line.partition(":")[2] for line in ask("nmcli", "-t", "-e", "no", "-f", "TYPE,NAME", "connection", "show", "--active").splitlines()
+            if line.partition(":")[0] in ("vpn", "wireguard")]
+
+
 def answers(address, name):
     """Who answers for that website: "real", "other" or nobody? A café's sign-in page can answer too, but not with the website's certificate."""
     try:
@@ -61,21 +109,24 @@ def answers(address, name):
         return ""
 
 
-def diagnose():
+def diagnose(tell=lambda *_: None):
     """(works, what's going on, what to do). Checks from the computer outwards, and stops at the first problem.
-    "sign-in" instead of yes or no: the network has a page to sign in on."""
+    "sign-in" instead of yes or no: the network has a page to sign in on. tell(step, is it all right) says how far it is."""
     if ask("nmcli", "networking") == "disabled":
         return False, "Networking is switched off.", "Press Restart the connection."
     if ask("nmcli", "radio", "wifi") == "disabled" and not connections():
         return False, "Wi-Fi is switched off, or the computer is in flight mode.", \
-            "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
+            "Press Switch Wi-Fi on. If it stays off, look for a key or a switch for it on the laptop."
     active = connections()
     if not active and not opens_a_site():       # it may be connected in a way that isn't listed, such as over Bluetooth
         return False, "You're not connected to any network.", \
             "Choose your Wi-Fi from the network icon on the taskbar, or check that the cable is plugged in at both ends."
     if not any(facts["address"] for _, _, facts in active) and not opens_a_site():       # or without an old-style address
+        tell(0, True)
+        tell(1, False)
         return False, "You're connected, but the router hasn't given this computer an address.", \
             "Restart the connection. If that doesn't help, switch the router off for 30 seconds and on again."
+    tell(0, True)
     connectivity = ask("nmcli", "networking", "connectivity", "check")
     portal = connectivity == "portal"
     site = "" if portal else opens_a_site()
@@ -90,8 +141,25 @@ def diagnose():
     if site:
         return True, "Your internet is working.", "If one website doesn't open, the problem is probably that website."
     if answers("1.1.1.1", "1.1.1.1") == "real" or answers("8.8.8.8", "8.8.8.8") == "real":
+        tell(1, True)
+        tell(2, True)
+        tell(3, False)
         return False, "The internet works, but looking up website names doesn't.", \
             "Restart the connection. If it keeps happening, restart the router."
+    # A router needn't answer to a ping, but the network's own question for its address has to be answered.
+    routers = [(device, facts["router"]) for _, device, facts in active if facts.get("router")]
+    for _device, router in routers:
+        ask("ping", "-n", "-c", "2", "-i", "0.3", "-W", "2", router)
+    lost = [silent(router, device) for device, router in routers]
+    if lost and all(lost):
+        tell(1, False)
+        return False, "The router doesn't answer.", \
+            "Go closer to it if you use Wi-Fi. Otherwise switch it off for 30 seconds and on again."
+    tell(1, True)
+    tell(2, False)
+    if private_ways():
+        return False, "A VPN is switched on, and nothing comes through it.", \
+            "Switch the VPN off from the network icon on the taskbar, then press Check again."
     return False, "This computer reaches your network, but the network can't reach the internet.", \
         "Switch the router off for 30 seconds and on again. If other devices have the same problem, it may be your internet company."
 
@@ -124,20 +192,72 @@ def opens_a_site():
 
 class Job(QThread):
     done = pyqtSignal(object)
+    step = pyqtSignal(int, object)
 
     def __init__(self, work):
         super().__init__()
         self.work = work
 
     def run(self):
-        self.done.emit(self.work())
+        self.done.emit(self.work(self.step.emit))
 
 
-def restart():
+class Steps(QWidget):
+    """The way from this computer to a website, and how far it works."""
+
+    def __init__(self):
+        super().__init__()
+        line, self.marks = QHBoxLayout(self), []
+        line.setContentsMargins(0, 6, 0, 4)
+        line.setSpacing(0)
+        for name in (_("Wi-Fi or cable"), _("Router"), _("Internet"), _("Website names")):
+            mark, text, cell = Sign(size=28), quiet(words(name)), QVBoxLayout()
+            text.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+            cell.setSpacing(4)
+            cell.addWidget(mark, 0, Qt.AlignmentFlag.AlignHCenter)
+            cell.addWidget(text)
+            cell.addStretch()
+            line.addLayout(cell, 1)
+            self.marks.append((mark, name))
+        self.begin()
+
+    def begin(self):
+        self.how = [None] * 4
+        self.draw()
+
+    def tell(self, step, good):
+        self.how[step] = good
+        self.draw()
+
+    def draw(self):
+        for (mark, name), good in zip(self.marks, self.how):
+            mark.show_state({True: "good", False: "bad", None: ""}[good])
+            mark.setAccessibleName(name + ": " + {True: _("works"), False: _("doesn't work"), None: _("not checked")}[good])
+        self.update()
+
+    def paintEvent(self, _event):
+        # The way itself, between one sign and the next: as far as it works, it's green.
+        p, c, places = QPainter(self), colours(), [mark.mapTo(self, QPoint(0, mark.height() // 2)) for mark, _name in self.marks]
+        for here, there, good in zip(places, places[1:], self.how[1:]):
+            left, right = here.x() + 34, there.x() - 6
+            if good:
+                p.fillRect(left, here.y() - 1, right - left, 3, c.good)
+            else:
+                for x in range(left, right - 3, 9):
+                    p.fillRect(x, here.y() - 1, 4, 2, c.edge)
+
+
+def restart(tell=lambda *_: None):
     ask("nmcli", "networking", "off")
     ask("nmcli", "networking", "on")
     ask("nm-online", "-q", "-t", "20", wait=25)
-    return diagnose()
+    return diagnose(tell)
+
+
+def wifi_on(tell=lambda *_: None):
+    ask("nmcli", "radio", "wifi", "on")
+    ask("nm-online", "-q", "-t", "20", wait=25)
+    return diagnose(tell)
 
 
 class Network(QWidget):
@@ -146,57 +266,166 @@ class Network(QWidget):
         self.setWindowTitle(_("Network"))
         self.resize(680, 620)
         self.answer, self.advice = heading("Checking your connection…", 13), words("")
-        self.check, self.fix = QPushButton(_("Check again")), QPushButton(_("Restart the connection"))
+        self.check, self.fix = Button(_("Check again")), Button(_("Restart the connection"))
         self.check.clicked.connect(lambda: self.begin(diagnose, "Checking your connection…"))
         self.fix.clicked.connect(lambda: self.begin(restart, "Restarting the connection…"))
-        self.sign_in = QPushButton(_("Open the sign-in page"))
+        self.sign_in = Button(_("Open the sign-in page"), main=True)
         self.sign_in.clicked.connect(lambda: start("xdg-open", SIGN_IN))
         self.sign_in.hide()
+        self.wifi = Button(_("Switch Wi-Fi on"), main=True)
+        self.wifi.clicked.connect(lambda: self.begin(wifi_on, "Switching Wi-Fi on…"))
+        self.wifi.hide()
+        self.steps, self.found, self.changed, self.other = Steps(), [], False, None
         self.details = QStackedWidget()
+        self.share = action("vatayana-network", "Share this Wi-Fi", "Its password, and a code for a phone's camera.", "Show", self.show_share)
+        self.measure = action("vatayana-network", "Measure the connection", "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are.",
+                              "Open", self.show_measure)
+        self.copy = Button(_("Copy these details"))
+        self.copy.clicked.connect(self.copy_details)
+        self.now = Status(self.answer, self.advice, self.steps, row(self.wifi, self.sign_in, self.fix, self.check))
+        self.pages = QStackedWidget()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
-        whole.addWidget(page(
-            heading("Network"), self.answer, self.advice, row(self.sign_in, self.check, self.fix),
-            heading("Your connection", 13), self.details,
-            action("network-wireless", "Choose a Wi-Fi network", "The same list as behind the network icon on the taskbar.", "Choose",
+        whole.addWidget(self.pages)
+        self.pages.addWidget(page(
+            heading("Network"), self.now,
+            heading("Your connection", 13), self.details, row(self.copy), self.measure, self.share,
+            action("vatayana-network", "Choose a Wi-Fi network", "The same list as behind the network icon on the taskbar.", "Choose",
                    lambda: start("plasmawindowed", "org.kde.plasma.networkmanagement")),
-            action("vatayana-network", "Saved networks", "Change a password, forget a network, or add a VPN.", "Open",
+            action("vatayana-options", "Saved networks", "Change a password, forget a network, or add a VPN.", "Open",
                    lambda: start("systemsettings", "kcm_networkmanagement")),
-            action("security-high", "Firewall", "Choose what other computers can reach.", "Open",
-                   lambda: start("systemsettings", "kcm_firewall"))))
+            action("security-high", "Firewall", "Whether this is your own network, what can reach this computer here, and what was kept out.", "Open",
+                   self.show_firewall)))
         self.begin(diagnose, "Checking your connection…")
+        self.watch()
+
+    def watch(self):
+        """The system says when a cable is plugged in or the Wi-Fi changes. Then it's checked again, but only while somebody looks."""
+        try:
+            self.news = socket.socket(socket.AF_NETLINK, socket.SOCK_RAW | socket.SOCK_NONBLOCK | socket.SOCK_CLOEXEC, socket.NETLINK_ROUTE)
+            self.news.bind((0, 0x1 | 0x10 | 0x40))      # links, addresses and ways, all old-style
+        except OSError:
+            return
+        self.soon = QTimer(self, interval=2500, singleShot=True)
+        self.soon.timeout.connect(self.check_again)
+        ear = QSocketNotifier(self.news.fileno(), QSocketNotifier.Type.Read, self)
+
+        def heard():
+            try:
+                while True:
+                    kinds = message_kinds(self.news.recv(65536))
+                    if kinds - {16}:                    # a link also says how busy it is
+                        self.changed = True
+            except OSError:
+                pass
+            if self.changed and not self.soon.isActive():
+                self.soon.start()
+        ear.activated.connect(heard)
+
+    def check_again(self):
+        whole = self.window().windowHandle()
+        if self.changed and self.check.isEnabled() and not self.other and self.isVisible() and whole and whole.isExposed():
+            self.begin(diagnose, "Checking your connection…")
+
+    def event(self, event):
+        if event.type() == QEvent.Type.WindowActivate and self.changed:
+            self.soon.start()
+        return super().event(event)
+
+    def show_other(self, new):
+        self.other = new
+        self.pages.addWidget(new.page)
+        self.pages.setCurrentIndex(1)
+
+    def leave_other(self, *_args):
+        there, self.other = self.other.page, None
+        self.pages.removeWidget(there)
+        there.deleteLater()
+        self.check_again()
+
+    def show_measure(self, *_args):
+        from vatayana_measure import Measure        # only for those who look
+        self.show_other(Measure(self, self.found[0], self.leave_other))
+
+    def show_share(self, *_args):
+        from vatayana_measure import Share
+        self.show_other(Share(self, next(facts["name"] for kind, _device, facts in self.found if kind == "Wi-Fi"), self.leave_other))
+
+    def copy_details(self):
+        QApplication.clipboard().setText(self.answer.text() + "\n" + "\n".join(f"{name}: {value}" for name, value in self.lines))
+        self.copy.setText(_("Copied"))
+        QTimer.singleShot(2000, self, lambda: self.copy.setText(_("Copy these details")))
+
+    def show_firewall(self, *_args):
+        from vatayana_firewall import Firewall
+        there = Firewall(self.leave_other)
+        there.page = there
+        self.show_other(there)
 
     def begin(self, work, text):
         self.answer.setText(_(text))
-        self.advice.setText("")
+        self.fix.set_main(False)
+        self.advice.hide()
+        self.now.show_state("busy")
         self.check.setEnabled(False)
         self.fix.setEnabled(False)
         self.sign_in.hide()
-        self.job = Job(lambda: (work(), connections()))
+        self.wifi.hide()
+        self.changed = False
+        self.steps.begin()
+        self.job = Job(lambda tell: (work(tell), self.facts()))
+        self.job.step.connect(self.steps.tell)
         self.job.done.connect(self.show_result)
         self.job.start()
 
+    @staticmethod
+    def facts():
+        found = connections()
+        for kind, device, facts in found:
+            facts["wifi"], facts["moved"] = about_wifi(device) if kind == "Wi-Fi" else None, moved(device)
+            facts["costs"] = ask("nmcli", "-g", "GENERAL.METERED", "device", "show", device).startswith("yes")
+        if found and (vpns := private_ways()):
+            found[0][2]["vpn"] = ", ".join(vpns)
+        return found
+
     def show_result(self, result):
         (works, what, advice), found = result
-        self.answer.setText(("✓  " if works is True else "✕  ") + _(what))
+        self.found, self.lines = found, []
+        if works is True:
+            for step in range(4):
+                self.steps.tell(step, True)
+        elif works == "sign-in":
+            self.steps.tell(1, True)
+            self.steps.tell(2, False)
+        elif self.steps.how[0] is None:
+            self.steps.tell(0, False)
+        self.wifi.setVisible(what == "Wi-Fi is switched off, or the computer is in flight mode.")
+        self.measure.setVisible(bool(found))
+        self.share.setVisible(any(kind == "Wi-Fi" for kind, _device, _facts in found))
+        self.copy.setVisible(bool(found))
+        self.answer.setText(_(what))
         self.advice.setText(_(advice))
+        self.advice.setVisible(bool(advice))
+        self.now.show_state("good" if works is True else "warn" if works == "sign-in" else "bad")
+        self.fix.set_main(not works and self.wifi.isHidden())
         self.check.setEnabled(True)
         self.fix.setEnabled(True)
         self.sign_in.setVisible(works == "sign-in")
-        facts_box = QWidget()
-        table = QGridLayout(facts_box)
-        table.setContentsMargins(0, 0, 0, 0)
-        table.setHorizontalSpacing(24)
+        facts_box = Facts()
+        table = facts_box.table
         table.setColumnStretch(1, 1)
         line = 0
         for kind, device, facts in found:
-            for name, value in ((kind, facts["name"]), ("This computer's address", facts["address"]),
+            down = facts["moved"]
+            for name, value in ((kind, facts["name"]), ("Signal", facts["wifi"] and facts["wifi"][1]), ("This computer's address", facts["address"]),
                                 ("Router's address", facts["router"]), ("Name lookup (DNS)", ", ".join(facts["dns"])),
-                                ("Device", device)):
+                                ("VPN", facts.get("vpn")), ("Device", device),
+                                ("Data used", down and _("{down} received, {up} sent since the computer started").format(down=much(down[0]), up=much(down[1])))):
                 if value:
                     shown = words(value)
                     shown.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-                    table.addWidget(words(name), line, 0)
+                    self.lines.append((_(name), value))
+                    table.addWidget(quiet(words(name)), line, 0)
                     table.addWidget(shown, line, 1)
                     line += 1
         if not found:
@@ -210,7 +439,9 @@ if __name__ == "__main__":
     app.setDesktopFileName("vatayana-network")
     app.setWindowIcon(QIcon.fromTheme("vatayana-network"))
     window = Network()
-    window.show()
+    if sys.argv[1:] == ["firewall"]:
+        window.show_firewall()
+    show(window, "network")
     code = app.exec()
     window.job.wait()           # it may be switching the network on again
     sys.exit(code)

@@ -12,6 +12,9 @@ resource.setrlimit(resource.RLIMIT_AS, (3 * 2 ** 30, 3 * 2 ** 30))         # a h
 resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 
+MOST = 100_000                  # letters in a card: drawing one with a million would hold the window up for half a minute
+
+
 def tell(**what):
     print(json.dumps(what), flush=True)
 
@@ -23,13 +26,18 @@ except ImportError:
     sys.exit(1)
 tell(ready=True)
 for line in sys.stdin:
-    question = json.loads(line)
+    question, left_out = json.loads(line), False
     try:
-        for card in algebra.answers(question["text"], algebra.sums.Style(*question["style"])):
-            tell(card=card)
+        for card in algebra.answers(question["text"], algebra.sums.Style(*question["style"]), question.get("kept")):
+            if len(json.dumps(card)) > MOST:
+                left_out = True
+            else:
+                tell(card=card)
+        if left_out:
+            raise algebra.Problem("The result is too big")
         tell(done=True)
     except algebra.Problem as problem:
-        tell(problem=problem.what, facts=problem.facts, unfinished=problem.unfinished)
+        tell(problem=problem.what, facts=problem.facts, unfinished=problem.unfinished, meant=algebra.meant(question["text"], problem, algebra.sums.Style(*question["style"]), question.get("kept")))
     except (MemoryError, RecursionError):
         tell(problem="This is too long", facts={}, unfinished=False)
     except Exception as problem:            # SymPy has many kinds of its own; one odd question mustn't end this

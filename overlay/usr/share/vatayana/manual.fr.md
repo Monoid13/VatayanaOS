@@ -66,7 +66,7 @@ Vous pouvez avoir les deux sur un même ordinateur, et choisir à chaque démarr
 
 ## Où est-ce ?
 
-Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où est-ce ?** a la même liste avec des boutons, et la recherche du menu Démarrer connaît aussi les noms de Windows.
+Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où est-ce ?** a une liste plus longue avec des boutons et une recherche.
 
 | Dans Windows | Ici |
 |---|---|
@@ -92,7 +92,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 
 | Pour | Faites ceci |
 |---|---|
-| Signer un PDF | Faites un clic droit dessus et ouvrez-le avec **Firefox**. Appuyez sur **Ajouter une signature** en haut, dessinez ou tapez votre nom, placez-le où il faut, et enregistrez le fichier |
+| Signer un PDF | Double-cliquez dessus, il s'ouvre dans Firefox. Appuyez sur **Ajouter une signature** en haut, dessinez ou tapez votre nom, placez-le où il faut, et enregistrez le fichier |
 | Scanner une page | Allumez le scanner, ouvrez **Scanner**, appuyez sur **Numériser**, et enregistrez la page en PDF ou en image |
 | Utiliser un projecteur ou un deuxième écran | Branchez-le, appuyez sur Windows+P, et choisissez |
 | Connecter un casque Bluetooth | Gardez le bouton du casque enfoncé jusqu'à ce que son voyant clignote. Cliquez ensuite sur le signe Bluetooth de la barre des tâches, et ajoutez-le comme nouvel appareil |
@@ -108,9 +108,9 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 - **Placer des fenêtres côte à côte :** faites glisser une fenêtre vers le bord de l'écran, ou appuyez sur Windows+Gauche ou Windows+Droite. Le côté libre affiche alors vos autres fenêtres : cliquez sur l'une d'elles pour l'y placer.
 - **Trois doigts sur le pavé tactile :** glissez vers le haut pour voir toutes les fenêtres, et vers le bas pour revenir ou afficher le bureau.
 - **Plusieurs bureaux :** appuyez sur le bouton à côté de Démarrer, ou sur Windows+Tab, puis sur **+** en haut. Trois doigts vers la gauche ou la droite passent d'un bureau à l'autre, et ils sont toujours là après un redémarrage.
-- **Capturer l'écran :** appuyez sur Impr. écran et tracez un cadre. L'image est prête à coller, et aussi enregistrée dans **Images → Copies d'écran**. La même appli, **Outil Capture d'écran**, filme l'écran.
+- **Capturer l'écran :** appuyez sur Impr. écran et tracez un cadre. L'image est prête à coller, et aussi enregistrée dans **Images → Copies d'écran**. La même appli, **Outil Capture d'écran**, filme l'écran. Les enregistrements vont dans **Vidéos → Copies d'écran**, au format WebM. Si un programme comme PowerPoint veut du MP4, choisissez-le dans les réglages de l'Outil Capture d'écran, sous **Enregistrement de la vidéo**.
 - **Écrire une note rapide :** ouvrez **Éditeur de texte**.
-- **Calculer :** ouvrez **Calculatrice**, ou appuyez sur la touche calculatrice du clavier. Le bouton en haut à gauche mène au calcul scientifique, aux courbes, aux nombres pour programmeurs, aux dates, aux unités et aux devises. En mode **Standard**, chaque étape est calculée aussitôt, comme dans Windows : 2 + 3 × 4 donne 20. En mode **Scientifique**, la multiplication passe avant l'addition, et cela donne 14. **Algèbre** résout des équations et calcule dérivées, intégrales, matrices, statistiques, ensembles et plus encore, sans internet : passez sur un symbole pour voir un exemple. Les taux de change viennent de la Banque centrale européenne, et seulement quand vous ouvrez **Devise**.
+- **Calculer :** ouvrez **Calculatrice**, ou appuyez sur la touche calculatrice du clavier. Le bouton en haut à gauche mène au calcul scientifique, aux courbes, aux nombres pour programmeurs, aux dates, aux unités et aux devises. En mode **Standard**, chaque étape est calculée aussitôt, comme dans Windows : 2 + 3 × 4 donne 20. En mode **Scientifique**, la multiplication passe avant l'addition, et cela donne 14. **Graphique** trace des courbes, des équations, des aires et des points, avec des curseurs pour des lettres comme a et des tableaux dont une courbe suit les points. **Graphique 3D** trace des courbes dans l'espace et des surfaces : faites glisser pour les tourner, et choisissez **Détails** pour en savoir plus sur la ligne choisie. **Algèbre** résout des équations et calcule dérivées, intégrales, matrices, statistiques, ensembles et plus encore, sans internet : passez sur un symbole pour voir un exemple, et choisissez **Afficher les étapes** pour voir comment on arrive à une réponse. Avec `a := 5` ou `f(x) := x² + 1`, elle garde une valeur ou une fonction, et la flèche vers le haut rappelle les questions précédentes. Vous pouvez aussi demander avec des mots, comme « aire entre x² et x + 2 », ou coller du LaTeX. **Algèbre** connaît aussi les unités et les constantes, comme `60 mph in km/h`, les suites, les tests statistiques, les triangles et d'autres formes, les équations chimiques, les prêts et les dates : les touches sous **Plus** montrent comment faire. Les taux de change viennent de la Banque centrale européenne, et seulement quand vous ouvrez **Devise**.
 - **Écrire sans clavier :** ouvrez **Clavier à l'écran**. Il marche avec une souris ou un écran tactile, et il y a aussi un bouton pour lui sur les écrans de connexion et de verrouillage.
 - **Écrire en chinois, en japonais ou dans une autre langue :** voir **Langues**, plus bas.
 - **Changer l'apparence :** ouvrez **Bienvenue** et choisissez **Apparence**. Il y a trois dispositions, clair et sombre, et huit couleurs. Avec deux écrans ou plus, vous y trouvez aussi **Barre des tâches sur chaque écran**.
@@ -165,7 +165,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 | Windows+V | Ce que vous avez copié avant |
 | Impr. écran, ou Windows+Maj+S | Capture d'une partie de l'écran |
 | Windows+Maj+R | Filmer une partie de l'écran ; les mêmes touches arrêtent |
-| Windows+Maj+T | Copier le texte d'une image ou d'une vidéo |
+| Windows+Maj+T | Copier le texte d'une image ou d'une vidéo. Les tableaux restent des tableaux, et les codes QR sont lus aussi |
 | Windows+. | Émojis |
 | Windows+Espace | Langue de saisie suivante |
 | Windows+Ctrl+O | Clavier à l'écran |
@@ -176,11 +176,11 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 - **Fichiers** contient vos documents, images et téléchargements. Vos propres dossiers sont sous **Dossier Personnel**.
 - **Les clés USB** apparaissent à gauche quand vous les branchez. Appuyez sur le bouton d'éjection à côté du nom avant d'en retirer une. Même quand la copie est finie, la toute fin peut encore être en route.
 - **Les fichiers supprimés** vont dans la Corbeille. Cliquez avec le bouton droit sur un fichier qui s'y trouve pour le remettre à sa place.
-- **OneDrive :** ouvrez **OneDrive dans Fichiers** depuis le menu Démarrer et connectez-vous. Vous obtenez un dossier OneDrive que toutes les applis peuvent utiliser.
+- **OneDrive :** ouvrez **OneDrive dans Fichiers** depuis le menu Démarrer et connectez-vous. Vous obtenez un dossier OneDrive que toutes les applis peuvent utiliser. La même application indique si toutes vos modifications ont été envoyées et combien d'espace est utilisé.
 
 ### Vos fichiers de Windows
 
-- Si Windows est sur cet ordinateur, ou si vous avez branché son disque, ouvrez **Fichiers de Windows** depuis le menu Démarrer. Il copie les documents, images, musiques, vidéos, le bureau, les téléchargements et les marque-pages de la personne que vous choisissez. Le disque de Windows est seulement lu, et rien de ce que vous avez ici n'est remplacé. S'il y a déjà un autre fichier du même nom, les deux restent.
+- Si Windows est sur cet ordinateur, ou si vous avez branché son disque, ouvrez **Fichiers de Windows** depuis le menu Démarrer. Il copie les documents, images, musiques, vidéos, le bureau, les téléchargements et les marque-pages de la personne que vous choisissez. Le disque de Windows est seulement lu, et rien de ce que vous avez ici n'est remplacé. S'il y a déjà un autre fichier du même nom, les deux restent. Vous voyez ce que contient chaque dossier et sa taille, et vous cochez ce que vous voulez.
 - Les fichiers dont OneDrive s'occupe ne peuvent pas être ouverts d'ici. Récupérez-les avec **OneDrive dans Fichiers**.
 - Un disque verrouillé par BitLocker ou par le chiffrement de l'appareil ne peut pas être lu. Désactivez-le d'abord dans Windows, ou copiez-y vos fichiers sur une clé USB.
 - **Les marque-pages** arrivent sous forme de fichier dans Documents. Dans Firefox, appuyez sur Ctrl+Maj+O, puis sur **Importation et sauvegarde**, et **Importer des marque-pages au format HTML**. Les mots de passe ne sont pas copiés : connectez-vous au compte de votre navigateur, ou tapez-les à nouveau.
@@ -188,11 +188,11 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 ### Les autres ordinateurs de la maison
 
 - Le pare-feu permet de trouver les imprimantes du même réseau.
-- Les ordinateurs Windows n'apparaissent pas sous **Réseau** dans Fichiers : le pare-feu les tient à l'écart, à la maison comme sur un Wi-Fi public. Pour ouvrir un dossier partagé, appuyez sur Ctrl+L dans **Fichiers** et tapez `smb://` et l'adresse de l'autre ordinateur, comme `smb://192.168.1.20`. Dans Windows, `ipconfig` dans l'invite de commandes la montre comme adresse IPv4.
+- Les ordinateurs Windows apparaissent sous **Réseau** dans Fichiers dès que vous avez dit à Vatayana que ce réseau est le vôtre. Jusque-là, tout réseau est considéré comme public, et le pare-feu les tient à l'écart et ne leur dit pas le nom de cet ordinateur. Ouvrez **Réseau**, puis **Pare-feu**, et appuyez sur **C'est chez moi**. Vous y voyez aussi ce qui est resté dehors, et pouvez le laisser entrer chez vous. Pour ouvrir un dossier partagé, appuyez sur Ctrl+L dans **Fichiers** et tapez `smb://` et l'adresse de l'autre ordinateur, comme `smb://192.168.1.20`. Dans Windows, `ipconfig` dans l'invite de commandes la montre comme adresse IPv4.
 
 ## Obtenir des applis
 
-- **Boutique d'applications :** cherchez l'appli que vous voulez, puis appuyez sur Installer. Commencez ici. Spotify, Zoom, VLC et des milliers d'autres y sont.
+- **Boutique d'applications :** cherchez l'appli que vous voulez, puis appuyez sur Installer. Commencez ici. Spotify, Zoom, VLC et des milliers d'autres y sont. Elle affiche les applis de Flathub (Flatpak) et de Snap. Dans **Bienvenue → Applis**, vous pouvez n'en choisir qu'une source. Pour une seule fois, faites un clic droit sur l'icône de la boutique.
 - **Programmes Windows (.exe et .msi) :** double-cliquez sur le fichier. Beaucoup marchent, mais pas tous. Les jeux avec anti-triche, et les programmes qui ont besoin de leurs propres pilotes, ne marchent en général pas. S'il existe une version faite pour ce système, Vatayana la propose d'abord.
 - **Fichiers pour Linux :** un site web peut en proposer plusieurs. Regardez d'abord dans la boutique : les applis qui en viennent se mettent à jour toutes seules. S'il vous faut un fichier, prenez celui qui finit par **.deb**. Double-cliquez dessus, et la boutique l'installe. Un fichier qui finit par **.AppImage** ne s'installe pas : double-cliquez dessus, et l'appli s'ouvre. N'ouvrez que des fichiers de sites auxquels vous faites confiance.
 - **Supprimez une appli** dans la boutique, sous **Installé(s)**. Les programmes Windows se suppriment dans **Bienvenue → Applis**, à côté de **Programmes Windows**.
@@ -202,10 +202,10 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 Ouvrez **Bienvenue** et choisissez **Office** pour comparer les possibilités.
 
 - **LibreOffice** est déjà installé. Il ouvre et enregistre les fichiers Office, sans Internet.
-- **Word**, **Excel**, **PowerPoint** et **Outlook**, dans le menu Démarrer, ouvrent les versions web de Microsoft. Il vous faut Internet et un compte Microsoft.
+- **Word**, **Excel**, **PowerPoint** et **Outlook**, dans le menu Démarrer, ouvrent les versions web de Microsoft. Il vous faut Internet et un compte Microsoft. Ils n'apparaissent que si vous avez coché **Windows and Office** pendant l'installation. Pour les afficher ou les masquer plus tard, ouvrez **Bienvenue → Office**.
 - Cliquez sur une adresse e-mail et un nouveau message commence, dans Thunderbird s'il est installé. Pour utiliser Outlook ou Gmail, ouvrez **Liens e-mail** dans le menu Démarrer.
 - Si un programme se ferme tout seul, un message le dit. Si la mémoire était pleine, fermez les onglets et les programmes dont vous n'avez pas besoin avant de le rouvrir.
-- **Office sur cet ordinateur** installe l'Office de bureau complet dans un Windows caché. Il lui faut vos propres licences de Windows 11 Pro et de Microsoft 365, et un ordinateur assez puissant. Seul le compte d'un administrateur peut l'installer.
+- **Office sur cet ordinateur** installe l'Office de bureau complet dans un Windows caché. Il lui faut vos propres licences de Windows 11 Pro et de Microsoft 365, et un ordinateur assez puissant. Seul le compte d'un administrateur peut l'installer. Ensuite, vous pouvez aussi mettre dans le menu Démarrer d'autres programmes installés dans ce Windows, et choisir la mémoire qu'il reçoit.
 
 ## Se connecter
 
@@ -239,13 +239,13 @@ Votre téléphone et cet ordinateur peuvent travailler ensemble avec **KDE Conne
 
 1. Installez **KDE Connect** sur le téléphone, depuis Google Play ou l'App Store d'Apple.
 2. Connectez le téléphone au même Wi-Fi que cet ordinateur.
-3. Ici, ouvrez **Bienvenue** et appuyez sur **Connecter** à côté de **Connectez votre téléphone**. La première fois, votre mot de passe est demandé, pour laisser les téléphones passer le pare-feu.
+3. Ici, ouvrez **Bienvenue** et appuyez sur **Connecter** à côté de **Connectez votre téléphone**. La première fois, on vous demande si ce réseau est le vôtre, puis votre mot de passe, pour laisser les téléphones passer le pare-feu.
 4. Choisissez le téléphone dans la liste et demandez-lui de s'associer. Acceptez sur le téléphone si les deux affichent le même code.
 
 - **Avec Android :** voyez les notifications et les SMS ici et répondez-y, envoyez des fichiers dans les deux sens, partagez ce que vous copiez, utilisez le téléphone comme pavé tactile, et mettez la musique en pause quand il sonne.
 - **Avec un iPhone :** envoyez des fichiers, des photos et ce que vous copiez, et utilisez-le comme pavé tactile. Cela ne marche que tant que KDE Connect est ouvert sur l'iPhone. Apple ne le laisse pas transmettre les notifications ni les messages.
-- **Pas sur un Wi-Fi public,** comme dans un café ou un hôtel. Il sépare en général les appareils, et des inconnus pourraient y voir le nom de cet ordinateur. N'acceptez jamais un téléphone que vous ne connaissez pas.
-- **Si le téléphone n'apparaît pas,** vérifiez qu'il n'utilise pas les données mobiles, un VPN ou le Wi-Fi des invités.
+- **Seulement chez vous.** Sur tout autre réseau, le pare-feu tient les téléphones à l'écart, et le Wi-Fi des cafés, des hôtels et des universités sépare en général aussi les appareils. N'acceptez jamais un téléphone que vous ne connaissez pas.
+- **Si le téléphone n'apparaît pas,** vérifiez qu'il n'utilise pas les données mobiles, un VPN ou le Wi-Fi des invités. Dans **Réseau**, sous **Pare-feu**, ce réseau doit être défini comme domicile.
 
 ## Mises à jour
 
@@ -259,7 +259,7 @@ Elles attendent tant qu'un portable est sur batterie, ou que la connexion a un f
 
 Les autres correctifs du système vous attendent. Une fois par semaine, un message le dit s'il y en a. Appuyez dedans sur **Ouvrir Mises à jour**, puis sur **Mettre à jour**.
 
-Pour tout avoir tout de suite, ouvrez **Mises à jour** depuis le menu Démarrer et appuyez sur **Mettre à jour**. Si un redémarrage est demandé ensuite, enregistrez votre travail et redémarrez quand cela vous convient.
+Pour tout avoir tout de suite, ouvrez **Mises à jour** depuis le menu Démarrer et appuyez sur **Mettre à jour**. Si un redémarrage est demandé ensuite, enregistrez votre travail et redémarrez quand cela vous convient. L'**Historique des mises à jour**, plus bas, montre ce qui a été mis à jour et quand.
 
 Cette version de Vatayana reçoit des correctifs de sécurité jusqu'en **avril 2029**. Elle ne propose pas d'elle-même de passer à l'Ubuntu suivant, car cela pourrait la casser.
 
@@ -267,7 +267,7 @@ Cette version de Vatayana reçoit des correctifs de sécurité jusqu'en **avril 
 
 - **Points de restauration** contient des copies du *système*, auxquelles revenir si un changement se passe mal. Si le disque fait 100 Go ou plus et a beaucoup de place, Vatayana en enregistre une chaque semaine et garde les deux dernières. Si le disque se remplit, il les enlève. Créez-en une vous-même avant tout grand changement. Vos propres fichiers n'y sont pas.
 - **Vos propres fichiers** ont aussi besoin d'une sauvegarde. Branchez un disque externe de 64 Go ou plus, et Vatayana demande une fois s'il faut l'utiliser. Plus tard, ouvrez **Sauvegarde** depuis le menu Démarrer. Dès lors, vos fichiers sont copiés quand ce disque est branché, une fois par jour au plus. Les anciennes versions sont gardées, et le reste du contenu du disque n'est pas touché. Les fichiers cachés, OneDrive et les données propres aux applis ne sont pas copiés.
-- **Pour récupérer des fichiers,** ouvrez **Sauvegarde** avec le disque branché, et appuyez sur **Récupérer des fichiers**. Cela marche aussi sur un autre ordinateur avec Vatayana.
+- **Pour récupérer des fichiers,** ouvrez **Sauvegarde** avec le disque branché, et appuyez sur **Récupérer des fichiers**. Cela marche aussi sur un autre ordinateur avec Vatayana. Cherchez son nom, ou parcourez les dossiers d'un jour précédent. Choisissez une version, regardez-la, et appuyez sur **Rétablir**.
 - La sauvegarde elle-même n'est pas chiffrée. Gardez le disque en lieu sûr, et pas toujours branché.
 - Prenez vos applis dans la boutique. Méfiez-vous de tout le reste qui demande votre mot de passe.
 
@@ -286,7 +286,7 @@ Un ordinateur chiffré demande un **mot de passe du disque** à chaque démarrag
 
 | Problème | Essayez ceci |
 |---|---|
-| **Internet ne marche pas** | Ouvrez **Réseau**. Il dit ce qui ne va pas et comment le réparer. |
+| **Internet ne marche pas** | Ouvrez **Réseau**. Il dit ce qui ne va pas et comment le réparer. Pour savoir ce qui le ralentit, ouvrez-y **Mesurer la connexion**. **Partager ce Wi-Fi** montre son mot de passe et un code pour l'appareil photo d'un téléphone. |
 | **Une appli est bloquée** | Appuyez sur Ctrl+Maj+Échap, cliquez sur l'appli, puis sur **Fermer une application**. |
 | **Le bureau ou la barre des tâches a disparu** | Attendez une minute. Si rien ne revient, appuyez sur Ctrl+Alt+Suppr, déconnectez-vous et reconnectez-vous. S'il manque toujours quelque chose, appuyez sur Windows+R, ouvrez **Bienvenue dans Vatayana**, choisissez **Apparence** et cliquez sur votre disposition. Cela crée une nouvelle barre des tâches. |
 | **Tout est figé** | Attendez une minute. Maintenez ensuite le bouton d'alimentation pendant dix secondes, et rallumez. Ce que vous aviez enregistré est toujours là. |

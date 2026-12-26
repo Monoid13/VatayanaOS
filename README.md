@@ -1,10 +1,10 @@
 ![VatayanaOS. Vatayana (वातायन) is Sanskrit for "window"](overlay/etc/calamares/branding/vatayana/welcome.png)
 
-Ubuntu that looks and works like Windows. It's built on **Kubuntu 26.04 LTS**, with a golden, magical look of its own.
+**Looks and works like Windows. Free, private, and without adverts.** It's built on Ubuntu (Kubuntu 26.04 LTS), and made for ordinary PCs, also ones that Windows 11 refuses.
 
 ![The Vatayana desktop](docs/desktop.png)
 
-> **It has only been tested in virtual machines, not on a real computer.** Copy your important files somewhere else before installing.
+> **So far it has only been tested on pretend computers, not on a real one.** Copy your important files somewhere else before installing.
 
 ## Install
 
@@ -13,7 +13,7 @@ You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB d
 1. From the [latest release](https://github.com/Monoid13/VatayanaOS/releases/latest), download every **.part** file and the **join** file into one folder.
 2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`.
 3. Write the .iso file to the USB stick with [balenaEtcher](https://etcher.balena.io/).
-4. Start the computer from the stick, look around, then press **Install**.
+4. Start the computer from the stick, look around, then press **Install**. For Word, Excel and Outlook, tick **Windows and Office** on the way.
 
 To keep Windows too, first read [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together).
 
@@ -21,16 +21,17 @@ To keep Windows too, first read [Windows and Vatayana together](overlay/usr/shar
 
 ## What you get
 
-- **Works like Windows:** Start menu, taskbar, snapping, three layouts, and the same keys.
-- **A look of its own:** a sea that moves, a painted world on the taskbar, and a night version of it all for dark mode. Too much for your computer? Switch it off in **Settings > Appearance & Style > Graphics effects**.
-- **One place for settings:** updates, backup, languages, sign-in, encryption and network are all in Settings.
-- **Office:** Microsoft 365 on the web, LibreOffice, and OneDrive as a folder.
-- **Windows programs:** double-click an `.exe` or `.msi` file. Many work, not all.
-- **Tools:** snipping, screen recording, copying text from pictures, a full calculator, backups and restore points.
-- **Signing in:** password, PIN or fingerprint, and an encrypted disk if you want one.
-- **Languages:** five ready to use, over 130 more to add, with Chinese, Japanese and Korean typing.
-- **Apps:** thousands in the App Store.
-- **No games, adverts or pop-ups.**
+| | |
+|---|---|
+| **Feels like Windows** | Start menu, taskbar, snapping windows, and the keys you know. Three layouts to choose from |
+| **A look of its own** | A sea that moves, dark blue and gold by day, and a night version |
+| **Your documents** | LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 on the web is one click away |
+| **Windows programs** | Double-click an `.exe` or `.msi` file. Many work, not all |
+| **Safe from the start** | The firewall is on, and updates install by themselves. Password, PIN or fingerprint, and an encrypted disk if you want one |
+| **A way back** | Backups, restore points, and undoing an update |
+| **A calculator that can do maths** | Graphs, 3D, algebra with steps, statistics and units, all without the internet |
+| **Your language** | English, German, Spanish, French and Chinese, and over 130 more to add |
+| **More apps** | Thousands in the App Store |
 
 ![The Start menu](docs/start-menu.png)
 
@@ -38,43 +39,38 @@ To keep Windows too, first read [Windows and Vatayana together](overlay/usr/shar
 
 ## The apps
 
-Blue in light mode, golden in dark mode.
-
 ![The app icons with their names, in light and dark mode](docs/icons.png)
 
 | App | What it's for |
 |---|---|
-| **Firefox** | Web pages |
-| **Word, Excel, PowerPoint** | Microsoft 365 on the web: writing, tables, presentations |
-| **Outlook** | E-mail |
-| **LibreOffice Writer, Calc, Impress** (LO in the picture) | The same three jobs, free and without the internet |
-| **App Store** | Install and remove apps |
+| **Firefox** | Web pages and PDF files |
 | **Files** | Your folders and drives |
-| **Settings** | Everything you can change |
+| **Settings** | Everything you can change, in one place |
+| **App Store** | Install and remove apps |
+| **LibreOffice Writer, Calc, Impress** (LO in the picture) | Writing, tables, presentations |
+| **Word, Excel, PowerPoint, Outlook** | Microsoft 365 on the web. Only if you ticked **Windows and Office** |
 | **Photos, Videos, Music** | Look, watch, listen |
-| **Calculator, Clock** | Calculate; alarms and timers |
-| **Snipping Tool** | Take a picture of the screen |
-| **PDF Reader, Text Editor** | Read PDF files; write plain notes |
+| **Calculator, Clock** | From sums to university maths; alarms and timers |
+| **Snipping Tool** | Take a picture of the screen, or record it |
+| **Text Editor** | Write plain notes |
 | **Network** | Wi-Fi, and help when the internet doesn't work |
 | **Task Manager** | See what's running, and stop it |
 | **Terminal** | Type commands |
-| **Welcome** | Choose the look, and first steps |
-| **All windows** | The button beside Start: every open window at once |
+| **Welcome** | First steps, and choosing the look |
+| **Backup, Updates** | Copy your files to a drive; get the newest version |
 
 ## Good to know
 
-- **Microsoft 365** needs the internet and a Microsoft account. Microsoft makes no desktop Office for Linux.
-- **Office on this computer** runs the desktop version in a hidden Windows. It needs Windows 11 Pro and Office licences, 8 GB of memory and 60 GB of space.
-- **Only tried with stand-ins:** Windows on the same computer, OneDrive, Office on this computer, and fingerprint readers.
-- **The moving sea** hasn't been tried on a real graphics chip yet. It keeps still on battery.
-- **Privacy:** every five minutes the computer asks Ubuntu's server for an empty page, to notice Wi-Fi sign-in pages. To stop that:
+- **Microsoft 365** needs the internet and a Microsoft account. Microsoft makes no Office for Linux. With Windows 11 Pro and Office licences, 8 GB of memory and 60 GB of space, the desktop version can run in a hidden Windows.
+- **Too slow?** The sea keeps still on battery. To stop it for good, go to **Settings > Appearance & Style > Graphics effects**.
+- **Privacy:** nothing is sent to the makers of Vatayana. Every five minutes the computer asks Ubuntu's server for an empty page, to notice Wi-Fi sign-in pages. To stop that:
 
   ```bash
   printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-check.conf && sudo nmcli general reload conf
   ```
 
-- The firewall is on, and updates of Vatayana's own parts must carry this project's signature.
-- [TESTING.md](TESTING.md) lists what has and hasn't been tested. If you need a computer you can depend on, choose Zorin OS.
+- **Only tried with stand-ins:** Windows on the same computer, OneDrive, Office in a hidden Windows, and fingerprint readers.
+- **What has been tested, and what hasn't,** is in [TESTING.md](TESTING.md). If you need a computer you can depend on today, choose Zorin OS.
 
 ## Updates
 

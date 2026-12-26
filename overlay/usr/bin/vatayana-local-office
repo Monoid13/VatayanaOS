@@ -4,18 +4,22 @@
 Office only runs on Windows, so a real Windows runs hidden in the background (in
 a Docker container, which only office-box looks after), and WinApps shows Word,
 Excel and the rest as ordinary windows. This app checks the computer, prepares
-everything, and waits while Windows and Office install themselves.
+everything, and waits while Windows and Office install themselves. Afterwards, other
+programs in that Windows can be put on the Start menu too.
 
 Windows comes from a file the person downloads from Microsoft. The container
 could fetch one, but it falls back on unofficial copies if Microsoft's site fails.
 WinApps is downloaded rather than included because parts of it aren't free software.
 """
+import base64
 import contextlib
 import grp
+import hashlib
 import json
 import locale
 import os
 import pwd
+import re
 import secrets
 import shlex
 import shutil
@@ -23,16 +27,18 @@ import socket
 import string
 import subprocess
 import sys
+import tempfile
 import threading
+import time
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
-from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QApplication, QComboBox, QFileDialog, QHBoxLayout, QLineEdit, QMessageBox, QProgressBar,
-                             QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+from PyQt6.QtCore import QMimeData, QSize, Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QIcon, QImage, QPixmap
+from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, setting, start, words  # noqa: E402
+from vatayana_ui import (_, Bar, Button, Check, Choice, Line, Status, action, heading, meanwhile, only_one, page, replace_page, row,  # noqa: E402
+                         setting, show, start, words)
 
 # Exact version, so what runs is what was looked at. Git refuses anything that doesn't match.
 WINAPPS = "a8daa9046bb41d5182cd6790df49e041d6c9fc63"
@@ -45,6 +51,9 @@ CONF, PASSWORD = CONFIG / "winapps.conf", CONFIG / "password"
 STARTED, READY = CONFIG / "vatayana-started", CONFIG / "vatayana-ready"
 DATA = HOME / ".local/share/vatayana-local-office"
 SOURCE, OEM, SHARED = DATA / "winapps", DATA / "oem", DATA / "shared"
+PROGRAMS = DATA / "programs"                            # the chosen ones: their pictures, and a list
+STARTS = HOME / ".local/share/winapps/apps"             # WinApps looks here for what isn't its own
+SIZE = Path("/var/lib/vatayana-office/size.json")       # how much Windows may use: written by office-box
 MENU = HOME / ".local/share/applications"
 HERE = Path("/usr/share/vatayana/local-office")
 STATUS = Path("/var/lib/vatayana-office/shared/status") # what Windows said last
@@ -123,6 +132,11 @@ def write(path, text, mode=0o600):
     path.unlink(missing_ok=True)
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode), "w") as f:
         f.write(text)
+
+
+def screen_password():
+    """For Windows' screen in the browser, which every account and every website could use without one. office-box makes the same."""
+    return hashlib.sha256(b"screen " + PASSWORD.read_bytes().strip()).hexdigest()[:24]
 
 
 def total_memory():
@@ -219,12 +233,120 @@ def report():
             parts += [f"== {log.name}", log.read_text(errors="replace")[-6000:]]
     text = "\n".join(parts) + "\n"
     if PASSWORD.exists() and PASSWORD.read_text().strip():
-        text = text.replace(PASSWORD.read_text().strip(), "(password)")
+        text = text.replace(PASSWORD.read_text().strip(), "(password)").replace(screen_password(), "(password)")
     text = text.replace(str(HOME), "(home)")
     desktop = Path(run("xdg-user-dir", "DESKTOP").stdout.strip() or HOME)
     file = (desktop if desktop.is_dir() else HOME) / "office-report.txt"
     file.write_text(text)
     return file
+
+
+def programs():
+    """The programs that are on the Start menu: {number: {name, path}}"""
+    try:
+        found = json.loads((PROGRAMS / "list.json").read_text())
+        return {number: {"name": str(one["name"]), "path": str(one["path"])} for number, one in found.items() if re.fullmatch("[0-9a-f]{12}", number)}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def understood(lines):
+    """What Windows found: {number: {name, path, picture}}. It isn't trusted, so only what looks like a program counts."""
+    found = {}
+    for line in lines[:500]:
+        try:
+            one = json.loads(line)
+            name, path, picture = (str(one[key]) for key in ("name", "path", "icon"))
+        except (ValueError, KeyError, TypeError):
+            continue
+        name = " ".join(re.sub(r'[^\w .+#&()\'-]', " ", name).split())[:60]
+        # A comma would end the program's name for FreeRDP.
+        if not name or not re.fullmatch(r'[A-Za-z]:\\[^",<>|?*/\x00-\x1f]{1,240}\.exe', path, re.I):
+            continue
+        if re.search(r"\\Microsoft Office\\", path, re.I) and re.search(r"(WINWORD|EXCEL|POWERPNT|OUTLOOK)\.EXE$", path, re.I) \
+                or re.search(r"uninstall|\bunins", name + path.rsplit("\\", 1)[1], re.I):
+            continue                            # these four are there already
+        image = QImage()
+        with contextlib.suppress(ValueError):
+            image.loadFromData(base64.b64decode(picture[:400_000], validate=True), "PNG")
+        found[hashlib.sha256(path.lower().encode()).hexdigest()[:12]] = {"name": name, "path": path, "picture": image}
+    return dict(sorted(found.items(), key=lambda item: item[1]["name"].casefold()))
+
+
+def put_on_menu(chosen):
+    """Makes the Start menu show these programs, {number: {name, path, picture}}, and no others from that Windows."""
+    if not chosen and not PROGRAMS.exists():
+        return
+    for number in programs().keys() - chosen.keys():
+        (MENU / f"vatayana-windows-{number}.desktop").unlink(missing_ok=True)
+        (PROGRAMS / f"{number}.png").unlink(missing_ok=True)
+        shutil.rmtree(STARTS / f"vatayana-{number}", ignore_errors=True)
+    for folder in (PROGRAMS, MENU):
+        folder.mkdir(parents=True, exist_ok=True)
+    write(PROGRAMS / "list.json", json.dumps({number: {"name": one["name"], "path": one["path"]} for number, one in chosen.items()}))
+    for number, one in chosen.items():
+        about, picture = STARTS / f"vatayana-{number}", PROGRAMS / f"{number}.png"
+        about.mkdir(parents=True, exist_ok=True)
+        (about / "info").write_text("".join(f"{key}={shlex.quote(value)}\n" for key, value in
+                                            (("NAME", one["name"]), ("FULL_NAME", one["name"]), ("WIN_EXECUTABLE", one["path"]))))
+        if one.get("picture") and not one["picture"].isNull():
+            one["picture"].save(str(picture), "PNG")
+        icon = picture if picture.exists() else "vatayana-windows"
+        (MENU / f"vatayana-windows-{number}.desktop").write_text(
+            f"[Desktop Entry]\nType=Application\nName={one['name']}\nComment=" + _("A program in the Windows that runs Office") + "\n"
+            f"Exec=vatayana-office program {number} %f\nIcon={icon}\nCategories=Utility;\nStartupWMClass={one['name']}\n")
+    run("update-desktop-database", MENU)
+
+
+class Search(QThread):
+    """Asks Windows which programs it has. It has to be started for that."""
+    stage = pyqtSignal(str, str)
+    found = pyqtSignal(dict)
+    trouble = pyqtSignal(str)
+
+    def __init__(self):
+        super().__init__()
+        self.stop = threading.Event()
+
+    def run(self):
+        try:
+            if not answers():
+                self.stage.emit("Starting Windows", "This takes a minute or so, and asks for your password.")
+                must("start")
+            self.stage.emit("Looking for programs", "Windows shows what's in its own Start menu.")
+            with tempfile.TemporaryDirectory(dir=DATA) as room:
+                lines = self.ask(Path(room))
+            if lines is not None:
+                self.found.emit(understood(lines))
+        except Trouble as problem:
+            self.trouble.emit(str(problem))
+        except (OSError, subprocess.SubprocessError) as problem:
+            self.trouble.emit(_("Something unexpected went wrong.") + f"\n\n{problem}")
+
+    def ask(self, room):
+        """Windows sees only this empty room. Until it has started, it doesn't let anyone in: then it's asked again."""
+        for name in ("find.bat", "find.ps1"):
+            (room / name).write_bytes((HERE / name).read_text().replace("\n", "\r\n").encode())
+        end = time.monotonic() + 300
+        while time.monotonic() < end:
+            # The password isn't in the command: every program could read it there.
+            asking = subprocess.Popen(
+                ["xfreerdp3", "/cert:tofu", "/u:vatayana", "/v:127.0.0.1:3389", f"/drive:vatayana,{room}",
+                 r"/app:program:C:\Windows\System32\cmd.exe,cmd:/C \\tsclient\vatayana\find.bat"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                env={**os.environ, "FREERDP_ASKPASS": "cat " + shlex.quote(str(PASSWORD))})
+            try:
+                while asking.poll() is None and not (room / "found").exists() and time.monotonic() < end:
+                    if self.stop.wait(1):
+                        return None
+            finally:
+                asking.terminate()
+                asking.wait()
+            with contextlib.suppress(OSError), open(os.open(room / "found", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
+                return file.read(100_000_000).decode("utf-8-sig", errors="replace").splitlines()
+            if self.stop.wait(5):
+                return None
+        raise Trouble(_("Windows didn't answer. Open Windows here to see what it's doing, then try again."))
 
 
 class Setup(QThread):
@@ -240,6 +362,18 @@ class Setup(QThread):
         self.here = False                       # True when the person says that Office is there
 
     def run(self):
+        # The computer mustn't fall asleep in the middle. It ends with this program, however that ends.
+        try:
+            awake = subprocess.Popen(["systemd-inhibit", "--what=sleep:idle", "--who=Vatayana", "--why=Installing Windows and Office", "cat"],
+                                     stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            awake = None
+        self.work()
+        if awake:
+            awake.stdin.close()
+            awake.wait()
+
+    def work(self):
         try:
             if not mine():                      # Vatayana 2.0 did without: then this is all that's missing
                 self.tools()
@@ -332,11 +466,12 @@ class Setup(QThread):
         must("finish")
         MENU.mkdir(parents=True, exist_ok=True)
         for app, name in APPS.items():
-            entry = Path(f"/usr/share/applications/vatayana-{app}.desktop").read_text()
+            entry = Path(f"/usr/share/vatayana/office/vatayana-{app}.desktop").read_text()
             lines = [x for x in entry.splitlines() if not x.startswith(("Exec=", "Comment=", "Comment[", "StartupWMClass=", "MimeType="))]
             lines += [f"Exec=vatayana-office {app} %f", "Comment=" + _("{app}, on this computer").format(app=name), f"StartupWMClass={name}"]
             if TYPES[app]:
                 lines.append(f"MimeType={TYPES[app]}")
+            (MENU / f"vatayana-{app}.desktop").unlink(missing_ok=True)      # office-apps may have made a link there
             (MENU / f"vatayana-{app}.desktop").write_text("\n".join(lines) + "\n")
         (MENU / "vatayana-windows.desktop").write_text(
             "[Desktop Entry]\nType=Application\nName=Windows\nComment=" + _("The Windows that runs Office") + "\n"
@@ -368,25 +503,25 @@ class Window(QWidget):
     def first_page(self):
         results = checks()
         good = all(result[1] for result in results)
-        self.iso = QLineEdit(placeholderText=_("The Windows file you downloaded (.iso)"))
+        self.iso = Line(placeholderText=_("The Windows file you downloaded (.iso)"))
         self.iso.setAccessibleName(_("Windows file"))
-        choose = QPushButton(_("Choose…"))
+        choose = Button(_("Choose…"))
         choose.clicked.connect(self.choose)
         line = QHBoxLayout()
         line.addWidget(self.iso, 1)
         line.addWidget(choose)
-        self.licence = QComboBox()
+        self.licence = Choice()
         self.licence.addItems([_(name) for name, _id in LICENCES])
         self.licence.setAccessibleName(_("Your Office licence"))
-        go = QPushButton(_("Install Office"))
-        go.setMinimumSize(150, 38)
+        go = Button(_("Install Office"), main=True)
+        go.setMinimumWidth(150)
         go.setEnabled(good)
         go.clicked.connect(self.install)
         return page(
             heading("Office on this computer"),
             words("Word, Excel, PowerPoint and Outlook, installed here and working without the internet. Office only runs on "
                   "Windows, so a real Windows runs hidden in the background, and the Office apps open as ordinary windows."),
-            *[action("security-high" if ok else "dialog-warning", name, fine if ok else fix, None, None)
+            *[action("vatayana-drivers", name, fine if ok else fix, None, None, state="good" if ok else "bad")
               for name, ok, fine, fix in results],
             heading("1. Get Windows from Microsoft", 13),
             words("On Microsoft's page, go to “Download Windows 11 Disk Image (ISO) for x64 devices”, then choose the file here."),
@@ -401,9 +536,24 @@ class Window(QWidget):
 
     @staticmethod
     def link(text, address):
-        button = QPushButton(_(text))
+        button = Button(_(text))
         button.clicked.connect(lambda: start("xdg-open", address))
         return button
+
+    def watch_it(self):
+        """The password doesn't go into the address: every program could read it there."""
+        data = QMimeData()
+        try:
+            data.setText(screen_password())
+        except OSError:
+            data = None
+        if data:
+            data.setData("x-kde-passwordManagerHint", b"secret")        # so the clipboard's history doesn't keep it
+            QApplication.clipboard().setMimeData(data)
+            QMessageBox.information(self, "Office", _(
+                "If the browser asks for a name and a password: the name is vatayana, and the password has been copied. "
+                "Press Ctrl+V to put it in. It keeps others on this computer, and websites, away from this Windows."))
+        start("xdg-open", WATCH)
 
     def choose(self):
         name = QFileDialog.getOpenFileName(self, _("Choose the Windows file"), str(HOME / "Downloads"), _("Disc images (*.iso)"))[0]
@@ -420,41 +570,57 @@ class Window(QWidget):
 
     def begin(self, iso=None, product=None, here=False):
         self.title, self.about = heading("Starting"), words("")
-        bar = QProgressBar()
+        bar = Bar()
         bar.setRange(0, 0)
-        self.watch = self.link("Watch Windows", WATCH)
+        self.watch = Button(_("Watch Windows"))
+        self.watch.clicked.connect(self.watch_it)
         self.watch.setEnabled(STARTED.exists())
-        self.fixed = QPushButton(_("Office is installed"))
+        self.fixed = Button(_("Office is installed"))
         self.fixed.hide()
         self.fixed.clicked.connect(self.office_is_there)
-        self.again = QPushButton(_("Try again"))
+        self.again = Button(_("Try again"), main=True)
         self.again.hide()
         self.again.clicked.connect(self.retry)
-        self.cancel = QPushButton(_("Cancel and remove"))
+        self.cancel = Button(_("Cancel and remove"))
         self.cancel.hide()
         self.cancel.clicked.connect(self.remove)
-        self.report = QPushButton(_("Save a report"))
+        self.report = Button(_("Save a report"))
         self.report.hide()
         self.report.clicked.connect(self.save_report)
         self.bar = bar
-        self.show_page(page(self.title, self.about, bar, row(self.watch, self.fixed), row(self.again, self.cancel, self.report),
+        self.now = Status(self.about, bar, row(self.again, self.watch, self.fixed, self.report, self.cancel), state="busy")
+        self.show_page(page(self.title, self.now,
                             words("You can close this window once Windows is installing. It carries on by itself as long as the "
-                                  "computer stays on. Open this again to see how it's going.")))
+                                  "computer stays on, and this window comes back when it's done. Open it again to see how it's going.")))
         self.job = Setup(iso, product)
         self.job.here = here
         self.job.stage.connect(self.show_stage)
         self.job.trouble.connect(self.show_trouble)
-        self.job.finished_well.connect(lambda: self.show_page(self.done_page()))
+        self.job.finished_well.connect(self.all_done)
         self.job.start()
 
+    def come_back(self):
+        """It was closed, and went on without a window. Now there's something to see."""
+        if not self.isVisible():
+            self.show()
+            self.activateWindow()
+
+    def all_done(self):
+        self.show_page(self.done_page())
+        self.come_back()
+
     def show_stage(self, title, about):
+        if title == "Finishing":                # this asks for the password
+            self.come_back()
         self.title.setText(_(title))
         self.about.setText(_(about))
         self.watch.setEnabled(STARTED.exists())
 
     def show_trouble(self, text):
+        self.come_back()
         self.title.setText(_("That didn't work"))
         self.about.setText(text)
+        self.now.show_state("bad")
         self.bar.hide()
         self.watch.setEnabled(STARTED.exists())
         self.fixed.setVisible(STARTED.exists() and mine())
@@ -492,19 +658,127 @@ class Window(QWidget):
     def done_page(self):
         return page(
             heading("Office is installed"),
-            words("The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you "
+            Status(words("The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you "
                   "first open an Office app. That takes a minute or so, and asks for your password. It then keeps running, and keeps "
                   "some of the memory, until you turn it off here or shut down the computer.\n\n"
-                  "To open a document in Word, right-click it in Files and choose Open With."),
-            action("vatayana-word", "Word", "Open it and sign in.", "Open", lambda: start("vatayana-office", "word")),
+                  "To open a document in Word, right-click it in Files and choose Open With."), state="good"),
+            action("vatayana-word", "Word", "Open it and sign in.", "Open", lambda: start("vatayana-office", "word"), main=True),
             action("vatayana-windows", "Windows", "The whole Windows desktop. Enter your Windows Pro licence here: "
                    "Settings, System, Activation.", "Open", lambda: start("vatayana-office", "windows")),
-            action("system-shutdown", "Turn Windows off", "Gives its memory back. Save your documents first. "
+            action("vatayana-more-apps", "Your Windows programs", "Put other programs that you've installed in that Windows on the Start menu.",
+                   "Choose", lambda: self.show_page(self.programs_page())),
+            action("vatayana-drivers", "Memory and processor", "How much of the computer Windows may use.", "Change", lambda: self.show_page(self.size_page())),
+            action("vatayana-power", "Turn Windows off", "Gives its memory back. Save your documents first. "
                    "It starts again when you open an Office app.", "Turn off", self.turn_off),
-            action("dialog-information", "Something wrong?", "Save a report for whoever helps you. It has no passwords or documents in it.",
+            action("hwinfo", "Something wrong?", "Save a report for whoever helps you. It has no passwords or documents in it.",
                    "Save", self.save_report),
-            action("edit-delete", "Remove Windows and Office", "Frees the space. The Office icons go back to the web versions.",
+            action("vatayana-remove", "Remove Windows and Office", "Frees the space. The Office icons go back to the web versions.",
                    "Remove", self.remove))
+
+    def back(self):
+        button = Button(_("Back"))
+        button.clicked.connect(lambda: self.show_page(self.done_page()))
+        return button
+
+    def programs_page(self):
+        look = Button(_("Look for programs"), main=True)
+        look.clicked.connect(self.search)
+        now = [one["name"] for one in programs().values()]
+        return page(
+            heading("Your Windows programs"),
+            words("First install the program in that Windows: open Windows, and use the program's own installer there, as on any Windows "
+                  "computer. Then look for it here, and it gets a place on the Start menu."),
+            words("Such a program sees Documents, Desktop, Downloads and OneDrive, as Office does. Games and heavy 3D programs don't run well."),
+            *([heading("On the Start menu now", 13), words("\n".join(now))] if now else []),
+            row(look, self.link_to(_("Open Windows"), "vatayana-office", "windows"), self.back()))
+
+    @staticmethod
+    def link_to(text, *command):
+        button = Button(text)
+        button.clicked.connect(lambda: start(*command))
+        return button
+
+    def search(self):
+        title, about, bar = heading("Starting"), words(""), Bar()
+        bar.setRange(0, 0)
+        cancel = Button(_("Cancel"))
+        self.show_page(page(title, Status(about, bar, row(cancel), state="busy")))
+        self.job = job = Search()
+        cancel.clicked.connect(lambda: (job.stop.set(), cancel.setEnabled(False)))
+        job.stage.connect(lambda name, text: (title.setText(_(name)), about.setText(_(text))))
+        job.found.connect(lambda found: self.show_page(self.found_page(found)))
+        job.trouble.connect(self.search_failed)
+        job.finished.connect(lambda: job.stop.is_set() and self.show_page(self.programs_page()))
+        job.start()
+
+    def search_failed(self, text):
+        QMessageBox.warning(self, "Office", text)
+        self.show_page(self.programs_page())
+
+    def found_page(self, found):
+        already = programs()
+        # One that's gone from Windows isn't in the list, so it leaves the Start menu too.
+        if not found:
+            return page(heading("Your Windows programs"), words("There are no other programs in that Windows yet. Install one there first."),
+                        row(self.link_to(_("Open Windows"), "vatayana-office", "windows"), self.back()))
+        boxes = {}
+        for number, one in found.items():
+            box = boxes[number] = Check(one["name"].replace("&", "&&"))
+            box.setIcon(QIcon.fromTheme("vatayana-windows") if one["picture"].isNull() else QIcon(QPixmap.fromImage(one["picture"])))
+            box.setIconSize(QSize(28, 28))
+            box.setToolTip(one["path"])
+            box.setChecked(number in already)
+        use = Button(_("Save"), main=True)
+        use.clicked.connect(lambda: self.use_programs({number: found[number] for number, box in boxes.items() if box.isChecked()}))
+        return page(heading("Your Windows programs"), words("Tick the ones you want on the Start menu."), *boxes.values(), row(use, self.back()))
+
+    def use_programs(self, chosen):
+        try:
+            put_on_menu(chosen)
+        except OSError as problem:
+            QMessageBox.warning(self, "Office", _("Something unexpected went wrong.") + f"\n\n{problem}")
+        self.show_page(self.programs_page())
+
+    def size_page(self):
+        try:
+            now = json.loads(SIZE.read_text())
+            now = {"memory": int(now["memory"]), "cores": int(now["cores"])}
+        except (OSError, ValueError, KeyError, TypeError):
+            now = {"memory": 0, "cores": 0}
+        # The same limits as in office-box, which has the last word.
+        most, cores = max(4, int(total_memory() / GB * .75)), max(2, os.cpu_count() or 2)
+        memory, processor = Choice(), Choice()
+        memory.addItem(_("Automatic: {much}").format(much=f"{max(4, min(8, round(total_memory() / GB / 2)))} GB"), 0)
+        for much in (4, 6, 8, 12, 16, 24, 32, 48, 64):
+            if much <= most:
+                memory.addItem(f"{much} GB", much)
+        processor.addItem(_("Automatic: {much}").format(much=max(2, min(8, cores // 2))), 0)
+        for much in (2, 4, 6, 8, 12, 16, 24, 32):
+            if much <= cores:
+                processor.addItem(str(much), much)
+        for box, name, key in ((memory, "Memory", "memory"), (processor, "Processor cores", "cores")):
+            box.setAccessibleName(_(name))
+            box.setMinimumWidth(190)
+            box.setCurrentIndex(max(0, box.findData(now[key])))
+        use = Button(_("Save"), main=True)
+        use.clicked.connect(lambda: self.use_size({"memory": memory.currentData(), "cores": processor.currentData()}))
+        return page(
+            heading("Memory and processor"),
+            words(_("This computer has {memory} GB of memory and {cores} processor cores. While Windows runs, the rest of the computer can't use "
+                    "the memory it has.").format(memory=round(total_memory() / GB), cores=cores)),
+            heading("Memory", 13), row(memory), heading("Processor cores", 13), row(processor),
+            words("Saving asks for your password. If Windows is running, it restarts, so save your documents first."), row(use, self.back()))
+
+    def use_size(self, wanted):
+        if answers() and QMessageBox.question(self, "Office", _("Windows restarts now. Have you saved your documents?")) != QMessageBox.StandardButton.Yes:
+            return
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        result = meanwhile(self, lambda: box("size", input=json.dumps(wanted)))
+        QApplication.restoreOverrideCursor()
+        if result.returncode == 0:
+            self.show_page(self.done_page())
+        elif result.returncode != 126:          # 126: they changed their mind
+            QMessageBox.warning(self, "Office", _("That couldn't be changed.") + "\n\n" + result.stderr.strip()[-600:])
 
     def turn_off(self):
         if QMessageBox.question(self, "Office", _("Have you saved your documents? Office will close.")) != QMessageBox.StandardButton.Yes:
@@ -528,6 +802,7 @@ class Window(QWidget):
                     return
                 QMessageBox.warning(self, "Office", _("Windows couldn't be removed.") + "\n\n" + result.stderr.strip()[-600:])
                 return
+        put_on_menu({})
         for app in (*APPS, "windows"):
             (MENU / f"vatayana-{app}.desktop").unlink(missing_ok=True)
         for file in (CONF, PASSWORD, STARTED, READY, HOME / ".config/freerdp/server/127.0.0.1_3389.pem"):
@@ -538,12 +813,16 @@ class Window(QWidget):
 
     def closeEvent(self, event):
         if self.job and self.job.isRunning():
-            if not STARTED.exists():
+            if isinstance(self.job, Setup) and not STARTED.exists():
                 QMessageBox.information(self, "Office", _("Please wait until Windows is installing. Then you can close this."))
                 event.ignore()
                 return
+            if isinstance(self.job, Setup) and not QApplication.isSavingSession():
+                event.accept()                  # the window goes, and the work goes on
+                return
             self.job.stop.set()
         event.accept()
+        QApplication.quit()
 
 
 if __name__ == "__main__":
@@ -551,9 +830,14 @@ if __name__ == "__main__":
     app.setApplicationName(_("Office on this computer"))
     app.setDesktopFileName("vatayana-local-office")
     app.setWindowIcon(QIcon.fromTheme("vatayana-word"))
+    if only_one(None, "local-office"):
+        sys.exit()
+    app.setQuitOnLastWindowClosed(False)        # see closeEvent
     window = Window()
-    window.show()
+    only_one(window, "local-office")
+    show(window, "local-office")
     code = app.exec()
     if window.job:
+        window.job.stop.set()
         window.job.wait()
     sys.exit(code)

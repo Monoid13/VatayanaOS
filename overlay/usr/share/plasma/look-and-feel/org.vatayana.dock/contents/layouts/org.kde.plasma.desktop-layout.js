@@ -3,7 +3,7 @@
 var pinnedToBar = [
     "applications:org.kde.dolphin.desktop", "applications:firefox_firefox.desktop",
     "applications:vatayana-word.desktop", "applications:org.kde.discover.desktop", "applications:systemsettings.desktop"
-];
+].filter(app => app !== "applications:vatayana-word.desktop" || applicationExists("vatayana-word.desktop"));      // see office-apps
 function addStart(panel) {
     var start = panel.addWidget("org.vatayana.start");
     start.currentConfigGroup = ["Shortcuts"];
@@ -42,8 +42,9 @@ var apps = dock.addWidget("org.kde.plasma.icontasks");
 apps.currentConfigGroup = ["General"];
 apps.writeConfig("launchers", pinnedToBar);
 apps.writeConfig("groupedTaskVisualization", 1);       // an app with several windows shows them all, to choose one
+dock.addWidget("org.vatayana.onename");                 // previews with only the window's own title
 
-// The desktop: the golden sea, and icons you can double-click.
+// The desktop: the sea under a golden sky, and icons you can double-click.
 var desktops = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktops.length; i++) {
     desktops[i].wallpaperPlugin = "org.vatayana.sea";       // moves, and keeps still on battery

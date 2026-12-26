@@ -66,7 +66,7 @@ Sie können beides auf einem Computer haben und bei jedem Start wählen.
 
 ## Wo finde ich was?
 
-Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde ich was?** hat dieselbe Liste mit Knöpfen, und auch die Suche im Startmenü kennt die Namen aus Windows.
+Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde ich was?** hat eine längere Liste mit Knöpfen und einer Suche.
 
 | In Windows | Hier |
 |---|---|
@@ -92,7 +92,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 | Um das zu tun | So geht's |
 |---|---|
-| Ein PDF unterschreiben | Klicken Sie mit der rechten Maustaste darauf und öffnen Sie es mit **Firefox**. Drücken Sie oben auf **Unterschrift hinzufügen**, zeichnen oder tippen Sie Ihren Namen, schieben Sie ihn an seinen Platz, und speichern Sie die Datei |
+| Ein PDF unterschreiben | Doppelklicken Sie darauf, dann öffnet es sich in Firefox. Drücken Sie oben auf **Unterschrift hinzufügen**, zeichnen oder tippen Sie Ihren Namen, schieben Sie ihn an seinen Platz, und speichern Sie die Datei |
 | Eine Seite scannen | Schalten Sie den Scanner ein, öffnen Sie **Scanner**, drücken Sie auf **Scannen**, und speichern Sie die Seite als PDF oder Bild |
 | Einen Beamer oder zweiten Bildschirm nutzen | Schließen Sie ihn an, drücken Sie Windows+P, und wählen Sie |
 | Bluetooth-Kopfhörer verbinden | Halten Sie die Taste der Kopfhörer gedrückt, bis ihr Licht blinkt. Klicken Sie dann auf das Bluetooth-Zeichen in der Taskleiste, und fügen Sie sie als neues Gerät hinzu |
@@ -108,9 +108,9 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - **Fenster nebeneinander andocken:** Ziehen Sie eines an den Bildschirmrand, oder drücken Sie Windows+Links oder Windows+Rechts. Auf der freien Seite erscheinen dann Ihre anderen Fenster: Klicken Sie eines an, um es dort zu platzieren.
 - **Drei Finger auf dem Touchpad:** Streichen Sie nach oben, um alle Fenster zu sehen, und nach unten, um zurückzugehen oder den Desktop anzuzeigen.
 - **Mehrere Desktops:** Drücken Sie den Knopf neben Start, oder Windows+Tab, und dann oben auf **+**. Mit drei Fingern nach links oder rechts wechseln Sie den Desktop. Nach einem Neustart sind sie noch da.
-- **Den Bildschirm fotografieren:** Drücken Sie Druck und ziehen Sie einen Rahmen. Das Bild kann gleich eingefügt werden und wird auch unter **Bilder → Bildschirmfotos** gespeichert. Dieselbe App, **Snipping Tool**, nimmt den Bildschirm als Video auf.
+- **Den Bildschirm fotografieren:** Drücken Sie Druck und ziehen Sie einen Rahmen. Das Bild kann gleich eingefügt werden und wird auch unter **Bilder → Bildschirmfotos** gespeichert. Dieselbe App, **Snipping Tool**, nimmt den Bildschirm als Video auf. Aufnahmen liegen als WebM unter **Videos → Bildschirmaufnahmen**. Braucht ein Programm wie PowerPoint MP4, wählen Sie es in den Einstellungen des Snipping Tools unter **Videos speichern**.
 - **Eine kurze Notiz schreiben:** Öffnen Sie **Texteditor**.
-- **Rechnen:** Öffnen Sie **Rechner**, oder drücken Sie die Rechner-Taste der Tastatur. Der Knopf oben links führt zu wissenschaftlichem Rechnen, Kurven, Programmierer-Zahlen, Datum, Einheiten und Währungen. In **Standard** wird jeder Schritt sofort ausgerechnet, wie in Windows: 2 + 3 × 4 ergibt 20. In **Wissenschaftlich** gilt Punkt vor Strich, und es ergibt 14. **Algebra** löst Gleichungen und rechnet mit Ableitungen, Integralen, Matrizen, Statistik, Mengen und mehr, ganz ohne Internet: Zeigen Sie auf ein Zeichen, um ein Beispiel zu sehen. Die Wechselkurse kommen von der Europäischen Zentralbank, und nur, wenn Sie **Währung** öffnen.
+- **Rechnen:** Öffnen Sie **Rechner**, oder drücken Sie die Rechner-Taste der Tastatur. Der Knopf oben links führt zu wissenschaftlichem Rechnen, Kurven, Programmierer-Zahlen, Datum, Einheiten und Währungen. In **Standard** wird jeder Schritt sofort ausgerechnet, wie in Windows: 2 + 3 × 4 ergibt 20. In **Wissenschaftlich** gilt Punkt vor Strich, und es ergibt 14. **Grafik** zeichnet Kurven, Gleichungen, Flächen und Punkte, mit Schiebereglern für Buchstaben wie a und Tabellen mit einer Kurve durch ihre Punkte. **3D-Grafik** zeichnet Kurven im Raum und Flächen: Ziehen Sie, um sie zu drehen, und wählen Sie **Einzelheiten**, um mehr über die gewählte Zeile zu sehen. **Algebra** löst Gleichungen und rechnet mit Ableitungen, Integralen, Matrizen, Statistik, Mengen und mehr, ganz ohne Internet: Zeigen Sie auf ein Zeichen, um ein Beispiel zu sehen, und wählen Sie **Rechenweg zeigen**, um zu sehen, wie eine Antwort zustande kommt. Mit `a := 5` oder `f(x) := x² + 1` merkt sie sich einen Wert oder eine Funktion, und die Pfeiltaste nach oben holt frühere Fragen zurück. Sie können auch in Worten fragen, zum Beispiel „Fläche zwischen x² und x + 2“, oder LaTeX einfügen. **Algebra** kennt auch Einheiten und Konstanten, zum Beispiel `60 mph in km/h`, Folgen, statistische Tests, Dreiecke und andere Formen, Reaktionsgleichungen, Kredite und Daten: Die Tasten unter **Mehr** zeigen, wie es geht. Die Wechselkurse kommen von der Europäischen Zentralbank, und nur, wenn Sie **Währung** öffnen.
 - **Ohne Tastatur schreiben:** Öffnen Sie **Bildschirmtastatur**. Sie funktioniert mit Maus oder Touchscreen. Auch auf dem Anmelde- und dem Sperrbildschirm gibt es einen Knopf dafür.
 - **Chinesisch, Japanisch oder eine andere Sprache schreiben:** siehe **Sprachen** weiter unten.
 - **Das Aussehen ändern:** Öffnen Sie **Willkommen** und wählen Sie **Aussehen**. Es gibt drei Anordnungen, Hell und Dunkel und acht Farben. Bei zwei oder mehr Bildschirmen hilft dort auch **Taskleiste auf jedem Bildschirm**.
@@ -165,7 +165,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 | Windows+V | Was Sie vorher kopiert haben |
 | Druck, oder Windows+Umschalt+S | Bild von einem Teil des Bildschirms |
 | Windows+Umschalt+R | Einen Teil des Bildschirms aufnehmen; dieselben Tasten beenden die Aufnahme |
-| Windows+Umschalt+T | Text aus einem Bild oder Video kopieren |
+| Windows+Umschalt+T | Text aus einem Bild oder Video kopieren. Tabellen bleiben Tabellen, und QR-Codes werden auch gelesen |
 | Windows+. | Emojis |
 | Windows+Leertaste | Nächste Sprache zum Schreiben |
 | Windows+Strg+O | Bildschirmtastatur |
@@ -176,11 +176,11 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - In **Dateien** sind Ihre Dokumente, Bilder und Downloads. Ihre eigenen Ordner stehen unter **Persönlicher Ordner**.
 - **USB-Sticks** erscheinen links, wenn Sie sie einstecken. Drücken Sie den Auswerfen-Knopf neben dem Namen, bevor Sie einen abziehen. Auch wenn das Kopieren fertig ist, kann der letzte Rest noch unterwegs sein.
 - **Gelöschte Dateien** kommen in den Papierkorb. Klicken Sie dort eine Datei mit der rechten Maustaste an, um sie zurückzulegen.
-- **OneDrive:** Öffnen Sie **OneDrive in Dateien** im Startmenü und melden Sie sich an. Sie bekommen einen OneDrive-Ordner, den jede App benutzen kann.
+- **OneDrive:** Öffnen Sie **OneDrive in Dateien** im Startmenü und melden Sie sich an. Sie bekommen einen OneDrive-Ordner, den jede App benutzen kann. Dieselbe App zeigt, ob alle Ihre Änderungen gesendet sind und wie viel Platz belegt ist.
 
 ### Ihre Dateien aus Windows
 
-- Ist Windows auf diesem Computer oder haben Sie seine Festplatte angesteckt, öffnen Sie **Dateien aus Windows** im Startmenü. Es kopiert Dokumente, Bilder, Musik, Videos, Desktop, Downloads und Lesezeichen der Person, die Sie wählen. Das Windows-Laufwerk wird nur gelesen, und nichts, was Sie hier haben, wird ersetzt. Gibt es schon eine andere Datei mit demselben Namen, bleiben beide.
+- Ist Windows auf diesem Computer oder haben Sie seine Festplatte angesteckt, öffnen Sie **Dateien aus Windows** im Startmenü. Es kopiert Dokumente, Bilder, Musik, Videos, Desktop, Downloads und Lesezeichen der Person, die Sie wählen. Das Windows-Laufwerk wird nur gelesen, und nichts, was Sie hier haben, wird ersetzt. Gibt es schon eine andere Datei mit demselben Namen, bleiben beide. Sie sehen, was in jedem Ordner ist und wie groß er ist, und haken an, was Sie möchten.
 - Dateien, um die sich OneDrive kümmert, lassen sich von hier aus nicht öffnen. Holen Sie sie mit **OneDrive in Dateien**.
 - Ein Laufwerk, das mit BitLocker oder der Geräteverschlüsselung gesperrt ist, kann nicht gelesen werden. Schalten Sie das zuerst in Windows aus, oder kopieren Sie Ihre Dateien dort auf ein USB-Laufwerk.
 - **Lesezeichen** kommen als Datei in „Dokumente“ an. Drücken Sie in Firefox Strg+Umschalt+O, dann **Importieren und Sichern** und **Lesezeichen von HTML importieren**. Passwörter werden nicht kopiert: Melden Sie sich beim Konto Ihres Browsers an, oder geben Sie sie neu ein.
@@ -188,11 +188,11 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 ### Andere Computer bei Ihnen zu Hause
 
 - Die Firewall lässt zu, dass Drucker im selben Netzwerk gefunden werden.
-- Windows-Computer erscheinen in „Dateien“ nicht unter **Netzwerk**: Die Firewall hält sie draußen, zu Hause genauso wie in öffentlichem WLAN. Um einen freigegebenen Ordner zu öffnen, drücken Sie in **Dateien** Strg+L und tippen Sie `smb://` und die Adresse des anderen Computers, etwa `smb://192.168.1.20`. In Windows zeigt `ipconfig` in der Eingabeaufforderung sie als IPv4-Adresse.
+- Windows-Computer erscheinen in „Dateien“ unter **Netzwerk**, sobald Sie Vatayana gesagt haben, dass das Ihr eigenes Netzwerk ist. Bis dahin gilt jedes Netzwerk als öffentlich, und die Firewall hält sie draußen und verrät ihnen den Namen dieses Computers nicht. Öffnen Sie **Netzwerk**, dann **Firewall**, und drücken Sie auf **Mein Zuhause**. Dort sehen Sie auch, was draußen blieb, und können es zu Hause hereinlassen. Um einen freigegebenen Ordner zu öffnen, drücken Sie in **Dateien** Strg+L und tippen Sie `smb://` und die Adresse des anderen Computers, etwa `smb://192.168.1.20`. In Windows zeigt `ipconfig` in der Eingabeaufforderung sie als IPv4-Adresse.
 
 ## Apps bekommen
 
-- **App Store:** Suchen Sie die App, die Sie möchten, und drücken Sie „Installieren“. Fangen Sie hier an. Spotify, Zoom, VLC und Tausende mehr sind dabei.
+- **App Store:** Suchen Sie die App, die Sie möchten, und drücken Sie „Installieren“. Fangen Sie hier an. Spotify, Zoom, VLC und Tausende mehr sind dabei. Er zeigt die Apps von Flathub (Flatpak) und Snap. Unter **Willkommen → Apps** können Sie nur eines davon wählen. Für ein einziges Mal geht das auch mit einem Rechtsklick auf das Symbol des App Stores.
 - **Windows-Programme (.exe und .msi):** Doppelklicken Sie auf die Datei. Viele funktionieren, aber nicht alle. Spiele mit Anti-Cheat und Programme, die eigene Treiber brauchen, meist nicht. Gibt es eine Fassung für dieses System, bietet Vatayana sie zuerst an.
 - **Dateien für Linux:** Eine Website bietet vielleicht mehrere an. Sehen Sie zuerst im App Store nach: Apps von dort aktualisieren sich selbst. Brauchen Sie eine Datei, nehmen Sie die, die auf **.deb** endet. Doppelklicken Sie darauf, und der App Store installiert sie. Eine Datei, die auf **.AppImage** endet, wird nicht installiert: Doppelklicken Sie darauf, und die App läuft. Öffnen Sie nur Dateien von Websites, denen Sie vertrauen.
 - **Eine App entfernen** Sie im App Store unter **Installiert**. Windows-Programme entfernen Sie unter **Willkommen → Apps** neben **Windows-Programme**.
@@ -202,10 +202,10 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 Öffnen Sie **Willkommen** und wählen Sie **Office**, um die Möglichkeiten zu vergleichen.
 
 - **LibreOffice** ist schon installiert. Es öffnet und speichert Office-Dateien, auch ohne Internet.
-- **Word**, **Excel**, **PowerPoint** und **Outlook** im Startmenü öffnen Microsofts eigene Web-Versionen. Sie brauchen das Internet und ein Microsoft-Konto.
+- **Word**, **Excel**, **PowerPoint** und **Outlook** im Startmenü öffnen Microsofts eigene Web-Versionen. Sie brauchen das Internet und ein Microsoft-Konto. Sie erscheinen nur, wenn Sie beim Installieren **Windows and Office** angekreuzt haben. Unter **Willkommen → Office** können Sie sie später ein- oder ausblenden.
 - Klicken Sie auf eine E-Mail-Adresse, und eine neue Nachricht beginnt, in Thunderbird, falls es installiert ist. Wenn Sie lieber Outlook oder Gmail nehmen, öffnen Sie **E-Mail-Links** im Startmenü.
 - Wenn sich ein Programm von selbst schließt, sagt das eine Meldung. War der Arbeitsspeicher voll, schließen Sie Tabs und Programme, die Sie nicht brauchen, bevor Sie es erneut öffnen.
-- **Office auf diesem Computer** richtet das vollständige Desktop-Office in einem versteckten Windows ein. Es braucht Ihre eigenen Lizenzen für Windows 11 Pro und Microsoft 365 und einen recht starken Computer. Nur das Konto eines Administrators kann es einrichten.
+- **Office auf diesem Computer** richtet das vollständige Desktop-Office in einem versteckten Windows ein. Es braucht Ihre eigenen Lizenzen für Windows 11 Pro und Microsoft 365 und einen recht starken Computer. Nur das Konto eines Administrators kann es einrichten. Danach können Sie auch andere Programme, die Sie in diesem Windows installiert haben, ins Startmenü aufnehmen und festlegen, wie viel Arbeitsspeicher es bekommt.
 
 ## Anmelden
 
@@ -239,13 +239,13 @@ Ihr Handy und dieser Computer können über **KDE Connect** zusammenarbeiten, ei
 
 1. Installieren Sie **KDE Connect** auf dem Handy, aus Google Play oder Apples App Store.
 2. Verbinden Sie das Handy mit demselben WLAN wie diesen Computer.
-3. Öffnen Sie hier **Willkommen**, und drücken Sie neben **Verbinden Sie Ihr Handy** auf **Verbinden**. Beim ersten Mal werden Sie nach Ihrem Passwort gefragt, damit Handys durch die Firewall kommen.
+3. Öffnen Sie hier **Willkommen**, und drücken Sie neben **Verbinden Sie Ihr Handy** auf **Verbinden**. Beim ersten Mal werden Sie gefragt, ob das Ihr eigenes Netzwerk ist, und nach Ihrem Passwort, damit Handys durch die Firewall kommen.
 4. Wählen Sie das Handy in der Liste, und bitten Sie es um die Kopplung. Nehmen Sie auf dem Handy an, wenn beide denselben Code zeigen.
 
 - **Mit Android:** Benachrichtigungen und SMS hier sehen und beantworten, Dateien in beide Richtungen senden, Kopiertes teilen, das Handy als Touchpad nutzen, und die Musik anhalten, wenn es klingelt.
 - **Mit einem iPhone:** Dateien, Fotos und Kopiertes senden, und es als Touchpad nutzen. Das geht nur, solange KDE Connect auf dem iPhone geöffnet ist. Benachrichtigungen und Nachrichten darf es bei Apple nicht weitergeben.
-- **Nicht in öffentlichem WLAN,** etwa im Café oder Hotel. Es trennt die Geräte meist voneinander, und Fremde könnten dort den Namen dieses Computers sehen. Nehmen Sie nie ein Handy an, das Sie nicht kennen.
-- **Wird das Handy nicht gefunden,** prüfen Sie, ob es mobile Daten, ein VPN oder das Gäste-WLAN nutzt.
+- **Nur zu Hause.** In jedem anderen Netzwerk hält die Firewall Handys draußen, und WLANs in Cafés, Hotels und Universitäten trennen die Geräte meist auch voneinander. Nehmen Sie nie ein Handy an, das Sie nicht kennen.
+- **Wird das Handy nicht gefunden,** prüfen Sie, ob es mobile Daten, ein VPN oder das Gäste-WLAN nutzt. In **Netzwerk** muss dieses Netzwerk unter **Firewall** als Zuhause eingestellt sein.
 
 ## Updates
 
@@ -259,7 +259,7 @@ Sie warten, solange ein Laptop im Akkubetrieb läuft oder das Datenvolumen der V
 
 Andere Korrekturen für das System warten auf Sie. Einmal in der Woche sagt das eine Nachricht, wenn es welche gibt. Drücken Sie darin auf **Updates öffnen** und dann auf **Jetzt aktualisieren**.
 
-Um alles sofort zu bekommen, öffnen Sie **Updates** im Startmenü und drücken Sie **Jetzt aktualisieren**. Werden Sie danach um einen Neustart gebeten, speichern Sie Ihre Arbeit und starten Sie neu, wann es Ihnen passt.
+Um alles sofort zu bekommen, öffnen Sie **Updates** im Startmenü und drücken Sie **Jetzt aktualisieren**. Werden Sie danach um einen Neustart gebeten, speichern Sie Ihre Arbeit und starten Sie neu, wann es Ihnen passt. Der **Updateverlauf** weiter unten zeigt, was wann aktualisiert wurde.
 
 Diese Version von Vatayana bekommt Sicherheitskorrekturen bis **April 2029**. Sie bietet den Umstieg auf das nächste Ubuntu nicht von selbst an, weil dabei etwas kaputtgehen könnte.
 
@@ -267,7 +267,7 @@ Diese Version von Vatayana bekommt Sicherheitskorrekturen bis **April 2029**. Si
 
 - **Wiederherstellungspunkte** sind Kopien des *Systems*, zu denen Sie zurückkehren können, wenn eine Änderung schiefgeht. Hat die Festplatte mindestens 100 GB und viel freien Platz, speichert Vatayana jede Woche einen und behält die letzten zwei. Wird die Festplatte voll, nimmt es sie wieder weg. Erstellen Sie vor jeder großen Änderung selbst einen. Ihre eigenen Dateien sind nicht dabei.
 - **Ihre eigenen Dateien** brauchen auch eine Sicherung. Stecken Sie ein externes Laufwerk mit mindestens 64 GB an, und Vatayana fragt einmal, ob es dafür benutzt werden soll. Später öffnen Sie **Sicherung** im Startmenü. Von da an werden Ihre Dateien kopiert, wenn dieses Laufwerk angesteckt ist, höchstens einmal am Tag. Ältere Fassungen werden aufgehoben, und was sonst auf dem Laufwerk ist, bleibt. Versteckte Dateien, OneDrive und die eigenen Daten der Apps werden nicht kopiert.
-- **Um Dateien zurückzubekommen,** öffnen Sie **Sicherung** bei angestecktem Laufwerk und drücken Sie **Dateien zurückholen**. Das geht auch auf einem anderen Computer mit Vatayana.
+- **Um Dateien zurückzubekommen,** öffnen Sie **Sicherung** bei angestecktem Laufwerk und drücken Sie **Dateien zurückholen**. Das geht auch auf einem anderen Computer mit Vatayana. Suchen Sie nach dem Namen, oder sehen Sie die Ordner eines früheren Tages durch. Wählen Sie eine Version, sehen Sie sie an, und drücken Sie **Zurückholen**.
 - Die Sicherung selbst ist nicht verschlüsselt. Bewahren Sie das Laufwerk an einem sicheren Ort auf, und lassen Sie es nicht immer angesteckt.
 - Holen Sie Apps aus dem App Store. Seien Sie bei allem anderen vorsichtig, das nach Ihrem Passwort fragt.
 
@@ -286,7 +286,7 @@ Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpass
 
 | Problem | Versuchen Sie das |
 |---|---|
-| **Das Internet geht nicht** | Öffnen Sie **Netzwerk**. Es sagt, was nicht stimmt und wie Sie es beheben. |
+| **Das Internet geht nicht** | Öffnen Sie **Netzwerk**. Es sagt, was nicht stimmt und wie Sie es beheben. Um herauszufinden, was es langsam macht, öffnen Sie dort **Verbindung messen**. **Dieses WLAN teilen** zeigt das Passwort und einen Code für die Handykamera. |
 | **Eine App hängt** | Drücken Sie Strg+Umschalt+Esc, klicken Sie auf die App und dann auf **Anwendung beenden**. |
 | **Desktop oder Taskleiste sind weg** | Warten Sie eine Minute. Kommen sie nicht wieder, drücken Sie Strg+Alt+Entf, melden Sie sich ab und wieder an. Fehlen sie immer noch, drücken Sie Windows+R, öffnen Sie **Willkommen bei Vatayana**, wählen Sie **Aussehen** und klicken Sie auf Ihre Anordnung. Das baut eine neue Taskleiste. |
 | **Alles ist eingefroren** | Warten Sie eine Minute. Halten Sie dann den Einschaltknopf zehn Sekunden lang gedrückt und starten Sie neu. Was Sie gespeichert hatten, ist noch da. |

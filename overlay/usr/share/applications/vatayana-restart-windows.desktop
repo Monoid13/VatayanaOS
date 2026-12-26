@@ -5,5 +5,5 @@ Comment=Start the Windows on this computer
 Exec=vatayana-restart-windows
 Icon=vatayana-windows
 Categories=System;
-Keywords=windows;dual boot;reboot;switch;
+Keywords=windows;dual boot;reboot;switch;boot;
 NoDisplay=true

@@ -337,9 +337,6 @@ msgstr "Pulsa Reiniciar la conexión."
 msgid "Wi-Fi is switched off, or the computer is in flight mode."
 msgstr "La wifi está desactivada o el equipo está en modo avión."
 
-msgid "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
-msgstr "Actívala desde el icono de red de la barra de tareas. Algunos portátiles también tienen una tecla para ello."
-
 msgid "You're not connected to any network."
 msgstr "No tienes conexión con ninguna red."
 
@@ -399,9 +396,6 @@ msgstr "Tu conexión"
 
 msgid "Firewall"
 msgstr "Cortafuegos"
-
-msgid "Choose what other computers can reach."
-msgstr "Elige a qué pueden acceder otros equipos."
 
 msgid "Not connected."
 msgstr "Sin conexión."
@@ -589,8 +583,8 @@ msgstr "Imágenes de disco (*.iso)"
 msgid "That isn't a Windows disc file. Download it from Microsoft's page, wait for it to finish, then choose it here."
 msgstr "Ese no es un disco de Windows. Descárgalo de la página de Microsoft, espera a que termine y elígelo aquí."
 
-msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on. Open this again to see how it's going."
-msgstr "Puedes cerrar esta ventana cuando Windows se esté instalando. Sigue solo mientras el equipo esté encendido. Vuelve a abrirla para ver cómo va."
+msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on, and this window comes back when it's done. Open it again to see how it's going."
+msgstr "Puedes cerrar esta ventana cuando Windows se esté instalando. Sigue solo mientras el equipo esté encendido, y esta ventana vuelve cuando termine. Vuelve a abrirla para ver cómo va."
 
 msgid "Have you saved your documents? Office will close."
 msgstr "¿Has guardado tus documentos? Office se cerrará."
@@ -814,9 +808,6 @@ msgstr "Atrás"
 msgid "Best matches"
 msgstr "Mejores resultados"
 
-msgid "Nothing found yet"
-msgstr "Aún no se ha encontrado nada"
-
 msgid "Power"
 msgstr "Inicio/apagado"
 
@@ -898,8 +889,8 @@ msgstr "Elige entre tres distribuciones, claro u oscuro, y tu propio color en la
 msgid "Your documents just open"
 msgstr "Tus documentos se abren sin más"
 
-msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away in the Start menu."
-msgstr "LibreOffice abre y guarda archivos de Word, Excel y PowerPoint. Microsoft 365 está a un clic en el menú Inicio."
+msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away, in Welcome."
+msgstr "LibreOffice abre y guarda archivos de Word, Excel y PowerPoint. Microsoft 365 está a un clic, en Bienvenida."
 
 msgid "Safe from the start"
 msgstr "Seguro desde el principio"
@@ -972,6 +963,9 @@ msgstr "Elige una distribución y colores, configura tus aplicaciones y protége
 
 msgid "Write documents with Microsoft Word on the web"
 msgstr "Escribe documentos con Microsoft Word en la web"
+
+msgid "If the browser asks for a name and a password: the name is vatayana, and the password has been copied. Press Ctrl+V to put it in. It keeps others on this computer, and websites, away from this Windows."
+msgstr "Si el navegador te pide un nombre y una contraseña: el nombre es vatayana y la contraseña se ha copiado. Pégala con Ctrl+V. Así, ni otras personas en este equipo ni los sitios web pueden usar este Windows."
 
 msgid "Watch Windows"
 msgstr "Ver Windows"
@@ -1549,9 +1543,6 @@ msgstr "Lo que conoces de Windows y dónde encontrarlo aquí."
 msgid "App Store"
 msgstr "Tienda de aplicaciones"
 
-msgid "The Start menu knows these names too: press the Windows key and type one."
-msgstr "El menú Inicio también conoce estos nombres: pulsa la tecla Windows y escribe uno."
-
 msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "Listo. En el próximo inicio, el menú volverá a preguntar cuál quieres."
 
@@ -1626,9 +1617,6 @@ msgstr "Escribe tu contraseña para añadir o quitar un idioma"
 
 msgid "Enter your password to install the tools that run Office on this computer"
 msgstr "Escribe tu contraseña para instalar las herramientas que ejecutan Office en este equipo"
-
-msgid "Enter your password to let your phone reach this computer"
-msgstr "Escribe tu contraseña para que tu móvil pueda conectarse a este equipo"
 
 msgid "Enter your password to start, stop or check the Windows that runs Office"
 msgstr "Introduce tu contraseña para iniciar, detener o comprobar el Windows que ejecuta Office"
@@ -1705,9 +1693,6 @@ msgstr "Conéctala y la próxima empezará sola."
 msgid "Back up now"
 msgstr "Copiar ahora"
 
-msgid "The backup has started."
-msgstr "La copia de seguridad ha empezado."
-
 msgid "More settings"
 msgstr "Más ajustes"
 
@@ -1716,9 +1701,6 @@ msgstr "Elige otras carpetas u otra unidad, o deja de hacerlas."
 
 msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
 msgstr "Tus archivos se copian a una unidad cada vez que la conectas, y se guardan las versiones anteriores. No se borra nada de lo que ya hay en la unidad."
-
-msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
-msgstr "Elige un archivo o una carpeta a la izquierda y un día a la derecha. Luego pulsa Restaurar: puedes devolverlo a su sitio o ponerlo en otro lugar."
 
 msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
 msgstr "No se pudo abrir la unidad. Desconéctala, vuelve a conectarla e inténtalo otra vez."
@@ -1761,9 +1743,6 @@ msgstr "Aceptar"
 
 msgid "Use it"
 msgstr "Usar"
-
-msgid "Vatayana is copying your files now. You can go on working."
-msgstr "Vatayana está copiando tus archivos. Puedes seguir trabajando."
 
 msgid "Plug in a drive"
 msgstr "Conecta una unidad"
@@ -2029,17 +2008,11 @@ msgstr "Conecta el disco con tus archivos de Windows."
 msgid "Nobody's files were found on this drive. You can look yourself in Files."
 msgstr "No se encontraron archivos de nadie en esta unidad. Puedes mirar tú en Archivos."
 
-msgid "That isn't enough room. Copy the most important folders yourself, in Files."
-msgstr "No hay espacio suficiente. Copia tú las carpetas más importantes, en Archivos."
-
 msgid "(from Windows)"
 msgstr "(de Windows)"
 
 msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
 msgstr "Windows ha bloqueado esta unidad, así que no se puede leer aquí. Inicia Windows y desactiva el cifrado del dispositivo o BitLocker, o copia allí tus archivos a una unidad USB."
-
-msgid "{count} files, {size} GB. There's room for {free} GB."
-msgstr "{count} archivos, {size} GB. Hay sitio para {free} GB."
 
 msgid "{count} files were copied. They're in the same folders as in Windows."
 msgstr "Se han copiado {count} archivos. Están en las mismas carpetas que en Windows."
@@ -2115,9 +2088,6 @@ msgstr "Un acceso directo de Windows"
 
 msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
 msgstr "Esto es solo un acceso directo. Aquello a lo que apunta se quedó en el equipo con Windows. Copia el archivo original o busca la aplicación en la tienda."
-
-msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
-msgstr "No se pudo cambiar el cortafuegos, así que los móviles no pueden conectarse a este equipo. Reinicia el equipo e inténtalo de nuevo."
 
 msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
 msgstr "Microsoft no ha dejado que este equipo entre en tu OneDrive. Algunas cuentas de trabajo o de centros educativos no lo permiten. Si no es el caso, inténtalo de nuevo."
@@ -2287,9 +2257,6 @@ msgstr "Menos"
 msgid "Plus"
 msgstr "Más"
 
-msgid "Plus or minus"
-msgstr "Cambiar el signo"
-
 msgid "Decimal point"
 msgstr "Separador decimal"
 
@@ -2419,9 +2386,6 @@ msgstr "Conversor"
 msgid "Result"
 msgstr "Resultado"
 
-msgid "Sum"
-msgstr "Cuenta"
-
 msgid "Size of the numbers"
 msgstr "Tamaño de los números"
 
@@ -2434,14 +2398,8 @@ msgstr "Gráfica"
 msgid "Show this curve"
 msgstr "Mostrar esta curva"
 
-msgid "Remove this function"
-msgstr "Quitar esta función"
-
 msgid "Angles"
 msgstr "Ángulos"
-
-msgid "Add a function"
-msgstr "Añadir una función"
 
 msgid "From"
 msgstr "De"
@@ -2466,9 +2424,6 @@ msgstr "Pegar"
 
 msgid "Steps so far"
 msgstr "Pasos hasta ahora"
-
-msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
-msgstr "Arrastra la gráfica para moverla y gira la rueda del ratón para acercar o alejar. Señala una curva para leer sus valores."
 
 msgid "Between two dates"
 msgstr "Entre dos fechas"
@@ -2502,9 +2457,6 @@ msgstr "Cuentas anteriores y la memoria"
 
 msgid "Angles in: {unit}"
 msgstr "Ángulos en: {unit}"
-
-msgid "Function {n}"
-msgstr "Función {n}"
 
 msgid "for example {sum}"
 msgstr "por ejemplo {sum}"
@@ -3481,12 +3433,6 @@ msgstr "Agua en movimiento en el escritorio"
 msgid "Also when running on battery"
 msgstr "También con la batería"
 
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "Sin chip gráfico, o sin animaciones, el agua siempre está quieta."
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "Animaciones: las ventanas y los menús se abren y cierran con suavidad"
-
 msgid "See-through taskbar and menus"
 msgstr "Barra de tareas y menús translúcidos"
 
@@ -3522,9 +3468,6 @@ msgstr "Esto tarda demasiado."
 
 msgid "The rest takes too long."
 msgstr "El resto tarda demasiado."
-
-msgid "All six curves are in use. Clear one of them first."
-msgstr "Las seis curvas están en uso. Borra una primero."
 
 msgid "Highest point nearby"
 msgstr "Punto más alto cercano"
@@ -4156,9 +4099,6 @@ msgstr "Desarrollar"
 msgid "Simplify"
 msgstr "Simplificar"
 
-msgid "Sets and logic"
-msgstr "Conjuntos y lógica"
-
 msgid "Set"
 msgstr "Conjunto"
 
@@ -4230,3 +4170,2742 @@ msgstr "altura"
 
 msgid "undefined"
 msgstr "no definido"
+
+msgid "Open Windows"
+msgstr "Abrir Windows"
+
+msgid "Set up Windows and Office"
+msgstr "Preparar Windows y Office"
+
+msgid "Only if you need the full Office or a Windows program. You choose your Windows file and your licence, and the rest goes on in the background for about an hour."
+msgstr "Solo si necesitas el Office completo o un programa de Windows. Eliges tu archivo de Windows y tu licencia, y lo demás sigue en segundo plano durante una hora más o menos."
+
+msgid "Processor cores"
+msgstr "Núcleos del procesador"
+
+msgid "Looking for programs"
+msgstr "Buscando programas"
+
+msgid "Windows shows what's in its own Start menu."
+msgstr "Windows muestra lo que hay en su propio menú Inicio."
+
+msgid "Windows didn't answer. Open Windows here to see what it's doing, then try again."
+msgstr "Windows no ha respondido. Abre Windows aquí para ver qué está haciendo y vuelve a intentarlo."
+
+msgid "Your Windows programs"
+msgstr "Tus programas de Windows"
+
+msgid "Put other programs that you've installed in that Windows on the Start menu."
+msgstr "Pon en el menú Inicio otros programas que hayas instalado en ese Windows."
+
+msgid "Memory and processor"
+msgstr "Memoria y procesador"
+
+msgid "How much of the computer Windows may use."
+msgstr "Cuánto del equipo puede usar Windows."
+
+msgid "Look for programs"
+msgstr "Buscar programas"
+
+msgid "First install the program in that Windows: open Windows, and use the program's own installer there, as on any Windows computer. Then look for it here, and it gets a place on the Start menu."
+msgstr "Primero instala el programa en ese Windows: abre Windows y usa allí su instalador, como en cualquier equipo con Windows. Después búscalo aquí y tendrá su sitio en el menú Inicio."
+
+msgid "Such a program sees Documents, Desktop, Downloads and OneDrive, as Office does. Games and heavy 3D programs don't run well."
+msgstr "Un programa así ve Documentos, Escritorio, Descargas y OneDrive, igual que Office. Los juegos y los programas 3D exigentes no funcionan bien."
+
+msgid "Tick the ones you want on the Start menu."
+msgstr "Marca los que quieras en el menú Inicio."
+
+msgid "Saving asks for your password. If Windows is running, it restarts, so save your documents first."
+msgstr "Al guardar se pide tu contraseña. Si Windows está en marcha, se reinicia, así que guarda antes tus documentos."
+
+msgid "Starting Windows"
+msgstr "Iniciando Windows"
+
+msgid "This takes a minute or so, and asks for your password."
+msgstr "Tarda más o menos un minuto y pide tu contraseña."
+
+msgid "There are no other programs in that Windows yet. Install one there first."
+msgstr "Todavía no hay otros programas en ese Windows. Instala uno allí primero."
+
+msgid "A program in the Windows that runs Office"
+msgstr "Un programa del Windows que ejecuta Office"
+
+msgid "Automatic: {much}"
+msgstr "Automático: {much}"
+
+msgid "Windows restarts now. Have you saved your documents?"
+msgstr "Windows se reinicia ahora. ¿Has guardado tus documentos?"
+
+msgid "On the Start menu now"
+msgstr "Ahora en el menú Inicio"
+
+msgid "This computer has {memory} GB of memory and {cores} processor cores. While Windows runs, the rest of the computer can't use the memory it has."
+msgstr "Este equipo tiene {memory} GB de memoria y {cores} núcleos de procesador. Mientras Windows está en marcha, el resto del equipo no puede usar la memoria que tiene asignada."
+
+msgid "That couldn't be changed."
+msgstr "No se ha podido cambiar."
+
+msgid "In the Start menu: yes"
+msgstr "En el menú Inicio: sí"
+
+msgid "In the Start menu: no"
+msgstr "En el menú Inicio: no"
+
+msgid "Word, Excel, PowerPoint, Outlook, OneDrive and Teams. LibreOffice opens your documents either way."
+msgstr "Word, Excel, PowerPoint, Outlook, OneDrive y Teams. LibreOffice abre tus documentos en cualquier caso."
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "The App Store is open already. Close it first, then try again."
+msgstr "La tienda de aplicaciones ya está abierta. Ciérrala primero y vuelve a intentarlo."
+
+msgid "The graph is full. Remove a line there first."
+msgstr "La gráfica está llena. Quita primero una línea allí."
+
+msgid "Say from where to where, for example: {example}"
+msgstr "Di desde dónde hasta dónde, por ejemplo: {example}"
+
+msgid "Which number is {letters}?"
+msgstr "¿Qué número es {letters}?"
+
+msgid "This needs at least {n} points with different x"
+msgstr "Hacen falta al menos {n} puntos con x diferentes"
+
+msgid "This only works when every x is more than 0"
+msgstr "Solo funciona si todas las x son mayores que 0"
+
+msgid "No good fit was found"
+msgstr "No se encontró ninguna curva que se ajuste bien"
+
+msgid "Write a condition in {{ }}, such as {{x > 0}}"
+msgstr "Escribe una condición entre {{ }}, por ejemplo {{x > 0}}"
+
+msgid "This is too much to draw"
+msgstr "Es demasiado para dibujarlo"
+
+msgid "{name} would need itself to be worked out"
+msgstr "{name} se necesitaría a sí misma para calcularse"
+
+msgid "Write one equation at a time"
+msgstr "Escribe una sola ecuación cada vez"
+
+msgid "Only a point has a {letter} of its own"
+msgstr "Solo un punto tiene su propia {letter}"
+
+msgid "This doesn't work with points or lists"
+msgstr "Esto no funciona con puntos ni listas"
+
+msgid "This needs a number that doesn't change"
+msgstr "Aquí hace falta un número que no cambie"
+
+msgid "This list is too long"
+msgstr "Esta lista es demasiado larga"
+
+msgid "{name} needs {n} values"
+msgstr "{name} necesita {n} valores"
+
+msgid "′ only works with one letter"
+msgstr "′ solo funciona con una letra"
+
+msgid "≠ can't be drawn"
+msgstr "≠ no se puede dibujar"
+
+msgid "There's already a line for {name}"
+msgstr "Ya hay una línea para {name}"
+
+msgid "This area can't be measured"
+msgstr "Esta área no se puede medir"
+
+msgid "Write it like this: {example}"
+msgstr "Escríbelo así: {example}"
+
+msgid "There's nothing at that place in the list"
+msgstr "No hay nada en ese lugar de la lista"
+
+msgid "Every letter in the brackets can only be there once"
+msgstr "Cada letra solo puede estar una vez entre los paréntesis"
+
+msgid "A point needs three values here"
+msgstr "Aquí un punto necesita tres valores"
+
+msgid "A point needs two values here"
+msgstr "Aquí un punto necesita dos valores"
+
+msgid "Write points like this: {example}"
+msgstr "Escribe los puntos así: {example}"
+
+msgid "A point has two or three values"
+msgstr "Un punto tiene dos o tres valores"
+
+msgid "This needs two points"
+msgstr "Hacen falta dos puntos"
+
+msgid "This takes too long"
+msgstr "Esto tarda demasiado"
+
+msgid "This only works in the flat graph"
+msgstr "Esto solo funciona en la gráfica plana"
+
+msgid "Write it as an equation, such as x² + y² = 25"
+msgstr "Escríbelo como ecuación, por ejemplo x² + y² = 25"
+
+msgid "Orange"
+msgstr "Naranja"
+
+msgid "Yellow"
+msgstr "Amarillo"
+
+msgid "Dark green"
+msgstr "Verde oscuro"
+
+msgid "Violet"
+msgstr "Violeta"
+
+msgid "Brown"
+msgstr "Marrón"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Solid"
+msgstr "Continua"
+
+msgid "Dashes"
+msgstr "A trazos"
+
+msgid "Dots"
+msgstr "Punteada"
+
+msgid "Thin"
+msgstr "Fina"
+
+msgid "Thick"
+msgstr "Gruesa"
+
+msgid "No curve through them"
+msgstr "Ninguna curva entre ellos"
+
+msgid "Straight line"
+msgstr "Recta"
+
+msgid "Parabola"
+msgstr "Parábola"
+
+msgid "Curve with x³"
+msgstr "Curva con x³"
+
+msgid "Curve with x⁴"
+msgstr "Curva con x⁴"
+
+msgid "Exponential curve"
+msgstr "Curva exponencial"
+
+msgid "Power curve"
+msgstr "Curva de potencia"
+
+msgid "Wave"
+msgstr "Onda"
+
+msgid "S-shaped curve"
+msgstr "Curva en forma de S"
+
+msgid "Only where this is true"
+msgstr "Solo donde esto se cumple"
+
+msgid "List of numbers"
+msgstr "Lista de números"
+
+msgid "From here to there"
+msgstr "De aquí hasta allí"
+
+msgid "A line can be a curve, an equation, an inequality, a point or a value: y = x², x² + y² = 25, y > x, r = θ, (cos t, sin t), a = 2. Drag the graph to move it, and turn the mouse wheel to zoom."
+msgstr "Una línea puede ser una curva, una ecuación, una desigualdad, un punto o un valor: y = x², x² + y² = 25, y > x, r = θ, (cos t; sin t), a = 2. Arrastra la gráfica para moverla y gira la rueda del ratón para acercarla o alejarla."
+
+msgid "Zoom to a box that you draw"
+msgstr "Acercar a un recuadro que dibujes"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Redo"
+msgstr "Rehacer"
+
+msgid "View"
+msgstr "Vista"
+
+msgid "Axes and grid"
+msgstr "Ejes y cuadrícula"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Open, save, pictures"
+msgstr "Abrir, guardar, imágenes"
+
+msgid "One more column"
+msgstr "Una columna más"
+
+msgid "One column less"
+msgstr "Una columna menos"
+
+msgid "Open…"
+msgstr "Abrir…"
+
+msgid "Save…"
+msgstr "Guardar…"
+
+msgid "Squares"
+msgstr "Cuadros"
+
+msgid "Circles"
+msgstr "Círculos"
+
+msgid "None"
+msgstr "Ninguna"
+
+msgid "Ordinary"
+msgstr "Normales"
+
+msgid "With π"
+msgstr "Con π"
+
+msgid "Colour and more"
+msgstr "Color y más"
+
+msgid "Remove this line"
+msgstr "Quitar esta línea"
+
+msgid "Another colour"
+msgstr "Otro color"
+
+msgid "Make a copy"
+msgstr "Hacer una copia"
+
+msgid "Another colour…"
+msgstr "Otro color…"
+
+msgid "Thickness"
+msgstr "Grosor"
+
+msgid "Line"
+msgstr "Línea"
+
+msgid "Let it move by itself"
+msgstr "Dejar que se mueva solo"
+
+msgid "Slider"
+msgstr "Control deslizante"
+
+msgid "Step"
+msgstr "Paso"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "Your note"
+msgstr "Tu nota"
+
+msgid "Table"
+msgstr "Tabla"
+
+msgid "Curve through the points"
+msgstr "Curva por los puntos"
+
+msgid "Join the points"
+msgstr "Unir los puntos"
+
+msgid "Use this curve in a line"
+msgstr "Usar esta curva en una línea"
+
+msgid "Show the numbers"
+msgstr "Mostrar los números"
+
+msgid "Add a line"
+msgstr "Añadir una línea"
+
+msgid "Add a note"
+msgstr "Añadir una nota"
+
+msgid "New graph"
+msgstr "Gráfica nueva"
+
+msgid "Save as a picture…"
+msgstr "Guardar como imagen…"
+
+msgid "Lines behind the graph"
+msgstr "Líneas detrás de la gráfica"
+
+msgid "Numbers on the axes"
+msgstr "Números en los ejes"
+
+msgid "Same scale for both"
+msgstr "La misma escala para ambos"
+
+msgid "Move up"
+msgstr "Subir"
+
+msgid "Move down"
+msgstr "Bajar"
+
+msgid "Kind of line"
+msgstr "Tipo de línea"
+
+msgid "This takes too long to draw"
+msgstr "Tarda demasiado en dibujarse"
+
+msgid "Smallest value"
+msgstr "Valor más pequeño"
+
+msgid "Largest value"
+msgstr "Valor más grande"
+
+msgid "Show its slope"
+msgstr "Mostrar su pendiente"
+
+msgid "Area under it"
+msgstr "Área bajo ella"
+
+msgid "Table of its values"
+msgstr "Tabla de sus valores"
+
+msgid "Take its labels away"
+msgstr "Quitar sus etiquetas"
+
+msgid "Add a table"
+msgstr "Añadir una tabla"
+
+msgid "Graphs"
+msgstr "Gráficas"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Steps ×10"
+msgstr "Pasos ×10"
+
+msgid "1, 10, 100, 1000 are the same distance apart"
+msgstr "1, 10, 100, 1000 están a la misma distancia"
+
+msgid "Copy as a picture"
+msgstr "Copiar como imagen"
+
+msgid "The copies on the drive are whole."
+msgstr "Las copias de la unidad están completas y sin daños."
+
+msgid "The copies are being checked"
+msgstr "Se están comprobando las copias"
+
+msgid "Your files are being copied"
+msgstr "Se están copiando tus archivos"
+
+msgid "You can go on working. Leave the drive plugged in until it's done."
+msgstr "Puedes seguir trabajando. Deja la unidad conectada hasta que termine."
+
+msgid "Check the copies"
+msgstr "Comprobar las copias"
+
+msgid "Reads everything on the drive again, to see if it's still whole. That can take an hour."
+msgstr "Vuelve a leer todas las copias de la unidad para ver si siguen intactas. Puede tardar una hora."
+
+msgid "Check"
+msgstr "Comprobar"
+
+msgid "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
+msgstr "Algunas copias de la unidad están dañadas. Usa otra unidad a partir de ahora: esta puede estar fallando."
+
+msgid "All copies together take {size}, and {free} are free on the drive."
+msgstr "Todas las copias juntas ocupan {size}, y en la unidad quedan {free} libres."
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Documents"
+msgstr "Documentos"
+
+msgid "Pictures"
+msgstr "Imágenes"
+
+msgid "This couldn't be saved there. Choose another folder."
+msgstr "No se pudo guardar ahí. Elige otra carpeta."
+
+msgid "This file isn't a graph from the calculator."
+msgstr "Este archivo no es una gráfica de la calculadora."
+
+msgid "Add a slider for {letters}"
+msgstr "Añadir un control deslizante para {letters}"
+
+msgid "This is always true"
+msgstr "Esto siempre es verdad"
+
+msgid "This is never true"
+msgstr "Esto nunca es verdad"
+
+msgid "Zero"
+msgstr "Cero"
+
+msgid "Where it meets the y-axis"
+msgstr "Donde corta el eje y"
+
+msgid "Where they cross"
+msgstr "Donde se cruzan"
+
+msgid "3D graphing"
+msgstr "Gráficas en 3D"
+
+msgid "Open in 3D graphing"
+msgstr "Abrir en Gráficas en 3D"
+
+msgid "These three points are in one line"
+msgstr "Estos tres puntos están en una misma recta"
+
+msgid "Arrow between two points"
+msgstr "Flecha entre dos puntos"
+
+msgid "Line between two points"
+msgstr "Segmento entre dos puntos"
+
+msgid "Plane through three points"
+msgstr "Plano por tres puntos"
+
+msgid "Ball: its middle and its radius"
+msgstr "Esfera: su centro y su radio"
+
+msgid "Height above each place"
+msgstr "Altura sobre cada lugar"
+
+msgid "Curve in space"
+msgstr "Curva en el espacio"
+
+msgid "A line can be a surface, a curve in space, an equation, a point or a value: z = x² − y², (cos t, sin t, t÷5), x² + y² + z² = 9, (1, 2, 3), a = 2. Drag to turn it, hold Shift and drag to move it, and turn the mouse wheel to zoom."
+msgstr "Una línea puede ser una superficie, una curva en el espacio, una ecuación, un punto o un valor: z = x² − y², (cos t; sin t; t÷5), x² + y² + z² = 9, (1; 2; 3), a = 2. Arrastra para girarlo, arrastra con Mayús pulsada para moverlo y gira la rueda del ratón para acercarlo o alejarlo."
+
+msgid "Fit it into the cube"
+msgstr "Ajustar al cubo"
+
+msgid "Turn slowly"
+msgstr "Girar despacio"
+
+msgid "More about the chosen line"
+msgstr "Más sobre la línea elegida"
+
+msgid "How it looks, and from where"
+msgstr "Cómo se ve y desde dónde"
+
+msgid "From above"
+msgstr "Desde arriba"
+
+msgid "From the front"
+msgstr "Desde delante"
+
+msgid "From the side"
+msgstr "Desde un lado"
+
+msgid "From a corner"
+msgstr "Desde una esquina"
+
+msgid "Lines on surfaces"
+msgstr "Líneas en las superficies"
+
+msgid "See-through surfaces"
+msgstr "Superficies transparentes"
+
+msgid "Colour by height"
+msgstr "Color según la altura"
+
+msgid "Contour lines"
+msgstr "Curvas de nivel"
+
+msgid "Cut at the height"
+msgstr "Corte a la altura"
+
+msgid "Same scale everywhere"
+msgstr "La misma escala en todo"
+
+msgid "Place on the curve"
+msgstr "Lugar en la curva"
+
+msgid "What's far away is smaller"
+msgstr "Lo lejano se ve más pequeño"
+
+msgid "From where to where…"
+msgstr "Desde dónde hasta dónde…"
+
+msgid "Draw a curve or a surface first."
+msgstr "Dibuja primero una curva o una superficie."
+
+msgid "There's nothing at this place."
+msgstr "No hay nada en este lugar."
+
+msgid "Click on the surface to see its slope there."
+msgstr "Haz clic en la superficie para ver su pendiente ahí."
+
+msgid "High point"
+msgstr "Punto máximo"
+
+msgid "Low point"
+msgstr "Punto mínimo"
+
+msgid "Saddle point"
+msgstr "Punto de silla"
+
+msgid "There's no slope at this place."
+msgstr "En este lugar no hay pendiente."
+
+msgid "Point: {value}"
+msgstr "Punto: {value}"
+
+msgid "Gradient: {value}"
+msgstr "Gradiente: {value}"
+
+msgid "Tangent plane: {value}"
+msgstr "Plano tangente: {value}"
+
+msgid "Length of the whole curve: {value}"
+msgstr "Longitud de toda la curva: {value}"
+
+msgid "Curvature: {value}"
+msgstr "Curvatura: {value}"
+
+msgid "Torsion: {value}"
+msgstr "Torsión: {value}"
+
+msgid "Slope along {letter}: {value}"
+msgstr "Pendiente según {letter}: {value}"
+
+msgid "High points: {high}, low points: {low}, saddle points: {saddle}"
+msgstr "Puntos máximos: {high}, puntos mínimos: {low}, puntos de silla: {saddle}"
+
+msgid "{name} can't have a value of its own here"
+msgstr "{name} no puede tener aquí un valor propio"
+
+msgid "Show steps"
+msgstr "Mostrar los pasos"
+
+msgid "Hide steps"
+msgstr "Ocultar los pasos"
+
+msgid "The derivative of sin is cos."
+msgstr "La derivada de sin es cos."
+
+msgid "The derivative of cos is −sin."
+msgstr "La derivada de cos es −sin."
+
+msgid "The derivative of tan is 1 + tan²."
+msgstr "La derivada de tan es 1 + tan²."
+
+msgid "eˣ is its own derivative."
+msgstr "eˣ es su propia derivada."
+
+msgid "The derivative of ln x is 1/x."
+msgstr "La derivada de ln x es 1/x."
+
+msgid "The derivative of sin⁻¹ is 1/√(1 − x²)."
+msgstr "La derivada de sin⁻¹ es 1/√(1 − x²)."
+
+msgid "The derivative of cos⁻¹ is −1/√(1 − x²)."
+msgstr "La derivada de cos⁻¹ es −1/√(1 − x²)."
+
+msgid "The derivative of tan⁻¹ is 1/(1 + x²)."
+msgstr "La derivada de tan⁻¹ es 1/(1 + x²)."
+
+msgid "The derivative of sinh is cosh."
+msgstr "La derivada de sinh es cosh."
+
+msgid "The derivative of cosh is sinh."
+msgstr "La derivada de cosh es sinh."
+
+msgid "The derivative of tanh is 1 − tanh²."
+msgstr "La derivada de tanh es 1 − tanh²."
+
+msgid "The derivative of |x| is 1 right of zero and −1 left of it."
+msgstr "La derivada de |x| es 1 a la derecha de cero y −1 a la izquierda."
+
+msgid "The integral of sin is −cos."
+msgstr "La integral de sin es −cos."
+
+msgid "The integral of cos is sin."
+msgstr "La integral de cos es sin."
+
+msgid "A power like this stays, divided by the logarithm of its base."
+msgstr "Una potencia así se queda igual, dividida por el logaritmo de su base."
+
+msgid "The integral of 1/x is ln|x|."
+msgstr "La integral de 1/x es ln|x|."
+
+msgid "This is known: it gives tan⁻¹."
+msgstr "Esta es conocida: da tan⁻¹."
+
+msgid "This is known: it gives sin⁻¹."
+msgstr "Esta es conocida: da sin⁻¹."
+
+msgid "The integral of 1/cos² is tan."
+msgstr "La integral de 1/cos² es tan."
+
+msgid "The integral of 1/sin² is −cot."
+msgstr "La integral de 1/sin² es −cot."
+
+msgid "The integral of sec·tan is sec."
+msgstr "La integral de sec·tan es sec."
+
+msgid "The integral of csc·cot is −csc."
+msgstr "La integral de csc·cot es −csc."
+
+msgid "The integral of sinh is cosh."
+msgstr "La integral de sinh es cosh."
+
+msgid "The integral of cosh is sinh."
+msgstr "La integral de cosh es sinh."
+
+msgid "{sum}"
+msgstr "{sum}"
+
+msgid "Mind the sign."
+msgstr "Cuidado con el signo."
+
+msgid "The square root of {a} is {result}."
+msgstr "La raíz cuadrada de {a} es {result}."
+
+msgid "Dividing by a fraction is multiplying by it turned over: {sum}."
+msgstr "Dividir por una fracción es multiplicar por ella invertida: {sum}."
+
+msgid "Give both fractions the same number below: {sum}."
+msgstr "Pon el mismo número abajo en las dos fracciones: {sum}."
+
+msgid "Take the lower from the upper."
+msgstr "Resta el valor de abajo al de arriba."
+
+msgid "This is the limit."
+msgstr "Este es el límite."
+
+msgid "This is the formula."
+msgstr "Esta es la fórmula."
+
+msgid "That's the answer."
+msgstr "Esa es la respuesta."
+
+msgid "Half of {b} is {half}, and its square is {square}. Add that and take it away again."
+msgstr "La mitad de {b} es {half}, y su cuadrado es {square}. Súmalo y réstalo otra vez."
+
+msgid "The first three parts are a square."
+msgstr "Las tres primeras partes son un cuadrado."
+
+msgid "Divide {above} by {below}."
+msgstr "Divide {above} entre {below}."
+
+msgid "Divide the larger number by the smaller one, and see what's left. Go on with the smaller one and what's left."
+msgstr "Divide el número mayor entre el menor y mira cuánto sobra. Sigue con el menor y lo que sobra."
+
+msgid "Nothing is left. So the last number that was divided by is the answer: {a}."
+msgstr "No sobra nada. Así que el último número por el que se dividió es la respuesta: {a}."
+
+msgid "Write the matrix, and the one with only 1 on the diagonal beside it."
+msgstr "Escribe la matriz y, al lado, la que solo tiene 1 en la diagonal."
+
+msgid "This is the matrix."
+msgstr "Esta es la matriz."
+
+msgid "Add all the numbers."
+msgstr "Suma todos los números."
+
+msgid "Divide by how many there are: {n}."
+msgstr "Divide entre cuántos hay: {n}."
+
+msgid "Put the numbers in order."
+msgstr "Ordena los números."
+
+msgid "The average is {mean}."
+msgstr "La media es {mean}."
+
+msgid "How far is each number from it? Square that."
+msgstr "¿A qué distancia está cada número de ella? Elévalo al cuadrado."
+
+msgid "Add the squares."
+msgstr "Suma los cuadrados."
+
+msgid "Divide by one less than how many there are: {n}. That's the variance of a sample."
+msgstr "Divide entre uno menos de los que hay: {n}. Esa es la varianza de una muestra."
+
+msgid "Take the square root."
+msgstr "Saca la raíz cuadrada."
+
+msgid "The averages are {x} and {y}."
+msgstr "Las medias son {x} e {y}."
+
+msgid "For each pair, multiply how far x and y are from their averages. Added up, that's {up}."
+msgstr "En cada par, multiplica cuánto se alejan x e y de sus medias. En total da {up}."
+
+msgid "The squares of how far x is from its average add up to {across}."
+msgstr "Los cuadrados de cuánto se aleja x de su media suman {across}."
+
+msgid "The slope is one divided by the other."
+msgstr "La pendiente es uno dividido entre el otro."
+
+msgid "The line goes through the averages."
+msgstr "La recta pasa por las medias."
+
+msgid "This is the equation."
+msgstr "Esta es la ecuación."
+
+msgid "So there's no solution."
+msgstr "Así que no hay solución."
+
+msgid "Multiply both sides by {what}, so that no fraction is left."
+msgstr "Multiplica los dos lados por {what} para que no quede ninguna fracción."
+
+msgid "That can never be true."
+msgstr "Eso nunca puede ser verdad."
+
+msgid "Both sides have the same {x}, but different numbers. That can't be."
+msgstr "Los dos lados tienen lo mismo de {x}, pero números distintos. Eso no puede ser."
+
+msgid "A product is zero when one of its factors is zero."
+msgstr "Un producto es cero cuando uno de sus factores es cero."
+
+msgid "Use the formula for ax² + bx + c = 0."
+msgstr "Usa la fórmula para ax² + bx + c = 0."
+
+msgid "Here that's a = {a}, b = {b} and c = {c}."
+msgstr "Aquí a = {a}, b = {b} y c = {c}."
+
+msgid "First what's under the root."
+msgstr "Primero, lo que está bajo la raíz."
+
+msgid "Write {letter} for {what}. Then it's simpler."
+msgstr "Escribe {letter} en lugar de {what}. Así es más sencillo."
+
+msgid "After each {turn}, it's the same again. n is any whole number."
+msgstr "Cada {turn} se repite. n es cualquier número entero."
+
+msgid "Now solve for {x}."
+msgstr "Ahora despeja {x}."
+
+msgid "Put the logarithms together: adding them multiplies what's inside."
+msgstr "Junta los logaritmos: al sumarlos, se multiplica lo de dentro."
+
+msgid "Undo the logarithm: raise {base} to the power of both sides."
+msgstr "Deshaz el logaritmo: eleva {base} a los dos lados."
+
+msgid "Take the logarithm on both sides. It brings the powers down."
+msgstr "Toma el logaritmo en los dos lados. Hace bajar los exponentes."
+
+msgid "Put {x} on one side, and divide by what's in front of it."
+msgstr "Pon {x} en un lado y divide entre lo que tiene delante."
+
+msgid "Square both sides."
+msgstr "Eleva al cuadrado los dos lados."
+
+msgid "Write the equations below each other, with the letters on the left."
+msgstr "Escribe las ecuaciones una debajo de otra, con las letras a la izquierda."
+
+msgid "These are the equations."
+msgstr "Estas son las ecuaciones."
+
+msgid "These are the two derivatives."
+msgstr "Estas son las dos derivadas."
+
+msgid "It's one function inside another: take the outer one first, then multiply by the derivative of the inside."
+msgstr "Es una función dentro de otra: deriva primero la de fuera y multiplica por la derivada de la de dentro."
+
+msgid "Multiply the two."
+msgstr "Multiplica las dos."
+
+msgid "The integral of a number is that number times {x}."
+msgstr "La integral de un número es ese número por {x}."
+
+msgid "Make the power one bigger, and divide by it."
+msgstr "Aumenta en uno el exponente y divide entre él."
+
+msgid "The number in front, {what}, stays."
+msgstr "El número de delante, {what}, se queda."
+
+msgid "Take each part on its own."
+msgstr "Toma cada parte por separado."
+
+msgid "Add the parts."
+msgstr "Suma las partes."
+
+msgid "Write w for {what}. Then dw = {slope} d{x}."
+msgstr "Escribe w en lugar de {what}. Entonces dw = {slope} d{x}."
+
+msgid "Put {what} back in for w."
+msgstr "Vuelve a poner {what} en lugar de w."
+
+msgid "Integrate by parts: ∫ u·v′ = u·v − ∫ u′·v."
+msgstr "Integra por partes: ∫ u·v′ = u·v − ∫ u′·v."
+
+msgid "These are the other two."
+msgstr "Estas son las otras dos."
+
+msgid "Put them in. What's left is simpler."
+msgstr "Ponlas. Lo que queda es más sencillo."
+
+msgid "Put it together."
+msgstr "Júntalo todo."
+
+msgid "Now the first integral is there again. Put it on one side, and divide."
+msgstr "Ahora vuelve a aparecer la primera integral. Ponla en un lado y divide."
+
+msgid "Write it another way first."
+msgstr "Escríbelo primero de otra manera."
+
+msgid "So this is the integral."
+msgstr "Así que esta es la integral."
+
+msgid "Write {x} as {what}. Then the root goes away."
+msgstr "Escribe {x} como {what}. Así desaparece la raíz."
+
+msgid "Go back to {x}."
+msgstr "Vuelve a {x}."
+
+msgid "Every number C can be added: its derivative is 0."
+msgstr "Se puede sumar cualquier número C: su derivada es 0."
+
+msgid "An end is infinite: see where the value goes there."
+msgstr "Un extremo es infinito: mira hacia dónde va el valor allí."
+
+msgid "Put in the upper end, {high}, and the lower end, {low}."
+msgstr "Pon el extremo superior, {high}, y el inferior, {low}."
+
+msgid "Take {what} out of the parts with {x}."
+msgstr "Saca {what} de las partes con {x}."
+
+msgid "{first} ÷ {lead} = {part}. Take {part}·({below}) = {gone} away."
+msgstr "{first} ÷ {lead} = {part}. Resta {part}·({below}) = {gone}."
+
+msgid "This is the sum."
+msgstr "Esta es la cuenta."
+
+msgid "{a} = {times} × {b} + {rest}"
+msgstr "{a} = {times} × {b} + {rest}"
+
+msgid "From top left to bottom right, minus from top right to bottom left."
+msgstr "De arriba a la izquierda a abajo a la derecha, menos de arriba a la derecha a abajo a la izquierda."
+
+msgid "On the right is the inverse."
+msgstr "A la derecha está la inversa."
+
+msgid "The one in the middle is the median."
+msgstr "El del medio es la mediana."
+
+msgid "Two are in the middle. The median is halfway between them."
+msgstr "Hay dos en el medio. La mediana está justo entre ellos."
+
+msgid "Swap the two sides."
+msgstr "Intercambia los dos lados."
+
+msgid "Multiply out the brackets."
+msgstr "Quita los paréntesis multiplicando."
+
+msgid "Only zero gives zero."
+msgstr "Solo cero da cero."
+
+msgid "Bring everything to one side."
+msgstr "Pasa todo a un lado."
+
+msgid "Divide both sides by {what}."
+msgstr "Divide los dos lados entre {what}."
+
+msgid "Which two numbers give {product} when multiplied and {sum} when added? {one} and {two}."
+msgstr "¿Qué dos números dan {product} al multiplicarlos y {sum} al sumarlos? {one} y {two}."
+
+msgid "Add {what} to both sides."
+msgstr "Suma {what} en los dos lados."
+
+msgid "Take {what} away from both sides."
+msgstr "Resta {what} en los dos lados."
+
+msgid "Put {x} on one side and the numbers on the other."
+msgstr "Pon {x} en un lado y los números en el otro."
+
+msgid "Bring everything to one side, and factorise."
+msgstr "Pasa todo a un lado y factoriza."
+
+msgid "Now this one."
+msgstr "Ahora esta."
+
+msgid "It's less than zero. So there's no real solution, but there are two with i, where i² = −1."
+msgstr "Es menor que cero. Así que no hay solución real, pero hay dos con i, donde i² = −1."
+
+msgid "{letter} stands for {what}. So this has to be solved."
+msgstr "{letter} representa {what}. Así que hay que resolver esto."
+
+msgid "A sine or cosine is never more than 1 or less than −1."
+msgstr "Un seno o un coseno nunca es mayor que 1 ni menor que −1."
+
+msgid "One angle with this sine is {one}. The other one is π − {first} = {two}."
+msgstr "Un ángulo con este seno es {one}. El otro es π − {first} = {two}."
+
+msgid "Put what's between the bars on its own."
+msgstr "Deja el valor absoluto solo en un lado."
+
+msgid "What's between the bars is this, or its opposite."
+msgstr "Lo que hay entre las barras es esto o su opuesto."
+
+msgid "Put the root on its own."
+msgstr "Deja la raíz sola en un lado."
+
+msgid "It's a product: (u·v)′ = u′·v + u·v′."
+msgstr "Es un producto: (u·v)′ = u′·v + u·v′."
+
+msgid "Write it as a power of e first."
+msgstr "Escríbelo primero como potencia de e."
+
+msgid "eˣ is its own derivative, times that of the power."
+msgstr "eˣ es su propia derivada, por la del exponente."
+
+msgid "The derivative of the inside."
+msgstr "La derivada de lo de dentro."
+
+msgid "Now the derivative of that."
+msgstr "Ahora la derivada de eso."
+
+msgid "Make it simpler."
+msgstr "Simplifícalo."
+
+msgid "Take each part on its own: make its power one bigger, and divide by it."
+msgstr "Toma cada parte por separado: aumenta en uno su exponente y divide entre él."
+
+msgid "What's left to integrate."
+msgstr "Lo que queda por integrar."
+
+msgid "Above and below both go to 0. Then the derivatives have the same limit (L'Hôpital)."
+msgstr "Arriba y abajo todo va hacia 0. Entonces las derivadas tienen el mismo límite (L’Hôpital)."
+
+msgid "Above and below both go to ∞. Then the derivatives have the same limit (L'Hôpital)."
+msgstr "Arriba y abajo todo va hacia ∞. Entonces las derivadas tienen el mismo límite (L’Hôpital)."
+
+msgid "Above it goes to {above}, and below to {below}."
+msgstr "Arriba va hacia {above} y abajo hacia {below}."
+
+msgid "Above it goes to {above}, and below to ∞. So the fraction goes to 0."
+msgstr "Arriba va hacia {above} y abajo hacia ∞. Así que la fracción va hacia 0."
+
+msgid "Every part has {what} in it. Take it out."
+msgstr "Todas las partes tienen {what}. Sácalo fuera."
+
+msgid "Go along row {n}. Each number is multiplied by the small determinant that's left without its row and column. The signs change like on a chessboard."
+msgstr "Recorre la fila {n}. Cada número se multiplica por el determinante pequeño que queda sin su fila ni su columna. Los signos cambian como en un tablero de ajedrez."
+
+msgid "Add them."
+msgstr "Súmalos."
+
+msgid "Swap rows {one} and {two}."
+msgstr "Intercambia las filas {one} y {two}."
+
+msgid "Divide row {one} by {what}."
+msgstr "Divide la fila {one} entre {what}."
+
+msgid "Put into the first equation, everything fits."
+msgstr "Puesto en la primera ecuación, todo encaja."
+
+msgid "Every part has {what} in it. Take it out, and factorise the rest."
+msgstr "Todas las partes tienen {what}. Sácalo fuera y factoriza el resto."
+
+msgid "Factorise."
+msgstr "Factoriza."
+
+msgid "Take the square root on both sides. Both signs count."
+msgstr "Saca la raíz cuadrada en los dos lados. Valen los dos signos."
+
+msgid "The square root of a negative number isn't real, but it exists with i, where i² = −1."
+msgstr "La raíz cuadrada de un número negativo no es real, pero existe con i, donde i² = −1."
+
+msgid "It's zero, so there's only one solution."
+msgstr "Es cero, así que solo hay una solución."
+
+msgid "Put everything in."
+msgstr "Ponlo todo."
+
+msgid "Take the logarithm on both sides."
+msgstr "Toma el logaritmo en los dos lados."
+
+msgid "Take the logarithm to base {base} on both sides."
+msgstr "Toma el logaritmo en base {base} en los dos lados."
+
+msgid "One angle with this cosine is {one}. The other one is its opposite, {two}."
+msgstr "Un ángulo con este coseno es {one}. El otro es su opuesto, {two}."
+
+msgid "One angle with this tangent is {one}."
+msgstr "Un ángulo con esta tangente es {one}."
+
+msgid "Swap equations {one} and {two}."
+msgstr "Intercambia las ecuaciones {one} y {two}."
+
+msgid "Put what's known into equation {one}, and solve it for {letter}."
+msgstr "Pon lo que ya se sabe en la ecuación {one} y despeja {letter}."
+
+msgid "Solve equation {one} for {letter}."
+msgstr "Despeja {letter} en la ecuación {one}."
+
+msgid "Take each part on its own. In each, the power comes down in front and gets one smaller."
+msgstr "Toma cada parte por separado. En cada una, el exponente pasa delante y baja en uno."
+
+msgid "Take each part on its own. A number on its own goes away."
+msgstr "Toma cada parte por separado. Un número solo desaparece."
+
+msgid "The power comes down in front and gets one smaller."
+msgstr "El exponente pasa delante y baja en uno."
+
+msgid "It's a fraction: (u/v)′ = (u′·v − u·v′)/v², with u above and v below."
+msgstr "Es una fracción: (u/v)′ = (u′·v − u·v′)/v², con u arriba y v abajo."
+
+msgid "eˣ is its own integral."
+msgstr "eˣ es su propia integral."
+
+msgid "Put in {to} for {x}."
+msgstr "Pon {to} en lugar de {x}."
+
+msgid "Divide everything by {what}, the highest power below."
+msgstr "Divide todo entre {what}, la potencia más alta de abajo."
+
+msgid "Everything like 1/{x} goes to 0."
+msgstr "Todo lo que es como 1/{x} va hacia 0."
+
+msgid "Above and below both become 0. So both have {what} as a factor."
+msgstr "Arriba y abajo todo se hace 0. Así que los dos tienen {what} como factor."
+
+msgid "Shorten the fraction."
+msgstr "Simplifica la fracción."
+
+msgid "It's a² − b², and that's (a + b)·(a − b)."
+msgstr "Es a² − b², y eso es (a + b)·(a − b)."
+
+msgid "For {what}:"
+msgstr "Para {what}:"
+
+msgid "Put into the first equation, {value} doesn't fit, so it doesn't count."
+msgstr "Puesto en la primera ecuación, {value} no encaja, así que no cuenta."
+
+msgid "Now this factor."
+msgstr "Ahora este factor."
+
+msgid "Take the {n}th root on both sides."
+msgstr "Saca la raíz de orden {n} en los dos lados."
+
+msgid "Raise both sides to the power of {n}."
+msgstr "Eleva los dos lados a la potencia {n}."
+
+msgid "One equation says what {letter} is."
+msgstr "Una ecuación dice cuánto es {letter}."
+
+msgid "Put that into the other equation."
+msgstr "Pon eso en la otra ecuación."
+
+msgid "The derivative of a power like {what} is itself times the logarithm of {base}."
+msgstr "La derivada de una potencia como {what} es ella misma por el logaritmo de {base}."
+
+msgid "A power of {base} gives itself times the logarithm of {base}."
+msgstr "Una potencia de {base} da ella misma por el logaritmo de {base}."
+
+msgid "This one is known."
+msgstr "Esta es conocida."
+
+msgid "Row {two} + {times} × row {one}."
+msgstr "Fila {two} + {times} × fila {one}."
+
+msgid "Row {two} − {times} × row {one}."
+msgstr "Fila {two} − {times} × fila {one}."
+
+msgid "Multiply both sides by {what}."
+msgstr "Multiplica los dos lados por {what}."
+
+msgid "A power of {base} is always more than zero."
+msgstr "Una potencia de {base} siempre es mayor que cero."
+
+msgid "Turn both sides upside down."
+msgstr "Invierte los dos lados."
+
+msgid "A square root is never negative."
+msgstr "Una raíz cuadrada nunca es negativa."
+
+msgid "This is never negative."
+msgstr "Esto nunca es negativo."
+
+msgid "Take equation {one} away from equation {two}. {letter} is gone there."
+msgstr "Resta la ecuación {one} a la ecuación {two}. Allí desaparece {letter}."
+
+msgid "With this, {letter} follows from the first step."
+msgstr "Con esto, {letter} sale del primer paso."
+
+msgid "Which two numbers give a·c = {product} when multiplied and b = {sum} when added? {one} and {two}. Split the middle with them."
+msgstr "¿Qué dos números dan a·c = {product} al multiplicarlos y b = {sum} al sumarlos? {one} y {two}. Divide con ellos la parte del medio."
+
+msgid "Trying numbers: {value} makes it zero. So {what} is a factor. Divide by it."
+msgstr "Probando números: {value} lo hace cero. Así que {what} es un factor. Divide entre él."
+
+msgid "Turn both sides upside down, and bring the number across."
+msgstr "Invierte los dos lados y pasa el número al otro."
+
+msgid "This is never zero."
+msgstr "Esto nunca es cero."
+
+msgid "What's between the bars is one or the other."
+msgstr "Lo que hay entre las barras es lo uno o lo otro."
+
+msgid "Take {times} × equation {one} away from equation {two}."
+msgstr "Resta {times} × la ecuación {one} a la ecuación {two}."
+
+msgid "Take equation {one} away from equation {two}."
+msgstr "Resta la ecuación {one} a la ecuación {two}."
+
+msgid "The last line can never be true. So there's no solution."
+msgstr "La última línea nunca puede ser verdad. Así que no hay solución."
+
+msgid "Add equation {one} to equation {two}. {letter} is gone there."
+msgstr "Suma la ecuación {one} a la ecuación {two}. Allí desaparece {letter}."
+
+msgid "An absolute value is never negative."
+msgstr "Un valor absoluto nunca es negativo."
+
+msgid "Add {times} × equation {one} to equation {two}. {letter} is gone there."
+msgstr "Suma {times} × la ecuación {one} a la ecuación {two}. Allí desaparece {letter}."
+
+msgid "Take {times} × equation {one} away from equation {two}. {letter} is gone there."
+msgstr "Resta {times} × la ecuación {one} a la ecuación {two}. Allí desaparece {letter}."
+
+msgid "Undo it with {name} on both sides."
+msgstr "Deshazlo con {name} en los dos lados."
+
+msgid "Write it like this: divide x³ − 1 by x − 1"
+msgstr "Escríbelo así: divide x³ − 1 by x − 1"
+
+msgid "What's left"
+msgstr "Resto"
+
+msgid "Completed square"
+msgstr "Cuadrado completado"
+
+msgid "Complete the square"
+msgstr "Completar el cuadrado"
+
+msgid "Long division"
+msgstr "División larga"
+
+msgid "Tangent line"
+msgstr "Recta tangente"
+
+msgid "Tangent vector"
+msgstr "Vector tangente"
+
+msgid "Normal vector"
+msgstr "Vector normal"
+
+msgid "Binormal vector"
+msgstr "Vector binormal"
+
+msgid "Calculation"
+msgstr "Cuenta"
+
+msgid "Change the sign"
+msgstr "Cambiar el signo"
+
+msgid "Up to"
+msgstr "Hasta"
+
+msgid "Sum"
+msgstr "Suma"
+
+msgid "Plus or minus"
+msgstr "Más o menos"
+
+msgid "The App Store shows"
+msgstr "La tienda muestra"
+
+msgid "Apps from Flathub and Snap"
+msgstr "Aplicaciones de Flathub y Snap"
+
+msgid "Only apps from Flathub"
+msgstr "Solo aplicaciones de Flathub"
+
+msgid "Only apps from Snap"
+msgstr "Solo aplicaciones de Snap"
+
+msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
+msgstr "Se aplica la próxima vez que se abra. Todo lo que has instalado se queda y se sigue actualizando."
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Videos"
+msgstr "Vídeos"
+
+msgid "Desktop"
+msgstr "Escritorio"
+
+msgid "Downloads"
+msgstr "Descargas"
+
+msgid "Choose what to copy to your own folders here."
+msgstr "Elige qué copiar a tus propias carpetas de aquí."
+
+msgid "There's nothing to copy here."
+msgstr "Aquí no hay nada que copiar."
+
+msgid "Bookmarks"
+msgstr "Marcadores"
+
+msgid "{number} of {count} files, {done} of {size}"
+msgstr "{number} de {count} archivos, {done} de {size}"
+
+msgid "Chosen: {size}. There's room for {free}."
+msgstr "Elegido: {size}. Hay sitio para {free}."
+
+msgid "That isn't enough room. Untick a folder, or make room first."
+msgstr "No hay sitio suficiente. Desmarca una carpeta o libera espacio primero."
+
+msgid "About a minute left"
+msgstr "Queda aproximadamente un minuto"
+
+msgid "About {minutes} minutes left"
+msgstr "Quedan unos {minutes} minutos"
+
+msgid "About {hours} hours left"
+msgstr "Quedan unas {hours} horas"
+
+msgid "Which ones?"
+msgstr "¿Cuáles?"
+
+msgid "Update history"
+msgstr "Historial de actualizaciones"
+
+msgid "What was updated, and when."
+msgstr "Qué se actualizó y cuándo."
+
+msgid "Nothing has been updated yet."
+msgstr "Todavía no se ha actualizado nada."
+
+msgid "Others"
+msgstr "Otras"
+
+msgid "To download: {size}"
+msgstr "Por descargar: {size}"
+
+msgid "Search all days for a name"
+msgstr "Buscar un nombre en todos los días"
+
+msgid "Day"
+msgstr "Día"
+
+msgid "Up"
+msgstr "Subir"
+
+msgid "Versions"
+msgstr "Versiones"
+
+msgid "Looking…"
+msgstr "Buscando…"
+
+msgid "Where to?"
+msgstr "¿Adónde?"
+
+msgid "Look at it"
+msgstr "Verlo"
+
+msgid "Put it elsewhere…"
+msgstr "Ponerlo en otro sitio…"
+
+msgid "There's nothing in this backup yet."
+msgstr "Todavía no hay nada en esta copia de seguridad."
+
+msgid "Found in all days"
+msgstr "Encontrado en todos los días"
+
+msgid "This folder wasn't there on that day."
+msgstr "Esa carpeta no existía ese día."
+
+msgid "This folder was empty."
+msgstr "Esa carpeta estaba vacía."
+
+msgid "Nothing with this name was found."
+msgstr "No se encontró nada con ese nombre."
+
+msgid "Older versions"
+msgstr "Versiones anteriores"
+
+msgid "Choose a file to see how it was on other days."
+msgstr "Elige un archivo para ver cómo era otros días."
+
+msgid "It isn't on this computer any more."
+msgstr "Ya no está en este ordenador."
+
+msgid "Open it"
+msgstr "Abrirla"
+
+msgid "If you replace it, the one that's there now goes to the Recycle Bin."
+msgstr "Si lo reemplazas, lo que hay ahora va a la papelera de reciclaje."
+
+msgid "Keep both"
+msgstr "Conservar ambos"
+
+msgid "Replace"
+msgstr "Reemplazar"
+
+msgid "This part of the copies couldn't be read. Try another day."
+msgstr "No se pudo leer esta parte de las copias. Prueba con otro día."
+
+msgid "Bringing back “{name}”…"
+msgstr "Recuperando «{name}»…"
+
+msgid "It couldn't be put there. Choose another place."
+msgstr "No se pudo poner ahí. Elige otro sitio."
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Changed"
+msgstr "Modificado"
+
+msgid "The whole folder, as it was: {day}"
+msgstr "Toda la carpeta, tal como estaba: {day}"
+
+msgid "Versions: {count}"
+msgstr "Versiones: {count}"
+
+msgid "“{name}” is still there. What should happen with it?"
+msgstr "«{name}» todavía está ahí. ¿Qué hacemos con él?"
+
+msgid "Found: {count}. Type more letters to see the right one."
+msgstr "Encontrados: {count}. Escribe más letras para ver el correcto."
+
+msgid "as it is now"
+msgstr "como ahora"
+
+msgid "“{name}” is back in {folder}."
+msgstr "«{name}» vuelve a estar en {folder}."
+
+msgid "There isn't enough room on this computer."
+msgstr "No hay sitio suficiente en este ordenador."
+
+msgid "It couldn't be brought back. Check that the drive is still plugged in, or try another version."
+msgstr "No se pudo recuperar. Comprueba que la unidad siga conectada o prueba con otra versión."
+
+msgid "Press Switch Wi-Fi on. If it stays off, look for a key or a switch for it on the laptop."
+msgstr "Pulsa «Activar el wifi». Si sigue apagado, busca una tecla o un interruptor en el portátil."
+
+msgid "The router doesn't answer."
+msgstr "El router no responde."
+
+msgid "Go closer to it if you use Wi-Fi. Otherwise switch it off for 30 seconds and on again."
+msgstr "Acércate a él si usas wifi. Si no, apágalo 30 segundos y vuelve a encenderlo."
+
+msgid "A VPN is switched on, and nothing comes through it."
+msgstr "Hay una VPN activada y no pasa nada por ella."
+
+msgid "Switch the VPN off from the network icon on the taskbar, then press Check again."
+msgstr "Desactiva la VPN desde el icono de red de la barra de tareas y pulsa «Comprobar de nuevo»."
+
+msgid "Wi-Fi or cable"
+msgstr "Wifi o cable"
+
+msgid "Router"
+msgstr "Router"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Website names"
+msgstr "Nombres de sitios web"
+
+msgid "Share this Wi-Fi"
+msgstr "Compartir este wifi"
+
+msgid "Its password, and a code for a phone's camera."
+msgstr "La contraseña y un código para la cámara del móvil."
+
+msgid "Measure the connection"
+msgstr "Medir la conexión"
+
+msgid "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are."
+msgstr "Qué fuerza tiene el wifi, cuánto tardan las respuestas y qué velocidad tienen las descargas."
+
+msgid "Signal"
+msgstr "Señal"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "Data used"
+msgstr "Datos usados"
+
+msgid "{down} received, {up} sent since the computer started"
+msgstr "{down} recibidos y {up} enviados desde que se encendió el ordenador"
+
+msgid "Switch Wi-Fi on"
+msgstr "Activar el wifi"
+
+msgid "Switching Wi-Fi on…"
+msgstr "Activando el wifi…"
+
+msgid "Restarting the connection…"
+msgstr "Reiniciando la conexión…"
+
+msgid "Copy these details"
+msgstr "Copiar estos datos"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "works"
+msgstr "funciona"
+
+msgid "doesn't work"
+msgstr "no funciona"
+
+msgid "not checked"
+msgstr "sin comprobar"
+
+msgid "not protected"
+msgstr "sin protección"
+
+msgid "Your own network is fine. The slow part comes after the router: somebody else may be using the connection now, or it's the internet company."
+msgstr "Tu propia red está bien. Lo lento viene después del router: quizá otra persona está usando la conexión ahora, o es la compañía de internet."
+
+msgid "Nothing comes back from the internet. Go back and press Check again."
+msgstr "No llega nada de internet. Vuelve atrás y pulsa «Comprobar de nuevo»."
+
+msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
+msgstr "El wifi es débil aquí. Acércate al router, o ponlo más alto y lejos de paredes y metal."
+
+msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
+msgstr "Tu conexión responde rápido y no pierde nada. También va bien para llamadas y juegos."
+
+msgid "Your connection is fine. Only fast games may notice a delay."
+msgstr "Tu conexión está bien. Solo se notará algún retraso en juegos rápidos."
+
+msgid "The Wi-Fi is the slow part. Try the 5 GHz network if the router has one, move away from microwaves and other radios, or use a cable."
+msgstr "Lo lento es el wifi. Prueba la red de 5 GHz si el router la tiene, aléjate de microondas y otros aparatos de radio, o usa un cable."
+
+msgid "The way to the router is the slow part. Try another cable or another socket on the router."
+msgstr "Lo lento es el camino hasta el router. Prueba con otro cable u otra toma del router."
+
+msgid "Answers from the internet are slow or get lost. Try it again next to the router, to find out if it's the Wi-Fi."
+msgstr "Las respuestas de internet son lentas o se pierden. Pruébalo otra vez junto al router para saber si es el wifi."
+
+msgid "Answers from the internet are slow or get lost. Restart the router. If it stays like this, ask your internet company."
+msgstr "Las respuestas de internet son lentas o se pierden. Reinicia el router. Si sigue así, pregunta a tu compañía de internet."
+
+msgid "Measuring…"
+msgstr "Midiendo…"
+
+msgid "Download speed"
+msgstr "Velocidad de descarga"
+
+msgid "One moment…"
+msgstr "Un momento…"
+
+msgid "Only show this to people who may use your network."
+msgstr "Enséñalo solo a quien pueda usar tu red."
+
+msgid "Point a phone's camera at the code to connect it."
+msgstr "Apunta al código con la cámara de un móvil para conectarlo."
+
+msgid "Wi-Fi signal"
+msgstr "Señal del wifi"
+
+msgid "Answers from the router"
+msgstr "Respuestas del router"
+
+msgid "Answers from the internet"
+msgstr "Respuestas de internet"
+
+msgid "Measure"
+msgstr "Medir"
+
+msgid "Walk around with the laptop and watch how the signal changes."
+msgstr "Muévete con el portátil y mira cómo cambia la señal."
+
+msgid "The lines show the last minute."
+msgstr "Las líneas muestran el último minuto."
+
+msgid "The password couldn't be read. Only an administrator of this computer may see it."
+msgstr "No se pudo leer la contraseña. Solo puede verla un administrador de este ordenador."
+
+msgid "Everyone signs in to this network with their own name, so there's no password to share."
+msgstr "En esta red cada uno entra con su propio nombre, así que no hay contraseña para compartir."
+
+msgid "Type this password on the other device."
+msgstr "Escribe esta contraseña en el otro dispositivo."
+
+msgid "Got lost"
+msgstr "Se perdió"
+
+msgid "some got lost"
+msgstr "algunas se perdieron"
+
+msgid "{speed} Mbit/s"
+msgstr "{speed} Mbit/s"
+
+msgid "{count} seconds"
+msgstr "{count} segundos"
+
+msgid "{count} minutes"
+msgstr "{count} minutos"
+
+msgid "{count} hours"
+msgstr "{count} horas"
+
+msgid "Usually {middle}, from {least} to {most}"
+msgstr "Normalmente {middle}, de {least} a {most}"
+
+msgid "Stopped."
+msgstr "Detenido."
+
+msgid "That's {size} in a second. A file of 1 GB takes about {time}. The server can be the slow part, so your connection may be even faster."
+msgstr "Son {size} por segundo. Un archivo de 1 GB tarda unos {time}. El servidor puede ser lo lento, así que tu conexión quizá sea aún más rápida."
+
+msgid "The server for updates didn't answer. Try again later."
+msgstr "El servidor de actualizaciones no respondió. Inténtalo más tarde."
+
+msgid "Too little arrived to say how fast it is."
+msgstr "Llegó muy poco para saber la velocidad."
+
+msgid "Previous place"
+msgstr "Lugar anterior"
+
+msgid "Next place"
+msgstr "Lugar siguiente"
+
+msgid "Nothing found"
+msgstr "No se encontró nada"
+
+msgid "{number} of {count}"
+msgstr "{number} de {count}"
+
+msgid "Copied as a table: {rows} rows, {columns} columns"
+msgstr "Copiado como tabla: {rows} filas, {columns} columnas"
+
+msgid "See and change…"
+msgstr "Ver y cambiar…"
+
+msgid "Open link"
+msgstr "Abrir el enlace"
+
+msgid "The picture"
+msgstr "La imagen"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "As a table"
+msgstr "Como tabla"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "As on the screen"
+msgstr "Como en la pantalla"
+
+msgid "Without line breaks"
+msgstr "Sin saltos de línea"
+
+msgid "Whether this is your own network, what can reach this computer here, and what was kept out."
+msgstr "Si esta es tu propia red, qué puede llegar a este equipo aquí y qué se quedó fuera."
+
+msgid "Sign-in from another computer (SSH)"
+msgstr "Inicio de sesión desde otro equipo (SSH)"
+
+msgid "A website on this computer"
+msgstr "Un sitio web en este equipo"
+
+msgid "Shared folders, as in Windows"
+msgstr "Carpetas compartidas, como en Windows"
+
+msgid "A printer shared by this computer"
+msgstr "Una impresora compartida por este equipo"
+
+msgid "Remote Desktop"
+msgstr "Escritorio remoto"
+
+msgid "Screen sharing (VNC)"
+msgstr "Pantalla compartida (VNC)"
+
+msgid "Showing a screen here (AirPlay)"
+msgstr "Mostrar una pantalla aquí (AirPlay)"
+
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgid "Steam"
+msgstr "Steam"
+
+msgid "LocalSend"
+msgstr "LocalSend"
+
+msgid "Spotify"
+msgstr "Spotify"
+
+msgid "Syncthing"
+msgstr "Syncthing"
+
+msgid "Phones and other things you let in can reach this computer here. Windows computers show up in Files, under Network."
+msgstr "Los teléfonos y lo demás que dejes entrar pueden llegar a este equipo aquí. Los equipos con Windows aparecen en Archivos, en Red."
+
+msgid "What you let in at home stays out here. If this is your own network, say so. Leave it public in a café, a hotel or a student residence."
+msgstr "Lo que dejas entrar en casa aquí se queda fuera. Si esta es tu propia red, indícalo. Déjala como pública en una cafetería, un hotel o una residencia de estudiantes."
+
+msgid "This Wi-Fi has no password, or one that's easy to break, so strangers can be in it. It always stays public."
+msgstr "Este wifi no tiene contraseña, o tiene una fácil de descifrar, así que puede haber desconocidos en él. Siempre es público."
+
+msgid "Everyone at your university or company is in this network, so it always stays public."
+msgstr "En esta red está toda tu universidad o empresa, así que siempre es pública."
+
+msgid "There's no router here to know this place by, so it stays public."
+msgstr "Aquí no hay ningún router con el que reconocer este lugar, así que la red sigue siendo pública."
+
+msgid "This is a phone company's network, so it always stays public."
+msgstr "Esta es la red de una compañía telefónica, así que siempre es pública."
+
+msgid "Phones (KDE Connect)"
+msgstr "Teléfonos (KDE Connect)"
+
+msgid "All the details"
+msgstr "Todos los detalles"
+
+msgid "KDE's own window for the firewall. What you allow there is allowed on every network."
+msgstr "La ventana del propio KDE para el cortafuegos. Lo que permitas allí se permite en todas las redes."
+
+msgid "It's my home"
+msgstr "Es mi casa"
+
+msgid "It's set to public, so phones can't reach this computer here. Only change that at home, not in a café, a hotel or a student residence."
+msgstr "Está configurada como pública, así que los teléfonos no pueden llegar a este equipo aquí. Cámbialo solo en casa, no en una cafetería, un hotel o una residencia de estudiantes."
+
+msgid "Leave it public"
+msgstr "Dejarla pública"
+
+msgid "The firewall is on"
+msgstr "El cortafuegos está activado"
+
+msgid "Nobody can connect to this computer unless you let them in."
+msgstr "Nadie puede conectarse a este equipo si no lo dejas entrar."
+
+msgid "This network"
+msgstr "Esta red"
+
+msgid "What's let in"
+msgstr "Qué puede entrar"
+
+msgid "Kept out since yesterday"
+msgstr "Se quedó fuera desde ayer"
+
+msgid "Make it public"
+msgstr "Hacerla pública"
+
+msgid "This computer isn't connected to a network."
+msgstr "Este equipo no está conectado a ninguna red."
+
+msgid "Port {number}"
+msgstr "Puerto {number}"
+
+msgid "This network can't be a home network."
+msgstr "Esta red no puede ser una red doméstica."
+
+msgid "The firewall couldn't be changed. Restart the computer and try again."
+msgstr "No se pudo cambiar el cortafuegos. Reinicia el equipo y vuelve a intentarlo."
+
+msgid "The firewall is off"
+msgstr "El cortafuegos está desactivado"
+
+msgid "Everyone in the same network can try to connect to this computer."
+msgstr "Cualquiera en la misma red puede intentar conectarse a este equipo."
+
+msgid "Turn on"
+msgstr "Encender"
+
+msgid "The rules for this network couldn't be put in place, so it counts as public. Restart the computer."
+msgstr "No se pudieron aplicar las reglas para esta red, así que se trata como pública. Reinicia el equipo."
+
+msgid "Only an administrator of this computer can see this."
+msgstr "Solo un administrador de este equipo puede ver esto."
+
+msgid "Nobody has tried to connect."
+msgstr "Nadie ha intentado conectarse."
+
+msgid "If something of yours doesn't connect, look for it here. Only the first tries are written down."
+msgstr "Si algo tuyo no se conecta, búscalo aquí. Solo se anotan los primeros intentos."
+
+msgid "Let in at home"
+msgstr "Dejar entrar en casa"
+
+msgid "Is “{name}” your own network?"
+msgstr "¿Es «{name}» tu propia red?"
+
+msgid "{name}: home"
+msgstr "{name}: casa"
+
+msgid "{name}: public"
+msgstr "{name}: pública"
+
+msgid "On every network, also public ones."
+msgstr "En todas las redes, también en las públicas."
+
+msgid "At home, from devices in the same network."
+msgstr "En casa, desde dispositivos de la misma red."
+
+msgid "A phone can only reach this computer in a network of your own."
+msgstr "Un teléfono solo puede llegar a este equipo en una red tuya."
+
+msgid "Nothing."
+msgstr "Nada."
+
+msgid "From {address}, once, at {time}."
+msgstr "Desde {address}, una vez, a las {time}."
+
+msgid "From {address}, {number} times, last at {time}."
+msgstr "Desde {address}, {number} veces, la última a las {time}."
+
+msgid "Vatayana can't tell what the firewall is doing right now. Restart the computer and look again."
+msgstr "Vatayana no puede saber qué hace el cortafuegos ahora mismo. Reinicia el equipo y vuelve a mirar."
+
+msgid "Many different ports"
+msgstr "Muchos puertos distintos"
+
+msgid "From {address}, last at {time}. Programs that look for devices do this, and so do people who look for a way in."
+msgstr "Desde {address}, la última vez a las {time}. Lo hacen los programas que buscan dispositivos, y también quienes buscan una forma de entrar."
+
+msgid "Enter your password to change what can reach this computer"
+msgstr "Escribe tu contraseña para cambiar qué puede llegar a este equipo"
+
+msgid "Exact"
+msgstr "Exacto"
+
+msgid "Decimal"
+msgstr "Decimal"
+
+msgid "Answers with fractions and roots"
+msgstr "Respuestas con fracciones y raíces"
+
+msgid "Answers as decimal numbers"
+msgstr "Respuestas como números decimales"
+
+msgid "More digits"
+msgstr "Más cifras"
+
+msgid "Copy as text"
+msgstr "Copiar como texto"
+
+msgid "Copy as LaTeX"
+msgstr "Copiar como LaTeX"
+
+msgid "Copy with the steps"
+msgstr "Copiar con los pasos"
+
+msgid "Earlier questions"
+msgstr "Preguntas anteriores"
+
+msgid "Forget earlier questions"
+msgstr "Olvidar las preguntas anteriores"
+
+msgid "Kept"
+msgstr "Guardado"
+
+msgid "Kept values"
+msgstr "Valores guardados"
+
+msgid "With {values}"
+msgstr "Con {values}"
+
+msgid "Put it in the question"
+msgstr "Ponerlo en la pregunta"
+
+msgid "Change it"
+msgstr "Cambiarlo"
+
+msgid "Forget it"
+msgstr "Olvidarlo"
+
+msgid "Forget everything kept"
+msgstr "Olvidar todo lo guardado"
+
+msgid "“{name}” already means something else. Choose another name."
+msgstr "«{name}» ya significa otra cosa. Elige otro nombre."
+
+msgid "These use each other in a circle: {names}"
+msgstr "Estos se usan unos a otros en círculo: {names}"
+
+msgid "There's no room for more. Forget one first."
+msgstr "No cabe más. Olvida uno primero."
+
+msgid "Did you mean {text}?"
+msgstr "¿Querías decir {text}?"
+
+msgid "Level, but neither highest nor lowest"
+msgstr "Horizontal, pero ni máximo ni mínimo"
+
+msgid "Highest of all"
+msgstr "El más alto de todos"
+
+msgid "It has no highest point"
+msgstr "No tiene punto más alto"
+
+msgid "Lowest of all"
+msgstr "El más bajo de todos"
+
+msgid "It has no lowest point"
+msgstr "No tiene punto más bajo"
+
+msgid "Saddle"
+msgstr "Punto de silla"
+
+msgid "Upright to the curve"
+msgstr "Perpendicular a la curva"
+
+msgid "This can't be drawn"
+msgstr "Esto no se puede dibujar"
+
+msgid "Write it like this: area between x² and x + 2"
+msgstr "Escríbelo así: área entre x² y x + 2"
+
+msgid "This is endless"
+msgstr "Esto es infinito"
+
+msgid "Say from where to where, for example: from 0 to 2"
+msgstr "Indica desde dónde hasta dónde, por ejemplo: de 0 a 2"
+
+msgid "Worked out as"
+msgstr "Calculado como"
+
+msgid "Average value"
+msgstr "Valor medio"
+
+msgid "Write it like this: intersection of x² and x + 2"
+msgstr "Escríbelo así: intersección de x² y x + 2"
+
+msgid "Between −20 and 20. There may be more."
+msgstr "Entre −20 y 20. Puede haber más."
+
+msgid "Has a value for"
+msgstr "Tiene valor para"
+
+msgid "every number"
+msgstr "todos los números"
+
+msgid "no number"
+msgstr "ningún número"
+
+msgid "Takes the values"
+msgstr "Toma los valores"
+
+msgid "No inverse function was found"
+msgstr "No se encontró función inversa"
+
+msgid "Repeats after"
+msgstr "Se repite cada"
+
+msgid "Slope there"
+msgstr "Pendiente ahí"
+
+msgid "Value there"
+msgstr "Valor ahí"
+
+msgid "This needs an equation with x and y, such as x² + y² = 25"
+msgstr "Hace falta una ecuación con x e y, por ejemplo x² + y² = 25"
+
+msgid "Slope of the curve"
+msgstr "Pendiente de la curva"
+
+msgid "They don't enclose an area. Say from where to where, for example: from 0 to 2"
+msgstr "No encierran ninguna superficie. Indica desde dónde hasta dónde, por ejemplo: de 0 a 2"
+
+msgid "They meet at"
+msgstr "Se cruzan en"
+
+msgid "Bends the other way at"
+msgstr "Cambia de curvatura en"
+
+msgid "Level line"
+msgstr "Línea horizontal"
+
+msgid "Slanted line"
+msgstr "Línea inclinada"
+
+msgid "Far away, the curve comes ever closer to it"
+msgstr "Lejos, la curva se acerca cada vez más a ella"
+
+msgid "Asymptotes"
+msgstr "Asíntotas"
+
+msgid "Range"
+msgstr "Rango"
+
+msgid "Inverse function"
+msgstr "Función inversa"
+
+msgid "It turns back only a part of the curve"
+msgstr "Solo invierte una parte de la curva"
+
+msgid "This only works with the letters x and y"
+msgstr "Esto solo funciona con las letras x e y"
+
+msgid "The curve doesn't go through this point"
+msgstr "La curva no pasa por este punto"
+
+msgid "They never meet"
+msgstr "Nunca se cruzan"
+
+msgid "Nowhere"
+msgstr "En ningún sitio"
+
+msgid "Upright line"
+msgstr "Línea vertical"
+
+msgid "Close to it, the curve goes up or down without end"
+msgstr "Cerca de ella, la curva sube o baja sin fin"
+
+msgid "There are none"
+msgstr "No hay ninguna"
+
+msgid "Parts below the axis count as area too"
+msgstr "Las partes bajo el eje también cuentan como superficie"
+
+msgid "It never repeats"
+msgstr "Nunca se repite"
+
+msgid "Curves"
+msgstr "Curvas"
+
+msgid "Highest and lowest points"
+msgstr "Puntos más altos y más bajos"
+
+msgid "Where it bends the other way"
+msgstr "Dónde cambia de curvatura"
+
+msgid "Where two curves meet"
+msgstr "Dónde se cruzan dos curvas"
+
+msgid "Volume when it turns around the axis"
+msgstr "Volumen al girar alrededor del eje"
+
+msgid "Draw it"
+msgstr "Dibujarlo"
+
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "Descarga durante 5 segundos del servidor de actualizaciones, como mucho 150 MB. No se guarda nada."
+
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "Esta conexión puede costar dinero o tener un límite. ¿Descargar hasta 150 MB de todos modos?"
+
+msgid "Show the digits"
+msgstr "Mostrar los dígitos"
+
+msgid "Hide the digits"
+msgstr "Ocultar los dígitos"
+
+msgid "Change PIN"
+msgstr "Cambiar el PIN"
+
+msgid "You have a PIN. To change it, type a new one."
+msgstr "Tienes un PIN. Para cambiarlo, escribe uno nuevo."
+
+msgid "You don't have a PIN yet."
+msgstr "Todavía no tienes un PIN."
+
+msgid "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password."
+msgstr "Tu PIN está desactivado tras demasiados intentos fallidos. Escribe uno nuevo o inicia sesión con tu contraseña."
+
+msgid "Searching…"
+msgstr "Buscando…"
+
+msgid "Type how it sounds, such as nihao. Space takes the first word, and a number takes another."
+msgstr "Escribe cómo suena, por ejemplo nihao. La barra espaciadora toma la primera palabra y un número toma otra."
+
+msgid "Each key is a Zhuyin sign, as on a Taiwanese keyboard. Space ends a syllable without a tone key, the down arrow shows other characters, and Enter takes the text."
+msgstr "Cada tecla es un signo zhuyin, como en un teclado taiwanés. La barra espaciadora termina una sílaba sin tecla de tono, la flecha abajo muestra otros caracteres e Intro acepta el texto."
+
+msgid "Each letter is a part of the character. Space finishes it, and a number takes another one."
+msgstr "Cada letra es una parte del carácter. La barra espaciadora lo termina y un número toma otro."
+
+msgid "Type only the first and the last part of the character, then its number."
+msgstr "Escribe solo la primera y la última parte del carácter, y luego su número."
+
+msgid "Type how it sounds in Cantonese, such as neihou. Space takes the first word, and a number takes another."
+msgstr "Escribe cómo suena en cantonés, por ejemplo neihou. La barra espaciadora toma la primera palabra y un número toma otra."
+
+msgid "Type how it sounds, such as nihon. Space shows it in kanji, Space again goes to the next one, and Enter takes it."
+msgstr "Escribe cómo suena, por ejemplo nihon. La barra espaciadora lo muestra en kanji, otra vez pasa al siguiente e Intro lo acepta."
+
+msgid "The keys are placed as on a Korean keyboard, and the letters join into syllables by themselves."
+msgstr "Las teclas están como en un teclado coreano, y las letras se unen solas en sílabas."
+
+msgid "Type the marks after the letters (Telex): aa gives â, dd gives đ, and s, f, r, x and j give the tones. So tieengs gives tiếng."
+msgstr "Escribe los signos después de las letras (Telex): aa da â, dd da đ, y s, f, r, x y j dan los tonos. Así, tieengs da tiếng."
+
+msgid "No language here has that name. Try its English name, or its own."
+msgstr "Ningún idioma se llama así. Prueba con su nombre en inglés o en el propio idioma."
+
+msgid "Try it here"
+msgstr "Pruébalo aquí"
+
+msgid "How to type"
+msgstr "Cómo se escribe"
+
+msgid "The letters and signs are where they are on keyboards made for this language, whatever is printed on yours."
+msgstr "Las letras y los signos están donde los tienen los teclados hechos para este idioma, ponga lo que ponga en el tuyo."
+
+msgid "Press Windows+Space until {language} appears. The taskbar shows which language you're in."
+msgstr "Pulsa Windows+Espacio hasta que aparezca {language}. La barra de tareas muestra en qué idioma estás."
+
+msgid "Show the keyboard"
+msgstr "Mostrar el teclado"
+
+msgid "Close the window"
+msgstr "Cerrar la ventana"
+
+msgid "Startup apps"
+msgstr "Aplicaciones de inicio"
+
+msgid "Settings, under Autostart."
+msgstr "Configuración, en Inicio automático."
+
+msgid "Default apps"
+msgstr "Aplicaciones predeterminadas"
+
+msgid "Settings, under Default Applications."
+msgstr "Configuración, en Aplicaciones predeterminadas."
+
+msgid "Power options, sleep"
+msgstr "Opciones de energía, suspensión"
+
+msgid "Settings, under Power Management."
+msgstr "Configuración, en Gestión de energía."
+
+msgid "Volume mixer"
+msgstr "Mezclador de volumen"
+
+msgid "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too."
+msgstr "Configuración, en Sonido. Un clic en el altavoz de la barra de tareas también lo muestra."
+
+msgid "Printers and scanners"
+msgstr "Impresoras y escáneres"
+
+msgid "Settings, under Printers. Scanner is an app of its own."
+msgstr "Configuración, en Impresoras. Escáner es una aplicación aparte."
+
+msgid "Fonts"
+msgstr "Fuentes"
+
+msgid "Settings, under Font Management."
+msgstr "Configuración, en Gestión de tipos de letra."
+
+msgid "BitLocker, device encryption"
+msgstr "BitLocker, cifrado de dispositivo"
+
+msgid "Encryption."
+msgstr "Cifrado."
+
+msgid "File History"
+msgstr "Historial de archivos"
+
+msgid "Backup."
+msgstr "Copia de seguridad."
+
+msgid "Network adapters, ipconfig"
+msgstr "Adaptadores de red, ipconfig"
+
+msgid "Network. It shows your address, and tests the connection."
+msgstr "Red. Muestra tu dirección y comprueba la conexión."
+
+msgid "Remote Desktop Connection"
+msgstr "Conexión a Escritorio remoto"
+
+msgid "Remote Desktop."
+msgstr "Escritorio remoto."
+
+msgid "Registry Editor, msconfig"
+msgstr "Editor del Registro, msconfig"
+
+msgid "There's nothing like them here. Settings has what can be changed."
+msgstr "Aquí no hay nada parecido. Lo que se puede cambiar está en Configuración."
+
+msgid "Nothing found. Try the Start menu's search: it finds apps, settings and files."
+msgstr "No se ha encontrado nada. Prueba con la búsqueda del menú Inicio: encuentra aplicaciones, ajustes y archivos."
+
+msgid "Search for a key or what it does"
+msgstr "Busca una tecla o lo que hace"
+
+msgid "What was it called in Windows?"
+msgstr "¿Cómo se llamaba en Windows?"
+
+msgid "Off"
+msgstr "Desactivadas"
+
+msgid "Quick"
+msgstr "Rápidas"
+
+msgid "Slow"
+msgstr "Lentas"
+
+msgid "Switch all off"
+msgstr "Desactivar todo"
+
+msgid "Back to the usual"
+msgstr "Volver a lo habitual"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Lo que Vatayana elige para este ordenador"
+
+msgid "The waves of the sea roll slowly."
+msgstr "Las olas del mar se mueven despacio."
+
+msgid "Animations"
+msgstr "Animaciones"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "Las ventanas y los menús se abren y se cierran con suavidad."
+
+msgid "What's behind them shines through, blurred."
+msgstr "Lo que hay detrás se ve borroso a través de ellos."
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "Aquí se queda quieta: este ordenador no tiene un chip gráfico que pueda dibujarla."
+
+msgid "It keeps still while animations are off."
+msgstr "Se queda quieta mientras las animaciones estén desactivadas."
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "Ahora está quieta porque el ordenador funciona con la batería."
+
+msgid "Room"
+msgstr "Espacio"
+
+msgid "All your changes have been sent."
+msgstr "Todos tus cambios se han enviado."
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "Todavía se está enviando un archivo. No apagues el ordenador."
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "Todavía se están enviando {count} archivos. No apagues el ordenador."
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "{size} están también en este ordenador, para que se abran rápido."
+
+msgid "{used} of {all} is used."
+msgstr "Se usan {used} de {all}."
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "Un archivo que has cambiado todavía no se ha enviado a OneDrive. Si desconectas ahora, esos cambios se pierden. ¿Desconectar de todos modos?"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "Todavía no hay nada guardado en este ordenador."
+
+msgid "Write both ends, for example: 0 ≤ x ≤ 2π"
+msgstr "Escribe los dos extremos, por ejemplo: 0 ≤ x ≤ 2π"
+
+msgid "There are too many"
+msgstr "Hay demasiadas"
+
+msgid "There is one, but no simple formula for it"
+msgstr "Existe, pero no hay una fórmula sencilla"
+
+msgid "Speed of light"
+msgstr "Velocidad de la luz"
+
+msgid "Planck constant"
+msgstr "Constante de Planck"
+
+msgid "Reduced Planck constant"
+msgstr "Constante de Planck reducida"
+
+msgid "Gravitational constant"
+msgstr "Constante de gravitación"
+
+msgid "Gravity on Earth"
+msgstr "Gravedad en la Tierra"
+
+msgid "Elementary charge"
+msgstr "Carga elemental"
+
+msgid "Boltzmann constant"
+msgstr "Constante de Boltzmann"
+
+msgid "Avogadro constant"
+msgstr "Constante de Avogadro"
+
+msgid "Gas constant"
+msgstr "Constante de los gases"
+
+msgid "Faraday constant"
+msgstr "Constante de Faraday"
+
+msgid "Electric constant"
+msgstr "Constante eléctrica"
+
+msgid "Magnetic constant"
+msgstr "Constante magnética"
+
+msgid "Coulomb constant"
+msgstr "Constante de Coulomb"
+
+msgid "Stefan-Boltzmann constant"
+msgstr "Constante de Stefan-Boltzmann"
+
+msgid "Wien constant"
+msgstr "Constante de Wien"
+
+msgid "Rydberg constant"
+msgstr "Constante de Rydberg"
+
+msgid "Fine-structure constant"
+msgstr "Constante de estructura fina"
+
+msgid "Bohr radius"
+msgstr "Radio de Bohr"
+
+msgid "Bohr magneton"
+msgstr "Magnetón de Bohr"
+
+msgid "Mass of an electron"
+msgstr "Masa de un electrón"
+
+msgid "Mass of a proton"
+msgstr "Masa de un protón"
+
+msgid "Mass of a neutron"
+msgstr "Masa de un neutrón"
+
+msgid "Atomic mass constant"
+msgstr "Constante de masa atómica"
+
+msgid "Standard atmosphere"
+msgstr "Atmósfera estándar"
+
+msgid "Molar volume of a gas"
+msgstr "Volumen molar de un gas"
+
+msgid "Mass of the Earth"
+msgstr "Masa de la Tierra"
+
+msgid "Radius of the Earth"
+msgstr "Radio de la Tierra"
+
+msgid "Mass of the Sun"
+msgstr "Masa del Sol"
+
+msgid "Radius of the Sun"
+msgstr "Radio del Sol"
+
+msgid "Mass of the Moon"
+msgstr "Masa de la Luna"
+
+msgid "Radius of the Moon"
+msgstr "Radio de la Luna"
+
+msgid "Distance to the Sun"
+msgstr "Distancia al Sol"
+
+msgid "Distance to the Moon"
+msgstr "Distancia a la Luna"
+
+msgid "Light output of the Sun"
+msgstr "Luminosidad del Sol"
+
+msgid "These units don't fit together"
+msgstr "Estas unidades no son compatibles"
+
+msgid "In other units"
+msgstr "En otras unidades"
+
+msgid "Always the same added"
+msgstr "Siempre se suma lo mismo"
+
+msgid "Always multiplied by the same"
+msgstr "Siempre se multiplica por lo mismo"
+
+msgid "Prime numbers"
+msgstr "Números primos"
+
+msgid "Factorials"
+msgstr "Factoriales"
+
+msgid "Powers of n"
+msgstr "Potencias de n"
+
+msgid "Each from the ones before it"
+msgstr "Cada una a partir de las anteriores"
+
+msgid "Write one equation for each letter with a ′"
+msgstr "Escribe una ecuación por cada letra con ′"
+
+msgid "Up to the fourth derivative"
+msgstr "Hasta la cuarta derivada"
+
+msgid "No formula was found. Say where it starts, for example: y(0) = 1"
+msgstr "No se encontró ninguna fórmula. Di dónde empieza, por ejemplo: y(0) = 1"
+
+msgid "Followed step by step"
+msgstr "Seguida paso a paso"
+
+msgid "There's no formula for it, or none was found"
+msgstr "No hay una fórmula para ella, o no se encontró"
+
+msgid "Say where it starts, for example: a(0) = 1"
+msgstr "Di dónde empieza, por ejemplo: a(0) = 1"
+
+msgid "First terms"
+msgstr "Primeros términos"
+
+msgid "Without the ones before"
+msgstr "Sin los anteriores"
+
+msgid "Write three or more numbers with commas between them"
+msgstr "Escribe tres o más números separados por comas"
+
+msgid "No rule was found that fits all of them"
+msgstr "No se encontró ninguna regla que valga para todos"
+
+msgid "Next ones"
+msgstr "Los siguientes"
+
+msgid "The simplest rule that fits. Others are possible."
+msgstr "La regla más sencilla que encaja. Puede haber otras."
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Write it with n, for example: 1/n²"
+msgstr "Escríbelo con n, por ejemplo: 1/n²"
+
+msgid "Does it have a sum?"
+msgstr "¿Tiene una suma?"
+
+msgid "Its terms don't come closer and closer to zero"
+msgstr "Sus términos no se acercan cada vez más a cero"
+
+msgid "Rule"
+msgstr "Regla"
+
+msgid "The first one is n = 1"
+msgstr "El primero es n = 1"
+
+msgid "The one you asked for"
+msgstr "El que pediste"
+
+msgid "Radius of convergence"
+msgstr "Radio de convergencia"
+
+msgid "Letters without a value stand for positive numbers"
+msgstr "Las letras sin valor representan números positivos"
+
+msgid "It grows without end near"
+msgstr "Crece sin fin cerca de"
+
+msgid "It can't be followed further than"
+msgstr "No se puede seguir más allá de"
+
+msgid "Sum of the first n"
+msgstr "Suma de los primeros n"
+
+msgid "Sum of all of them"
+msgstr "Suma de todos"
+
+msgid "With 95% certainty"
+msgstr "Con un 95 % de certeza"
+
+msgid "Significant at 5%?"
+msgstr "¿Significativo al 5 %?"
+
+msgid "This doesn't prove that there's no difference"
+msgstr "Esto no demuestra que no haya diferencia"
+
+msgid "Write it like this: mean = 52, μ = 50, σ = 5, n = 30"
+msgstr "Escríbelo así: mean = 52, μ = 50, σ = 5, n = 30"
+
+msgid "z value"
+msgstr "Valor z"
+
+msgid "Write it like this: mean = 52, μ = 50, s = 5, n = 30"
+msgstr "Escríbelo así: mean = 52, μ = 50, s = 5, n = 30"
+
+msgid "Both lists need the same number of values"
+msgstr "Las dos listas necesitan la misma cantidad de valores"
+
+msgid "Average difference"
+msgstr "Diferencia media"
+
+msgid "F value"
+msgstr "Valor F"
+
+msgid "How much the groups explain"
+msgstr "Cuánto explican los grupos"
+
+msgid "χ² value"
+msgstr "Valor χ²"
+
+msgid "Expected"
+msgstr "Esperado"
+
+msgid "Write it like this: 55 of 100, 50%"
+msgstr "Escríbelo así: 55 of 100, 50%"
+
+msgid "Share"
+msgstr "Proporción"
+
+msgid "The true share is between"
+msgstr "La proporción real está entre"
+
+msgid "Some expected numbers are below 5, so this is only a rough answer"
+msgstr "Algunos números esperados son menores que 5, así que es solo una respuesta aproximada"
+
+msgid "Way around"
+msgstr "Perímetro"
+
+msgid "Surface"
+msgstr "Superficie"
+
+msgid "Surface without top and bottom"
+msgstr "Superficie sin las bases"
+
+msgid "Slanted side"
+msgstr "Lado inclinado"
+
+msgid "Longest line inside"
+msgstr "Línea interior más larga"
+
+msgid "Diagonal"
+msgstr "Diagonal"
+
+msgid "Side"
+msgstr "Lado"
+
+msgid "Write points like this: (1, 2) and (4, 6)"
+msgstr "Escribe los puntos así: (1, 2) y (4, 6)"
+
+msgid "Distance"
+msgstr "Distancia"
+
+msgid "Middle"
+msgstr "Punto medio"
+
+msgid "This only works with a straight line or a plane"
+msgstr "Esto solo funciona con una recta o un plano"
+
+msgid "Nearest point"
+msgstr "Punto más cercano"
+
+msgid "These two points are the same"
+msgstr "Estos dos puntos son el mismo"
+
+msgid "t can be any number"
+msgstr "t puede ser cualquier número"
+
+msgid "Write points with three numbers, such as (1, 2, 3)"
+msgstr "Escribe puntos con tres números, como (1, 2, 3)"
+
+msgid "These points are all on one line"
+msgstr "Todos estos puntos están en una recta"
+
+msgid "Plane"
+msgstr "Plano"
+
+msgid "Circle"
+msgstr "Círculo"
+
+msgid "Centre"
+msgstr "Centro"
+
+msgid "Radius"
+msgstr "Radio"
+
+msgid "A triangle needs three values, and one of them a side"
+msgstr "Un triángulo necesita tres valores, y al menos uno debe ser un lado"
+
+msgid "There's no such triangle"
+msgstr "No existe ese triángulo"
+
+msgid "This shape needs one more value: {letter}"
+msgstr "Esta figura necesita un valor más: {letter}"
+
+msgid "It goes straight up"
+msgstr "Va en vertical"
+
+msgid "Write it like this: triangle a = 3, b = 4, C = 60°"
+msgstr "Escríbelo así: triángulo a = 3, b = 4, C = 60°"
+
+msgid "Triangle"
+msgstr "Triángulo"
+
+msgid "Two triangles fit"
+msgstr "Hay dos triángulos posibles"
+
+msgid "It has a right angle"
+msgstr "Tiene un ángulo recto"
+
+msgid "Molar mass"
+msgstr "Masa molar"
+
+msgid "This can't be balanced"
+msgstr "No se puede ajustar"
+
+msgid "There's more than one way to balance this"
+msgstr "Hay más de una forma de ajustarlo"
+
+msgid "Balanced"
+msgstr "Ajustada"
+
+msgid "pH"
+msgstr "pH"
+
+msgid "In water at 25 °C"
+msgstr "En agua a 25 °C"
+
+msgid "Element"
+msgstr "Elemento"
+
+msgid "Atomic number"
+msgstr "Número atómico"
+
+msgid "Acid (H⁺)"
+msgstr "Ácido (H⁺)"
+
+msgid "Base (OH⁻)"
+msgstr "Base (OH⁻)"
+
+msgid "Share by mass"
+msgstr "Proporción en masa"
+
+msgid "Mass"
+msgstr "Masa"
+
+msgid "There's no such date"
+msgstr "Esa fecha no existe"
+
+msgid "Monthly payment"
+msgstr "Cuota mensual"
+
+msgid "Paid altogether"
+msgstr "Total pagado"
+
+msgid "Interest"
+msgstr "Intereses"
+
+msgid "Payments"
+msgstr "Pagos"
+
+msgid "Afterwards"
+msgstr "Después"
+
+msgid "Paid in"
+msgstr "Ingresado"
+
+msgid "Worth today"
+msgstr "Valor actual"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Is it a leap year?"
+msgstr "¿Es un año bisiesto?"
+
+msgid "Calendar week"
+msgstr "Semana del año"
+
+msgid "Age"
+msgstr "Edad"
+
+msgid "Write the month as a word, such as 3 April 2025, so that it's clear"
+msgstr "Escribe el mes con letras, como 3 de abril de 2025, para que quede claro"
+
+msgid "Doubles after"
+msgstr "Se duplica en"
+
+msgid "Interest in one year"
+msgstr "Intereses en un año"
+
+msgid "One a year, and the first one now"
+msgstr "Una al año, y la primera ahora"
+
+msgid "The same in years and months"
+msgstr "Lo mismo en años y meses"
+
+msgid "Each from the one before"
+msgstr "Cada uno a partir del anterior"
+
+msgid "How does it go on?"
+msgstr "¿Cómo sigue?"
+
+msgid "Compare the same people twice"
+msgstr "Comparar a las mismas personas dos veces"
+
+msgid "Compare with a known average (z-test)"
+msgstr "Comparar con una media conocida (prueba z)"
+
+msgid "Compare several groups (ANOVA)"
+msgstr "Comparar varios grupos (ANOVA)"
+
+msgid "Do rows and columns depend on each other?"
+msgstr "¿Dependen las filas y las columnas entre sí?"
+
+msgid "Compare a share"
+msgstr "Comparar una proporción"
+
+msgid "Sets"
+msgstr "Conjuntos"
+
+msgid "In another unit"
+msgstr "En otra unidad"
+
+msgid "Equation with units"
+msgstr "Ecuación con unidades"
+
+msgid "Distance between two points"
+msgstr "Distancia entre dos puntos"
+
+msgid "Line through two points"
+msgstr "Recta por dos puntos"
+
+msgid "Area between points"
+msgstr "Área entre puntos"
+
+msgid "Cylinder"
+msgstr "Cilindro"
+
+msgid "Cone"
+msgstr "Cono"
+
+msgid "Sphere"
+msgstr "Esfera"
+
+msgid "Balance a chemical equation"
+msgstr "Ajustar una ecuación química"
+
+msgid "From grams to moles"
+msgstr "De gramos a moles"
+
+msgid "Loan"
+msgstr "Préstamo"
+
+msgid "Savings"
+msgstr "Ahorro"
+
+msgid "Which day?"
+msgstr "¿Qué día?"
+
+msgid "C₁ can be any number"
+msgstr "C₁ puede ser cualquier número"
+
+msgid "C₁, C₂ and so on can be any number"
+msgstr "C₁, C₂, etc. pueden ser cualquier número"
+
+msgid "Angle at each corner"
+msgstr "Ángulo en cada vértice"
+
+msgid "Decimal number"
+msgstr "Número decimal"
+
+msgid "Binary number"
+msgstr "Número binario"
+
+msgid "Hexadecimal number"
+msgstr "Número hexadecimal"
+
+msgid "Octal number"
+msgstr "Número octal"
+
+msgid "Firefox"
+msgstr "Firefox"

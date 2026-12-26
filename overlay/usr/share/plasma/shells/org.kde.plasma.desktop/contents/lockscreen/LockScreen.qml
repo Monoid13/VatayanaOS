@@ -126,7 +126,7 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        color: "#1c1004"
+        color: "#07131d"
         opacity: root.covered ? 0.12 : 0.38
         Behavior on opacity { NumberAnimation { duration: 260 } }
     }
@@ -278,7 +278,7 @@ Item {
                 Keys.onEscapePressed: root.cover()
                 background: Rectangle {
                     radius: 6
-                    color: password.activeFocus ? "#a01c1004" : "#5a1c1004"
+                    color: password.activeFocus ? "#a007131d" : "#5a07131d"
                     border { width: 1; color: "#66ffffff" }
                     Rectangle {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }

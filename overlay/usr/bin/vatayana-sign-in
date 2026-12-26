@@ -1,14 +1,17 @@
 #!/usr/bin/python3
 """Sign-in options: a PIN, a fingerprint, or a new password."""
+import os
+import pwd
+import socket
 import subprocess
 import sys
 
 from PyQt6.QtCore import QRegularExpression, Qt
-from PyQt6.QtGui import QIcon, QRegularExpressionValidator
-from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtGui import QAction, QIcon, QRegularExpressionValidator
+from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, row, start, words  # noqa: E402
+from vatayana_ui import _, Button, Line, Status, action, heading, later, meanwhile, page, quiet, row, show, start, words  # noqa: E402
 
 
 def has_finger_reader():
@@ -17,38 +20,102 @@ def has_finger_reader():
     return found.returncode == 0 and "/Device/" in found.stdout
 
 
+def pin_now():
+    """Has this person a PIN? "set", "off" after too many wrong tries, "none", or "" if that can't be told. Asking isn't a try."""
+    try:
+        with socket.socket(socket.AF_UNIX) as line:
+            line.settimeout(5)
+            line.connect("/run/vatayana-pin.sock")
+            line.sendall(f"{pwd.getpwuid(os.getuid()).pw_name}\t\n".encode())
+            answer = line.recv(10).decode(errors="replace")
+    except (OSError, KeyError):
+        return ""
+    return answer if answer in ("set", "off", "none") else ""
+
+
+def easy(pin):
+    """The PINs that set-pin refuses, so nobody types their password first and hears it only then."""
+    steps = {(int(b) - int(a)) % 10 for a, b in zip(pin, pin[1:])}
+    return len(steps) == 1 or pin == (pin[:2] * 6)[:len(pin)] or pin in ("1122", "1004", "2000", "2001", "2580", "112233", "123321")
+
+
 class SignIn(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(_("Sign-in options"))
         self.resize(680, 600)
         self.pin, self.again = self.box(_("New PIN")), self.box(_("The same PIN again"))
-        save, remove = QPushButton(_("Save PIN")), QPushButton(_("Remove PIN"))
-        save.clicked.connect(self.save)
-        remove.clicked.connect(lambda: self.send(""))
+        self.look = QAction(QIcon.fromTheme("view-visible"), _("Show the digits"), self, checkable=True)
+        self.look.toggled.connect(self.show_digits)
+        self.again.addAction(self.look, QLineEdit.ActionPosition.TrailingPosition)
+        self.now, self.hint = heading("", 11), words("")
+        self.now.hide()
+        self.save_button, self.remove = Button(_("Save PIN"), main=True), Button(_("Remove PIN"))
+        self.save_button.clicked.connect(self.save)
+        self.remove.clicked.connect(lambda: self.send(""))
+        for line in (self.pin, self.again):
+            line.textChanged.connect(self.check)
         self.again.returnPressed.connect(self.save)
+        self.card = Status(
+            heading("PIN", 13),
+            words("4 to 12 digits, to use instead of your password when you sign in or unlock the screen. It only works on this "
+                  "computer. After 5 wrong tries it stops working for an hour. Your password always works, and is still "
+                  "needed for changing the system."),
+            self.now, row(self.pin, self.again), self.hint, row(self.save_button, self.remove),
+            quiet(words("After signing in with a PIN, the computer may ask for your password once, to open your saved passwords.")), icon="vatayana-sign-in")
         reader = has_finger_reader()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.addWidget(page(
             heading("Sign-in options"),
-            heading("PIN", 13),
-            words("4 to 12 digits, to use instead of your password when you sign in or unlock the screen. It only works on this "
-                  "computer. After 5 wrong tries it stops working for an hour. Your password always works, and is still "
-                  "needed for changing the system."),
-            row(self.pin, self.again), row(save, remove),
-            words("After signing in with a PIN, the computer may ask for your password once, to open your saved passwords."),
+            self.card,
             heading("Other ways", 13),
-            action("fingerprint" if reader else "dialog-information", "Fingerprint",
+            action("vatayana-fingerprint", "Fingerprint",
                    "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing "
                    "anything and touch the reader. On the lock screen, just touch it." if reader else "This computer doesn't have a fingerprint reader that works here.",
                    "Add" if reader else None, lambda: start("systemsettings", "kcm_users")),
-            action("dialog-password", "Password", "Choose a new one, or change your picture.", "Change",
+            action("vatayana-password", "Password", "Choose a new one, or change your picture.", "Change",
                    lambda: start("systemsettings", "kcm_users"))))
+
+        self.check()
+        self.ask()
+
+    def ask(self):
+        later(self, pin_now, self.show_state)
+
+    def show_state(self, state):
+        self.now.setVisible(bool(state))
+        self.now.setText({"set": _("You have a PIN. To change it, type a new one."), "none": _("You don't have a PIN yet."),
+                          "off": _("Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password.")}.get(state, ""))
+        self.card.show_state({"set": "good", "off": "warn"}.get(state, ""))
+        self.save_button.setText(_("Change PIN") if state in ("set", "off") else _("Save PIN"))
+        self.remove.setVisible(state != "none")
+
+    def show_digits(self, on):
+        for line in (self.pin, self.again):
+            line.setEchoMode(QLineEdit.EchoMode.Normal if on else QLineEdit.EchoMode.Password)
+        self.look.setIcon(QIcon.fromTheme("view-hidden" if on else "view-visible"))
+        self.look.setText(_("Hide the digits") if on else _("Show the digits"))
+
+    def wrong(self):
+        """What isn't right yet with what was typed."""
+        pin, again = self.pin.text(), self.again.text()
+        if len(pin) < 4:
+            return "A PIN is 4 to 12 digits."
+        if easy(pin):
+            return "That PIN is too easy to guess."
+        return "" if pin == again else "The two PINs aren't the same."
+
+    def check(self):
+        """Says it while someone types, but not before they had a chance to finish."""
+        pin, again = self.pin.text(), self.again.text()
+        early = len(pin) < 4 and not again or not easy(pin) and pin.startswith(again) and pin != again
+        self.hint.setText("" if early else _(self.wrong()))
+        self.hint.setVisible(bool(self.hint.text()))
 
     @staticmethod
     def box(hint):
-        line = QLineEdit(placeholderText=hint, echoMode=QLineEdit.EchoMode.Password)
+        line = Line(placeholderText=hint, echoMode=QLineEdit.EchoMode.Password)
         line.setAccessibleName(hint)
         line.setMaxLength(12)
         line.setFixedWidth(200)
@@ -60,19 +127,18 @@ class SignIn(QWidget):
         QMessageBox.information(self, _("Sign-in options"), _(text))
 
     def save(self):
-        pin = self.pin.text()
-        if len(pin) < 4:
-            self.tell("A PIN is 4 to 12 digits.")
-        elif pin != self.again.text():
-            self.tell("The two PINs aren't the same.")
+        if self.wrong():
+            self.tell(self.wrong())
         else:
-            self.send(pin)
+            self.send(self.pin.text())
 
     def send(self, pin):
         result = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/set-pin"], input=pin, text=True, capture_output=True))
         if result.returncode == 0:
             self.pin.clear()
             self.again.clear()
+            self.look.setChecked(False)
+            self.ask()
             self.tell("Your PIN is ready. Try it with Windows+L." if pin else "Your PIN is removed.")
         elif result.returncode != 126:          # 126: they changed their mind
             said = result.stderr.strip()
@@ -85,5 +151,5 @@ if __name__ == "__main__":
     app.setDesktopFileName("vatayana-sign-in")
     app.setWindowIcon(QIcon.fromTheme("vatayana-sign-in"))
     window = SignIn()
-    window.show()
+    show(window, "sign-in")
     sys.exit(app.exec())

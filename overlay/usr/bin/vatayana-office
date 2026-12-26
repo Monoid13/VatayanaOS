@@ -1,6 +1,8 @@
 #!/bin/sh
 # Opens a Microsoft 365 app: vatayana-office word|excel|powerpoint|outlook|onedrive|teams|home|edge [file]
 #
+# vatayana-office program <number> [file] opens a program that was chosen in vatayana-local-office.
+#
 # If Office is installed on this computer (see vatayana-local-office), Word,
 # Excel, PowerPoint and Outlook open there. Otherwise they open on the web.
 #
@@ -16,6 +18,10 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
     case "${1:-home}" in
         word|excel|powerpoint|outlook) app=$1-o365 ;;
         windows) app=windows ;;
+        program)
+            case ${2:-} in ''|*[!0-9a-f]*) echo "Usage: $0 program <number> [file]" >&2; exit 2 ;; esac
+            app=vatayana-$2
+            shift ;;
         *) app= ;;
     esac
     # Set up by Vatayana 2.0, or it's someone else's now: this window says what to do.
@@ -55,6 +61,11 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
                 if [ -z "$there" ]; then
                     there=media/${file#/media/*/*/}
                     office_usb=${file%"/${there#media/}"}
+                    # Whoever made the drive chose its name, and WinApps would run commands in it. Again, a link stands in.
+                    case $office_usb in *[!A-Za-z0-9\ ._/-]*)
+                        mkdir -p "$links" && ln -sfn -- "$office_usb" "$links/usb" || exit 1
+                        office_usb=$links/usb ;;
+                    esac
                 fi ;;
         esac
         if [ -n "$file" ]; then
@@ -62,7 +73,8 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
                 kdialog --title "Office" --sorry "$(t "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first.")"
                 exit 1
             }
-            file="\\\\tsclient\\$(printf %s "$there" | tr / '\\')"
+            # Windows has no names with a quote. Word would take what comes after one for something it's told to do.
+            file="\\\\tsclient\\$(printf %s "$there" | tr '/"' '\\_')"
         fi
         # Set up before this was so? Then it still shares everything.
         conf=$HOME/.config/winapps/winapps.conf
@@ -106,6 +118,7 @@ if [ "${1:-}" = edge ]; then            # from vatayana-run-exe
     exec "$EDGE"
 fi
 
+[ "${1:-}" != program ] || exec vatayana-local-office      # that Windows is gone
 case "${1:-home}" in
     word)       url=https://word.cloud.microsoft/ ;;
     excel)      url=https://excel.cloud.microsoft/ ;;

@@ -23,6 +23,7 @@ case "$*" in
     inspect*) cat "$top/label" 2>/dev/null ;;
     "pull "*) [ ! -e "$top/offline" ] || { echo "no network" >&2; exit 1; } ;;
     "compose --file "*" up --detach") cp "$3" "$top/used"; echo "$3" > "$top/label"; state running ;;
+    "compose --file "*" up --no-start") cp "$3" "$top/used"; echo "$3" > "$top/label"; state created ;;
     "compose --file "*" down"*) rm -f "$top/state" ;;
     "start WinApps"|"unpause WinApps") state running ;;
     "stop WinApps") state exited ;;
@@ -110,6 +111,10 @@ class OfficeBox(unittest.TestCase):
         self.assertEqual(self.install().returncode, 0)
         used = json.loads((self.top / "used").read_text())["services"]["windows"]
         self.assertEqual(used["environment"]["PASSWORD"], GOOD["password"])
+        # Windows' screen in the browser has a password, and it isn't the one for Windows.
+        self.assertIn("127.0.0.1:8006:8006", used["ports"])
+        self.assertRegex(used["environment"]["PASS"], "^[0-9a-f]{24}$")
+        self.assertNotIn(GOOD["password"][:12], used["environment"]["PASS"])
         self.assertTrue(all(port.startswith("127.0.0.1:") for port in used["ports"]))
         self.assertNotIn("privileged", used)
         self.assertTrue(all(part["bind"] == {"create_host_path": False} for part in used["volumes"][1:]))
@@ -139,6 +144,40 @@ class OfficeBox(unittest.TestCase):
         self.assertEqual(self.asked(), [f"compose --file {self.lib}/compose.yaml down --volumes"])
         self.assertFalse(self.lib.exists())
         self.assertEqual(self.ask("start").returncode, 3)
+
+    def test_how_much_it_may_use(self):
+        """Within what the computer has, only for its owner, and Windows stays as it was: on or off."""
+        def used():
+            inside = json.loads((self.top / "used").read_text())["services"]["windows"]["environment"]
+            return inside["RAM_SIZE"], inside["CPU_CORES"]
+        self.install()
+        usual = used()
+        self.assertEqual(self.ask("size", wishes={"memory": 4, "cores": 2}).returncode, 1)     # Windows is still being installed
+        self.good("finish")
+        self.asked()
+        self.good("size", wishes={"memory": 4, "cores": 2})
+        self.assertEqual((used(), self.state()), (("4G", "2"), "running"))
+        self.assertEqual((self.lib / "size.json").stat().st_mode & 0o777, 0o644)
+        self.assertEqual(self.asked(), [f"compose --file {self.lib}/compose.yaml up --detach"])
+        self.good("stop")
+        self.asked()
+        self.good("size", wishes={"memory": 0, "cores": 0})
+        self.assertEqual((used(), self.state()), (usual, "created"))
+        self.good("start")
+        self.assertEqual(self.asked(), [f"compose --file {self.lib}/compose.yaml up --no-start", "start WinApps"])
+        for wrong in ({"memory": 9999, "cores": 2}, {"memory": 1, "cores": 2}, {"memory": 4, "cores": 9999}, {"memory": -4, "cores": 2}, {"memory": "4", "cores": 2},
+                      {"memory": True, "cores": 2}, {"memory": 4.5, "cores": 2}, {"memory": 4}, {"memory": 4, "cores": 2, "image": "x"}, [4, 2], "null", "4"):
+            self.assertEqual(self.ask("size", wishes=wrong).returncode, 2, wrong)
+        self.assertNotEqual(self.ask("size", wishes="{").returncode, 0)
+        self.assertEqual(self.ask("size", who=self.ben, wishes={"memory": 4, "cores": 2}).returncode, 3)
+        self.assertEqual(self.asked(), [])
+        for odd in ("{", '{"memory": 9999, "cores": 1}', "[]"):            # the file was damaged, or memory was taken out
+            (self.lib / "size.json").write_text(odd)
+            self.good("stop")
+            (self.top / "label").write_text("another")
+            self.good("start")
+            self.good("size", wishes={"memory": 0, "cores": 0})
+            self.assertEqual(used(), usual)
 
     def test_someone_else(self):
         self.install()

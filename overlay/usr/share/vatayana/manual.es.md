@@ -66,7 +66,7 @@ Puedes tener los dos en un mismo equipo y elegir cada vez que lo enciendas.
 
 ## ¿Dónde está?
 
-Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde está?** tiene la misma lista con botones, y la búsqueda del menú Inicio también conoce los nombres de Windows.
+Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde está?** tiene una lista más larga con botones y un buscador.
 
 | En Windows | Aquí |
 |---|---|
@@ -92,7 +92,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 
 | Para | Haz esto |
 |---|---|
-| Firmar un PDF | Haz clic derecho en él y ábrelo con **Firefox**. Pulsa **Añadir firma** arriba, dibuja o escribe tu nombre, colócalo en su sitio y guarda el archivo |
+| Firmar un PDF | Haz doble clic en él y se abrirá en Firefox. Pulsa **Añadir firma** arriba, dibuja o escribe tu nombre, colócalo en su sitio y guarda el archivo |
 | Escanear una página | Enciende el escáner, abre **Escáner**, pulsa **Escanear** y guárdala como PDF o como imagen |
 | Usar un proyector o una segunda pantalla | Conéctalo, pulsa Windows+P y elige |
 | Conectar auriculares Bluetooth | Mantén pulsado el botón de los auriculares hasta que parpadee su luz. Luego haz clic en el símbolo de Bluetooth de la barra de tareas y añádelos como dispositivo nuevo |
@@ -108,9 +108,9 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 - **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha. En el lado libre aparecen tus otras ventanas: haz clic en una para ponerla ahí.
 - **Tres dedos en el panel táctil:** deslízalos hacia arriba para ver todas las ventanas, y hacia abajo para volver o mostrar el escritorio.
 - **Más de un escritorio:** pulsa el botón junto a Inicio, o Windows+Tab, y luego **+** arriba. Con tres dedos a la izquierda o a la derecha pasas de un escritorio a otro, y siguen ahí después de reiniciar.
-- **Capturar la pantalla:** pulsa Impr Pant y dibuja un recuadro. La imagen queda lista para pegar y también se guarda en **Imágenes → Capturas de pantalla**. La misma aplicación, **Recortes**, graba la pantalla en vídeo.
+- **Capturar la pantalla:** pulsa Impr Pant y dibuja un recuadro. La imagen queda lista para pegar y también se guarda en **Imágenes → Capturas de pantalla**. La misma aplicación, **Recortes**, graba la pantalla en vídeo. Las grabaciones se guardan en **Vídeos → Videocapturas de pantalla** como WebM. Si un programa como PowerPoint necesita MP4, elígelo en la configuración de Recortes, en **Guardar vídeo**.
 - **Escribir una nota rápida:** abre **Editor de texto**.
-- **Calcular:** abre **Calculadora**, o pulsa la tecla de calculadora del teclado. El botón de arriba a la izquierda lleva a los cálculos científicos, las gráficas, los números para programar, las fechas, las unidades y las monedas. En **Estándar**, cada paso se calcula al momento, como en Windows: 2 + 3 × 4 da 20. En **Científica**, la multiplicación va antes que la suma y da 14. **Álgebra** resuelve ecuaciones y trabaja con derivadas, integrales, matrices, estadística, conjuntos y más, sin internet: señala un símbolo para ver un ejemplo. Los tipos de cambio vienen del Banco Central Europeo, y solo cuando abres **Moneda**.
+- **Calcular:** abre **Calculadora**, o pulsa la tecla de calculadora del teclado. El botón de arriba a la izquierda lleva a los cálculos científicos, las gráficas, los números para programar, las fechas, las unidades y las monedas. En **Estándar**, cada paso se calcula al momento, como en Windows: 2 + 3 × 4 da 20. En **Científica**, la multiplicación va antes que la suma y da 14. **Gráficas** dibuja curvas, ecuaciones, áreas y puntos, con controles deslizantes para letras como a y tablas con una curva por sus puntos. **Gráficas en 3D** dibuja curvas en el espacio y superficies: arrastra para girarlas y elige **Detalles** para saber más sobre la línea elegida. **Álgebra** resuelve ecuaciones y trabaja con derivadas, integrales, matrices, estadística, conjuntos y más, sin internet: señala un símbolo para ver un ejemplo y elige **Mostrar los pasos** para ver cómo se llega a una respuesta. Con `a := 5` o `f(x) := x² + 1` guarda un valor o una función, y la flecha arriba recupera las preguntas anteriores. También puedes preguntar con palabras, como «área entre x² y x + 2», o pegar LaTeX. **Álgebra** también conoce unidades y constantes, como `60 mph in km/h`, sucesiones, pruebas estadísticas, triángulos y otras figuras, ecuaciones químicas, préstamos y fechas: las teclas de **Más** muestran cómo. Los tipos de cambio vienen del Banco Central Europeo, y solo cuando abres **Moneda**.
 - **Escribir sin teclado:** abre **Teclado en pantalla**. Funciona con ratón o con pantalla táctil, y también hay un botón para él en las pantallas de inicio de sesión y de bloqueo.
 - **Escribir en chino, japonés u otro idioma:** mira **Idiomas**, más abajo.
 - **Cambiar el aspecto:** abre **Bienvenida** y elige **Aspecto**. Hay tres diseños, claro y oscuro, y ocho colores. Si tienes dos pantallas o más, ahí está también **Barra de tareas en todas las pantallas**.
@@ -165,7 +165,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 | Windows+V | Lo que copiaste antes |
 | Impr Pant, o Windows+Mayús+S | Captura de una parte de la pantalla |
 | Windows+Mayús+R | Grabar una parte de la pantalla; las mismas teclas paran la grabación |
-| Windows+Mayús+T | Copiar texto de una imagen o un vídeo |
+| Windows+Mayús+T | Copiar texto de una imagen o un vídeo. Las tablas siguen siendo tablas, y también lee códigos QR |
 | Windows+. | Emojis |
 | Windows+Espacio | Siguiente idioma para escribir |
 | Windows+Ctrl+O | Teclado en pantalla |
@@ -176,11 +176,11 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 - En **Archivos** están tus documentos, imágenes y descargas. Tus propias carpetas están en **Carpeta personal**.
 - **Las memorias USB** aparecen a la izquierda al conectarlas. Pulsa el botón de expulsar junto al nombre antes de sacar una. Aunque la copia haya terminado, puede que falte por llegar un último trozo.
 - **Los archivos eliminados** van a la papelera de reciclaje. Haz clic derecho en un archivo de ahí para devolverlo a su sitio.
-- **OneDrive:** abre **OneDrive en Archivos** desde el menú Inicio e inicia sesión. Tendrás una carpeta de OneDrive que cualquier aplicación puede usar.
+- **OneDrive:** abre **OneDrive en Archivos** desde el menú Inicio e inicia sesión. Tendrás una carpeta de OneDrive que cualquier aplicación puede usar. La misma aplicación dice si todos tus cambios se han enviado y cuánto espacio se usa.
 
 ### Tus archivos de Windows
 
-- Si Windows está en este equipo, o has conectado su disco, abre **Archivos de Windows** desde el menú Inicio. Copia los documentos, imágenes, música, vídeos, escritorio, descargas y marcadores de la persona que elijas. La unidad de Windows solo se lee, y no se sustituye nada de lo que tienes aquí. Si ya hay otro archivo con el mismo nombre, se quedan los dos.
+- Si Windows está en este equipo, o has conectado su disco, abre **Archivos de Windows** desde el menú Inicio. Copia los documentos, imágenes, música, vídeos, escritorio, descargas y marcadores de la persona que elijas. La unidad de Windows solo se lee, y no se sustituye nada de lo que tienes aquí. Si ya hay otro archivo con el mismo nombre, se quedan los dos. Ves qué hay en cada carpeta y cuánto ocupa, y marcas lo que quieres.
 - Los archivos de los que se ocupa OneDrive no se pueden abrir desde aquí. Consíguelos con **OneDrive en Archivos**.
 - Una unidad bloqueada con BitLocker o con el cifrado de dispositivo no se puede leer. Desactívalo antes en Windows, o copia allí tus archivos a una unidad USB.
 - **Los marcadores** llegan como un archivo en Documentos. En Firefox, pulsa Ctrl+Mayús+O, después **Importar y respaldar** e **Importar marcadores**. Las contraseñas no se copian: inicia sesión en la cuenta de tu navegador o escríbelas de nuevo.
@@ -188,11 +188,11 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 ### Otros equipos de tu casa
 
 - El cortafuegos permite encontrar las impresoras de la misma red.
-- Los equipos con Windows no aparecen en **Red** dentro de Archivos: el cortafuegos los deja fuera, tanto en casa como en un wifi público. Para abrir una carpeta compartida, pulsa Ctrl+L en **Archivos** y escribe `smb://` y la dirección del otro equipo, como `smb://192.168.1.20`. En Windows, `ipconfig` en el Símbolo del sistema la muestra como dirección IPv4.
+- Los equipos con Windows aparecen en **Red** dentro de Archivos en cuanto le dices a Vatayana que esta es tu propia red. Hasta entonces, toda red cuenta como pública y el cortafuegos los deja fuera y no les dice el nombre de este equipo. Abre **Red**, luego **Cortafuegos**, y pulsa **Es mi casa**. Ahí también ves qué se quedó fuera, y puedes dejarlo entrar en casa. Para abrir una carpeta compartida, pulsa Ctrl+L en **Archivos** y escribe `smb://` y la dirección del otro equipo, como `smb://192.168.1.20`. En Windows, `ipconfig` en el Símbolo del sistema la muestra como dirección IPv4.
 
 ## Conseguir aplicaciones
 
-- **Tienda de aplicaciones:** busca la aplicación que quieras y pulsa Instalar. Empieza por aquí. Tiene Spotify, Zoom, VLC y miles más.
+- **Tienda de aplicaciones:** busca la aplicación que quieras y pulsa Instalar. Empieza por aquí. Tiene Spotify, Zoom, VLC y miles más. Muestra las aplicaciones de Flathub (Flatpak) y de Snap. En **Bienvenida → Aplicaciones** puedes elegir solo una de las dos fuentes. Para una sola vez, haz clic derecho en el icono de la tienda.
 - **Programas de Windows (.exe y .msi):** haz doble clic en el archivo. Muchos funcionan, pero no todos. Los juegos con antitrampas y los programas que necesitan sus propios controladores no suelen funcionar. Si hay una versión hecha para este sistema, Vatayana te la ofrece primero.
 - **Archivos para Linux:** una página web puede ofrecer varios. Mira antes en la tienda: las aplicaciones de ahí se actualizan solas. Si necesitas un archivo, coge el que termina en **.deb**. Haz doble clic en él y la tienda lo instala. Un archivo que termina en **.AppImage** no se instala: haz doble clic en él y la aplicación se abre. Abre solo archivos de páginas web en las que confíes.
 - **Quita una aplicación** en la tienda, en **Instalado**. Los programas de Windows se quitan en **Bienvenida → Aplicaciones**, junto a **Programas de Windows**.
@@ -202,10 +202,10 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 Abre **Bienvenida** y elige **Office** para comparar las opciones.
 
 - **LibreOffice** ya está instalado. Abre y guarda archivos de Office, sin internet.
-- **Word**, **Excel**, **PowerPoint** y **Outlook**, en el menú Inicio, abren las versiones web de Microsoft. Necesitas internet y una cuenta de Microsoft.
+- **Word**, **Excel**, **PowerPoint** y **Outlook**, en el menú Inicio, abren las versiones web de Microsoft. Necesitas internet y una cuenta de Microsoft. Solo aparecen si marcaste **Windows and Office** al instalar. Para mostrarlos u ocultarlos después, abre **Bienvenida → Office**.
 - Haz clic en una dirección de correo y empieza un mensaje nuevo, en Thunderbird si está instalado. Para usar Outlook o Gmail, abre **Enlaces de correo** en el menú Inicio.
 - Si un programa se cierra solo, un mensaje lo dice. Si la memoria estaba llena, cierra las pestañas y los programas que no necesites antes de volver a abrirlo.
-- **Office en este equipo** prepara el Office de escritorio completo dentro de un Windows oculto. Necesita tus propias licencias de Windows 11 Pro y Microsoft 365, y un equipo bastante potente. Solo puede prepararlo la cuenta de un administrador.
+- **Office en este equipo** prepara el Office de escritorio completo dentro de un Windows oculto. Necesita tus propias licencias de Windows 11 Pro y Microsoft 365, y un equipo bastante potente. Solo puede prepararlo la cuenta de un administrador. Después también puedes poner en el menú Inicio otros programas que hayas instalado en ese Windows, y elegir cuánta memoria recibe.
 
 ## Iniciar sesión
 
@@ -239,13 +239,13 @@ Tu teléfono y este equipo pueden trabajar juntos con **KDE Connect**, una aplic
 
 1. Instala **KDE Connect** en el teléfono, desde Google Play o la App Store de Apple.
 2. Conecta el teléfono al mismo wifi que este equipo.
-3. Aquí, abre **Bienvenida** y pulsa **Conectar** junto a **Conecta tu teléfono**. La primera vez te pide la contraseña, para dejar pasar los teléfonos por el cortafuegos.
+3. Aquí, abre **Bienvenida** y pulsa **Conectar** junto a **Conecta tu teléfono**. La primera vez te pregunta si esta es tu propia red, y te pide la contraseña, para dejar pasar los teléfonos por el cortafuegos.
 4. Elige el teléfono en la lista y pídele que se vincule. Acepta en el teléfono si los dos muestran el mismo código.
 
 - **Con Android:** ve y responde aquí notificaciones y mensajes de texto, envía archivos en los dos sentidos, comparte lo que copias, usa el teléfono como panel táctil y pausa la música cuando suene.
 - **Con un iPhone:** envía archivos, fotos y lo que copias, y úsalo como panel táctil. Solo funciona mientras KDE Connect está abierto en el iPhone. Apple no le deja pasar notificaciones ni mensajes.
-- **No en un wifi público,** como el de una cafetería o un hotel. Suele mantener separados los dispositivos, y allí los desconocidos podrían ver el nombre de este equipo. No aceptes nunca un teléfono que no conozcas.
-- **Si no aparece el teléfono,** comprueba que no esté usando datos móviles, una VPN o el wifi de invitados.
+- **Solo en casa.** En cualquier otra red, el cortafuegos deja fuera los teléfonos, y el wifi de cafeterías, hoteles y universidades suele mantener separados los dispositivos. No aceptes nunca un teléfono que no conozcas.
+- **Si no aparece el teléfono,** comprueba que no esté usando datos móviles, una VPN o el wifi de invitados. En **Red**, dentro de **Cortafuegos**, esta red debe estar configurada como casa.
 
 ## Actualizaciones
 
@@ -259,7 +259,7 @@ Esperan mientras un portátil funciona con la batería, o mientras la conexión 
 
 Las demás correcciones del sistema te esperan. Una vez por semana, un mensaje lo dice si hay alguna. Pulsa en él **Abrir Actualizaciones** y luego **Actualizar ahora**.
 
-Para tenerlo todo ya, abre **Actualizaciones** desde el menú Inicio y pulsa **Actualizar ahora**. Si después te pide reiniciar, guarda tu trabajo y reinicia cuando te venga bien.
+Para tenerlo todo ya, abre **Actualizaciones** desde el menú Inicio y pulsa **Actualizar ahora**. Si después te pide reiniciar, guarda tu trabajo y reinicia cuando te venga bien. El **Historial de actualizaciones**, más abajo, muestra qué se actualizó y cuándo.
 
 Esta versión de Vatayana recibe correcciones de seguridad hasta **abril de 2029**. No ofrece por sí sola pasar al siguiente Ubuntu, porque eso podría estropearla.
 
@@ -267,7 +267,7 @@ Esta versión de Vatayana recibe correcciones de seguridad hasta **abril de 2029
 
 - **Puntos de restauración** guarda copias del *sistema*, para volver a ellas si un cambio sale mal. Si el disco tiene 100 GB o más y bastante sitio, Vatayana guarda una cada semana y conserva las dos últimas. Si el disco se llena, las quita. Crea una tú mismo antes de cualquier cambio grande. No incluyen tus propios archivos.
 - **Tus propios archivos** también necesitan una copia de seguridad. Conecta una unidad externa de 64 GB o más, y Vatayana te pregunta una vez si quieres usarla para eso. Más adelante, abre **Copia de seguridad** desde el menú Inicio. Desde entonces, tus archivos se copian cada vez que esa unidad está conectada, como mucho una vez al día. Se conservan las versiones anteriores, y lo demás que haya en la unidad se queda. No se copian los archivos ocultos, OneDrive ni los datos propios de las aplicaciones.
-- **Para recuperar archivos,** abre **Copia de seguridad** con la unidad conectada y pulsa **Recuperar archivos**. También funciona en otro equipo con Vatayana.
+- **Para recuperar archivos,** abre **Copia de seguridad** con la unidad conectada y pulsa **Recuperar archivos**. También funciona en otro equipo con Vatayana. Busca su nombre o recorre las carpetas de un día anterior. Elige una versión, mírala y pulsa **Recuperarlo**.
 - La copia de seguridad en sí no está cifrada. Guarda la unidad en un lugar seguro, y no la dejes siempre conectada.
 - Consigue las aplicaciones en la tienda. Ten cuidado con cualquier otra cosa que te pida la contraseña.
 
@@ -286,7 +286,7 @@ Un equipo cifrado pide una **contraseña del disco** cada vez que se enciende. S
 
 | Problema | Prueba esto |
 |---|---|
-| **Internet no funciona** | Abre **Red**. Te dice qué va mal y cómo arreglarlo. |
+| **Internet no funciona** | Abre **Red**. Te dice qué va mal y cómo arreglarlo. Para saber qué lo hace lento, abre allí **Medir la conexión**. **Compartir este wifi** muestra la contraseña y un código para la cámara del móvil. |
 | **Una aplicación no responde** | Pulsa Ctrl+Mayús+Esc, haz clic en la aplicación y después en **Salir de la aplicación**. |
 | **Han desaparecido el escritorio o la barra de tareas** | Espera un minuto. Si no vuelven, pulsa Ctrl+Alt+Supr, cierra la sesión y vuelve a entrar. Si siguen sin aparecer, pulsa Windows+R, abre **Te damos la bienvenida a Vatayana**, elige **Aspecto** y haz clic en tu diseño. Eso crea una barra de tareas nueva. |
 | **Todo está congelado** | Espera un minuto. Después mantén pulsado el botón de encendido diez segundos y enciende de nuevo. Lo que habías guardado sigue ahí. |

@@ -6,8 +6,6 @@ import org.kde.plasma.components as PC3
 MouseArea {
     id: tile
 
-    property var source                // where it comes from, for opening it
-    property int row: index
     property var picture
     property string title
     property string note: ""
@@ -30,6 +28,13 @@ MouseArea {
         radius: 6
         color: Kirigami.Theme.textColor
         opacity: tile.pressed ? 0.05 : tile.chosen ? 0.12 : tile.containsMouse ? 0.08 : 0
+    }
+    Rectangle {                        // the chosen line has a mark, as in Vatayana's own apps
+        visible: tile.line && tile.chosen
+        x: tile.mirrored ? tile.width - width - 2 : 2
+        anchors.verticalCenter: parent.verticalCenter
+        width: 3.5; height: 18; radius: 1.75
+        color: Kirigami.Theme.textColor.hslLightness > 0.5 ? Qt.lighter(Kirigami.Theme.highlightColor, 1.7) : Kirigami.Theme.highlightColor      // seen at night too
     }
     Kirigami.Icon {
         id: icon
@@ -62,7 +67,7 @@ MouseArea {
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignLeft
             font.pixelSize: 11
-            opacity: 0.65
+            opacity: 0.72
             maximumLineCount: 1
             elide: Text.ElideRight
         }

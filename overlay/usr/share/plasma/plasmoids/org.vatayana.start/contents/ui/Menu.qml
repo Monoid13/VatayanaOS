@@ -81,7 +81,7 @@ PlasmaCore.Dialog {
             height: 38
             radius: 19
             color: Kirigami.Theme.backgroundColor
-            border { width: 1; color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.16) }
+            border { width: 1; color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.52) }
 
             Kirigami.Theme.inherit: false
             Kirigami.Theme.colorSet: Kirigami.Theme.View
@@ -105,14 +105,14 @@ PlasmaCore.Dialog {
                 selectedTextColor: Kirigami.Theme.highlightedTextColor
                 font.pixelSize: 14
                 Accessible.name: hint.text
-                onTextChanged: { menu.source.found.query = text; results.moved = false; results.toTop(); }
+                onTextChanged: menu.source.found.query = text
                 readonly property Item list: menu.searching ? results : menu.showAll ? everything : pinned
                 Keys.onDownPressed: list === pinned && pinned.currentIndex < 0 ? pinned.currentIndex = 0 : list.moveDown()
                 Keys.onUpPressed: list.moveUp()
                 Keys.onLeftPressed: event => list === pinned && pinned.currentIndex >= 0 ? pinned.moveCurrentIndexLeft() : event.accepted = false
                 Keys.onRightPressed: event => list === pinned && pinned.currentIndex >= 0 ? pinned.moveCurrentIndexRight() : event.accepted = false
-                Keys.onReturnPressed: if (list.currentItem) { list.currentItem.opened(); }
-                Keys.onEnterPressed: if (list.currentItem) { list.currentItem.opened(); }
+                Keys.onReturnPressed: list === results ? results.open() : list.currentItem?.opened()
+                Keys.onEnterPressed: list === results ? results.open() : list.currentItem?.opened()
             }
             PC3.Label {
                 id: hint
@@ -121,7 +121,7 @@ PlasmaCore.Dialog {
                 visible: search.text === ""
                 text: i18nd("vatayana", "Search for apps, settings and files")
                 font.pixelSize: 14
-                opacity: 0.6
+                opacity: 0.72
             }
         }
 
@@ -174,30 +174,31 @@ PlasmaCore.Dialog {
             PC3.Label {
                 anchors { top: recentTitle.bottom; topMargin: 6; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
                 wrapMode: Text.Wrap
-                visible: files.count === 0 && files.visible
+                visible: recent.count === 0 && files.visible
                 text: i18nd("vatayana", "Files you open will show up here.")
                 font.pixelSize: 13
                 opacity: 0.65
             }
-            GridView {
+            Grid {      // no GridView: that one can leave old tiles under the new ones when the list changes quickly
                 id: files
                 anchors { left: parent.left; right: parent.right; top: recentTitle.bottom; topMargin: 4 }
-                cellWidth: Math.floor(width / 2)
-                cellHeight: 54
-                readonly property int rows: Math.max(0, Math.min(3, Math.floor((home.height - y) / cellHeight)))
-                height: rows * cellHeight
-                visible: rows > 0
-                clip: true
-                interactive: false
-                model: menu.source.recent
-                delegate: Tile {
-                    width: files.cellWidth; height: files.cellHeight
-                    line: true
-                    picture: model.decoration
-                    title: model.display || ""
-                    note: model.description || ""
-                    onOpened: menu.run(files.model, index)
-                    onMenuWanted: options.show(this, files.model, index, model, false)
+                columns: 2
+                readonly property int tile: 54
+                readonly property int fit: Math.max(0, Math.min(3, Math.floor((home.height - y) / tile))) * columns
+                visible: fit > 0
+                Repeater {
+                    id: recent
+                    model: menu.source.recent
+                    Tile {
+                        visible: index < files.fit
+                        width: Math.floor(files.width / files.columns); height: files.tile
+                        line: true
+                        picture: model.decoration
+                        title: model.display || ""
+                        note: model.description || ""
+                        onOpened: menu.run(recent.model, index)
+                        onMenuWanted: options.show(this, recent.model, index, model, false)
+                    }
                 }
             }
         }
@@ -244,31 +245,15 @@ PlasmaCore.Dialog {
         Item {
             anchors.fill: home
             visible: menu.searching
-            Title { height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : i18nd("vatayana", "Nothing found yet") }
-            ListView {
+            Title { height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : results.busy || results.old ? i18nd("vatayana", "Searching…") : i18nd("vatayana", "Nothing found") }
+            Results {
                 id: results
                 anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                model: menu.searching && menu.source.found.count > 0 ? menu.source.found.modelForRow(0) : null
-                // Better matches can come in above the first ones. Stay on the best, until an arrow key is pressed.
-                property bool moved: false
-                function toTop() { if (!moved && count > 0) { currentIndex = 0; positionViewAtBeginning(); } }
-                onCountChanged: Qt.callLater(toTop)
-                onCurrentIndexChanged: if (!moved && currentIndex !== 0) { Qt.callLater(toTop); }
-                function moveUp() { moved = true; decrementCurrentIndex(); }
-                function moveDown() { moved = true; incrementCurrentIndex(); }
-                delegate: Tile {
-                    width: results.width; height: index === 0 ? 64 : 46
-                    line: true; iconSize: index === 0 ? 40 : 24
-                    picture: model.decoration
-                    title: model.display || ""
-                    note: model.description || ""
-                    chosen: ListView.isCurrentItem
-                    onOpened: menu.run(results.model, index)
-                    onMenuWanted: options.show(this, results.model, index, model, true)
-                }
-                PC3.ScrollBar.vertical: PC3.ScrollBar {}
+                source: menu.source.found
+                searching: menu.searching
+                typed: search.text
+                onRun: (model, row) => menu.run(model, row)
+                onMenuWanted: (tile, model, row, entry) => options.show(tile, model, row, entry, true)
             }
         }
 

@@ -1,16 +1,21 @@
 """Run with python3 tools/test-everyday.py. Plain app names, what a Windows installer leads to, the password boxes,
 sign-in pages of public Wi-Fi, reading text off the screen, a forgotten password, shortcuts, swipes and USB drives."""
 import contextlib
+import ctypes
+import http.server
+import importlib.util
 import json
 import os
 import re
 import shutil
 import socket
 import ssl
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import types
 import unittest
 import xml.etree.ElementTree as ET
@@ -53,15 +58,14 @@ class PlainNames(unittest.TestCase):
         self.assertNotIn("Name[de]=Alt", lines)
         for start in ("Keywords=one;two;", "Keywords[de]=eins;"):
             words = next(x for x in lines if x.startswith(start)).split("=")[1].split(";")
-            for word in ("Old", "File Explorer", "Explorer", "This", "PC", "此电脑"):
-                self.assertIn(word, words)
+            self.assertIn("Old", words)                                 # its own name still finds it
 
     def test_an_app_without_words_gets_them(self):
         file = self.top / "from/org.kde.kwrite.desktop"
         file.write_text("[Desktop Entry]\nName=KWrite\nExec=kwrite\n\n[Desktop Action new]\nName=New\n")
         self.run_it("install")
         main, action = self.made("org.kde.kwrite").split("[Desktop Action new]")
-        self.assertIn("Keywords=KWrite;Notepad;", main)
+        self.assertIn("Keywords=KWrite;", main)
         self.assertNotIn("Keywords", action)
 
     def test_a_missing_app(self):
@@ -314,6 +318,36 @@ class PublicWifi(unittest.TestCase):
         for numbers in ("", "other"):
             self.assertIn("can't reach the internet", self.diagnose("full", "", numbers)[1])
 
+    def test_step_by_step(self):
+        """The first part that doesn't work is found, also when the router itself has gone or a VPN is in the way."""
+        def look(neighbour, vpn="", numbers=""):
+            steps = {}
+
+            def ask(*command, **_):
+                return {"ip": f"192.168.1.1 {neighbour}", "ping": ""}.get(command[0], f"802-3-ethernet:Cable\n{vpn}" if "TYPE,NAME" in command else "limited" if command[-1] == "check" else "enabled")
+            with patch.multiple(self.app, ask=ask, opens_a_site=lambda: "", answers=lambda *_: numbers,
+                                connections=lambda: [("Wi-Fi", "wlan0", {"address": "192.168.1.5", "router": "192.168.1.1"})]):
+                return self.app.diagnose(steps.__setitem__)[1], steps
+        self.assertEqual(look("lladdr 02:00:00:00:00:01 REACHABLE"), ("This computer reaches your network, but the network can't reach the internet.", {0: True, 1: True, 2: False}))
+        for gone in ("FAILED", "INCOMPLETE"):
+            self.assertEqual(look(gone), ("The router doesn't answer.", {0: True, 1: False}))
+        self.assertEqual(look("STALE", "wireguard:Work: Berlin")[0], "A VPN is switched on, and nothing comes through it.")
+        self.assertEqual(look("STALE", "wireguard:Work", "real"), ("The internet works, but looking up website names doesn't.", {0: True, 1: True, 2: True, 3: False}))
+
+    def test_what_kind_of_wifi(self):
+        said = " :90:2412 MHz:130 Mbit/s:WPA2\n*:58:5955 MHz:1201 Mbit/s:WPA3\n"
+        with patch.object(self.app, "ask", lambda *_, **_m: said):
+            self.assertEqual(self.app.about_wifi("wlan0"), (58, "58 % · 6 GHz · 1201 Mbit/s · WPA3"))
+        with patch.object(self.app, "ask", lambda *_, **_m: "*::::"):
+            self.assertIsNone(self.app.about_wifi("wlan0"))
+
+    def test_news_from_the_system(self):
+        def news(*kinds):
+            return b"".join(struct.pack("=IHHII", 18, kind, 0, 0, 0) + b"ab" + bytes(2) for kind in kinds)
+        self.assertEqual(self.app.message_kinds(news(16, 20, 24)), {16, 20, 24})
+        self.assertEqual(self.app.message_kinds(news(16)[:9] + b"x"), set())
+        self.assertEqual(self.app.message_kinds(bytes(40)), {0})        # a length of nothing doesn't go on for ever
+
     def test_the_page_is_not_https(self):
         """Or the network couldn't put its own page in its place."""
         self.assertEqual(self.app.SIGN_IN, "http://connectivity-check.ubuntu.com/")
@@ -394,6 +428,106 @@ class PublicWifi(unittest.TestCase):
         text = (OVERLAY / "etc/xdg/networkmanagement.notifyrc").read_text()
         self.assertIn("[Event/LimitedConnectivity]\nAction=None\n", text)
         self.assertNotIn("[Event/CaptivePortal]", text)
+
+
+@unittest.skipUnless(importlib.util.find_spec("PyQt6"), "needs PyQt6")
+class Measuring(unittest.TestCase):
+    """Network's page for measuring, and the code for phones."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(OVERLAY / "usr/share/vatayana"))
+        try:
+            import vatayana_measure
+        finally:
+            sys.path.pop(0)
+        cls.it = vatayana_measure
+
+    def test_what_ping_says(self):
+        some = "64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=12.3 ms\n64 bytes from 1.1.1.1: icmp_seq=3 ttl=57 time=0.941 ms\n\n3 packets transmitted, 2 received, 33.3% packet loss, time 402ms\n"
+        self.assertEqual(self.it.replies(some), (12.3, 3, 1))
+        self.assertEqual(self.it.replies("3 packets transmitted, 0 received, 100% packet loss, time 402ms"), (None, 3, 3))
+        self.assertEqual(self.it.replies("ping: connect: Network is unreachable"), (None, 0, 0))
+        self.assertEqual([self.it.percent(x) for x in (-30, -50, -75, -100, -110)], [100, 100, 50, 0, 0])
+
+    def test_where_the_slow_part_is(self):
+        good, slow, lost, none = [(3, 3, 0)] * 8, [(180, 3, 0)] * 8, [(3, 3, 0)] * 5 + [(4, 3, 2)] * 3, [(None, 3, 3)] * 8
+        for signal, router, internet, wifi, said in (
+                ([80], good, good, True, "answers quickly"), ([80], none, good, True, "answers quickly"), ([80], good, [(70, 3, 0)] * 8, True, "Only fast games"),
+                ([25], good, good, True, "weak here"), ([25], lost, slow, True, "weak here"), ([80], lost, lost, True, "The Wi-Fi is the slow part"),
+                ([], slow, slow, False, "The way to the router"), ([80], good, slow, True, "Your own network is fine"), ([], good, lost, False, "Your own network is fine"),
+                ([80], none, slow, True, "next to the router"), ([], [], slow, False, "Restart the router"), ([80], good, none, True, "Nothing comes back")):
+            self.assertIn(said, self.it.verdict(signal, router, internet, wifi))
+
+    @contextlib.contextmanager
+    def server(self, size, code=200):
+        """Sends that many bytes, 50 kB every hundredth of a second to each who asks."""
+        class Answer(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(code)
+                self.send_header("Content-Length", str(size))
+                self.end_headers()
+                with contextlib.suppress(OSError):
+                    for _part in range(size // 50_000):
+                        self.wfile.write(bytes(50_000))
+                        time.sleep(.01)
+
+            def log_message(self, *_):
+                pass
+        there = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+        there.daemon_threads = True
+        threading.Thread(target=there.serve_forever, daemon=True).start()
+        with patch.dict(os.environ, {"no_proxy": "127.0.0.1"}):
+            yield f"http://127.0.0.1:{there.server_port}/"
+        there.shutdown()
+        there.server_close()
+
+    def test_how_fast(self):
+        self.assertLessEqual(self.it.MOST, 150_000_000)             # other people use that server too
+        self.assertLessEqual(self.it.ALONG, 5)
+        with self.server(1_000_000) as address, patch.object(self.it, "ALONG", 2.5):      # it's asked for again and again
+            fast = self.it.Speed(address)
+            bits = fast.measure()
+            self.assertTrue(.5 < bits / (fast.got * 8 / 2.5) < 2, (bits, fast.got))       # how much that is depends on this computer
+            with patch.object(self.it, "MOST", 3_000_000):
+                few = self.it.Speed(address)
+                self.assertTrue(few.measure())
+                self.assertLess(few.got, 6_000_000)
+            stopped = self.it.Speed(address)
+            threading.Timer(.4, setattr, (stopped, "stopped", True)).start()
+            began = time.monotonic()
+            self.assertIsNone(stopped.measure())
+            self.assertLess(time.monotonic() - began, 1.5)
+        with self.server(9, 404) as address:
+            self.assertIsNone(self.it.Speed(address).measure())
+        self.assertIsNone(self.it.Speed("http://127.0.0.1:9/").measure())
+
+    def test_the_code_can_be_read(self):
+        """With odd names and passwords, by another program than the one that made it."""
+        from PyQt6.QtGui import QGuiApplication, QImage
+        try:
+            reader = ctypes.CDLL("libZXing.so.3")
+            ctypes.CDLL("libqrencode.so.4")
+        except OSError as missing:
+            self.skipTest(str(missing))
+        self.app = QGuiApplication.instance() or QGuiApplication(["test", "-platform", "offscreen"])
+        for name in ("ZXing_ImageView_new", "ZXing_ReadBarcodes", "ZXing_Barcodes_at"):
+            getattr(reader, name).restype = ctypes.c_void_p
+        reader.ZXing_ImageView_new.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 5
+        reader.ZXing_ReadBarcodes.argtypes = [ctypes.c_void_p] * 2
+        reader.ZXing_Barcodes_at.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        reader.ZXing_Barcode_text.argtypes, reader.ZXing_Barcode_text.restype = [ctypes.c_void_p], ctypes.c_char_p
+        for name, password in (("Home", "correct horse"), ('Bo; "5G"', 'a\\b:c;d,"'), ("Größe 客厅", "ü" * 31), ("Café", "")):
+            text = self.it.for_phones(name, "wpa-psk", password)
+            picture = self.it.code(text).toImage().convertToFormat(QImage.Format.Format_Grayscale8)
+            bits = picture.constBits()
+            bits.setsize(picture.sizeInBytes())
+            data = bytes(bits)
+            view = reader.ZXing_ImageView_new(data, picture.width(), picture.height(), 0x01000000, picture.bytesPerLine(), 1)
+            found = reader.ZXing_ReadBarcodes(view, None)
+            self.assertEqual(reader.ZXing_Barcode_text(reader.ZXing_Barcodes_at(found, 0)).decode(), text)
+        self.assertEqual(self.it.for_phones('B;o', "wpa-psk", "x:y"), r"WIFI:T:WPA;S:B\;o;P:x\:y;;")
+        self.assertEqual(self.it.for_phones("Café", "", ""), "WIFI:T:nopass;S:Café;;")
 
 
 class SharedPython(unittest.TestCase):
@@ -761,12 +895,130 @@ class UsbDrives(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
+class AppStore(unittest.TestCase):
+    """Flathub, Snap or both. Every program is a stand-in."""
+    def open(self, *args, chosen="", already=False):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, text in (("busctl", f'[ "$*" = "--user status org.kde.discover" ] || exit 9; exit {0 if already else 1}'),
+                               ("kreadconfig6", f'[ "$*" = "--file vatayanarc --group AppStore --key From" ] && echo "{chosen}"'),
+                               ("plasma-discover", 'echo "store $*"'), ("kdialog", 'echo "says $4"')):
+                (Path(folder) / name).write_text("#!/bin/sh\n" + text + "\n")
+                (Path(folder) / name).chmod(0o755)
+            return subprocess.run(["sh", OVERLAY / "usr/libexec/vatayana/app-store", *args], capture_output=True, text=True,
+                                  env={"PATH": f"{folder}:/usr/bin:/bin", "LANGUAGE": "en"}).stdout.strip()
+
+    def test_what_was_chosen(self):
+        for chosen, opens in (("", "store"), ("both", "store"), ("flathub", "store --backends flatpak-backend"), ("snap", "store --backends snap-backend"),
+                              ("something else", "store")):
+            self.assertEqual(self.open(chosen=chosen), opens)
+        self.assertEqual(self.open("snap", chosen="flathub"), "store --backends snap-backend")          # just this once
+        self.assertEqual(self.open("flathub"), "store --backends flatpak-backend")
+        self.assertEqual(self.open("/a b/x.deb", chosen="snap"), "store /a b/x.deb")
+
+    def test_never_closes_an_open_store(self):
+        self.assertEqual(self.open(chosen="snap", already=True), "store")
+        self.assertEqual(self.open("snap", already=True), "says The App Store is open already. Close it first, then try again.")
+
+
+@unittest.skipIf(os.geteuid(), "needs the administrator")
+class PinService(unittest.TestCase):
+    """The real program, asked by a pretend person through a real socket."""
+
+    def test_is_there_a_pin(self):
+        text = (OVERLAY / "usr/libexec/vatayana/pin-service").read_text()
+        with tempfile.TemporaryDirectory() as top:
+            Path(top, "pins").mkdir(mode=0o700)
+            Path(top, "service").write_text(text.replace("/var/lib/vatayana/pins", f"{top}/pins"))
+            mine = Path(top, "pins/1")
+            name = "daemon"                         # number 1 on every Debian
+
+            def ask(words, who=1):
+                """The one who connects is who it's asked by, so that's done as them."""
+                os.chmod(top, 0o711)
+                with socket.socket(socket.AF_UNIX) as door:
+                    place = f"{top}/door{time.monotonic_ns()}"
+                    door.bind(place)
+                    os.chmod(place, 0o666)
+                    door.listen()
+                    asker = subprocess.Popen([sys.executable, "-I", "-c", "import socket, sys; s = socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); "
+                                              "s.sendall(sys.argv[2].encode()); print(s.recv(10).decode())", place, words], stdout=subprocess.PIPE, text=True, user=who, group=1, extra_groups=[])
+                    line = door.accept()[0]
+                    subprocess.run([sys.executable, "-I", Path(top, "service")], stdin=line, timeout=20)
+                    line.close()
+                    return asker.communicate(timeout=20)[0].strip()
+            self.assertEqual(ask(f"{name}\t\n"), "none")
+            key = {"salt": "00" * 16, "key": "00" * 64, "wrong": 0, "name": name}
+            for change, wanted in (({}, "set"), ({"wrong": 4}, "set"), ({"wrong": 5, "when": time.time()}, "off"), ({"wrong": 5, "when": time.time() - 4000}, "set"),
+                                   ({"wrong": 10}, "off"), ({"name": "somebody"}, "none")):
+                mine.write_text(json.dumps(key | change))
+                before = mine.read_text()
+                self.assertEqual(ask(f"{name}\t\n"), wanted, change)
+                self.assertEqual(mine.read_text(), before)          # asking isn't a try
+            mine.write_text(json.dumps(key))
+            self.assertEqual(ask(f"{name}\t\n", who=2), "no")      # nobody hears about someone else
+            self.assertEqual(ask("root\t\n"), "no")
+            self.assertEqual(ask(f"{name}\t1379\n"), "no")
+            self.assertEqual(json.loads(mine.read_text())["wrong"], 1)          # and a try is still one
+
+
+class OpenPdf(unittest.TestCase):
+    """Firefox may only read ordinary files in someone's own folders, so everything else gets there as a copy."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.top = Path(folder.name).resolve()
+        self.home = self.top / "home"
+        for place in ("home/Documents", "home/.cache/mail", "home/snap/app", "programs", "stick"):
+            (self.top / place).mkdir(parents=True)
+        for app in ("firefox", "okular"):
+            (self.top / "programs" / app).write_text(f'#!/bin/sh\necho "{app} $#"\nprintf %s "$1"\n')
+            (self.top / "programs" / app).chmod(0o755)
+
+    def open(self, file):
+        script = self.top / "open-pdf"
+        script.write_text((OVERLAY / "usr/bin/vatayana-open-pdf").read_text().replace("/snap/bin/", f"{self.top}/programs/"))
+        done = subprocess.run(["sh", script, file], capture_output=True, text=True, cwd=self.home,
+                              env={"HOME": str(self.home), "PATH": f"{self.top}/programs:/usr/bin:/bin"})
+        self.assertEqual(done.stderr, "")
+        app, path = done.stdout.split("\n", 1)
+        return app, Path(path)
+
+    def test_where_it_opens(self):
+        mine = self.home / "Documents/50% #1 -my file.pdf"
+        mine.write_text("one")
+        self.assertEqual(self.open(mine), ("firefox 1", mine))
+        link = self.home / "Documents/link.pdf"
+        for place in (self.top / "stick/-a b.pdf", self.home / ".cache/mail/x.pdf", self.home / "snap/app/x.pdf"):
+            place.write_text("two")
+            link.unlink(missing_ok=True)
+            link.symlink_to(place)
+            for way in (place, link):
+                app, copy = self.open(way)
+                self.assertEqual((app, copy.name, copy.read_text()), ("firefox 1", place.name, "two"))
+                self.assertTrue(copy.is_relative_to(self.home / "snap/firefox/common"))
+                self.assertEqual(copy.parent.stat().st_mode & 0o777, 0o700)
+
+    def test_copies_go_after_a_day(self):
+        (self.top / "stick/x.pdf").write_text("x")
+        old, new = self.open(self.top / "stick/x.pdf")[1], self.open(self.top / "stick/x.pdf")[1]
+        os.utime(old.parent, (1, 1))
+        self.open(self.top / "stick/x.pdf")
+        self.assertFalse(old.parent.exists())
+        self.assertTrue(new.exists())
+
+    def test_without_firefox(self):
+        (self.top / "programs/firefox").unlink()
+        (self.top / "stick/x.pdf").write_text("x")
+        self.assertEqual(self.open(self.top / "stick/x.pdf"), ("okular 1", self.top / "stick/x.pdf"))
+
+
 class CopyText(unittest.TestCase):
     def test_what_it_says(self):
         """Nothing to read isn't the same as not being able to read."""
         text = (OVERLAY / "usr/bin/vatayana-copy-text").read_text()
 
-        def said(read, **more):
+        def said(read, codes=(), pressed=""):
             told = []
             with tempfile.TemporaryDirectory() as folder, patch.object(tempfile, "TemporaryDirectory", lambda: contextlib.nullcontext(folder)):
                 def run(command, **_more):
@@ -774,17 +1026,23 @@ class CopyText(unittest.TestCase):
                         Path(folder, "shot.png").write_text("x")
                     if command[0] == "notify-send":
                         told.append(command[-1])
+                        return subprocess.CompletedProcess(command, 0, pressed if any(x.startswith(f"--action={pressed}=") for x in command) else "", "")
+                    if command[0] == "xdg-open":
+                        told.append("opens " + command[1])
                     if command[0] == "tesseract" and "--list-langs" not in command:
                         if isinstance(read, OSError):
                             raise read
-                        return subprocess.CompletedProcess(command, *read)
+                        Path(folder, "read.txt").write_text(read[1])
+                        return subprocess.CompletedProcess(command, read[0], "", read[2])
                     return subprocess.CompletedProcess(command, 0, "", "")
                 qt = {name: MagicMock() for name in ("PyQt6", "PyQt6.QtCore", "PyQt6.QtGui")}
                 qt["PyQt6.QtGui"].QImage.return_value.isNull.return_value = False
                 shared = types.ModuleType("vatayana_ui")
                 shared._ = lambda x: x
+                reading = self.reading()
+                reading.codes, reading.rules = lambda _picture: list(codes), lambda _picture: ([], [])
                 path = list(sys.path)
-                with patch.dict(sys.modules, {**qt, "vatayana_ui": shared}), patch.object(subprocess, "run", run), patch.dict(os.environ):
+                with patch.dict(sys.modules, {**qt, "vatayana_ui": shared, "vatayana_reading": reading}), patch.object(subprocess, "run", run), patch.dict(os.environ):
                     exec(compile(text, "vatayana-copy-text", "exec"), {"__name__": "__main__"})
                 sys.path[:] = path
             return told[-1]
@@ -793,6 +1051,88 @@ class CopyText(unittest.TestCase):
         self.assertIn("went wrong: Could not initialize tesseract.", said((1, "", "Error opening data file\nCould not initialize tesseract.\n")))
         self.assertIn("went wrong: tesseract: -9", said((-9, "", "")))
         self.assertIn("No such file", said(FileNotFoundError(2, "No such file or directory")))
+        # A code comes before letters. Only a website can be opened, and only by a press of the button.
+        self.assertEqual(said((0, "scan me", ""), ["https://example.org/a?b=1"]), "Copied: https://example.org/a?b=1")
+        self.assertEqual(said((0, "", ""), ["https://example.org/a?b=1"], "open"), "opens https://example.org/a?b=1")
+        for other in ("file:///etc/passwd", "WIFI:T:WPA;S:x;P:y;;", "javascript:alert(1)"):
+            self.assertEqual(said((0, "", ""), [other], "open"), "Copied: " + other)
+
+    @staticmethod
+    def reading():
+        module = types.ModuleType("vatayana_reading")
+        exec(compile((OVERLAY / "usr/share/vatayana/vatayana_reading.py").read_text(), "vatayana_reading", "exec"), module.__dict__)
+        return module
+
+    def test_text_in_other_shapes(self):
+        it = self.reading()
+        self.assertEqual(it.joined("The vil-\nlage by the\nsea.\n\nAnother\npart. 1990-\n1995"), "The village by the sea.\n\nAnother part. 1990- 1995")
+        self.assertEqual(it.joined("按名称\n搜索"), "按名称搜索")
+        self.assertEqual(it.tidy("选择 一 个 版本 in Word 里 看"), "选择一个版本 in Word 里看")
+        self.assertEqual(it.links("See https://a.org/x_(1). Or (http://b.org), not ftp://c or file:///d"), ["https://a.org/x_(1", "http://b.org"])
+        self.assertEqual(it.as_table([["a<b", "1"]]), "<table><tr><td>a&lt;b</td><td>1</td></tr></table>")
+        self.assertEqual(it.as_lines([["a\tb", ""], ["", "c"]]), "a b\t\n\tc")
+
+        def lines(*rows, high=30):
+            """Each word is (from the left, word), each letter 20 wide."""
+            return it.words_of("level\tpage_num\n" + "\n".join(f"5\t1\t1\t1\t{y}\t{n}\t{x}\t{y * 60}\t{20 * len(word)}\t{high}\t90\t{word}" for y, row in enumerate(rows) for n, (x, word) in enumerate(row)))
+        table = lines([(0, "Name"), (300, "Mark")], [(0, "New"), (80, "Delhi"), (300, "1")], [(0, "Rome"), (300, "2"), (360, "|")])
+        self.assertEqual(it.cells(table, it.gaps(table)), [["Name", "Mark"], ["New Delhi", "1"], ["Rome", "2"]])
+        self.assertEqual(it.gaps(lines([(0, "one"), (75, "two")], [(0, "ein"), (75, "zwei")])), [])             # just a space
+        self.assertEqual(it.gaps(lines([(0, "one")], [(300, "two")], [(0, "three")])), [])                      # never side by side
+        self.assertEqual(it.gaps([]), [])
+        titled = lines([(0, "Marks"), (120, "of"), (180, "this"), (280, "year")], [(0, "Name"), (300, "Mark")], [(0, "Wellington"), (300, "1")], [(0, "Rome"), (300, "2")])
+        self.assertEqual(it.cells(titled, it.gaps(titled)), [["Marks of this year", ""], ["Name", "Mark"], ["Wellington", "1"], ["Rome", "2"]])
+        code = lines([(0, "def"), (80, "double(x):")], [(80, "return"), (220, "2"), (260, "*"), (300, "x")], [(0, "print(double(4))")])
+        self.assertEqual(it.spaced(code), "def double(x):\n    return 2 * x\nprint(double(4))")
+        self.assertEqual(it.boxed(lines([(0, "a"), (300, "b")]), [200], []), [])                                # the edge of a list
+
+    @unittest.skipUnless(shutil.which("tesseract") and importlib.util.find_spec("PyQt6") and importlib.util.find_spec("PIL"), "needs tesseract, PyQt6 and PIL")
+    def test_real_pictures(self):
+        """The whole app reads what's drawn here. Only the pointer, the clipboard and the message are pretended."""
+        from PIL import Image, ImageDraw, ImageFont
+
+        def letters(size, name="Inter"):
+            return ImageFont.truetype(subprocess.run(["fc-match", "-f", "%{file}", name], capture_output=True, text=True).stdout, size)
+        rows = [["Country", "Capital", "People"], ["France", "Paris", "68 million"], ["New Zealand", "Wellington", "5 million"], ["Chile", "Santiago", "19 million"]]
+        with tempfile.TemporaryDirectory() as top:
+            for name, does in (("spectacle", f'for f; do :; done; cp {top}/in.png "$f"'), ("wl-copy", f"cat > {top}/copied"), ("notify-send", ":")):
+                Path(top, name).write_text(f"#!/bin/sh\n{does}\n")
+                Path(top, name).chmod(0o755)
+
+            def read(picture):
+                picture.save(top + "/in.png")
+                done = subprocess.run([sys.executable, OVERLAY / "usr/bin/vatayana-copy-text"], capture_output=True, text=True,
+                                      env={**os.environ, "PATH": f"{top}:{os.environ['PATH']}", "LANG": "en_US.UTF-8", "PYTHONPATH": str(OVERLAY / "usr/share/vatayana")})
+                self.assertEqual(done.stderr, "")
+                return Path(top, "copied").read_text()
+
+            def table(ink, paper, drawn):
+                picture = Image.new("RGB", (400, 120), paper)
+                pen = ImageDraw.Draw(picture)
+                for y, row in enumerate(rows):
+                    for x, cell in zip((8, 150, 280), row):
+                        pen.text((x, 8 + y * 27), cell, font=letters(14), fill=ink)
+                for at in range(5) if drawn else ():
+                    pen.line((0, 3 + at * 27, 399, 3 + at * 27), fill="#888")
+                    pen.line(((0, 142, 272, 399, 399)[at], 3, (0, 142, 272, 399, 399)[at], 111), fill="#888")
+                return picture
+            wanted = "\n".join("\t".join(row) for row in rows)
+            for look in (("#111", "white", False), ("#eee", "#202020", False), ("#111", "white", True), ("#eee", "#202020", True)):
+                self.assertEqual(read(table(*look)), wanted, look)
+            picture = Image.new("RGB", (640, 190), "white")
+            pen = ImageDraw.Draw(picture)
+            left = ["The people of the village met every", "evening under the old tree and spoke", "about the harvest and the weather.", "Nobody wrote anything down."]
+            right = ["Many years later a traveller asked", "about the tree. It had been cut for a", "new road, but the stories were still", "told in every house of the village."]
+            pen.text((12, 8), "The tree of the village and its many stories told", font=letters(20), fill="black")
+            for x, those in ((12, left), (335, right)):
+                for y, line in enumerate(those):
+                    pen.text((x, 50 + y * 24), line, font=letters(14), fill="black")
+            self.assertEqual(read(picture).split("\n\n"), ["The tree of the village and its many stories told", "\n".join(left), "\n".join(right)])
+            code = "for name in names:\n    if name:\n        print(name)\n\nfinish(names)"
+            picture = Image.new("RGB", (300, 130), "#202020")
+            for y, line in enumerate(code.split("\n")):
+                ImageDraw.Draw(picture).text((10, 8 + y * 22), line, font=letters(15, "monospace"), fill="#eee")
+            self.assertEqual(read(picture), code)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,19 @@
 #!/usr/bin/python3
 """The manual: how to use Vatayana. It works without the internet."""
+import os
+import re
 import sys
+import unicodedata
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
-from PyQt6.QtGui import QIcon, QPainter, QTextCursor
-from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
+from PyQt6.QtCore import QSettings, Qt
+from PyQt6.QtGui import QIcon, QKeySequence, QPainter, QPalette, QShortcut, QTextCursor
+from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QListWidget, QTextBrowser, QTextEdit, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, heading, translation  # noqa: E402
-from vatayana_world import Band, clear, paint_world  # noqa: E402
+from vatayana_ui import _, Arrow, Entry, Line, Slider, heading, listed, show, translation  # noqa: E402
+from vatayana_world import Band, clear, colours, paint_world, tint  # noqa: E402
 
 FOLDER = Path("/usr/share/vatayana")
 
@@ -18,20 +23,62 @@ def text():
     return (own if own.exists() else FOLDER / "manual.md").read_text()
 
 
+def plain(text):
+    """Small letters without accents, so "zuruck" finds "zurück". Every place stays where it is in the page."""
+    made = []
+    for letter in text:
+        if ord(letter) > 0xffff:                    # Qt counts such a letter as two
+            made.append("  ")
+        else:
+            small = unicodedata.normalize("NFD", letter)[0].lower()
+            made.append(small if len(small) == 1 else letter)
+    return "".join(made)
+
+
+def search(text, wanted):
+    """Where it is in the text: a list of (start, end, the places to mark). First the words as they were typed.
+    If they never come like that, the paragraphs that have all of them."""
+    wanted = plain(" ".join(wanted.split()))
+    if len(wanted) < 2 and wanted < "\x7f":          # one letter is nearly everywhere. One Chinese sign is a word
+        return []
+    found = [(m.start(), m.end(), [m.span()]) for m in re.finditer(re.escape(wanted), text)]
+    words = sorted(set(wanted.split()), key=len, reverse=True)
+    if found or len(words) < 2:
+        return found
+    start = 0
+    for line in text.split("\n"):
+        if all(word in line for word in words):
+            marks = sorted((start + m.start(), start + m.end()) for m in re.finditer("|".join(map(re.escape, words)), line))
+            found.append((*marks[0], marks))
+        start += len(line) + 1
+    return found
+
+
 class Manual(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(_("Manual"))
         self.resize(980, 700)
-        self.search = QLineEdit(placeholderText=_("Search"), clearButtonEnabled=True)
+        tint(self)
+        self.search = Line(placeholderText=_("Search"), clearButtonEnabled=True)
         self.search.setAccessibleName(_("Search"))
+        self.before, self.after, self.count = Arrow(True), Arrow(False), QLabel()
+        for button, name, step in ((self.before, _("Previous place"), -1), (self.after, _("Next place"), 1)):
+            button.setAccessibleName(name)
+            button.setToolTip(name)
+            button.clicked.connect(lambda _on, step=step: self.go(step))
         self.contents = QListWidget()
-        self.contents.setFixedWidth(240)
+        self.contents.setWordWrap(True)
+        self.contents.setItemDelegate(Entry(self.contents))
+        self.contents.setMouseTracking(True)
+        self.contents.setVerticalScrollBar(Slider())
+        self.contents.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.contents.setAccessibleName(_("Contents"))
         self.page = QTextBrowser(openExternalLinks=True)
+        self.page.setAccessibleName(_("Manual"))
         self.page.document().setDocumentMargin(24)
         self.page.setMarkdown(text())
-        self.places = []
+        self.places, self.titles, self.found, self.at = [], [], [], 0
         block = self.page.document().begin()
         while block.isValid():
             level = block.blockFormat().headingLevel()
@@ -43,21 +90,43 @@ class Manual(QWidget):
             if level == 2:
                 self.places.append(QTextCursor(block))
                 self.contents.addItem(block.text())
+                self.titles.append(block.text())
             block = block.next()
         self.tidy_tables()
+        self.colour_links()
+        self.plain = plain(self.page.document().toPlainText())
+        self.starts = [place.position() for place in self.places]
         self.contents.currentRowChanged.connect(self.show_part)
         self.contents.itemClicked.connect(lambda: self.show_part(self.contents.currentRow()))     # the same one again
-        self.search.textChanged.connect(lambda: self.find(True))
-        self.search.returnPressed.connect(lambda: self.find(False))
-        left = QVBoxLayout()
+        self.search.textChanged.connect(self.find)
+        self.search.returnPressed.connect(lambda: self.go(1))
+        for keys, run in (("Ctrl+F", self.to_search), ("F3", lambda: self.go(1)), ("Shift+F3", lambda: self.go(-1)), ("Shift+Return", lambda: self.go(-1)),
+                          (Qt.Key.Key_Escape, self.search.clear), ("Ctrl++", lambda: self.zoom(1)), ("Ctrl+=", lambda: self.zoom(1)), ("Ctrl+-", lambda: self.zoom(-1)),
+                          ("Ctrl+0", lambda: self.zoom(-self.larger))):
+            QShortcut(QKeySequence(keys), self, run)
+        self.larger = 0
+        self.left = QWidget()
+        self.left.setFixedWidth(260)
+        left = QVBoxLayout(self.left)
+        left.setContentsMargins(0, 0, 0, 0)
         left.addWidget(self.search)
+        self.hits = QWidget()
+        line = QHBoxLayout(self.hits)
+        line.setContentsMargins(6, 0, 0, 0)
+        line.addWidget(self.count, 1)
+        line.addWidget(self.before)
+        line.addWidget(self.after)
+        left.addWidget(self.hits)
+        self.hits.hide()
         left.addWidget(self.contents)
         clear(self.contents)
         self.contents.setFrameShape(QFrame.Shape.NoFrame)
         parts = QHBoxLayout()
-        parts.setContentsMargins(12, 12, 12, 12)
-        parts.addLayout(left)
-        parts.addWidget(self.page, 1)
+        parts.setContentsMargins(16, 14, 16, 16)
+        parts.setSpacing(12)
+        parts.addWidget(self.left)
+        parts.addWidget(listed(self.page), 1)
+        self.page.verticalScrollBar().valueChanged.connect(self.follow)        # that's a new one, from listed
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.setSpacing(0)
@@ -82,16 +151,107 @@ class Manual(QWidget):
             bar = self.page.verticalScrollBar()
             bar.setValue(int(self.page.document().documentLayout().blockBoundingRect(self.places[i].block()).top()) - 12)
 
-    def find(self, fresh):
-        """Go to the next place with these words, and start again at the top after the last one."""
-        cursor = self.page.textCursor()
-        if fresh:
-            cursor.setPosition(cursor.selectionStart())
-            self.page.setTextCursor(cursor)
-        words = self.search.text()
-        if words and not self.page.find(words):
-            self.page.moveCursor(QTextCursor.MoveOperation.Start)
-            self.page.find(words)
+    def follow(self):
+        """The contents show where the page is."""
+        bar = self.page.verticalScrollBar()
+        top = self.page.cursorForPosition(self.page.viewport().rect().topLeft() + self.page.viewport().rect().center() / 4).position()
+        row = len(self.starts) - 1 if bar.value() == bar.maximum() > 0 else bisect_right(self.starts, top) - 1
+        self.contents.blockSignals(True)
+        self.contents.setCurrentRow(row)
+        self.contents.blockSignals(False)
+
+    def to_search(self):
+        self.search.setFocus()
+        self.search.selectAll()
+
+    def find(self):
+        """Marks every place, says how many there are in each part, and goes to the first one from here on."""
+        words = self.search.text().strip()
+        self.found = search(self.plain, words)
+        words = words if self.found or len(words) > 1 else ""
+        starts = [start for start, _end, _marks in self.found]
+        here = self.page.cursorForPosition(self.page.viewport().rect().topLeft()).position()
+        self.at = bisect_left(starts, here) if starts and starts[-1] >= here else 0
+        for number, title in enumerate(self.titles):
+            end = self.starts[number + 1] if number + 1 < len(self.starts) else len(self.plain)
+            many = bisect_left(starts, end) - bisect_left(starts, self.starts[number])
+            item = self.contents.item(number)
+            item.setText(f"{title}  ({many})" if many else title)
+            item.setForeground(colours().quiet if words and not many else colours().ink)
+        self.hits.setVisible(bool(words))
+        for button in (self.before, self.after):
+            button.setEnabled(len(self.found) > 1)
+        self.mark()
+        if self.found:
+            self.go(0)
+        elif words:
+            self.count.setText(_("Nothing found"))
+
+    def mark(self):
+        """All places in a pale colour, and the one it's at in the strong one."""
+        strong, pale, marks = colours().main, colours().pale, []
+        first = max(0, self.at - 100)               # more of them would make a slow computer wait, and nobody sees them
+        for number, (_start, _end, places) in enumerate(self.found[first:self.at + 100], first):
+            for start, end in places:
+                one = QTextEdit.ExtraSelection()
+                one.cursor = QTextCursor(self.page.document())
+                one.cursor.setPosition(start)
+                one.cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+                one.format.setBackground(strong if number == self.at else pale)
+                if number == self.at:
+                    one.format.setForeground(colours().on)
+                marks.append(one)
+        self.page.setExtraSelections(marks)
+
+    def go(self, step):
+        if not self.found:
+            return
+        self.at = (self.at + step) % len(self.found)
+        self.mark()
+        self.count.setText(_("{number} of {count}").format(number=self.at + 1, count=len(self.found)))
+        cursor = QTextCursor(self.page.document())
+        cursor.setPosition(self.found[self.at][0])
+        where, high = self.page.cursorRect(cursor), self.page.viewport().height()
+        if where.top() < 30 or where.bottom() > high - 60:
+            bar = self.page.verticalScrollBar()
+            bar.setValue(bar.value() + where.top() - high // 3)
+
+    def zoom(self, step):
+        """Larger or smaller letters. What was at the top stays there."""
+        step = max(-3, min(12, self.larger + step)) - self.larger
+        here = self.page.cursorForPosition(self.page.viewport().rect().topLeft())
+        self.larger += step
+        self.page.zoomIn(step)
+        bar = self.page.verticalScrollBar()
+        bar.setValue(bar.value() + self.page.cursorRect(here).top())
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.left.setVisible(self.width() >= 600)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == event.Type.PaletteChange and hasattr(self, "found"):         # light or dark
+            self.colour_links()
+            self.find()
+
+    def colour_links(self):
+        """The page keeps the colour its links had at first."""
+        block, ink = self.page.document().begin(), self.palette().color(QPalette.ColorRole.Link)
+        while block.isValid():
+            part, links = block.begin(), []
+            while not part.atEnd():
+                if part.fragment().charFormat().isAnchor():
+                    links.append((part.fragment().position(), part.fragment().length()))
+                part += 1
+            for start, long in links:
+                cursor = QTextCursor(self.page.document())
+                cursor.setPosition(start)
+                cursor.setPosition(start + long, QTextCursor.MoveMode.KeepAnchor)
+                shape = cursor.charFormat()
+                shape.setForeground(ink)
+                cursor.setCharFormat(shape)
+            block = block.next()
 
 
 if __name__ == "__main__":
@@ -100,7 +260,10 @@ if __name__ == "__main__":
     app.setDesktopFileName("vatayana-manual")
     app.setWindowIcon(QIcon.fromTheme("vatayana-manual"))
     window = Manual()
-    window.show()
+    kept = QSettings(str(Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "vatayana-windows"), QSettings.Format.IniFormat)
+    window.zoom(int(kept.value("manual-letters", 0)))
+    app.aboutToQuit.connect(lambda: kept.setValue("manual-letters", window.larger))
+    show(window, "manual")
     if sys.argv[1:] == ["windows"]:        # the part about keeping Windows, right after installing
         window.contents.setCurrentRow(1)
     sys.exit(app.exec())

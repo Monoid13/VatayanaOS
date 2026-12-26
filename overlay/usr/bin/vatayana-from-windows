@@ -10,14 +10,16 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
-from PyQt6.QtCore import QStandardPaths, Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QStandardPaths, Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QMessageBox, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, start, words  # noqa: E402
+from vatayana_ui import (_, Bar, Button, Check, Facts, Status, action, heading, meanwhile, much, on_taskbar, page, quiet, row, show, start,  # noqa: E402
+                         time_left, when_drives_change, words)
 
 DISKS = "org.freedesktop.UDisks2"
 WHERE = QStandardPaths.StandardLocation
@@ -29,6 +31,7 @@ USELESS = re.compile(r"desktop\.ini$|thumbs\.db$|~\$.*|.*\.lnk$", re.I)     # sh
 # ntfs-3g shows a file that OneDrive looks after like this, whether it's on the disk or only online.
 ONEDRIVE = re.compile(r"unsupported reparse tag 0x9000.01a$", re.I)
 OTHER = re.compile(r"unsupported reparse tag ", re.I)
+LONGEST = 500e6                         # a browser's file with bookmarks is a hundred times smaller
 SPARE = 2e9                             # room that stays free
 
 
@@ -63,6 +66,12 @@ def people_on(top):
                       key=lambda entry: entry.name.lower())
     except (OSError, StopIteration):
         return []
+
+
+def ordinary(file):
+    """A real file, and not an endless one. The drive can be a stranger's: a link to /dev/zero never ends, and nor does
+    waiting for a pipe."""
+    return not file.is_symlink() and file.is_file()
 
 
 def look_over(person):
@@ -110,7 +119,11 @@ def look_over(person):
                     look_at_link(path)
                 elif not USELESS.match(name):
                     try:
-                        files.append((folder, path.relative_to(top), path.stat().st_size))
+                        size = path.stat().st_size
+                        if ordinary(path):
+                            files.append((folder, path.relative_to(top), size))
+                        else:
+                            unreadable += 1
                     except OSError:
                         unreadable += 1
     return files, online, unreadable
@@ -158,7 +171,7 @@ def free_name(source, place, stopped=lambda: False):
     raise FileExistsError(place)
 
 
-def copy(source, place, stopped):
+def copy(source, place, stopped, went_on=lambda size: None):
     """Copy one file. What's there already stays: the new one gets a longer name, unless it's the same file."""
     try:
         wanted, present = free_name(source, place, stopped)
@@ -177,6 +190,7 @@ def copy(source, place, stopped):
                 if stopped():
                     return
                 new.write(piece)
+                went_on(len(piece))
         times = source.stat()
         os.utime(part, ns=(times.st_atime_ns, times.st_mtime_ns))
         try:
@@ -213,7 +227,7 @@ def from_chrome(file):
 def from_firefox(file):
     with tempfile.TemporaryDirectory() as folder:       # Firefox's file can only be opened where writing is possible
         for part in (file, file.with_name(file.name + "-wal")):
-            if part.exists():
+            if ordinary(part):
                 shutil.copyfile(part, Path(folder, part.name))
         with sqlite3.connect(Path(folder, file.name)) as base:
             rows = base.execute("SELECT b.id, b.parent, b.type, b.title, p.url, b.guid FROM moz_bookmarks b LEFT JOIN moz_places p ON b.fk = p.id "
@@ -250,6 +264,8 @@ def bookmarks(person):
     for name, files, read in BROWSERS:
         for file in sorted((person / "AppData").glob(files)):
             try:
+                if not ordinary(file) or file.stat().st_size > LONGEST:
+                    continue
                 lines = list(read(file))
             except (OSError, ValueError, AttributeError, TypeError, RecursionError, sqlite3.Error):
                 continue
@@ -271,16 +287,22 @@ def bookmark_page(lines):
 class Copying(QThread):
     went_on = pyqtSignal(int)
 
-    def __init__(self, person, files):
+    def __init__(self, person, files, with_bookmarks=True):
         super().__init__()
-        self.person, self.files = person, files
+        self.person, self.files, self.with_bookmarks = person, files, with_bookmarks
         self.copied, self.failed, self.full, self.marks = 0, [], False, 0
         self.stop = False
+        # How far it is: files, bytes, and those of them that were here already
+        self.number, self.done, self.skipped, self.total = 0, 0, 0, sum(size for *_which, size in files)
+
+    def went(self, size):
+        before, self.done = self.done, self.done + size
+        if self.done * 1000 // (self.total or 1) != before * 1000 // (self.total or 1):
+            self.went_on.emit(min(1000, self.done * 1000 // (self.total or 1)))
 
     def run(self):
-        done, total = 0, sum(size for *_which, size in self.files) or 1
         try:
-            lines, self.marks = bookmarks(self.person)
+            lines, self.marks = bookmarks(self.person) if self.with_bookmarks else ([], 0)
             if lines:
                 with tempfile.TemporaryDirectory() as folder:
                     made = Path(folder, "bookmarks.html")
@@ -301,31 +323,38 @@ class Copying(QThread):
         for folder, name, size in self.files:
             if self.stop:
                 return
+            before = self.done
             try:
-                copy(self.person / folder / name, goes_to(folder, name), lambda: self.stop)
+                copy(self.person / folder / name, goes_to(folder, name), lambda: self.stop, self.went)
                 self.copied += not self.stop
             except OSError as problem:
                 if problem.errno in (28, 122):          # no room left, or no more allowed
                     self.full = True
                     return
                 self.failed.append(f"{folder}/{name}")
-            done += size
-            self.went_on.emit(int(done * 1000 / total))
+            self.number += 1
+            rest = before + size - self.done            # it was here already, or it's shorter than it was
+            self.skipped += rest
+            self.went(rest)
 
 
 class FromWindows(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(_("Files from Windows"))
-        self.resize(720, 520)
+        self.resize(720, 580)
         self.whole = QVBoxLayout(self)
         self.whole.setContentsMargins(0, 0, 0, 0)
         self.shown = self.job = None
         self.opened = []                # what was opened here, and is closed again
+        self.clock = QTimer(self, interval=1000)
+        self.clock.timeout.connect(self.tell)
         self.choose_drive()
+        when_drives_change(self, lambda: self.choosing and self.choose_drive())
 
     def show_page(self, *widgets):
         new = page(heading("Files from Windows"), *widgets)
+        self.choosing = False
         if self.shown:
             self.whole.removeWidget(self.shown)
             self.shown.deleteLater()
@@ -338,13 +367,14 @@ class FromWindows(QWidget):
         for drive in windows_drives():
             name = f"{drive['label'] or _('Windows drive')}, {int(drive['size']) / 1e9:.0f} GB"
             if drive["fstype"] == "BitLocker":
-                lines.append(action("security-high", name, "Windows has locked this drive, so it can't be read here. Start Windows and switch off device "
-                                    "encryption or BitLocker, or copy your files to a USB drive there."))
+                lines.append(action("vatayana-windows", name, "Windows has locked this drive, so it can't be read here. Start Windows and switch off device "
+                                    "encryption or BitLocker, or copy your files to a USB drive there.", state="warn"))
             elif int(drive["size"]) > 5e9:              # the small ones only help Windows to start
-                lines.append(action("vatayana-windows", name, "Look for your files on this drive.", "Look", lambda _on, drive=drive: self.look(drive)))
+                lines.append(action("vatayana-windows", name, "Look for your files on this drive.", "Look", lambda _on, drive=drive: self.look(drive), main=True))
         if len(lines) == 1:
-            lines.append(action("drive-harddisk", "No Windows drive found", "Plug in the disk with your Windows files.", "Look again", self.choose_drive))
+            lines.append(action("vatayana-disk", "No Windows drive found", "Plug in the disk with your Windows files.", "Look again", self.choose_drive, main=True))
         self.show_page(*lines)
+        self.choosing = True
 
     def look(self, drive):
         def look():
@@ -365,46 +395,89 @@ class FromWindows(QWidget):
         if not people:
             QMessageBox.information(self, _("Files from Windows"), _("Nobody's files were found on this drive. You can look yourself in Files."))
             return
-        self.show_page(words("Whose files?"), *(action("user-identity", person.name, _("Copy these files to your own folders here."), "Choose",
+        if len(people) == 1:
+            self.ask(people[0])
+            return
+        self.show_page(words("Whose files?"), *(action("vatayana-person", person.name, _("Copy these files to your own folders here."), "Choose",
                                                        lambda _on, person=person: self.ask(person)) for person in people))
 
     def ask(self, person):
+        """What to copy: a line for each folder that has something in it."""
         def look():
             files, online, unreadable = look_over(person)
-            size = sum(size for *_which, size in files)
-            free = shutil.disk_usage(Path.home()).free
-            if size + SPARE <= free:    # No need to read large files twice just to check the space.
-                return size, free, files, online, unreadable, size
-            left = 0                    # after stopping halfway, only the rest needs room
-            for folder, name, size in files:
-                try:
-                    _destination, present = free_name(person / folder / name, goes_to(folder, name))
-                    if not present:
-                        left += size
-                except OSError:
-                    left += size
-            return size, free, files, online, unreadable, left
-        size, free, files, online, unreadable, left = meanwhile(self, look)
-        about = [_("{count} files, {size} GB. There's room for {free} GB.").format(
-            count=f"{len(files):n}", size=f"{size / 1e9:.1f}", free=f"{max(0, free - SPARE) / 1e9:.1f}")]
-        if online:
-            about.append(self.about_onedrive())
-        if left + SPARE > free:
-            about.append(_("That isn't enough room. Copy the most important folders yourself, in Files."))
-            QMessageBox.warning(self, _("Files from Windows"), "\n\n".join(about))
+            free, folders = shutil.disk_usage(Path.home()).free, {}
+            for folder, _name, size in files:
+                count, before, _left = folders.get(folder, (0, 0, 0))
+                folders[folder] = count + 1, before + size, before + size
+            if sum(size for _count, size, _left in folders.values()) + SPARE > free:
+                # After stopping halfway, only the rest needs room. No need to read large files twice if there's enough.
+                left = dict.fromkeys(folders, 0)
+                for folder, name, size in files:
+                    try:
+                        left[folder] += 0 if free_name(person / folder / name, goes_to(folder, name))[1] else size
+                    except OSError:
+                        left[folder] += size
+                folders = {folder: (count, size, left[folder]) for folder, (count, size, _all) in folders.items()}
+            return files, online, unreadable, free, folders, bookmarks(person)[1]
+        files, online, unreadable, free, folders, marks = meanwhile(self, look)
+        names = {"Documents": _("Documents"), "Pictures": _("Pictures"), "Music": _("Music"), "Videos": _("Videos"), "Desktop": _("Desktop"),
+                 "Downloads": _("Downloads")}
+        lines = [(folder, names.get(folder, folder), count, much(size)) for folder, (count, size, _left) in folders.items()]
+        if marks:
+            lines.append((None, _("Bookmarks"), marks, ""))
+        if not lines:
+            self.show_page(heading(person.name, 13), words("There's nothing to copy here."), *([words(self.about_onedrive())] if online else []),
+                           row(self.back()))
             return
-        box = QMessageBox(QMessageBox.Icon.Question, _("Files from Windows"), "\n\n".join(about), parent=self)
-        go = box.addButton(_("Copy"), QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(_("Not now"), QMessageBox.ButtonRole.RejectRole)
-        box.exec()
-        if box.clickedButton() is go:
-            self.copy(person, files, online, unreadable)
+        box, self.ticks = Facts(28), {}
+        table = box.table
+        table.setVerticalSpacing(9)
+        table.setColumnStretch(0, 1)
+        right = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        for column, text in ((1, "Files"), (2, "Size")):
+            table.addWidget(quiet(heading(text, 10)), 0, column, right)
+        for number, (folder, name, count, size) in enumerate(lines, 1):
+            tick = self.ticks[folder] = Check(name.replace("&", "&&"))
+            tick.setChecked(True)
+            tick.setAccessibleDescription(f"{count:n}, {size}" if size else f"{count:n}")
+            table.addWidget(tick, number, 0)
+            for column, text in ((1, f"{count:n}"), (2, size)):
+                table.addWidget(words(text), number, column, right)
+        room, go = words(""), Button(_("Copy"), main=True)
+        go.setMinimumWidth(110)
+        go.setDefault(True)
+
+        def count():
+            chosen = [folder for folder, tick in self.ticks.items() if tick.isChecked()]
+            fits = sum(folders[folder][2] for folder in chosen if folder) + SPARE <= free or chosen == [None]
+            room.setText(_("Chosen: {size}. There's room for {free}.").format(size=much(sum(folders[folder][1] for folder in chosen if folder)),
+                                                                              free=much(max(0, free - SPARE)))
+                         + ("" if fits else " " + _("That isn't enough room. Untick a folder, or make room first.")))
+            go.setEnabled(bool(chosen) and fits)
+
+        def begin():
+            chosen = [folder for folder, tick in self.ticks.items() if tick.isChecked()]
+            self.copy(person, [file for file in files if file[0] in chosen], online, unreadable, None in chosen)
+        for tick in self.ticks.values():
+            tick.toggled.connect(count)
+        go.clicked.connect(begin)
+        count()
+        self.go = go
+        self.show_page(heading(person.name, 13), words("Choose what to copy to your own folders here."), box, room,
+                       *([words(self.about_onedrive())] if online else []), row(go, self.back()))
+        go.setFocus()
+
+    def back(self):
+        button = Button(_("Back"))
+        button.setMinimumWidth(110)
+        button.clicked.connect(self.choose_drive)
+        return button
 
     @staticmethod
     def about_onedrive():
         return _("Some files or folders belong to OneDrive, and only OneDrive can open them. Get those with OneDrive in Files, or from onedrive.com.")
 
-    def copy(self, person, files, online, unreadable):
+    def copy(self, person, files, online, unreadable, with_bookmarks=True):
         # Two windows would mix up the files they're halfway through.
         self.only = open(Path(os.environ.get("XDG_RUNTIME_DIR") or Path.home(), ".vatayana-from-windows"), "a")
         try:
@@ -413,21 +486,36 @@ class FromWindows(QWidget):
             self.only.close()
             QMessageBox.information(self, _("Files from Windows"), _("Files are already being copied in another window. Wait until it's done."))
             return
-        bar = QProgressBar(maximum=1000)
-        stop = QPushButton(_("Stop"))
-        self.job = Copying(person, files)
+        bar = Bar(1000)
+        stop = Button(_("Stop"))
+        self.far, self.rest = words(""), words("")
+        self.job = Copying(person, files, with_bookmarks)
         self.job.went_on.connect(bar.setValue)
         self.job.finished.connect(lambda: self.finished(online, unreadable))
         stop.clicked.connect(self.stop)
-        self.show_page(words("Copying your files. You can go on working."), bar, stop)
+        self.show_page(Status(words("Copying your files. You can go on working."), bar, self.far, quiet(self.rest), row(stop), state="busy"))
+        self.begun = time.monotonic()
+        self.tell()
+        self.clock.start()
         self.awake = subprocess.Popen(["systemd-inhibit", "--what=sleep:idle", "--who=Vatayana", "--why=Copying files", "cat"], stdin=subprocess.PIPE,
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.job.start()
+
+    def tell(self):
+        """How far it is, and how long it still takes."""
+        job, seconds = self.job, time.monotonic() - self.begun
+        self.far.setText(_("{number} of {count} files, {done} of {size}").format(number=f"{job.number:n}", count=f"{len(job.files):n}",
+                                                                                 done=much(job.done), size=much(job.total)))
+        copied = job.done - job.skipped                 # comparing what's here already says nothing about the rest
+        self.rest.setText(time_left((job.total - job.done) * seconds / copied) if seconds > 5 and copied > 1e6 else "")
+        on_taskbar("vatayana-from-windows", job.done / (job.total or 1))
 
     def stop(self):
         self.job.stop = True
 
     def finished(self, online, unreadable):
+        self.clock.stop()
+        on_taskbar("vatayana-from-windows")
         self.only.close()
         self.awake.stdin.close()
         self.awake.wait()
@@ -444,8 +532,8 @@ class FromWindows(QWidget):
             lines.append(self.about_onedrive())
         if job.failed or unreadable:
             lines.append(_("Files that couldn't be read: {count}").format(count=f"{len(job.failed) + unreadable:n}") + "\n" + "\n".join(job.failed[:10]))
-        self.show_page(words("\n\n".join(lines)), action("system-file-manager", "Look at your files", "They open in Files.", "Open",
-                                                         lambda: start("dolphin", str(Path.home()))))
+        self.show_page(Status(words("\n\n".join(lines)), state="warn" if job.stop or job.full or job.failed or unreadable else "good"), action("system-file-manager", "Look at your files", "They open in Files.", "Open",
+                                                         lambda: start("dolphin", str(Path.home())), main=True))
 
     def closeEvent(self, event):
         if self.job:
@@ -466,7 +554,7 @@ def main():
     app.setDesktopFileName("vatayana-from-windows")
     app.setWindowIcon(QIcon.fromTheme("vatayana-windows"))
     window = FromWindows()
-    window.show()
+    show(window, "from-windows")
     return app.exec()
 
 

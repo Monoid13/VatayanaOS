@@ -29,6 +29,7 @@ has "restore points are there" usr/bin/timeshift
 for f in install-winapps-tools office-box winapps/docker; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
 has "text can be read off the screen" usr/bin/tesseract
 has "local Office can be set up" usr/bin/vatayana-local-office
+[ -x "$ROOT/usr/bin/docker" ] && [ -x "$ROOT/usr/bin/xfreerdp3" ] && ! ls "$ROOT"/etc/systemd/system/*.wants/ | grep -qE '^(docker|containerd)\.'; check "what it needs is there, and stays off until someone uses it" $?
 has "older printers have drivers" usr/bin/hp-info
 installed() { awk -v RS= -v want=" $* " '{ name = state = ""; for (n = 1; n <= split($0, line, "\n"); n++) { if (line[n] ~ /^Package: /) name = substr(line[n], 10); if (line[n] ~ /^Status: /) state = line[n] } } state ~ / installed$/ && index(want, " " name " ") { print name }' "$ROOT/var/lib/dpkg/status" | sort -u; }
 kernel=$(ls "$ROOT"/boot/vmlinuz-* | sed 's|.*/vmlinuz-||')
@@ -95,6 +96,10 @@ none "what installs things gets time to finish when switching off" "$(cd "$ROOT/
     stops "$ROOT/usr/lib/systemd/system/${u#./}" | grep -qxE '0|infinity|9[0-9]s?|[0-9]{3,}s?|[0-9]+min' || echo "${u#./}"; done)"
 none "the first start needn't work out the rules that keep apps apart" "$(python3 -I "$(dirname "$0")/ready-rules.py" check "$ROOT" 2>&1)"
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
+store=$ROOT/usr/local/share/applications/org.kde.discover.desktop
+[ "$(grep -cE '^(Actions=Flathub;Snap;.*|Exec=/usr/libexec/vatayana/app-store (%F|flathub|snap))$' "$store")" = 4 ] &&
+    [ -e "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/discover/flatpak-backend.so" ] && [ -e "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/discover/snap-backend.so" ]
+check "the App Store can show Flathub, Snap or both" $?
 none "slow computers get time to start every desktop helper" "$(for f in $(grep -l '^TimeoutSec=5' "$ROOT"/usr/lib/systemd/user/*.service); do [ -e "$f.d/50-vatayana.conf" ] || basename "$f"; done)"
 has "the Network app is there" usr/bin/vatayana-network
 none "the Terminal has its own look" "$(for f in usr/share/konsole/$(sed -n 's/^DefaultProfile=//p' "$ROOT/etc/xdg/konsolerc") usr/share/konsole/$(sed -n 's/^ColorScheme=//p' "$ROOT/usr/share/konsole/Vatayana.profile").colorscheme $(sed -n 's|^TabBarUserStyleSheetFile=file:///||p' "$ROOT/etc/xdg/konsolerc"); do [ -s "$ROOT/$f" ] || echo "$f"; done)"
@@ -106,16 +111,24 @@ none "the installer insists on a password" "$(for l in 'allowWeakPasswords: fals
 has "the window frames are there" usr/share/aurorae/themes/VatayanaDark/decoration.svg
 has "the taskbar style is there" usr/share/plasma/desktoptheme/vatayana/widgets/panel-background.svg
 none "Firefox has Vatayana's picture" "$(grep -qx Icon=firefox "$ROOT/usr/share/applications/firefox_firefox.desktop" 2>/dev/null || echo "not in its entry")"
-has "the apps have the world behind them by day" usr/share/vatayana/world/day.jpg
-has "the apps have the world behind them by night" usr/share/vatayana/world/night.jpg
+none "the apps have the world behind them by day and at night" "$(for t in day night; do for n in 1 2 3 4 5; do for f in $t-$n $t-$n-glass; do [ -s "$ROOT/usr/share/vatayana/world/$f.jpg" ] || echo "$f"; done; done; done)"
 has "dark mode has a taskbar of its own" usr/share/plasma/desktoptheme/vatayana-dark/widgets/panel-background.svg
 has "the sign-in screen is there" usr/share/sddm/themes/vatayana/Main.qml
 grep -q '^\[Colors:Window\]' "$ROOT/etc/xdg/kdeglobals"; check "programs know the colours" $?
 grep -q '^Icon=firefox$' "$ROOT/usr/local/share/applications/firefox_firefox.desktop"; check "Firefox always has its picture" $?
+none "every app in the Start menu has one of Vatayana's icons" "$(python3 -I "$(dirname "$0")/apps-in-menu.py" "$ROOT" 2>&1)"
 has "the app store can use Flatpak" usr/bin/flatpak
 has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
 grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
+grep -aq 'Windows and Office' "$ROOT/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodule_pkgselect.so" &&
+    grep -A 1 '^"packages.virtmanagerButton":$' "$ROOT/etc/calamares/modules/pkgselect_context.conf" | grep -q 'true: "/usr/libexec/vatayana/office-apps ticked"' &&
+    grep -q 'office-apps not-ticked' "$ROOT/etc/calamares/modules/shellprocess_add386arch.conf" &&
+    sed -n '/shellprocess@add386arch/,/contextualprocess@pkgselect_action/p' "$ROOT/etc/calamares/settings.conf" | grep -q pkgselect_action &&
+    [ -x "$ROOT/usr/libexec/vatayana/office-apps" ]; check "the installer asks about Windows and Office" $?
+none "Word and the others show, and only through their links" "$(for app in word excel powerpoint outlook onedrive teams; do
+    [ ! -e "$ROOT/usr/share/applications/vatayana-$app.desktop" ] || echo "$app is in /usr/share/applications"
+    [ -L "$ROOT/usr/local/share/applications/vatayana-$app.desktop" ] && [ -e "$ROOT/usr/local/share/applications/vatayana-$app.desktop" ] || echo "$app has no link"; done)"
 has "the Welcome app is there" usr/bin/vatayana-welcome
 [ -x "$ROOT/usr/bin/vatayana-calculator" ] && [ -e "$ROOT/usr/share/vatayana/vatayana_calculator.py" ] && grep -q '^X-KDE-Shortcuts=Calculator$' "$ROOT/usr/share/applications/vatayana-calculator.desktop"; check "the calculator is there, also for the calculator key" $?
 [ "$(chroot "$ROOT" sh -c 'echo "{\"text\": \"x² = 9\", \"style\": [\".\", \",\", 4]}" | setpriv --reuid=65534 --regid=65534 --clear-groups /usr/libexec/vatayana/algebra' 2> /dev/null | grep -c '"text": "x = \(3\|\\u22123\)"')" = 2 ]; check "the calculator can solve an equation" $?
@@ -133,9 +146,12 @@ grep -q "^ForegroundNormal=11,35,80" "$ROOT/usr/share/plasma/desktoptheme/vataya
 grep -q "^PreferTextIcon=True" "$ROOT/etc/xdg/fcitx5/conf/classicui.conf"; check "the Chinese sign on the taskbar is text" $?
 none "every setting has its own picture" "$(for t in Vatayana Vatayana-Dark; do l=$ROOT/usr/share/icons/$t/scalable/links; [ -n "$(find "$l" -type l -print -quit 2>/dev/null)" ] || echo "no links in $t"; find "$l" -xtype l 2>/dev/null; done)"
 grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "the everyday apps have plain names" $?
-for pair in "org.kde.dolphin;File Explorer" "systemsettings;Control Panel" "org.kde.plasma-systemmonitor;Ctrl+Alt+Del" "org.kde.kwrite;Notepad" "org.kde.okular;Okular" "org.kubuntu.driver-manager;Device Manager"; do
+for pair in "org.kde.dolphin;Dolphin" "org.kde.kwrite;KWrite" "org.kde.okular;Okular" "org.kde.spectacle;Screenshot"; do
     grep -q "^Keywords=.*;${pair#*;};\|^Keywords=${pair#*;};" "$ROOT/usr/local/share/applications/${pair%%;*}.desktop"; check "search finds ${pair#*;}" $?
 done
+grep -q '^application/pdf=vatayana-open-pdf.desktop;okular' "$ROOT/etc/xdg/mimeapps.list" && [ -x "$ROOT/usr/bin/vatayana-open-pdf" ] && [ -e "$ROOT/usr/share/applications/okularApplication_pdf.desktop" ]; check "PDF files open in Firefox" $?
+none "Kate's Projects can't run a stranger's program" "$(find "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins" -name '*kateprojectplugin*'; grep -q "/kateprojectplugin.so$" "$ROOT/var/lib/dpkg/diversions" || echo "it can come back")"
+none "the readers with known holes are off" "$(find "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins" -name '*kimg_exr*' -o -name '*exrthumbnail*' -o -name '*Generator_fax*')$(for p in qt6/plugins/imageformats/kimg_exr.so qt6/plugins/okular_generators/okularGenerator_fax.so; do grep -qx "/usr/lib/x86_64-linux-gnu/$p" "$ROOT/var/lib/dpkg/diversions" || echo "$p can come back"; done)"
 none "everything under Where is it? can be opened" "$(sed -n '/^WHERE = \[/,/^\]/s/.*, ("\([a-z-]*\)".*/\1/p' "$ROOT/usr/bin/vatayana-welcome" | grep -vx safety | while read -r p; do [ -e "$ROOT/usr/bin/$p" ] || echo "$p"; done)"
 has "Wi-Fi can be chosen from Welcome" usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/org.kde.plasma.networkmanagement.so
 [ -n "$(find "$ROOT/usr/lib" -name 'libfuse.so.2*')" ]; check "older AppImage files can be opened" $?
@@ -143,7 +159,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language firewall disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full start-up-menu/linux-boot-prober; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
@@ -181,6 +197,7 @@ none "every language that can be added has its locale and its keyboard" "$(grep 
 has "a drive is offered for backups when it's plugged in" usr/lib/udev/rules.d/90-vatayana-backup.rules
 has "backups go on by themselves" etc/systemd/user/timers.target.wants/vatayana-backup-check.timer
 [ -x "$ROOT/usr/bin/kup-daemon" ] && [ -x "$ROOT/usr/bin/kup-filedigger" ] && [ -x "$ROOT/usr/bin/bup" ]; check "files can be backed up and brought back" $?
+[ "$(stat -c '%a %u' "$ROOT/usr/local/bin/bup")" = "755 0" ] && grep -q core.hooksPath "$ROOT/usr/local/bin/bup" && grep -q '^exec /usr/bin/bup ' "$ROOT/usr/local/bin/bup"; check "a backup drive can't bring programs that start by themselves" $?
 conf=$ROOT/etc/calamares/modules/partition.conf
 awk '/"vatayana_boot"/ { b = 1 } b && /noEncrypt: true/ { n = 1 } b && /onlyPresentWithEncryption: true/ { o = 1 } /"vatayana"$/ { exit } END { exit !(b && n && o) }' "$conf"; check "an encrypted system gets its own /boot that isn't encrypted" $?
 [ "$(grep -c '^directoryFilesystemRestrictions:' "$conf")" = 1 ] && grep -q 'directory: "/boot"' "$conf"; check "the installer warns about an encrypted system without its own /boot" $?
@@ -200,7 +217,7 @@ none "Vatayana's own pages are in Settings" "$(for f in "$(dirname "$0")"/settin
     LC_ALL=C grep -qaF "$(sed -n 's/^Name=//p' "$f")" "$so" || echo "$app: make.py wasn't run again"; done)"
 [ -e "$ROOT/usr/share/language-selector/data/pkg_depends" ] && [ -e "$ROOT/usr/lib/python3/dist-packages/language_support_pkgs.py" ] && [ -e "$ROOT/usr/share/iso-codes/json/iso_639-3.json" ]; check "it's known which packages belong to a language" $?
 has "OneDrive can appear in Files" usr/bin/rclone
-none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"
+none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop "$ROOT"/usr/share/vatayana/office/*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"
 # The last file by name wins, wherever it is.
 userns=$(for f in "$ROOT"/etc/sysctl.d/*.conf "$ROOT"/usr/lib/sysctl.d/*.conf; do echo "${f##*/} $f"; done | LC_ALL=C sort | while read -r _ f; do
     sed -n 's/^kernel\.apparmor_restrict_unprivileged_userns *= *//p' "$f"; done | tail -n 1)
@@ -257,11 +274,20 @@ phone=$ROOT/usr/local/share/dbus-1/services/org.kde.kdeconnect.service
 every=$ROOT/usr/share/plasma/layout-templates/org.vatayana.everyscreen
 grep -q '"KPackageStructure": "Plasma/LayoutTemplate"' "$every/metadata.json" && [ -s "$every/contents/layout.js" ] && grep -q "loadTemplate('org.vatayana.everyscreen')" "$keys/contents/ui/main.qml" &&
     grep -q 'name="pinnedWith"' "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml" && ! grep -qs EveryScreen "$ROOT/etc/xdg/vatayanarc"; check "a taskbar on every screen can be chosen, and isn't at first" $?
-none "the firewall has no way in at first" "$(grep -hs '^### tuple' "$ROOT/etc/ufw/user.rules" "$ROOT/etc/ufw/user6.rules")"
+none "the firewall has no way in at first" "$(grep -hs '^### tuple' "$ROOT/etc/ufw/user.rules" "$ROOT/etc/ufw/user6.rules"; ls "$ROOT/var/lib/vatayana/firewall.json" "$ROOT/var/lib/vatayana/phones-at-home" 2>/dev/null)"
+wants=$ROOT/etc/systemd/system/multi-user.target.wants
+[ -L "$wants/ufw.service" ] && [ -L "$wants/vatayana-firewall.service" ] && [ -L "$wants/vatayana-firewall.path" ] && [ -e "$ROOT/usr/lib/systemd/system/vatayana-firewall.service" ] && [ -e "$ROOT/usr/lib/systemd/system/vatayana-firewall.path" ] &&
+    grep -q '<allow_active>auth_admin</allow_active>' "$ROOT/usr/share/polkit-1/actions/org.vatayana.firewall.policy" && [ "$(stat -c '%a %u' "$ROOT/usr/share/vatayana/vatayana_firewall.py")" = "644 0" ]; check "home and public networks are told apart" $?
+# NetworkManager ignores it without a word if someone else could change it.
+[ "$(stat -c '%a %u %g' "$ROOT/usr/lib/NetworkManager/dispatcher.d/50-vatayana-firewall")" = "755 0 0" ] && [ -x "$ROOT/usr/bin/nmcli" ] && [ -x "$ROOT/usr/sbin/ip" ] && [ -x "$ROOT/usr/sbin/ip6tables-restore" ]; check "the firewall hears of another network" $?
+# KDE's window and ours work together only as long as ufw names its parts like this.
+grep -q -- '-A INPUT -j ufw${type}-before-input' "$ROOT/usr/lib/ufw/ufw-init-functions" && [ -x "$ROOT/usr/lib/x86_64-linux-gnu/libexec/kde_ufw_plugin_helper.py" ] && [ -e "$ROOT/usr/share/polkit-1/actions/org.kde.ufw.policy" ]; check "ufw has the places where our rules go" $?
 # A quicker start. The first compares ours with systemd's own file, in case that changes one day.
 ours=$ROOT/etc/systemd/system/systemd-user-sessions.service
 [ "$(grep -v '^#' "$ours" | grep .)" = "$(grep -v '^#' "$ROOT/usr/lib/systemd/system/systemd-user-sessions.service" | grep . | sed '/^After=/s/ network\.target//')" ]; check "the sign-in screen doesn't wait for the network" $?
 none "no helper starts for nothing" "$(for u in rsyslog lm-sensors e2scrub_reap; do ls "$ROOT/etc/systemd/system/multi-user.target.wants/$u.service" 2>/dev/null; done)"
+# The start of the live system makes casper.log, and the disc brings its own files.
+none "the installer's last step finds the files it copies" "$(for f in $(sed -n 's/^cp \(\/var\/[^ ]*\) .*/\1/p' "$ROOT/usr/bin/calamares-logs-helper"); do [ "$f" = /var/log/casper.log ] || ls "$ROOT$f" 2>&1 >/dev/null; done)"
 inside=$(chroot "$ROOT" lsinitramfs "/boot/$(ls "$ROOT/boot" | grep '^initrd.img-' | tail -1)" 2>/dev/null)
 none "the start-up file has all it needs to open a disk, and no network drivers" "$(for part in nvme/host/nvme.ko ata/ahci.ko usb/storage/uas.ko usb/storage/usb-storage.ko pci/controller/vmd.ko md/dm-crypt.ko mmc/host/sdhci-pci.ko sbin/cryptsetup askpass \
     drivers/hid/usbhid/usbhid.ko watermark.png; do echo "$inside" | grep -q "$part" || grep -q "/$part" "$ROOT"/lib/modules/*/modules.builtin || echo "missing: $part"; done; echo "$inside" | grep -m3 'drivers/net/ethernet/.*\.ko')"

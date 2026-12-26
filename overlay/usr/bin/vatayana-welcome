@@ -6,21 +6,24 @@
   vatayana-welcome --page NAME    start on a page: welcome, look, office, apps, keyboard, safety or where
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer
-from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPen
-from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
-                             QListWidget, QListWidgetItem, QMessageBox, QPushButton,
+from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, QSize, Qt, QTimer
+from PyQt6.QtGui import QColor, QFont, QIcon, QKeySequence, QLinearGradient, QPainter, QPainterPath, QPen, QShortcut
+from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFrame, QHBoxLayout, QListWidget, QListWidgetItem, QMessageBox,
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_firewall import now as firewall_now, phone_at_home  # noqa: E402
 from vatayana_typing import tell as kde_rereads  # noqa: E402
-from vatayana_ui import _, action, heading, meanwhile, page, row, save, setting, start, use_waves, waves, words  # noqa: E402
-from vatayana_world import Scene, clear, glass  # noqa: E402
+from vatayana_ui import (_, Button, Choice, Entry, Facts, Line, Slider, Switch, action, heading, meanwhile, nothing, page,  # noqa: E402
+                         quiet, row, save, setting, start, use_waves, waves, words)
+from vatayana_world import Scene, by_keys, clear, colours, glass, mix  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 SEEN = CONFIG / "vatayana-welcome-seen"
@@ -45,12 +48,12 @@ KEYS = [
     ("Windows+V", "Clipboard history"), ("Windows+P", "Second screen"),
     ("Windows+.", "Emoji"), ("Ctrl+Shift+Esc", "Task Manager"),
     ("Print Screen", "Picture of part of the screen"), ("Windows+Print Screen", "Picture of the whole screen"),
+    ("Windows+Shift+S", "Picture of part of the screen"), ("Alt+F4", "Close the window"),
     ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+R", "Record part of the screen"),
     ("Windows+Shift+T", "Copy text from the screen"),
     ("Windows+Space", "Next language to type in"), ("Windows+Ctrl+O", "On-screen keyboard"),
 ]
 # What something is called in Windows, where it is here, and what opens it: a program, or a page of this app.
-# The Start menu finds these by their Windows names too: see libexec/vatayana/plain-names.
 WHERE = [
     ("Control Panel", "Settings. Windows+I opens it too.", ("systemsettings",)),
     ("Task Manager", "It has the same name. Press Ctrl+Shift+Esc, or right-click Start.", ("plasma-systemmonitor",)),
@@ -67,9 +70,22 @@ WHERE = [
     ("Notepad", "Text Editor.", ("kwrite",)),
     ("Paint", "It has the same name.", ("kolourpaint",)),
     ("Print Screen", "The same key. Drag a box, and the picture is ready to paste.", ("spectacle",)),
+    ("Startup apps", "Settings, under Autostart.", ("systemsettings", "kcm_autostart")),
+    ("Default apps", "Settings, under Default Applications.", ("systemsettings", "kcm_componentchooser")),
+    ("Power options, sleep", "Settings, under Power Management.", ("systemsettings", "kcm_powerdevilprofilesconfig")),
+    ("Volume mixer", "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too.", ("systemsettings", "kcm_pulseaudio")),
+    ("Printers and scanners", "Settings, under Printers. Scanner is an app of its own.", ("systemsettings", "kcm_printer_manager")),
+    ("Fonts", "Settings, under Font Management.", ("systemsettings", "kcm_fontinst")),
+    ("BitLocker, device encryption", "Encryption.", ("systemsettings", "vatayana_encryption")),
+    ("File History", "Backup.", ("systemsettings", "vatayana_backup")),
+    ("Network adapters, ipconfig", "Network. It shows your address, and tests the connection.", ("systemsettings", "vatayana_network")),
+    ("Remote Desktop Connection", "Remote Desktop.", ("remmina",)),
+    ("Registry Editor, msconfig", "There's nothing like them here. Settings has what can be changed.", ()),
     ("Ctrl+Alt+Del", "The same keys. Restart, shut down or sign out there.", ()),
     ("Command Prompt, PowerShell", "Terminal. It has other commands than Windows.", ("konsole",)),
 ]
+APP_STORE = "/usr/libexec/vatayana/app-store"
+OFFICE_APPS = "/usr/libexec/vatayana/office-apps"
 WINDOWS_BESIDE = "/usr/local/share/applications/vatayana-restart-windows.desktop"     # made by windows-beside when there is one
 MODES = [("Light", "Bright windows"), ("Dark", "Easier on the eyes at night")]
 ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Green", "#3a7d2c"),
@@ -79,6 +95,16 @@ ACCENTS = [("Gold", "#a66a00"), ("Blue", "#1a6fc4"), ("Teal", "#00807a"), ("Gree
 def trying_it_out():
     """True when running from the disc or USB stick, before installing."""
     return os.path.isdir("/cdrom/casper") and " / overlay " in Path("/proc/mounts").read_text()
+
+
+def can_run_windows():
+    """Is there a point in offering the Windows that runs hidden? vatayana-local-office checks the rest."""
+    return os.path.exists("/dev/kvm") and not trying_it_out() and os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") > 7.2e9
+
+
+def office_apps(*change):
+    """Are Microsoft's apps in the Start menu? With "on" or "off" it changes that."""
+    return subprocess.run([OFFICE_APPS, *change], capture_output=True, text=True).stdout.strip() != "off"
 
 
 def windows_files():
@@ -95,10 +121,16 @@ def online():
         return False
 
 
-class Card(QAbstractButton):
-    """A picture with a name under it. The chosen one gets a coloured border."""
+def plainly(text):
+    """For searching: small letters, and no accents."""
+    return "".join(x for x in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(x))
 
-    def __init__(self, title, about, draw, size=QSize(212, 172)):
+
+class Card(QAbstractButton):
+    """A picture with a name under it. The chosen one gets a coloured border and a tick."""
+    own_ring = True
+
+    def __init__(self, title, about, draw, size=QSize(196, 174)):
         super().__init__(checkable=True)
         self.title, self.about, self.draw = _(title), _(about), draw
         self.setFixedSize(size)
@@ -107,35 +139,59 @@ class Card(QAbstractButton):
         self.setAccessibleName(f"{self.title}: {self.about}")
 
     def paintEvent(self, _event):
-        p = QPainter(self)
+        p, c, chosen = QPainter(self), colours(), self.isChecked()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        colours = self.palette()
         box = QRectF(self.rect()).adjusted(2, 2, -2, -2)
-        strong = self.isChecked() or self.hasFocus()
-        glass(self, p, 10, QPen(colours.color(QPalette.ColorRole.Highlight), 3 if self.isChecked() else 1.5) if strong or self.underMouse() else None)
-        picture = QRectF(box.x() + 12, box.y() + 12, box.width() - 24, box.height() - 68)
+        edge = QPen(c.ink, 2.5) if by_keys(self) else QPen(c.main, 2.5) if chosen else QPen(c.edge, 1.5) if self.underMouse() else None
+        glass(self, p, 10, edge, mix(c.card, c.pale, .5) if self.underMouse() and not chosen else None)
+        picture = QRectF(box.x() + 11, box.y() + 11, box.width() - 22, box.height() - 77)
         p.save()
+        whole = QPainterPath()
+        whole.addRoundedRect(picture, 6, 6)
+        p.setClipPath(whole)
+        p.setPen(Qt.PenStyle.NoPen)
         self.draw(p, picture)
         p.restore()
-        p.setPen(colours.color(QPalette.ColorRole.Text))
+        if chosen:
+            tick = QRectF(picture.right() - 19, picture.y() - 4, 23, 23)
+            p.setPen(QPen(c.card, 2))
+            p.setBrush(c.main)
+            p.drawEllipse(tick)
+            p.setPen(QPen(c.on, 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+            p.drawPolyline([tick.center() + QPointF(x, y) for x, y in ((-4.6, .2), (-1.4, 3.4), (4.6, -3.2))])
+        p.setPen(c.ink)
         font = QFont(self.font())
-        font.setBold(True)
+        font.setWeight(QFont.Weight.DemiBold)
         p.setFont(font)
-        p.drawText(QRectF(box.x() + 8, box.bottom() - 50, box.width() - 16, 20), Qt.AlignmentFlag.AlignCenter, self.title)
-        font.setBold(False)
-        font.setPointSizeF(max(font.pointSizeF() - 1.5, 7.5))
+        p.drawText(QRectF(box.x() + 8, box.bottom() - 60, box.width() - 16, 20), Qt.AlignmentFlag.AlignCenter, self.title)
+        font.setWeight(QFont.Weight.Normal)
+        font.setPointSizeF(max(font.pointSizeF() - 1.2, 7.5))
         p.setFont(font)
-        p.drawText(QRectF(box.x() + 6, box.bottom() - 31, box.width() - 12, 26), Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap, self.about)
+        p.setPen(c.quiet)
+        p.drawText(QRectF(box.x() + 6, box.bottom() - 39, box.width() - 12, 36), Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap, self.about)
+
+
+def draw_sea(p, r, night):
+    """The desktop in small: a golden sky over a blue sea, or the moon over a dark one."""
+    level = r.y() + r.height() * .56
+    for top, bottom, colours_ in ((r.y(), level, ("#1a2850", "#4c4a78") if night else ("#f3c867", "#fdebc2")),
+                                  (level, r.bottom(), ("#31508c", "#12224a") if night else ("#a5d8ee", "#4a9fd0"))):
+        light = QLinearGradient(0, top, 0, bottom)
+        light.setColorAt(0, QColor(colours_[0]))
+        light.setColorAt(1, QColor(colours_[1]))
+        p.fillRect(QRectF(r.x(), top, r.width(), bottom - top + 1), light)
+    p.setBrush(QColor("#f4f0df" if night else "#fff9e6"))
+    p.drawEllipse(QPointF(r.x() + r.width() * .74, r.y() + r.height() * .25), 7, 7)
+    p.setBrush(QColor(255, 250, 225, 90 if night else 150))
+    for y, wide in ((5, 26), (11, 40), (18, 22)):
+        p.drawRoundedRect(QRectF(r.x() + r.width() * .74 - wide / 2, level + y, wide, 1.8), .9, .9)
 
 
 def draw_layout(kind):
     def draw(p, r):
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor("#d99a35"))
-        p.drawRoundedRect(r, 5, 5)
-        p.setBrush(QColor("#7d450b"))
-        p.drawRect(QRectF(r.x(), r.y() + r.height() * .5, r.width(), r.height() * .38))
-        bar, dot, mark = QColor("#f4f1ea"), QColor("#8a8f98"), QColor("#a66a00")
+        night = colours().night
+        draw_sea(p, r, night)
+        bar, dot, mark = (QColor("#0b1326"), QColor("#9fb0cc"), QColor("#e8b64a")) if night else (QColor("#f4f8fd"), QColor("#5b6d8a"), QColor("#17479e"))
 
         def dots(x, y, count, size, wide=1):
             for i in range(count):
@@ -143,69 +199,168 @@ def draw_layout(kind):
                 w = size * (wide if i else 1)
                 p.drawRoundedRect(QRectF(x, y, w, size), 1.5, 1.5)
                 x += w + 4
-        h = 13
+        h = 14
         if kind == "org.vatayana.dock":
             p.setBrush(bar)
-            p.drawRect(QRectF(r.x(), r.y(), r.width(), 9))
-            dots(r.x() + 4, r.y() + 2, 1, 5)
+            p.drawRect(QRectF(r.x(), r.y(), r.width(), 10))
+            dots(r.x() + 5, r.y() + 2.5, 1, 5)
             p.setBrush(bar)
-            p.drawRoundedRect(QRectF(r.center().x() - 38, r.bottom() - 18, 76, 15), 5, 5)
-            dots(r.center().x() - 32, r.bottom() - 15, 5, 9)
+            p.drawRoundedRect(QRectF(r.center().x() - 38, r.bottom() - 19, 76, 15), 5, 5)
+            dots(r.center().x() - 32, r.bottom() - 16, 5, 9)
         else:
             p.setBrush(bar)
-            p.drawRect(QRectF(r.x(), r.bottom() - h, r.width(), h))
+            p.drawRect(QRectF(r.x(), r.bottom() - h, r.width(), h + 1))
             if kind == "org.vatayana.classic":
-                dots(r.x() + 4, r.bottom() - 10, 4, 7, 3)
+                dots(r.x() + 5, r.bottom() - 10.5, 4, 7, 3)
             else:
-                dots(r.center().x() - 27, r.bottom() - 10, 5, 7)
+                dots(r.center().x() - 27, r.bottom() - 10.5, 5, 7)
             p.setBrush(dot)
-            p.drawRect(QRectF(r.right() - 24, r.bottom() - 8, 18, 3))
+            p.drawRect(QRectF(r.right() - 24, r.bottom() - 8.5, 18, 3))
     return draw
 
 
-def draw_mode(dark):
+def draw_mode(night):
     def draw(p, r):
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor("#d99a35"))
-        p.drawRoundedRect(r, 5, 5)
-        window = QRectF(r.x() + 26, r.y() + 10, r.width() - 52, r.height() - 20)
-        p.setBrush(QColor("#2a2e32" if dark else "#fcfcfc"))
+        draw_sea(p, r, night)
+        window = QRectF(r.x() + 24, r.y() + 11, r.width() - 48, r.height() - 22)
+        p.setBrush(QColor(0, 20, 60, 50))
+        p.drawRoundedRect(window.translated(0, 2).adjusted(-1, 0, 1, 1), 6, 6)
+        p.setBrush(QColor("#1c2840" if night else "#ffffff"))
         p.drawRoundedRect(window, 5, 5)
-        p.setBrush(QColor("#6b7178" if dark else "#c5c9ce"))
-        for i, w in enumerate((.7, .5, .6)):
-            p.drawRoundedRect(QRectF(window.x() + 10, window.y() + 12 + i * 11, (window.width() - 20) * w, 5), 2, 2)
+        for i, w in enumerate((.45, .7, .55)):
+            p.setBrush(QColor(("#e8b64a" if night else "#17479e") if i == 0 else "#8fa1bf" if night else "#8898b0"))
+            p.drawRoundedRect(QRectF(window.x() + 11, window.y() + 12 + i * 13, (window.width() - 22) * w, 5), 2, 2)
     return draw
 
 
 class Swatch(QAbstractButton):
+    own_ring = True
+
     def __init__(self, name, colour):
         super().__init__(checkable=True)
         self.colour = QColor(colour)
-        self.setFixedSize(40, 40)
+        self.setFixedSize(42, 42)
         self.setToolTip(_(name))
         self.setAccessibleName(_(name))
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
     def paintEvent(self, _event):
-        p = QPainter(self)
+        p, c = QPainter(self), colours()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(Qt.PenStyle.NoPen)
-        if self.isChecked() or self.hasFocus():
-            p.setBrush(self.palette().color(QPalette.ColorRole.WindowText))
-            p.drawEllipse(self.rect().adjusted(1, 1, -1, -1))
-            p.setBrush(self.palette().color(QPalette.ColorRole.Window))
-            p.drawEllipse(self.rect().adjusted(3, 3, -3, -3))
+        if self.isChecked() or by_keys(self) or self.underMouse():
+            p.setPen(QPen(c.ink if self.isChecked() or by_keys(self) else c.edge, 2))
+            p.drawEllipse(QRectF(self.rect()).adjusted(2, 2, -2, -2))
+        p.setPen(QPen(c.edge, 1))
         p.setBrush(self.colour)
-        p.drawEllipse(self.rect().adjusted(6, 6, -6, -6))
+        p.drawEllipse(QRectF(self.rect()).adjusted(6, 6, -6, -6))
+        if self.isChecked():
+            p.setPen(QPen(QColor("white"), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+            p.drawPolyline([QPointF(21 + x, 21 + y) for x, y in ((-5.4, .2), (-1.6, 4), (5.6, -3.8))])
 
 
-def column(*items):
-    whole = QWidget()
-    lines = QVBoxLayout(whole)
-    lines.setContentsMargins(0, 0, 0, 0)
-    for item in items:
-        lines.addWidget(item)
-    return whole
+class Keys(QWidget):
+    """Keys to press together, drawn as keys."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.setAccessibleName(text)
+        self.keys, self.parts = text, text.split("+")
+        font = QFont(self.font())
+        font.setWeight(QFont.Weight.DemiBold)
+        font.setPointSizeF(font.pointSizeF() - .5)
+        self.setFont(font)
+        self.setFixedSize(self.sizeHint())
+
+    def text(self):
+        return self.keys
+
+    def wide(self, part):
+        return max(26, self.fontMetrics().horizontalAdvance(part) + 14)
+
+    def minimumSizeHint(self):
+        return self.sizeHint()
+
+    def sizeHint(self):
+        return QSize(sum(self.wide(part) + 4 for part in self.parts), self.fontMetrics().height() + 11)
+
+    def paintEvent(self, _event):
+        p, c, x = QPainter(self), colours(), 0
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        for part in self.parts:
+            key = QRectF(x + .5, .5, self.wide(part) - 1, self.height() - 3)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(c.edge)
+            p.drawRoundedRect(key.translated(0, 2), 5, 5)
+            p.setPen(QPen(c.edge, 1))
+            p.setBrush(c.face)
+            p.drawRoundedRect(key, 5, 5)
+            p.setPen(c.ink)
+            p.drawText(key, Qt.AlignmentFlag.AlignCenter, part)
+            x += self.wide(part) + 4
+
+
+class Table(QWidget):
+    """A card with lines of widgets, and a field above that keeps only those with all the words typed. `lines` has the widgets
+    of each line and what it's found by: its words here, and the English ones. `beside`: how many go side by side if there's room."""
+
+    def __init__(self, hint, lines, beside=1):
+        super().__init__()
+        self.lines, self.most, self.beside = [(widgets, plainly(" ".join(found))) for widgets, found in lines], beside, beside
+        self.search = Line(placeholderText=_(hint), clearButtonEnabled=True)
+        self.search.setAccessibleName(_(hint))
+        self.search.textChanged.connect(self.keep)
+        QShortcut(QKeySequence.StandardKey.Find, self, lambda: self.search.setFocus(Qt.FocusReason.ShortcutFocusReason))
+        self.nothing = nothing("vatayana-search", "Nothing found. Try the Start menu's search: it finds apps, settings and files.")
+        self.card = Facts(16)
+        self.table = self.card.table
+        wide = [max(part.minimumSizeHint().width() for part in parts) for parts in zip(*(widgets for widgets, _found in self.lines))]
+        self.one = sum(wide) + 16 * (len(wide) - 1) + 32            # as wide as it must be, with the space between and the edges
+        self.least = max(wide[:2]) + sum(wide[2:]) + 48 if len(wide) > 2 else self.one      # with the second below the first
+        self.all = max(660, self.most * (sum(wide) + 16 * len(wide)) + 16)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.setSpacing(12)
+        for part in (self.search, self.nothing, self.card):
+            whole.addWidget(part)
+        self.keep("")
+
+    def minimumSizeHint(self):
+        return QSize(self.least, super().minimumSizeHint().height())
+
+    def keep(self, typed):
+        wanted = plainly(typed).split()
+        while self.table.count():
+            self.table.takeAt(0)
+        shown = 0
+        for widgets, found in self.lines:
+            fits = all(x in found for x in wanted)
+            for i, widget in enumerate(widgets):
+                if fits and self.card.tall == 2:
+                    self.table.addWidget(widget, shown * 2 + (i == 1), i // 2, 1 + (i == 2), 1)
+                elif fits:
+                    self.table.addWidget(widget, shown // self.beside, shown % self.beside * len(widgets) + i)
+                widget.setVisible(fits)
+            shown += fits
+        self.nothing.setVisible(not shown)
+        self.card.setVisible(bool(shown))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        beside, tall = self.most if self.width() >= self.all else 1, 2 if self.least < self.one and self.width() < max(self.one, 480) else 1
+        if (beside, tall) != (self.beside, self.card.tall):
+            self.beside, self.card.tall = beside, tall
+            self.table.setVerticalSpacing(13 if tall == 1 else 3)
+            for widgets, _found in self.lines:
+                widgets[0].setContentsMargins(0, 7 * (tall - 1), 0, 0)
+                widgets[1].setContentsMargins(0, 0, 0, 7 * (tall - 1))
+            for column in range(self.table.columnCount()):
+                self.table.setColumnStretch(column, column == 0 if tall == 2 else column < 2 * beside and column % 2)
+            self.keep(self.search.text())
+
+
+def one_line(text):
+    """Words that were cut into lines by hand, for a place where they find their own way."""
+    return re.sub("(?<=[\u3000-\uffef])\n|\n(?=[\u3000-\uffef])", "", text).replace("\n", " ")
 
 
 class Welcome(QWidget):
@@ -216,15 +371,18 @@ class Welcome(QWidget):
         self.setWindowTitle(_("Welcome to Vatayana"))
         self.resize(940, 610)
         self.menu = QListWidget()
-        self.menu.setFixedWidth(190)
+        self.menu.setAccessibleName(_("Contents"))
+        self.menu.setFixedWidth(196)
         self.menu.setIconSize(QSize(22, 22))
         self.menu.setFrameShape(QFrame.Shape.NoFrame)
-        self.menu.setSpacing(2)
+        self.menu.setItemDelegate(Entry(self.menu))
+        self.menu.setMouseTracking(True)
+        self.menu.setVerticalScrollBar(Slider())
         for icon, name in (("vatayana-welcome", "Welcome"), ("preferences-desktop-theme", "Look"),
-                           ("vatayana-word", "Office"), ("applications-all", "Apps"), ("input-keyboard", "Keyboard"), ("security-high", "Safety"),
-                           ("edit-find", "Where is it?")):
+                           ("vatayana-word", "Office"), ("vatayana-more-apps", "Apps"), ("vatayana-keyboard", "Keyboard"), ("security-high", "Safety"),
+                           ("vatayana-search", "Where is it?")):
             entry = QListWidgetItem(QIcon.fromTheme(icon), _(name))
-            entry.setSizeHint(QSize(170, 40))
+            entry.setSizeHint(QSize(170, 42))
             self.menu.addItem(entry)
         self.pages = QStackedWidget()
         # Each page is made when it's first looked at. Making all seven would keep the window waiting.
@@ -256,30 +414,29 @@ class Welcome(QWidget):
         self.pages.setCurrentIndex(number)
 
     def connect_phone(self):
-        # The firewall keeps phones out too, until this has been pressed once.
-        if not os.path.exists("/var/lib/vatayana/phone-let-in"):
-            code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/let-phone-in"]).returncode)
-            if code:
-                if code != 126:         # 126: they changed their mind
-                    QMessageBox.warning(self, "Vatayana", _("The firewall couldn't be changed, so phones can't reach this computer. "
-                                                            "Restart the computer and try again."))
-                return
-        start("kdeconnect-app")
+        # The firewall keeps phones out, except at home and once this has been pressed.
+        if phone_at_home(self):
+            start("kdeconnect-app")
 
     def step(self, key, icon, title, about, button, run):
         """One of the first steps. It gets a tick once it's been done."""
+        before = self.led
+
         def begin():
             if key != "online":
                 save("vatayanarc", "FirstSteps", key, "true")
             run()
             QTimer.singleShot(0, self.tick_steps)           # not now: it takes away the button that was pressed
-        return action(icon, "✓  " + _(title) if key in self.ticked else title, about, button, begin)
+        done, self.led = key in self.ticked, self.led or key not in self.ticked     # the first one that's left stands out
+        return action(icon, "✓  " + _(title) if done else title, about, button, begin, main=self.led and not before)
 
     def done(self):
         """The steps that have been done."""
         found = {key for key in ("look", "languages", "apps") if setting("vatayanarc", "FirstSteps", key) == "true"}
         if setting("vatayanarc", "Look", "Layout"):
             found.add("look")
+        if (Path.home() / ".config/winapps/vatayana-ready").exists():
+            found.add("windows")
         return found | {"online"} if online() else found
 
     def tick_steps(self):
@@ -294,8 +451,9 @@ class Welcome(QWidget):
             self.watch.stop()
 
     def first_steps(self):
+        self.led = False
         return [
-            self.step("online", "network-wireless", "Get online", "Choose your Wi-Fi and type its password. With a cable, there's nothing to do.",
+            self.step("online", "vatayana-network", "Get online", "Choose your Wi-Fi and type its password. With a cable, there's nothing to do.",
                       "Connect", lambda: start("plasmawindowed", "org.kde.plasma.networkmanagement")),
             self.step("look", "preferences-desktop-theme", "Make it yours", "Choose a layout, light or dark, and a colour.",
                       "Choose", self.go("look")),
@@ -303,7 +461,11 @@ class Welcome(QWidget):
                       "Choose", lambda: start("systemsettings", "vatayana_languages")),
             self.step("apps", "plasmadiscover", "Get your apps", "Word, Excel and PowerPoint, the App Store, and Windows programs.",
                       "Browse", self.go("apps")),
-        ]
+        ] + ([
+            self.step("windows", "vatayana-windows", "Set up Windows and Office", "Only if you need the full Office or a Windows program. You choose "
+                      "your Windows file and your licence, and the rest goes on in the background for about an hour.",
+                      "Set up", lambda: start("vatayana-local-office")),
+        ] if can_run_windows() and office_apps() else [])
 
     def event(self, event):
         # Coming back from another window: something may have been done there.
@@ -323,7 +485,7 @@ class Welcome(QWidget):
             items.append(action("system-software-install", "Install Vatayana",
                                 "You're trying it out: nothing is saved when you shut down. Install it to keep it. "
                                 "The installer asks before it changes any disk.",
-                                "Install", lambda: start("sudo", "-E", "/usr/bin/calamares-launch-normal")))
+                                "Install", lambda: start("sudo", "-E", "/usr/bin/calamares-launch-normal"), main=True))
             items.append(action("vatayana-windows", "Keeping Windows too?", "You can have both, and choose at each start. "
                                 "Do a few things in Windows first.",
                                 "Read", lambda: start("vatayana-manual", "windows")))
@@ -337,7 +499,7 @@ class Welcome(QWidget):
             self.watch.start()
         items += [
             heading("First steps", 13), self.steps, heading("Good to know", 13),
-            action("edit-find", "Where is it?", "What you know from Windows, and where to find it here.", "Open", self.go("where")),
+            action("vatayana-search", "Where is it?", "What you know from Windows, and where to find it here.", "Open", self.go("where")),
             action("vatayana-manual", "Manual", "How to use Vatayana, and what to do when something goes wrong.",
                    "Read", lambda: start("vatayana-manual")),
             action("kdeconnect", "Connect your phone", "See its notifications here, and send files both ways.",
@@ -373,19 +535,19 @@ class Welcome(QWidget):
         self.layouts.idClicked.connect(self.use_layout)
         self.modes.idClicked.connect(self.use_colours)
         self.accents.idClicked.connect(self.use_colours)
-        night = QCheckBox(_("Night light:\nwarmer colours after\nsunset, easier on the eyes"))
+        night = Switch(one_line(_("Night light:\nwarmer colours after\nsunset, easier on the eyes")))
         night.setChecked(setting("kwinrc", "NightColor", "Active", "false") == "true")
         night.toggled.connect(self.use_night_light)
-        self.waves = QCheckBox(_("Moving water: the sea on your\ndesktop has waves. It keeps\nstill on battery."))
+        self.waves = Switch(one_line(_("Moving water: the sea on your\ndesktop has waves. It keeps\nstill on battery.")))
         self.waves.setChecked(waves())
         self.waves.clicked.connect(use_waves)
-        self.every_screen = QCheckBox(_("Taskbar on every screen"))
+        self.every_screen = Switch(_("Taskbar on every screen"))
         self.every_screen.setChecked(setting("vatayanarc", "Look", "EveryScreen", "false") == "true")
         self.every_screen.clicked.connect(self.use_every_screen)
         return page(heading("Look"), heading("Layout", 13), words("Changing this rebuilds the taskbar, so any changes you made to it are lost."),
                     row(*cards), self.every_screen,
-                    words("For a computer with two screens or more. The notification area stays on the main one."),
-                    heading("Light or dark", 13), row(*modes, column(night, self.waves)), heading("Colour", 13), row(*swatches))
+                    quiet(words("For a computer with two screens or more. The notification area stays on the main one.")),
+                    heading("Light or dark", 13), row(*modes), night, self.waves, heading("Colour", 13), row(*swatches))
 
     def use_layout(self, i):
         package = LAYOUTS[i][0]
@@ -441,30 +603,47 @@ class Welcome(QWidget):
     def office_page(self):
         apps = []
         for app in ("Word", "Excel", "PowerPoint", "Outlook", "OneDrive", "Teams"):
-            button = QPushButton(QIcon.fromTheme(f"vatayana-{app.lower()}"), f" {app}")
+            button = Button(app, icon=QIcon.fromTheme(f"vatayana-{app.lower()}"))
             button.setIconSize(QSize(24, 24))
-            button.setMinimumSize(150, 40)
+            button.setMinimumSize(150, 42)
             button.clicked.connect(lambda _on, name=app.lower(): start("vatayana-office", name))
             apps.append(button)
+        shown = office_apps()
         return page(
             heading("Microsoft 365"),
             words("Microsoft's own apps, running on the web in windows of their own. You need the internet and a "
                   "Microsoft account. A free one is enough for Word, Excel and PowerPoint."),
-            row(*apps[:3]), row(*apps[3:]),
+            *([row(*apps)] if shown else []),
+            action("vatayana-word", "In the Start menu: yes" if shown else "In the Start menu: no",
+                   "Word, Excel, PowerPoint, Outlook, OneDrive and Teams. LibreOffice opens your documents either way.",
+                   "Hide" if shown else "Show", lambda: self.show_office(not shown)),
             action("vatayana-onedrive", "OneDrive in Files", "Your OneDrive as a folder on this computer, for any app.", "Set up",
                    lambda: start("vatayana-onedrive")),
-            heading("Without the internet"),
+            heading("Without the internet", 13),
             action("libreoffice-startcenter", "LibreOffice",
                    "Already installed. Opens and saves Word, Excel and PowerPoint files.", "Open",
                    lambda: start("libreoffice")),
             action("vatayana-onlyoffice", "ONLYOFFICE",
                    "Looks and works the most like Microsoft Office, and is careful with its files. Free, from the App Store.",
                    "Get", lambda: start("plasma-discover", "--application", "appstream://org.onlyoffice.desktopeditors")),
-            heading("The full desktop Office"),
+            heading("The full desktop Office", 13),
             action("vatayana-windows", "Office on this computer",
                    "The real Word, Excel, PowerPoint and Outlook, working without the internet. You need your own Windows 11 Pro "
                    "and Microsoft 365 licences, 8 GB of memory (16 is better) and 60 GB free.",
                    "Set up", lambda: start("vatayana-local-office")))
+
+    def show_office(self, on):
+        meanwhile(self, lambda: office_apps("on" if on else "off"))
+        # Not now: it takes away the button that was pressed.
+        QTimer.singleShot(0, self.office_again)
+
+    def office_again(self):
+        number = self.PAGES.index("office")
+        old = self.pages.widget(number)
+        self.pages.insertWidget(number, self.office_page())
+        self.pages.removeWidget(old)
+        old.deleteLater()
+        self.pages.setCurrentIndex(self.menu.currentRow())
 
     def start_first(self):
         code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/windows-beside", "first"]).returncode)
@@ -474,6 +653,18 @@ class Welcome(QWidget):
             QMessageBox.warning(self, "Vatayana", _("This computer didn't accept it. Open the manual and read "
                                                     "Windows and Vatayana together: there are other ways."))
 
+    def app_source(self):
+        """Where the App Store gets its apps from. It looks at this each time it opens."""
+        choice = Choice()
+        for name, value in (("Apps from Flathub and Snap", "both"), ("Only apps from Flathub", "flathub"), ("Only apps from Snap", "snap")):
+            choice.addItem(_(name), value)
+        choice.setCurrentIndex(max(0, choice.findData(setting("vatayanarc", "AppStore", "From"))))
+        choice.setAccessibleName(_("The App Store shows"))
+        choice.setToolTip(_("This counts from the next time it opens. Everything you've installed stays, and goes on being updated."))
+        choice.wheelEvent = lambda event: event.ignore()        # scrolling the page mustn't change it
+        choice.activated.connect(lambda: save("vatayanarc", "AppStore", "From", choice.currentData()))
+        return choice
+
     def apps_page(self):
         # Wine has its own list to remove programs from. It's empty until the first one has been run.
         remove = (_("Remove one"), lambda: start("wine", "uninstaller")) if (Path.home() / ".wine").is_dir() else (None, None)
@@ -482,15 +673,16 @@ class Welcome(QWidget):
             action("vatayana-word", "Office", "Word, Excel, PowerPoint and Outlook, and other ways to work on documents.", "Choose",
                    self.go("office")),
             action("plasmadiscover", "App Store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
-                   "Search for the one you want.", "Open", lambda: start("plasma-discover")),
-            action("wine", "Windows programs",
+                   "Search for the one you want.", "Open", lambda: start(APP_STORE)),
+            row(words("The App Store shows"), self.app_source()),
+            action("vatayana-programs", "Windows programs",
                    "Double-click an .exe or .msi file to run it. Many work, but not all. "
                    "For Microsoft Office, see the Office page.", *remove),
             *([action("vatayana-windows", "Restart into Windows", "Start the Windows on this computer.", "Restart",
                       lambda: start("vatayana-restart-windows")),
-               action("vatayana-start", "It starts Windows without asking?", "This brings back the menu where you choose. A big Windows update "
+               action("vatayana-restore", "It starts Windows without asking?", "This brings back the menu where you choose. A big Windows update "
                       "can take it away.", "Bring it back", self.start_first)] if os.path.exists(WINDOWS_BESIDE) else []),
-            heading("Handy tools"),
+            heading("Handy tools", 13),
             action("vatayana-copy-text", "Copy text from the screen",
                    "Press Windows+Shift+T and drag a box around words in a picture or video.", "Try it",
                    lambda: start("vatayana-copy-text")),
@@ -500,19 +692,10 @@ class Welcome(QWidget):
                    "ready to paste.", "Open", lambda: start("spectacle")),
             action("vatayana-recorder", "Record the screen", "Press Windows+Shift+R and drag a box. The same keys stop it.", "Start",
                    lambda: start("spectacle", "-R", "region")),
-            action("kclock", "Clock", "Alarms, timers and a stopwatch.", "Open", lambda: start("kclock")))
+            action("org.kde.kclock", "Clock", "Alarms, timers and a stopwatch.", "Open", lambda: start("kclock")))
 
     def keyboard_page(self):
-        table = QGridLayout()
-        table.setHorizontalSpacing(24)
-        table.setVerticalSpacing(7)
-        for i, (keys, does) in enumerate(KEYS):
-            key = words(keys)
-            font = key.font()
-            font.setBold(True)
-            key.setFont(font)
-            table.addWidget(key, i // 2, i % 2 * 2)
-            table.addWidget(words(does), i // 2, i % 2 * 2 + 1)
+        lines = [((Keys(_(keys)), words(does)), (keys, does, _(keys), _(does))) for keys, does in KEYS]
         return page(
             heading("Keyboard"),
             action("preferences-desktop-locale", "Languages",
@@ -520,12 +703,12 @@ class Welcome(QWidget):
                    lambda: start("systemsettings", "vatayana_languages")),
             action("vatayana-keyboard", "On-screen keyboard", "Type with the mouse or a touchscreen. Windows+Ctrl+O.", "Open",
                    lambda: start("vatayana-keyboard")),
-            action("preferences-desktop-accessibility", "Easier typing",
+            action("vatayana-ease", "Easier typing",
                    "Sticky keys, slow keys, and a flash instead of a beep.", "Choose",
                    lambda: start("systemsettings", "kcm_access")),
-            action("preferences-desktop-keyboard-shortcuts", "Change the shortcuts", "Choose your own keys for anything.", "Choose",
+            action("preferences-desktop-keyboard-shortcut", "Change the shortcuts", "Choose your own keys for anything.", "Choose",
                    lambda: start("systemsettings", "kcm_keys")),
-            heading("Handy keys", 13), table)
+            heading("Handy keys", 13), Table("Search for a key or what it does", lines, beside=2))
 
     def safety_page(self):
         def says(file, text):
@@ -533,19 +716,20 @@ class Welcome(QWidget):
                 return text in Path(file).read_text()
             except OSError:
                 return False
-        firewall = says("/etc/ufw/ufw.conf", "\nENABLED=yes")
+        state = firewall_now()
+        firewall = state["on"] if state else says("/etc/ufw/ufw.conf", "\nENABLED=yes")
         updates = says("/etc/apt/apt.conf.d/20auto-upgrades", 'Unattended-Upgrade "1"')
         live = trying_it_out()
         return page(
             heading("Safety"),
-            action("security-high" if firewall else "security-low", "Firewall: on" if firewall else "Firewall: off",
+            action("security-high", "Firewall: on" if firewall else "Firewall: off",
                    "Other computers can't connect to yours unless you allow it." if firewall else
                    "Turn it on, so other computers can't connect to yours without asking.", "Settings",
-                   lambda: start("systemsettings", "kcm_firewall")),
+                   lambda: start("vatayana-network", "firewall"), main=not firewall, state="good" if firewall else "bad"),
             action("vatayana-updates", "Updates: automatic" if updates and not live else "Updates",
                    "They start once you've installed Vatayana." if live else
                    "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
-                   lambda: start("systemsettings", "vatayana_updates")),
+                   lambda: start("systemsettings", "vatayana_updates"), state="good" if updates and not live else ""),
             action("vatayana-sign-in", "Sign-in options", "Use a PIN or a fingerprint instead of your password.", "Choose",
                    lambda: start("systemsettings", "vatayana_sign_in")),
             action("vatayana-restore", "Restore points",
@@ -556,7 +740,7 @@ class Welcome(QWidget):
                    lambda: start("systemsettings", "vatayana_backup")),
             *([action("vatayana-windows", "Files from Windows", "Copy your documents, pictures and bookmarks from the Windows drive.", "Open",
                       lambda: start("vatayana-from-windows"))] if windows_files() and not live else []),
-            action("security-high", "Encryption",
+            action("vatayana-password", "Encryption",
                    "Nobody can read this computer's files if it's lost or stolen. Change the disk password, make a recovery key, or "
                    "lock a folder.", "Open", lambda: start("systemsettings", "vatayana_encryption")),
             action("plasmadiscover", "Get apps from the App Store",
@@ -564,27 +748,22 @@ class Welcome(QWidget):
                    None, None))
 
     def where_page(self):
-        table = QGridLayout()
-        table.setHorizontalSpacing(20)
-        table.setVerticalSpacing(8)
-        table.setColumnStretch(1, 1)
-        for i, (there, here, opens) in enumerate(WHERE):
+        lines = []
+        for there, here, opens in WHERE:
             if opens and opens[0] not in self.PAGES and not shutil.which(opens[0]):
                 continue            # someone took the app off
             name = words(there)
             font = name.font()
-            font.setBold(True)
+            font.setWeight(QFont.Weight.DemiBold)
             name.setFont(font)
-            name.setFixedWidth(200)
-            table.addWidget(name, i, 0)
-            table.addWidget(words(here), i, 1)
+            button = Button(_("Open")) if opens else QWidget()
             if opens:
-                button = QPushButton(_("Open"))
                 button.setAccessibleName(f"{_('Open')}: {_(there)}")
                 button.clicked.connect(self.go(opens[0]) if opens[0] in self.PAGES else lambda _on, command=opens: start(*command))
-                table.addWidget(button, i, 2)
-        return page(heading("Where is it?"),
-                    words("The Start menu knows these names too: press the Windows key and type one."), table)
+            lines.append(((name, words(here), button), (there, here, _(there), _(here))))
+        table = Table("What was it called in Windows?", lines)
+        table.table.setColumnStretch(1, 1)
+        return page(heading("Where is it?"), table)
 
 
 def main():

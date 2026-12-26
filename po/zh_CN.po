@@ -337,9 +337,6 @@ msgstr "请按“重新连接”。"
 msgid "Wi-Fi is switched off, or the computer is in flight mode."
 msgstr "Wi-Fi 已关闭，或电脑处于飞行模式。"
 
-msgid "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
-msgstr "请点击任务栏上的网络图标将其打开。有些笔记本电脑也有专门的按键。"
-
 msgid "You're not connected to any network."
 msgstr "你没有连接到任何网络。"
 
@@ -399,9 +396,6 @@ msgstr "你的连接"
 
 msgid "Firewall"
 msgstr "防火墙"
-
-msgid "Choose what other computers can reach."
-msgstr "选择其他电脑可以访问的内容。"
 
 msgid "Not connected."
 msgstr "未连接。"
@@ -589,8 +583,8 @@ msgstr "光盘映像 (*.iso)"
 msgid "That isn't a Windows disc file. Download it from Microsoft's page, wait for it to finish, then choose it here."
 msgstr "这不是 Windows 光盘文件。请从微软的页面下载，等下载完成后再在这里选择。"
 
-msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on. Open this again to see how it's going."
-msgstr "Windows 开始安装后，你可以关闭此窗口。只要电脑开着，它就会自行继续。再次打开此窗口可查看进度。"
+msgid "You can close this window once Windows is installing. It carries on by itself as long as the computer stays on, and this window comes back when it's done. Open it again to see how it's going."
+msgstr "Windows 开始安装后，你可以关闭此窗口。只要电脑开着，它就会自行继续，完成后此窗口会再次出现。再次打开此窗口可查看进度。"
 
 msgid "Have you saved your documents? Office will close."
 msgstr "文档保存了吗？Office 将会关闭。"
@@ -814,9 +808,6 @@ msgstr "返回"
 msgid "Best matches"
 msgstr "最佳匹配"
 
-msgid "Nothing found yet"
-msgstr "还没有找到结果"
-
 msgid "Power"
 msgstr "电源"
 
@@ -898,8 +889,8 @@ msgstr "在“欢迎”应用中，可以选择三种布局、浅色或深色，
 msgid "Your documents just open"
 msgstr "文档直接打开"
 
-msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away in the Start menu."
-msgstr "LibreOffice 可以打开和保存 Word、Excel 和 PowerPoint 文件。在开始菜单中点一下就能打开 Microsoft 365。"
+msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away, in Welcome."
+msgstr "LibreOffice 可以打开和保存 Word、Excel 和 PowerPoint 文件。在“欢迎”中点一下就能启用 Microsoft 365。"
 
 msgid "Safe from the start"
 msgstr "从一开始就安全"
@@ -972,6 +963,9 @@ msgstr "选择布局和颜色、设置应用并保障安全"
 
 msgid "Write documents with Microsoft Word on the web"
 msgstr "在网页上用 Microsoft Word 撰写文档"
+
+msgid "If the browser asks for a name and a password: the name is vatayana, and the password has been copied. Press Ctrl+V to put it in. It keeps others on this computer, and websites, away from this Windows."
+msgstr "如果浏览器要求输入用户名和密码：用户名是 vatayana，密码已经复制好了，按 Ctrl+V 粘贴即可。这样，这台电脑上的其他人和网站都无法使用这个 Windows。"
 
 msgid "Watch Windows"
 msgstr "查看 Windows"
@@ -1549,9 +1543,6 @@ msgstr "你熟悉的 Windows 功能在这里的位置。"
 msgid "App Store"
 msgstr "应用商店"
 
-msgid "The Start menu knows these names too: press the Windows key and type one."
-msgstr "开始菜单也认识这些名称：按 Windows 键，然后输入其中一个。"
-
 msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "完成。下次开机时，菜单会再次让你选择系统。"
 
@@ -1626,9 +1617,6 @@ msgstr "输入密码以添加或移除语言"
 
 msgid "Enter your password to install the tools that run Office on this computer"
 msgstr "输入密码以安装在本机运行 Office 所需的工具"
-
-msgid "Enter your password to let your phone reach this computer"
-msgstr "输入密码以允许手机连接这台电脑"
 
 msgid "Enter your password to start, stop or check the Windows that runs Office"
 msgstr "输入密码以启动、停止或检查运行 Office 的 Windows"
@@ -1705,9 +1693,6 @@ msgstr "插入后，下一次备份会自动开始。"
 msgid "Back up now"
 msgstr "立即备份"
 
-msgid "The backup has started."
-msgstr "备份已开始。"
-
 msgid "More settings"
 msgstr "更多设置"
 
@@ -1716,9 +1701,6 @@ msgstr "选择其他文件夹或驱动器，或停止备份。"
 
 msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
 msgstr "每次插入驱动器时，都会把你的文件复制到上面，并保留旧版本。驱动器上已有的内容不会删除。"
-
-msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
-msgstr "在左侧选择文件或文件夹，在右侧选择日期，然后点击“恢复”：可以放回原处，也可以放到别处。"
 
 msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
 msgstr "无法打开这个驱动器。请拔出后重新插入，再试一次。"
@@ -1761,9 +1743,6 @@ msgstr "确定"
 
 msgid "Use it"
 msgstr "使用"
-
-msgid "Vatayana is copying your files now. You can go on working."
-msgstr "Vatayana 正在复制你的文件。你可以继续工作。"
 
 msgid "Plug in a drive"
 msgstr "插入一个驱动器"
@@ -2029,17 +2008,11 @@ msgstr "请插入存有 Windows 文件的磁盘。"
 msgid "Nobody's files were found on this drive. You can look yourself in Files."
 msgstr "在这个驱动器上没有找到任何人的文件。你可以自己在文件管理器中查看。"
 
-msgid "That isn't enough room. Copy the most important folders yourself, in Files."
-msgstr "空间不够。请自己在文件管理器中复制最重要的文件夹。"
-
 msgid "(from Windows)"
 msgstr "（来自 Windows）"
 
 msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
 msgstr "Windows 已锁定这个驱动器，所以无法在这里读取。请启动 Windows 并关闭设备加密或 BitLocker，或在那里把文件复制到 U 盘。"
-
-msgid "{count} files, {size} GB. There's room for {free} GB."
-msgstr "{count} 个文件，{size} GB。可用空间 {free} GB。"
 
 msgid "{count} files were copied. They're in the same folders as in Windows."
 msgstr "已复制 {count} 个文件。它们所在的文件夹与 Windows 中相同。"
@@ -2115,9 +2088,6 @@ msgstr "来自 Windows 的快捷方式"
 
 msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
 msgstr "这只是一个快捷方式，它指向的内容还在 Windows 电脑上。请复制那个文件本身，或在应用商店里查找该应用。"
-
-msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
-msgstr "无法更改防火墙，因此手机无法连接到这台电脑。请重新启动电脑，然后再试一次。"
 
 msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
 msgstr "Microsoft 没有允许这台电脑访问你的 OneDrive。有些工作或学校账户不允许这样做。如果不是这种情况，请重试。"
@@ -2287,9 +2257,6 @@ msgstr "减"
 msgid "Plus"
 msgstr "加"
 
-msgid "Plus or minus"
-msgstr "正负号"
-
 msgid "Decimal point"
 msgstr "小数点"
 
@@ -2419,9 +2386,6 @@ msgstr "转换器"
 msgid "Result"
 msgstr "结果"
 
-msgid "Sum"
-msgstr "算式"
-
 msgid "Size of the numbers"
 msgstr "数字的位数"
 
@@ -2434,14 +2398,8 @@ msgstr "图像"
 msgid "Show this curve"
 msgstr "显示这条曲线"
 
-msgid "Remove this function"
-msgstr "删除这个函数"
-
 msgid "Angles"
 msgstr "角度单位"
-
-msgid "Add a function"
-msgstr "添加函数"
 
 msgid "From"
 msgstr "从"
@@ -2466,9 +2424,6 @@ msgstr "粘贴"
 
 msgid "Steps so far"
 msgstr "已输入的步骤"
-
-msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
-msgstr "拖动图像可以移动，滚动鼠标滚轮可以缩放。把指针放在曲线上可以读取数值。"
 
 msgid "Between two dates"
 msgstr "两个日期之间"
@@ -2502,9 +2457,6 @@ msgstr "以前的计算和存储的数字"
 
 msgid "Angles in: {unit}"
 msgstr "角度单位：{unit}"
-
-msgid "Function {n}"
-msgstr "函数 {n}"
 
 msgid "for example {sum}"
 msgstr "例如 {sum}"
@@ -3481,12 +3433,6 @@ msgstr "桌面上流动的海水"
 msgid "Also when running on battery"
 msgstr "使用电池时也开启"
 
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "没有显卡或关闭动画时，海水始终静止。"
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "动画：窗口和菜单平滑地打开和关闭"
-
 msgid "See-through taskbar and menus"
 msgstr "半透明的任务栏和菜单"
 
@@ -3522,9 +3468,6 @@ msgstr "计算时间过长。"
 
 msgid "The rest takes too long."
 msgstr "其余部分计算时间过长。"
-
-msgid "All six curves are in use. Clear one of them first."
-msgstr "六条曲线都已使用。请先清除一条。"
 
 msgid "Highest point nearby"
 msgstr "附近的最高点"
@@ -4156,9 +4099,6 @@ msgstr "展开公式"
 msgid "Simplify"
 msgstr "化简公式"
 
-msgid "Sets and logic"
-msgstr "集合与逻辑"
-
 msgid "Set"
 msgstr "集合"
 
@@ -4230,3 +4170,2742 @@ msgstr "高度"
 
 msgid "undefined"
 msgstr "未定义"
+
+msgid "Open Windows"
+msgstr "打开 Windows"
+
+msgid "Set up Windows and Office"
+msgstr "设置 Windows 和 Office"
+
+msgid "Only if you need the full Office or a Windows program. You choose your Windows file and your licence, and the rest goes on in the background for about an hour."
+msgstr "仅当你需要完整的 Office 或某个 Windows 程序时。你选择 Windows 文件和许可证，其余部分会在后台进行，大约一小时。"
+
+msgid "Processor cores"
+msgstr "处理器核心"
+
+msgid "Looking for programs"
+msgstr "正在查找程序"
+
+msgid "Windows shows what's in its own Start menu."
+msgstr "Windows 会列出它自己的开始菜单里的程序。"
+
+msgid "Windows didn't answer. Open Windows here to see what it's doing, then try again."
+msgstr "Windows 没有响应。请在这里打开 Windows 看看它在做什么，然后重试。"
+
+msgid "Your Windows programs"
+msgstr "你的 Windows 程序"
+
+msgid "Put other programs that you've installed in that Windows on the Start menu."
+msgstr "把你在那个 Windows 里安装的其他程序放到开始菜单。"
+
+msgid "Memory and processor"
+msgstr "内存和处理器"
+
+msgid "How much of the computer Windows may use."
+msgstr "Windows 可以使用电脑的多少资源。"
+
+msgid "Look for programs"
+msgstr "查找程序"
+
+msgid "First install the program in that Windows: open Windows, and use the program's own installer there, as on any Windows computer. Then look for it here, and it gets a place on the Start menu."
+msgstr "请先在那个 Windows 里安装程序：打开 Windows，像在任何 Windows 电脑上一样运行它的安装程序。然后在这里查找它，它就会出现在开始菜单里。"
+
+msgid "Such a program sees Documents, Desktop, Downloads and OneDrive, as Office does. Games and heavy 3D programs don't run well."
+msgstr "和 Office 一样，这样的程序能看到“文档”“桌面”“下载”和 OneDrive。游戏和大型 3D 程序运行效果不好。"
+
+msgid "Tick the ones you want on the Start menu."
+msgstr "勾选你想放到开始菜单的程序。"
+
+msgid "Saving asks for your password. If Windows is running, it restarts, so save your documents first."
+msgstr "保存时需要输入密码。如果 Windows 正在运行，它会重新启动，所以请先保存文档。"
+
+msgid "Starting Windows"
+msgstr "正在启动 Windows"
+
+msgid "This takes a minute or so, and asks for your password."
+msgstr "这大约需要一分钟，并且需要输入密码。"
+
+msgid "There are no other programs in that Windows yet. Install one there first."
+msgstr "那个 Windows 里还没有其他程序。请先在那里安装一个。"
+
+msgid "A program in the Windows that runs Office"
+msgstr "运行 Office 的那个 Windows 里的程序"
+
+msgid "Automatic: {much}"
+msgstr "自动：{much}"
+
+msgid "Windows restarts now. Have you saved your documents?"
+msgstr "Windows 现在将重新启动。你保存文档了吗？"
+
+msgid "On the Start menu now"
+msgstr "现在开始菜单里有"
+
+msgid "This computer has {memory} GB of memory and {cores} processor cores. While Windows runs, the rest of the computer can't use the memory it has."
+msgstr "这台电脑有 {memory} GB 内存和 {cores} 个处理器核心。Windows 运行时，分配给它的内存不能被电脑的其他部分使用。"
+
+msgid "That couldn't be changed."
+msgstr "无法更改。"
+
+msgid "In the Start menu: yes"
+msgstr "在开始菜单中：显示"
+
+msgid "In the Start menu: no"
+msgstr "在开始菜单中：不显示"
+
+msgid "Word, Excel, PowerPoint, Outlook, OneDrive and Teams. LibreOffice opens your documents either way."
+msgstr "Word、Excel、PowerPoint、Outlook、OneDrive 和 Teams。无论是否显示，LibreOffice 都能打开你的文档。"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "The App Store is open already. Close it first, then try again."
+msgstr "应用商店已经打开。请先关闭它，然后重试。"
+
+msgid "The graph is full. Remove a line there first."
+msgstr "图形已满，请先在那里删除一行。"
+
+msgid "Say from where to where, for example: {example}"
+msgstr "请说明从哪里到哪里，例如：{example}"
+
+msgid "Which number is {letters}?"
+msgstr "{letters} 是多少？"
+
+msgid "This needs at least {n} points with different x"
+msgstr "至少需要 {n} 个 x 不同的点"
+
+msgid "This only works when every x is more than 0"
+msgstr "只有所有 x 都大于 0 时才可以"
+
+msgid "No good fit was found"
+msgstr "没有找到合适的曲线"
+
+msgid "Write a condition in {{ }}, such as {{x > 0}}"
+msgstr "请在 {{ }} 里写一个条件，例如 {{x > 0}}"
+
+msgid "This is too much to draw"
+msgstr "内容太多，无法绘制"
+
+msgid "{name} would need itself to be worked out"
+msgstr "计算 {name} 时又要用到它自己"
+
+msgid "Write one equation at a time"
+msgstr "请一次只写一个方程"
+
+msgid "Only a point has a {letter} of its own"
+msgstr "只有点才有自己的 {letter}"
+
+msgid "This doesn't work with points or lists"
+msgstr "这不能用于点或列表"
+
+msgid "This needs a number that doesn't change"
+msgstr "这里需要一个固定的数"
+
+msgid "This list is too long"
+msgstr "这个列表太长了"
+
+msgid "{name} needs {n} values"
+msgstr "{name} 需要 {n} 个值"
+
+msgid "′ only works with one letter"
+msgstr "′ 只能用于一个字母的函数"
+
+msgid "≠ can't be drawn"
+msgstr "≠ 无法绘制"
+
+msgid "There's already a line for {name}"
+msgstr "已经有一行定义了 {name}"
+
+msgid "This area can't be measured"
+msgstr "无法求出这个面积"
+
+msgid "Write it like this: {example}"
+msgstr "请这样写：{example}"
+
+msgid "There's nothing at that place in the list"
+msgstr "列表的这个位置没有内容"
+
+msgid "Every letter in the brackets can only be there once"
+msgstr "括号里的每个字母只能出现一次"
+
+msgid "A point needs three values here"
+msgstr "这里的点需要三个值"
+
+msgid "A point needs two values here"
+msgstr "这里的点需要两个值"
+
+msgid "Write points like this: {example}"
+msgstr "请这样写点：{example}"
+
+msgid "A point has two or three values"
+msgstr "一个点有两个或三个值"
+
+msgid "This needs two points"
+msgstr "这需要两个点"
+
+msgid "This takes too long"
+msgstr "这花的时间太长了"
+
+msgid "This only works in the flat graph"
+msgstr "这只能用于平面图形"
+
+msgid "Write it as an equation, such as x² + y² = 25"
+msgstr "请写成方程，例如 x² + y² = 25"
+
+msgid "Orange"
+msgstr "橙色"
+
+msgid "Yellow"
+msgstr "黄色"
+
+msgid "Dark green"
+msgstr "深绿色"
+
+msgid "Violet"
+msgstr "紫色"
+
+msgid "Brown"
+msgstr "棕色"
+
+msgid "Grey"
+msgstr "灰色"
+
+msgid "Solid"
+msgstr "实线"
+
+msgid "Dashes"
+msgstr "虚线"
+
+msgid "Dots"
+msgstr "点线"
+
+msgid "Thin"
+msgstr "细"
+
+msgid "Thick"
+msgstr "粗"
+
+msgid "No curve through them"
+msgstr "不加拟合曲线"
+
+msgid "Straight line"
+msgstr "直线"
+
+msgid "Parabola"
+msgstr "抛物线"
+
+msgid "Curve with x³"
+msgstr "含 x³ 的曲线"
+
+msgid "Curve with x⁴"
+msgstr "含 x⁴ 的曲线"
+
+msgid "Exponential curve"
+msgstr "指数曲线"
+
+msgid "Power curve"
+msgstr "幂函数曲线"
+
+msgid "Wave"
+msgstr "波形曲线"
+
+msgid "S-shaped curve"
+msgstr "S 形曲线"
+
+msgid "Only where this is true"
+msgstr "仅在满足此条件处"
+
+msgid "List of numbers"
+msgstr "数字列表"
+
+msgid "From here to there"
+msgstr "从这里到那里"
+
+msgid "A line can be a curve, an equation, an inequality, a point or a value: y = x², x² + y² = 25, y > x, r = θ, (cos t, sin t), a = 2. Drag the graph to move it, and turn the mouse wheel to zoom."
+msgstr "一行可以是曲线、方程、不等式、点或数值：y = x²、x² + y² = 25、y > x、r = θ、(cos t, sin t)、a = 2。拖动图形可以移动，转动鼠标滚轮可以缩放。"
+
+msgid "Zoom to a box that you draw"
+msgstr "放大到你框选的区域"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "View"
+msgstr "视图"
+
+msgid "Axes and grid"
+msgstr "坐标轴和网格"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Open, save, pictures"
+msgstr "打开、保存、图片"
+
+msgid "One more column"
+msgstr "增加一列"
+
+msgid "One column less"
+msgstr "减少一列"
+
+msgid "Open…"
+msgstr "打开…"
+
+msgid "Save…"
+msgstr "保存…"
+
+msgid "Squares"
+msgstr "方格"
+
+msgid "Circles"
+msgstr "圆圈"
+
+msgid "None"
+msgstr "无"
+
+msgid "Ordinary"
+msgstr "普通"
+
+msgid "With π"
+msgstr "用 π 表示"
+
+msgid "Colour and more"
+msgstr "颜色等选项"
+
+msgid "Remove this line"
+msgstr "删除这一行"
+
+msgid "Another colour"
+msgstr "其他颜色"
+
+msgid "Make a copy"
+msgstr "复制一份"
+
+msgid "Another colour…"
+msgstr "其他颜色…"
+
+msgid "Thickness"
+msgstr "粗细"
+
+msgid "Line"
+msgstr "行"
+
+msgid "Let it move by itself"
+msgstr "让它自动变化"
+
+msgid "Slider"
+msgstr "滑块"
+
+msgid "Step"
+msgstr "步长"
+
+msgid "Note"
+msgstr "备注"
+
+msgid "Your note"
+msgstr "你的备注"
+
+msgid "Table"
+msgstr "表格"
+
+msgid "Curve through the points"
+msgstr "穿过这些点的曲线"
+
+msgid "Join the points"
+msgstr "连接各点"
+
+msgid "Use this curve in a line"
+msgstr "把这条曲线写成一行"
+
+msgid "Show the numbers"
+msgstr "显示数值"
+
+msgid "Add a line"
+msgstr "添加一行"
+
+msgid "Add a note"
+msgstr "添加备注"
+
+msgid "New graph"
+msgstr "新建图形"
+
+msgid "Save as a picture…"
+msgstr "保存为图片…"
+
+msgid "Lines behind the graph"
+msgstr "图形背后的线"
+
+msgid "Numbers on the axes"
+msgstr "坐标轴上的数字"
+
+msgid "Same scale for both"
+msgstr "两轴比例相同"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Kind of line"
+msgstr "线型"
+
+msgid "This takes too long to draw"
+msgstr "绘制花的时间太长"
+
+msgid "Smallest value"
+msgstr "最小值"
+
+msgid "Largest value"
+msgstr "最大值"
+
+msgid "Show its slope"
+msgstr "显示它的斜率"
+
+msgid "Area under it"
+msgstr "它下方的面积"
+
+msgid "Table of its values"
+msgstr "它的数值表"
+
+msgid "Take its labels away"
+msgstr "去掉它的标签"
+
+msgid "Add a table"
+msgstr "添加表格"
+
+msgid "Graphs"
+msgstr "图形"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Steps ×10"
+msgstr "每格 ×10"
+
+msgid "1, 10, 100, 1000 are the same distance apart"
+msgstr "1、10、100、1000 之间的距离相同"
+
+msgid "Copy as a picture"
+msgstr "复制为图片"
+
+msgid "The copies on the drive are whole."
+msgstr "驱动器上的副本完好无损。"
+
+msgid "The copies are being checked"
+msgstr "正在检查副本"
+
+msgid "Your files are being copied"
+msgstr "正在复制你的文件"
+
+msgid "You can go on working. Leave the drive plugged in until it's done."
+msgstr "你可以继续工作。完成之前请不要拔下驱动器。"
+
+msgid "Check the copies"
+msgstr "检查副本"
+
+msgid "Reads everything on the drive again, to see if it's still whole. That can take an hour."
+msgstr "重新读取驱动器上的所有副本，看它们是否完好。这可能需要一个小时。"
+
+msgid "Check"
+msgstr "检查"
+
+msgid "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
+msgstr "驱动器上的部分副本已损坏。从现在起请换用另一个驱动器：这个可能快要坏了。"
+
+msgid "All copies together take {size}, and {free} are free on the drive."
+msgstr "所有副本共占用 {size}，驱动器上还剩 {free}。"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Documents"
+msgstr "文档"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "This couldn't be saved there. Choose another folder."
+msgstr "无法保存到那里，请选择其他文件夹。"
+
+msgid "This file isn't a graph from the calculator."
+msgstr "这个文件不是计算器的图形。"
+
+msgid "Add a slider for {letters}"
+msgstr "为 {letters} 添加滑块"
+
+msgid "This is always true"
+msgstr "这总是成立"
+
+msgid "This is never true"
+msgstr "这永远不成立"
+
+msgid "Zero"
+msgstr "零点"
+
+msgid "Where it meets the y-axis"
+msgstr "与 y 轴的交点"
+
+msgid "Where they cross"
+msgstr "它们的交点"
+
+msgid "3D graphing"
+msgstr "3D 绘图"
+
+msgid "Open in 3D graphing"
+msgstr "在 3D 绘图中打开"
+
+msgid "These three points are in one line"
+msgstr "这三个点在一条直线上"
+
+msgid "Arrow between two points"
+msgstr "两点之间的箭头"
+
+msgid "Line between two points"
+msgstr "两点之间的线段"
+
+msgid "Plane through three points"
+msgstr "过三个点的平面"
+
+msgid "Ball: its middle and its radius"
+msgstr "球：球心和半径"
+
+msgid "Height above each place"
+msgstr "每个位置上的高度"
+
+msgid "Curve in space"
+msgstr "空间曲线"
+
+msgid "A line can be a surface, a curve in space, an equation, a point or a value: z = x² − y², (cos t, sin t, t÷5), x² + y² + z² = 9, (1, 2, 3), a = 2. Drag to turn it, hold Shift and drag to move it, and turn the mouse wheel to zoom."
+msgstr "一行可以是曲面、空间曲线、方程、点或数值：z = x² − y²、(cos t, sin t, t÷5)、x² + y² + z² = 9、(1, 2, 3)、a = 2。拖动可以旋转，按住 Shift 拖动可以移动，转动鼠标滚轮可以缩放。"
+
+msgid "Fit it into the cube"
+msgstr "调整到立方体大小"
+
+msgid "Turn slowly"
+msgstr "缓慢旋转"
+
+msgid "More about the chosen line"
+msgstr "所选行的更多信息"
+
+msgid "How it looks, and from where"
+msgstr "外观和观察方向"
+
+msgid "From above"
+msgstr "从上方看"
+
+msgid "From the front"
+msgstr "从前面看"
+
+msgid "From the side"
+msgstr "从侧面看"
+
+msgid "From a corner"
+msgstr "从角上看"
+
+msgid "Lines on surfaces"
+msgstr "曲面上的网格线"
+
+msgid "See-through surfaces"
+msgstr "半透明曲面"
+
+msgid "Colour by height"
+msgstr "按高度着色"
+
+msgid "Contour lines"
+msgstr "等高线"
+
+msgid "Cut at the height"
+msgstr "在此高度切开"
+
+msgid "Same scale everywhere"
+msgstr "各方向比例相同"
+
+msgid "Place on the curve"
+msgstr "曲线上的位置"
+
+msgid "What's far away is smaller"
+msgstr "远处的显得更小"
+
+msgid "From where to where…"
+msgstr "显示范围…"
+
+msgid "Draw a curve or a surface first."
+msgstr "请先画一条曲线或一个曲面。"
+
+msgid "There's nothing at this place."
+msgstr "这个位置没有内容。"
+
+msgid "Click on the surface to see its slope there."
+msgstr "单击曲面可查看那里的斜率。"
+
+msgid "High point"
+msgstr "高点"
+
+msgid "Low point"
+msgstr "低点"
+
+msgid "Saddle point"
+msgstr "鞍点"
+
+msgid "There's no slope at this place."
+msgstr "这个位置没有斜率。"
+
+msgid "Point: {value}"
+msgstr "点：{value}"
+
+msgid "Gradient: {value}"
+msgstr "梯度：{value}"
+
+msgid "Tangent plane: {value}"
+msgstr "切平面：{value}"
+
+msgid "Length of the whole curve: {value}"
+msgstr "整条曲线的长度：{value}"
+
+msgid "Curvature: {value}"
+msgstr "曲率：{value}"
+
+msgid "Torsion: {value}"
+msgstr "挠率：{value}"
+
+msgid "Slope along {letter}: {value}"
+msgstr "沿 {letter} 方向的斜率：{value}"
+
+msgid "High points: {high}, low points: {low}, saddle points: {saddle}"
+msgstr "高点：{high}，低点：{low}，鞍点：{saddle}"
+
+msgid "{name} can't have a value of its own here"
+msgstr "{name} 在这里不能有自己的值"
+
+msgid "Show steps"
+msgstr "显示步骤"
+
+msgid "Hide steps"
+msgstr "隐藏步骤"
+
+msgid "The derivative of sin is cos."
+msgstr "sin 的导数是 cos。"
+
+msgid "The derivative of cos is −sin."
+msgstr "cos 的导数是 −sin。"
+
+msgid "The derivative of tan is 1 + tan²."
+msgstr "tan 的导数是 1 + tan²。"
+
+msgid "eˣ is its own derivative."
+msgstr "eˣ 的导数就是它自己。"
+
+msgid "The derivative of ln x is 1/x."
+msgstr "ln x 的导数是 1/x。"
+
+msgid "The derivative of sin⁻¹ is 1/√(1 − x²)."
+msgstr "sin⁻¹ 的导数是 1/√(1 − x²)。"
+
+msgid "The derivative of cos⁻¹ is −1/√(1 − x²)."
+msgstr "cos⁻¹ 的导数是 −1/√(1 − x²)。"
+
+msgid "The derivative of tan⁻¹ is 1/(1 + x²)."
+msgstr "tan⁻¹ 的导数是 1/(1 + x²)。"
+
+msgid "The derivative of sinh is cosh."
+msgstr "sinh 的导数是 cosh。"
+
+msgid "The derivative of cosh is sinh."
+msgstr "cosh 的导数是 sinh。"
+
+msgid "The derivative of tanh is 1 − tanh²."
+msgstr "tanh 的导数是 1 − tanh²。"
+
+msgid "The derivative of |x| is 1 right of zero and −1 left of it."
+msgstr "|x| 的导数在零的右边是 1，左边是 −1。"
+
+msgid "The integral of sin is −cos."
+msgstr "sin 的积分是 −cos。"
+
+msgid "The integral of cos is sin."
+msgstr "cos 的积分是 sin。"
+
+msgid "A power like this stays, divided by the logarithm of its base."
+msgstr "这样的幂保持不变，再除以底数的对数。"
+
+msgid "The integral of 1/x is ln|x|."
+msgstr "1/x 的积分是 ln|x|。"
+
+msgid "This is known: it gives tan⁻¹."
+msgstr "这是已知的：结果是 tan⁻¹。"
+
+msgid "This is known: it gives sin⁻¹."
+msgstr "这是已知的：结果是 sin⁻¹。"
+
+msgid "The integral of 1/cos² is tan."
+msgstr "1/cos² 的积分是 tan。"
+
+msgid "The integral of 1/sin² is −cot."
+msgstr "1/sin² 的积分是 −cot。"
+
+msgid "The integral of sec·tan is sec."
+msgstr "sec·tan 的积分是 sec。"
+
+msgid "The integral of csc·cot is −csc."
+msgstr "csc·cot 的积分是 −csc。"
+
+msgid "The integral of sinh is cosh."
+msgstr "sinh 的积分是 cosh。"
+
+msgid "The integral of cosh is sinh."
+msgstr "cosh 的积分是 sinh。"
+
+msgid "{sum}"
+msgstr "{sum}"
+
+msgid "Mind the sign."
+msgstr "注意正负号。"
+
+msgid "The square root of {a} is {result}."
+msgstr "{a} 的平方根是 {result}。"
+
+msgid "Dividing by a fraction is multiplying by it turned over: {sum}."
+msgstr "除以一个分数等于乘以它的倒数：{sum}。"
+
+msgid "Give both fractions the same number below: {sum}."
+msgstr "把两个分数通分：{sum}。"
+
+msgid "Take the lower from the upper."
+msgstr "用上限的值减去下限的值。"
+
+msgid "This is the limit."
+msgstr "这是要求的极限。"
+
+msgid "This is the formula."
+msgstr "这是原式。"
+
+msgid "That's the answer."
+msgstr "这就是答案。"
+
+msgid "Half of {b} is {half}, and its square is {square}. Add that and take it away again."
+msgstr "{b} 的一半是 {half}，它的平方是 {square}。先加上它，再减去它。"
+
+msgid "The first three parts are a square."
+msgstr "前三项是一个完全平方。"
+
+msgid "Divide {above} by {below}."
+msgstr "用 {above} 除以 {below}。"
+
+msgid "Divide the larger number by the smaller one, and see what's left. Go on with the smaller one and what's left."
+msgstr "用较大的数除以较小的数，看余数是多少，再用较小的数和余数继续。"
+
+msgid "Nothing is left. So the last number that was divided by is the answer: {a}."
+msgstr "没有余数了，所以最后一个除数就是答案：{a}。"
+
+msgid "Write the matrix, and the one with only 1 on the diagonal beside it."
+msgstr "写下矩阵，并在旁边写上对角线为 1 的单位矩阵。"
+
+msgid "This is the matrix."
+msgstr "这是原矩阵。"
+
+msgid "Add all the numbers."
+msgstr "把所有数加起来。"
+
+msgid "Divide by how many there are: {n}."
+msgstr "除以数的个数：{n}。"
+
+msgid "Put the numbers in order."
+msgstr "把数按大小排列。"
+
+msgid "The average is {mean}."
+msgstr "平均数是 {mean}。"
+
+msgid "How far is each number from it? Square that."
+msgstr "每个数与它相差多少？把差平方。"
+
+msgid "Add the squares."
+msgstr "把平方加起来。"
+
+msgid "Divide by one less than how many there are: {n}. That's the variance of a sample."
+msgstr "除以个数减一：{n}。这就是样本方差。"
+
+msgid "Take the square root."
+msgstr "开平方。"
+
+msgid "The averages are {x} and {y}."
+msgstr "平均数分别是 {x} 和 {y}。"
+
+msgid "For each pair, multiply how far x and y are from their averages. Added up, that's {up}."
+msgstr "对每一对，把 x 和 y 与各自平均数的差相乘，加起来是 {up}。"
+
+msgid "The squares of how far x is from its average add up to {across}."
+msgstr "x 与平均数之差的平方加起来是 {across}。"
+
+msgid "The slope is one divided by the other."
+msgstr "两者相除就是斜率。"
+
+msgid "The line goes through the averages."
+msgstr "直线经过平均数对应的点。"
+
+msgid "This is the equation."
+msgstr "这是原方程。"
+
+msgid "So there's no solution."
+msgstr "所以没有解。"
+
+msgid "Multiply both sides by {what}, so that no fraction is left."
+msgstr "两边同乘 {what}，消去分母。"
+
+msgid "That can never be true."
+msgstr "这不可能成立。"
+
+msgid "Both sides have the same {x}, but different numbers. That can't be."
+msgstr "两边的 {x} 相同，但数不同，这不可能。"
+
+msgid "A product is zero when one of its factors is zero."
+msgstr "乘积为零时，至少有一个因子为零。"
+
+msgid "Use the formula for ax² + bx + c = 0."
+msgstr "使用 ax² + bx + c = 0 的求根公式。"
+
+msgid "Here that's a = {a}, b = {b} and c = {c}."
+msgstr "这里 a = {a}，b = {b}，c = {c}。"
+
+msgid "First what's under the root."
+msgstr "先算根号里的部分。"
+
+msgid "Write {letter} for {what}. Then it's simpler."
+msgstr "用 {letter} 代替 {what}，这样更简单。"
+
+msgid "After each {turn}, it's the same again. n is any whole number."
+msgstr "每隔 {turn} 重复一次，n 是任意整数。"
+
+msgid "Now solve for {x}."
+msgstr "现在求出 {x}。"
+
+msgid "Put the logarithms together: adding them multiplies what's inside."
+msgstr "合并对数：对数相加等于真数相乘。"
+
+msgid "Undo the logarithm: raise {base} to the power of both sides."
+msgstr "去掉对数：以 {base} 为底，两边取指数。"
+
+msgid "Take the logarithm on both sides. It brings the powers down."
+msgstr "两边取对数，把指数降下来。"
+
+msgid "Put {x} on one side, and divide by what's in front of it."
+msgstr "把 {x} 移到一边，再除以它的系数。"
+
+msgid "Square both sides."
+msgstr "两边平方。"
+
+msgid "Write the equations below each other, with the letters on the left."
+msgstr "把方程上下排列，字母放在左边。"
+
+msgid "These are the equations."
+msgstr "这是原方程组。"
+
+msgid "These are the two derivatives."
+msgstr "这是两个导数。"
+
+msgid "It's one function inside another: take the outer one first, then multiply by the derivative of the inside."
+msgstr "这是复合函数：先对外层求导，再乘以内层的导数。"
+
+msgid "Multiply the two."
+msgstr "把两者相乘。"
+
+msgid "The integral of a number is that number times {x}."
+msgstr "常数的积分是这个数乘以 {x}。"
+
+msgid "Make the power one bigger, and divide by it."
+msgstr "指数加一，再除以新的指数。"
+
+msgid "The number in front, {what}, stays."
+msgstr "前面的系数 {what} 保留。"
+
+msgid "Take each part on its own."
+msgstr "逐项计算。"
+
+msgid "Add the parts."
+msgstr "把各项加起来。"
+
+msgid "Write w for {what}. Then dw = {slope} d{x}."
+msgstr "用 w 代替 {what}，则 dw = {slope} d{x}。"
+
+msgid "Put {what} back in for w."
+msgstr "把 w 换回 {what}。"
+
+msgid "Integrate by parts: ∫ u·v′ = u·v − ∫ u′·v."
+msgstr "分部积分：∫ u·v′ = u·v − ∫ u′·v。"
+
+msgid "These are the other two."
+msgstr "这是另外两个。"
+
+msgid "Put them in. What's left is simpler."
+msgstr "代入，剩下的部分更简单。"
+
+msgid "Put it together."
+msgstr "合在一起。"
+
+msgid "Now the first integral is there again. Put it on one side, and divide."
+msgstr "现在又出现了最初的积分，把它移到一边再除。"
+
+msgid "Write it another way first."
+msgstr "先换一种写法。"
+
+msgid "So this is the integral."
+msgstr "所以积分是这样。"
+
+msgid "Write {x} as {what}. Then the root goes away."
+msgstr "把 {x} 写成 {what}，根号就消去了。"
+
+msgid "Go back to {x}."
+msgstr "换回 {x}。"
+
+msgid "Every number C can be added: its derivative is 0."
+msgstr "可以加上任意常数 C，因为它的导数是 0。"
+
+msgid "An end is infinite: see where the value goes there."
+msgstr "有一个端点是无穷：看那里的值趋向哪里。"
+
+msgid "Put in the upper end, {high}, and the lower end, {low}."
+msgstr "代入上限 {high} 和下限 {low}。"
+
+msgid "Take {what} out of the parts with {x}."
+msgstr "从含 {x} 的项中提出 {what}。"
+
+msgid "{first} ÷ {lead} = {part}. Take {part}·({below}) = {gone} away."
+msgstr "{first} ÷ {lead} = {part}。减去 {part}·({below}) = {gone}。"
+
+msgid "This is the sum."
+msgstr "这是原算式。"
+
+msgid "{a} = {times} × {b} + {rest}"
+msgstr "{a} = {times} × {b} + {rest}"
+
+msgid "From top left to bottom right, minus from top right to bottom left."
+msgstr "左上乘右下，减去右上乘左下。"
+
+msgid "On the right is the inverse."
+msgstr "右边就是逆矩阵。"
+
+msgid "The one in the middle is the median."
+msgstr "中间的数就是中位数。"
+
+msgid "Two are in the middle. The median is halfway between them."
+msgstr "中间有两个数，中位数是它们的平均值。"
+
+msgid "Swap the two sides."
+msgstr "交换两边。"
+
+msgid "Multiply out the brackets."
+msgstr "展开括号。"
+
+msgid "Only zero gives zero."
+msgstr "只有零才得零。"
+
+msgid "Bring everything to one side."
+msgstr "全部移到一边。"
+
+msgid "Divide both sides by {what}."
+msgstr "两边同除以 {what}。"
+
+msgid "Which two numbers give {product} when multiplied and {sum} when added? {one} and {two}."
+msgstr "哪两个数相乘得 {product}、相加得 {sum}？{one} 和 {two}。"
+
+msgid "Add {what} to both sides."
+msgstr "两边同加 {what}。"
+
+msgid "Take {what} away from both sides."
+msgstr "两边同减 {what}。"
+
+msgid "Put {x} on one side and the numbers on the other."
+msgstr "把 {x} 移到一边，数移到另一边。"
+
+msgid "Bring everything to one side, and factorise."
+msgstr "全部移到一边，并分解因式。"
+
+msgid "Now this one."
+msgstr "现在解这一个。"
+
+msgid "It's less than zero. So there's no real solution, but there are two with i, where i² = −1."
+msgstr "它小于零，所以没有实数解，但有两个含 i 的解，其中 i² = −1。"
+
+msgid "{letter} stands for {what}. So this has to be solved."
+msgstr "{letter} 代表 {what}，所以要解这个方程。"
+
+msgid "A sine or cosine is never more than 1 or less than −1."
+msgstr "正弦和余弦不会大于 1，也不会小于 −1。"
+
+msgid "One angle with this sine is {one}. The other one is π − {first} = {two}."
+msgstr "正弦为此值的一个角是 {one}，另一个是 π − {first} = {two}。"
+
+msgid "Put what's between the bars on its own."
+msgstr "把绝对值单独留在一边。"
+
+msgid "What's between the bars is this, or its opposite."
+msgstr "绝对值里的部分等于它，或等于它的相反数。"
+
+msgid "Put the root on its own."
+msgstr "把根号单独留在一边。"
+
+msgid "It's a product: (u·v)′ = u′·v + u·v′."
+msgstr "这是乘积：(u·v)′ = u′·v + u·v′。"
+
+msgid "Write it as a power of e first."
+msgstr "先写成 e 的幂。"
+
+msgid "eˣ is its own derivative, times that of the power."
+msgstr "eˣ 的导数是它自己，再乘以指数的导数。"
+
+msgid "The derivative of the inside."
+msgstr "内层的导数。"
+
+msgid "Now the derivative of that."
+msgstr "现在对它再求导。"
+
+msgid "Make it simpler."
+msgstr "化简。"
+
+msgid "Take each part on its own: make its power one bigger, and divide by it."
+msgstr "逐项计算：指数加一，再除以新的指数。"
+
+msgid "What's left to integrate."
+msgstr "还要积分的部分。"
+
+msgid "Above and below both go to 0. Then the derivatives have the same limit (L'Hôpital)."
+msgstr "分子和分母都趋向 0，这时导数之比有相同的极限（洛必达法则）。"
+
+msgid "Above and below both go to ∞. Then the derivatives have the same limit (L'Hôpital)."
+msgstr "分子和分母都趋向 ∞，这时导数之比有相同的极限（洛必达法则）。"
+
+msgid "Above it goes to {above}, and below to {below}."
+msgstr "分子趋向 {above}，分母趋向 {below}。"
+
+msgid "Above it goes to {above}, and below to ∞. So the fraction goes to 0."
+msgstr "分子趋向 {above}，分母趋向 ∞，所以分数趋向 0。"
+
+msgid "Every part has {what} in it. Take it out."
+msgstr "每一项都含有 {what}，把它提出来。"
+
+msgid "Go along row {n}. Each number is multiplied by the small determinant that's left without its row and column. The signs change like on a chessboard."
+msgstr "沿第 {n} 行展开：每个数乘以去掉它所在行和列后剩下的小行列式，正负号像棋盘一样交替。"
+
+msgid "Add them."
+msgstr "把它们加起来。"
+
+msgid "Swap rows {one} and {two}."
+msgstr "交换第 {one} 行和第 {two} 行。"
+
+msgid "Divide row {one} by {what}."
+msgstr "第 {one} 行除以 {what}。"
+
+msgid "Put into the first equation, everything fits."
+msgstr "代入原方程，全部成立。"
+
+msgid "Every part has {what} in it. Take it out, and factorise the rest."
+msgstr "每一项都含有 {what}，把它提出来，再分解其余部分。"
+
+msgid "Factorise."
+msgstr "分解因式。"
+
+msgid "Take the square root on both sides. Both signs count."
+msgstr "两边开平方，正负都要。"
+
+msgid "The square root of a negative number isn't real, but it exists with i, where i² = −1."
+msgstr "负数的平方根不是实数，但可以用 i 表示，其中 i² = −1。"
+
+msgid "It's zero, so there's only one solution."
+msgstr "它等于零，所以只有一个解。"
+
+msgid "Put everything in."
+msgstr "全部代入。"
+
+msgid "Take the logarithm on both sides."
+msgstr "两边取对数。"
+
+msgid "Take the logarithm to base {base} on both sides."
+msgstr "两边取以 {base} 为底的对数。"
+
+msgid "One angle with this cosine is {one}. The other one is its opposite, {two}."
+msgstr "余弦为此值的一个角是 {one}，另一个是它的相反数 {two}。"
+
+msgid "One angle with this tangent is {one}."
+msgstr "正切为此值的一个角是 {one}。"
+
+msgid "Swap equations {one} and {two}."
+msgstr "交换方程 {one} 和方程 {two}。"
+
+msgid "Put what's known into equation {one}, and solve it for {letter}."
+msgstr "把已知的代入方程 {one}，求出 {letter}。"
+
+msgid "Solve equation {one} for {letter}."
+msgstr "由方程 {one} 求出 {letter}。"
+
+msgid "Take each part on its own. In each, the power comes down in front and gets one smaller."
+msgstr "逐项求导：指数移到前面，并减一。"
+
+msgid "Take each part on its own. A number on its own goes away."
+msgstr "逐项求导，单独的常数消失。"
+
+msgid "The power comes down in front and gets one smaller."
+msgstr "指数移到前面，并减一。"
+
+msgid "It's a fraction: (u/v)′ = (u′·v − u·v′)/v², with u above and v below."
+msgstr "这是分数：(u/v)′ = (u′·v − u·v′)/v²，u 在上，v 在下。"
+
+msgid "eˣ is its own integral."
+msgstr "eˣ 的积分就是它自己。"
+
+msgid "Put in {to} for {x}."
+msgstr "把 {x} 换成 {to}。"
+
+msgid "Divide everything by {what}, the highest power below."
+msgstr "全部除以分母的最高次幂 {what}。"
+
+msgid "Everything like 1/{x} goes to 0."
+msgstr "像 1/{x} 这样的项都趋向 0。"
+
+msgid "Above and below both become 0. So both have {what} as a factor."
+msgstr "分子和分母都变为 0，所以都含有因式 {what}。"
+
+msgid "Shorten the fraction."
+msgstr "约分。"
+
+msgid "It's a² − b², and that's (a + b)·(a − b)."
+msgstr "这是 a² − b²，等于 (a + b)·(a − b)。"
+
+msgid "For {what}:"
+msgstr "对于 {what}："
+
+msgid "Put into the first equation, {value} doesn't fit, so it doesn't count."
+msgstr "代入原方程，{value} 不成立，舍去。"
+
+msgid "Now this factor."
+msgstr "现在看这个因子。"
+
+msgid "Take the {n}th root on both sides."
+msgstr "两边开 {n} 次方。"
+
+msgid "Raise both sides to the power of {n}."
+msgstr "两边取 {n} 次幂。"
+
+msgid "One equation says what {letter} is."
+msgstr "由一个方程可以知道 {letter} 等于什么。"
+
+msgid "Put that into the other equation."
+msgstr "把它代入另一个方程。"
+
+msgid "The derivative of a power like {what} is itself times the logarithm of {base}."
+msgstr "像 {what} 这样的幂，导数是它自己乘以 {base} 的对数。"
+
+msgid "A power of {base} gives itself times the logarithm of {base}."
+msgstr "{base} 的幂求导后是它自己乘以 {base} 的对数。"
+
+msgid "This one is known."
+msgstr "这是已知的。"
+
+msgid "Row {two} + {times} × row {one}."
+msgstr "第 {two} 行 + {times} × 第 {one} 行。"
+
+msgid "Row {two} − {times} × row {one}."
+msgstr "第 {two} 行 − {times} × 第 {one} 行。"
+
+msgid "Multiply both sides by {what}."
+msgstr "两边同乘 {what}。"
+
+msgid "A power of {base} is always more than zero."
+msgstr "{base} 的幂总是大于零。"
+
+msgid "Turn both sides upside down."
+msgstr "两边取倒数。"
+
+msgid "A square root is never negative."
+msgstr "平方根不会是负数。"
+
+msgid "This is never negative."
+msgstr "它不会是负数。"
+
+msgid "Take equation {one} away from equation {two}. {letter} is gone there."
+msgstr "方程 {two} 减去方程 {one}，消去其中的 {letter}。"
+
+msgid "With this, {letter} follows from the first step."
+msgstr "由此，从第一步得到 {letter}。"
+
+msgid "Which two numbers give a·c = {product} when multiplied and b = {sum} when added? {one} and {two}. Split the middle with them."
+msgstr "哪两个数相乘得 a·c = {product}、相加得 b = {sum}？{one} 和 {two}。用它们拆开中间项。"
+
+msgid "Trying numbers: {value} makes it zero. So {what} is a factor. Divide by it."
+msgstr "试代入：{value} 时结果为零，所以 {what} 是一个因式，用它去除。"
+
+msgid "Turn both sides upside down, and bring the number across."
+msgstr "两边取倒数，并把系数移过去。"
+
+msgid "This is never zero."
+msgstr "它永远不等于零。"
+
+msgid "What's between the bars is one or the other."
+msgstr "绝对值里的部分是其中之一。"
+
+msgid "Take {times} × equation {one} away from equation {two}."
+msgstr "方程 {two} 减去 {times} × 方程 {one}。"
+
+msgid "Take equation {one} away from equation {two}."
+msgstr "方程 {two} 减去方程 {one}。"
+
+msgid "The last line can never be true. So there's no solution."
+msgstr "最后一行不可能成立，所以没有解。"
+
+msgid "Add equation {one} to equation {two}. {letter} is gone there."
+msgstr "把方程 {one} 加到方程 {two}，消去其中的 {letter}。"
+
+msgid "An absolute value is never negative."
+msgstr "绝对值不会是负数。"
+
+msgid "Add {times} × equation {one} to equation {two}. {letter} is gone there."
+msgstr "把 {times} × 方程 {one} 加到方程 {two}，消去其中的 {letter}。"
+
+msgid "Take {times} × equation {one} away from equation {two}. {letter} is gone there."
+msgstr "方程 {two} 减去 {times} × 方程 {one}，消去其中的 {letter}。"
+
+msgid "Undo it with {name} on both sides."
+msgstr "两边取 {name} 来消去它。"
+
+msgid "Write it like this: divide x³ − 1 by x − 1"
+msgstr "请这样写：divide x³ − 1 by x − 1"
+
+msgid "What's left"
+msgstr "余数"
+
+msgid "Completed square"
+msgstr "配方结果"
+
+msgid "Complete the square"
+msgstr "配方"
+
+msgid "Long division"
+msgstr "长除法"
+
+msgid "Tangent line"
+msgstr "切线"
+
+msgid "Tangent vector"
+msgstr "切向量"
+
+msgid "Normal vector"
+msgstr "法向量"
+
+msgid "Binormal vector"
+msgstr "副法向量"
+
+msgid "Calculation"
+msgstr "算式"
+
+msgid "Change the sign"
+msgstr "正负号"
+
+msgid "Up to"
+msgstr "到"
+
+msgid "Sum"
+msgstr "求和"
+
+msgid "Plus or minus"
+msgstr "正或负"
+
+msgid "The App Store shows"
+msgstr "应用商店显示"
+
+msgid "Apps from Flathub and Snap"
+msgstr "来自 Flathub 和 Snap 的应用"
+
+msgid "Only apps from Flathub"
+msgstr "仅来自 Flathub 的应用"
+
+msgid "Only apps from Snap"
+msgstr "仅来自 Snap 的应用"
+
+msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
+msgstr "下次打开时生效。已安装的应用都会保留，并继续更新。"
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Videos"
+msgstr "视频"
+
+msgid "Desktop"
+msgstr "桌面"
+
+msgid "Downloads"
+msgstr "下载"
+
+msgid "Choose what to copy to your own folders here."
+msgstr "选择要复制到这里你自己文件夹中的内容。"
+
+msgid "There's nothing to copy here."
+msgstr "这里没有可复制的内容。"
+
+msgid "Bookmarks"
+msgstr "书签"
+
+msgid "{number} of {count} files, {done} of {size}"
+msgstr "第 {number} 个文件，共 {count} 个；{done} / {size}"
+
+msgid "Chosen: {size}. There's room for {free}."
+msgstr "已选择：{size}。可用空间：{free}。"
+
+msgid "That isn't enough room. Untick a folder, or make room first."
+msgstr "空间不够。请取消勾选一个文件夹，或先腾出空间。"
+
+msgid "About a minute left"
+msgstr "大约还剩一分钟"
+
+msgid "About {minutes} minutes left"
+msgstr "大约还剩 {minutes} 分钟"
+
+msgid "About {hours} hours left"
+msgstr "大约还剩 {hours} 小时"
+
+msgid "Which ones?"
+msgstr "有哪些？"
+
+msgid "Update history"
+msgstr "更新历史记录"
+
+msgid "What was updated, and when."
+msgstr "更新了什么，以及更新时间。"
+
+msgid "Nothing has been updated yet."
+msgstr "还没有更新过任何内容。"
+
+msgid "Others"
+msgstr "其他"
+
+msgid "To download: {size}"
+msgstr "需要下载：{size}"
+
+msgid "Search all days for a name"
+msgstr "在所有日期中按名称搜索"
+
+msgid "Day"
+msgstr "日期"
+
+msgid "Up"
+msgstr "上一级"
+
+msgid "Versions"
+msgstr "版本"
+
+msgid "Looking…"
+msgstr "正在查找…"
+
+msgid "Where to?"
+msgstr "放到哪里？"
+
+msgid "Look at it"
+msgstr "查看"
+
+msgid "Put it elsewhere…"
+msgstr "放到其他位置…"
+
+msgid "There's nothing in this backup yet."
+msgstr "此备份中还没有任何内容。"
+
+msgid "Found in all days"
+msgstr "在所有日期中找到的内容"
+
+msgid "This folder wasn't there on that day."
+msgstr "那一天还没有这个文件夹。"
+
+msgid "This folder was empty."
+msgstr "这个文件夹是空的。"
+
+msgid "Nothing with this name was found."
+msgstr "没有找到这个名称的内容。"
+
+msgid "Older versions"
+msgstr "旧版本"
+
+msgid "Choose a file to see how it was on other days."
+msgstr "选择一个文件，查看它在其他日期的样子。"
+
+msgid "It isn't on this computer any more."
+msgstr "它已不在这台电脑上。"
+
+msgid "Open it"
+msgstr "打开"
+
+msgid "If you replace it, the one that's there now goes to the Recycle Bin."
+msgstr "如果替换，现在的这个会移到回收站。"
+
+msgid "Keep both"
+msgstr "两个都保留"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "This part of the copies couldn't be read. Try another day."
+msgstr "无法读取这部分副本。请试试其他日期。"
+
+msgid "Bringing back “{name}”…"
+msgstr "正在恢复“{name}”…"
+
+msgid "It couldn't be put there. Choose another place."
+msgstr "无法放到那里。请选择其他位置。"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Changed"
+msgstr "修改时间"
+
+msgid "The whole folder, as it was: {day}"
+msgstr "整个文件夹当时的样子：{day}"
+
+msgid "Versions: {count}"
+msgstr "版本数：{count}"
+
+msgid "“{name}” is still there. What should happen with it?"
+msgstr "“{name}”还在。要怎么处理它？"
+
+msgid "Found: {count}. Type more letters to see the right one."
+msgstr "找到 {count} 个。请多输入几个字，以便找到你要的那个。"
+
+msgid "as it is now"
+msgstr "与现在相同"
+
+msgid "“{name}” is back in {folder}."
+msgstr "“{name}”已恢复到 {folder}。"
+
+msgid "There isn't enough room on this computer."
+msgstr "这台电脑上的空间不够。"
+
+msgid "It couldn't be brought back. Check that the drive is still plugged in, or try another version."
+msgstr "无法恢复。请检查驱动器是否仍然连接，或试试其他版本。"
+
+msgid "Press Switch Wi-Fi on. If it stays off, look for a key or a switch for it on the laptop."
+msgstr "请点击“打开 Wi-Fi”。如果仍然关闭，请在笔记本电脑上找一找它的按键或开关。"
+
+msgid "The router doesn't answer."
+msgstr "路由器没有回应。"
+
+msgid "Go closer to it if you use Wi-Fi. Otherwise switch it off for 30 seconds and on again."
+msgstr "如果使用 Wi-Fi，请靠近一些。否则请关闭路由器 30 秒，再重新打开。"
+
+msgid "A VPN is switched on, and nothing comes through it."
+msgstr "VPN 已打开，但没有任何数据通过。"
+
+msgid "Switch the VPN off from the network icon on the taskbar, then press Check again."
+msgstr "请通过任务栏上的网络图标关闭 VPN，然后点击“重新检查”。"
+
+msgid "Wi-Fi or cable"
+msgstr "Wi-Fi 或网线"
+
+msgid "Router"
+msgstr "路由器"
+
+msgid "Internet"
+msgstr "互联网"
+
+msgid "Website names"
+msgstr "网站名称"
+
+msgid "Share this Wi-Fi"
+msgstr "共享此 Wi-Fi"
+
+msgid "Its password, and a code for a phone's camera."
+msgstr "显示密码，以及可用手机相机扫描的二维码。"
+
+msgid "Measure the connection"
+msgstr "测量连接"
+
+msgid "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are."
+msgstr "查看 Wi-Fi 信号强度、响应快慢和下载速度。"
+
+msgid "Signal"
+msgstr "信号"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "Data used"
+msgstr "已用流量"
+
+msgid "{down} received, {up} sent since the computer started"
+msgstr "自开机以来接收 {down}，发送 {up}"
+
+msgid "Switch Wi-Fi on"
+msgstr "打开 Wi-Fi"
+
+msgid "Switching Wi-Fi on…"
+msgstr "正在打开 Wi-Fi…"
+
+msgid "Restarting the connection…"
+msgstr "正在重新启动连接…"
+
+msgid "Copy these details"
+msgstr "复制这些信息"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "works"
+msgstr "正常"
+
+msgid "doesn't work"
+msgstr "不正常"
+
+msgid "not checked"
+msgstr "未检查"
+
+msgid "not protected"
+msgstr "未加密"
+
+msgid "Your own network is fine. The slow part comes after the router: somebody else may be using the connection now, or it's the internet company."
+msgstr "你自己的网络没有问题。慢的部分在路由器之后：可能有其他人正在使用网络，或者是网络运营商的问题。"
+
+msgid "Nothing comes back from the internet. Go back and press Check again."
+msgstr "没有收到来自互联网的回应。请返回并点击“重新检查”。"
+
+msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
+msgstr "这里的 Wi-Fi 信号较弱。请靠近路由器，或把它放高一些，远离墙壁和金属。"
+
+msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
+msgstr "你的连接响应迅速，没有丢失数据。通话和游戏也没问题。"
+
+msgid "Your connection is fine. Only fast games may notice a delay."
+msgstr "你的连接没有问题。只有快节奏的游戏可能会有延迟。"
+
+msgid "The Wi-Fi is the slow part. Try the 5 GHz network if the router has one, move away from microwaves and other radios, or use a cable."
+msgstr "慢的部分是 Wi-Fi。如果路由器有 5 GHz 网络，请试试它；远离微波炉和其他无线设备，或使用网线。"
+
+msgid "The way to the router is the slow part. Try another cable or another socket on the router."
+msgstr "慢的部分是到路由器的线路。请换一根网线，或换用路由器上的另一个接口。"
+
+msgid "Answers from the internet are slow or get lost. Try it again next to the router, to find out if it's the Wi-Fi."
+msgstr "来自互联网的回应很慢或丢失。请在路由器旁边再试一次，看看是不是 Wi-Fi 的问题。"
+
+msgid "Answers from the internet are slow or get lost. Restart the router. If it stays like this, ask your internet company."
+msgstr "来自互联网的回应很慢或丢失。请重启路由器。如果仍然如此，请联系网络运营商。"
+
+msgid "Measuring…"
+msgstr "正在测量…"
+
+msgid "Download speed"
+msgstr "下载速度"
+
+msgid "One moment…"
+msgstr "请稍候…"
+
+msgid "Only show this to people who may use your network."
+msgstr "请只给可以使用你网络的人看。"
+
+msgid "Point a phone's camera at the code to connect it."
+msgstr "用手机相机对准二维码即可连接。"
+
+msgid "Wi-Fi signal"
+msgstr "Wi-Fi 信号"
+
+msgid "Answers from the router"
+msgstr "路由器的响应"
+
+msgid "Answers from the internet"
+msgstr "互联网的响应"
+
+msgid "Measure"
+msgstr "测量"
+
+msgid "Walk around with the laptop and watch how the signal changes."
+msgstr "拿着笔记本电脑走动，观察信号如何变化。"
+
+msgid "The lines show the last minute."
+msgstr "线条显示最近一分钟的情况。"
+
+msgid "The password couldn't be read. Only an administrator of this computer may see it."
+msgstr "无法读取密码。只有这台电脑的管理员可以查看。"
+
+msgid "Everyone signs in to this network with their own name, so there's no password to share."
+msgstr "这个网络的每位用户都用自己的账户登录，因此没有可共享的密码。"
+
+msgid "Type this password on the other device."
+msgstr "请在另一台设备上输入此密码。"
+
+msgid "Got lost"
+msgstr "已丢失"
+
+msgid "some got lost"
+msgstr "部分丢失"
+
+msgid "{speed} Mbit/s"
+msgstr "{speed} Mbit/s"
+
+msgid "{count} seconds"
+msgstr "{count} 秒"
+
+msgid "{count} minutes"
+msgstr "{count} 分钟"
+
+msgid "{count} hours"
+msgstr "{count} 小时"
+
+msgid "Usually {middle}, from {least} to {most}"
+msgstr "通常 {middle}，范围 {least} 到 {most}"
+
+msgid "Stopped."
+msgstr "已停止。"
+
+msgid "That's {size} in a second. A file of 1 GB takes about {time}. The server can be the slow part, so your connection may be even faster."
+msgstr "即每秒 {size}。下载一个 1 GB 的文件大约需要 {time}。慢的部分可能是服务器，所以你的连接也许更快。"
+
+msgid "The server for updates didn't answer. Try again later."
+msgstr "更新服务器没有回应。请稍后再试。"
+
+msgid "Too little arrived to say how fast it is."
+msgstr "收到的数据太少，无法判断速度。"
+
+msgid "Previous place"
+msgstr "上一处"
+
+msgid "Next place"
+msgstr "下一处"
+
+msgid "Nothing found"
+msgstr "未找到"
+
+msgid "{number} of {count}"
+msgstr "第 {number} 处，共 {count} 处"
+
+msgid "Copied as a table: {rows} rows, {columns} columns"
+msgstr "已复制为表格：{rows} 行，{columns} 列"
+
+msgid "See and change…"
+msgstr "查看并修改…"
+
+msgid "Open link"
+msgstr "打开链接"
+
+msgid "The picture"
+msgstr "图片"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "As a table"
+msgstr "作为表格"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "As on the screen"
+msgstr "与屏幕上相同"
+
+msgid "Without line breaks"
+msgstr "去掉换行"
+
+msgid "Whether this is your own network, what can reach this computer here, and what was kept out."
+msgstr "这是不是你自己的网络、哪些设备能连到这台电脑，以及哪些被挡在了外面。"
+
+msgid "Sign-in from another computer (SSH)"
+msgstr "从另一台电脑登录（SSH）"
+
+msgid "A website on this computer"
+msgstr "这台电脑上的网站"
+
+msgid "Shared folders, as in Windows"
+msgstr "共享文件夹（与 Windows 相同）"
+
+msgid "A printer shared by this computer"
+msgstr "这台电脑共享的打印机"
+
+msgid "Remote Desktop"
+msgstr "远程桌面"
+
+msgid "Screen sharing (VNC)"
+msgstr "屏幕共享（VNC）"
+
+msgid "Showing a screen here (AirPlay)"
+msgstr "把屏幕投到这里（AirPlay）"
+
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgid "Steam"
+msgstr "Steam"
+
+msgid "LocalSend"
+msgstr "LocalSend"
+
+msgid "Spotify"
+msgstr "Spotify"
+
+msgid "Syncthing"
+msgstr "Syncthing"
+
+msgid "Phones and other things you let in can reach this computer here. Windows computers show up in Files, under Network."
+msgstr "手机和你允许的其他设备可以在这里连到这台电脑。Windows 电脑会显示在“文件”的“网络”中。"
+
+msgid "What you let in at home stays out here. If this is your own network, say so. Leave it public in a café, a hotel or a student residence."
+msgstr "你在家里允许的设备，在这里连不进来。如果这是你自己的网络，请设为家庭网络。在咖啡馆、酒店或学生宿舍，请保持公用。"
+
+msgid "This Wi-Fi has no password, or one that's easy to break, so strangers can be in it. It always stays public."
+msgstr "这个 Wi-Fi 没有密码，或密码容易被破解，陌生人也可能在里面，所以它始终是公用网络。"
+
+msgid "Everyone at your university or company is in this network, so it always stays public."
+msgstr "你学校或公司的所有人都在这个网络里，所以它始终是公用网络。"
+
+msgid "There's no router here to know this place by, so it stays public."
+msgstr "这里没有可用来识别此地点的路由器，所以它保持公用。"
+
+msgid "This is a phone company's network, so it always stays public."
+msgstr "这是电话运营商的网络，所以它始终是公用网络。"
+
+msgid "Phones (KDE Connect)"
+msgstr "手机（KDE Connect）"
+
+msgid "All the details"
+msgstr "所有详细设置"
+
+msgid "KDE's own window for the firewall. What you allow there is allowed on every network."
+msgstr "KDE 自带的防火墙窗口。在那里允许的内容，在所有网络上都会被允许。"
+
+msgid "It's my home"
+msgstr "这是我家"
+
+msgid "It's set to public, so phones can't reach this computer here. Only change that at home, not in a café, a hotel or a student residence."
+msgstr "它被设为公用网络，所以手机在这里连不到这台电脑。只有在家里才应更改，不要在咖啡馆、酒店或学生宿舍更改。"
+
+msgid "Leave it public"
+msgstr "保持公用"
+
+msgid "The firewall is on"
+msgstr "防火墙已开启"
+
+msgid "Nobody can connect to this computer unless you let them in."
+msgstr "未经你允许，任何人都无法连到这台电脑。"
+
+msgid "This network"
+msgstr "当前网络"
+
+msgid "What's let in"
+msgstr "允许连入"
+
+msgid "Kept out since yesterday"
+msgstr "昨天以来被拦下的"
+
+msgid "Make it public"
+msgstr "设为公用"
+
+msgid "This computer isn't connected to a network."
+msgstr "这台电脑没有连接到网络。"
+
+msgid "Port {number}"
+msgstr "端口 {number}"
+
+msgid "This network can't be a home network."
+msgstr "这个网络不能设为家庭网络。"
+
+msgid "The firewall couldn't be changed. Restart the computer and try again."
+msgstr "无法更改防火墙。请重新启动电脑后再试。"
+
+msgid "The firewall is off"
+msgstr "防火墙已关闭"
+
+msgid "Everyone in the same network can try to connect to this computer."
+msgstr "同一网络中的任何人都可以尝试连到这台电脑。"
+
+msgid "Turn on"
+msgstr "开启"
+
+msgid "The rules for this network couldn't be put in place, so it counts as public. Restart the computer."
+msgstr "无法应用这个网络的规则，所以它被视为公用网络。请重新启动电脑。"
+
+msgid "Only an administrator of this computer can see this."
+msgstr "只有这台电脑的管理员才能查看。"
+
+msgid "Nobody has tried to connect."
+msgstr "没有人尝试连接。"
+
+msgid "If something of yours doesn't connect, look for it here. Only the first tries are written down."
+msgstr "如果你自己的设备连不上，请在这里查找。这里只记录最初几次尝试。"
+
+msgid "Let in at home"
+msgstr "在家时允许"
+
+msgid "Is “{name}” your own network?"
+msgstr "“{name}”是你自己的网络吗？"
+
+msgid "{name}: home"
+msgstr "{name}：家庭"
+
+msgid "{name}: public"
+msgstr "{name}：公用"
+
+msgid "On every network, also public ones."
+msgstr "在所有网络上，包括公用网络。"
+
+msgid "At home, from devices in the same network."
+msgstr "在家时，来自同一网络中的设备。"
+
+msgid "A phone can only reach this computer in a network of your own."
+msgstr "手机只有在你自己的网络里才能连到这台电脑。"
+
+msgid "Nothing."
+msgstr "无。"
+
+msgid "From {address}, once, at {time}."
+msgstr "来自 {address}，一次，时间 {time}。"
+
+msgid "From {address}, {number} times, last at {time}."
+msgstr "来自 {address}，{number} 次，最近一次 {time}。"
+
+msgid "Vatayana can't tell what the firewall is doing right now. Restart the computer and look again."
+msgstr "Vatayana 目前无法得知防火墙的状态。请重新启动电脑后再查看。"
+
+msgid "Many different ports"
+msgstr "许多不同的端口"
+
+msgid "From {address}, last at {time}. Programs that look for devices do this, and so do people who look for a way in."
+msgstr "来自 {address}，最近一次 {time}。查找设备的程序会这样做，想找入口的人也会这样做。"
+
+msgid "Enter your password to change what can reach this computer"
+msgstr "请输入密码，以更改哪些设备能连到这台电脑"
+
+msgid "Exact"
+msgstr "精确值"
+
+msgid "Decimal"
+msgstr "小数"
+
+msgid "Answers with fractions and roots"
+msgstr "用分数和根号表示答案"
+
+msgid "Answers as decimal numbers"
+msgstr "用小数表示答案"
+
+msgid "More digits"
+msgstr "更多位数"
+
+msgid "Copy as text"
+msgstr "复制为文本"
+
+msgid "Copy as LaTeX"
+msgstr "复制为 LaTeX"
+
+msgid "Copy with the steps"
+msgstr "连同步骤一起复制"
+
+msgid "Earlier questions"
+msgstr "以前的问题"
+
+msgid "Forget earlier questions"
+msgstr "清除以前的问题"
+
+msgid "Kept"
+msgstr "已保存"
+
+msgid "Kept values"
+msgstr "已保存的数值"
+
+msgid "With {values}"
+msgstr "其中 {values}"
+
+msgid "Put it in the question"
+msgstr "插入到问题中"
+
+msgid "Change it"
+msgstr "修改"
+
+msgid "Forget it"
+msgstr "删除"
+
+msgid "Forget everything kept"
+msgstr "删除所有已保存的内容"
+
+msgid "“{name}” already means something else. Choose another name."
+msgstr "“{name}”已有其他含义，请换一个名称。"
+
+msgid "These use each other in a circle: {names}"
+msgstr "它们互相循环引用：{names}"
+
+msgid "There's no room for more. Forget one first."
+msgstr "已经存满了，请先删除一个。"
+
+msgid "Did you mean {text}?"
+msgstr "你是不是想输入{text}？"
+
+msgid "Level, but neither highest nor lowest"
+msgstr "水平，但既不是最高点也不是最低点"
+
+msgid "Highest of all"
+msgstr "整体最高点"
+
+msgid "It has no highest point"
+msgstr "没有最高点"
+
+msgid "Lowest of all"
+msgstr "整体最低点"
+
+msgid "It has no lowest point"
+msgstr "没有最低点"
+
+msgid "Saddle"
+msgstr "鞍点"
+
+msgid "Upright to the curve"
+msgstr "曲线的法线"
+
+msgid "This can't be drawn"
+msgstr "这个画不出来"
+
+msgid "Write it like this: area between x² and x + 2"
+msgstr "请这样写：area between x² and x + 2"
+
+msgid "This is endless"
+msgstr "结果是无穷大"
+
+msgid "Say from where to where, for example: from 0 to 2"
+msgstr "请写明从哪里到哪里，例如：from 0 to 2"
+
+msgid "Worked out as"
+msgstr "计算方法"
+
+msgid "Average value"
+msgstr "函数的平均值"
+
+msgid "Write it like this: intersection of x² and x + 2"
+msgstr "请这样写：intersection of x² and x + 2"
+
+msgid "Between −20 and 20. There may be more."
+msgstr "在 −20 和 20 之间。可能还有更多。"
+
+msgid "Has a value for"
+msgstr "有定义的范围"
+
+msgid "every number"
+msgstr "所有实数"
+
+msgid "no number"
+msgstr "没有任何实数"
+
+msgid "Takes the values"
+msgstr "取值范围"
+
+msgid "No inverse function was found"
+msgstr "没有找到反函数"
+
+msgid "Repeats after"
+msgstr "重复周期"
+
+msgid "Slope there"
+msgstr "该处的斜率"
+
+msgid "Value there"
+msgstr "该处的值"
+
+msgid "This needs an equation with x and y, such as x² + y² = 25"
+msgstr "这需要含 x 和 y 的方程，例如 x² + y² = 25"
+
+msgid "Slope of the curve"
+msgstr "曲线的斜率"
+
+msgid "They don't enclose an area. Say from where to where, for example: from 0 to 2"
+msgstr "它们没有围成区域。请写明从哪里到哪里，例如：from 0 to 2"
+
+msgid "They meet at"
+msgstr "交点"
+
+msgid "Bends the other way at"
+msgstr "拐点"
+
+msgid "Level line"
+msgstr "水平渐近线"
+
+msgid "Slanted line"
+msgstr "斜渐近线"
+
+msgid "Far away, the curve comes ever closer to it"
+msgstr "在远处，曲线越来越接近它"
+
+msgid "Asymptotes"
+msgstr "渐近线"
+
+msgid "Range"
+msgstr "极差"
+
+msgid "Inverse function"
+msgstr "反函数"
+
+msgid "It turns back only a part of the curve"
+msgstr "只对曲线的一部分成立"
+
+msgid "This only works with the letters x and y"
+msgstr "这里只能用字母 x 和 y"
+
+msgid "The curve doesn't go through this point"
+msgstr "曲线不经过这个点"
+
+msgid "They never meet"
+msgstr "它们没有交点"
+
+msgid "Nowhere"
+msgstr "没有"
+
+msgid "Upright line"
+msgstr "垂直渐近线"
+
+msgid "Close to it, the curve goes up or down without end"
+msgstr "在它附近，曲线无限上升或下降"
+
+msgid "There are none"
+msgstr "没有"
+
+msgid "Parts below the axis count as area too"
+msgstr "轴下方的部分也计入面积"
+
+msgid "It never repeats"
+msgstr "不会重复"
+
+msgid "Curves"
+msgstr "曲线"
+
+msgid "Highest and lowest points"
+msgstr "最高点和最低点"
+
+msgid "Where it bends the other way"
+msgstr "弯曲方向改变的地方"
+
+msgid "Where two curves meet"
+msgstr "两条曲线的交点"
+
+msgid "Volume when it turns around the axis"
+msgstr "绕轴旋转所得的体积"
+
+msgid "Draw it"
+msgstr "画出来"
+
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "从更新服务器下载 5 秒，最多 150 MB。不会保留任何内容。"
+
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "此连接可能收费或有流量限制。仍要下载最多 150 MB 吗？"
+
+msgid "Show the digits"
+msgstr "显示数字"
+
+msgid "Hide the digits"
+msgstr "隐藏数字"
+
+msgid "Change PIN"
+msgstr "更改 PIN"
+
+msgid "You have a PIN. To change it, type a new one."
+msgstr "你已设置 PIN。要更改，请输入新的 PIN。"
+
+msgid "You don't have a PIN yet."
+msgstr "你还没有设置 PIN。"
+
+msgid "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password."
+msgstr "错误次数过多，你的 PIN 已停用。请输入新的 PIN，或使用密码登录。"
+
+msgid "Searching…"
+msgstr "正在搜索…"
+
+msgid "Type how it sounds, such as nihao. Space takes the first word, and a number takes another."
+msgstr "按读音输入，例如 nihao。空格键选择第一个词，数字键选择其他词。"
+
+msgid "Each key is a Zhuyin sign, as on a Taiwanese keyboard. Space ends a syllable without a tone key, the down arrow shows other characters, and Enter takes the text."
+msgstr "每个键对应一个注音符号，与台湾键盘相同。没有声调键时按空格键结束音节，向下箭头显示其他字，回车键确认文字。"
+
+msgid "Each letter is a part of the character. Space finishes it, and a number takes another one."
+msgstr "每个字母是字的一个部件。空格键完成输入，数字键选择其他字。"
+
+msgid "Type only the first and the last part of the character, then its number."
+msgstr "只输入字的第一个和最后一个部件，然后输入它的编号。"
+
+msgid "Type how it sounds in Cantonese, such as neihou. Space takes the first word, and a number takes another."
+msgstr "按粤语读音输入，例如 neihou。空格键选择第一个词，数字键选择其他词。"
+
+msgid "Type how it sounds, such as nihon. Space shows it in kanji, Space again goes to the next one, and Enter takes it."
+msgstr "按读音输入，例如 nihon。空格键显示汉字，再按空格键切换到下一个，回车键确认。"
+
+msgid "The keys are placed as on a Korean keyboard, and the letters join into syllables by themselves."
+msgstr "按键位置与韩语键盘相同，字母会自动组成音节。"
+
+msgid "Type the marks after the letters (Telex): aa gives â, dd gives đ, and s, f, r, x and j give the tones. So tieengs gives tiếng."
+msgstr "在字母之后输入符号（Telex）：aa 得到 â，dd 得到 đ，s、f、r、x 和 j 表示声调。例如 tieengs 得到 tiếng。"
+
+msgid "No language here has that name. Try its English name, or its own."
+msgstr "这里没有叫这个名称的语言。请试试它的英文名称或它自己的名称。"
+
+msgid "Try it here"
+msgstr "在这里试试"
+
+msgid "How to type"
+msgstr "如何输入"
+
+msgid "The letters and signs are where they are on keyboards made for this language, whatever is printed on yours."
+msgstr "字母和符号的位置与该语言的专用键盘相同，不管你的键盘上印着什么。"
+
+msgid "Press Windows+Space until {language} appears. The taskbar shows which language you're in."
+msgstr "按 Windows+空格键，直到出现{language}。任务栏会显示当前的语言。"
+
+msgid "Show the keyboard"
+msgstr "显示键盘"
+
+msgid "Close the window"
+msgstr "关闭窗口"
+
+msgid "Startup apps"
+msgstr "启动应用"
+
+msgid "Settings, under Autostart."
+msgstr "设置的“自动启动”中。"
+
+msgid "Default apps"
+msgstr "默认应用"
+
+msgid "Settings, under Default Applications."
+msgstr "设置的“默认应用程序”中。"
+
+msgid "Power options, sleep"
+msgstr "电源选项、睡眠"
+
+msgid "Settings, under Power Management."
+msgstr "设置的“电源管理”中。"
+
+msgid "Volume mixer"
+msgstr "音量合成器"
+
+msgid "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too."
+msgstr "设置的“声音”中。单击任务栏上的扬声器也能看到。"
+
+msgid "Printers and scanners"
+msgstr "打印机和扫描仪"
+
+msgid "Settings, under Printers. Scanner is an app of its own."
+msgstr "设置的“打印机”中。扫描仪是单独的应用。"
+
+msgid "Fonts"
+msgstr "字体"
+
+msgid "Settings, under Font Management."
+msgstr "设置的“字体管理”中。"
+
+msgid "BitLocker, device encryption"
+msgstr "BitLocker、设备加密"
+
+msgid "Encryption."
+msgstr "加密。"
+
+msgid "File History"
+msgstr "文件历史记录"
+
+msgid "Backup."
+msgstr "备份。"
+
+msgid "Network adapters, ipconfig"
+msgstr "网络适配器、ipconfig"
+
+msgid "Network. It shows your address, and tests the connection."
+msgstr "网络。它显示你的地址，并测试连接。"
+
+msgid "Remote Desktop Connection"
+msgstr "远程桌面连接"
+
+msgid "Remote Desktop."
+msgstr "远程桌面。"
+
+msgid "Registry Editor, msconfig"
+msgstr "注册表编辑器、msconfig"
+
+msgid "There's nothing like them here. Settings has what can be changed."
+msgstr "这里没有类似的工具。可以更改的内容都在设置中。"
+
+msgid "Nothing found. Try the Start menu's search: it finds apps, settings and files."
+msgstr "没有找到。请试试开始菜单的搜索：它能找到应用、设置和文件。"
+
+msgid "Search for a key or what it does"
+msgstr "搜索按键或它的作用"
+
+msgid "What was it called in Windows?"
+msgstr "它在 Windows 中叫什么？"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Quick"
+msgstr "快"
+
+msgid "Slow"
+msgstr "慢"
+
+msgid "Switch all off"
+msgstr "全部关闭"
+
+msgid "Back to the usual"
+msgstr "恢复默认"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Vatayana 为这台电脑选择的设置"
+
+msgid "The waves of the sea roll slowly."
+msgstr "海浪缓缓起伏。"
+
+msgid "Animations"
+msgstr "动画"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "窗口和菜单平滑地打开和关闭。"
+
+msgid "What's behind them shines through, blurred."
+msgstr "后面的内容会模糊地透出来。"
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "在这里它保持静止：这台电脑没有能绘制它的显卡。"
+
+msgid "It keeps still while animations are off."
+msgstr "动画关闭时它保持静止。"
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "它现在保持静止，因为电脑正在使用电池。"
+
+msgid "Room"
+msgstr "空间"
+
+msgid "All your changes have been sent."
+msgstr "你的所有更改都已发送。"
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "还有 1 个文件正在发送。请不要关闭电脑。"
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "还有 {count} 个文件正在发送。请不要关闭电脑。"
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "其中 {size} 也保存在这台电脑上，以便快速打开。"
+
+msgid "{used} of {all} is used."
+msgstr "已使用 {used}，共 {all}。"
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "你更改的 1 个文件还没有发送到 OneDrive。如果现在断开连接，这些更改将会丢失。仍要断开吗？"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "这台电脑上还没有保存任何内容。"
+
+msgid "Write both ends, for example: 0 ≤ x ≤ 2π"
+msgstr "请写出两端，例如：0 ≤ x ≤ 2π"
+
+msgid "There are too many"
+msgstr "太多了"
+
+msgid "There is one, but no simple formula for it"
+msgstr "存在，但没有简单的公式"
+
+msgid "Speed of light"
+msgstr "光速"
+
+msgid "Planck constant"
+msgstr "普朗克常数"
+
+msgid "Reduced Planck constant"
+msgstr "约化普朗克常数"
+
+msgid "Gravitational constant"
+msgstr "引力常数"
+
+msgid "Gravity on Earth"
+msgstr "重力加速度"
+
+msgid "Elementary charge"
+msgstr "元电荷"
+
+msgid "Boltzmann constant"
+msgstr "玻尔兹曼常数"
+
+msgid "Avogadro constant"
+msgstr "阿伏伽德罗常数"
+
+msgid "Gas constant"
+msgstr "气体常数"
+
+msgid "Faraday constant"
+msgstr "法拉第常数"
+
+msgid "Electric constant"
+msgstr "真空电容率"
+
+msgid "Magnetic constant"
+msgstr "真空磁导率"
+
+msgid "Coulomb constant"
+msgstr "库仑常数"
+
+msgid "Stefan-Boltzmann constant"
+msgstr "斯特藩-玻尔兹曼常数"
+
+msgid "Wien constant"
+msgstr "维恩常数"
+
+msgid "Rydberg constant"
+msgstr "里德伯常数"
+
+msgid "Fine-structure constant"
+msgstr "精细结构常数"
+
+msgid "Bohr radius"
+msgstr "玻尔半径"
+
+msgid "Bohr magneton"
+msgstr "玻尔磁子"
+
+msgid "Mass of an electron"
+msgstr "电子质量"
+
+msgid "Mass of a proton"
+msgstr "质子质量"
+
+msgid "Mass of a neutron"
+msgstr "中子质量"
+
+msgid "Atomic mass constant"
+msgstr "原子质量常数"
+
+msgid "Standard atmosphere"
+msgstr "标准大气压"
+
+msgid "Molar volume of a gas"
+msgstr "气体摩尔体积"
+
+msgid "Mass of the Earth"
+msgstr "地球质量"
+
+msgid "Radius of the Earth"
+msgstr "地球半径"
+
+msgid "Mass of the Sun"
+msgstr "太阳质量"
+
+msgid "Radius of the Sun"
+msgstr "太阳半径"
+
+msgid "Mass of the Moon"
+msgstr "月球质量"
+
+msgid "Radius of the Moon"
+msgstr "月球半径"
+
+msgid "Distance to the Sun"
+msgstr "到太阳的距离"
+
+msgid "Distance to the Moon"
+msgstr "到月球的距离"
+
+msgid "Light output of the Sun"
+msgstr "太阳光度"
+
+msgid "These units don't fit together"
+msgstr "这些单位不相配"
+
+msgid "In other units"
+msgstr "换成其他单位"
+
+msgid "Always the same added"
+msgstr "每次加上相同的数"
+
+msgid "Always multiplied by the same"
+msgstr "每次乘以相同的数"
+
+msgid "Prime numbers"
+msgstr "质数"
+
+msgid "Factorials"
+msgstr "阶乘"
+
+msgid "Powers of n"
+msgstr "n 的幂"
+
+msgid "Each from the ones before it"
+msgstr "每一项由前面的项得出"
+
+msgid "Write one equation for each letter with a ′"
+msgstr "请为每个带 ′ 的字母写一个方程"
+
+msgid "Up to the fourth derivative"
+msgstr "最多到四阶导数"
+
+msgid "No formula was found. Say where it starts, for example: y(0) = 1"
+msgstr "没有找到公式。请说明起点，例如：y(0) = 1"
+
+msgid "Followed step by step"
+msgstr "逐步计算"
+
+msgid "There's no formula for it, or none was found"
+msgstr "没有公式，或没有找到"
+
+msgid "Say where it starts, for example: a(0) = 1"
+msgstr "请说明起点，例如：a(0) = 1"
+
+msgid "First terms"
+msgstr "前几项"
+
+msgid "Without the ones before"
+msgstr "通项"
+
+msgid "Write three or more numbers with commas between them"
+msgstr "请写出三个或更多数字，用逗号隔开"
+
+msgid "No rule was found that fits all of them"
+msgstr "没有找到适合所有数字的规律"
+
+msgid "Next ones"
+msgstr "接下来的"
+
+msgid "The simplest rule that fits. Others are possible."
+msgstr "最简单的规律。也可能有其他规律。"
+
+msgid "Kind"
+msgstr "类型"
+
+msgid "Write it with n, for example: 1/n²"
+msgstr "请用 n 来写，例如：1/n²"
+
+msgid "Does it have a sum?"
+msgstr "和是否存在？"
+
+msgid "Its terms don't come closer and closer to zero"
+msgstr "各项不趋近于零"
+
+msgid "Rule"
+msgstr "规律"
+
+msgid "The first one is n = 1"
+msgstr "第一项为 n = 1"
+
+msgid "The one you asked for"
+msgstr "所求的项"
+
+msgid "Radius of convergence"
+msgstr "收敛半径"
+
+msgid "Letters without a value stand for positive numbers"
+msgstr "没有值的字母代表正数"
+
+msgid "It grows without end near"
+msgstr "在此附近无限增大："
+
+msgid "It can't be followed further than"
+msgstr "无法继续计算到此之后："
+
+msgid "Sum of the first n"
+msgstr "前 n 项的和"
+
+msgid "Sum of all of them"
+msgstr "所有项的和"
+
+msgid "With 95% certainty"
+msgstr "有 95% 的把握"
+
+msgid "Significant at 5%?"
+msgstr "在 5% 水平上显著吗？"
+
+msgid "This doesn't prove that there's no difference"
+msgstr "这并不能证明没有差别"
+
+msgid "Write it like this: mean = 52, μ = 50, σ = 5, n = 30"
+msgstr "请这样写：mean = 52, μ = 50, σ = 5, n = 30"
+
+msgid "z value"
+msgstr "z 值"
+
+msgid "Write it like this: mean = 52, μ = 50, s = 5, n = 30"
+msgstr "请这样写：mean = 52, μ = 50, s = 5, n = 30"
+
+msgid "Both lists need the same number of values"
+msgstr "两个列表的数值个数必须相同"
+
+msgid "Average difference"
+msgstr "平均差"
+
+msgid "F value"
+msgstr "F 值"
+
+msgid "How much the groups explain"
+msgstr "各组能解释多少"
+
+msgid "χ² value"
+msgstr "χ² 值"
+
+msgid "Expected"
+msgstr "期望值"
+
+msgid "Write it like this: 55 of 100, 50%"
+msgstr "请这样写：55 of 100, 50%"
+
+msgid "Share"
+msgstr "比例"
+
+msgid "The true share is between"
+msgstr "真实比例介于"
+
+msgid "Some expected numbers are below 5, so this is only a rough answer"
+msgstr "有些期望值小于 5，因此这只是粗略的结果"
+
+msgid "Way around"
+msgstr "周长"
+
+msgid "Surface"
+msgstr "表面积"
+
+msgid "Surface without top and bottom"
+msgstr "侧面积"
+
+msgid "Slanted side"
+msgstr "母线"
+
+msgid "Longest line inside"
+msgstr "体对角线"
+
+msgid "Diagonal"
+msgstr "对角线"
+
+msgid "Side"
+msgstr "边"
+
+msgid "Write points like this: (1, 2) and (4, 6)"
+msgstr "请这样写点：(1, 2) 和 (4, 6)"
+
+msgid "Distance"
+msgstr "距离"
+
+msgid "Middle"
+msgstr "中点"
+
+msgid "This only works with a straight line or a plane"
+msgstr "这只适用于直线或平面"
+
+msgid "Nearest point"
+msgstr "最近的点"
+
+msgid "These two points are the same"
+msgstr "这两个点相同"
+
+msgid "t can be any number"
+msgstr "t 可以是任何数"
+
+msgid "Write points with three numbers, such as (1, 2, 3)"
+msgstr "请写出有三个数的点，例如 (1, 2, 3)"
+
+msgid "These points are all on one line"
+msgstr "这些点都在一条直线上"
+
+msgid "Plane"
+msgstr "平面"
+
+msgid "Circle"
+msgstr "圆"
+
+msgid "Centre"
+msgstr "圆心"
+
+msgid "Radius"
+msgstr "半径"
+
+msgid "A triangle needs three values, and one of them a side"
+msgstr "三角形需要三个值，其中至少一条边"
+
+msgid "There's no such triangle"
+msgstr "不存在这样的三角形"
+
+msgid "This shape needs one more value: {letter}"
+msgstr "这个图形还需要一个值：{letter}"
+
+msgid "It goes straight up"
+msgstr "它是竖直的"
+
+msgid "Write it like this: triangle a = 3, b = 4, C = 60°"
+msgstr "请这样写：三角形 a = 3, b = 4, C = 60°"
+
+msgid "Triangle"
+msgstr "三角形"
+
+msgid "Two triangles fit"
+msgstr "有两个符合的三角形"
+
+msgid "It has a right angle"
+msgstr "它有一个直角"
+
+msgid "Molar mass"
+msgstr "摩尔质量"
+
+msgid "This can't be balanced"
+msgstr "无法配平"
+
+msgid "There's more than one way to balance this"
+msgstr "有不止一种配平方法"
+
+msgid "Balanced"
+msgstr "配平后"
+
+msgid "pH"
+msgstr "pH"
+
+msgid "In water at 25 °C"
+msgstr "在 25 °C 的水中"
+
+msgid "Element"
+msgstr "元素"
+
+msgid "Atomic number"
+msgstr "原子序数"
+
+msgid "Acid (H⁺)"
+msgstr "酸 (H⁺)"
+
+msgid "Base (OH⁻)"
+msgstr "碱 (OH⁻)"
+
+msgid "Share by mass"
+msgstr "质量分数"
+
+msgid "Mass"
+msgstr "质量"
+
+msgid "There's no such date"
+msgstr "没有这个日期"
+
+msgid "Monthly payment"
+msgstr "每月还款"
+
+msgid "Paid altogether"
+msgstr "总还款"
+
+msgid "Interest"
+msgstr "利息"
+
+msgid "Payments"
+msgstr "期数"
+
+msgid "Afterwards"
+msgstr "之后"
+
+msgid "Paid in"
+msgstr "存入"
+
+msgid "Worth today"
+msgstr "现值"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Is it a leap year?"
+msgstr "是闰年吗？"
+
+msgid "Calendar week"
+msgstr "第几周"
+
+msgid "Age"
+msgstr "年龄"
+
+msgid "Write the month as a word, such as 3 April 2025, so that it's clear"
+msgstr "请把月份写清楚，例如 2025年4月3日"
+
+msgid "Doubles after"
+msgstr "翻倍所需时间"
+
+msgid "Interest in one year"
+msgstr "年利率"
+
+msgid "One a year, and the first one now"
+msgstr "每年一笔，第一笔在现在"
+
+msgid "The same in years and months"
+msgstr "换成年和月"
+
+msgid "Each from the one before"
+msgstr "每一项由前一项得出"
+
+msgid "How does it go on?"
+msgstr "接下来是什么？"
+
+msgid "Compare the same people twice"
+msgstr "同一组人前后比较"
+
+msgid "Compare with a known average (z-test)"
+msgstr "与已知平均值比较（z 检验）"
+
+msgid "Compare several groups (ANOVA)"
+msgstr "比较多个组（方差分析）"
+
+msgid "Do rows and columns depend on each other?"
+msgstr "行与列是否相关？"
+
+msgid "Compare a share"
+msgstr "比较比例"
+
+msgid "Sets"
+msgstr "集合"
+
+msgid "In another unit"
+msgstr "换算单位"
+
+msgid "Equation with units"
+msgstr "带单位的方程"
+
+msgid "Distance between two points"
+msgstr "两点间的距离"
+
+msgid "Line through two points"
+msgstr "过两点的直线"
+
+msgid "Area between points"
+msgstr "多边形面积"
+
+msgid "Cylinder"
+msgstr "圆柱"
+
+msgid "Cone"
+msgstr "圆锥"
+
+msgid "Sphere"
+msgstr "球"
+
+msgid "Balance a chemical equation"
+msgstr "配平化学方程式"
+
+msgid "From grams to moles"
+msgstr "克换算成摩尔"
+
+msgid "Loan"
+msgstr "贷款"
+
+msgid "Savings"
+msgstr "存款"
+
+msgid "Which day?"
+msgstr "星期几"
+
+msgid "C₁ can be any number"
+msgstr "C₁ 可以是任何数"
+
+msgid "C₁, C₂ and so on can be any number"
+msgstr "C₁、C₂ 等可以是任何数"
+
+msgid "Angle at each corner"
+msgstr "每个内角"
+
+msgid "Decimal number"
+msgstr "十进制数"
+
+msgid "Binary number"
+msgstr "二进制数"
+
+msgid "Hexadecimal number"
+msgstr "十六进制数"
+
+msgid "Octal number"
+msgstr "八进制数"
+
+msgid "Firefox"
+msgstr "Firefox"

@@ -37,6 +37,11 @@ echo "-- Adding software"
 # shellcheck disable=SC2046
 apt install -qq --no-install-recommends $(sed 's/#.*//' /usr/share/vatayana/packages)
 
+# What "Office on this computer" needs, so it has less to wait for. Docker stays off until someone sets that up:
+# install-winapps-tools switches it on, and also installs all this where it's missing.
+apt install -qq --no-install-recommends docker.io docker-compose-v2 freerdp3-x11 git netcat-openbsd libnotify-bin
+systemctl disable -q docker.service docker.socket containerd.service
+
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
 for package in $old_kernels; do
@@ -77,6 +82,8 @@ systemctl disable -q cups-browsed.service && systemctl mask -q cups-browsed.serv
 # These only cost time at each start: a second copy of the system's diary, settings for sensors that nobody made,
 # and tidying up after disk checks that this system doesn't do.
 systemctl disable -q rsyslog.service lm-sensors.service e2scrub_reap.service && mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/quicker-start
+# rsyslog made this file. The installer copies it as its very last step, and without it says that the installation failed.
+install -m 640 -o syslog -g adm /dev/null /var/log/syslog
 
 echo "-- Keeping it running and up to date"
 # Never close the desktop itself, only the app that's using the memory. memory-full then tells its owner.
@@ -109,8 +116,18 @@ echo "-- The installer's software page"
 page=/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodule_pkgselect.so
 modules=/etc/calamares/modules/pkgselect_context.conf
 perl -0pi -e 's/Web browser, utilities, office software, games, and media players/Web browser, utilities, office software and media players\0\0\0\0\0\0\0\0/; s/Only the desktop environment/Without music and video apps/' "$page"
+# The tick box for a tool to run virtual machines (it's in the App Store) becomes the one for Windows and Office. Without
+# the tick, Word and the others don't show anywhere: a step before takes them away, and the tick brings them back. It has to be
+# this way round, because the installer forgets a box that isn't ticked. With it, Welcome offers to set Windows up after the first sign-in.
+perl -0pi -e 'sub same { my ($new, $old) = @_; $new . "\0" x (length($old) - length($new)) }
+    s/(Virtual Machine Manager)/same("Windows and Office", $1)/e;
+    s/(Desktop user interface for managing virtual machines through libvirt)/same("Word, Excel, Outlook and more. Needs your own Windows and Office", $1)/e' "$page"
+perl -0pi -e 's/("packages\.virtmanagerButton":\n).*?(?=^"|\z)/$1    true: "\/usr\/libexec\/vatayana\/office-apps ticked"\n/ms' "$modules"
+before=/etc/calamares/modules/shellprocess_add386arch.conf
+echo '    - command: "/usr/libexec/vatayana/office-apps not-ticked"' >> "$before"
 sed -i 's/--purge remove kmahjongg .*"$/--purge remove elisa haruna"/; /apt-get -y autoremove/d; s/--force-confnew/--force-confold/' "$modules"
-if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa haruna"' "$modules" || grep -q 'confnew' "$modules"; then
+if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa haruna"' "$modules" || grep -q 'confnew' "$modules" ||
+    ! grep -q 'Windows and Office' "$page" || ! grep -q 'office-apps ticked' "$modules" || ! sed -n '/^script:$/,$p' "$before" | grep -q 'office-apps not-ticked' || grep -q 'virt-manager' "$modules"; then
     echo "The installer's software page has changed: look at it again." >&2; exit 1
 fi
 
@@ -123,6 +140,23 @@ sed -i 's/^allowWeakPasswordsDefault: false$/allowWeakPasswordsDefault: true/; /
 echo "-- Plain names for the everyday apps"
 /usr/libexec/vatayana/plain-names install
 
+# Two readers with known holes that Ubuntu doesn't mend for everybody. The picture kind EXR is for film studios, but any file
+# called .jpg reaches its reader, and Files makes a preview without a click. The other is for faxes. "Diverted" stays so after updates.
+mkdir -p /usr/lib/vatayana-off                      # not beside the others: Qt loads them there under any name
+for part in qt6/plugins/imageformats/kimg_exr.so qt6/plugins/kf6/thumbcreator/exrthumbnail.so qt6/plugins/okular_generators/okularGenerator_fax.so; do
+    [ -e "/usr/lib/x86_64-linux-gnu/$part" ]            # moved? Then this must be looked at again
+    dpkg-divert --quiet --local --rename --divert "/usr/lib/vatayana-off/${part##*/}" --add "/usr/lib/x86_64-linux-gnu/$part"
+done
+dpkg-divert --quiet --local --rename --divert /usr/lib/vatayana-off/okularApplication_fax.desktop --add /usr/share/applications/okularApplication_fax.desktop
+# Text Editor is built on Kate, so that has to stay. Its Projects run programs that a hidden folder beside a file asks for,
+# and one double-click on a prepared shortcut is enough. Kate from the App Store has them.
+projects=qt6/plugins/kf6/ktexteditor/kateprojectplugin.so
+[ -e "/usr/lib/x86_64-linux-gnu/$projects" ]
+dpkg-divert --quiet --local --rename --divert /usr/lib/vatayana-off/kateprojectplugin.so --add "/usr/lib/x86_64-linux-gnu/$projects"
+# Word and the others: the installer takes them away again if nobody ticks Windows and Office.
+/usr/libexec/vatayana/office-apps ticked
+mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/office-apps
+
 echo "-- Sparing new accounts KDE's converters for old settings"
 # They're about 20 programs, all run at the first sign-in, and a new account has nothing old to convert. Whatever KDE
 # adds later still runs. The ones for GTK do stay: they also write the first settings for GTK apps.
@@ -133,11 +167,12 @@ for file in /usr/share/kconf_update/*.upd; do
     fi
 done > /etc/skel/.config/kconf_updaterc
 
-# Firefox comes with a picture of its own. This entry is found first and uses Vatayana's; it hides itself if Firefox is removed.
-firefox=/var/lib/snapd/desktop/applications/firefox_firefox.desktop
-if [ -e "$firefox" ]; then
-    sed 's|^Icon=.*default256.png$|Icon=firefox|; s|^Type=Application$|&\nTryExec=/snap/bin/firefox|' "$firefox" > /usr/share/applications/firefox_firefox.desktop
-fi
+# Firefox and Thunderbird come with pictures of their own. These entries are found first and use Vatayana's; they hide
+# themselves if the program is removed.
+for app in firefox thunderbird; do
+    entry=/var/lib/snapd/desktop/applications/${app}_$app.desktop
+    [ ! -e "$entry" ] || sed "s|^Icon=/snap/.*|Icon=$app|; s|^Type=Application\$|&\nTryExec=/snap/bin/$app|" "$entry" > "/usr/share/applications/${app}_$app.desktop"
+done
 
 echo "-- Setting the start-up screen"
 theme=/usr/share/plymouth/themes/vatayana

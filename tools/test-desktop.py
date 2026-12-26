@@ -50,8 +50,8 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
         for connected, steps in ((False, set()), (True, {"languages"})):
             table["online"], done["FirstSteps"] = (lambda answer=connected: answer), steps
             window.tick_steps()
-            assert window.ticked == steps | ({"online"} if connected else set()) and window.steps.count() == 4
-            ticks = sum(label.text().startswith("✓") for i in range(4) for label in window.steps.itemAt(i).widget().findChildren(QLabel))
+            assert window.ticked == steps | ({"online"} if connected else set()) and window.steps.count() == 4 + table["can_run_windows"]()
+            ticks = sum(label.text().startswith("✓") for i in range(window.steps.count()) for label in window.steps.itemAt(i).widget().findChildren(QLabel))
             assert ticks == len(window.ticked)
     if suffix == "manual":
         assert window.contents.count() > 5

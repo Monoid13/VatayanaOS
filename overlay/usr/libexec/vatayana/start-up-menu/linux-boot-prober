@@ -1,0 +1,15 @@
+#!/bin/sh
+# Stands in for linux-boot-prober while the start-up menu is made (see /etc/default/grub.d/50-vatayana.cfg). That one copies how
+# another Linux starts, word for word, from any drive that's plugged in, and the words end up in our own menu. With a ";" or
+# a "}" among them, a USB stick could add commands that run at each start. Here they're left out, and the rest stays.
+# Each line: partition:start-up partition:title:kernel:first files:options
+/usr/bin/linux-boot-prober "$@" | LC_ALL=C awk '
+    BEGIN { odd = "[^A-Za-z0-9 _.,:=/@+%~$-]" }
+    {
+        n = split($0, part, ":")
+        if (n < 5 || part[1] part[2] part[4] part[5] ~ odd) next
+        start = part[1] ":" part[2] ":" part[3] ":" part[4] ":" part[5] ":"
+        n = split(substr($0, length(start) + 1), word, " ")
+        for (i = 1; i <= n; i++) if (word[i] !~ odd) start = start (i > 1 ? " " : "") word[i]
+        print start
+    }'
