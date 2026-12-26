@@ -1,0 +1,3 @@
+# Searching in the Start menu finds what's here. It doesn't recommend apps to install.
+[Plugins]
+krunner_appstreamEnabled=false
