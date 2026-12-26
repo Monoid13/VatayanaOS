@@ -6942,3 +6942,6 @@ msgstr "Les applis fournies avec ce système. Elles se mettent à jour toutes se
 
 msgid "The ones that came with Vatayana, such as Music and Videos, and those from the App Store are updated every day."
 msgstr "Celles fournies avec Vatayana, comme Musique et Vidéos, et celles de la boutique d'applications sont mises à jour chaque jour."
+
+msgid "Type a name above, then press Enter. The Snap store has no list of all its apps."
+msgstr "Tapez un nom ci-dessus, puis appuyez sur Entrée. La boutique Snap n'a pas de liste de toutes ses applis."

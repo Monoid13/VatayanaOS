@@ -931,9 +931,12 @@ class AppStore(unittest.TestCase):
 
     def test_each_store(self):
         self.assertEqual(self.open(), "first page")
+        for already in (None, "--backends snap-backend", "--backends flatpak-backend"):
+            self.assertEqual(self.open("snap", already=already), "first page snap")         # Discover can't list its apps
         for which, opens in (("flathub", self.FLATHUB), ("snap", self.SNAP), ("both", self.BOTH)):
-            self.assertEqual(self.open(which), opens + self.LIST)
-            self.assertEqual(self.open(which, ""), opens + self.LIST)
+            if which != "snap":
+                self.assertEqual(self.open(which), opens + self.LIST)
+                self.assertEqual(self.open(which, ""), opens + self.LIST)
             self.assertEqual(self.open(which, "my  words"), opens + " --search my  words")
 
     def test_the_rest(self):
@@ -960,17 +963,17 @@ class AppStore(unittest.TestCase):
     def test_switching_asks_first(self):
         """Closing it could stop something it's installing."""
         flathub, snap, everything = (x.removeprefix("store ") for x in (self.FLATHUB, self.SNAP, self.ALL))
-        for args, already, opens in ((["snap"], flathub, self.SNAP + self.LIST), (["flathub", "x"], snap, self.FLATHUB + " --search x"),
+        for args, already, opens in ((["snap", "y"], flathub, self.SNAP + " --search y"), (["flathub", "x"], snap, self.FLATHUB + " --search x"),
                                      (["both"], snap, self.BOTH + self.LIST), (["installed"], flathub, self.BOTH + " --mode installed"),
                                      (["built-in"], flathub, self.ALL + " --mode installed"), (["/a b/x.deb"], flathub, self.ALL + " /a b/x.deb"),
                                      (["app", "org.x.Y"], snap, self.FLATHUB + " --application appstream://org.x.Y"),
                                      # Ubuntu's packages, or started by something else: they'd show their updates
-                                     (["snap"], everything, self.SNAP + self.LIST), (["installed"], everything, self.BOTH + " --mode installed"),
+                                     (["snap", "y"], everything, self.SNAP + " --search y"), (["installed"], everything, self.BOTH + " --mode installed"),
                                      (["flathub"], "", self.FLATHUB + self.LIST), (["both"], "--mode update", self.BOTH + self.LIST)):
             self.assertEqual(self.open(*args, already=already), f"asks\nclosed\n{opens}")
             for no in (1, 2):
                 self.assertEqual(self.open(*args, already=already, answer=no), "asks")
-        self.assertEqual(self.open("snap", already=flathub, stays=True), "asks\nclosed")          # it didn't close: leave it
+        self.assertEqual(self.open("snap", "y", already=flathub, stays=True), "asks\nclosed")          # it didn't close: leave it
 
 
 @unittest.skipIf(os.geteuid(), "needs the administrator")

@@ -6942,3 +6942,6 @@ msgstr "随本系统自带的应用。它们会自动更新。"
 
 msgid "The ones that came with Vatayana, such as Music and Videos, and those from the App Store are updated every day."
 msgstr "Vatayana 自带的应用（例如音乐和视频）以及来自应用商店的应用每天都会更新。"
+
+msgid "Type a name above, then press Enter. The Snap store has no list of all its apps."
+msgstr "请在上方输入名称，然后按 Enter 键。Snap 商店没有全部应用的列表。"

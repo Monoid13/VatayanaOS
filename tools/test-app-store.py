@@ -64,10 +64,10 @@ class Page(unittest.TestCase):
 
     def test_choosing_a_store(self):
         window = self.window()
-        self.assertEqual(list(self.buttons(window)), ["Open: Flatpak store", "Open: Snap store", "Open: Installed apps", "Open: Remove a built-in app"])
+        self.assertEqual(list(self.buttons(window)), ["Open: Flatpak store", "Search: Snap store", "Open: Installed apps", "Open: Remove a built-in app"])
         for button in self.buttons(window).values():
             button.click()
-        self.assertEqual(self.started, [(it.APP_STORE, "flathub"), (it.APP_STORE, "snap"), (it.APP_STORE, "installed"), (it.APP_STORE, "built-in")])
+        self.assertEqual(self.started, [(it.APP_STORE, "flathub"), (it.APP_STORE, "installed"), (it.APP_STORE, "built-in")])
 
     def test_searching(self):
         window = self.window()
@@ -77,14 +77,32 @@ class Page(unittest.TestCase):
         window.search.returnPressed.emit()
         self.assertEqual(self.started, [(it.APP_STORE, "snap", "photo editor"), (it.APP_STORE, "flathub", "photo editor")])
         window.search.setText(" ")
-        self.assertIn("Open: Snap store", self.buttons(window))
+        self.assertIn("Open: Flatpak store", self.buttons(window))
+
+    def test_snap_can_only_be_searched(self):
+        window = self.window()
+        self.assertFalse(window.how.isVisible())
+        self.buttons(window)["Search: Snap store"].click()
+        self.assertTrue(window.how.isVisible())
+        window.search.returnPressed.emit()              # still nothing typed
+        self.assertEqual(self.started, [])
+        window.search.setText("x")
+        self.assertFalse(window.how.isVisible())
+        window.search.returnPressed.emit()
+        self.assertEqual(self.started, [(it.APP_STORE, "snap", "x")])
+        window = it.Store("snap")                       # from the right-click menu
+        self.addCleanup(window.close)
+        window.show()
+        self.assertTrue(window.how.isVisible())
 
     def test_what_enter_opens(self):
         for chosen, opens, first in ((None, "flathub", "Open: Flatpak store"), ("flathub", "flathub", "Open: Flatpak store"), ("snap", "snap", "Open: Flatpak store"),
                                      ("both", "both", "Open: Both stores together"), ("something else", "flathub", "Open: Flatpak store")):
             window = self.window(chosen)
+            window.search.setText("x")
             window.search.returnPressed.emit()
-            self.assertEqual(self.started.pop(), (it.APP_STORE, opens), chosen)
+            self.assertEqual(self.started.pop(), (it.APP_STORE, opens, "x"), chosen)
+            window.search.clear()
             self.assertEqual(list(self.buttons(window))[0], first)
             self.assertEqual(len(window.buttons), 3 if chosen == "both" else 2)
 

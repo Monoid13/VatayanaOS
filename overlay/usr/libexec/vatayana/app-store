@@ -2,7 +2,7 @@
 # Opens the App Store. It chooses where it looks for apps when it starts, and only opens once.
 #
 #   app-store                       its first page, to choose a store: vatayana-app-store
-#   app-store flathub|snap|both [words]     that store: all its apps from A to Z, or what the words find
+#   app-store flathub|snap|both [words]     that store: the list of all its apps, or what the words find
 #   app-store app <name>            the page of one app, by its name on Flathub
 #   app-store installed             the apps that came from these stores
 #   app-store built-in              the ones that came with the system too, to remove one
@@ -14,6 +14,7 @@ set -eu
 t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }        # in the person's own language
 
 [ $# -gt 0 ] || exec vatayana-app-store
+if [ "$1" = snap ] && [ -z "${2:-}" ]; then exec vatayana-app-store snap; fi       # Discover can only search there, and not list its apps
 asked=$1
 case $asked in
     flathub|app|flatpak+https:*|*.flatpakref) from=flatpak-backend ;;
