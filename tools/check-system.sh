@@ -123,7 +123,9 @@ has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
 grep -q vatayana-word "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml"; check "Word is pinned to the Start menu" $?
 grep -aq 'Windows and Office' "$ROOT/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodule_pkgselect.so" &&
-    grep -A 2 '^"packages.virtmanagerButton":$' "$ROOT/etc/calamares/modules/pkgselect_context.conf" | grep -q 'office-apps not-ticked' &&
+    grep -A 1 '^"packages.virtmanagerButton":$' "$ROOT/etc/calamares/modules/pkgselect_context.conf" | grep -q 'true: "/usr/libexec/vatayana/office-apps ticked"' &&
+    grep -q 'office-apps not-ticked' "$ROOT/etc/calamares/modules/shellprocess_add386arch.conf" &&
+    sed -n '/shellprocess@add386arch/,/contextualprocess@pkgselect_action/p' "$ROOT/etc/calamares/settings.conf" | grep -q pkgselect_action &&
     [ -x "$ROOT/usr/libexec/vatayana/office-apps" ]; check "the installer asks about Windows and Office" $?
 has "the Welcome app is there" usr/bin/vatayana-welcome
 [ -x "$ROOT/usr/bin/vatayana-calculator" ] && [ -e "$ROOT/usr/share/vatayana/vatayana_calculator.py" ] && grep -q '^X-KDE-Shortcuts=Calculator$' "$ROOT/usr/share/applications/vatayana-calculator.desktop"; check "the calculator is there, also for the calculator key" $?

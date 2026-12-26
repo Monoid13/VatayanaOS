@@ -117,14 +117,17 @@ page=/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodu
 modules=/etc/calamares/modules/pkgselect_context.conf
 perl -0pi -e 's/Web browser, utilities, office software, games, and media players/Web browser, utilities, office software and media players\0\0\0\0\0\0\0\0/; s/Only the desktop environment/Without music and video apps/' "$page"
 # The tick box for a tool to run virtual machines (it's in the App Store) becomes the one for Windows and Office. Without
-# the tick, Word and the others don't show anywhere. With it, Welcome offers to set Windows up after the first sign-in.
+# the tick, Word and the others don't show anywhere: a step before takes them away, and the tick brings them back. It has to be
+# this way round, because the installer forgets a box that isn't ticked. With it, Welcome offers to set Windows up after the first sign-in.
 perl -0pi -e 'sub same { my ($new, $old) = @_; $new . "\0" x (length($old) - length($new)) }
     s/(Virtual Machine Manager)/same("Windows and Office", $1)/e;
     s/(Desktop user interface for managing virtual machines through libvirt)/same("Word, Excel, Outlook and more. Needs your own Windows and Office", $1)/e' "$page"
-perl -0pi -e 's/("packages\.virtmanagerButton":\n).*?(?=^"|\z)/$1    true: "-true"\n    "*": "\/usr\/libexec\/vatayana\/office-apps not-ticked"\n/ms' "$modules"
+perl -0pi -e 's/("packages\.virtmanagerButton":\n).*?(?=^"|\z)/$1    true: "\/usr\/libexec\/vatayana\/office-apps ticked"\n/ms' "$modules"
+before=/etc/calamares/modules/shellprocess_add386arch.conf
+echo '    - command: "/usr/libexec/vatayana/office-apps not-ticked"' >> "$before"
 sed -i 's/--purge remove kmahjongg .*"$/--purge remove elisa haruna"/; /apt-get -y autoremove/d; s/--force-confnew/--force-confold/' "$modules"
 if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa haruna"' "$modules" || grep -q 'confnew' "$modules" ||
-    ! grep -q 'Windows and Office' "$page" || ! grep -q 'office-apps not-ticked' "$modules" || grep -q 'virt-manager' "$modules"; then
+    ! grep -q 'Windows and Office' "$page" || ! grep -q 'office-apps ticked' "$modules" || ! sed -n '/^script:$/,$p' "$before" | grep -q 'office-apps not-ticked' || grep -q 'virt-manager' "$modules"; then
     echo "The installer's software page has changed: look at it again." >&2; exit 1
 fi
 

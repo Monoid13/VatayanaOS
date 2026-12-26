@@ -219,6 +219,14 @@ class InTheStartMenu(unittest.TestCase):
         self.assertEqual((self.office(), self.seen()), ("off", []))
         self.assertFalse(self.own.exists())
 
+    def test_with_the_tick(self):
+        self.office("not-ticked")               # the installer always does this first
+        (self.everyone / "vatayana-word.desktop").write_text("[Desktop Entry]\nName=Mine\nExec=vatayana-office word\n")
+        self.office("ticked")
+        self.assertEqual((self.office(), self.seen()), ("on", list(self.APPS)))
+        self.assertEqual([file.name for file in self.everyone.iterdir()], ["vatayana-word.desktop"])
+        self.assertFalse(self.own.exists())
+
     def test_changing_ones_mind(self):
         for ticked in (True, False):
             if not ticked:

@@ -3,8 +3,9 @@
 #
 #   office-apps             says "on" or "off", for whoever asks
 #   office-apps on|off      changes it for whoever asks
-#   office-apps not-ticked  takes them away for everyone: the installer does this, as the administrator. Each person can still
-#                           switch them on.
+#   office-apps not-ticked  takes them away for everyone: the installer always does this, as the administrator. Each person can
+#                           still switch them on.
+#   office-apps ticked      brings them back for everyone: what the installer does next if the box is ticked.
 #
 # KDE looks for an app's file in a person's own folder first, then in /usr/local, then in /usr. The first one it finds counts,
 # also when all it says is "Hidden". So an update can replace the files in /usr, and the choice stays.
@@ -54,7 +55,13 @@ case ${1:-} in
         mkdir -p "$all"
         for app in $apps; do hide "$all/vatayana-$app.desktop" "$app"; done
         exit ;;
-    *) echo "Usage: $0 [on|off|not-ticked]" >&2; exit 2 ;;
+    ticked)
+        for app in $apps; do
+            file=$all/vatayana-$app.desktop
+            if [ -f "$file" ] && hidden "$file" && ! mine "$file"; then rm "$file"; fi
+        done
+        exit ;;
+    *) echo "Usage: $0 [on|off|not-ticked|ticked]" >&2; exit 2 ;;
 esac
 # So that it shows at once.
 if command -v kbuildsycoca6 >/dev/null; then kbuildsycoca6 >/dev/null 2>&1 || true; fi
