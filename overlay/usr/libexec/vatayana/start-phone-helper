@@ -3,6 +3,6 @@
 # right-click on a file in Files, for one. It takes 47 MB and listens to the network.
 # The reasons to start it by itself are the same as in app-org.kde.kdeconnect.daemon@autostart.service.d. Phone Connect and
 # Text Messages always get it, because a phone is linked there.
-if [ -e /var/lib/vatayana/phone-let-in ] || [ -s "${XDG_CONFIG_HOME:-$HOME/.config}/kdeconnect/trusted_devices" ] ||
+if [ -e /var/lib/vatayana/phones-at-home ] || [ -s "${XDG_CONFIG_HOME:-$HOME/.config}/kdeconnect/trusted_devices" ] ||
     pgrep -U "$(id -u)" '^kdeconnect-' > /dev/null; then exec /usr/bin/kdeconnectd; fi
 exit 1

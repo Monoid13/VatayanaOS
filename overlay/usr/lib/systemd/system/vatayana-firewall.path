@@ -1,0 +1,11 @@
+[Unit]
+Description=Notice when the firewall is changed in KDE's window or with ufw
+
+[Path]
+PathChanged=/etc/ufw/ufw.conf
+PathChanged=/etc/ufw/user.rules
+PathChanged=/etc/ufw/user6.rules
+PathChanged=/etc/default/ufw
+
+[Install]
+WantedBy=multi-user.target

@@ -188,7 +188,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 ### Andere Computer bei Ihnen zu Hause
 
 - Die Firewall lässt zu, dass Drucker im selben Netzwerk gefunden werden.
-- Windows-Computer erscheinen in „Dateien“ nicht unter **Netzwerk**: Die Firewall hält sie draußen, zu Hause genauso wie in öffentlichem WLAN. Um einen freigegebenen Ordner zu öffnen, drücken Sie in **Dateien** Strg+L und tippen Sie `smb://` und die Adresse des anderen Computers, etwa `smb://192.168.1.20`. In Windows zeigt `ipconfig` in der Eingabeaufforderung sie als IPv4-Adresse.
+- Windows-Computer erscheinen in „Dateien“ unter **Netzwerk**, sobald Sie Vatayana gesagt haben, dass das Ihr eigenes Netzwerk ist. Bis dahin gilt jedes Netzwerk als öffentlich, und die Firewall hält sie draußen. Öffnen Sie **Netzwerk**, dann **Firewall**, und drücken Sie auf **Mein Zuhause**. Dort sehen Sie auch, was draußen blieb, und können es zu Hause hereinlassen. Um einen freigegebenen Ordner zu öffnen, drücken Sie in **Dateien** Strg+L und tippen Sie `smb://` und die Adresse des anderen Computers, etwa `smb://192.168.1.20`. In Windows zeigt `ipconfig` in der Eingabeaufforderung sie als IPv4-Adresse.
 
 ## Apps bekommen
 
@@ -239,13 +239,13 @@ Ihr Handy und dieser Computer können über **KDE Connect** zusammenarbeiten, ei
 
 1. Installieren Sie **KDE Connect** auf dem Handy, aus Google Play oder Apples App Store.
 2. Verbinden Sie das Handy mit demselben WLAN wie diesen Computer.
-3. Öffnen Sie hier **Willkommen**, und drücken Sie neben **Verbinden Sie Ihr Handy** auf **Verbinden**. Beim ersten Mal werden Sie nach Ihrem Passwort gefragt, damit Handys durch die Firewall kommen.
+3. Öffnen Sie hier **Willkommen**, und drücken Sie neben **Verbinden Sie Ihr Handy** auf **Verbinden**. Beim ersten Mal werden Sie gefragt, ob das Ihr eigenes Netzwerk ist, und nach Ihrem Passwort, damit Handys durch die Firewall kommen.
 4. Wählen Sie das Handy in der Liste, und bitten Sie es um die Kopplung. Nehmen Sie auf dem Handy an, wenn beide denselben Code zeigen.
 
 - **Mit Android:** Benachrichtigungen und SMS hier sehen und beantworten, Dateien in beide Richtungen senden, Kopiertes teilen, das Handy als Touchpad nutzen, und die Musik anhalten, wenn es klingelt.
 - **Mit einem iPhone:** Dateien, Fotos und Kopiertes senden, und es als Touchpad nutzen. Das geht nur, solange KDE Connect auf dem iPhone geöffnet ist. Benachrichtigungen und Nachrichten darf es bei Apple nicht weitergeben.
-- **Nicht in öffentlichem WLAN,** etwa im Café oder Hotel. Es trennt die Geräte meist voneinander, und Fremde könnten dort den Namen dieses Computers sehen. Nehmen Sie nie ein Handy an, das Sie nicht kennen.
-- **Wird das Handy nicht gefunden,** prüfen Sie, ob es mobile Daten, ein VPN oder das Gäste-WLAN nutzt.
+- **Nur zu Hause.** In jedem anderen Netzwerk hält die Firewall Handys draußen, und WLANs in Cafés, Hotels und Universitäten trennen die Geräte meist auch voneinander. Nehmen Sie nie ein Handy an, das Sie nicht kennen.
+- **Wird das Handy nicht gefunden,** prüfen Sie, ob es mobile Daten, ein VPN oder das Gäste-WLAN nutzt. In **Netzwerk** muss dieses Netzwerk unter **Firewall** als Zuhause eingestellt sein.
 
 ## Updates
 

@@ -1,0 +1,17 @@
+[Unit]
+Description=Tell home and public networks apart for the firewall
+# ufw has closed everything long before, so the desktop doesn't wait for this.
+After=ufw.service display-manager.service
+# A network can come and go as often as it likes.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vatayana/firewall apply
+Nice=5
+# It finishes what it's doing before it stops. Stopped before it has begun is fine too: then the next one starts.
+SuccessExitStatus=TERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

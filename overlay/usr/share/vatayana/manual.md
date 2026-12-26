@@ -188,7 +188,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 ### Other computers in your home
 
 - The firewall lets printers on the same network be found.
-- Windows computers don't appear under **Network** in Files: the firewall keeps them out, at home as well as on public Wi-Fi. To open a shared folder, press Ctrl+L in **Files** and type `smb://` and the other computer's address, like `smb://192.168.1.20`. In Windows, `ipconfig` in the Command Prompt shows it as the IPv4 address.
+- Windows computers appear under **Network** in Files once you've told Vatayana that this is your own network. Until then, every network counts as public, and the firewall keeps them out. Open **Network**, then **Firewall**, and press **It's my home**. There you also see what was kept out, and can let it in at home. To open a shared folder, press Ctrl+L in **Files** and type `smb://` and the other computer's address, like `smb://192.168.1.20`. In Windows, `ipconfig` in the Command Prompt shows it as the IPv4 address.
 
 ## Getting apps
 
@@ -239,13 +239,13 @@ Your phone and this computer can work together through **KDE Connect**, a free a
 
 1. Install **KDE Connect** on the phone, from Google Play or Apple's App Store.
 2. Connect the phone to the same Wi-Fi as this computer.
-3. Here, open **Welcome** and press **Connect** beside **Connect your phone**. The first time, it asks for your password, to let phones through the firewall.
+3. Here, open **Welcome** and press **Connect** beside **Connect your phone**. The first time, it asks whether this is your own network, and for your password, to let phones through the firewall.
 4. Choose the phone in the list and ask it to pair. Accept on the phone, if both show the same code.
 
 - **With Android:** see and answer notifications and text messages here, send files both ways, share what you copied, use the phone as a touchpad, and pause the music when it rings.
 - **With an iPhone:** send files, photos and what you copied, and use it as a touchpad. It only works while KDE Connect is open on the iPhone. Apple doesn't let it pass on notifications or messages.
-- **Not on public Wi-Fi,** such as in a café or hotel. It usually keeps devices apart, and strangers could see this computer's name there. Never accept a phone you don't know.
-- **If the phone isn't found,** check that it isn't using mobile data, a VPN or the Wi-Fi for guests.
+- **Only at home.** On every other network, the firewall keeps phones out, and Wi-Fi in cafés, hotels and universities usually keeps devices apart as well. Never accept a phone you don't know.
+- **If the phone isn't found,** check that it isn't using mobile data, a VPN or the Wi-Fi for guests. In **Network**, under **Firewall**, this network must be set to home.
 
 ## Updates
 

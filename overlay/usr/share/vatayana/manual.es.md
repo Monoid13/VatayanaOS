@@ -188,7 +188,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 ### Otros equipos de tu casa
 
 - El cortafuegos permite encontrar las impresoras de la misma red.
-- Los equipos con Windows no aparecen en **Red** dentro de Archivos: el cortafuegos los deja fuera, tanto en casa como en un wifi público. Para abrir una carpeta compartida, pulsa Ctrl+L en **Archivos** y escribe `smb://` y la dirección del otro equipo, como `smb://192.168.1.20`. En Windows, `ipconfig` en el Símbolo del sistema la muestra como dirección IPv4.
+- Los equipos con Windows aparecen en **Red** dentro de Archivos en cuanto le dices a Vatayana que esta es tu propia red. Hasta entonces, toda red cuenta como pública y el cortafuegos los deja fuera. Abre **Red**, luego **Cortafuegos**, y pulsa **Es mi casa**. Ahí también ves qué se quedó fuera, y puedes dejarlo entrar en casa. Para abrir una carpeta compartida, pulsa Ctrl+L en **Archivos** y escribe `smb://` y la dirección del otro equipo, como `smb://192.168.1.20`. En Windows, `ipconfig` en el Símbolo del sistema la muestra como dirección IPv4.
 
 ## Conseguir aplicaciones
 
@@ -239,13 +239,13 @@ Tu teléfono y este equipo pueden trabajar juntos con **KDE Connect**, una aplic
 
 1. Instala **KDE Connect** en el teléfono, desde Google Play o la App Store de Apple.
 2. Conecta el teléfono al mismo wifi que este equipo.
-3. Aquí, abre **Bienvenida** y pulsa **Conectar** junto a **Conecta tu teléfono**. La primera vez te pide la contraseña, para dejar pasar los teléfonos por el cortafuegos.
+3. Aquí, abre **Bienvenida** y pulsa **Conectar** junto a **Conecta tu teléfono**. La primera vez te pregunta si esta es tu propia red, y te pide la contraseña, para dejar pasar los teléfonos por el cortafuegos.
 4. Elige el teléfono en la lista y pídele que se vincule. Acepta en el teléfono si los dos muestran el mismo código.
 
 - **Con Android:** ve y responde aquí notificaciones y mensajes de texto, envía archivos en los dos sentidos, comparte lo que copias, usa el teléfono como panel táctil y pausa la música cuando suene.
 - **Con un iPhone:** envía archivos, fotos y lo que copias, y úsalo como panel táctil. Solo funciona mientras KDE Connect está abierto en el iPhone. Apple no le deja pasar notificaciones ni mensajes.
-- **No en un wifi público,** como el de una cafetería o un hotel. Suele mantener separados los dispositivos, y allí los desconocidos podrían ver el nombre de este equipo. No aceptes nunca un teléfono que no conozcas.
-- **Si no aparece el teléfono,** comprueba que no esté usando datos móviles, una VPN o el wifi de invitados.
+- **Solo en casa.** En cualquier otra red, el cortafuegos deja fuera los teléfonos, y el wifi de cafeterías, hoteles y universidades suele mantener separados los dispositivos. No aceptes nunca un teléfono que no conozcas.
+- **Si no aparece el teléfono,** comprueba que no esté usando datos móviles, una VPN o el wifi de invitados. En **Red**, dentro de **Cortafuegos**, esta red debe estar configurada como casa.
 
 ## Actualizaciones
 

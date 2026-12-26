@@ -1,0 +1,7 @@
+#!/bin/sh
+# NetworkManager runs this when a connection comes, goes or changes. The firewall then looks again which networks are home.
+# It takes a moment, and nobody should wait for it. "restart": once more, if it's looking right now.
+case ${2:-} in
+    up|down|vpn-up|vpn-down|reapply|dhcp4-change|dhcp6-change|connectivity-change|dns-change)
+        systemctl restart --no-block vatayana-firewall.service ;;
+esac
