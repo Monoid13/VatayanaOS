@@ -877,32 +877,32 @@ msgstr "Neu starten"
 msgid "Almost there"
 msgstr "Fast geschafft"
 
-msgid "Vatayana is being copied to your computer. This takes a few minutes."
-msgstr "Vatayana wird auf Ihren Computer kopiert. Das dauert ein paar Minuten."
+msgid "Vatayana is being copied. This takes a few minutes."
+msgstr "Vatayana wird kopiert. Das dauert ein paar Minuten."
 
 msgid "Your desktop, your way"
 msgstr "Ihr Desktop, Ihre Art"
 
-msgid "Choose from three layouts, light or dark, and your own colour in the Welcome app."
-msgstr "Wählen Sie in der Willkommen-App aus drei Anordnungen, hell oder dunkel, und Ihre eigene Farbe."
+msgid "Choose a layout, light or dark, and a colour in Welcome."
+msgstr "Wählen Sie in „Willkommen“ eine Anordnung, hell oder dunkel, und eine Farbe."
 
 msgid "Your documents just open"
 msgstr "Ihre Dokumente öffnen sich einfach"
 
-msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away, in Welcome."
-msgstr "LibreOffice öffnet und speichert Dateien von Word, Excel und PowerPoint. Microsoft 365 ist nur einen Klick entfernt, in „Willkommen“."
+msgid "LibreOffice opens and saves Word, Excel and PowerPoint files."
+msgstr "LibreOffice öffnet und speichert Dateien von Word, Excel und PowerPoint."
 
 msgid "Safe from the start"
 msgstr "Von Anfang an sicher"
 
-msgid "The firewall is on, and security updates install by themselves."
-msgstr "Die Firewall ist an, und Sicherheitsupdates installieren sich selbst."
+msgid "The firewall is on. Security updates install by themselves."
+msgstr "Die Firewall ist an. Sicherheitsupdates installieren sich selbst."
 
 msgid "Familiar keys"
 msgstr "Vertraute Tasten"
 
-msgid "Windows+E opens your files, Windows+L locks the screen, and Windows+Shift+S takes a screenshot."
-msgstr "Windows+E öffnet Ihre Dateien, Windows+L sperrt den Bildschirm und Windows+Umschalt+S macht ein Bildschirmfoto."
+msgid "Windows+E opens your files. Windows+L locks the screen."
+msgstr "Windows+E öffnet Ihre Dateien. Windows+L sperrt den Bildschirm."
 
 msgid "That PIN is too easy to guess."
 msgstr "Diese PIN ist zu leicht zu erraten."
@@ -1183,62 +1183,62 @@ msgstr "Wenn Windows verschlüsselt ist (BitLocker), starten Sie es immer von hi
 msgid "A disk is hidden"
 msgstr "Ein Datenträger ist versteckt"
 
-msgid "This computer hides a disk with Intel RST (also called RAID or Optane), so Vatayana can't use it. Don't just change that in the computer's settings: Windows may not start any more. The manual explains it."
-msgstr "Dieser Computer versteckt einen Datenträger hinter Intel RST (auch RAID oder Optane genannt), deshalb kann Vatayana ihn nicht verwenden. Ändern Sie das nicht einfach in den Einstellungen des Computers: Windows startet dann vielleicht nicht mehr. Das Handbuch erklärt es."
+msgid "Intel RST (RAID, Optane) hides it, so Vatayana can't use it. Don't just switch that off: Windows may not start then. The manual says what to do."
+msgstr "Intel RST (RAID, Optane) versteckt ihn, deshalb kann Vatayana ihn nicht benutzen. Schalten Sie das nicht einfach aus: Windows startet dann vielleicht nicht mehr. Das Handbuch sagt, was zu tun ist."
 
 msgid "No disk was found"
 msgstr "Kein Datenträger gefunden"
 
-msgid "Vatayana can't see a disk of 25 GB or more to install on. The computer's settings may hide it with Intel RST, RAID or VMD. The manual explains what to do."
-msgstr "Vatayana sieht keinen Datenträger ab 25 GB für die Installation. Vielleicht verstecken ihn die Einstellungen des Computers mit Intel RST, RAID oder VMD. Das Handbuch erklärt, was zu tun ist."
+msgid "Vatayana needs a disk of 25 GB or more. Intel RST, RAID or VMD may hide it. The manual says what to do."
+msgstr "Vatayana braucht einen Datenträger ab 25 GB. Vielleicht verstecken ihn Intel RST, RAID oder VMD. Das Handbuch sagt, was zu tun ist."
 
 msgid "Two disks work as one"
 msgstr "Zwei Datenträger arbeiten als einer"
 
-msgid "They're an Intel RAID, which Vatayana doesn't know. Don't install on either of them: that would ruin both."
-msgstr "Sie sind ein Intel-RAID, das Vatayana nicht kennt. Installieren Sie auf keinem der beiden: Das würde beide zerstören."
+msgid "They're an Intel RAID, which Vatayana can't use. Don't install on either one: that would ruin both."
+msgstr "Sie sind ein Intel-RAID, das Vatayana nicht benutzen kann. Installieren Sie auf keinem der beiden: Das würde beide zerstören."
 
 msgid "Windows' drive is encrypted"
 msgstr "Das Windows-Laufwerk ist verschlüsselt"
 
-msgid "Vatayana can't make room on it. In Windows, save the recovery key outside this computer, and turn off Device encryption or BitLocker. Or leave it on, and make room with Windows' own Disk Management. In the installer, use only empty space: replacing the part called BitLocker deletes Windows."
-msgstr "Vatayana kann darauf keinen Platz schaffen. Speichern Sie in Windows den Wiederherstellungsschlüssel außerhalb dieses Computers, und schalten Sie die Geräteverschlüsselung oder BitLocker aus. Oder lassen Sie sie an und schaffen Sie Platz mit der Datenträgerverwaltung von Windows. Verwenden Sie im Installationsprogramm nur leeren Platz: Wird der Teil namens BitLocker ersetzt, ist Windows gelöscht."
+msgid "First save the recovery key outside this computer. Then turn off Device encryption or BitLocker in Windows. Or leave it on, and make room with Windows' Disk Management. In the installer, use only empty space. Never replace the part called BitLocker: that deletes Windows."
+msgstr "Speichern Sie zuerst den Wiederherstellungsschlüssel außerhalb dieses Computers. Schalten Sie dann in Windows die Geräteverschlüsselung oder BitLocker aus. Oder lassen Sie sie an und machen Sie Platz mit der Datenträgerverwaltung von Windows. Benutzen Sie im Installationsprogramm nur leeren Platz. Ersetzen Sie nie den Teil namens BitLocker: Das löscht Windows."
 
 msgid "Windows isn't fully shut down"
 msgstr "Windows ist nicht ganz heruntergefahren"
 
-msgid "Changing its drive now would damage it. Start Windows, turn off Fast Startup, and choose Shut down. The manual shows where."
-msgstr "Änderungen an seinem Laufwerk würden es jetzt beschädigen. Starten Sie Windows, schalten Sie den Schnellstart aus und wählen Sie Herunterfahren. Das Handbuch zeigt, wo."
+msgid "Installing now could damage it. Start Windows, turn off Fast Startup, and choose Shut down. The manual shows where."
+msgstr "Eine Installation könnte es jetzt beschädigen. Starten Sie Windows, schalten Sie den Schnellstart aus und wählen Sie Herunterfahren. Das Handbuch zeigt, wo."
 
 msgid "Windows wants to check its drive"
 msgstr "Windows möchte sein Laufwerk prüfen"
 
-msgid "Start Windows and let it finish. Then shut it down and come back."
-msgstr "Starten Sie Windows und lassen Sie es fertig prüfen. Fahren Sie es dann herunter und kommen Sie wieder."
+msgid "Start Windows and let it finish. Then shut it down, and start from the stick again."
+msgstr "Starten Sie Windows und lassen Sie es fertig prüfen. Fahren Sie es dann herunter und starten Sie wieder vom Stick."
 
 msgid "The start-up partition is almost full"
 msgstr "Die Startpartition ist fast voll"
 
-msgid "Vatayana's start-up files need 10 MB on it. Without that, installing beside Windows stops before it's finished."
-msgstr "Die Startdateien von Vatayana brauchen dort 10 MB. Sonst bricht die Installation neben Windows ab, bevor sie fertig ist."
+msgid "Vatayana needs 10 MB there. Without it, installing beside Windows stops halfway."
+msgstr "Vatayana braucht dort 10 MB. Sonst bricht die Installation neben Windows auf halbem Weg ab."
 
 msgid "No place for another partition"
 msgstr "Kein Platz für eine weitere Partition"
 
-msgid "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. To keep Windows, put Vatayana on another disk."
-msgstr "Diese ältere Art von Datenträger (MBR) kann vier enthalten, und alle sind belegt. Leerer Platz darauf hilft nicht. Um Windows zu behalten, installieren Sie Vatayana auf einem anderen Datenträger."
+msgid "This older disk (MBR) can only hold four, and all are used. Empty space doesn't help. To keep Windows, put Vatayana on another disk."
+msgstr "Dieser ältere Datenträger (MBR) kann nur vier enthalten, und alle sind belegt. Leerer Platz hilft nicht. Um Windows zu behalten, installieren Sie Vatayana auf einem anderen Datenträger."
 
 msgid "The USB stick was started the older way"
 msgstr "Der USB-Stick wurde auf die ältere Art gestartet"
 
-msgid "Windows here uses UEFI. Restart, open the boot menu, and choose the line for the stick that says UEFI. Otherwise you can't choose between the two."
-msgstr "Windows verwendet hier UEFI. Starten Sie neu, öffnen Sie das Bootmenü und wählen Sie die Zeile für den Stick, in der UEFI steht. Sonst können Sie nicht zwischen beiden wählen."
+msgid "Restart, and open the boot menu. Choose the line for the stick that says UEFI, as Windows uses it too. Otherwise you can't choose between Windows and Vatayana."
+msgstr "Starten Sie neu und öffnen Sie das Boot-Menü. Wählen Sie die Zeile für den Stick, in der UEFI steht, denn Windows benutzt es auch. Sonst können Sie nicht zwischen Windows und Vatayana wählen."
 
 msgid "The USB stick was started the newer way"
 msgstr "Der USB-Stick wurde auf die neuere Art gestartet"
 
-msgid "Windows here uses the older BIOS way. Restart, open the boot menu, and choose the line for the stick that doesn't say UEFI. Otherwise you can't choose between the two."
-msgstr "Windows verwendet hier noch das ältere BIOS. Starten Sie neu, öffnen Sie das Bootmenü und wählen Sie die Zeile für den Stick ohne UEFI. Sonst können Sie nicht zwischen beiden wählen."
+msgid "Restart, and open the boot menu. Choose the line for the stick without UEFI, as Windows uses the older BIOS way. Otherwise you can't choose between Windows and Vatayana."
+msgstr "Starten Sie neu und öffnen Sie das Boot-Menü. Wählen Sie die Zeile für den Stick ohne UEFI, denn Windows benutzt noch das ältere BIOS. Sonst können Sie nicht zwischen Windows und Vatayana wählen."
 
 msgid "Before you install"
 msgstr "Vor der Installation"
@@ -1246,11 +1246,11 @@ msgstr "Vor der Installation"
 msgid "Go on"
 msgstr "Weiter"
 
-msgid "Nothing has been changed yet. Please read this first:"
-msgstr "Noch wurde nichts geändert. Bitte lesen Sie zuerst:"
+msgid "Nothing is changed yet. Read this first:"
+msgstr "Noch ist nichts geändert. Lesen Sie zuerst:"
 
 msgid "The steps are in the manual, under “Windows and Vatayana together”."
-msgstr "Die Schritte stehen im Handbuch unter „Windows and Vatayana together“."
+msgstr "Die Schritte stehen im Handbuch unter „Windows und Vatayana zusammen“."
 
 msgid "Next language to type in"
 msgstr "Nächste Sprache zum Schreiben"
@@ -1547,7 +1547,7 @@ msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "Fertig. Beim nächsten Start fragt das Menü wieder, welches System Sie möchten."
 
 msgid "This computer didn't accept it. Open the manual and read Windows and Vatayana together: there are other ways."
-msgstr "Dieser Computer hat das nicht angenommen. Öffnen Sie das Handbuch und lesen Sie „Windows and Vatayana together“: Es gibt andere Wege."
+msgstr "Dieser Computer hat das nicht angenommen. Öffnen Sie das Handbuch und lesen Sie „Windows und Vatayana zusammen“: Es gibt andere Wege."
 
 msgid "It starts Windows without asking?"
 msgstr "Windows startet, ohne zu fragen?"
@@ -1936,11 +1936,11 @@ msgstr "Geben Sie in beide Felder dasselbe Festplattenpasswort ein."
 msgid "This drive looks empty."
 msgstr "Dieses Laufwerk scheint leer zu sein."
 
-msgid "What would you like to do? Nothing is changed until you confirm it."
-msgstr "Was möchten Sie tun? Nichts wird geändert, bevor Sie es bestätigen."
+msgid "Choose below. Nothing is changed until you confirm it."
+msgstr "Wählen Sie unten. Nichts wird geändert, bevor Sie es bestätigen."
 
-msgid "To protect your files if this computer is lost or stolen, tick “Encrypt this computer” below. You then type a disk password at every start. Without it, nobody can get your files back."
-msgstr "Um Ihre Dateien zu schützen, falls dieser Computer verloren geht oder gestohlen wird, setzen Sie unten das Häkchen bei „Diesen Computer verschlüsseln“. Sie geben dann bei jedem Start ein Festplattenpasswort ein. Ohne es kommt niemand mehr an Ihre Dateien."
+msgid "To protect your files from thieves, tick “Encrypt this computer”. You then type a disk password at every start. If you lose it, nobody can get your files back."
+msgstr "Um Ihre Dateien vor Dieben zu schützen, setzen Sie den Haken bei „Diesen Computer verschlüsseln“. Sie geben dann bei jedem Start ein Festplattenpasswort ein. Verlieren Sie es, kommt niemand mehr an Ihre Dateien."
 
 msgid "%1 is on this drive."
 msgstr "%1 ist auf diesem Laufwerk."
@@ -2098,14 +2098,14 @@ msgstr "Microsoft ist nicht erreichbar. Prüfen Sie Ihre Internetverbindung und 
 msgid "A Windows drive can't be read"
 msgstr "Ein Windows-Laufwerk lässt sich nicht lesen"
 
-msgid "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that it works, save your files elsewhere, and choose Shut down."
-msgstr "Vatayana konnte nicht erkennen, ob Windows richtig heruntergefahren wurde oder ob das Laufwerk defekt ist. Starten Sie Windows, prüfen Sie, ob es funktioniert, sichern Sie Ihre Dateien woanders und wählen Sie „Herunterfahren“."
+msgid "It may be broken, or Windows isn't fully shut down. Start Windows, and copy your files to another disk. Then choose Shut down."
+msgstr "Vielleicht ist es defekt, oder Windows ist nicht ganz heruntergefahren. Starten Sie Windows und kopieren Sie Ihre Dateien auf eine andere Festplatte. Wählen Sie dann Herunterfahren."
 
 msgid "The disks couldn't be checked"
 msgstr "Die Laufwerke konnten nicht geprüft werden"
 
-msgid "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it happens again, one of the disks may be broken."
-msgstr "Eine Installation könnte jetzt beschädigen, was darauf ist. Ziehen Sie Laufwerke ab, die Sie nicht brauchen, starten Sie den Computer neu und versuchen Sie es noch einmal. Wenn es wieder passiert, ist vielleicht eines der Laufwerke defekt."
+msgid "Installing now could damage your files. Unplug drives you don't need, restart and try again. If it happens again, a disk may be broken."
+msgstr "Eine Installation könnte jetzt Ihre Dateien beschädigen. Ziehen Sie Laufwerke ab, die Sie nicht brauchen, starten Sie neu und versuchen Sie es noch einmal. Passiert es wieder, ist vielleicht ein Laufwerk defekt."
 
 msgid "Notes from OneNote"
 msgstr "Notizen aus OneNote"
