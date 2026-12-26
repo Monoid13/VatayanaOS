@@ -15,6 +15,9 @@ import time
 import unicodedata
 
 sys.dont_write_bytecode = True
+# As in /usr/local/bin/bup, which doesn't stand in front of this: the drive's own settings mustn't start any program.
+os.environ.update(GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="core.hooksPath", GIT_CONFIG_VALUE_0="/dev/null", GIT_CONFIG_KEY_1="core.fsmonitor",
+                  GIT_CONFIG_VALUE_1="false", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none")
 sys.path.insert(0, "/usr/lib/bup")
 from bup import git, vfs  # noqa: E402
 from bup.repo import LocalRepo  # noqa: E402
