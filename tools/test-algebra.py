@@ -194,7 +194,7 @@ class Robust(unittest.TestCase):
             text = "".join(random.choice(pieces) for _ in range(random.randint(1, 12)))
             try:
                 for card in ask(text):
-                    self.assertTrue("graph" in card or "space" in card or card["title"] and card["text"].strip(), text)
+                    self.assertTrue(card.keys() & {"graph", "space", "steps"} or card["title"] and card["text"].strip(), text)
             except a.Problem as problem:
                 problem.what.format(**problem.facts)
             except Exception as problem:            # noqa: BLE001
@@ -221,7 +221,7 @@ try:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PyQt6.QtCore import QLocale, Qt
     from PyQt6.QtTest import QTest
-    from PyQt6.QtWidgets import QApplication, QPushButton
+    from PyQt6.QtWidgets import QApplication, QLabel, QPushButton
 except ImportError:
     QApplication = None
 
@@ -278,6 +278,28 @@ class Window(unittest.TestCase):
         QTest.keyClick(page.text, Qt.Key.Key_Escape)
         self.assertEqual(page.text.text(), "")
         self.assertEqual(page.list.count(), 0)
+
+    def test_steps_open_and_close(self):
+        page = self.open().page
+        self.answer(page, "x² − 5x + 6 = 0")
+        card = next(card for card in page.findChildren(self.it["Card"]) if hasattr(card, "show_way"))
+        self.assertEqual(card.text, "x = 3")                # below the last solution
+        self.assertEqual(card.show_way.text(), "Show steps")
+        card.show_way.setFocus()
+        QTest.keyClick(card.show_way, Qt.Key.Key_Space)
+        QTest.qWait(50)
+        self.assertTrue(card.way.isVisible())
+        said = [label.text() for label in card.way.findChildren(QLabel)]
+        self.assertIn("A product is zero when one of its factors is zero.", said)
+        self.assertEqual(card.show_way.text(), "Hide steps")
+        card.show_way.click()
+        self.assertFalse(card.way.isVisible())
+
+    def test_the_graph_shows_where_it_is_zero(self):
+        page = self.open().page
+        self.answer(page, "x⁴ − 5x² + 4 = 0")
+        left, right, low, high = page.findChildren(self.it["Plot"])[0].bounds()
+        self.assertTrue(-6 < left < -2 and 2 < right < 6 and low < 0 and high < 400, (left, right, low, high))
 
     def test_a_question_that_takes_too_long(self):
         page = self.open().page

@@ -1096,6 +1096,8 @@ def flat(box, say=lambda word: word):
         return "\n".join("\t".join(map(go, line)) for line in rest[0])
     if kind == "cases":
         return "; ".join(f"{go(value)} ({go(when)})" for value, when in rest[0])
+    if kind == "lines":
+        return "; ".join(" ".join(filter(None, map(go, line))) for line in rest[0])
     if kind == "big":
         return rest[0] + (f"[{go(rest[2])}…{go(rest[1])}] " if rest[1] else " ")
     if kind == "under":

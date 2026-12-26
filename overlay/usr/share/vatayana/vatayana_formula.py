@@ -134,7 +134,8 @@ class Setter:
         return self.around(size, self(inside, size), "round")
 
     def do_bars(self, size, inside):
-        return self.around(size, self(inside, size), "line")
+        """|x|, or a determinant: then the lines stand in place of the matrix's own brackets."""
+        return self.around(size, self.table(size, inside[1], size * .9) if inside[0] == "matrix" else self(inside, size), "line")
 
     def table(self, size, rows, space, left=False):
         made = [[self(cell, size) for cell in line] for line in rows]
@@ -170,7 +171,11 @@ class Setter:
         return Piece(inside.wide, inside.up, inside.down, draw)
 
     def do_cases(self, size, rows):
-        inside = self.table(size * .92, [[value, ["row", ["word", "if"], " ", when] if when != ["word", "otherwise"] else when] for value, when in rows], size, left=True)
+        return self.do_lines(size, [[value, ["row", ["word", "if"], " ", when] if when != ["word", "otherwise"] else when] for value, when in rows])
+
+    def do_lines(self, size, rows):
+        """Equations below each other, with one large bracket."""
+        inside = self.table(size * .92, rows, size, left=True)
         edge = size * .7
 
         def draw(p, x, y):

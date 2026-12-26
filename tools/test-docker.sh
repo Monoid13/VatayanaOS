@@ -78,6 +78,9 @@ python3 tools/test-waiting.py -v
 python3 tools/test-background.py -v
 python3 tools/test-calculator.py -v
 python3 tools/test-algebra.py -v
+python3 tools/test-steps.py -v
+python3 tools/test-graph.py -v
+python3 tools/test-space.py -v
 for file in po/*.po; do msgfmt -o /dev/null --check-format "$file"; done
 desktop-file-validate overlay/usr/share/applications/*.desktop overlay/etc/xdg/autostart/*.desktop
 find overlay -name '*.qml' -print > /tmp/qml

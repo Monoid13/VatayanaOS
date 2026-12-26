@@ -14,6 +14,7 @@ import sympy as s
 
 import vatayana_calculator as sums
 import vatayana_graph as graph
+import vatayana_steps as steps
 import vatayana_symbols as more
 from vatayana_calculator import Problem, flat
 
@@ -43,6 +44,7 @@ WORDS = {
     "hessian": "hessian of, hessian", "jacobian": "jacobian of, jacobian", "tangent": "tangent of, tangent line of, tangent", "laplace": "laplace transform of, laplace, ℒ",
     "unlaplace": "inverse laplace transform of, inverse laplace, ℒ⁻¹", "manyfold": "double integral of, triple integral of, ∬, ∭",
     "fit": "linear regression, line of best fit, linreg, fit", "confidence": "confidence interval, confidence", "ttest": "t-test, ttest", "polar": "polar form of, polar", "data": "statistics of, statistics, stats, mean of, mean, average of, average, median of, median, standard deviation of, variance of",
+    "square": "complete the square of, complete the square, completing the square", "division": "long division of, long division, polynomial division of, polynomial division, divide",
     "gcd": "gcd of, gcd, greatest common divisor of", "lcm": "lcm of, lcm, least common multiple of", "prime": "is prime, prime",
 }
 FIRST = sorted(((word.strip(), kind) for kind, words in WORDS.items() for word in words.split(",")), key=lambda pair: -len(pair[0]))
@@ -405,6 +407,16 @@ class Shape:
         return row(*out)
 
     def do_Mul(self, e):
+        logs = [part for part in e.args if part.is_Pow and part.exp == -1 and isinstance(part.base, s.log) and part.base.args[0].is_Integer]
+        own = [part for part in e.args if isinstance(part, s.log)]
+        if len(logs) == 1 and own:              # ln x / ln 10 is log x
+            base = str(logs[0].base.args[0])
+            made = row(["name", "log" + (base.translate(graph.LOW) if base != "10" else "")], ["paren", self(own[0].args[0])])
+            rest = e / logs[0] / own[0]
+            above, below = s.fraction(rest)
+            if below != 1:
+                return ["frac", made if above == 1 else row(self.held(above), "·", made), self(below)] if above != -1 else row("−", ["frac", made, self(below)])
+            return made if rest == 1 else row("−", made) if rest == -1 else row(self.held(rest), "·", made)
         if e.could_extract_minus_sign() and not (-e).could_extract_minus_sign():
             return row("−", self.held(-e))
         above, below = s.fraction(e, exact=True)
@@ -537,7 +549,16 @@ def limited(work, seconds=SECONDS):
 def simple(e):
     if e is None or not isinstance(e, s.Basic) or e.is_Matrix:
         return e
-    return limited(lambda: min((s.simplify(e), e), key=s.count_ops), 3) or e
+
+    def shortest():
+        better = s.simplify(e)
+        if e.free_symbols and e.is_rational_function() and not e.is_polynomial():
+            above, below = s.fraction(s.cancel(s.together(e)))
+            return min((better, e, s.factor(e), s.expand(above) / s.factor(below)), key=s.count_ops)
+        if e.free_symbols and any(part not in e.atoms(s.Pow, type(s.pi)) for part in better.atoms(s.Pow, type(s.pi)) if not part.free_symbols):         # sin x + cos x, not √2·sin(x + π/4)
+            return min((s.factor_terms(e), e), key=s.count_ops)
+        return min((better, e), key=s.count_ops)
+    return limited(shortest, 3) or e
 
 
 def about(e, count=15):
@@ -557,14 +578,23 @@ def is_plain(e):
 
 def with_bars(area, e, x):
     """∫ 1/x is ln|x|, so that it's also right left of zero."""
-    if e.is_rational_function(x):
+    if not e.has(s.log, s.I):
         area = area.replace(s.log, lambda inside: s.log(inside if inside.is_positive or not inside.has(x) else s.Abs(inside)))
     return area
 
 
 class Work:
     def __init__(self, text, style=sums.Style()):
-        self.q, self.shape, self.graph, self.view, self.rules = Question(text, style), Shape(style), None, None, []
+        self.q, self.shape, self.graph, self.view, self.rules, self.ways, self.values_ = Question(text, style), Shape(style), None, None, [], [], []
+
+    def way(self, title, work, *facts):
+        """How to get to the card with this title, for whoever wants to know."""
+        def shown():
+            try:
+                return work(self.shape, *facts)
+            except Problem:                         # then there are only no steps
+                return None
+        self.ways.append((title, shown))
 
     def card(self, title, value, note=None, copy=None):
         box = value if isinstance(value, list) or isinstance(value, str) else self.shape(value)
@@ -644,7 +674,10 @@ class Work:
         first = re.search(r"\d[.,]\d", self.q.text) and better.is_Rational          # who types 0.1 wants to read 0.3, not 3/10
         if first:
             yield from self.decimal(better)
-        yield self.card("As a fraction" if first and not better.is_Integer else "Result", better)
+        title = "As a fraction" if first and not better.is_Integer else "Result"
+        yield self.card(title, better)
+        if better.is_Rational and "[" not in self.q.text:
+            self.way(title, lambda shape: steps.counting(shape, Reader(self.q.text, self.q.style).tree(), better))
         if better.is_Rational and not better.is_Integer:
             whole, rest = divmod(abs(better.p), better.q)
             if whole:
@@ -703,7 +736,11 @@ class Work:
                 yield self.card(title, value)
         yield self.card("You typed", e)
         yield from new("Simplified", simple(e))
-        yield from new("Factorised", limited(lambda: s.factor(e), 3))
+        parts = limited(lambda: s.factor(e), 3)
+        for card in new("Factorised", parts):
+            yield card
+            if e.is_polynomial():
+                self.way("Factorised", steps.factor, e, parts)
         yield from new("Multiplied out", limited(lambda: s.expand(e), 3))
         if e.is_rational_function(x) and not e.is_polynomial(x):
             yield from new("Partial fractions", limited(lambda: s.apart(e, x) if len(e.free_symbols) == 1 else None, 3))
@@ -711,7 +748,7 @@ class Work:
         if len(e.free_symbols) < 3:
             self.graph = e
         if alone:
-            yield from self.roots(s.Eq(e, 0, evaluate=False), [x], "Zero when")
+            yield from self.solved(s.Eq(e, 0, evaluate=False), x, "Zero when")
         real = e.subs({v: s.Symbol(v.name, real=True) for v in e.free_symbols})
         at = s.Symbol(x.name, real=True)
         slope = limited(lambda: s.diff(real, at))
@@ -719,11 +756,13 @@ class Work:
         if slope is not None:
             slope = simple(slope)
             yield self.card("Derivative", self.equal(s.Derivative(real, at), slope))
+            self.way("Derivative", steps.derivative, real, at, 1, slope)
             if alone and e.is_polynomial(x) and s.degree(e, x) in range(2, 5):
                 yield from self.turns(real, slope, at)
         area = limited(lambda: s.integrate(real, at), 5)
         if area is not None and not area.has(s.Integral):
             yield self.card("Integral", self.equal(s.Integral(real, at), with_bars(area, real, at), constant=True))
+            self.way("Integral", steps.integral, real, at, None, with_bars(area, real, at))
         plainer = simple(real)
         if alone and not plainer.is_polynomial(at):
             for end in (s.oo, -s.oo):
@@ -781,13 +820,39 @@ class Work:
         elif len(rules) == 1:
             order = sorted(there, key=lambda v: ("xyztnuvw".find(v.name) % 99, v.name))
             for letter in wanted or order[:3]:
-                yield from self.roots(rules[0], [letter], "Solution")
+                if len(wanted or order) == 1:
+                    yield from self.solved(rules[0], letter, "Solution")
+                else:
+                    yield from self.roots(rules[0], [letter], "Solution")
             if len(there) == 1:
                 self.graph = rules[0].lhs - rules[0].rhs
             self.rules = rules
         else:
             self.rules = rules
             yield from self.system(rules, wanted or sorted(there, key=lambda v: v.name))
+
+    def solved(self, rule, x, title):
+        """The solutions, and the way to them."""
+        self.values_, some = [], False
+        for card in self.roots(rule, [x], title):
+            some = True
+            yield card
+        if not some and not self.values_ and len(rule.free_symbols) == 1 and limited(lambda: steps.equation(self.shape, rule, x, []), 4):
+            yield self.card(title, ["word", "There's no solution"])
+        if (values := self.values_) is not None:
+            self.way(title, steps.equation, rule, x, values)
+            self.look_at(values)
+
+    def look_at(self, values):
+        """The graph shows the places where it's zero, and not much more."""
+        places = [float(near) for value in values if (near := about(value)) is not None and near.is_real and abs(near) < 1e6]
+        if not places or len(values) > 12:
+            return
+        low, high = min(places), max(places)
+        if max(high, 0) - min(low, 0) <= max(8, 2 * (high - low)):          # with the middle of the axes, if that's near
+            low, high = min(low, 0), max(high, 0)
+        room = max(1.0, .3 * (high - low))
+        self.view = self.view or [low - room, high + room]
 
     def line(self, letter, value):
         """x = 1/3, and the same as a decimal number."""
@@ -800,6 +865,7 @@ class Work:
         e = rule.lhs - rule.rhs
         expanded = limited(lambda: s.expand(e), 3)
         if expanded == 0:
+            self.values_ = None
             yield self.card(title, ["word", "True for every value"])
             return
         note = None
@@ -811,6 +877,9 @@ class Work:
                 gone = [i for i in range(-3, 4) if below.is_number is False and limited(lambda: s.simplify(below.subs(real, value.subs(n, i)))) == 0]
                 if len(gone) < 7:               # otherwise it would always divide by zero there
                     some = True
+                    self.values_.append(value)
+                    if gone:
+                        self.values_ = [s.nan]                  # one of them is missing: that isn't shown step by step
                     yield self.card(title, row(self.shape(x), " = ", self.shape(value)), note=None if not value.has(n) else "n is any whole number" if not gone else
                                     "n is any whole number except 0" if gone == [0] else "n is any whole number, unless something is divided by zero")
             if some:
@@ -822,13 +891,21 @@ class Work:
         answers = limited(lambda: [a for a in s.solve(e.subs(x, real), real)] if e.has(s.Abs) and e.free_symbols == {x} else s.solve(e, x, dict=False), 6)
         if answers and any(a.has(s.RootOf) for a in answers if isinstance(a, s.Basic)):
             answers = None
-        if poly is not None and e.free_symbols == {x} and (not answers or len(answers) > 8 or any(s.count_ops(a) > LONG for a in answers) or poly.degree() > 4):
+        below = s.fraction(s.together(e))[1]
+        if below.has(x):                        # there, it would divide by zero
+            gone = lambda a: limited(lambda: s.simplify(below.subs(x, a.subs(real, x)))) == 0           # noqa: E731
+            answers = [a for a in answers if not gone(a)] if answers else answers
+            for value in list(s.roots(poly)) if poly is not None and e.free_symbols == {x} else []:
+                if gone(value):
+                    poly = s.Poly(s.quo(poly, s.Poly((x - value) ** s.roots(poly)[value], x)), x)
+        if poly is not None and poly.degree() > 0 and e.free_symbols == {x} and (not answers or len(answers) > 8 or any(s.count_ops(a) > LONG for a in answers) or poly.degree() > 4):
             if poly.degree() > 40:
                 return
             near = limited(lambda: poly.nroots(n=15, maxsteps=200))
             if near:
                 exact = {about(a): a for a in answers or [] if s.count_ops(a) <= LONG}
                 for at, value in enumerate(near[:12]):
+                    self.values_.append(value)
                     match = next((a for k, a in exact.items() if k is not None and abs(k - value) < 1e-10), None)
                     yield self.card(title, self.line(x, match) if match is not None else row(self.shape(x), " ≈ ", self.shape(value.evalf(12))), note="There are more." if at == 11 < len(near) - 1 else None)
                 return
@@ -837,10 +914,12 @@ class Work:
         if answers:
             for at, value in enumerate(answers[:12]):
                 value = simple(value)
+                self.values_.append(value)
                 yield self.card(title, self.line(x, value), note="There are more." if at == 11 < len(answers) - 1 else note)
             return
-        if e.free_symbols == {x}:
+        if e.free_symbols == {x} and not (poly is not None and below.has(x)):
             near = self.search(e, x)
+            self.values_ += near
             for value in near:
                 yield self.card(title, row(self.shape(x), " ≈ ", self.shape(value)), note="Found by trying numbers. There may be more.")
             if near:
@@ -925,12 +1004,16 @@ class Work:
             return
         if not found:
             yield self.card("Solution", ["word", "There's no solution"])
+            self.way("Solution", steps.system, rules, letters, found)
+            return
         for answer in found[:8]:
             out = []
             for letter in letters:
                 if letter in answer:
                     out += [",   "] * bool(out) + [self.line(letter, simple(answer[letter]))]
             yield self.card("Solution", row(*out), note="The other letters can be anything." if len(answer) < len(letters) else None)
+        if len(found) < 9 and all(isinstance(rule, s.Eq) for rule in rules):
+            self.way("Solution", steps.system, rules, letters, found)
 
     def differential(self):
         """y″ + y = 0, y(0) = 1"""
@@ -988,6 +1071,40 @@ class Work:
             yield from self.whole(e, asked=True)
         elif (found := limited(lambda: s.factor(e))) is not None:
             yield self.card("Factorised", found)
+            if e.is_polynomial():
+                self.way("Factorised", steps.factor, e, found)
+
+    def do_square(self):
+        """complete the square x² + 6x + 2"""
+        e = self.q.read(self.q.text)
+        found = limited(lambda: steps.square(self.shape, e, self.q.main(e)))
+        if found:
+            yield self.card("Completed square", found[1])
+            self.way("Completed square", lambda _shape: found[0])
+            self.graph = e
+
+    def do_division(self):
+        """divide x³ − 1 by x − 1"""
+        text = self.q.text
+        found = re.fullmatch(r"(.+?)\s+(?:by|into)\s+(.+)", text, re.I) or re.fullmatch(r"\((.+)\)\s*[÷/]\s*\((.+)\)", text)
+        parts = found.groups() if found else cut(text, self.q.style)
+        if len(parts) != 2:
+            raise Problem("Write it like this: divide x³ − 1 by x − 1", unfinished=True)
+        above, below = map(self.q.read, parts)
+        if below == 0:
+            raise sums.by_zero()
+        if not (above.free_symbols | below.free_symbols):
+            yield from self.result("Result", simple(above / below))
+            if above.is_Integer and below.is_Integer:
+                yield self.card("What's left", str(above - below * s.floor(above / below)))
+            return
+        x = self.q.main(above + below)
+        if not (above.is_polynomial(x) and below.is_polynomial(x)):
+            raise sums.no_answer()
+        whole, rest = s.div(above, below, x)
+        yield self.card("Result", whole)
+        yield self.card("What's left", rest)
+        self.way("Result", lambda shape: steps.division(shape, above, below, x)[0])
 
     def do_prime(self):
         e = self.q.read(self.q.text)
@@ -1026,11 +1143,12 @@ class Work:
         if found is not None:
             better = simple(found)
             yield self.card("Derivative", self.equal(s.Derivative(e, (x, count)), better))
+            self.way("Derivative", steps.derivative, e, x, count, better)
             if len(e.free_symbols) < 3:
                 self.graph = better
             if e.free_symbols == {x}:
                 if better.free_symbols:
-                    yield from self.roots(s.Eq(better.subs(x, s.Symbol(x.name)), 0, evaluate=False), [s.Symbol(x.name)], "Zero when")
+                    yield from self.solved(s.Eq(better.subs(x, s.Symbol(x.name)), 0, evaluate=False), s.Symbol(x.name), "Zero when")
 
     def do_integral(self):
         q = self.q
@@ -1053,7 +1171,9 @@ class Work:
             found = limited(lambda: s.integrate(e, x), 15)
             if found is None or found.has(s.Integral):
                 raise Problem("This integral has no formula that could be found. Add “from 0 to 1” for a number.")
-            yield self.card("Integral", self.equal(s.Integral(e, x), with_bars(limited(lambda: s.simplify(found), 3) or found, e, x), constant=True))
+            better = with_bars(s.expand(found) if e.is_polynomial(x) else simple(found), e, x)
+            yield self.card("Integral", self.equal(s.Integral(e, x), better, constant=True))
+            self.way("Integral", steps.integral, e, x, None, better)
             if e.free_symbols == {x}:
                 self.graph = e
             return
@@ -1066,6 +1186,7 @@ class Work:
             if better in (s.oo, -s.oo):
                 return
             yield from self.decimal(better)
+            self.way("Integral", steps.integral, e, x, (low, high), better)
         elif (near := limited(lambda: whole.evalf(12), 8)) is not None and near.is_Float:
             yield self.card("Integral", row(self.shape(whole), " ≈ ", self.shape(near)))
         if e.free_symbols == {x}:
@@ -1095,6 +1216,7 @@ class Work:
             else:
                 yield self.card("Limit", self.equal(whole("+"), found))
                 yield from self.decimal(found)
+                self.way("Limit", steps.limit, e, x, to, way, found)
         elif way == "+-":
             for title, side in (("From the left", "-"), ("From the right", "+")):
                 if (part := limited(lambda: s.limit(e, x, to, side), 5)) is not None:
@@ -1360,6 +1482,7 @@ class Work:
         start = simple(more.mean(b) - slope * more.mean(a))
         line = slope * x + start
         yield self.card("Line of best fit", row(["letter", "y"], " = ", self.shape(line)))
+        self.way("Line of best fit", steps.best_line, list(a), list(b), line)
         if any(not v.is_Integer for v in (slope, start)):
             yield self.card("As a decimal number", row(["letter", "y"], " ≈ ", self.shape(s.Float(s.N(slope, 8), 8) * x + s.Float(s.N(start, 8), 8))))
         if more.variance(b) != 0:
@@ -1464,12 +1587,14 @@ class Work:
             found = limited(lambda: s.simplify(e.det()))
             if found is not None:
                 yield from self.result("Determinant", found)
+                self.way("Determinant", steps.determinant, e, found)
                 if found != 0:
                     yield from self.backwards(e)
             yield from self.values(e)
         if e.rows > 1 and e.cols > 1:
             yield self.card("Rank", str(e.rank()))
             yield self.card("Row-reduced", e.rref()[0])
+            self.way("Row-reduced", steps.rows, e, e.rref()[0])
             for v in (limited(lambda: e.nullspace(), 4) or [])[:4]:
                 yield self.card("Becomes zero with", v)
         elif max(e.shape) > 1 and not e.free_symbols:
@@ -1481,6 +1606,7 @@ class Work:
     def backwards(self, e):
         if (found := limited(lambda: e.inv().applyfunc(s.simplify))) is not None:
             yield self.card("Inverse", found)
+            self.way("Inverse", steps.rows, e.row_join(s.eye(e.rows)), found, e.rows)
 
     def values(self, e):
         for value, times, vectors in (limited(lambda: e.eigenvects(), 5) or [])[:12]:
@@ -1491,7 +1617,10 @@ class Work:
                                                   *[part for v in vectors for part in (self.shape(v.applyfunc(s.simplify)), " ")]))
 
     def do_det(self):
-        yield from self.result("Determinant", limited(lambda: s.simplify(self.square().det())))
+        e = self.square()
+        found = limited(lambda: s.simplify(e.det()))
+        yield from self.result("Determinant", found)
+        self.way("Determinant", steps.determinant, e, found)
 
     def do_inverse(self):
         e = self.square()
@@ -1509,7 +1638,9 @@ class Work:
         yield self.card("Rows and columns swapped", self.given().T)
 
     def do_reduce(self):
-        yield self.card("Row-reduced", self.given().rref()[0])
+        e = self.given()
+        yield self.card("Row-reduced", e.rref()[0])
+        self.way("Row-reduced", steps.rows, e, e.rref()[0])
 
     # Lists of numbers
 
@@ -1547,6 +1678,8 @@ class Work:
         if count > 3:
             yield self.card("Quartiles", self.shape([more.percentile(*values, s.Integer(share)) for share in (25, 50, 75)]))
         yield show("Standard deviation of a sample", s.sqrt(spread / (count - 1)))
+        for title, way in zip(("Average", "Median", "Standard deviation of a sample"), limited(lambda: steps.spread(self.shape, values)) or []):
+            self.way(title, lambda _shape, way=way: way)
         yield show("Standard deviation of everything", s.sqrt(spread / count))
         yield show("Variance of a sample", spread / (count - 1))
 
@@ -1555,6 +1688,8 @@ class Work:
         if len(values) < 2 or any(not v.is_Integer for v in values):
             raise Problem("Write two or more whole numbers, with commas between them")
         yield self.card(title, work(values))
+        if len(values) == 2 and work(values) == s.igcd(*values):
+            self.way(title, steps.divisor, *map(int, values), int(work(values)))
 
     def do_gcd(self):
         yield from self.together(lambda v: s.gcd_list(v), "Greatest common divisor")
@@ -1598,6 +1733,11 @@ def answers(text, style=sums.Style()):
     """Cards for the window, then what can be drawn, if anything: a formula with x in it."""
     work = Work(text, style)
     yield from work.cards()
+    done = set()
+    for title, way in work.ways:
+        if title not in done and (found := limited(way, 5)):
+            done.add(title)
+            yield {"steps": found, "to": title}
     if work.graph is not None and len(work.graph.free_symbols) == 2 and not work.graph.has(s.I):
         yield from surface(work, style)
     if work.rules:

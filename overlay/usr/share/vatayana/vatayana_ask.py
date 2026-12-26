@@ -33,7 +33,7 @@ class Asked(Typed):
 class Card(QFrame):
     def __init__(self, page, card, before=None):
         super().__init__()
-        self.page, self.text = page, sums.flat(card["box"], _)
+        self.page, self.name, self.text = page, card["title"], sums.flat(card["box"], _)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         column = QVBoxLayout(self)
         column.setContentsMargins(16, 10, 10, 11)
@@ -62,6 +62,22 @@ class Card(QFrame):
             column.addWidget(quiet(words(_(card["note"]))))
         self.fit()
 
+    def add_steps(self, steps):
+        """A button for whoever wants to know how one gets there."""
+        self.steps, self.way = steps, None
+        self.show_way = QToolButton(autoRaise=True, checkable=True, text=_("Show steps"), arrowType=Qt.ArrowType.RightArrow, toolButtonStyle=Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.show_way.setAccessibleDescription(self.title.text())
+        self.show_way.toggled.connect(self.show_steps)
+        self.layout().addWidget(self.show_way, 0, Qt.AlignmentFlag.AlignLeft)
+
+    def show_steps(self, on):
+        if self.way is None:
+            self.way = Way(self.steps)
+            self.layout().addWidget(self.way)
+        self.show_way.setArrowType(Qt.ArrowType.DownArrow if on else Qt.ArrowType.RightArrow)
+        self.show_way.setText(_("Hide steps") if on else _("Show steps"))
+        self.way.setVisible(on)
+
     def fit(self):
         room = self.hold.viewport().width() if self.isVisible() else 10 ** 6
         self.formula.fit(room)
@@ -77,6 +93,47 @@ class Card(QFrame):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         glass(self, p)
+
+
+class Way(QWidget):
+    """The steps to an answer: a sentence each, and what's there then."""
+
+    def __init__(self, steps):
+        super().__init__()
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 2, 0, 2)
+        column.setSpacing(3)
+        self.holds = []
+        for at, step in enumerate(steps, 1):
+            said = _(step["say"]).format(**step["facts"])
+            line = QHBoxLayout()
+            line.setSpacing(8)
+            number = quiet(QLabel(f"{at}."))
+            number.setFixedWidth(26)
+            number.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+            line.addWidget(number)
+            inside = QVBoxLayout()
+            inside.setSpacing(1)
+            inside.addWidget(words(said))
+            if "box" in step:
+                formula = Formula(step["box"], sums.flat(step["box"], _), 12.5)
+                hold = QScrollArea()
+                hold.setFrameShape(QFrame.Shape.NoFrame)
+                hold.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+                hold.setWidget(formula)
+                see_through(hold)
+                hold.viewport().setAutoFillBackground(False)
+                formula.setAutoFillBackground(False)
+                inside.addWidget(hold)
+                self.holds.append((hold, formula))
+            line.addLayout(inside, 1)
+            column.addLayout(line)
+
+    def resizeEvent(self, _event):
+        for hold, formula in self.holds:
+            room = hold.viewport().width()
+            formula.fit(room)
+            hold.setFixedHeight(formula.height() + (hold.horizontalScrollBar().sizeHint().height() if formula.width() > room else 0))
 
 
 class Algebra(QWidget):
@@ -141,7 +198,8 @@ class Algebra(QWidget):
             ("mod", " mod ", 0, "Remainder", "17 mod 5"), ("a⁻¹ mod n", "modinv(; )", 3, "Inverse when counting round and round", "modinv(3; 11)"), ("gcd", "gcd()", 1, "Greatest common divisor", "gcd(12; 18)"),
             ("lcm", "lcm()", 1, "Least common multiple", "lcm(4; 6)"), ("p·q", "factor ", 0, "Factorised", "factor 360"), ("prime?", "prime ", 0, "Prime number?", "prime 97"),
             ("p>n", "nextprime()", 1, "Next prime number", "nextprime(100)"), ("φ(n)", "totient()", 1, "Euler's totient", "totient(36)"), ("d(n)", "divisors()", 1, "Number of divisors", "divisors(360)"),
-            ("Fₙ", "fib()", 1, "Fibonacci number", "fib(50)"), ("a/b+c/d", "partial fractions ", 0, "Partial fractions", "partial fractions 1/(x² − 1)"), ("(…)(…)", "factor ()", 1, "Factorise a formula", "factor (x³ − x)"),
+            ("Fₙ", "fib()", 1, "Fibonacci number", "fib(50)"), ("a/b+c/d", "partial fractions ", 0, "Partial fractions", "partial fractions 1/(x² − 1)"), ("(x+a)²+b", "complete the square ()", 1, "Complete the square", "complete the square (x² + 6x + 2)"),
+            ("p(x)÷q(x)", "divide  by ", 4, "Long division", "divide x³ − 1 by x − 1"), ("(…)(…)", "factor ()", 1, "Factorise a formula", "factor (x³ − x)"),
             ("a+b+c", "expand ()", 1, "Multiply out", "expand ((x + 1)³)"), ("→ simple", "simplify ()", 1, "Simplify", "simplify (sin(x)² + cos(x)²)")]),
         ("Sets and logic", [
             ("{ }", "{}", 1, "Set", "{1; 2; 3} ∪ {3; 4}"), ("∪", " ∪ ", 0, "In one or the other", "{1; 2} ∪ {2; 3}"), ("∩", " ∩ ", 0, "In both", "{1; 2} ∩ {2; 3}"), ("∖", " ∖ ", 0, "In the first only", "{1; 2} ∖ {2; 3}"),
@@ -355,6 +413,13 @@ class Algebra(QWidget):
     def show_card(self, card):
         if "graph" in card:
             self.list.addWidget(self.drawing([card["graph"]] if isinstance(card["graph"], str) else card["graph"], card.get("view")))
+            return
+        if "steps" in card:
+            for at in range(self.list.count() - 1, -1, -1):
+                found = self.list.itemAt(at).widget()
+                if isinstance(found, Card) and found.name == card["to"]:
+                    found.add_steps(card["steps"])
+                    return
             return
         if "space" in card:
             more = QPushButton(_("Open in 3D graphing"))

@@ -4704,3 +4704,606 @@ msgstr "Puntos máximos: {high}, puntos mínimos: {low}, puntos de silla: {saddl
 
 msgid "{name} can't have a value of its own here"
 msgstr "{name} no puede tener aquí un valor propio"
+
+msgid "Show steps"
+msgstr "Mostrar los pasos"
+
+msgid "Hide steps"
+msgstr "Ocultar los pasos"
+
+msgid "The derivative of sin is cos."
+msgstr "La derivada de sin es cos."
+
+msgid "The derivative of cos is −sin."
+msgstr "La derivada de cos es −sin."
+
+msgid "The derivative of tan is 1 + tan²."
+msgstr "La derivada de tan es 1 + tan²."
+
+msgid "eˣ is its own derivative."
+msgstr "eˣ es su propia derivada."
+
+msgid "The derivative of ln x is 1/x."
+msgstr "La derivada de ln x es 1/x."
+
+msgid "The derivative of sin⁻¹ is 1/√(1 − x²)."
+msgstr "La derivada de sin⁻¹ es 1/√(1 − x²)."
+
+msgid "The derivative of cos⁻¹ is −1/√(1 − x²)."
+msgstr "La derivada de cos⁻¹ es −1/√(1 − x²)."
+
+msgid "The derivative of tan⁻¹ is 1/(1 + x²)."
+msgstr "La derivada de tan⁻¹ es 1/(1 + x²)."
+
+msgid "The derivative of sinh is cosh."
+msgstr "La derivada de sinh es cosh."
+
+msgid "The derivative of cosh is sinh."
+msgstr "La derivada de cosh es sinh."
+
+msgid "The derivative of tanh is 1 − tanh²."
+msgstr "La derivada de tanh es 1 − tanh²."
+
+msgid "The derivative of |x| is 1 right of zero and −1 left of it."
+msgstr "La derivada de |x| es 1 a la derecha de cero y −1 a la izquierda."
+
+msgid "The integral of sin is −cos."
+msgstr "La integral de sin es −cos."
+
+msgid "The integral of cos is sin."
+msgstr "La integral de cos es sin."
+
+msgid "A power like this stays, divided by the logarithm of its base."
+msgstr "Una potencia así se queda igual, dividida por el logaritmo de su base."
+
+msgid "The integral of 1/x is ln|x|."
+msgstr "La integral de 1/x es ln|x|."
+
+msgid "This is known: it gives tan⁻¹."
+msgstr "Esta es conocida: da tan⁻¹."
+
+msgid "This is known: it gives sin⁻¹."
+msgstr "Esta es conocida: da sin⁻¹."
+
+msgid "The integral of 1/cos² is tan."
+msgstr "La integral de 1/cos² es tan."
+
+msgid "The integral of 1/sin² is −cot."
+msgstr "La integral de 1/sin² es −cot."
+
+msgid "The integral of sec·tan is sec."
+msgstr "La integral de sec·tan es sec."
+
+msgid "The integral of csc·cot is −csc."
+msgstr "La integral de csc·cot es −csc."
+
+msgid "The integral of sinh is cosh."
+msgstr "La integral de sinh es cosh."
+
+msgid "The integral of cosh is sinh."
+msgstr "La integral de cosh es sinh."
+
+msgid "{sum}"
+msgstr "{sum}"
+
+msgid "Mind the sign."
+msgstr "Cuidado con el signo."
+
+msgid "The square root of {a} is {result}."
+msgstr "La raíz cuadrada de {a} es {result}."
+
+msgid "Dividing by a fraction is multiplying by it turned over: {sum}."
+msgstr "Dividir por una fracción es multiplicar por ella invertida: {sum}."
+
+msgid "Give both fractions the same number below: {sum}."
+msgstr "Pon el mismo número abajo en las dos fracciones: {sum}."
+
+msgid "Take the lower from the upper."
+msgstr "Resta el valor de abajo al de arriba."
+
+msgid "This is the limit."
+msgstr "Este es el límite."
+
+msgid "This is the formula."
+msgstr "Esta es la fórmula."
+
+msgid "That's the answer."
+msgstr "Esa es la respuesta."
+
+msgid "Half of {b} is {half}, and its square is {square}. Add that and take it away again."
+msgstr "La mitad de {b} es {half}, y su cuadrado es {square}. Súmalo y réstalo otra vez."
+
+msgid "The first three parts are a square."
+msgstr "Las tres primeras partes son un cuadrado."
+
+msgid "Divide {above} by {below}."
+msgstr "Divide {above} entre {below}."
+
+msgid "Divide the larger number by the smaller one, and see what's left. Go on with the smaller one and what's left."
+msgstr "Divide el número mayor entre el menor y mira cuánto sobra. Sigue con el menor y lo que sobra."
+
+msgid "Nothing is left. So the last number that was divided by is the answer: {a}."
+msgstr "No sobra nada. Así que el último número por el que se dividió es la respuesta: {a}."
+
+msgid "Write the matrix, and the one with only 1 on the diagonal beside it."
+msgstr "Escribe la matriz y, al lado, la que solo tiene 1 en la diagonal."
+
+msgid "This is the matrix."
+msgstr "Esta es la matriz."
+
+msgid "Add all the numbers."
+msgstr "Suma todos los números."
+
+msgid "Divide by how many there are: {n}."
+msgstr "Divide entre cuántos hay: {n}."
+
+msgid "Put the numbers in order."
+msgstr "Ordena los números."
+
+msgid "The average is {mean}."
+msgstr "La media es {mean}."
+
+msgid "How far is each number from it? Square that."
+msgstr "¿A qué distancia está cada número de ella? Elévalo al cuadrado."
+
+msgid "Add the squares."
+msgstr "Suma los cuadrados."
+
+msgid "Divide by one less than how many there are: {n}. That's the variance of a sample."
+msgstr "Divide entre uno menos de los que hay: {n}. Esa es la varianza de una muestra."
+
+msgid "Take the square root."
+msgstr "Saca la raíz cuadrada."
+
+msgid "The averages are {x} and {y}."
+msgstr "Las medias son {x} e {y}."
+
+msgid "For each pair, multiply how far x and y are from their averages. Added up, that's {up}."
+msgstr "En cada par, multiplica cuánto se alejan x e y de sus medias. En total da {up}."
+
+msgid "The squares of how far x is from its average add up to {across}."
+msgstr "Los cuadrados de cuánto se aleja x de su media suman {across}."
+
+msgid "The slope is one divided by the other."
+msgstr "La pendiente es uno dividido entre el otro."
+
+msgid "The line goes through the averages."
+msgstr "La recta pasa por las medias."
+
+msgid "This is the equation."
+msgstr "Esta es la ecuación."
+
+msgid "So there's no solution."
+msgstr "Así que no hay solución."
+
+msgid "Multiply both sides by {what}, so that no fraction is left."
+msgstr "Multiplica los dos lados por {what} para que no quede ninguna fracción."
+
+msgid "That can never be true."
+msgstr "Eso nunca puede ser verdad."
+
+msgid "Both sides have the same {x}, but different numbers. That can't be."
+msgstr "Los dos lados tienen lo mismo de {x}, pero números distintos. Eso no puede ser."
+
+msgid "A product is zero when one of its factors is zero."
+msgstr "Un producto es cero cuando uno de sus factores es cero."
+
+msgid "Use the formula for ax² + bx + c = 0."
+msgstr "Usa la fórmula para ax² + bx + c = 0."
+
+msgid "Here that's a = {a}, b = {b} and c = {c}."
+msgstr "Aquí a = {a}, b = {b} y c = {c}."
+
+msgid "First what's under the root."
+msgstr "Primero, lo que está bajo la raíz."
+
+msgid "Write {letter} for {what}. Then it's simpler."
+msgstr "Escribe {letter} en lugar de {what}. Así es más sencillo."
+
+msgid "After each {turn}, it's the same again. n is any whole number."
+msgstr "Cada {turn} se repite. n es cualquier número entero."
+
+msgid "Now solve for {x}."
+msgstr "Ahora despeja {x}."
+
+msgid "Put the logarithms together: adding them multiplies what's inside."
+msgstr "Junta los logaritmos: al sumarlos, se multiplica lo de dentro."
+
+msgid "Undo the logarithm: raise {base} to the power of both sides."
+msgstr "Deshaz el logaritmo: eleva {base} a los dos lados."
+
+msgid "Take the logarithm on both sides. It brings the powers down."
+msgstr "Toma el logaritmo en los dos lados. Hace bajar los exponentes."
+
+msgid "Put {x} on one side, and divide by what's in front of it."
+msgstr "Pon {x} en un lado y divide entre lo que tiene delante."
+
+msgid "Square both sides."
+msgstr "Eleva al cuadrado los dos lados."
+
+msgid "Write the equations below each other, with the letters on the left."
+msgstr "Escribe las ecuaciones una debajo de otra, con las letras a la izquierda."
+
+msgid "These are the equations."
+msgstr "Estas son las ecuaciones."
+
+msgid "These are the two derivatives."
+msgstr "Estas son las dos derivadas."
+
+msgid "It's one function inside another: take the outer one first, then multiply by the derivative of the inside."
+msgstr "Es una función dentro de otra: deriva primero la de fuera y multiplica por la derivada de la de dentro."
+
+msgid "Multiply the two."
+msgstr "Multiplica las dos."
+
+msgid "The integral of a number is that number times {x}."
+msgstr "La integral de un número es ese número por {x}."
+
+msgid "Make the power one bigger, and divide by it."
+msgstr "Aumenta en uno el exponente y divide entre él."
+
+msgid "The number in front, {what}, stays."
+msgstr "El número de delante, {what}, se queda."
+
+msgid "Take each part on its own."
+msgstr "Toma cada parte por separado."
+
+msgid "Add the parts."
+msgstr "Suma las partes."
+
+msgid "Write w for {what}. Then dw = {slope} d{x}."
+msgstr "Escribe w en lugar de {what}. Entonces dw = {slope} d{x}."
+
+msgid "Put {what} back in for w."
+msgstr "Vuelve a poner {what} en lugar de w."
+
+msgid "Integrate by parts: ∫ u·v′ = u·v − ∫ u′·v."
+msgstr "Integra por partes: ∫ u·v′ = u·v − ∫ u′·v."
+
+msgid "These are the other two."
+msgstr "Estas son las otras dos."
+
+msgid "Put them in. What's left is simpler."
+msgstr "Ponlas. Lo que queda es más sencillo."
+
+msgid "Put it together."
+msgstr "Júntalo todo."
+
+msgid "Now the first integral is there again. Put it on one side, and divide."
+msgstr "Ahora vuelve a aparecer la primera integral. Ponla en un lado y divide."
+
+msgid "Write it another way first."
+msgstr "Escríbelo primero de otra manera."
+
+msgid "So this is the integral."
+msgstr "Así que esta es la integral."
+
+msgid "Write {x} as {what}. Then the root goes away."
+msgstr "Escribe {x} como {what}. Así desaparece la raíz."
+
+msgid "Go back to {x}."
+msgstr "Vuelve a {x}."
+
+msgid "Every number C can be added: its derivative is 0."
+msgstr "Se puede sumar cualquier número C: su derivada es 0."
+
+msgid "An end is infinite: see where the value goes there."
+msgstr "Un extremo es infinito: mira hacia dónde va el valor allí."
+
+msgid "Put in the upper end, {high}, and the lower end, {low}."
+msgstr "Pon el extremo superior, {high}, y el inferior, {low}."
+
+msgid "Take {what} out of the parts with {x}."
+msgstr "Saca {what} de las partes con {x}."
+
+msgid "{first} ÷ {lead} = {part}. Take {part}·({below}) = {gone} away."
+msgstr "{first} ÷ {lead} = {part}. Resta {part}·({below}) = {gone}."
+
+msgid "This is the sum."
+msgstr "Esta es la cuenta."
+
+msgid "{a} = {times} × {b} + {rest}"
+msgstr "{a} = {times} × {b} + {rest}"
+
+msgid "From top left to bottom right, minus from top right to bottom left."
+msgstr "De arriba a la izquierda a abajo a la derecha, menos de arriba a la derecha a abajo a la izquierda."
+
+msgid "On the right is the inverse."
+msgstr "A la derecha está la inversa."
+
+msgid "The one in the middle is the median."
+msgstr "El del medio es la mediana."
+
+msgid "Two are in the middle. The median is halfway between them."
+msgstr "Hay dos en el medio. La mediana está justo entre ellos."
+
+msgid "Swap the two sides."
+msgstr "Intercambia los dos lados."
+
+msgid "Multiply out the brackets."
+msgstr "Quita los paréntesis multiplicando."
+
+msgid "Only zero gives zero."
+msgstr "Solo cero da cero."
+
+msgid "Bring everything to one side."
+msgstr "Pasa todo a un lado."
+
+msgid "Divide both sides by {what}."
+msgstr "Divide los dos lados entre {what}."
+
+msgid "Which two numbers give {product} when multiplied and {sum} when added? {one} and {two}."
+msgstr "¿Qué dos números dan {product} al multiplicarlos y {sum} al sumarlos? {one} y {two}."
+
+msgid "Add {what} to both sides."
+msgstr "Suma {what} en los dos lados."
+
+msgid "Take {what} away from both sides."
+msgstr "Resta {what} en los dos lados."
+
+msgid "Put {x} on one side and the numbers on the other."
+msgstr "Pon {x} en un lado y los números en el otro."
+
+msgid "Bring everything to one side, and factorise."
+msgstr "Pasa todo a un lado y factoriza."
+
+msgid "Now this one."
+msgstr "Ahora esta."
+
+msgid "It's less than zero. So there's no real solution, but there are two with i, where i² = −1."
+msgstr "Es menor que cero. Así que no hay solución real, pero hay dos con i, donde i² = −1."
+
+msgid "{letter} stands for {what}. So this has to be solved."
+msgstr "{letter} representa {what}. Así que hay que resolver esto."
+
+msgid "A sine or cosine is never more than 1 or less than −1."
+msgstr "Un seno o un coseno nunca es mayor que 1 ni menor que −1."
+
+msgid "One angle with this sine is {one}. The other one is π − {first} = {two}."
+msgstr "Un ángulo con este seno es {one}. El otro es π − {first} = {two}."
+
+msgid "Put what's between the bars on its own."
+msgstr "Deja el valor absoluto solo en un lado."
+
+msgid "What's between the bars is this, or its opposite."
+msgstr "Lo que hay entre las barras es esto o su opuesto."
+
+msgid "Put the root on its own."
+msgstr "Deja la raíz sola en un lado."
+
+msgid "It's a product: (u·v)′ = u′·v + u·v′."
+msgstr "Es un producto: (u·v)′ = u′·v + u·v′."
+
+msgid "Write it as a power of e first."
+msgstr "Escríbelo primero como potencia de e."
+
+msgid "eˣ is its own derivative, times that of the power."
+msgstr "eˣ es su propia derivada, por la del exponente."
+
+msgid "The derivative of the inside."
+msgstr "La derivada de lo de dentro."
+
+msgid "Now the derivative of that."
+msgstr "Ahora la derivada de eso."
+
+msgid "Make it simpler."
+msgstr "Simplifícalo."
+
+msgid "Take each part on its own: make its power one bigger, and divide by it."
+msgstr "Toma cada parte por separado: aumenta en uno su exponente y divide entre él."
+
+msgid "What's left to integrate."
+msgstr "Lo que queda por integrar."
+
+msgid "Above and below both go to 0. Then the derivatives have the same limit (L'Hôpital)."
+msgstr "Arriba y abajo todo va hacia 0. Entonces las derivadas tienen el mismo límite (L’Hôpital)."
+
+msgid "Above and below both go to ∞. Then the derivatives have the same limit (L'Hôpital)."
+msgstr "Arriba y abajo todo va hacia ∞. Entonces las derivadas tienen el mismo límite (L’Hôpital)."
+
+msgid "Above it goes to {above}, and below to {below}."
+msgstr "Arriba va hacia {above} y abajo hacia {below}."
+
+msgid "Above it goes to {above}, and below to ∞. So the fraction goes to 0."
+msgstr "Arriba va hacia {above} y abajo hacia ∞. Así que la fracción va hacia 0."
+
+msgid "Every part has {what} in it. Take it out."
+msgstr "Todas las partes tienen {what}. Sácalo fuera."
+
+msgid "Go along row {n}. Each number is multiplied by the small determinant that's left without its row and column. The signs change like on a chessboard."
+msgstr "Recorre la fila {n}. Cada número se multiplica por el determinante pequeño que queda sin su fila ni su columna. Los signos cambian como en un tablero de ajedrez."
+
+msgid "Add them."
+msgstr "Súmalos."
+
+msgid "Swap rows {one} and {two}."
+msgstr "Intercambia las filas {one} y {two}."
+
+msgid "Divide row {one} by {what}."
+msgstr "Divide la fila {one} entre {what}."
+
+msgid "Put into the first equation, everything fits."
+msgstr "Puesto en la primera ecuación, todo encaja."
+
+msgid "Every part has {what} in it. Take it out, and factorise the rest."
+msgstr "Todas las partes tienen {what}. Sácalo fuera y factoriza el resto."
+
+msgid "Factorise."
+msgstr "Factoriza."
+
+msgid "Take the square root on both sides. Both signs count."
+msgstr "Saca la raíz cuadrada en los dos lados. Valen los dos signos."
+
+msgid "The square root of a negative number isn't real, but it exists with i, where i² = −1."
+msgstr "La raíz cuadrada de un número negativo no es real, pero existe con i, donde i² = −1."
+
+msgid "It's zero, so there's only one solution."
+msgstr "Es cero, así que solo hay una solución."
+
+msgid "Put everything in."
+msgstr "Ponlo todo."
+
+msgid "Take the logarithm on both sides."
+msgstr "Toma el logaritmo en los dos lados."
+
+msgid "Take the logarithm to base {base} on both sides."
+msgstr "Toma el logaritmo en base {base} en los dos lados."
+
+msgid "One angle with this cosine is {one}. The other one is its opposite, {two}."
+msgstr "Un ángulo con este coseno es {one}. El otro es su opuesto, {two}."
+
+msgid "One angle with this tangent is {one}."
+msgstr "Un ángulo con esta tangente es {one}."
+
+msgid "Swap equations {one} and {two}."
+msgstr "Intercambia las ecuaciones {one} y {two}."
+
+msgid "Put what's known into equation {one}, and solve it for {letter}."
+msgstr "Pon lo que ya se sabe en la ecuación {one} y despeja {letter}."
+
+msgid "Solve equation {one} for {letter}."
+msgstr "Despeja {letter} en la ecuación {one}."
+
+msgid "Take each part on its own. In each, the power comes down in front and gets one smaller."
+msgstr "Toma cada parte por separado. En cada una, el exponente pasa delante y baja en uno."
+
+msgid "Take each part on its own. A number on its own goes away."
+msgstr "Toma cada parte por separado. Un número solo desaparece."
+
+msgid "The power comes down in front and gets one smaller."
+msgstr "El exponente pasa delante y baja en uno."
+
+msgid "It's a fraction: (u/v)′ = (u′·v − u·v′)/v², with u above and v below."
+msgstr "Es una fracción: (u/v)′ = (u′·v − u·v′)/v², con u arriba y v abajo."
+
+msgid "eˣ is its own integral."
+msgstr "eˣ es su propia integral."
+
+msgid "Put in {to} for {x}."
+msgstr "Pon {to} en lugar de {x}."
+
+msgid "Divide everything by {what}, the highest power below."
+msgstr "Divide todo entre {what}, la potencia más alta de abajo."
+
+msgid "Everything like 1/{x} goes to 0."
+msgstr "Todo lo que es como 1/{x} va hacia 0."
+
+msgid "Above and below both become 0. So both have {what} as a factor."
+msgstr "Arriba y abajo todo se hace 0. Así que los dos tienen {what} como factor."
+
+msgid "Shorten the fraction."
+msgstr "Simplifica la fracción."
+
+msgid "It's a² − b², and that's (a + b)·(a − b)."
+msgstr "Es a² − b², y eso es (a + b)·(a − b)."
+
+msgid "For {what}:"
+msgstr "Para {what}:"
+
+msgid "Put into the first equation, {value} doesn't fit, so it doesn't count."
+msgstr "Puesto en la primera ecuación, {value} no encaja, así que no cuenta."
+
+msgid "Now this factor."
+msgstr "Ahora este factor."
+
+msgid "Take the {n}th root on both sides."
+msgstr "Saca la raíz de orden {n} en los dos lados."
+
+msgid "Raise both sides to the power of {n}."
+msgstr "Eleva los dos lados a la potencia {n}."
+
+msgid "One equation says what {letter} is."
+msgstr "Una ecuación dice cuánto es {letter}."
+
+msgid "Put that into the other equation."
+msgstr "Pon eso en la otra ecuación."
+
+msgid "The derivative of a power like {what} is itself times the logarithm of {base}."
+msgstr "La derivada de una potencia como {what} es ella misma por el logaritmo de {base}."
+
+msgid "A power of {base} gives itself times the logarithm of {base}."
+msgstr "Una potencia de {base} da ella misma por el logaritmo de {base}."
+
+msgid "This one is known."
+msgstr "Esta es conocida."
+
+msgid "Row {two} + {times} × row {one}."
+msgstr "Fila {two} + {times} × fila {one}."
+
+msgid "Row {two} − {times} × row {one}."
+msgstr "Fila {two} − {times} × fila {one}."
+
+msgid "Multiply both sides by {what}."
+msgstr "Multiplica los dos lados por {what}."
+
+msgid "A power of {base} is always more than zero."
+msgstr "Una potencia de {base} siempre es mayor que cero."
+
+msgid "Turn both sides upside down."
+msgstr "Invierte los dos lados."
+
+msgid "A square root is never negative."
+msgstr "Una raíz cuadrada nunca es negativa."
+
+msgid "This is never negative."
+msgstr "Esto nunca es negativo."
+
+msgid "Take equation {one} away from equation {two}. {letter} is gone there."
+msgstr "Resta la ecuación {one} a la ecuación {two}. Allí desaparece {letter}."
+
+msgid "With this, {letter} follows from the first step."
+msgstr "Con esto, {letter} sale del primer paso."
+
+msgid "Which two numbers give a·c = {product} when multiplied and b = {sum} when added? {one} and {two}. Split the middle with them."
+msgstr "¿Qué dos números dan a·c = {product} al multiplicarlos y b = {sum} al sumarlos? {one} y {two}. Divide con ellos la parte del medio."
+
+msgid "Trying numbers: {value} makes it zero. So {what} is a factor. Divide by it."
+msgstr "Probando números: {value} lo hace cero. Así que {what} es un factor. Divide entre él."
+
+msgid "Turn both sides upside down, and bring the number across."
+msgstr "Invierte los dos lados y pasa el número al otro."
+
+msgid "This is never zero."
+msgstr "Esto nunca es cero."
+
+msgid "What's between the bars is one or the other."
+msgstr "Lo que hay entre las barras es lo uno o lo otro."
+
+msgid "Take {times} × equation {one} away from equation {two}."
+msgstr "Resta {times} × la ecuación {one} a la ecuación {two}."
+
+msgid "Take equation {one} away from equation {two}."
+msgstr "Resta la ecuación {one} a la ecuación {two}."
+
+msgid "The last line can never be true. So there's no solution."
+msgstr "La última línea nunca puede ser verdad. Así que no hay solución."
+
+msgid "Add equation {one} to equation {two}. {letter} is gone there."
+msgstr "Suma la ecuación {one} a la ecuación {two}. Allí desaparece {letter}."
+
+msgid "An absolute value is never negative."
+msgstr "Un valor absoluto nunca es negativo."
+
+msgid "Add {times} × equation {one} to equation {two}. {letter} is gone there."
+msgstr "Suma {times} × la ecuación {one} a la ecuación {two}. Allí desaparece {letter}."
+
+msgid "Take {times} × equation {one} away from equation {two}. {letter} is gone there."
+msgstr "Resta {times} × la ecuación {one} a la ecuación {two}. Allí desaparece {letter}."
+
+msgid "Undo it with {name} on both sides."
+msgstr "Deshazlo con {name} en los dos lados."
+
+msgid "Write it like this: divide x³ − 1 by x − 1"
+msgstr "Escríbelo así: divide x³ − 1 by x − 1"
+
+msgid "What's left"
+msgstr "Resto"
+
+msgid "Completed square"
+msgstr "Cuadrado completado"
+
+msgid "Complete the square"
+msgstr "Completar el cuadrado"
+
+msgid "Long division"
+msgstr "División larga"
