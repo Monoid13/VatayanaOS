@@ -3439,12 +3439,6 @@ msgstr "桌面上流动的海水"
 msgid "Also when running on battery"
 msgstr "使用电池时也开启"
 
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "没有显卡或关闭动画时，海水始终静止。"
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "动画：窗口和菜单平滑地打开和关闭"
-
 msgid "See-through taskbar and menus"
 msgstr "半透明的任务栏和菜单"
 
@@ -6180,3 +6174,42 @@ msgstr "它在 Windows 中叫什么？"
 
 msgid "The Start menu knows most of these names too: press the Windows key and type one."
 msgstr "开始菜单也认识其中大多数名称：按 Windows 键，然后输入其中一个。"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Quick"
+msgstr "快"
+
+msgid "Slow"
+msgstr "慢"
+
+msgid "Switch all off"
+msgstr "全部关闭"
+
+msgid "Back to the usual"
+msgstr "恢复默认"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Vatayana 为这台电脑选择的设置"
+
+msgid "The waves of the sea roll slowly."
+msgstr "海浪缓缓起伏。"
+
+msgid "Animations"
+msgstr "动画"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "窗口和菜单平滑地打开和关闭。"
+
+msgid "What's behind them shines through, blurred."
+msgstr "后面的内容会模糊地透出来。"
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "在这里它保持静止：这台电脑没有能绘制它的显卡。"
+
+msgid "It keeps still while animations are off."
+msgstr "动画关闭时它保持静止。"
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "它现在保持静止，因为电脑正在使用电池。"

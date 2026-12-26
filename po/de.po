@@ -3439,12 +3439,6 @@ msgstr "Bewegtes Wasser auf dem Desktop"
 msgid "Also when running on battery"
 msgstr "Auch im Akkubetrieb"
 
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "Ohne Grafikchip oder ohne Animationen steht das Wasser immer still."
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "Animationen: Fenster und Menüs öffnen und schließen sich fließend"
-
 msgid "See-through taskbar and menus"
 msgstr "Durchscheinende Taskleiste und Menüs"
 
@@ -6180,3 +6174,42 @@ msgstr "Wie hieß es in Windows?"
 
 msgid "The Start menu knows most of these names too: press the Windows key and type one."
 msgstr "Das Startmenü kennt die meisten dieser Namen auch: Drücken Sie die Windows-Taste und tippen Sie einen ein."
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Quick"
+msgstr "Schnell"
+
+msgid "Slow"
+msgstr "Langsam"
+
+msgid "Switch all off"
+msgstr "Alles ausschalten"
+
+msgid "Back to the usual"
+msgstr "Zurück zum Üblichen"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Was Vatayana für diesen Computer wählt"
+
+msgid "The waves of the sea roll slowly."
+msgstr "Die Wellen des Meeres rollen langsam."
+
+msgid "Animations"
+msgstr "Animationen"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "Fenster und Menüs öffnen und schließen sich fließend."
+
+msgid "What's behind them shines through, blurred."
+msgstr "Was dahinter liegt, scheint unscharf durch."
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "Hier steht es still: Dieser Computer hat keinen Grafikchip, der es zeichnen könnte."
+
+msgid "It keeps still while animations are off."
+msgstr "Es steht still, solange die Animationen aus sind."
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "Es steht jetzt still, weil der Computer im Akkubetrieb läuft."

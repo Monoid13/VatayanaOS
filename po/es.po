@@ -3439,12 +3439,6 @@ msgstr "Agua en movimiento en el escritorio"
 msgid "Also when running on battery"
 msgstr "También con la batería"
 
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "Sin chip gráfico, o sin animaciones, el agua siempre está quieta."
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "Animaciones: las ventanas y los menús se abren y cierran con suavidad"
-
 msgid "See-through taskbar and menus"
 msgstr "Barra de tareas y menús translúcidos"
 
@@ -6180,3 +6174,42 @@ msgstr "¿Cómo se llamaba en Windows?"
 
 msgid "The Start menu knows most of these names too: press the Windows key and type one."
 msgstr "El menú Inicio también conoce la mayoría de estos nombres: pulsa la tecla Windows y escribe uno."
+
+msgid "Off"
+msgstr "Desactivadas"
+
+msgid "Quick"
+msgstr "Rápidas"
+
+msgid "Slow"
+msgstr "Lentas"
+
+msgid "Switch all off"
+msgstr "Desactivar todo"
+
+msgid "Back to the usual"
+msgstr "Volver a lo habitual"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Lo que Vatayana elige para este ordenador"
+
+msgid "The waves of the sea roll slowly."
+msgstr "Las olas del mar se mueven despacio."
+
+msgid "Animations"
+msgstr "Animaciones"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "Las ventanas y los menús se abren y se cierran con suavidad."
+
+msgid "What's behind them shines through, blurred."
+msgstr "Lo que hay detrás se ve borroso a través de ellos."
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "Aquí se queda quieta: este ordenador no tiene un chip gráfico que pueda dibujarla."
+
+msgid "It keeps still while animations are off."
+msgstr "Se queda quieta mientras las animaciones estén desactivadas."
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "Ahora está quieta porque el ordenador funciona con la batería."

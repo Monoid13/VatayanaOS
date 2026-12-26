@@ -988,6 +988,78 @@ exec sleep 60
             tall.append(window.parts["edit"].height())
         self.assertGreater(tall[1] - tall[0], 280)
 
+    # Graphics effects
+
+    def test_graphics_effects(self):
+        """Pretend settings: what's shown is how it is, a wallpaper of one's own stays, and slow computers get their own usual back."""
+        it = self.load("graphics")
+        own, usual = {}, {"AnimationDurationFactor": "0.5", "blurEnabled": "false"}         # a computer with little memory
+        desk, sent = {"plugin": "org.vatayana.sea", "always": "false"}, []
+
+        def run(command, **_more):
+            if command[0] == "kwriteconfig6":
+                own.pop(command[command.index("--key") + 1], None)
+            sent.append(command)
+            return SimpleNamespace(returncode=0, stdout="")
+
+        def desktops(what):
+            if "print" in what:
+                return f"{desk['plugin']} {desk['always']}\n"
+            if "writeConfig" in what:
+                desk["always"] = "true" if ", true" in what else "false"
+            elif desk["plugin"] == "ours, still":
+                desk["plugin"] = "org.vatayana.sea"
+        top = self.home / "power"
+        for name, facts in (("AC", {"type": "Mains", "online": "0"}), ("BAT0", {"type": "Battery"}), ("mouse", {"type": "Battery", "scope": "Device"})):
+            (top / name).mkdir(parents=True)
+            for fact, value in facts.items():
+                (top / name / fact).write_text(value + "\n")
+        (self.home / "renderD128").touch()
+        with patch.object(it, "setting", lambda _file, _group, key, _otherwise="": own.get(key, usual[key])), patch.object(it, "save", lambda _f, _g, key, value: own.update({key: value})), \
+                patch.object(it, "desktops", desktops), patch.object(it, "tell", lambda *_: None), patch.object(it.subprocess, "run", run), patch.object(it, "POWER", top), \
+                patch.object(it, "CARDS", self.home), patch.object(it, "waves", lambda: desk["plugin"] == "org.vatayana.sea"), patch.object(it, "use_waves", lambda on: desk.update(plugin="org.vatayana.sea" if on else "ours, still")):
+            window = it.Graphics()
+            self.addCleanup(window.close)
+            window.show()
+            self.assertFalse(window.water.isEnabled())                      # nothing can be pressed before it's known
+
+            def settled():
+                until = time.time() + 5
+                window.now = None
+                window.do(lambda: None)
+                while (window.todo or not window.now) and time.time() < until:
+                    app.processEvents()
+                    time.sleep(.005)
+                return window.water.isChecked(), window.speed.currentText(), window.blur.isChecked(), window.why.text() if window.why.isVisible() else ""
+            on_battery, off = "It keeps still now, because the computer runs on its battery.", "It keeps still while animations are off."
+            self.assertEqual(settled(), (True, "Quick", False, on_battery))
+            window.battery.click()
+            self.assertEqual((settled(), desk["always"]), ((True, "Quick", False, ""), "true"))
+            window.blur.click()
+            window.speed.setCurrentIndex(0)
+            window.speed.activated.emit(0)
+            self.assertEqual((settled(), own), ((True, "Off", True, off), {"AnimationDurationFactor": "0", "blurEnabled": "true"}))
+            self.assertIn(["qdbus6", "org.kde.KWin", "/Effects", "loadEffect", "blur"], sent)
+            window.none.click()
+            self.assertEqual(settled(), (False, "Off", False, ""))
+            self.assertFalse(window.battery.isEnabled())
+            window.usual.click()
+            self.assertEqual((settled(), own), ((True, "Quick", False, on_battery), {}))
+            desk["plugin"] = "somebody's photo"
+            for button in (window.none, window.usual):
+                button.click()
+                self.assertEqual((settled()[0], desk["plugin"]), (False, "somebody's photo"))
+            (top / "AC/online").write_text("1")
+            self.assertEqual(it.power(), (True, False))
+            shutil.rmtree(top / "BAT0")                                     # only the mouse has one
+            settled()
+            self.assertEqual((it.power(), window.battery.isVisible()), ((False, False), False))
+            (self.home / "renderD128").unlink()
+            desk["plugin"] = "org.vatayana.sea"
+            self.assertIn("no graphics chip", settled()[3])
+        for speed, name in ((0, "Off"), (.1, "Quick"), (.71, "Quick"), (1, "Normal"), (1.41, "Normal"), (4, "Slow")):
+            self.assertEqual(it.SPEEDS[it.nearest(speed)][1], name)
+
     # Welcome > Look
 
     def test_a_look_that_could_not_be_changed(self):
