@@ -97,8 +97,9 @@ none "what installs things gets time to finish when switching off" "$(cd "$ROOT/
 none "the first start needn't work out the rules that keep apps apart" "$(python3 -I "$(dirname "$0")/ready-rules.py" check "$ROOT" 2>&1)"
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
 store=$ROOT/usr/local/share/applications/org.kde.discover.desktop
-grep -q '^Actions=Flatpak;' "$store" && grep -q '^Exec=/usr/libexec/vatayana/flatpak-store$' "$store" &&
-    [ -e "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/discover/flatpak-backend.so" ]; check "the App Store can show the Flatpak apps alone" $?
+[ "$(grep -cE '^(Actions=Flathub;Snap;.*|Exec=/usr/libexec/vatayana/app-store (%F|flathub|snap))$' "$store")" = 4 ] &&
+    [ -e "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/discover/flatpak-backend.so" ] && [ -e "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins/discover/snap-backend.so" ]
+check "the App Store can show Flathub, Snap or both" $?
 none "slow computers get time to start every desktop helper" "$(for f in $(grep -l '^TimeoutSec=5' "$ROOT"/usr/lib/systemd/user/*.service); do [ -e "$f.d/50-vatayana.conf" ] || basename "$f"; done)"
 has "the Network app is there" usr/bin/vatayana-network
 none "the Terminal has its own look" "$(for f in usr/share/konsole/$(sed -n 's/^DefaultProfile=//p' "$ROOT/etc/xdg/konsolerc") usr/share/konsole/$(sed -n 's/^ColorScheme=//p' "$ROOT/usr/share/konsole/Vatayana.profile").colorscheme $(sed -n 's|^TabBarUserStyleSheetFile=file:///||p' "$ROOT/etc/xdg/konsolerc"); do [ -s "$ROOT/$f" ] || echo "$f"; done)"

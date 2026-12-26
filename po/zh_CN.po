@@ -4300,12 +4300,6 @@ msgstr "隐藏"
 msgid "Show"
 msgstr "显示"
 
-msgid "Flatpak apps"
-msgstr "Flatpak 应用"
-
-msgid "The App Store with only the apps from Flathub, a big collection for every kind of Linux. They update by themselves."
-msgstr "只显示 Flathub 应用的应用商店。Flathub 是适用于各种 Linux 的大型应用库，其中的应用会自动更新。"
-
 msgid "The App Store is open already. Close it first, then try again."
 msgstr "应用商店已经打开。请先关闭它，然后重试。"
 
@@ -5424,3 +5418,18 @@ msgstr "求和"
 
 msgid "Plus or minus"
 msgstr "正或负"
+
+msgid "The App Store shows"
+msgstr "应用商店显示"
+
+msgid "Apps from Flathub and Snap"
+msgstr "来自 Flathub 和 Snap 的应用"
+
+msgid "Only apps from Flathub"
+msgstr "仅来自 Flathub 的应用"
+
+msgid "Only apps from Snap"
+msgstr "仅来自 Snap 的应用"
+
+msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
+msgstr "下次打开时生效。已安装的应用都会保留，并继续更新。"

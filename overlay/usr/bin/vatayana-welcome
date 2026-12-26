@@ -13,8 +13,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPen
-from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
-                             QListWidget, QListWidgetItem, QMessageBox, QPushButton,
+from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
+                             QLabel, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
@@ -70,6 +70,7 @@ WHERE = [
     ("Ctrl+Alt+Del", "The same keys. Restart, shut down or sign out there.", ()),
     ("Command Prompt, PowerShell", "Terminal. It has other commands than Windows.", ("konsole",)),
 ]
+APP_STORE = "/usr/libexec/vatayana/app-store"
 OFFICE_APPS = "/usr/libexec/vatayana/office-apps"
 WINDOWS_BESIDE = "/usr/local/share/applications/vatayana-restart-windows.desktop"     # made by windows-beside when there is one
 MODES = [("Light", "Bright windows"), ("Dark", "Easier on the eyes at night")]
@@ -508,6 +509,18 @@ class Welcome(QWidget):
             QMessageBox.warning(self, "Vatayana", _("This computer didn't accept it. Open the manual and read "
                                                     "Windows and Vatayana together: there are other ways."))
 
+    def app_source(self):
+        """Where the App Store gets its apps from. It looks at this each time it opens."""
+        choice = QComboBox()
+        for name, value in (("Apps from Flathub and Snap", "both"), ("Only apps from Flathub", "flathub"), ("Only apps from Snap", "snap")):
+            choice.addItem(_(name), value)
+        choice.setCurrentIndex(max(0, choice.findData(setting("vatayanarc", "AppStore", "From"))))
+        choice.setAccessibleName(_("The App Store shows"))
+        choice.setToolTip(_("This counts from the next time it opens. Everything you've installed stays, and goes on being updated."))
+        choice.wheelEvent = lambda event: event.ignore()        # scrolling the page mustn't change it
+        choice.activated.connect(lambda: save("vatayanarc", "AppStore", "From", choice.currentData()))
+        return choice
+
     def apps_page(self):
         # Wine has its own list to remove programs from. It's empty until the first one has been run.
         remove = (_("Remove one"), lambda: start("wine", "uninstaller")) if (Path.home() / ".wine").is_dir() else (None, None)
@@ -516,9 +529,8 @@ class Welcome(QWidget):
             action("vatayana-word", "Office", "Word, Excel, PowerPoint and Outlook, and other ways to work on documents.", "Choose",
                    self.go("office")),
             action("plasmadiscover", "App Store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
-                   "Search for the one you want.", "Open", lambda: start("plasma-discover")),
-            action("plasmadiscover", "Flatpak apps", "The App Store with only the apps from Flathub, a big collection for every kind "
-                   "of Linux. They update by themselves.", "Browse", lambda: start("/usr/libexec/vatayana/flatpak-store")),
+                   "Search for the one you want.", "Open", lambda: start(APP_STORE)),
+            row(words("The App Store shows"), self.app_source()),
             action("wine", "Windows programs",
                    "Double-click an .exe or .msi file to run it. Many work, but not all. "
                    "For Microsoft Office, see the Office page.", *remove),

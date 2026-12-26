@@ -4300,12 +4300,6 @@ msgstr "Ocultar"
 msgid "Show"
 msgstr "Mostrar"
 
-msgid "Flatpak apps"
-msgstr "Aplicaciones Flatpak"
-
-msgid "The App Store with only the apps from Flathub, a big collection for every kind of Linux. They update by themselves."
-msgstr "La tienda de aplicaciones, solo con las de Flathub, una gran colección para cualquier Linux. Se actualizan solas."
-
 msgid "The App Store is open already. Close it first, then try again."
 msgstr "La tienda de aplicaciones ya está abierta. Ciérrala primero y vuelve a intentarlo."
 
@@ -5424,3 +5418,18 @@ msgstr "Suma"
 
 msgid "Plus or minus"
 msgstr "Más o menos"
+
+msgid "The App Store shows"
+msgstr "La tienda muestra"
+
+msgid "Apps from Flathub and Snap"
+msgstr "Aplicaciones de Flathub y Snap"
+
+msgid "Only apps from Flathub"
+msgstr "Solo aplicaciones de Flathub"
+
+msgid "Only apps from Snap"
+msgstr "Solo aplicaciones de Snap"
+
+msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
+msgstr "Se aplica la próxima vez que se abra. Todo lo que has instalado se queda y se sigue actualizando."

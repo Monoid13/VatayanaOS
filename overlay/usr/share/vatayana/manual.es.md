@@ -192,7 +192,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 
 ## Conseguir aplicaciones
 
-- **Tienda de aplicaciones:** busca la aplicación que quieras y pulsa Instalar. Empieza por aquí. Tiene Spotify, Zoom, VLC y miles más. Para ver solo las aplicaciones Flatpak, haz clic derecho en **Tienda de aplicaciones**, en el menú Inicio o en la barra de tareas, y elige **Solo aplicaciones Flatpak**.
+- **Tienda de aplicaciones:** busca la aplicación que quieras y pulsa Instalar. Empieza por aquí. Tiene Spotify, Zoom, VLC y miles más. Muestra las aplicaciones de Flathub (Flatpak) y de Snap. En **Bienvenida → Aplicaciones** puedes elegir solo una de las dos fuentes. Para una sola vez, haz clic derecho en el icono de la tienda.
 - **Programas de Windows (.exe y .msi):** haz doble clic en el archivo. Muchos funcionan, pero no todos. Los juegos con antitrampas y los programas que necesitan sus propios controladores no suelen funcionar. Si hay una versión hecha para este sistema, Vatayana te la ofrece primero.
 - **Archivos para Linux:** una página web puede ofrecer varios. Mira antes en la tienda: las aplicaciones de ahí se actualizan solas. Si necesitas un archivo, coge el que termina en **.deb**. Haz doble clic en él y la tienda lo instala. Un archivo que termina en **.AppImage** no se instala: haz doble clic en él y la aplicación se abre. Abre solo archivos de páginas web en las que confíes.
 - **Quita una aplicación** en la tienda, en **Instalado**. Los programas de Windows se quitan en **Bienvenida → Aplicaciones**, junto a **Programas de Windows**.

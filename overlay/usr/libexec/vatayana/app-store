@@ -1,0 +1,24 @@
+#!/bin/sh
+# Opens the App Store. It chooses where it looks for apps when it starts, and only opens once.
+#
+#   app-store [file or address]     with what was chosen in Welcome: Flathub, Snap or both. "Both" also has Ubuntu's own packages
+#   app-store flathub|snap          with only those, just this once (the App Store's right-click menu, see plain-names)
+set -eu
+t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }        # in the person's own language
+
+asked=
+case ${1:-} in
+    flathub|snap) asked=$1; from=$1 ;;
+    "") from=$(kreadconfig6 --file vatayanarc --group AppStore --key From) ;;
+    *) exec plasma-discover "$@" ;;             # a file can be of any kind, so that needs everything
+esac
+if busctl --user status org.kde.discover >/dev/null 2>&1; then
+    [ -n "$asked" ] || exec plasma-discover                 # comes to the front
+    # Closing it from here could stop something it's installing.
+    exec kdialog --title "$(t "App Store")" --sorry "$(t "The App Store is open already. Close it first, then try again.")"
+fi
+case $from in
+    flathub) exec plasma-discover --backends flatpak-backend ;;
+    snap) exec plasma-discover --backends snap-backend ;;
+    *) exec plasma-discover ;;
+esac
