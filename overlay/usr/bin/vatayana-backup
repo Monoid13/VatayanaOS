@@ -20,9 +20,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QDateTime, QLocale, QThread, pyqtSignal
+from PyQt6.QtCore import QDateTime, QLocale, QSocketNotifier, QThread, pyqtSignal
 from PyQt6.QtGui import QIcon
-from PyQt6.QtNetwork import QLocalSocket
 from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox, QProgressBar, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
@@ -413,15 +412,35 @@ class Backup(QWidget):
         self.whole = QVBoxLayout(self)
         self.whole.setContentsMargins(0, 0, 0, 0)
         self.shown, self.copying, self.checking, self.news = None, False, None, ""
-        # Kup says by itself when it starts and when it's done.
-        self.line = QLocalSocket(self)
-        self.line.connected.connect(lambda: self.line.write(b'{"operation name": "get status"}'))
-        self.line.readyRead.connect(self.listen)
+        self.line = self.ear = None
         self.refresh()
         when_drives_change(self, self.refresh)
 
+    def call_kup(self):
+        """Kup says by itself when it starts and when it's done, to whoever has asked once."""
+        self.line = socket.socket(socket.AF_UNIX)
+        try:
+            self.line.connect(os.path.join(tempfile.gettempdir(), "kup-daemon-" + os.environ.get("USER", "")))
+            self.line.setblocking(False)
+            self.line.send(b'{"operation name": "get status"}')
+        except OSError:                 # it isn't there yet
+            self.line = None
+            return
+        self.ear = QSocketNotifier(self.line.fileno(), QSocketNotifier.Type.Read, self)
+        self.ear.activated.connect(self.listen)
+
     def listen(self):
-        text, plans = bytes(self.line.readAll()).decode(errors="replace").strip(), None
+        try:
+            text = self.line.recv(1 << 20)
+        except BlockingIOError:
+            return
+        except OSError:
+            text = b""
+        if not text:                    # Kup has ended
+            self.ear.setEnabled(False)
+            self.line.close()
+            self.line = None
+        text, plans = text.decode(errors="replace").strip(), None
         while text:                     # several may have come at once
             try:
                 said, end = json.JSONDecoder().raw_decode(text)
@@ -430,15 +449,16 @@ class Backup(QWidget):
                 break
             text = text[end:].strip()
         busy = plans is not None and any(plan.get("busy") for plan in plans)
-        if plans is None or busy == self.copying:
+        if (plans is None and self.line) or busy == self.copying:
             return
         self.copying = busy
         self.refresh()
 
     def refresh(self):
-        if self.line.state() == QLocalSocket.LocalSocketState.UnconnectedState and is_set_up():
-            self.line.connectToServer("kup-daemon-" + os.environ.get("USER", ""))
-        new = page(heading("Backup"), *(self.state() if is_set_up() else self.choice()),
+        ready = is_set_up()
+        if not self.line and ready:
+            self.call_kup()
+        new = page(heading("Backup"), *(self.state() if ready else self.choice()),
                    action("vatayana-restore", "Get files back", "Bring back something you deleted or changed, as it was on an earlier day.",
                           "Open", self.get_back),
                    words("Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've "
