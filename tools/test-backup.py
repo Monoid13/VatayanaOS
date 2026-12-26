@@ -227,6 +227,17 @@ wait(lambda: "Desktop" in names())
 pick("Desktop")
 QFileDialog.getExistingDirectory = lambda *_: str(vatayana_versions.Path.home() / "elsewhere")
 bring(c.elsewhere)
+warned = []
+QMessageBox.warning = lambda *text, **more: warned.append(text[2])
+ask = c.ask                             # a folder that would lead somewhere else, see test-attacks.py
+c.ask = lambda what, then: then({"sound": False}) if what["do"] == "sound" else ask(what, then)
+bring(c.elsewhere)
+said["refused"], c.ask = warned, ask
+c.path = c.home + "/Documents"
+c.look()
+wait(lambda: "link" in names())
+pick("link")
+bring(c.see)
 window.close()
 print(json.dumps(said))
 '''
@@ -519,6 +530,7 @@ class Backups(unittest.TestCase):
         self.assertEqual(said["found"], ["ß, ü.txt"])               # deleted, so only an older day has it
         self.assertEqual(said["gone"], "It isn't on this computer any more.")
         self.assertEqual(said["nothing"], "Nothing with this name was found.")
+        self.assertEqual(said["refused"], ["It couldn't be brought back. Check that the drive is still plugged in, or try another version."])
         looked = Path((TOP / "run/opened").read_text().splitlines()[0].removeprefix("xdg-open "))
         self.assertEqual((looked.read_text(), looked.stat().st_mode & 0o777), ("first", 0o400))
         self.assertRegex(looked.name, r"letter \(.+\)\.txt")

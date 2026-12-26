@@ -105,6 +105,36 @@ class BackupDrive(Folder):
         run("/usr/bin/python3", look, self.drive, input=asked)
         self.assertFalse(self.did.exists())
 
+    def test_names_that_lead_somewhere_else(self):
+        """bup writes a file wherever its name leads. Bringing back a folder could so add a program that starts by itself."""
+        def git(*what, inside=b""):
+            who = {f"GIT_{role}_{what}": "1700000000 +0000" if what == "DATE" else "x" for role in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL", "DATE")}
+            return run("git", f"--git-dir={self.drive}", *what, input=inside, text=False, errors=None, env={**os.environ, **who}, check=True).stdout.decode().strip()
+
+        def tree(mode, name, number):
+            return git("hash-object", "-t", "tree", "-w", "--stdin", "--literally", inside=f"{mode} {name}\0".encode() + bytes.fromhex(number))
+        planted, target = git("hash-object", "-w", "--stdin", inside=b"planted"), self.top / "autostart"
+        target.mkdir()
+        for name, sound in ((f"{target}/planted", False), ("../../autostart/planted", False), ("..", False), ("twice", False), ("letter ..txt", True)):
+            with self.subTest(name):
+                folder = tree("100644", name, planted)
+                if name == "twice":             # two of the same name could hide one behind the other
+                    inside = subprocess.run(["git", f"--git-dir={self.drive}", "cat-file", "tree", folder], capture_output=True, check=True).stdout
+                    folder = git("hash-object", "-t", "tree", "-w", "--stdin", "--literally", inside=inside * 2)
+                for part in reversed((self.files / "Photos").relative_to("/").parts):
+                    folder = tree("40000", part, folder)
+                git("update-ref", "refs/heads/kup", git("commit-tree", folder, "-m", "x"))
+                into = self.top / "back/room"
+                shutil.rmtree(into, ignore_errors=True)
+                into.mkdir(parents=True)
+                self.bup_does("restore", "-C", into, f"/kup/latest{self.files}/Photos", good=False)
+                if name[0] == "/":
+                    self.assertTrue((target / "planted").exists(), "bup looks at the names itself now, so this test shows nothing")
+                look = OVERLAY / "usr/libexec/vatayana/look-in-backup"
+                day = json.loads(run("/usr/bin/python3", look, self.drive, input='{"do": "saves"}\n').stdout)["saves"][0]
+                said = json.loads(run("/usr/bin/python3", look, self.drive, input=json.dumps({"do": "sound", "save": day, "path": f"{self.files}/Photos"}) + "\n").stdout)
+                self.assertEqual(said.get("sound", False), sound, said)
+
     def test_everything_kup_does_still_works(self):
         (self.files / "letter").write_text("two")
         self.save()
