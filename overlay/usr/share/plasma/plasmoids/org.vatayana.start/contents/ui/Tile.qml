@@ -6,8 +6,6 @@ import org.kde.plasma.components as PC3
 MouseArea {
     id: tile
 
-    property var source                // where it comes from, for opening it
-    property int row: index
     property var picture
     property string title
     property string note: ""

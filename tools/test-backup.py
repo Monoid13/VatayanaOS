@@ -199,6 +199,13 @@ c.look_at()
 wait(lambda: "letter.txt" in names())
 said["documents"] = names()
 pick("letter.txt")
+sizes = []
+for width, height in ((760, 600), (640, 420)):          # the room goes to the list, not between the lines above it
+    window.resize(width, height)
+    wait(lambda: window.height() == height, 2)
+    wait(most=.3)
+    sizes.append([c.versions.height(), c.facts.y() - c.about.geometry().bottom()])
+said["sizes"] = sizes
 said["versions"] = [int(c.versions.item(i).text().split("\\n")[1].split()[0]) for i in range(c.versions.count())]
 c.versions.setCurrentRow(1)
 bring(c.see)
@@ -256,7 +263,7 @@ class Machine:
         (TOP / "bus.conf").write_text(f'<busconfig><type>system</type><listen>unix:path={TOP}/system</listen><auth>EXTERNAL</auth><policy context="default">'
                                       '<allow user="*"/><allow own="*"/><allow send_destination="*"/><allow eavesdrop="true"/></policy></busconfig>')
         self.env = {"HOME": str(HOME), "USER": NAME, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "XDG_RUNTIME_DIR": str(TOP / "run"),
-                    "PATH": f"{TOP}/bin:/usr/bin:/bin", "QT_QPA_PLATFORM": "offscreen", "XDG_CURRENT_DESKTOP": "KDE", "KDE_FULL_SESSION": "true",
+                    "PATH": f"{TOP}/bin:{HERE}/overlay/usr/local/bin:/usr/bin:/bin", "QT_QPA_PLATFORM": "offscreen", "XDG_CURRENT_DESKTOP": "KDE", "KDE_FULL_SESSION": "true",
                     "DBUS_SYSTEM_BUS_ADDRESS": f"unix:path={TOP}/system", "DBUS_SESSION_BUS_ADDRESS": f"unix:path={TOP}/run/bus", "TZ": "Asia/Tokyo"}
         self.jobs = [subprocess.Popen(["dbus-daemon", f"--config-file={TOP}/bus.conf", "--nofork"])]
         self.jobs.append(self.start("dbus-daemon", "--session", "--nofork", f"--address=unix:path={TOP}/run/bus"))
@@ -516,6 +523,10 @@ class Backups(unittest.TestCase):
         self.assertEqual(said["first"], ["Desktop", "Documents", "Downloads", "Music", "Pictures", "Stuff I made", "Videos"])
         self.assertEqual(said["documents"], ["Größe", ".hidden", "letter.txt", "link"])
         self.assertEqual(said["versions"], [10, 5])
+        (tall, above), (short, above_too) = said["sizes"]
+        self.assertGreaterEqual(tall, 150)
+        self.assertGreaterEqual(short, 100)
+        self.assertLess(max(above, above_too), 12)
         self.assertEqual(said["found"], ["ß, ü.txt"])               # deleted, so only an older day has it
         self.assertEqual(said["gone"], "It isn't on this computer any more.")
         self.assertEqual(said["nothing"], "Nothing with this name was found.")
@@ -533,6 +544,24 @@ class Backups(unittest.TestCase):
         self.assertEqual((HOME / "elsewhere/Desktop/a:b?.txt").read_text(), "odd name")
         self.assertEqual(list(HOME.rglob(".vatayana-back-*")), [])
         self.assertEqual(run("pgrep", "-u", self.pc.uid, "-f", "look-in-backup").stdout, "")
+
+    def test_someone_else_had_the_drive(self):
+        """They put a program on it. The next copy starts by itself when it's plugged in, and mustn't start that too."""
+        self.set_up()
+        (hooks := self.repository() / "hooks").mkdir(exist_ok=True)
+        ran = Path("/tmp/vatayana-backup-ran")
+        ran.unlink(missing_ok=True)
+        (hooks / "reference-transaction").write_text(f"#!/bin/sh\ntouch {ran}\n")
+        (hooks / "reference-transaction").chmod(0o755)
+        (HOME / "Documents/new.txt").write_text("new")
+        self.pull()
+        before = self.log()
+        self.setting("Plan/1", "Last complete backup", time.strftime("%Y,%m,%d,%H,%M,%S", time.gmtime(time.time() - 86400)))
+        self.pc.do("busctl", "--user", "call", "org.kde.kupdaemon", "/DaemonControl", "org.kde.kupdaemon.KupDaemon", "reloadConfig")
+        self.plug()
+        self.pc.backup("--plugged")
+        self.assertTrue(self.done(before), self.log())
+        self.assertFalse(ran.exists())
 
     def test_no_drive(self):
         """Nothing is written anywhere while the drive is away, and after a month it's said once."""

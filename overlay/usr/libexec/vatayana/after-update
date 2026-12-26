@@ -23,6 +23,8 @@ fi
 /usr/libexec/vatayana/switch-on || failed=1
 systemctl daemon-reload || failed=1
 systemctl start vatayana-pin.socket || failed=1
+# Home and public networks. What it does cuts no connection, and the update doesn't wait for it.
+systemctl start vatayana-firewall.path && systemctl start --no-block vatayana-firewall.service || failed=1
 for timer in vatayana-update.timer vatayana-app-updates.timer vatayana-restore-point.timer; do
     if systemctl is-enabled --quiet "$timer"; then systemctl start "$timer" || failed=1; fi
 done

@@ -397,9 +397,6 @@ msgstr "你的连接"
 msgid "Firewall"
 msgstr "防火墙"
 
-msgid "Choose what other computers can reach."
-msgstr "选择其他电脑可以访问的内容。"
-
 msgid "Not connected."
 msgstr "未连接。"
 
@@ -810,9 +807,6 @@ msgstr "返回"
 
 msgid "Best matches"
 msgstr "最佳匹配"
-
-msgid "Nothing found yet"
-msgstr "还没有找到结果"
 
 msgid "Power"
 msgstr "电源"
@@ -1546,9 +1540,6 @@ msgstr "你熟悉的 Windows 功能在这里的位置。"
 msgid "App Store"
 msgstr "应用商店"
 
-msgid "The Start menu knows these names too: press the Windows key and type one."
-msgstr "开始菜单也认识这些名称：按 Windows 键，然后输入其中一个。"
-
 msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "完成。下次开机时，菜单会再次让你选择系统。"
 
@@ -1623,9 +1614,6 @@ msgstr "输入密码以添加或移除语言"
 
 msgid "Enter your password to install the tools that run Office on this computer"
 msgstr "输入密码以安装在本机运行 Office 所需的工具"
-
-msgid "Enter your password to let your phone reach this computer"
-msgstr "输入密码以允许手机连接这台电脑"
 
 msgid "Enter your password to start, stop or check the Windows that runs Office"
 msgstr "输入密码以启动、停止或检查运行 Office 的 Windows"
@@ -2097,9 +2085,6 @@ msgstr "来自 Windows 的快捷方式"
 
 msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
 msgstr "这只是一个快捷方式，它指向的内容还在 Windows 电脑上。请复制那个文件本身，或在应用商店里查找该应用。"
-
-msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
-msgstr "无法更改防火墙，因此手机无法连接到这台电脑。请重新启动电脑，然后再试一次。"
 
 msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
 msgstr "Microsoft 没有允许这台电脑访问你的 OneDrive。有些工作或学校账户不允许这样做。如果不是这种情况，请重试。"
@@ -3444,12 +3429,6 @@ msgstr "桌面上流动的海水"
 
 msgid "Also when running on battery"
 msgstr "使用电池时也开启"
-
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "没有显卡或关闭动画时，海水始终静止。"
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "动画：窗口和菜单平滑地打开和关闭"
 
 msgid "See-through taskbar and menus"
 msgstr "半透明的任务栏和菜单"
@@ -5692,9 +5671,6 @@ msgstr "没有收到来自互联网的回应。请返回并点击“重新检查
 msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
 msgstr "这里的 Wi-Fi 信号较弱。请靠近路由器，或把它放高一些，远离墙壁和金属。"
 
-msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
-msgstr "从更新服务器下载 8 秒，最多 400 MB。不会保留任何内容。"
-
 msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
 msgstr "你的连接响应迅速，没有丢失数据。通话和游戏也没问题。"
 
@@ -5764,9 +5740,6 @@ msgstr "部分丢失"
 msgid "{speed} Mbit/s"
 msgstr "{speed} Mbit/s"
 
-msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
-msgstr "此连接可能收费或有流量限制。仍要下载最多 400 MB 吗？"
-
 msgid "{count} seconds"
 msgstr "{count} 秒"
 
@@ -5829,6 +5802,174 @@ msgstr "与屏幕上相同"
 
 msgid "Without line breaks"
 msgstr "去掉换行"
+
+msgid "Whether this is your own network, what can reach this computer here, and what was kept out."
+msgstr "这是不是你自己的网络、哪些设备能连到这台电脑，以及哪些被挡在了外面。"
+
+msgid "Sign-in from another computer (SSH)"
+msgstr "从另一台电脑登录（SSH）"
+
+msgid "A website on this computer"
+msgstr "这台电脑上的网站"
+
+msgid "Shared folders, as in Windows"
+msgstr "共享文件夹（与 Windows 相同）"
+
+msgid "A printer shared by this computer"
+msgstr "这台电脑共享的打印机"
+
+msgid "Remote Desktop"
+msgstr "远程桌面"
+
+msgid "Screen sharing (VNC)"
+msgstr "屏幕共享（VNC）"
+
+msgid "Showing a screen here (AirPlay)"
+msgstr "把屏幕投到这里（AirPlay）"
+
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgid "Steam"
+msgstr "Steam"
+
+msgid "LocalSend"
+msgstr "LocalSend"
+
+msgid "Spotify"
+msgstr "Spotify"
+
+msgid "Syncthing"
+msgstr "Syncthing"
+
+msgid "Phones and other things you let in can reach this computer here. Windows computers show up in Files, under Network."
+msgstr "手机和你允许的其他设备可以在这里连到这台电脑。Windows 电脑会显示在“文件”的“网络”中。"
+
+msgid "What you let in at home stays out here. If this is your own network, say so. Leave it public in a café, a hotel or a student residence."
+msgstr "你在家里允许的设备，在这里连不进来。如果这是你自己的网络，请设为家庭网络。在咖啡馆、酒店或学生宿舍，请保持公用。"
+
+msgid "This Wi-Fi has no password, or one that's easy to break, so strangers can be in it. It always stays public."
+msgstr "这个 Wi-Fi 没有密码，或密码容易被破解，陌生人也可能在里面，所以它始终是公用网络。"
+
+msgid "Everyone at your university or company is in this network, so it always stays public."
+msgstr "你学校或公司的所有人都在这个网络里，所以它始终是公用网络。"
+
+msgid "There's no router here to know this place by, so it stays public."
+msgstr "这里没有可用来识别此地点的路由器，所以它保持公用。"
+
+msgid "This is a phone company's network, so it always stays public."
+msgstr "这是电话运营商的网络，所以它始终是公用网络。"
+
+msgid "Phones (KDE Connect)"
+msgstr "手机（KDE Connect）"
+
+msgid "All the details"
+msgstr "所有详细设置"
+
+msgid "KDE's own window for the firewall. What you allow there is allowed on every network."
+msgstr "KDE 自带的防火墙窗口。在那里允许的内容，在所有网络上都会被允许。"
+
+msgid "It's my home"
+msgstr "这是我家"
+
+msgid "It's set to public, so phones can't reach this computer here. Only change that at home, not in a café, a hotel or a student residence."
+msgstr "它被设为公用网络，所以手机在这里连不到这台电脑。只有在家里才应更改，不要在咖啡馆、酒店或学生宿舍更改。"
+
+msgid "Leave it public"
+msgstr "保持公用"
+
+msgid "The firewall is on"
+msgstr "防火墙已开启"
+
+msgid "Nobody can connect to this computer unless you let them in."
+msgstr "未经你允许，任何人都无法连到这台电脑。"
+
+msgid "This network"
+msgstr "当前网络"
+
+msgid "What's let in"
+msgstr "允许连入"
+
+msgid "Kept out since yesterday"
+msgstr "昨天以来被拦下的"
+
+msgid "Make it public"
+msgstr "设为公用"
+
+msgid "This computer isn't connected to a network."
+msgstr "这台电脑没有连接到网络。"
+
+msgid "Port {number}"
+msgstr "端口 {number}"
+
+msgid "This network can't be a home network."
+msgstr "这个网络不能设为家庭网络。"
+
+msgid "The firewall couldn't be changed. Restart the computer and try again."
+msgstr "无法更改防火墙。请重新启动电脑后再试。"
+
+msgid "The firewall is off"
+msgstr "防火墙已关闭"
+
+msgid "Everyone in the same network can try to connect to this computer."
+msgstr "同一网络中的任何人都可以尝试连到这台电脑。"
+
+msgid "Turn on"
+msgstr "开启"
+
+msgid "The rules for this network couldn't be put in place, so it counts as public. Restart the computer."
+msgstr "无法应用这个网络的规则，所以它被视为公用网络。请重新启动电脑。"
+
+msgid "Only an administrator of this computer can see this."
+msgstr "只有这台电脑的管理员才能查看。"
+
+msgid "Nobody has tried to connect."
+msgstr "没有人尝试连接。"
+
+msgid "If something of yours doesn't connect, look for it here. Only the first tries are written down."
+msgstr "如果你自己的设备连不上，请在这里查找。这里只记录最初几次尝试。"
+
+msgid "Let in at home"
+msgstr "在家时允许"
+
+msgid "Is “{name}” your own network?"
+msgstr "“{name}”是你自己的网络吗？"
+
+msgid "{name}: home"
+msgstr "{name}：家庭"
+
+msgid "{name}: public"
+msgstr "{name}：公用"
+
+msgid "On every network, also public ones."
+msgstr "在所有网络上，包括公用网络。"
+
+msgid "At home, from devices in the same network."
+msgstr "在家时，来自同一网络中的设备。"
+
+msgid "A phone can only reach this computer in a network of your own."
+msgstr "手机只有在你自己的网络里才能连到这台电脑。"
+
+msgid "Nothing."
+msgstr "无。"
+
+msgid "From {address}, once, at {time}."
+msgstr "来自 {address}，一次，时间 {time}。"
+
+msgid "From {address}, {number} times, last at {time}."
+msgstr "来自 {address}，{number} 次，最近一次 {time}。"
+
+msgid "Vatayana can't tell what the firewall is doing right now. Restart the computer and look again."
+msgstr "Vatayana 目前无法得知防火墙的状态。请重新启动电脑后再查看。"
+
+msgid "Many different ports"
+msgstr "许多不同的端口"
+
+msgid "From {address}, last at {time}. Programs that look for devices do this, and so do people who look for a way in."
+msgstr "来自 {address}，最近一次 {time}。查找设备的程序会这样做，想找入口的人也会这样做。"
+
+msgid "Enter your password to change what can reach this computer"
+msgstr "请输入密码，以更改哪些设备能连到这台电脑"
 
 msgid "Exact"
 msgstr "精确值"
@@ -6042,3 +6183,216 @@ msgstr "绕轴旋转所得的体积"
 
 msgid "Draw it"
 msgstr "画出来"
+
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "从更新服务器下载 5 秒，最多 150 MB。不会保留任何内容。"
+
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "此连接可能收费或有流量限制。仍要下载最多 150 MB 吗？"
+
+msgid "Show the digits"
+msgstr "显示数字"
+
+msgid "Hide the digits"
+msgstr "隐藏数字"
+
+msgid "Change PIN"
+msgstr "更改 PIN"
+
+msgid "You have a PIN. To change it, type a new one."
+msgstr "你已设置 PIN。要更改，请输入新的 PIN。"
+
+msgid "You don't have a PIN yet."
+msgstr "你还没有设置 PIN。"
+
+msgid "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password."
+msgstr "错误次数过多，你的 PIN 已停用。请输入新的 PIN，或使用密码登录。"
+
+msgid "Searching…"
+msgstr "正在搜索…"
+
+msgid "Type how it sounds, such as nihao. Space takes the first word, and a number takes another."
+msgstr "按读音输入，例如 nihao。空格键选择第一个词，数字键选择其他词。"
+
+msgid "Each key is a Zhuyin sign, as on a Taiwanese keyboard. Space ends a syllable without a tone key, the down arrow shows other characters, and Enter takes the text."
+msgstr "每个键对应一个注音符号，与台湾键盘相同。没有声调键时按空格键结束音节，向下箭头显示其他字，回车键确认文字。"
+
+msgid "Each letter is a part of the character. Space finishes it, and a number takes another one."
+msgstr "每个字母是字的一个部件。空格键完成输入，数字键选择其他字。"
+
+msgid "Type only the first and the last part of the character, then its number."
+msgstr "只输入字的第一个和最后一个部件，然后输入它的编号。"
+
+msgid "Type how it sounds in Cantonese, such as neihou. Space takes the first word, and a number takes another."
+msgstr "按粤语读音输入，例如 neihou。空格键选择第一个词，数字键选择其他词。"
+
+msgid "Type how it sounds, such as nihon. Space shows it in kanji, Space again goes to the next one, and Enter takes it."
+msgstr "按读音输入，例如 nihon。空格键显示汉字，再按空格键切换到下一个，回车键确认。"
+
+msgid "The keys are placed as on a Korean keyboard, and the letters join into syllables by themselves."
+msgstr "按键位置与韩语键盘相同，字母会自动组成音节。"
+
+msgid "Type the marks after the letters (Telex): aa gives â, dd gives đ, and s, f, r, x and j give the tones. So tieengs gives tiếng."
+msgstr "在字母之后输入符号（Telex）：aa 得到 â，dd 得到 đ，s、f、r、x 和 j 表示声调。例如 tieengs 得到 tiếng。"
+
+msgid "No language here has that name. Try its English name, or its own."
+msgstr "这里没有叫这个名称的语言。请试试它的英文名称或它自己的名称。"
+
+msgid "Try it here"
+msgstr "在这里试试"
+
+msgid "How to type"
+msgstr "如何输入"
+
+msgid "The letters and signs are where they are on keyboards made for this language, whatever is printed on yours."
+msgstr "字母和符号的位置与该语言的专用键盘相同，不管你的键盘上印着什么。"
+
+msgid "Press Windows+Space until {language} appears. The taskbar shows which language you're in."
+msgstr "按 Windows+空格键，直到出现{language}。任务栏会显示当前的语言。"
+
+msgid "Show the keyboard"
+msgstr "显示键盘"
+
+msgid "Close the window"
+msgstr "关闭窗口"
+
+msgid "Startup apps"
+msgstr "启动应用"
+
+msgid "Settings, under Autostart."
+msgstr "设置的“自动启动”中。"
+
+msgid "Default apps"
+msgstr "默认应用"
+
+msgid "Settings, under Default Applications."
+msgstr "设置的“默认应用程序”中。"
+
+msgid "Power options, sleep"
+msgstr "电源选项、睡眠"
+
+msgid "Settings, under Power Management."
+msgstr "设置的“电源管理”中。"
+
+msgid "Volume mixer"
+msgstr "音量合成器"
+
+msgid "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too."
+msgstr "设置的“声音”中。单击任务栏上的扬声器也能看到。"
+
+msgid "Printers and scanners"
+msgstr "打印机和扫描仪"
+
+msgid "Settings, under Printers. Scanner is an app of its own."
+msgstr "设置的“打印机”中。扫描仪是单独的应用。"
+
+msgid "Fonts"
+msgstr "字体"
+
+msgid "Settings, under Font Management."
+msgstr "设置的“字体管理”中。"
+
+msgid "BitLocker, device encryption"
+msgstr "BitLocker、设备加密"
+
+msgid "Encryption."
+msgstr "加密。"
+
+msgid "File History"
+msgstr "文件历史记录"
+
+msgid "Backup."
+msgstr "备份。"
+
+msgid "Network adapters, ipconfig"
+msgstr "网络适配器、ipconfig"
+
+msgid "Network. It shows your address, and tests the connection."
+msgstr "网络。它显示你的地址，并测试连接。"
+
+msgid "Remote Desktop Connection"
+msgstr "远程桌面连接"
+
+msgid "Remote Desktop."
+msgstr "远程桌面。"
+
+msgid "Registry Editor, msconfig"
+msgstr "注册表编辑器、msconfig"
+
+msgid "There's nothing like them here. Settings has what can be changed."
+msgstr "这里没有类似的工具。可以更改的内容都在设置中。"
+
+msgid "Nothing found. Try the Start menu's search: it finds apps, settings and files."
+msgstr "没有找到。请试试开始菜单的搜索：它能找到应用、设置和文件。"
+
+msgid "Search for a key or what it does"
+msgstr "搜索按键或它的作用"
+
+msgid "What was it called in Windows?"
+msgstr "它在 Windows 中叫什么？"
+
+msgid "The Start menu knows most of these names too: press the Windows key and type one."
+msgstr "开始菜单也认识其中大多数名称：按 Windows 键，然后输入其中一个。"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Quick"
+msgstr "快"
+
+msgid "Slow"
+msgstr "慢"
+
+msgid "Switch all off"
+msgstr "全部关闭"
+
+msgid "Back to the usual"
+msgstr "恢复默认"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Vatayana 为这台电脑选择的设置"
+
+msgid "The waves of the sea roll slowly."
+msgstr "海浪缓缓起伏。"
+
+msgid "Animations"
+msgstr "动画"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "窗口和菜单平滑地打开和关闭。"
+
+msgid "What's behind them shines through, blurred."
+msgstr "后面的内容会模糊地透出来。"
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "在这里它保持静止：这台电脑没有能绘制它的显卡。"
+
+msgid "It keeps still while animations are off."
+msgstr "动画关闭时它保持静止。"
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "它现在保持静止，因为电脑正在使用电池。"
+
+msgid "Room"
+msgstr "空间"
+
+msgid "All your changes have been sent."
+msgstr "你的所有更改都已发送。"
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "还有 1 个文件正在发送。请不要关闭电脑。"
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "还有 {count} 个文件正在发送。请不要关闭电脑。"
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "其中 {size} 也保存在这台电脑上，以便快速打开。"
+
+msgid "{used} of {all} is used."
+msgstr "已使用 {used}，共 {all}。"
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "你更改的 1 个文件还没有发送到 OneDrive。如果现在断开连接，这些更改将会丢失。仍要断开吗？"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "这台电脑上还没有保存任何内容。"

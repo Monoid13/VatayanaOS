@@ -157,7 +157,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language let-phone-in disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language firewall disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
@@ -195,6 +195,7 @@ none "every language that can be added has its locale and its keyboard" "$(grep 
 has "a drive is offered for backups when it's plugged in" usr/lib/udev/rules.d/90-vatayana-backup.rules
 has "backups go on by themselves" etc/systemd/user/timers.target.wants/vatayana-backup-check.timer
 [ -x "$ROOT/usr/bin/kup-daemon" ] && [ -x "$ROOT/usr/bin/kup-filedigger" ] && [ -x "$ROOT/usr/bin/bup" ]; check "files can be backed up and brought back" $?
+[ "$(stat -c '%a %u' "$ROOT/usr/local/bin/bup")" = "755 0" ] && grep -q core.hooksPath "$ROOT/usr/local/bin/bup" && grep -q '^exec /usr/bin/bup ' "$ROOT/usr/local/bin/bup"; check "a backup drive can't bring programs that start by themselves" $?
 conf=$ROOT/etc/calamares/modules/partition.conf
 awk '/"vatayana_boot"/ { b = 1 } b && /noEncrypt: true/ { n = 1 } b && /onlyPresentWithEncryption: true/ { o = 1 } /"vatayana"$/ { exit } END { exit !(b && n && o) }' "$conf"; check "an encrypted system gets its own /boot that isn't encrypted" $?
 [ "$(grep -c '^directoryFilesystemRestrictions:' "$conf")" = 1 ] && grep -q 'directory: "/boot"' "$conf"; check "the installer warns about an encrypted system without its own /boot" $?
@@ -271,7 +272,14 @@ phone=$ROOT/usr/local/share/dbus-1/services/org.kde.kdeconnect.service
 every=$ROOT/usr/share/plasma/layout-templates/org.vatayana.everyscreen
 grep -q '"KPackageStructure": "Plasma/LayoutTemplate"' "$every/metadata.json" && [ -s "$every/contents/layout.js" ] && grep -q "loadTemplate('org.vatayana.everyscreen')" "$keys/contents/ui/main.qml" &&
     grep -q 'name="pinnedWith"' "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/config/main.xml" && ! grep -qs EveryScreen "$ROOT/etc/xdg/vatayanarc"; check "a taskbar on every screen can be chosen, and isn't at first" $?
-none "the firewall has no way in at first" "$(grep -hs '^### tuple' "$ROOT/etc/ufw/user.rules" "$ROOT/etc/ufw/user6.rules")"
+none "the firewall has no way in at first" "$(grep -hs '^### tuple' "$ROOT/etc/ufw/user.rules" "$ROOT/etc/ufw/user6.rules"; ls "$ROOT/var/lib/vatayana/firewall.json" "$ROOT/var/lib/vatayana/phones-at-home" 2>/dev/null)"
+wants=$ROOT/etc/systemd/system/multi-user.target.wants
+[ -L "$wants/ufw.service" ] && [ -L "$wants/vatayana-firewall.service" ] && [ -L "$wants/vatayana-firewall.path" ] && [ -e "$ROOT/usr/lib/systemd/system/vatayana-firewall.service" ] && [ -e "$ROOT/usr/lib/systemd/system/vatayana-firewall.path" ] &&
+    grep -q '<allow_active>auth_admin</allow_active>' "$ROOT/usr/share/polkit-1/actions/org.vatayana.firewall.policy" && [ "$(stat -c '%a %u' "$ROOT/usr/share/vatayana/vatayana_firewall.py")" = "644 0" ]; check "home and public networks are told apart" $?
+# NetworkManager ignores it without a word if someone else could change it.
+[ "$(stat -c '%a %u %g' "$ROOT/usr/lib/NetworkManager/dispatcher.d/50-vatayana-firewall")" = "755 0 0" ] && [ -x "$ROOT/usr/bin/nmcli" ] && [ -x "$ROOT/usr/sbin/ip" ] && [ -x "$ROOT/usr/sbin/ip6tables-restore" ]; check "the firewall hears of another network" $?
+# KDE's window and ours work together only as long as ufw names its parts like this.
+grep -q -- '-A INPUT -j ufw${type}-before-input' "$ROOT/usr/lib/ufw/ufw-init-functions" && [ -x "$ROOT/usr/lib/x86_64-linux-gnu/libexec/kde_ufw_plugin_helper.py" ] && [ -e "$ROOT/usr/share/polkit-1/actions/org.kde.ufw.policy" ]; check "ufw has the places where our rules go" $?
 # A quicker start. The first compares ours with systemd's own file, in case that changes one day.
 ours=$ROOT/etc/systemd/system/systemd-user-sessions.service
 [ "$(grep -v '^#' "$ours" | grep .)" = "$(grep -v '^#' "$ROOT/usr/lib/systemd/system/systemd-user-sessions.service" | grep . | sed '/^After=/s/ network\.target//')" ]; check "the sign-in screen doesn't wait for the network" $?

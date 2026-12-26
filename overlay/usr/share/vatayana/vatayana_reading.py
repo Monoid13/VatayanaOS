@@ -232,7 +232,7 @@ def show_window(picture, text, rows):
     """The picture above and the text below, to put right what was read wrongly before it's copied."""
     from PyQt6.QtCore import QMimeData, Qt
     from PyQt6.QtGui import QIcon, QPixmap
-    from PyQt6.QtWidgets import QApplication, QButtonGroup, QLabel, QPlainTextEdit, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+    from PyQt6.QtWidgets import QApplication, QButtonGroup, QLabel, QPlainTextEdit, QScrollArea, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
     from vatayana_ui import _, Box, Button, Radio, heading, listed, page, row, show, start
     app = QApplication.instance() or QApplication(["vatayana-copy-text"])
@@ -305,6 +305,7 @@ def show_window(picture, text, rows):
     whole = QVBoxLayout(window)
     whole.setContentsMargins(0, 0, 0, 0)
     whole.addWidget(page(heading("Copy Text"), shown, row(*ways), stack, row(copy, link, away)))
+    whole.itemAt(0).widget().findChild(QScrollArea).widget().layout().setStretchFactor(stack, 1000)     # the words take all the room there is
     window.parts = {"copy": copy, "link": link, "edit": edit, "table": table, "ways": ways}
     show(window, "copy-text")
     return window

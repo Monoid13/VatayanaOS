@@ -5,6 +5,10 @@ set -u
 [ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.iso>" >&2; exit 2; }
 export LC_ALL=C.UTF-8
 file=$(realpath -- "$1") || exit 1
+# Only what a real disc has in it. Anything can be called .iso, and Linux also opens dozens of old kinds of disks, whose
+# drivers nobody looks after: a file from a stranger could crash the computer with those, or take it over.
+kind=$(blkid -p -n udf,iso9660 -s TYPE -o value -- "$file" 2>/dev/null)
+[ -n "$kind" ] || exec ark "$file"
 created=no
 disc=$(losetup --associated "$file" --noheadings --output NAME 2>/dev/null | head -n 1)       # it's open already
 if [ -z "$disc" ]; then
@@ -13,7 +17,7 @@ if [ -z "$disc" ]; then
 fi
 if [ -n "$disc" ]; then
     udevadm settle --timeout=5
-    udisksctl mount --block-device "$disc" >/dev/null 2>&1
+    udisksctl mount --filesystem-type "$kind" --block-device "$disc" >/dev/null 2>&1
     folder=$(findmnt --noheadings --first-only --output TARGET --source "$disc")
     [ -z "$folder" ] || exec dolphin --new-window "$folder"
     [ "$created" = no ] || udisksctl loop-delete --block-device "$disc" >/dev/null 2>&1

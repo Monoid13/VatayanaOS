@@ -197,7 +197,14 @@ class Switch(Tick, QCheckBox):
         p, c, on = QPainter(self), colours(), self.isEnabled()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         glass(self, p, face=mix(c.card, c.pale, .45) if self.underMouse() and on else None)
-        track = QRectF(self.width() - 64, (self.height() - 24) / 2, 44, 22).adjusted(1, 1, -1, -1)
+        self.track(p, c, on, QRectF(self.width() - 64, (self.height() - 24) / 2, 44, 22))
+        if by_keys(self):
+            ring(p, QRectF(self.rect()).adjusted(3, 2, -3, -4), 7, c.main)
+        p.setPen(c.ink if on else mix(c.card, c.ink, .5))
+        p.drawText(self.rect().adjusted(18, 0, -82, -2), WRAP, self.shown())
+
+    def track(self, p, c, on, box):
+        track = box.adjusted(1, 1, -1, -1)
         if self.isChecked():
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(c.main if on else mix(c.card, c.ink, .35))
@@ -208,10 +215,21 @@ class Switch(Tick, QCheckBox):
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush((c.on if on else c.card) if self.isChecked() else c.edge if on else c.rim)
         p.drawEllipse(QPointF(track.right() - 10 if self.isChecked() else track.left() + 10, track.center().y()), 6.5, 6.5)
+
+
+class Toggle(Switch):
+    """Only the switch, for a card that has words of its own."""
+
+    def __init__(self):
+        super().__init__()
+        self.setFixedSize(54, 32)
+
+    def paintEvent(self, _event):
+        p, c = QPainter(self), colours()
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        self.track(p, c, self.isEnabled(), QRectF(5, 5, 44, 22))
         if by_keys(self):
-            ring(p, QRectF(self.rect()).adjusted(3, 2, -3, -4), 7, c.main)
-        p.setPen(c.ink if on else mix(c.card, c.ink, .5))
-        p.drawText(self.rect().adjusted(18, 0, -82, -2), WRAP, self.shown())
+            ring(p, QRectF(1.5, 1.5, 51, 29), 14, c.main)
 
 
 def field(widget, p, c):

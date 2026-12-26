@@ -14,10 +14,10 @@ from pathlib import Path
 
 from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, Bar, Button, Status, action, heading, meanwhile, page, replace_page, row, show, start, words  # noqa: E402
+from vatayana_ui import _, Bar, Button, Status, action, every, heading, later, meanwhile, much, page, replace_page, row, show, start, words  # noqa: E402
 
 NAME, SERVICE = "vatayana-onedrive", "vatayana-onedrive.service"
 FOLDER = Path.home() / "OneDrive"
@@ -165,6 +165,29 @@ def unsent():
     return sum(waits(note) for note in (CACHE / "vfsMeta" / NAME).rglob("*"))
 
 
+def room():
+    """(bytes used, all of them) in OneDrive, or None. The folder knows: that needs no other pass, and no other question to Microsoft."""
+    try:                                                # it can hang while the internet is gone
+        said = run("stat", "--file-system", "--format=%S %b %f", FOLDER, timeout=15)
+        size, blocks, free = map(int, said.stdout.split())
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    # If Microsoft doesn't say how much there is, rclone pretends that it's 1000 TB.
+    return (size * (blocks - free), size * blocks) if 0 < size * blocks < 1 << 49 else None
+
+
+def kept_here():
+    """How much room the copies take on this computer. They have holes where nothing has been fetched yet."""
+    much = 0
+    for top, _folders, files in os.walk(CACHE / "vfs" / NAME):
+        for name in files:
+            try:
+                much += os.lstat(os.path.join(top, name)).st_blocks * 512
+            except OSError:
+                pass                                    # it has just gone
+    return much
+
+
 def switch_off(anyway=False):
     stopped = run("systemctl", "--user", "disable", "--now", SERVICE)
     if stopped.returncode or os.path.ismount(FOLDER):
@@ -191,14 +214,16 @@ class OneDrive(QWidget):
         super().__init__()
         self.setWindowTitle("OneDrive")
         self.resize(660, 480)
-        self.job = None
+        self.job, self.facts, self.looking = None, None, False
         self.pages = QStackedWidget()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.addWidget(self.pages)
         self.refresh()
+        every(self, 5, self.look).start()
 
     def refresh(self, trouble="", details=""):
+        self.facts = None
         new = self.connected_page() if connected() else self.first_page(trouble, details)
         replace_page(self.pages, new)
 
@@ -246,13 +271,36 @@ class OneDrive(QWidget):
 
     def connected_page(self):
         works = run("systemctl", "--user", "is-active", SERVICE).stdout.strip() == "active"
-        return page(
-            heading("OneDrive is connected" if works else "OneDrive isn't working right now"),
-            words("It's in Files, on the left, and in your home folder." if works else in_the_way() or
-                  "Check your internet connection, then press Try again."),
-            action("vatayana-onedrive", "Your OneDrive folder", str(FOLDER), "Open", lambda: start("dolphin", str(FOLDER)), main=True, state="good") if works else
-            action("vatayana-onedrive", "Your OneDrive folder", "", "Try again", self.again, main=True, state="bad"),
-            action("vatayana-remove", "Disconnect", "Your files stay in OneDrive. The folder here goes away.", "Disconnect", self.disconnect_drive))
+        if not works:
+            return page(
+                heading("OneDrive isn't working right now"), words(in_the_way() or "Check your internet connection, then press Try again."),
+                action("vatayana-onedrive", "Your OneDrive folder", "", "Try again", self.again, main=True, state="bad"), self.leaving())
+        folder = action("vatayana-onedrive", "Your OneDrive folder", str(FOLDER), "Open", lambda: start("dolphin", str(FOLDER)), main=True, state="good")
+        used = action("vatayana-disk", "Room", "Looking…")
+        self.facts = [box.findChildren(QLabel)[-1] for box in (folder, used)]           # what's under their titles
+        self.look()
+        return page(heading("OneDrive is connected"), words("It's in Files, on the left, and in your home folder."), folder, used, self.leaving())
+
+    def leaving(self):
+        return action("vatayana-remove", "Disconnect", "Your files stay in OneDrive. The folder here goes away.", "Disconnect", self.disconnect_drive)
+
+    def look(self):
+        if self.facts and not self.looking:
+            self.looking = True
+            later(self, lambda: (unsent(), kept_here(), room()), self.tell)
+
+    def tell(self, now):
+        self.looking = False
+        if not self.facts:                              # disconnected in the meantime
+            return
+        waiting, kept, all_of_it = now
+        self.facts[0].setText(f"{FOLDER}\n" + (_("All your changes have been sent.") if not waiting else
+                              _("One file is still being sent. Keep the computer on.") if waiting == 1 else
+                              _("{count} files are still being sent. Keep the computer on.").format(count=waiting)))
+        lines = [_("{used} of {all} is used.").format(used=much(all_of_it[0]), all=much(all_of_it[1]))] if all_of_it else []
+        if kept:
+            lines.append(_("{size} of it is also kept on this computer, so that it opens quickly.").format(size=much(kept)))
+        self.facts[1].setText(" ".join(lines) or _("Nothing is kept on this computer yet."))
 
     def again(self):
         try:
@@ -263,8 +311,9 @@ class OneDrive(QWidget):
 
     def disconnect_drive(self):
         waiting = unsent()
-        sure = _("{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. "
-                 "Disconnect anyway?").format(count=waiting) if waiting else _("Your last changes have been sent. Disconnect OneDrive?")
+        sure = _("One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?") if waiting == 1 else \
+            _("{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. "
+              "Disconnect anyway?").format(count=waiting) if waiting else _("Your last changes have been sent. Disconnect OneDrive?")
         if QMessageBox.question(self, "OneDrive", sure, defaultButton=QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         try:

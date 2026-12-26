@@ -10,17 +10,19 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, QSize, Qt, QTimer
-from PyQt6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QFont, QIcon, QKeySequence, QLinearGradient, QPainter, QPainterPath, QPen, QShortcut
 from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFrame, QHBoxLayout, QListWidget, QListWidgetItem, QMessageBox,
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
+from vatayana_firewall import now as firewall_now, phone_at_home  # noqa: E402
 from vatayana_typing import tell as kde_rereads  # noqa: E402
-from vatayana_ui import (_, Button, Choice, Entry, Facts, Slider, Switch, action, heading, meanwhile, page, quiet, row, save, setting,  # noqa: E402
-                         start, use_waves, waves, words)
+from vatayana_ui import (_, Button, Choice, Entry, Facts, Line, Slider, Switch, action, heading, meanwhile, nothing, page,  # noqa: E402
+                         quiet, row, save, setting, start, use_waves, waves, words)
 from vatayana_world import Scene, by_keys, clear, colours, glass, mix  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -46,6 +48,7 @@ KEYS = [
     ("Windows+V", "Clipboard history"), ("Windows+P", "Second screen"),
     ("Windows+.", "Emoji"), ("Ctrl+Shift+Esc", "Task Manager"),
     ("Print Screen", "Picture of part of the screen"), ("Windows+Print Screen", "Picture of the whole screen"),
+    ("Windows+Shift+S", "Picture of part of the screen"), ("Alt+F4", "Close the window"),
     ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+R", "Record part of the screen"),
     ("Windows+Shift+T", "Copy text from the screen"),
     ("Windows+Space", "Next language to type in"), ("Windows+Ctrl+O", "On-screen keyboard"),
@@ -68,6 +71,17 @@ WHERE = [
     ("Notepad", "Text Editor.", ("kwrite",)),
     ("Paint", "It has the same name.", ("kolourpaint",)),
     ("Print Screen", "The same key. Drag a box, and the picture is ready to paste.", ("spectacle",)),
+    ("Startup apps", "Settings, under Autostart.", ("systemsettings", "kcm_autostart")),
+    ("Default apps", "Settings, under Default Applications.", ("systemsettings", "kcm_componentchooser")),
+    ("Power options, sleep", "Settings, under Power Management.", ("systemsettings", "kcm_powerdevilprofilesconfig")),
+    ("Volume mixer", "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too.", ("systemsettings", "kcm_pulseaudio")),
+    ("Printers and scanners", "Settings, under Printers. Scanner is an app of its own.", ("systemsettings", "kcm_printer_manager")),
+    ("Fonts", "Settings, under Font Management.", ("systemsettings", "kcm_fontinst")),
+    ("BitLocker, device encryption", "Encryption.", ("systemsettings", "vatayana_encryption")),
+    ("File History", "Backup.", ("systemsettings", "vatayana_backup")),
+    ("Network adapters, ipconfig", "Network. It shows your address, and tests the connection.", ("systemsettings", "vatayana_network")),
+    ("Remote Desktop Connection", "Remote Desktop.", ("remmina",)),
+    ("Registry Editor, msconfig", "There's nothing like them here. Settings has what can be changed.", ()),
     ("Ctrl+Alt+Del", "The same keys. Restart, shut down or sign out there.", ()),
     ("Command Prompt, PowerShell", "Terminal. It has other commands than Windows.", ("konsole",)),
 ]
@@ -106,6 +120,11 @@ def online():
                               env=dict(os.environ, LC_ALL="C", LANGUAGE="C")).stdout.startswith("connected")
     except (OSError, subprocess.TimeoutExpired):
         return False
+
+
+def plainly(text):
+    """For searching: small letters, and no accents."""
+    return "".join(x for x in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(x))
 
 
 class Card(QAbstractButton):
@@ -246,12 +265,15 @@ class Keys(QWidget):
     def __init__(self, text):
         super().__init__()
         self.setAccessibleName(text)
-        self.parts = text.split("+")
+        self.keys, self.parts = text, text.split("+")
         font = QFont(self.font())
         font.setWeight(QFont.Weight.DemiBold)
         font.setPointSizeF(font.pointSizeF() - .5)
         self.setFont(font)
         self.setFixedSize(self.sizeHint())
+
+    def text(self):
+        return self.keys
 
     def wide(self, part):
         return max(26, self.fontMetrics().horizontalAdvance(part) + 14)
@@ -278,35 +300,63 @@ class Keys(QWidget):
             x += self.wide(part) + 4
 
 
-class KeyTable(Facts):
-    """Which keys do what: in two columns, or in one if the window is narrow."""
+class Table(QWidget):
+    """A card with lines of widgets, and a field above that keeps only those with all the words typed. `lines` has the widgets
+    of each line and what it's found by: its words here, and the English ones. `beside`: how many go side by side if there's room."""
 
-    def __init__(self):
-        super().__init__(16)
-        self.lines = [(Keys(_(keys)), words(does)) for keys, does in KEYS]
-        self.across, wide = 0, [max(part.minimumSizeHint().width() for part in parts) for parts in zip(*self.lines)]
-        self.one = wide[0] + wide[1] + 16 + 32                      # as wide as it must be, with the space between and the edges
-        self.two = max(660, 2 * (wide[0] + wide[1]) + 3 * 16 + 32)
-        self.arrange(2)
+    def __init__(self, hint, lines, beside=1):
+        super().__init__()
+        self.lines, self.most, self.beside = [(widgets, plainly(" ".join(found))) for widgets, found in lines], beside, beside
+        self.search = Line(placeholderText=_(hint), clearButtonEnabled=True)
+        self.search.setAccessibleName(_(hint))
+        self.search.textChanged.connect(self.keep)
+        QShortcut(QKeySequence.StandardKey.Find, self, lambda: self.search.setFocus(Qt.FocusReason.ShortcutFocusReason))
+        self.nothing = nothing("vatayana-search", "Nothing found. Try the Start menu's search: it finds apps, settings and files.")
+        self.card = Facts(16)
+        self.table = self.card.table
+        wide = [max(part.minimumSizeHint().width() for part in parts) for parts in zip(*(widgets for widgets, _found in self.lines))]
+        self.one = sum(wide) + 16 * (len(wide) - 1) + 32            # as wide as it must be, with the space between and the edges
+        self.least = max(wide[:2]) + sum(wide[2:]) + 48 if len(wide) > 2 else self.one      # with the second below the first
+        self.all = max(660, self.most * (sum(wide) + 16 * len(wide)) + 16)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.setSpacing(12)
+        for part in (self.search, self.nothing, self.card):
+            whole.addWidget(part)
+        self.keep("")
 
     def minimumSizeHint(self):
-        return QSize(self.one, super().minimumSizeHint().height())
+        return QSize(self.least, super().minimumSizeHint().height())
 
-    def arrange(self, across):
-        if across == self.across:
-            return
-        self.across = across
+    def keep(self, typed):
+        wanted = plainly(typed).split()
         while self.table.count():
             self.table.takeAt(0)
-        for number, line in enumerate(self.lines):
-            for i, part in enumerate(line):
-                self.table.addWidget(part, number // across, number % across * 2 + i)
-        self.table.setColumnStretch(1, 1)
-        self.table.setColumnStretch(3, across - 1)
+        shown = 0
+        for widgets, found in self.lines:
+            fits = all(x in found for x in wanted)
+            for i, widget in enumerate(widgets):
+                if fits and self.card.tall == 2:
+                    self.table.addWidget(widget, shown * 2 + (i == 1), i // 2, 1 + (i == 2), 1)
+                elif fits:
+                    self.table.addWidget(widget, shown // self.beside, shown % self.beside * len(widgets) + i)
+                widget.setVisible(fits)
+            shown += fits
+        self.nothing.setVisible(not shown)
+        self.card.setVisible(bool(shown))
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.arrange(2 if self.width() >= self.two else 1)
+        beside, tall = self.most if self.width() >= self.all else 1, 2 if self.least < self.one and self.width() < max(self.one, 480) else 1
+        if (beside, tall) != (self.beside, self.card.tall):
+            self.beside, self.card.tall = beside, tall
+            self.table.setVerticalSpacing(13 if tall == 1 else 3)
+            for widgets, _found in self.lines:
+                widgets[0].setContentsMargins(0, 7 * (tall - 1), 0, 0)
+                widgets[1].setContentsMargins(0, 0, 0, 7 * (tall - 1))
+            for column in range(self.table.columnCount()):
+                self.table.setColumnStretch(column, column == 0 if tall == 2 else column < 2 * beside and column % 2)
+            self.keep(self.search.text())
 
 
 def one_line(text):
@@ -364,15 +414,9 @@ class Welcome(QWidget):
         self.pages.setCurrentIndex(number)
 
     def connect_phone(self):
-        # The firewall keeps phones out too, until this has been pressed once.
-        if not os.path.exists("/var/lib/vatayana/phone-let-in"):
-            code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/libexec/vatayana/let-phone-in"]).returncode)
-            if code:
-                if code != 126:         # 126: they changed their mind
-                    QMessageBox.warning(self, "Vatayana", _("The firewall couldn't be changed, so phones can't reach this computer. "
-                                                            "Restart the computer and try again."))
-                return
-        start("kdeconnect-app")
+        # The firewall keeps phones out, except at home and once this has been pressed.
+        if phone_at_home(self):
+            start("kdeconnect-app")
 
     def step(self, key, icon, title, about, button, run):
         """One of the first steps. It gets a tick once it's been done."""
@@ -651,6 +695,7 @@ class Welcome(QWidget):
             action("org.kde.kclock", "Clock", "Alarms, timers and a stopwatch.", "Open", lambda: start("kclock")))
 
     def keyboard_page(self):
+        lines = [((Keys(_(keys)), words(does)), (keys, does, _(keys), _(does))) for keys, does in KEYS]
         return page(
             heading("Keyboard"),
             action("preferences-desktop-locale", "Languages",
@@ -663,7 +708,7 @@ class Welcome(QWidget):
                    lambda: start("systemsettings", "kcm_access")),
             action("preferences-desktop-keyboard-shortcut", "Change the shortcuts", "Choose your own keys for anything.", "Choose",
                    lambda: start("systemsettings", "kcm_keys")),
-            heading("Handy keys", 13), KeyTable())
+            heading("Handy keys", 13), Table("Search for a key or what it does", lines, beside=2))
 
     def safety_page(self):
         def says(file, text):
@@ -671,7 +716,8 @@ class Welcome(QWidget):
                 return text in Path(file).read_text()
             except OSError:
                 return False
-        firewall = says("/etc/ufw/ufw.conf", "\nENABLED=yes")
+        state = firewall_now()
+        firewall = state["on"] if state else says("/etc/ufw/ufw.conf", "\nENABLED=yes")
         updates = says("/etc/apt/apt.conf.d/20auto-upgrades", 'Unattended-Upgrade "1"')
         live = trying_it_out()
         return page(
@@ -679,7 +725,7 @@ class Welcome(QWidget):
             action("security-high", "Firewall: on" if firewall else "Firewall: off",
                    "Other computers can't connect to yours unless you allow it." if firewall else
                    "Turn it on, so other computers can't connect to yours without asking.", "Settings",
-                   lambda: start("systemsettings", "kcm_firewall"), main=not firewall, state="good" if firewall else "bad"),
+                   lambda: start("vatayana-network", "firewall"), main=not firewall, state="good" if firewall else "bad"),
             action("vatayana-updates", "Updates: automatic" if updates and not live else "Updates",
                    "They start once you've installed Vatayana." if live else
                    "Security fixes, your apps and Vatayana update by themselves. You can also do it all right away.", "Open",
@@ -702,25 +748,23 @@ class Welcome(QWidget):
                    None, None))
 
     def where_page(self):
-        box = Facts()
-        table = box.table
-        table.setColumnStretch(0, 2)
-        table.setColumnStretch(1, 3)
-        # An app that someone took off isn't in the list.
-        for i, (there, here, opens) in enumerate(x for x in WHERE if not x[2] or x[2][0] in self.PAGES or shutil.which(x[2][0])):
+        lines = []
+        for there, here, opens in WHERE:
+            if opens and opens[0] not in self.PAGES and not shutil.which(opens[0]):
+                continue            # someone took the app off
             name = words(there)
             font = name.font()
             font.setWeight(QFont.Weight.DemiBold)
             name.setFont(font)
-            table.addWidget(name, i, 0)
-            table.addWidget(quiet(words(here)), i, 1)
+            button = Button(_("Open")) if opens else QWidget()
             if opens:
-                button = Button(_("Open"))
                 button.setAccessibleName(f"{_('Open')}: {_(there)}")
                 button.clicked.connect(self.go(opens[0]) if opens[0] in self.PAGES else lambda _on, command=opens: start(*command))
-                table.addWidget(button, i, 2)
+            lines.append(((name, words(here), button), (there, here, _(there), _(here))))
+        table = Table("What was it called in Windows?", lines)
+        table.table.setColumnStretch(1, 1)
         return page(heading("Where is it?"),
-                    words("The Start menu knows these names too: press the Windows key and type one."), box)
+                    words("The Start menu knows most of these names too: press the Windows key and type one."), table)
 
 
 def main():

@@ -115,6 +115,7 @@ class Copies:
         self.up, self.where = Arrow(True), words("")
         self.up.setAccessibleName(_("Up"))
         self.up.setToolTip(_("Up"))
+        self.up.setEnabled(False)
         self.model, self.tree = Files(window), QTreeView()
         self.tree.setModel(self.model)
         self.tree.setRootIsDecorated(False)
@@ -132,7 +133,7 @@ class Copies:
         self.versions.setVerticalScrollBar(Slider())
         self.versions.setMouseTracking(True)
         self.versions.setAccessibleName(_("Versions"))
-        self.versions.setMinimumHeight(60)
+        self.versions.setMinimumHeight(106)            # three of them, also in a short window
         self.versions.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)       # it takes the room that's left
         self.versions.setSpacing(1)
         clear(self.versions)
@@ -144,8 +145,8 @@ class Copies:
 
         left, right, both, top = listed(self.tree), Box(), QHBoxLayout(), QHBoxLayout()
         column = QVBoxLayout(right)
-        column.setContentsMargins(14, 12, 14, 15)
-        column.setSpacing(5)
+        column.setContentsMargins(14, 10, 14, 11)
+        column.setSpacing(2)
         for part in (self.about, self.facts, self.versions, self.see, self.back, self.elsewhere):
             column.addWidget(part, 1 if part is self.versions else 0)
         right.setFixedWidth(230)
@@ -159,7 +160,10 @@ class Copies:
         self.page = page(heading("Get files back"), top, path, both, self.state, self.bar, row(away, self.stop))
         inside = self.page.findChild(QScrollArea).widget().layout()
         inside.setStretchFactor(both, 1000)
-        inside.setSpacing(8)
+        inside.setSpacing(6)
+        for line in (top, path):                        # the lists need the room more
+            line.setContentsMargins(0, 0, 0, 0)
+        inside.parentWidget().below = 8
 
         self.soon = QTimer(self.page, interval=250, singleShot=True)        # while someone types, only the last word counts
         self.soon.timeout.connect(self.look)
@@ -200,7 +204,7 @@ class Copies:
         self.reader.write(json.dumps({**question, "number": self.asked}).encode() + b"\n")
 
     def answers(self):
-        while self.reader.canReadLine():
+        while self.reader and self.reader.canReadLine():         # none any more: the page was left while an answer came
             answer = json.loads(bytes(self.reader.readLine()))
             number, then = self.waiting.get(answer["do"], (0, None))
             if number != answer["number"]:

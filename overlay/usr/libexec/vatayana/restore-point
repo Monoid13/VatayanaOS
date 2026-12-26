@@ -5,6 +5,7 @@
   restore-point room     take ours away, to make room for updates
 """
 import fcntl
+import grp
 import json
 import os
 import shutil
@@ -54,6 +55,15 @@ def remove(name):
     timeshift("--delete", "--snapshot", name)
 
 
+def close():
+    """Only administrators can look inside. The points keep sudo and the like as they were, with the administrator's
+    rights and with mistakes that are repaired since: anyone could still use those there."""
+    top = POINTS.parent
+    if top.is_dir() and not top.is_symlink() and top.stat().st_mode & 0o007:
+        os.chown(top, 0, grp.getgrnam("sudo").gr_gid)
+        top.chmod(0o750)
+
+
 def looked_after():
     """True if someone has set up Timeshift in their own way."""
     try:
@@ -92,6 +102,7 @@ def system_size():
 
 
 def main():
+    close()                             # also what someone made with Timeshift itself
     # One that was cut off takes room and can't be used. Looking at its schedule makes Timeshift throw it away.
     if POINTS.is_dir() and any(not (point / "info.json").exists() for point in POINTS.iterdir()):
         timeshift("--check")
@@ -109,6 +120,8 @@ def main():
         print(f"No restore point: that needs {needed // GB} GB free, and there is {free() // GB} GB.")
         return
     before = os.stat(DPKG / "status").st_mtime_ns
+    POINTS.parent.mkdir(exist_ok=True)      # it's empty still
+    close()
     timeshift("--create", "--rsync", "--comments", NAME, "--tags", "W", "--snapshot-device", ask("findmnt", "-no", "SOURCE", "/"))
     made = [name for when, name in ours() if (when, name) not in points]
     if not made:

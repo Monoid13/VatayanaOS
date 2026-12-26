@@ -397,9 +397,6 @@ msgstr "Tu conexión"
 msgid "Firewall"
 msgstr "Cortafuegos"
 
-msgid "Choose what other computers can reach."
-msgstr "Elige a qué pueden acceder otros equipos."
-
 msgid "Not connected."
 msgstr "Sin conexión."
 
@@ -810,9 +807,6 @@ msgstr "Atrás"
 
 msgid "Best matches"
 msgstr "Mejores resultados"
-
-msgid "Nothing found yet"
-msgstr "Aún no se ha encontrado nada"
 
 msgid "Power"
 msgstr "Inicio/apagado"
@@ -1546,9 +1540,6 @@ msgstr "Lo que conoces de Windows y dónde encontrarlo aquí."
 msgid "App Store"
 msgstr "Tienda de aplicaciones"
 
-msgid "The Start menu knows these names too: press the Windows key and type one."
-msgstr "El menú Inicio también conoce estos nombres: pulsa la tecla Windows y escribe uno."
-
 msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "Listo. En el próximo inicio, el menú volverá a preguntar cuál quieres."
 
@@ -1623,9 +1614,6 @@ msgstr "Escribe tu contraseña para añadir o quitar un idioma"
 
 msgid "Enter your password to install the tools that run Office on this computer"
 msgstr "Escribe tu contraseña para instalar las herramientas que ejecutan Office en este equipo"
-
-msgid "Enter your password to let your phone reach this computer"
-msgstr "Escribe tu contraseña para que tu móvil pueda conectarse a este equipo"
 
 msgid "Enter your password to start, stop or check the Windows that runs Office"
 msgstr "Introduce tu contraseña para iniciar, detener o comprobar el Windows que ejecuta Office"
@@ -2097,9 +2085,6 @@ msgstr "Un acceso directo de Windows"
 
 msgid "This is only a shortcut. What it points to stayed on the Windows computer. Copy that file itself, or look for the app in the App Store."
 msgstr "Esto es solo un acceso directo. Aquello a lo que apunta se quedó en el equipo con Windows. Copia el archivo original o busca la aplicación en la tienda."
-
-msgid "The firewall couldn't be changed, so phones can't reach this computer. Restart the computer and try again."
-msgstr "No se pudo cambiar el cortafuegos, así que los móviles no pueden conectarse a este equipo. Reinicia el equipo e inténtalo de nuevo."
 
 msgid "Microsoft didn't let this computer into your OneDrive. Some work and school accounts don't allow it. Otherwise, try again."
 msgstr "Microsoft no ha dejado que este equipo entre en tu OneDrive. Algunas cuentas de trabajo o de centros educativos no lo permiten. Si no es el caso, inténtalo de nuevo."
@@ -3444,12 +3429,6 @@ msgstr "Agua en movimiento en el escritorio"
 
 msgid "Also when running on battery"
 msgstr "También con la batería"
-
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "Sin chip gráfico, o sin animaciones, el agua siempre está quieta."
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "Animaciones: las ventanas y los menús se abren y cierran con suavidad"
 
 msgid "See-through taskbar and menus"
 msgstr "Barra de tareas y menús translúcidos"
@@ -5692,9 +5671,6 @@ msgstr "No llega nada de internet. Vuelve atrás y pulsa «Comprobar de nuevo».
 msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
 msgstr "El wifi es débil aquí. Acércate al router, o ponlo más alto y lejos de paredes y metal."
 
-msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
-msgstr "Descarga durante 8 segundos del servidor de actualizaciones, como mucho 400 MB. No se guarda nada."
-
 msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
 msgstr "Tu conexión responde rápido y no pierde nada. También va bien para llamadas y juegos."
 
@@ -5764,9 +5740,6 @@ msgstr "algunas se perdieron"
 msgid "{speed} Mbit/s"
 msgstr "{speed} Mbit/s"
 
-msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
-msgstr "Esta conexión puede costar dinero o tener un límite. ¿Descargar hasta 400 MB de todos modos?"
-
 msgid "{count} seconds"
 msgstr "{count} segundos"
 
@@ -5829,6 +5802,174 @@ msgstr "Como en la pantalla"
 
 msgid "Without line breaks"
 msgstr "Sin saltos de línea"
+
+msgid "Whether this is your own network, what can reach this computer here, and what was kept out."
+msgstr "Si esta es tu propia red, qué puede llegar a este equipo aquí y qué se quedó fuera."
+
+msgid "Sign-in from another computer (SSH)"
+msgstr "Inicio de sesión desde otro equipo (SSH)"
+
+msgid "A website on this computer"
+msgstr "Un sitio web en este equipo"
+
+msgid "Shared folders, as in Windows"
+msgstr "Carpetas compartidas, como en Windows"
+
+msgid "A printer shared by this computer"
+msgstr "Una impresora compartida por este equipo"
+
+msgid "Remote Desktop"
+msgstr "Escritorio remoto"
+
+msgid "Screen sharing (VNC)"
+msgstr "Pantalla compartida (VNC)"
+
+msgid "Showing a screen here (AirPlay)"
+msgstr "Mostrar una pantalla aquí (AirPlay)"
+
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgid "Steam"
+msgstr "Steam"
+
+msgid "LocalSend"
+msgstr "LocalSend"
+
+msgid "Spotify"
+msgstr "Spotify"
+
+msgid "Syncthing"
+msgstr "Syncthing"
+
+msgid "Phones and other things you let in can reach this computer here. Windows computers show up in Files, under Network."
+msgstr "Los teléfonos y lo demás que dejes entrar pueden llegar a este equipo aquí. Los equipos con Windows aparecen en Archivos, en Red."
+
+msgid "What you let in at home stays out here. If this is your own network, say so. Leave it public in a café, a hotel or a student residence."
+msgstr "Lo que dejas entrar en casa aquí se queda fuera. Si esta es tu propia red, indícalo. Déjala como pública en una cafetería, un hotel o una residencia de estudiantes."
+
+msgid "This Wi-Fi has no password, or one that's easy to break, so strangers can be in it. It always stays public."
+msgstr "Este wifi no tiene contraseña, o tiene una fácil de descifrar, así que puede haber desconocidos en él. Siempre es público."
+
+msgid "Everyone at your university or company is in this network, so it always stays public."
+msgstr "En esta red está toda tu universidad o empresa, así que siempre es pública."
+
+msgid "There's no router here to know this place by, so it stays public."
+msgstr "Aquí no hay ningún router con el que reconocer este lugar, así que la red sigue siendo pública."
+
+msgid "This is a phone company's network, so it always stays public."
+msgstr "Esta es la red de una compañía telefónica, así que siempre es pública."
+
+msgid "Phones (KDE Connect)"
+msgstr "Teléfonos (KDE Connect)"
+
+msgid "All the details"
+msgstr "Todos los detalles"
+
+msgid "KDE's own window for the firewall. What you allow there is allowed on every network."
+msgstr "La ventana del propio KDE para el cortafuegos. Lo que permitas allí se permite en todas las redes."
+
+msgid "It's my home"
+msgstr "Es mi casa"
+
+msgid "It's set to public, so phones can't reach this computer here. Only change that at home, not in a café, a hotel or a student residence."
+msgstr "Está configurada como pública, así que los teléfonos no pueden llegar a este equipo aquí. Cámbialo solo en casa, no en una cafetería, un hotel o una residencia de estudiantes."
+
+msgid "Leave it public"
+msgstr "Dejarla pública"
+
+msgid "The firewall is on"
+msgstr "El cortafuegos está activado"
+
+msgid "Nobody can connect to this computer unless you let them in."
+msgstr "Nadie puede conectarse a este equipo si no lo dejas entrar."
+
+msgid "This network"
+msgstr "Esta red"
+
+msgid "What's let in"
+msgstr "Qué puede entrar"
+
+msgid "Kept out since yesterday"
+msgstr "Se quedó fuera desde ayer"
+
+msgid "Make it public"
+msgstr "Hacerla pública"
+
+msgid "This computer isn't connected to a network."
+msgstr "Este equipo no está conectado a ninguna red."
+
+msgid "Port {number}"
+msgstr "Puerto {number}"
+
+msgid "This network can't be a home network."
+msgstr "Esta red no puede ser una red doméstica."
+
+msgid "The firewall couldn't be changed. Restart the computer and try again."
+msgstr "No se pudo cambiar el cortafuegos. Reinicia el equipo y vuelve a intentarlo."
+
+msgid "The firewall is off"
+msgstr "El cortafuegos está desactivado"
+
+msgid "Everyone in the same network can try to connect to this computer."
+msgstr "Cualquiera en la misma red puede intentar conectarse a este equipo."
+
+msgid "Turn on"
+msgstr "Encender"
+
+msgid "The rules for this network couldn't be put in place, so it counts as public. Restart the computer."
+msgstr "No se pudieron aplicar las reglas para esta red, así que se trata como pública. Reinicia el equipo."
+
+msgid "Only an administrator of this computer can see this."
+msgstr "Solo un administrador de este equipo puede ver esto."
+
+msgid "Nobody has tried to connect."
+msgstr "Nadie ha intentado conectarse."
+
+msgid "If something of yours doesn't connect, look for it here. Only the first tries are written down."
+msgstr "Si algo tuyo no se conecta, búscalo aquí. Solo se anotan los primeros intentos."
+
+msgid "Let in at home"
+msgstr "Dejar entrar en casa"
+
+msgid "Is “{name}” your own network?"
+msgstr "¿Es «{name}» tu propia red?"
+
+msgid "{name}: home"
+msgstr "{name}: casa"
+
+msgid "{name}: public"
+msgstr "{name}: pública"
+
+msgid "On every network, also public ones."
+msgstr "En todas las redes, también en las públicas."
+
+msgid "At home, from devices in the same network."
+msgstr "En casa, desde dispositivos de la misma red."
+
+msgid "A phone can only reach this computer in a network of your own."
+msgstr "Un teléfono solo puede llegar a este equipo en una red tuya."
+
+msgid "Nothing."
+msgstr "Nada."
+
+msgid "From {address}, once, at {time}."
+msgstr "Desde {address}, una vez, a las {time}."
+
+msgid "From {address}, {number} times, last at {time}."
+msgstr "Desde {address}, {number} veces, la última a las {time}."
+
+msgid "Vatayana can't tell what the firewall is doing right now. Restart the computer and look again."
+msgstr "Vatayana no puede saber qué hace el cortafuegos ahora mismo. Reinicia el equipo y vuelve a mirar."
+
+msgid "Many different ports"
+msgstr "Muchos puertos distintos"
+
+msgid "From {address}, last at {time}. Programs that look for devices do this, and so do people who look for a way in."
+msgstr "Desde {address}, la última vez a las {time}. Lo hacen los programas que buscan dispositivos, y también quienes buscan una forma de entrar."
+
+msgid "Enter your password to change what can reach this computer"
+msgstr "Escribe tu contraseña para cambiar qué puede llegar a este equipo"
 
 msgid "Exact"
 msgstr "Exacto"
@@ -6042,3 +6183,216 @@ msgstr "Volumen al girar alrededor del eje"
 
 msgid "Draw it"
 msgstr "Dibujarlo"
+
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "Descarga durante 5 segundos del servidor de actualizaciones, como mucho 150 MB. No se guarda nada."
+
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "Esta conexión puede costar dinero o tener un límite. ¿Descargar hasta 150 MB de todos modos?"
+
+msgid "Show the digits"
+msgstr "Mostrar los dígitos"
+
+msgid "Hide the digits"
+msgstr "Ocultar los dígitos"
+
+msgid "Change PIN"
+msgstr "Cambiar el PIN"
+
+msgid "You have a PIN. To change it, type a new one."
+msgstr "Tienes un PIN. Para cambiarlo, escribe uno nuevo."
+
+msgid "You don't have a PIN yet."
+msgstr "Todavía no tienes un PIN."
+
+msgid "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password."
+msgstr "Tu PIN está desactivado tras demasiados intentos fallidos. Escribe uno nuevo o inicia sesión con tu contraseña."
+
+msgid "Searching…"
+msgstr "Buscando…"
+
+msgid "Type how it sounds, such as nihao. Space takes the first word, and a number takes another."
+msgstr "Escribe cómo suena, por ejemplo nihao. La barra espaciadora toma la primera palabra y un número toma otra."
+
+msgid "Each key is a Zhuyin sign, as on a Taiwanese keyboard. Space ends a syllable without a tone key, the down arrow shows other characters, and Enter takes the text."
+msgstr "Cada tecla es un signo zhuyin, como en un teclado taiwanés. La barra espaciadora termina una sílaba sin tecla de tono, la flecha abajo muestra otros caracteres e Intro acepta el texto."
+
+msgid "Each letter is a part of the character. Space finishes it, and a number takes another one."
+msgstr "Cada letra es una parte del carácter. La barra espaciadora lo termina y un número toma otro."
+
+msgid "Type only the first and the last part of the character, then its number."
+msgstr "Escribe solo la primera y la última parte del carácter, y luego su número."
+
+msgid "Type how it sounds in Cantonese, such as neihou. Space takes the first word, and a number takes another."
+msgstr "Escribe cómo suena en cantonés, por ejemplo neihou. La barra espaciadora toma la primera palabra y un número toma otra."
+
+msgid "Type how it sounds, such as nihon. Space shows it in kanji, Space again goes to the next one, and Enter takes it."
+msgstr "Escribe cómo suena, por ejemplo nihon. La barra espaciadora lo muestra en kanji, otra vez pasa al siguiente e Intro lo acepta."
+
+msgid "The keys are placed as on a Korean keyboard, and the letters join into syllables by themselves."
+msgstr "Las teclas están como en un teclado coreano, y las letras se unen solas en sílabas."
+
+msgid "Type the marks after the letters (Telex): aa gives â, dd gives đ, and s, f, r, x and j give the tones. So tieengs gives tiếng."
+msgstr "Escribe los signos después de las letras (Telex): aa da â, dd da đ, y s, f, r, x y j dan los tonos. Así, tieengs da tiếng."
+
+msgid "No language here has that name. Try its English name, or its own."
+msgstr "Ningún idioma se llama así. Prueba con su nombre en inglés o en el propio idioma."
+
+msgid "Try it here"
+msgstr "Pruébalo aquí"
+
+msgid "How to type"
+msgstr "Cómo se escribe"
+
+msgid "The letters and signs are where they are on keyboards made for this language, whatever is printed on yours."
+msgstr "Las letras y los signos están donde los tienen los teclados hechos para este idioma, ponga lo que ponga en el tuyo."
+
+msgid "Press Windows+Space until {language} appears. The taskbar shows which language you're in."
+msgstr "Pulsa Windows+Espacio hasta que aparezca {language}. La barra de tareas muestra en qué idioma estás."
+
+msgid "Show the keyboard"
+msgstr "Mostrar el teclado"
+
+msgid "Close the window"
+msgstr "Cerrar la ventana"
+
+msgid "Startup apps"
+msgstr "Aplicaciones de inicio"
+
+msgid "Settings, under Autostart."
+msgstr "Configuración, en Inicio automático."
+
+msgid "Default apps"
+msgstr "Aplicaciones predeterminadas"
+
+msgid "Settings, under Default Applications."
+msgstr "Configuración, en Aplicaciones predeterminadas."
+
+msgid "Power options, sleep"
+msgstr "Opciones de energía, suspensión"
+
+msgid "Settings, under Power Management."
+msgstr "Configuración, en Gestión de energía."
+
+msgid "Volume mixer"
+msgstr "Mezclador de volumen"
+
+msgid "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too."
+msgstr "Configuración, en Sonido. Un clic en el altavoz de la barra de tareas también lo muestra."
+
+msgid "Printers and scanners"
+msgstr "Impresoras y escáneres"
+
+msgid "Settings, under Printers. Scanner is an app of its own."
+msgstr "Configuración, en Impresoras. Escáner es una aplicación aparte."
+
+msgid "Fonts"
+msgstr "Fuentes"
+
+msgid "Settings, under Font Management."
+msgstr "Configuración, en Gestión de tipos de letra."
+
+msgid "BitLocker, device encryption"
+msgstr "BitLocker, cifrado de dispositivo"
+
+msgid "Encryption."
+msgstr "Cifrado."
+
+msgid "File History"
+msgstr "Historial de archivos"
+
+msgid "Backup."
+msgstr "Copia de seguridad."
+
+msgid "Network adapters, ipconfig"
+msgstr "Adaptadores de red, ipconfig"
+
+msgid "Network. It shows your address, and tests the connection."
+msgstr "Red. Muestra tu dirección y comprueba la conexión."
+
+msgid "Remote Desktop Connection"
+msgstr "Conexión a Escritorio remoto"
+
+msgid "Remote Desktop."
+msgstr "Escritorio remoto."
+
+msgid "Registry Editor, msconfig"
+msgstr "Editor del Registro, msconfig"
+
+msgid "There's nothing like them here. Settings has what can be changed."
+msgstr "Aquí no hay nada parecido. Lo que se puede cambiar está en Configuración."
+
+msgid "Nothing found. Try the Start menu's search: it finds apps, settings and files."
+msgstr "No se ha encontrado nada. Prueba con la búsqueda del menú Inicio: encuentra aplicaciones, ajustes y archivos."
+
+msgid "Search for a key or what it does"
+msgstr "Busca una tecla o lo que hace"
+
+msgid "What was it called in Windows?"
+msgstr "¿Cómo se llamaba en Windows?"
+
+msgid "The Start menu knows most of these names too: press the Windows key and type one."
+msgstr "El menú Inicio también conoce la mayoría de estos nombres: pulsa la tecla Windows y escribe uno."
+
+msgid "Off"
+msgstr "Desactivadas"
+
+msgid "Quick"
+msgstr "Rápidas"
+
+msgid "Slow"
+msgstr "Lentas"
+
+msgid "Switch all off"
+msgstr "Desactivar todo"
+
+msgid "Back to the usual"
+msgstr "Volver a lo habitual"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Lo que Vatayana elige para este ordenador"
+
+msgid "The waves of the sea roll slowly."
+msgstr "Las olas del mar se mueven despacio."
+
+msgid "Animations"
+msgstr "Animaciones"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "Las ventanas y los menús se abren y se cierran con suavidad."
+
+msgid "What's behind them shines through, blurred."
+msgstr "Lo que hay detrás se ve borroso a través de ellos."
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "Aquí se queda quieta: este ordenador no tiene un chip gráfico que pueda dibujarla."
+
+msgid "It keeps still while animations are off."
+msgstr "Se queda quieta mientras las animaciones estén desactivadas."
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "Ahora está quieta porque el ordenador funciona con la batería."
+
+msgid "Room"
+msgstr "Espacio"
+
+msgid "All your changes have been sent."
+msgstr "Todos tus cambios se han enviado."
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "Todavía se está enviando un archivo. No apagues el ordenador."
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "Todavía se están enviando {count} archivos. No apagues el ordenador."
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "{size} están también en este ordenador, para que se abran rápido."
+
+msgid "{used} of {all} is used."
+msgstr "Se usan {used} de {all}."
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "Un archivo que has cambiado todavía no se ha enviado a OneDrive. Si desconectas ahora, esos cambios se pierden. ¿Desconectar de todos modos?"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "Todavía no hay nada guardado en este ordenador."

@@ -16,7 +16,7 @@ from PyQt6.QtGui import QFont, QPainter, QPalette, QPen
 from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QListView, QMessageBox, QScrollArea, QVBoxLayout,
                              QWidget)
 
-from vatayana_controls import Arrow, Bar, Button, Check, Choice, Entry, Flow, Line, Radio, Slider, Switch  # noqa: F401
+from vatayana_controls import Arrow, Bar, Button, Check, Choice, Entry, Flow, Line, Radio, Slider, Switch, Toggle  # noqa: F401
 from vatayana_world import Band, Picture, Scene, by_keys, clear, colours, glass, margin, sign
 
 translation = gettext.translation("vatayana", "/usr/share/locale", fallback=True)
@@ -253,11 +253,12 @@ def quiet(label):
 
 
 class Inside(QWidget):
-    """What a page scrolls. In a wide window it stays in the middle."""
+    """What a page scrolls. In a wide window it stays in the middle. `below`: the room under everything."""
+    below = 26
 
     def resizeEvent(self, event):
         side = margin(self.width() + 14)
-        self.layout().setContentsMargins(side, 18, max(side - 14, 14), 26)          # the bar at the right has the rest
+        self.layout().setContentsMargins(side, 18, max(side - 14, 14), self.below)          # the bar at the right has the rest
         super().resizeEvent(event)
 
 
@@ -347,7 +348,8 @@ def listed(view, high=0):
 
 
 class Facts(Box):
-    """A card with lines of a table, and fine lines between them."""
+    """A card with lines of a table, and fine lines between them. `tall`: how many rows belong together."""
+    tall = 1
 
     def __init__(self, space=20):
         super().__init__()
@@ -361,6 +363,7 @@ class Facts(Box):
         p = QPainter(self)
         lines = [[x.geometry() for x in (self.table.itemAtPosition(line, column) for column in range(self.table.columnCount())) if x]
                  for line in range(self.table.rowCount())]
+        lines = [sum(lines[i:i + self.tall], []) for i in range(0, len(lines), self.tall)]
         lines = [line for line in lines if line]
         for above, here in zip(lines, lines[1:]):
             p.fillRect(14, (max(x.bottom() for x in above) + min(x.top() for x in here)) // 2, self.width() - 28, 1, colours().rim)
@@ -412,7 +415,7 @@ def nothing(icon, text):
 class Action(Box):
     """One line in a list: an icon, what it is, and a button. In a narrow window, the button goes below the words."""
 
-    def __init__(self, icon, title, about, state):
+    def __init__(self, icon, title, about, state=""):
         super().__init__()
         line, self.text, self.folded = QHBoxLayout(self), QVBoxLayout(), None
         line.setContentsMargins(16, 12, 16, 15)
@@ -433,7 +436,7 @@ class Action(Box):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         line, narrow = self.layout(), self.width() < 470
-        if narrow and not self.folded and line.count() > 2:
+        if narrow and not self.folded and line.count() > 2 and not isinstance(line.itemAt(2).widget(), Toggle):
             self.folded = row()
             self.folded.setContentsMargins(0, 8, 0, 0)
             while line.count() > 2:
