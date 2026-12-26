@@ -36,6 +36,20 @@ while IFS='|' read -r app name zh es fr de words; do
         main && /^Keywords(\[[^]]*\])?=/ { if (/^Keywords=/) had = 1; sub(/;?$/, ";"); print $0 extra; next }
         { print }
         END { finish() }' "$original" > "$to/.$app.new"
+    if [ "$app" = org.kde.discover ]; then          # its right-click menu can show the Flatpak apps alone
+        sed -i '0,/^Actions=/s/^Actions=/&Flatpak;/' "$to/.$app.new"
+        cat >> "$to/.$app.new" <<'FLATPAK'
+
+[Desktop Action Flatpak]
+Name=Only Flatpak apps
+Name[de]=Nur Flatpak-Apps
+Name[es]=Solo aplicaciones Flatpak
+Name[fr]=Seulement les applis Flatpak
+Name[zh_CN]=仅显示 Flatpak 应用
+Icon=plasmadiscover
+Exec=/usr/libexec/vatayana/flatpak-store
+FLATPAK
+    fi
     chmod 644 "$to/.$app.new"
     mv "$to/.$app.new" "$to/$app.desktop"
 done <<'NAMES'

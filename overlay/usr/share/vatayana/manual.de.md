@@ -192,7 +192,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 ## Apps bekommen
 
-- **App Store:** Suchen Sie die App, die Sie möchten, und drücken Sie „Installieren“. Fangen Sie hier an. Spotify, Zoom, VLC und Tausende mehr sind dabei.
+- **App Store:** Suchen Sie die App, die Sie möchten, und drücken Sie „Installieren“. Fangen Sie hier an. Spotify, Zoom, VLC und Tausende mehr sind dabei. Nur die Flatpak-Apps sehen Sie so: Klicken Sie im Startmenü oder auf der Taskleiste mit der rechten Maustaste auf **App Store**, und wählen Sie **Nur Flatpak-Apps**.
 - **Windows-Programme (.exe und .msi):** Doppelklicken Sie auf die Datei. Viele funktionieren, aber nicht alle. Spiele mit Anti-Cheat und Programme, die eigene Treiber brauchen, meist nicht. Gibt es eine Fassung für dieses System, bietet Vatayana sie zuerst an.
 - **Dateien für Linux:** Eine Website bietet vielleicht mehrere an. Sehen Sie zuerst im App Store nach: Apps von dort aktualisieren sich selbst. Brauchen Sie eine Datei, nehmen Sie die, die auf **.deb** endet. Doppelklicken Sie darauf, und der App Store installiert sie. Eine Datei, die auf **.AppImage** endet, wird nicht installiert: Doppelklicken Sie darauf, und die App läuft. Öffnen Sie nur Dateien von Websites, denen Sie vertrauen.
 - **Eine App entfernen** Sie im App Store unter **Installiert**. Windows-Programme entfernen Sie unter **Willkommen → Apps** neben **Windows-Programme**.

@@ -192,7 +192,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 
 ## Obtenir des applis
 
-- **Boutique d'applications :** cherchez l'appli que vous voulez, puis appuyez sur Installer. Commencez ici. Spotify, Zoom, VLC et des milliers d'autres y sont.
+- **Boutique d'applications :** cherchez l'appli que vous voulez, puis appuyez sur Installer. Commencez ici. Spotify, Zoom, VLC et des milliers d'autres y sont. Pour ne voir que les applis Flatpak, faites un clic droit sur **Boutique d'applications**, dans le menu Démarrer ou la barre des tâches, et choisissez **Seulement les applis Flatpak**.
 - **Programmes Windows (.exe et .msi) :** double-cliquez sur le fichier. Beaucoup marchent, mais pas tous. Les jeux avec anti-triche, et les programmes qui ont besoin de leurs propres pilotes, ne marchent en général pas. S'il existe une version faite pour ce système, Vatayana la propose d'abord.
 - **Fichiers pour Linux :** un site web peut en proposer plusieurs. Regardez d'abord dans la boutique : les applis qui en viennent se mettent à jour toutes seules. S'il vous faut un fichier, prenez celui qui finit par **.deb**. Double-cliquez dessus, et la boutique l'installe. Un fichier qui finit par **.AppImage** ne s'installe pas : double-cliquez dessus, et l'appli s'ouvre. N'ouvrez que des fichiers de sites auxquels vous faites confiance.
 - **Supprimez une appli** dans la boutique, sous **Installé(s)**. Les programmes Windows se suppriment dans **Bienvenue → Applis**, à côté de **Programmes Windows**.

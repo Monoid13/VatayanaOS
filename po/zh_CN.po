@@ -4320,3 +4320,12 @@ msgstr "隐藏"
 
 msgid "Show"
 msgstr "显示"
+
+msgid "Flatpak apps"
+msgstr "Flatpak 应用"
+
+msgid "The App Store with only the apps from Flathub, a big collection for every kind of Linux. They update by themselves."
+msgstr "只显示 Flathub 应用的应用商店。Flathub 是适用于各种 Linux 的大型应用库，其中的应用会自动更新。"
+
+msgid "The App Store is open already. Close it first, then try again."
+msgstr "应用商店已经打开。请先关闭它，然后重试。"

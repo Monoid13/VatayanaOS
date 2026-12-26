@@ -761,6 +761,24 @@ class UsbDrives(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
+class FlatpakStore(unittest.TestCase):
+    """The App Store with only the Flatpak apps. Every program is a stand-in."""
+    def open(self, already):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, text in (("busctl", f'[ "$*" = "--user status org.kde.discover" ] || exit 9; exit {0 if already else 1}'),
+                               ("plasma-discover", 'echo "store $*"'), ("kdialog", 'echo "says $4"')):
+                (Path(folder) / name).write_text("#!/bin/sh\n" + text + "\n")
+                (Path(folder) / name).chmod(0o755)
+            return subprocess.run(["sh", OVERLAY / "usr/libexec/vatayana/flatpak-store"], capture_output=True, text=True,
+                                  env={"PATH": f"{folder}:/usr/bin:/bin", "LANGUAGE": "en"}).stdout.strip()
+
+    def test_only_flathub(self):
+        self.assertEqual(self.open(already=False), "store --backends flatpak-backend")
+
+    def test_never_closes_an_open_store(self):
+        self.assertEqual(self.open(already=True), "says The App Store is open already. Close it first, then try again.")
+
+
 class CopyText(unittest.TestCase):
     def test_what_it_says(self):
         """Nothing to read isn't the same as not being able to read."""

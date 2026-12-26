@@ -192,7 +192,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 
 ## Getting apps
 
-- **App Store:** search for the app you want, then press Install. Start here. Spotify, Zoom, VLC and thousands more are in it.
+- **App Store:** search for the app you want, then press Install. Start here. Spotify, Zoom, VLC and thousands more are in it. To see only the Flatpak apps, right-click **App Store** in the Start menu or on the taskbar and choose **Only Flatpak apps**.
 - **Windows programs (.exe and .msi):** double-click the file. Many work, but not all. Games with anti-cheat, and programs that need their own drivers, usually don't. If there's a version made for this system, Vatayana offers that first.
 - **Files for Linux:** a website may offer several. Look in the App Store first: apps from there update themselves. If you need a file, take the one that ends in **.deb**. Double-click it, and the App Store installs it. A file that ends in **.AppImage** isn't installed: double-click it, and the app runs. Only open files from websites you trust.
 - **Remove an app** in the App Store, under **Installed**. Windows programs are removed in **Welcome → Apps**, next to **Windows programs**.

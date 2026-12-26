@@ -517,6 +517,8 @@ class Welcome(QWidget):
                    self.go("office")),
             action("plasmadiscover", "App Store", "Thousands of free apps, including Spotify, Zoom, VLC and GIMP. "
                    "Search for the one you want.", "Open", lambda: start("plasma-discover")),
+            action("plasmadiscover", "Flatpak apps", "The App Store with only the apps from Flathub, a big collection for every kind "
+                   "of Linux. They update by themselves.", "Browse", lambda: start("/usr/libexec/vatayana/flatpak-store")),
             action("wine", "Windows programs",
                    "Double-click an .exe or .msi file to run it. Many work, but not all. "
                    "For Microsoft Office, see the Office page.", *remove),

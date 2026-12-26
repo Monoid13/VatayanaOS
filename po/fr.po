@@ -4320,3 +4320,12 @@ msgstr "Masquer"
 
 msgid "Show"
 msgstr "Afficher"
+
+msgid "Flatpak apps"
+msgstr "Applis Flatpak"
+
+msgid "The App Store with only the apps from Flathub, a big collection for every kind of Linux. They update by themselves."
+msgstr "La boutique d'applications, avec seulement celles de Flathub, une grande collection pour tous les Linux. Elles se mettent à jour toutes seules."
+
+msgid "The App Store is open already. Close it first, then try again."
+msgstr "La boutique d'applications est déjà ouverte. Fermez-la d'abord, puis réessayez."

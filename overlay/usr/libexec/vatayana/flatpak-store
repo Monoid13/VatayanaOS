@@ -1,0 +1,10 @@
+#!/bin/sh
+# Opens the App Store with only the Flatpak apps in it, the ones from Flathub. It's in the App Store's right-click menu
+# (see plain-names) and in Welcome. The App Store chooses its sources when it starts, and only opens once.
+set -eu
+t() { case ${LANGUAGE:-} in en*) printf '%s' "$1" ;; *) gettext -d vatayana "$1" ;; esac; }        # in the person's own language
+if busctl --user status org.kde.discover >/dev/null 2>&1; then
+    # Closing it from here could stop something it's installing.
+    exec kdialog --title "$(t "App Store")" --sorry "$(t "The App Store is open already. Close it first, then try again.")"
+fi
+exec plasma-discover --backends flatpak-backend
