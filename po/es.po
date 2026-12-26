@@ -4630,9 +4630,6 @@ msgstr "Pasos ×10"
 msgid "1, 10, 100, 1000 are the same distance apart"
 msgstr "1, 10, 100, 1000 están a la misma distancia"
 
-msgid "Copy as a picture"
-msgstr "Copiar como imagen"
-
 msgid "Pictures"
 msgstr "Imágenes"
 
@@ -5433,3 +5430,36 @@ msgstr "Solo aplicaciones de Snap"
 
 msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
 msgstr "Se aplica la próxima vez que se abra. Todo lo que has instalado se queda y se sigue actualizando."
+
+msgid "Exact"
+msgstr "Exacto"
+
+msgid "Decimal"
+msgstr "Decimal"
+
+msgid "Answers with fractions and roots"
+msgstr "Respuestas con fracciones y raíces"
+
+msgid "Answers as decimal numbers"
+msgstr "Respuestas como números decimales"
+
+msgid "More digits"
+msgstr "Más cifras"
+
+msgid "Copy as text"
+msgstr "Copiar como texto"
+
+msgid "Copy as LaTeX"
+msgstr "Copiar como LaTeX"
+
+msgid "Copy as a picture"
+msgstr "Copiar como imagen"
+
+msgid "Copy with the steps"
+msgstr "Copiar con los pasos"
+
+msgid "Earlier questions"
+msgstr "Preguntas anteriores"
+
+msgid "Forget earlier questions"
+msgstr "Olvidar las preguntas anteriores"

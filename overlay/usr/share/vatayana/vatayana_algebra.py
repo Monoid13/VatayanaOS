@@ -319,9 +319,29 @@ def row(*parts):
 NAMES = {"log": "ln", "Abs": "abs", "ceiling": "ceil", "re": "Re", "im": "Im", "arg": "arg", "gamma": "Γ", "zeta": "ζ", "LambertW": "W", "binomial": "C", "conjugate": "conj", "sign": "sign", "Max": "max", "Min": "min", "Heaviside": "θ", "DiracDelta": "δ"}
 
 
+def nearly(e, count=10):
+    """The same with decimal numbers in place of roots and fractions: x²/3 + √2 is 0.3333333333x² + 1.414213562."""
+    if e.is_Matrix:
+        return e.applyfunc(lambda part: nearly(part, 6))
+    if is_plain(e) or e.is_Symbol or isinstance(e, (s.Integral, s.Derivative, s.Limit, s.Sum, s.Product, s.core.function.AppliedUndef)):
+        return e
+    if not e.free_symbols and isinstance(e, s.Expr):
+        found = e.evalf(count + 5, chop=True).evalf(count) if e.is_number and not e.has(s.Integral, s.Sum, s.oo, s.zoo, s.nan) else e
+        return found if all(part.is_Float or part.is_Integer or part in (s.I,) for part in s.preorder_traversal(found) if part.is_Atom) else e
+    if e.is_Mul or e.is_Add:                    # what has no letter in it becomes one number
+        alone, rest = e.as_independent(*e.free_symbols, as_Add=e.is_Add)
+        parts, alone = [nearly(part, count) for part in type(e).make_args(rest)], nearly(alone, count)
+        return e.func(*([alone] if alone != e.identity else []), *parts)
+    if e.is_Pow:
+        return s.Pow(nearly(e.base, count), e.exp if e.exp.is_Rational else nearly(e.exp, count))
+    return e.func(*(nearly(part, count) for part in e.args)) if e.args and isinstance(e, (s.Expr, s.logic.boolalg.Boolean, s.Tuple)) else e
+
+
 class Shape:
-    def __init__(self, style):
-        self.style = style
+    """Makes the boxes. With both, whatever isn't a plain number comes as ["either", exact, decimal], and the window shows one of them."""
+
+    def __init__(self, style, both=False):
+        self.style, self.both = style, both
 
     def number(self, value, count=None):
         if value.is_Integer:
@@ -333,6 +353,25 @@ class Shape:
         return ("−" if value < 0 else "") + text
 
     def __call__(self, e):
+        if not self.both or isinstance(e, str):
+            return self.make(e)
+        self.both = False                       # only the whole of it comes twice
+        try:
+            exact = self.make(e)
+            try:
+                near = self.make(self.whole(nearly(e))) if isinstance(e, (s.Basic, s.MatrixBase)) and len(flat(exact)) < 3000 else exact
+            except (ArithmeticError, TypeError, ValueError, AttributeError, NotImplementedError):
+                near = exact
+        finally:
+            self.both = True
+        return exact if near == exact else ["either", exact, near]
+
+    @staticmethod
+    def whole(e):
+        """1·x is x, also when the 1 came out of decimals."""
+        return e.xreplace({part: s.Integer(int(part)) for part in e.atoms(s.Float) if part.is_finite and abs(part) < 1e9 and part == int(part)})
+
+    def make(self, e):
         if isinstance(e, str):
             return e
         if isinstance(e, (list, tuple, s.Tuple)):
@@ -576,6 +615,11 @@ def is_plain(e):
     return e.is_Integer or e.is_Float or e in (s.oo, -s.oo, s.zoo) or e.has(s.I) and e.count_ops() < 6 and all(part.is_Integer for part in e.as_real_imag())
 
 
+def ends(e):
+    """A fraction such as 3/8, which is a decimal number with an end."""
+    return bool(e.is_Rational) and e.q < 10 ** 9 and set(s.factorint(e.q)) <= {2, 5}
+
+
 def with_bars(area, e, x):
     """∫ 1/x is ln|x|, so that it's also right left of zero."""
     if not e.has(s.log, s.I):
@@ -585,13 +629,15 @@ def with_bars(area, e, x):
 
 class Work:
     def __init__(self, text, style=sums.Style()):
-        self.q, self.shape, self.graph, self.view, self.rules, self.ways, self.values_ = Question(text, style), Shape(style), None, None, [], [], []
+        self.q, self.shape, self.graph, self.view, self.rules, self.ways, self.values_ = Question(text, style), Shape(style, both=True), None, None, [], [], []
+
+        self.exact = Shape(style)
 
     def way(self, title, work, *facts):
         """How to get to the card with this title, for whoever wants to know."""
         def shown():
             try:
-                return work(self.shape, *facts)
+                return work(self.exact, *facts)
             except Problem:                         # then there are only no steps
                 return None
         self.ways.append((title, shown))
@@ -600,17 +646,23 @@ class Work:
         box = value if isinstance(value, list) or isinstance(value, str) else self.shape(value)
         return {"title": title, "box": box, "text": copy or flat(box)} | ({"note": note} if note else {})
 
-    def decimal(self, e):
+    def decimal(self, e, only="exact"):
+        """The value as a decimal number, and with many more digits for whoever wants them."""
         if e is not None and not is_plain(e) and (found := about(e)) is not None and self.shape(found) != self.shape(e):
-            yield self.card("As a decimal number", found)
+            long = about(e, 60) if found.is_Float else None
+            yield self.card("As a decimal number", found) | ({"only": only} if only else {}) | (
+                {"long": text} if long is not None and long.is_Float and len(text := self.exact.number(long, 60)) > 25 else {})
 
     def near(self, e):
         """“ = 2.5” or “ ≈ 0.333”, behind the exact value."""
         found = None if is_plain(e) else about(e)
         if found is None or self.shape(found) == self.shape(e):
             return []
-        exact = e.is_Rational and not re.sub("[25]", "", "".join(str(p) * k for p, k in s.factorint(e.q).items())) and e.q < 10 ** 9
-        return [" = " if exact else "  ≈ ", self.shape(found)]
+        return [["either", row(" = " if ends(e) else "  ≈ ", self.shape(found)), ""]]
+
+    def sign(self, e):
+        """= before the exact value, ≈ before a rounded one."""
+        return " = " if not e.is_Matrix and is_plain(e) or self.exact(nearly(e)) == self.exact(nearly(e, 25)) else ["either", " = ", " ≈ "]
 
     def result(self, title, e, **more):
         yield self.card(title, e, **more)
@@ -673,9 +725,9 @@ class Work:
                 better = parts[0] + s.I * parts[1]
         first = re.search(r"\d[.,]\d", self.q.text) and better.is_Rational          # who types 0.1 wants to read 0.3, not 3/10
         if first:
-            yield from self.decimal(better)
+            yield from self.decimal(better, only=None)
         title = "As a fraction" if first and not better.is_Integer else "Result"
-        yield self.card(title, better)
+        yield self.card(title, self.exact(better) if first else better)
         if better.is_Rational and "[" not in self.q.text:
             self.way(title, lambda shape: steps.counting(shape, Reader(self.q.text, self.q.style).tree(), better))
         if better.is_Rational and not better.is_Integer:
@@ -734,7 +786,7 @@ class Work:
             if value is not None and not value.has(s.Limit, s.polygamma, s.Subs) and (text := flat(self.shape(value))) not in seen and len(text) < 600:
                 seen.add(text)
                 yield self.card(title, value)
-        yield self.card("You typed", e)
+        yield self.card("You typed", self.exact(e))
         yield from new("Simplified", simple(e))
         parts = limited(lambda: s.factor(e), 3)
         for card in new("Factorised", parts):
@@ -786,7 +838,7 @@ class Work:
                 yield self.card(title, row(self.shape(at), " = ", self.shape(p), ",  ", ["word", "height"], " ", self.shape(height)))
 
     def equal(self, a, b, constant=False):
-        return row(self.shape(a), " = ", self.shape(b), *([" + C"] if constant else []))
+        return row(self.shape(a), self.sign(b), self.shape(b), *([" + C"] if constant else []))
 
     # Equations
 
@@ -814,7 +866,7 @@ class Work:
         wanted = [q.symbol(letter) for letter in letters]
         if unknown := [letter for letter in wanted if letter not in there]:
             raise Problem("There's no {letter} in it", letter=unknown[0].name)
-        yield self.card("You typed", row(*[part for at, rule in enumerate(rules) for part in ([",  "] if at else []) + [self.shape(rule)]]))
+        yield self.card("You typed", row(*[part for at, rule in enumerate(rules) for part in ([",  "] if at else []) + [self.exact(rule)]]))
         if any(not isinstance(rule, s.Eq) for rule in rules):
             yield from self.unequal(rules, there)
         elif len(rules) == 1:
@@ -837,7 +889,7 @@ class Work:
         for card in self.roots(rule, [x], title):
             some = True
             yield card
-        if not some and not self.values_ and len(rule.free_symbols) == 1 and limited(lambda: steps.equation(self.shape, rule, x, []), 4):
+        if not some and not self.values_ and len(rule.free_symbols) == 1 and limited(lambda: steps.equation(self.exact, rule, x, []), 4):
             yield self.card(title, ["word", "There's no solution"])
         if (values := self.values_) is not None:
             self.way(title, steps.equation, rule, x, values)
@@ -858,7 +910,7 @@ class Work:
         """x = 1/3, and the same as a decimal number."""
         if s.count_ops(value) > LONG and (near := about(value)) is not None:            # nobody can read these
             return row(self.shape(letter), " ≈ ", self.shape(near))
-        return row(self.shape(letter), " = ", self.shape(value), *self.near(value))
+        return row(self.shape(letter), self.sign(value), self.shape(value), *self.near(value))
 
     def roots(self, rule, letters, title):
         x = letters[0]
@@ -1036,7 +1088,7 @@ class Work:
                 rules.append(q.statement(swap(part)))
         if len(rules) != 1:
             raise Problem("Write one equation at a time, with a comma between them")
-        yield self.card("You typed", rules[0])
+        yield self.card("You typed", self.exact(rules[0]))
         found = limited(lambda: s.dsolve(rules[0], y(x), ics=starts or None), 12)
         for answer in (found if isinstance(found, list) else [found] if found is not None else [])[:4]:
             yield self.card("Solution", answer, note=None if starts else "C₁ and C₂ can be any number")
@@ -1077,7 +1129,7 @@ class Work:
     def do_square(self):
         """complete the square x² + 6x + 2"""
         e = self.q.read(self.q.text)
-        found = limited(lambda: steps.square(self.shape, e, self.q.main(e)))
+        found = limited(lambda: steps.square(self.exact, e, self.q.main(e)))
         if found:
             yield self.card("Completed square", found[1])
             self.way("Completed square", lambda _shape: found[0])
@@ -1613,7 +1665,7 @@ class Work:
             if s.count_ops(value) > LONG:
                 yield self.card("Eigenvalue", about(value) or value)
             else:
-                yield self.card("Eigenvalue", row(["letter", "λ"], " = ", self.shape(simple(value)), *([f"  (×{times})"] if times > 1 else []), ",  ", ["word", "vector"], " ",
+                yield self.card("Eigenvalue", row(["letter", "λ"], self.sign(simple(value)), self.shape(simple(value)), *([f"  (×{times})"] if times > 1 else []), ",  ", ["word", "vector"], " ",
                                                   *[part for v in vectors for part in (self.shape(v.applyfunc(s.simplify)), " ")]))
 
     def do_det(self):
@@ -1678,7 +1730,7 @@ class Work:
         if count > 3:
             yield self.card("Quartiles", self.shape([more.percentile(*values, s.Integer(share)) for share in (25, 50, 75)]))
         yield show("Standard deviation of a sample", s.sqrt(spread / (count - 1)))
-        for title, way in zip(("Average", "Median", "Standard deviation of a sample"), limited(lambda: steps.spread(self.shape, values)) or []):
+        for title, way in zip(("Average", "Median", "Standard deviation of a sample"), limited(lambda: steps.spread(self.exact, values)) or []):
             self.way(title, lambda _shape, way=way: way)
         yield show("Standard deviation of everything", s.sqrt(spread / count))
         yield show("Variance of a sample", spread / (count - 1))

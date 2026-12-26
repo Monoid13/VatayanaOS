@@ -4630,9 +4630,6 @@ msgstr "每格 ×10"
 msgid "1, 10, 100, 1000 are the same distance apart"
 msgstr "1、10、100、1000 之间的距离相同"
 
-msgid "Copy as a picture"
-msgstr "复制为图片"
-
 msgid "Pictures"
 msgstr "图片"
 
@@ -5433,3 +5430,36 @@ msgstr "仅来自 Snap 的应用"
 
 msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
 msgstr "下次打开时生效。已安装的应用都会保留，并继续更新。"
+
+msgid "Exact"
+msgstr "精确值"
+
+msgid "Decimal"
+msgstr "小数"
+
+msgid "Answers with fractions and roots"
+msgstr "用分数和根号表示答案"
+
+msgid "Answers as decimal numbers"
+msgstr "用小数表示答案"
+
+msgid "More digits"
+msgstr "更多位数"
+
+msgid "Copy as text"
+msgstr "复制为文本"
+
+msgid "Copy as LaTeX"
+msgstr "复制为 LaTeX"
+
+msgid "Copy as a picture"
+msgstr "复制为图片"
+
+msgid "Copy with the steps"
+msgstr "连同步骤一起复制"
+
+msgid "Earlier questions"
+msgstr "以前的问题"
+
+msgid "Forget earlier questions"
+msgstr "清除以前的问题"

@@ -3,8 +3,8 @@ import json
 import re
 
 from PyQt6.QtCore import QProcess, QSize, Qt, QTimer
-from PyQt6.QtGui import QIcon, QPainter
-from PyQt6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtGui import QAction, QIcon, QPainter
+from PyQt6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
 
 import vatayana_calculator as sums
 from vatayana_formula import Formula
@@ -18,13 +18,72 @@ ACROSS = 13                     # keys in a row
 
 
 class Asked(Typed):
-    """Here = is part of an equation. Only Enter works it out."""
+    """Here = is part of an equation. Only Enter works it out. The Up key brings earlier questions back."""
+    KEPT = 100
+
+    def __init__(self, name, size):
+        super().__init__(name, size, frame=True)
+        try:
+            kept = json.loads(settings().value("questions") or "[]")
+        except (TypeError, ValueError):
+            kept = []
+        self.earlier = [text for text in kept if isinstance(text, str) and text.strip()][-self.KEPT:] if isinstance(kept, list) else []
+        self.at, self.draft = len(self.earlier), ""
+        self.look = QAction(QIcon.fromTheme("document-open-recent"), _("Earlier questions"), self)
+        self.look.setToolTip(_("Earlier questions") + " (↑)")
+        self.look.triggered.connect(self.list_them)
+        self.addAction(self.look, QLineEdit.ActionPosition.TrailingPosition)
+        self.look.setVisible(bool(self.earlier))
 
     def tidy(self, text):
         pass
 
+    def remember(self, text):
+        self.earlier = [*(old for old in self.earlier if old != text), text][-self.KEPT:]
+        self.at = len(self.earlier)
+        self.look.setVisible(True)
+        settings().setValue("questions", json.dumps(self.earlier, ensure_ascii=False))
+
+    def forget(self):
+        self.earlier, self.at = [], 0
+        self.look.setVisible(False)
+        settings().remove("questions")
+
+    def step(self, way):
+        """Up goes to the question before, and Down back to what was being typed."""
+        if self.at == len(self.earlier):
+            self.draft = self.text()
+        to = self.at + way
+        if 0 <= to <= len(self.earlier):
+            self.at = to
+            self.setText(self.earlier[to] if to < len(self.earlier) else self.draft)
+
+    def menu(self):
+        menu = QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        for text in self.earlier[:-16:-1]:
+            menu.addAction((text if len(text) < 60 else text[:58] + "…").replace("&", "&&"), lambda text=text: (self.setText(text), self.setFocus()))
+        menu.addSeparator()
+        menu.addAction(_("Forget earlier questions"), self.forget)
+        return menu
+
+    def list_them(self):
+        self.menu().popup(self.mapToGlobal(self.rect().bottomLeft()))
+
+    def contextMenuEvent(self, event):
+        menu = self.createStandardContextMenu()
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        if self.earlier:
+            menu.addSeparator()
+            menu.addAction(_("Forget earlier questions"), self.forget)
+        menu.popup(event.globalPos())
+
     def keyPressEvent(self, event):
-        if event.text() == "=":
+        if event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down) and event.modifiers() in (Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.KeypadModifier):
+            self.step(-1 if event.key() == Qt.Key.Key_Up else 1)
+        elif event.key() == Qt.Key.Key_D and event.modifiers() == Qt.KeyboardModifier.ControlModifier:
+            event.ignore()                      # exact or decimal: the page does it
+        elif event.text() == "=":
             QLineEdit.keyPressEvent(self, event)
         else:
             super().keyPressEvent(event)
@@ -33,13 +92,14 @@ class Asked(Typed):
 class Card(QFrame):
     def __init__(self, page, card, before=None):
         super().__init__()
-        self.page, self.name, self.text = page, card["title"], sums.flat(card["box"], _)
+        self.page, self.name, self.card, self.box = page, card["title"], card, sums.pick(card["box"], page.near)
+        self.text = sums.flat(self.box, _)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         column = QVBoxLayout(self)
         column.setContentsMargins(16, 10, 10, 11)
         column.setSpacing(2)
         self.title = quiet(QLabel(_(card["title"])))
-        self.formula = Formula(card["box"], f"{_(card['title'])}: {self.text}", 15)
+        self.formula = Formula(self.box, f"{_(card['title'])}: {self.text}", 15)
         self.hold = QScrollArea()
         self.hold.setFrameShape(QFrame.Shape.NoFrame)
         self.hold.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -47,10 +107,13 @@ class Card(QFrame):
         see_through(self.hold)
         self.hold.viewport().setAutoFillBackground(False)
         self.formula.setAutoFillBackground(False)
-        copy = QToolButton(autoRaise=True, icon=QIcon.fromTheme("edit-copy"))
+        copy = self.copies = QToolButton(autoRaise=True, icon=QIcon.fromTheme("edit-copy"), popupMode=QToolButton.ToolButtonPopupMode.MenuButtonPopup)
         copy.setAccessibleName(f"{_('Copy')}: {self.text}")
         copy.setToolTip(_("Copy"))
-        copy.clicked.connect(lambda: QApplication.clipboard().setText(self.text))
+        copy.clicked.connect(self.copy_text)
+        menu = QMenu(copy)
+        menu.aboutToShow.connect(lambda: self.offer(menu))
+        copy.setMenu(menu)
         line = QHBoxLayout()
         line.setSpacing(4)
         line.addWidget(self.hold, 1)
@@ -58,9 +121,51 @@ class Card(QFrame):
         if before != card["title"]:             # several solutions share one title
             column.addWidget(self.title)
         column.addLayout(line)
+        if card.get("long"):                    # many more digits, for whoever wants them
+            self.digits = QToolButton(autoRaise=True, checkable=True, text=_("More digits"))
+            self.digits.toggled.connect(lambda _on: self.turn())
+            column.addWidget(self.digits, 0, Qt.AlignmentFlag.AlignLeft)
         if card.get("note"):
             column.addWidget(quiet(words(_(card["note"]))))
+        self.setVisible(not (page.near and card.get("only") == "exact"))
         self.fit()
+
+    def turn(self):
+        """Shows exact values, or decimal ones."""
+        more = self.card.get("long") and self.digits.isChecked()
+        self.box = self.card["long"] if more else sums.pick(self.card["box"], self.page.near)
+        self.text = sums.flat(self.box, _)
+        self.formula.show_box(self.box, f"{_(self.name)}: {self.text}")
+        self.copies.setAccessibleName(f"{_('Copy')}: {self.text}")
+        self.setVisible(not (self.page.near and self.card.get("only") == "exact"))
+        self.fit()
+
+    # Copying it: as text, as LaTeX, as a picture, or with the steps
+
+    def offer(self, menu):
+        menu.clear()
+        menu.addAction(_("Copy as text"), self.copy_text)
+        menu.addAction(_("Copy as LaTeX"), lambda: QApplication.clipboard().setText(sums.latex(self.box, _)))
+        menu.addAction(_("Copy as a picture"), lambda: QApplication.clipboard().setImage(self.formula.picture()))
+        if hasattr(self, "steps"):
+            menu.addAction(_("Copy with the steps"), self.copy_steps)
+
+    def contextMenuEvent(self, event):
+        menu = QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.offer(menu)
+        menu.popup(event.globalPos())
+
+    def copy_text(self):
+        QApplication.clipboard().setText(self.text)
+
+    def copy_steps(self):
+        lines = [f"{_(self.name)}: {self.text}", ""]
+        for at, step in enumerate(self.steps, 1):
+            lines.append(f"{at}. {_(step['say']).format(**step['facts'])}")
+            if "box" in step:
+                lines.append(f"    {sums.flat(step['box'], _)}")
+        QApplication.clipboard().setText("\n".join(lines))
 
     def add_steps(self, steps):
         """A button for whoever wants to know how one gets there."""
@@ -213,7 +318,7 @@ class Algebra(QWidget):
     def __init__(self, window):
         super().__init__()
         self.style, self.main, self.waiting, self.said = window.style_, window, None, b""
-        self.text = Asked(_("Your question"), 15, frame=True)
+        self.text = Asked(_("Your question"), 15)
         self.text.setMaxLength(4000)
         self.text.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self.text.setPlaceholderText(_("Type an equation, a formula, numbers…"))
@@ -247,6 +352,21 @@ class Algebra(QWidget):
             self.pads.addWidget(pad)
             self.sheets.append((grid, sheet))
         self.pads.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.near = settings().value("answers") == "decimal"
+        self.forms = QWidget()                  # which kind of numbers the answers have
+        line = QHBoxLayout(self.forms)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.setSpacing(2)
+        line.addStretch()
+        self.exact, self.decimal = (Key(text, name, "small", 10) for text, name in ((_("Exact"), _("Answers with fractions and roots")), (_("Decimal"), _("Answers as decimal numbers"))))
+        for key, near in ((self.exact, False), (self.decimal, True)):
+            key.setCheckable(True)
+            key.setChecked(near == self.near)
+            key.setToolTip(f"{key.accessibleName()} (Ctrl+D)")
+            key.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+            key.clicked.connect(lambda _on, near=near: self.turn(near))
+            line.addWidget(key)
+        self.forms.hide()
         self.across = 0
         self.arrange()
         self.choose(chosen("symbols", list(self.groups), "Basics"))
@@ -271,6 +391,7 @@ class Algebra(QWidget):
         whole.addLayout(groups)
         whole.addWidget(self.pads)
         whole.addWidget(self.state)
+        whole.addWidget(self.forms)
         whole.addWidget(self.scroll, 1)
         self.clock = QTimer(self, singleShot=True, interval=self.LONGEST * 1000)
         self.clock.timeout.connect(self.too_long)
@@ -279,6 +400,12 @@ class Algebra(QWidget):
 
     def setFocus(self):
         self.text.setFocus()
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key.Key_D and event.modifiers() == Qt.KeyboardModifier.ControlModifier and self.forms.isVisible():
+            self.turn(not self.near)
+        else:
+            super().keyPressEvent(event)
 
     def minimumSizeHint(self):
         return QSize(340, 300)          # the keys go into more rows then
@@ -351,6 +478,7 @@ class Algebra(QWidget):
         if not self.worker:
             self.start()
         self.empty()
+        self.text.remember(text)
         self.waiting, self.before = text, None
         self.say(_("Working it out…"))
         self.clock.start()
@@ -395,7 +523,17 @@ class Algebra(QWidget):
 
     # What's shown
 
+    def turn(self, near):
+        self.near = near
+        self.exact.setChecked(not near)
+        self.decimal.setChecked(near)
+        settings().setValue("answers", "decimal" if near else "exact")
+        for at in range(self.list.count()):
+            if isinstance(card := self.list.itemAt(at).widget(), Card):
+                card.turn()
+
     def empty(self):
+        self.forms.hide()
         while self.list.count():
             widget = self.list.takeAt(0).widget()
             widget.hide()
@@ -427,6 +565,8 @@ class Algebra(QWidget):
             self.list.addWidget(more, alignment=Qt.AlignmentFlag.AlignLeft)
             return
         self.list.addWidget(Card(self, card, self.before))
+        if self.forms.isHidden() and sums.pick(card["box"], True) != sums.pick(card["box"], False):
+            self.forms.show()
         self.before = card["title"]
 
     def drawing(self, texts, view=None):

@@ -34,6 +34,14 @@ def texts(text, title=None, style=ENGLISH):
     return [card["text"] for card in ask(text, style) if "text" in card and (title is None or card["title"] == title)]
 
 
+def random_formula(deep):
+    """A formula in x that has a value for every positive x."""
+    if not deep:
+        return random.choice([x, s.Rational(random.randint(1, 30), random.randint(1, 9)), s.sqrt(random.randint(2, 9)), s.pi, s.log(3)])
+    one, two = random_formula(deep - 1), random_formula(random.randrange(deep))
+    return random.choice([one + two, one * two, one / (two + 1), s.sqrt(one + 1), s.exp(-one), s.log(one + 2), s.sin(one), one ** 2 / 3])
+
+
 def value(text):
     """Reads an answer back."""
     return a.Question("0", ENGLISH).read(text)
@@ -82,6 +90,33 @@ class Right(unittest.TestCase):
                 ("nCr(n, 2)", "You typed", "(n·(n − 1))/2"), ("root(−8, 3)", "Result", "−2"), ("modinv(3, 11)", "Result", "4"), ("2 ± √9", "Result", "5"), ("totient(36)", "Result", "12"), ("polar 1+i", "Polar form", "√(2)·e^(i·π/4)")):
             with self.subTest(text):
                 self.assertEqual(texts(text, title)[0], right)
+
+    def test_exact_or_decimal(self):
+        """Every answer comes with both, and they mean the same."""
+        def both(text, title):
+            box = next(card["box"] for card in ask(text) if card.get("title") == title)
+            return [a.flat(a.sums.pick(box, near)) for near in (False, True)]
+        for text, title, exact, near in (("1/3 + √2", "Result", "1/3 + √(2)", "1.747546896"), ("2x² − 3x − 7 = 0", "Solution", "x = 3/4 − √(65)/4  ≈ −1.26556443707464", "x ≈ −1.265564437"), ("8x = 3", "Solution", "x = 3/8 = 0.375", "x = 0.375"),
+                                         ("inverse [[2, 1], [1, 2]]", "Inverse", "[[2/3, −1/3], [−1/3, 2/3]]", "[[0.666667, −0.333333], [−0.333333, 0.666667]]"), ("∫ x²/3 dx", "Integral", "∫ x²/3 dx = x³/9 + C", "∫ x²/3 dx ≈ 0.1111111111x³ + C"),
+                                         ("∫ x/2 dx", "Integral", "∫ x/2 dx = x²/4 + C", "∫ x/2 dx = 0.25x² + C"), ("x² < 2", "Solution", "−√(2) < x < √(2)", "−1.414213562 < x < 1.414213562"), ("x² = 4", "Solution", "x = −2", "x = −2")):
+            self.assertEqual(both(text, title), [exact, near], text)
+        random.seed(8)
+        for _ in range(40):
+            e = random_formula(3)
+            worth = a.nearly(e)
+            for at in (.7, 1.9):
+                exact, near = (complex(v.subs(x, at).evalf(20)) for v in (e, worth))
+                self.assertLessEqual(abs(exact - near), 1e-6 * max(1, abs(exact)), str(e))
+        long = next(card["long"] for card in ask("√2") if card.get("long"))
+        self.assertEqual(long, "1.41421356237309504880168872420969807856967187537694807317668")
+
+    def test_latex(self):
+        for text, title, right in (("x²/3 + √x", "You typed", r"\sqrt{x} + \frac{x^{2}}{3}"), ("[[1, 2], [3, 4]]", "Result", r"\begin{bmatrix}1 & 2 \\ 3 & 4\end{bmatrix}"), ("∫ x dx, 0…1", "Integral", r"\int_{0}^{1} x dx = \frac{1}{2}"),
+                                   ("lim x→∞ 1/x", "Limit", r"\lim_{x\to \infty } \frac{1}{x} = 0"), ("∑ 1/n², n=1…∞", "Sum", r"\sum_{n=1}^{\infty } \frac{1}{n^{2}} = \frac{\pi ^{2}}{6}"), ("sin(θ)^2", "You typed", r"{\sin\left(\theta \right)}^{2}"),
+                                   ("x² ≥ 9", "Solution", r"x \le -3 \text{or} x \ge 3")):
+            box = next(card["box"] for card in ask(text) if card.get("title") == title)
+            self.assertEqual(re.sub(" +", " ", a.sums.latex(box)).strip(), right, text)
+        self.assertEqual(a.sums.latex("0,5E+20"), r"0{,}5\times 10^{20}")
 
     def test_matrices(self):
         one, two = "[[1, 2, 0], [3, 4, 1], [2, 0, 5]]", "[[2, 1, 0], [0, 1, 7], [1, 1, 1]]"
@@ -294,6 +329,56 @@ class Window(unittest.TestCase):
         self.assertEqual(card.show_way.text(), "Hide steps")
         card.show_way.click()
         self.assertFalse(card.way.isVisible())
+
+    def test_earlier_questions(self):
+        page = self.open().page
+        up, down = (lambda key=key: QTest.keyClick(page.text, key) or page.text.text() for key in (Qt.Key.Key_Up, Qt.Key.Key_Down))
+        self.assertFalse(page.text.look.isVisible())
+        up()                                                    # there are none yet
+        for text in ("1 + 1", "2 + 2", "1 + 1", "3 + 3"):
+            self.answer(page, text)
+        page.text.setText("4 +")
+        self.assertEqual([up(), up(), up(), up()], ["3 + 3", "1 + 1", "2 + 2", "2 + 2"])
+        self.assertEqual([down(), down(), down(), down()], ["1 + 1", "3 + 3", "4 +", "4 +"])
+        page.window().close()
+        again = self.it["Calculator"]("algebra")
+        self.addCleanup(again.close)
+        self.assertEqual(again.page.text.earlier, ["2 + 2", "1 + 1", "3 + 3"])
+        self.assertEqual([action.text() for action in again.page.text.menu().actions()][:3], ["3 + 3", "1 + 1", "2 + 2"])
+        self.assertFalse(again.page.findChildren(self.it["Card"]))                  # and the page is empty
+        again.page.text.forget()
+        for wrong in ("[", "5", '{"a": 1}', '[1, null, "x"]'):
+            self.it["settings"]().setValue("questions", wrong)
+            other = self.it["Calculator"]("algebra")
+            self.assertEqual(other.page.text.earlier, ["x"] if "x" in wrong else [])
+            other.close()
+
+    def test_exact_decimal_and_copying(self):
+        page = self.open().page
+        self.assertTrue(page.forms.isHidden())
+        self.assertIn("1/3 + √(2)", self.answer(page, "1/3 + √2"))
+        self.assertTrue(page.forms.isVisible())
+        first, second = [card for card in page.findChildren(self.it["Card"])][-2:]
+        second.digits.click()
+        self.assertTrue(second.text.startswith("1.74754689570642838213"))
+        QTest.keyClick(page.text, Qt.Key.Key_D, Qt.KeyboardModifier.ControlModifier)
+        self.assertEqual(first.text, "1.747546896")
+        self.assertFalse(second.isVisible())                    # it would only say the same again
+        self.assertIn("x ≈ 1.414213562", self.answer(page, "x² = 2"))
+        page.exact.click()
+        self.assertIn("x = √(2)  ≈ 1.4142135623731", " ".join(card.text for card in page.findChildren(self.it["Card"])))
+        card = next(card for card in page.findChildren(self.it["Card"]) if hasattr(card, "steps"))
+        menu = card.copies.menu()
+        menu.aboutToShow.emit()
+        said = []
+        for action in menu.actions():
+            action.trigger()
+            said.append(self.app.clipboard().text() or self.app.clipboard().image())
+        self.assertEqual(said[0], card.text)
+        self.assertTrue(said[1].startswith(r"x = \sqrt{2}"), said[1])
+        self.assertGreater(said[2].width(), 200)
+        self.assertGreater(len({said[2].pixel(x, y) for x in range(0, 200, 3) for y in range(0, said[2].height(), 3)}), 1)         # not empty
+        self.assertIn("\n1. ", said[3])
 
     def test_the_graph_shows_where_it_is_zero(self):
         page = self.open().page
