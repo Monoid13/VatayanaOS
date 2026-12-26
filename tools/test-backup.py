@@ -11,6 +11,7 @@ import os
 import pwd
 import random
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -322,7 +323,12 @@ class Machine:
         assert done.returncode == 0, done.stderr
 
     def stop(self):
-        run("pkill", "-u", self.uid)
+        for one in run("pgrep", "-u", self.uid).stdout.split():
+            try:
+                if os.path.samefile(f"/proc/{one}/root", "/"):          # this test may run in another system on this computer too
+                    os.kill(int(one), signal.SIGTERM)
+            except OSError:                     # it has ended by itself
+                pass
         for job in reversed(self.jobs):
             job.kill()
             job.wait()

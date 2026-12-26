@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QAbstractButton, QGridLayout, QHBoxLayout, QLineEdit
 
 import vatayana_calculator as sums
 from vatayana_ui import _
-from vatayana_world import GOLD
+from vatayana_world import colours
 
 WIDE = 640                      # from here on, there's a place beside the keys
 
@@ -98,9 +98,10 @@ class Key(QAbstractButton):
         main = self.kind == "main" or self.isChecked()
         face = colour(QPalette.ColorRole.Highlight) if main else {
             "number": blend(ground, colour(QPalette.ColorRole.Base), 1) if ground.lightness() > 127 else blend(ground, ink, .13),
-            "small": QColor(0, 0, 0, 0), "sky": QColor(24, 12, 4, 120)}.get(self.kind, blend(ground, ink, .055))
+            "small": QColor(0, 0, 0, 0), "sky": QColor(colours().haze)}.get(self.kind, blend(ground, ink, .055))
         if self.kind == "sky":              # it stands on the picture
-            ground, ink = QColor(60, 34, 14), QColor("white")
+            ground = QColor(face)
+            face.setAlphaF(.84)
         elif face.alpha() == 0 and (self.isDown() or self.underMouse()):
             face = ground
         if self.isDown():
@@ -108,18 +109,17 @@ class Key(QAbstractButton):
         elif self.underMouse() and self.isEnabled():
             face = blend(face, ink, .08)
         box = QRectF(self.rect()).adjusted(1, 1, -1, -1)
-        gold, light = QColor(GOLD[ground.lightness() < 128]), QLinearGradient(box.topLeft(), box.bottomLeft())
-        gold.setAlpha(80 if self.kind == "number" else 150 if self.kind == "sky" else 50)
+        edge, light = colours().edge if self.kind == "sky" else colours().rim, QLinearGradient(box.topLeft(), box.bottomLeft())
         if self.kind in ("small", "sky"):
             light.setColorAt(0, face)
         else:                               # rounded a little, with light from above
             light.setColorAt(0, blend(face, QColor("white"), .16 if main else .05))
             box.adjust(0, 0, 0, -1)
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(50, 25, 0, 26 if ground.lightness() > 127 else 90))
+            p.setBrush(QColor(20, 50, 110, 34) if ground.lightness() > 127 else QColor(0, 0, 0, 90))
             p.drawRoundedRect(box.translated(0, 1), 6, 6)
         light.setColorAt(1, face)
-        p.setPen(QPen(gold, 1) if self.kind != "small" and not main else Qt.PenStyle.NoPen)
+        p.setPen(QPen(edge, 1) if self.kind != "small" and not main else Qt.PenStyle.NoPen)
         p.setBrush(light)
         p.drawRoundedRect(box, 6, 6)
         if self.hasFocus():

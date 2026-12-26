@@ -11,13 +11,14 @@ from pathlib import Path
 
 from PyQt6.QtCore import QCollator, QLocale, QProcess, Qt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit,
-                             QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QLabel, QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QStackedWidget, QVBoxLayout,
+                             QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_typing as typing  # noqa: E402
 from vatayana_names import name  # noqa: E402
-from vatayana_ui import _, action, end, heading, meanwhile, only_one, page, replace_page, row, save, setting, show, start, words  # noqa: E402
+from vatayana_ui import (_, Bar, Button, Check, Choice, Line, Status, action, end, heading, listed, meanwhile, nothing, only_one, page,  # noqa: E402
+                         quiet, replace_page, row, save, setting, show, start, words)
 
 HELPER = "/usr/libexec/vatayana/install-language"
 RECORD = Path("/var/lib/vatayana/languages.json")
@@ -190,9 +191,9 @@ class Languages(QWidget):
     def show_first(self):
         replace_page(self.pages, self.first_page())
 
-    def button(self, text, run):
-        button = QPushButton(text)
-        button.setMinimumSize(130, 38)
+    def button(self, text, run, main=False):
+        button = Button(text, main)
+        button.setMinimumWidth(130)
         button.clicked.connect(run)
         return button
 
@@ -210,7 +211,7 @@ class Languages(QWidget):
         added = self.installed()
         lines = []
         if self.news:
-            lines.append(words(self.news))
+            lines.append(Status(words(self.news), state="good"))
         if self.signing:
             lines.append(row(self.button(_("Sign out"), lambda: subprocess.run(
                 ["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt.promptLogout"], capture_output=True))))
@@ -221,24 +222,24 @@ class Languages(QWidget):
             line = action("preferences-desktop-locale", said(code), " ".join(facts), None if code == desktop else "Remove",
                           lambda _on, x=code: self.remove(x))
             if code in typed:
-                how = QPushButton(_("How to type"))
+                how = Button(_("How to type"))
                 how.setAccessibleName(f"{_('How to type')}: {said(code)}")
                 how.clicked.connect(lambda _on, x=code: self.show_how(x))
-                line.layout().insertWidget(2, how)
+                line.add(how)
             if code != desktop and for_desktop(code) and locale_ready(self.person.table[code]):
-                use = QPushButton(_("Use for the desktop"))
+                use = Button(_("Use for the desktop"))
                 use.setAccessibleName(f"{_('Use for the desktop')}: {said(code)}")
                 use.clicked.connect(lambda _on, x=code: self.make_desktop(x))
-                line.layout().insertWidget(2, use)
+                line.add(use)
             lines.append(line)
         return page(
             heading("Languages"),
             words("Add a language to type in it, or to have the whole desktop in it. Windows+Space goes from one to the next while you type."),
-            *lines, row(self.button(_("Add a language"), self.show_search)),
+            *lines, row(self.button(_("Add a language"), self.show_search, True)),
             heading("More", 13),
-            action("preferences-desktop-keyboard", "Keyboards", "Choose another layout for a language, or change their order.", "Open",
+            action("vatayana-keyboard", "Keyboards", "Choose another layout for a language, or change their order.", "Open",
                    lambda: start("systemsettings", "kcm_keyboard")),
-            action("preferences-system-time", "Dates, numbers and money", "How they're written, whatever language the desktop is in.", "Open",
+            action("vatayana-calendar", "Dates, numbers and money", "How they're written, whatever language the desktop is in.", "Open",
                    lambda: start("systemsettings", "kcm_regionandlang")))
 
     def show_how(self, code):
@@ -257,25 +258,23 @@ class Languages(QWidget):
             lines.append(row(self.button(_("Show the keyboard"), lambda: start("tastenbrett", "--model", "pc105", "--layout", layout, "--variant", variant))))
         try_it = QPlainTextEdit(placeholderText=_("Try it here"))
         try_it.setAccessibleName(_("Try it here"))
-        try_it.setMinimumHeight(110)
         font = try_it.font()
         font.setPointSize(16)
         try_it.setFont(font)
-        replace_page(self.pages, page(heading(said(code)), *lines, try_it, row(self.button(_("Back"), self.show_first))))
+        replace_page(self.pages, page(heading(said(code)), *lines, listed(try_it, 110), row(self.button(_("Back"), self.show_first))))
         try_it.setFocus()
 
     # Adding one
 
     def show_search(self):
         self.news, self.signing = "", False
-        search, results = QLineEdit(), QListWidget()
+        search, results = Line(), QListWidget()
         search.setPlaceholderText(_("Search, for example: Japanese or 日本語"))
         search.setAccessibleName(_("Search"))
         search.setClearButtonEnabled(True)
         results.setAccessibleName(_("Languages"))
-        results.setMinimumHeight(340)
-        nothing = words("No language here has that name. Try its English name, or its own.")
-        nothing.hide()
+        found, none = listed(results, 340), nothing("vatayana-search", "No language here has that name. Try its English name, or its own.")
+        none.hide()
         order = QCollator()
         region = QLocale.system().name()[-3:]           # "_CA": all of Canada's languages are common there
         common = list(dict.fromkeys([*(x for x in self.person.table if x.endswith(region) or self.person.table[x].locale.split(".")[0].endswith(region)), *COMMON]))
@@ -301,8 +300,8 @@ class Languages(QWidget):
                 item.setHidden(not all(x in item.data(Qt.ItemDataRole.UserRole + 1) for x in wanted))
             shown = [i for i in range(results.count()) if not results.item(i).isHidden() and results.item(i).flags()]
             results.setCurrentRow(shown[0] if shown and wanted else -1)
-            results.setVisible(bool(shown))
-            nothing.setVisible(not shown)
+            found.setVisible(bool(shown))
+            none.setVisible(not shown)
 
         def choose(*_from):
             if results.currentItem() and results.currentItem().flags() and not results.currentItem().isHidden():
@@ -311,7 +310,7 @@ class Languages(QWidget):
         search.returnPressed.connect(choose)
         results.itemActivated.connect(choose)
         results.itemClicked.connect(choose)
-        replace_page(self.pages, page(heading("Add a language"), search, results, nothing, row(self.button(_("Back"), self.show_first))))
+        replace_page(self.pages, page(heading("Add a language"), search, found, none, row(self.button(_("Back"), self.show_first))))
         search.setFocus()
 
     def ask(self, code):
@@ -351,14 +350,14 @@ class Languages(QWidget):
             if part == "fonts" and not facts["missing"]:
                 continue
             note = _("nothing to download") if letters else self.size(facts)
-            boxes[part] = QCheckBox(f"{_(text)}  ({note})")
+            boxes[part] = Check(f"{_(text)}  ({note})")
             boxes[part].setChecked(part != "fonts")
-        desktop = QCheckBox(_("Use it for the desktop, from the next time you sign in"))
-        formats = QCheckBox(_("Write dates, numbers and money its way too"))
+        desktop = Check(_("Use it for the desktop, from the next time you sign in"))
+        formats = Check(_("Write dates, numbers and money its way too"))
         formats.setEnabled(False)
         formats.setChecked(True)
         desktop.toggled.connect(formats.setEnabled)
-        ways, way_box = [], QComboBox()
+        ways, way_box = [], Choice()
         self.way = language.engine
         for way, (_package, shown) in language.ways.items():
             way_box.addItem(shown, way)
@@ -370,7 +369,7 @@ class Languages(QWidget):
             way_box.currentIndexChanged.connect(other_way)
             boxes["typing"].toggled.connect(way_box.setEnabled)
             way_box.setAccessibleName(_("Way of typing"))
-            ways = [row(QLabel(_("Way of typing")), way_box)]
+            ways = [row(quiet(QLabel(_("Way of typing"))), way_box)]
         about = []
         if code == self.person.desktop():
             desktop.hide()
@@ -387,7 +386,7 @@ class Languages(QWidget):
         lines = []
         for part, box in boxes.items():
             lines += [box, *ways] if part == "typing" else [box]
-        go = self.button(_("Add"), lambda: self.add(code, plan))
+        go = self.button(_("Add"), lambda: self.add(code, plan), True)
         go.setDefault(True)
         replace_page(self.pages, page(heading(said(code)), words("Choose what you want of it."), *lines, desktop, formats, *about,
                                       row(go, self.button(_("Back"), self.show_search))))
@@ -419,8 +418,12 @@ class Languages(QWidget):
         self.person.keep("Added", code)
         self.person.keep("Reading", code, "pictures" in parts)
         if types:
-            if not meanwhile(self, lambda: self.person.type_in(code, way)):
-                self.full()
+            try:
+                if not meanwhile(self, lambda: self.person.type_in(code, way)):
+                    self.full()
+            except (OSError, subprocess.CalledProcessError):        # such as a full disk
+                types = False
+                QMessageBox.warning(self, "Vatayana", _("Something unexpected went wrong."))
         if desktop:
             self.use(code, formats)
         called = name(code, QLocale().name())
@@ -434,7 +437,7 @@ class Languages(QWidget):
             language=name(code, QLocale().name())), QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, self)
         if not ours(code):
             box.setInformativeText(_("As the desktop's language it changes KDE, Files, Firefox and LibreOffice. Vatayana's own few apps stay in English."))
-        formats = QCheckBox(_("Write dates, numbers and money its way too"))
+        formats = Check(_("Write dates, numbers and money its way too"))
         formats.setChecked(True)
         box.setCheckBox(formats)
         if box.exec() == QMessageBox.StandardButton.Ok:
@@ -471,7 +474,12 @@ class Languages(QWidget):
             self.removed()
 
     def removed(self):
-        meanwhile(self, lambda: self.person.stop_typing(self.going))
+        try:
+            meanwhile(self, lambda: self.person.stop_typing(self.going))
+        except (OSError, subprocess.CalledProcessError):
+            QMessageBox.warning(self, "Vatayana", _("Something unexpected went wrong."))
+            self.show_first()
+            return
         for key in ["Added", "Reading"]:
             self.person.keep(key, self.going, False)
         self.news = _("{language} was removed.").format(language=name(self.going, QLocale().name()))
@@ -480,10 +488,10 @@ class Languages(QWidget):
     # The work, as the administrator
 
     def run(self, task, title, then):
-        self.bar, self.step, self.then = QProgressBar(), words("Waiting for your password…"), then
+        self.bar, self.step, self.then = Bar(), words("Waiting for your password…"), then
         self.bar.setRange(0, 0)
-        replace_page(self.pages, page(heading(title), self.step, self.bar,
-                                      words("You can keep working, or close this window. Please don't switch the computer off.")))
+        replace_page(self.pages, page(heading(title), Status(self.step, self.bar, quiet(words("You can keep working, or close this window. Please don't switch the computer off.")),
+                                                             state="busy")))
         self.job = QProcess(self)
         self.job.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         self.job.readyReadStandardOutput.connect(self.look)

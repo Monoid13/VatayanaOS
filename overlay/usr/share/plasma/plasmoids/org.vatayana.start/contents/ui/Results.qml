@@ -2,10 +2,12 @@
 import QtQuick
 import org.kde.plasma.components as PC3
 import "rank.js" as Rank
+import "names.js" as Names
 
 Flickable {
     id: results
     required property var source        // KDE's search
+    required property var meant         // the apps and pages that names.js knows for what was typed
     required property bool searching
     property string typed
     signal run(var model, int row)
@@ -26,16 +28,26 @@ Flickable {
     readonly property int count: lines.length
     property int currentIndex: 0
     readonly property Tile currentItem: rows.count > currentIndex && currentIndex < count ? rows.itemAt(currentIndex) : null
-    readonly property Instantiator all: Instantiator {      // each part of the search answers by itself, so it grows
-        model: results.matches
-        delegate: QtObject {
-            required property var model
-            required property int index
-            readonly property string name: model.display || ""
-            onNameChanged: results.again.restart()
-        }
+    component Found: QtObject {
+        required property var model
+        required property int index
+        property var from: results.matches
+        readonly property string name: model.display || ""
+        readonly property string id: String(model.favoriteId || model.url || "").replace(/^.*[:\/]/, "")      // its file's name
+        onNameChanged: results.again.restart()
+    }
+    component Everything: Instantiator {
         onObjectAdded: results.again.restart()
         onObjectRemoved: results.again.restart()
+    }
+    readonly property Instantiator all: Everything {        // each part of the search answers by itself, so it grows
+        model: results.matches
+        delegate: Found {}
+    }
+    property var called: []
+    readonly property Instantiator known: Everything {
+        model: results.meant
+        delegate: Found { from: results.meant }
     }
     readonly property Timer again: Timer {
         interval: 15
@@ -50,16 +62,22 @@ Flickable {
         onTriggered: { results.old = false; results.go(); }
     }
     onBusyChanged: if (!busy) { ended.restart(); }
-    onTypedChanged: { moved = false; wanted = false; old = true; patience.stop(); ended.restart(); currentIndex = 0; contentY = 0; }
+    onTypedChanged: {
+        called = Names.called(typed, Qt.locale().uiLanguages[0]);
+        meant.favorites = called.map(x => x.app);
+        moved = false; wanted = false; old = true; patience.stop(); ended.restart(); currentIndex = 0; contentY = 0;
+    }
 
     function sort() {
         again.stop();
         const found = [];
+        for (let i = 0; i < known.count; ++i) found.push(known.objectAt(i));
         for (let i = 0; i < all.count; ++i) found.push(all.objectAt(i));
         const settings = i18nd("systemsettings", "System Settings"), at = currentItem?.entry;
         const offer = i18nd("plasma_runner_appstream", "Get %1…", "\n").split("\n");       // what the App Store could install
         lines = Rank.order(typed, found.map(x => ({
-            name: x.name, note: x.model.description || "", icon: x.model.decoration, app: x.model.favoriteId || "",
+            name: x.name, note: x.model.description || "", icon: x.model.decoration, app: x.model.favoriteId || "", id: x.id,
+            meant: x.from === meant, sure: x.from === meant && sure(x),
             setting: x.model.group === settings, page: String(x.model.url || "") !== "",
             store: !x.model.favoriteId && offer.length === 2 && x.name.startsWith(offer[0]) && x.name.endsWith(offer[1])
         }))).map(row => found[row]);
@@ -68,10 +86,12 @@ Flickable {
         if (!moved) contentY = 0;
     }
 
+    function sure(x) { return called.some(y => y.sure && y.app === x.id); }
+
     function open() {
         if (again.running) sort();
         // Quick fingers: what's on top is right if its name begins with what was typed. Otherwise the search ends first.
-        if (moved || !old || currentItem?.entry && Rank.begins(typed, currentItem.entry.name)) {
+        if (moved || !old || currentItem?.entry && (Rank.begins(typed, currentItem.entry.name) || sure(currentItem.entry))) {
             currentItem?.opened();
         } else {
             wanted = true;
@@ -111,10 +131,10 @@ Flickable {
                 line: true; iconSize: index === 0 ? 40 : 24
                 picture: entry?.model?.decoration
                 title: entry?.name ?? ""
-                note: entry?.model?.description ?? ""
+                note: entry?.model?.description || (entry?.id.startsWith("kcm_") ? i18nd("vatayana", "Settings") : "")
                 chosen: index === results.currentIndex
-                onOpened: if (entry) results.run(results.matches, entry.index)
-                onMenuWanted: if (entry) results.menuWanted(this, results.matches, entry.index, entry.model)
+                onOpened: if (entry) results.run(entry.from, entry.index)
+                onMenuWanted: if (entry) results.menuWanted(this, entry.from, entry.index, entry.model)
             }
         }
     }

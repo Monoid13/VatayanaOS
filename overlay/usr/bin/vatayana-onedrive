@@ -14,10 +14,10 @@ from pathlib import Path
 
 from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, every, heading, later, meanwhile, much, page, replace_page, row, show, start, words  # noqa: E402
+from vatayana_ui import _, Bar, Button, Status, action, every, heading, later, meanwhile, much, page, replace_page, row, show, start, words  # noqa: E402
 
 NAME, SERVICE = "vatayana-onedrive", "vatayana-onedrive.service"
 FOLDER = Path.home() / "OneDrive"
@@ -228,37 +228,43 @@ class OneDrive(QWidget):
         replace_page(self.pages, new)
 
     def first_page(self, trouble, details):
-        self.go = QPushButton(_("Connect"))
-        self.go.setMinimumSize(150, 38)
+        self.go = Button(_("Connect"), main=True)
+        self.go.setMinimumWidth(130)
         self.go.clicked.connect(self.connect_drive)
-        self.bar = QProgressBar()
+        self.bar = Bar()
         self.bar.setRange(0, 0)
         self.bar.hide()
-        self.stop = QPushButton(_("Cancel"))
+        self.stop = Button(_("Cancel"))
         self.stop.hide()
         self.stop.clicked.connect(lambda: self.job.stop())
         self.state = words(trouble)
-        self.more = QPushButton(_("Details"))
+        self.state.setVisible(bool(trouble))
+        self.more = Button(_("Details"))
         self.more.setVisible(bool(details))
         self.more.clicked.connect(lambda: QMessageBox.information(self, "OneDrive", details))
+        self.card = Status(words("Puts a OneDrive folder in your home folder. Open and save files there with any app."),
+                           row(self.go, self.stop, self.more), self.bar, self.state, icon="vatayana-onedrive", state="bad" if trouble else "")
         return page(
             heading("OneDrive in Files"),
-            words("Puts a OneDrive folder in your home folder. Open and save files there with any app."),
+            self.card,
             words("• You sign in on Microsoft's page, in your browser. Vatayana never sees your password.\n"
                   "• Files are fetched when you open them, so you need the internet. The ones you used lately stay on this computer.\n"
                   "• Changes are sent within a few seconds. Wait a moment before you shut down.\n"
-                  "• Some work and school accounts don't allow this."),
-            row(self.go, self.stop), self.bar, self.state, row(self.more))
+                  "• Some work and school accounts don't allow this."))
 
     def connect_drive(self):
         if in_the_way():
             self.state.setText(in_the_way())
+            self.state.show()
+            self.card.show_state("bad")
             return
         self.go.setEnabled(False)
         self.stop.show()
         self.more.hide()
         self.bar.show()
         self.state.setText(_("Sign in to Microsoft in your browser…"))
+        self.state.show()
+        self.card.show_state("busy")
         self.job = Connect()
         self.job.done.connect(self.refresh)
         self.job.start()
@@ -268,15 +274,15 @@ class OneDrive(QWidget):
         if not works:
             return page(
                 heading("OneDrive isn't working right now"), words(in_the_way() or "Check your internet connection, then press Try again."),
-                action("vatayana-onedrive", "Your OneDrive folder", "", "Try again", self.again), self.leaving())
-        folder = action("vatayana-onedrive", "Your OneDrive folder", str(FOLDER), "Open", lambda: start("dolphin", str(FOLDER)))
-        used = action("folder-cloud", "Room", "Looking…")
+                action("vatayana-onedrive", "Your OneDrive folder", "", "Try again", self.again, main=True, state="bad"), self.leaving())
+        folder = action("vatayana-onedrive", "Your OneDrive folder", str(FOLDER), "Open", lambda: start("dolphin", str(FOLDER)), main=True, state="good")
+        used = action("vatayana-disk", "Room", "Looking…")
         self.facts = [box.findChildren(QLabel)[-1] for box in (folder, used)]           # what's under their titles
         self.look()
         return page(heading("OneDrive is connected"), words("It's in Files, on the left, and in your home folder."), folder, used, self.leaving())
 
     def leaving(self):
-        return action("edit-delete", "Disconnect", "Your files stay in OneDrive. The folder here goes away.", "Disconnect", self.disconnect_drive)
+        return action("vatayana-remove", "Disconnect", "Your files stay in OneDrive. The folder here goes away.", "Disconnect", self.disconnect_drive)
 
     def look(self):
         if self.facts and not self.looking:
@@ -304,7 +310,7 @@ class OneDrive(QWidget):
         self.refresh()
 
     def disconnect_drive(self):
-        waiting = unsent()
+        waiting = meanwhile(self, unsent)
         sure = _("One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?") if waiting == 1 else \
             _("{count} files you changed haven't been sent to OneDrive yet. If you disconnect now, those changes are lost. "
               "Disconnect anyway?").format(count=waiting) if waiting else _("Your last changes have been sent. Disconnect OneDrive?")

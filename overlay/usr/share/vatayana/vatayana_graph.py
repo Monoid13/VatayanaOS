@@ -917,6 +917,7 @@ def plainer(texts, unit):
         for name in numbered:
             text = re.sub(rf"(?<![A-Za-z]){name}(?![\d.A-Za-z])", name[0] + name[1:].translate(LOW), text)
         text = WHERE.sub(", ", text)
+        text = re.sub(r"\s*(?:y\s*=\s*)?normal\s*\(([^()x]+[,;][^()x]+)\)\s*", r"y = normal(x; \1)", text) if re.fullmatch(r"[^x]*", text) else text              # the curve, not one of its heights
         if found := BOTH.fullmatch(text):
             text = f"({'; '.join(part.strip() for part in found.groups()[:3] if part)}){found[4]}"
         if "°" in text:
@@ -2065,8 +2066,6 @@ def level(work, left, right, low, high, across, up, to_x=None, to_y=None, fine=4
             found = known[i, j] = work(real_x[i], real_y[j])
         return found
 
-    def differs(a, b):
-        return (a > 0) != (b > 0) or a == 0 or b == 0
     waiting, seen = [], set()
     for j in range(up):
         for i in range(across):

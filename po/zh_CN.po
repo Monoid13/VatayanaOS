@@ -889,8 +889,8 @@ msgstr "在“欢迎”应用中，可以选择三种布局、浅色或深色，
 msgid "Your documents just open"
 msgstr "文档直接打开"
 
-msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away in the Start menu."
-msgstr "LibreOffice 可以打开和保存 Word、Excel 和 PowerPoint 文件。在开始菜单中点一下就能打开 Microsoft 365。"
+msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away, in Welcome."
+msgstr "LibreOffice 可以打开和保存 Word、Excel 和 PowerPoint 文件。在“欢迎”中点一下就能启用 Microsoft 365。"
 
 msgid "Safe from the start"
 msgstr "从一开始就安全"

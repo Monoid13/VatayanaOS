@@ -11,9 +11,9 @@ from collections import Counter
 from datetime import datetime
 
 from PyQt6.QtCore import QLocale, Qt, QTimer
-from PyQt6.QtWidgets import QMessageBox, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
-from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, start, words
+from vatayana_ui import _, Button, action, heading, meanwhile, nothing, page, quiet, replace_page, row, start, words
 
 HELPER = "/usr/libexec/vatayana/firewall"
 NOW = "/run/vatayana-firewall.json"
@@ -140,30 +140,32 @@ class Firewall(QWidget):
 
     def show_all(self):
         self.state = now()
-        again, back = QPushButton(_("Look again")), QPushButton(_("Back"))
+        again, back = Button(_("Look again")), Button(_("Back"))
         again.clicked.connect(self.show_all)
         back.clicked.connect(self.back)
-        more = action("preferences-system", "All the details", "KDE's own window for the firewall. What you allow there is allowed "
+        more = action("vatayana-options", "All the details", "KDE's own window for the firewall. What you allow there is allowed "
                       "on every network.", "Open", lambda: start("systemsettings", "kcm_firewall"))
         replace_page(self.stack, page(heading("Firewall"), *(self.lines() if self.state else [words(
             "Vatayana can't tell what the firewall is doing right now. Restart the computer and look again.")]), more, row(back, again)))
 
     def lines(self):
         if not self.state["on"]:
-            return [action("security-low", "The firewall is off", "Everyone in the same network can try to connect to this computer.", "Turn on", self.do("on"))]
-        lines = [action("security-high", "The firewall is on", "Nobody can connect to this computer unless you let them in.", "Turn off", self.do("off"))]
+            return [action("security-high", "The firewall is off", "Everyone in the same network can try to connect to this computer.", "Turn on", self.do("on"),
+                           main=True, state="bad")]
+        lines = [action("security-high", "The firewall is on", "Nobody can connect to this computer unless you let them in.", "Turn off", self.do("off"),
+                        state="good")]
         lines.append(heading("This network", 13))
         if not self.state["good"]:
             lines.append(words("The rules for this network couldn't be put in place, so it counts as public. Restart the computer."))
-        lines += [self.network(one) for one in self.state["networks"]] or [words("Not connected.")]
-        lines += [heading("What's let in", 13), *(self.let_in() or [words("Nothing.")])]
+        lines += [self.network(one) for one in self.state["networks"]] or [nothing("vatayana-network", "Not connected.")]
+        lines += [heading("What's let in", 13), *(self.let_in() or [quiet(words("Nothing."))])]
         return [*lines, heading("Kept out since yesterday", 13), *self.kept_out()]
 
     def network(self, one):
-        icon = "network-wireless" if one["kind"] == "Wi-Fi" else "vatayana-network"
+        icon = "vatayana-home" if one["home"] else "vatayana-network"
         name = (_("{name}: home") if one["home"] else _("{name}: public")).format(name=one["name"] or _(one["kind"]))
         if one["home"]:
-            return action(icon, name, TEXTS["home"], "Make it public", self.do("public", one["uuid"]))
+            return action(icon, name, TEXTS["home"], "Make it public", self.do("public", one["uuid"]), state="good")
         if one["why"]:
             return action(icon, name, TEXTS.get(one["why"], TEXTS["public"]))
         return action(icon, name, TEXTS["public"], "It's my home", self.do("home", one["uuid"]))
@@ -188,7 +190,7 @@ class Firewall(QWidget):
             return [words("Only an administrator of this computer can see this.")]
         found = kept_out(lines)
         if not found:
-            return [words("Nobody has tried to connect.")]
+            return [nothing("security-high", "Nobody has tried to connect.")]
         many = {who for who, count in Counter(x[0] for x in found).items() if count > 4}
         shown, told = [words("If something of yours doesn't connect, look for it here. Only the first tries are written down.")], set()
         for who, kind, port, times, when in found:
@@ -196,13 +198,13 @@ class Firewall(QWidget):
             if who in many:
                 if who not in told:
                     told.add(who)
-                    shown.append(action("security-medium", _("Many different ports"), _("From {address}, last at {time}. Programs that look for "
-                                        "devices do this, and so do people who look for a way in.").format(address=who, time=clock)))
+                    shown.append(action("security-high", _("Many different ports"), _("From {address}, last at {time}. Programs that look for "
+                                        "devices do this, and so do people who look for a way in.").format(address=who, time=clock), state="warn"))
                 continue
             about = (_("From {address}, once, at {time}.") if times == 1 else _("From {address}, {number} times, last at {time}.")).format(
                 address=who, number=times, time=clock)
             there = self.state["phone"] if port in PHONES else [kind, port] in self.state["ports"]
-            icon = "kdeconnect" if port in PHONES else "security-medium"
+            icon = "kdeconnect" if port in PHONES else "vatayana-network"
             shown.append(action(icon, service(kind, port), about, *(() if there else (
                 "Let in at home", self.do("phone") if port in PHONES else self.do("open", kind, port)))))
         return shown[:13]

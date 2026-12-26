@@ -47,6 +47,8 @@ PlasmoidItem {
         favoritesModel: everything.apps.favoritesModel
         mergeResults: true
     }
+    // What someone means by a name from Windows: see names.js
+    readonly property Kicker.SimpleFavoritesModel meant: Kicker.SimpleFavoritesModel {}
     readonly property Kicker.RecentUsageModel recent: Kicker.RecentUsageModel {
         favoritesModel: everything.apps.favoritesModel
         shownItems: Kicker.RecentUsageModel.OnlyDocs

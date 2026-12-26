@@ -301,6 +301,7 @@ def plainer(text):
     """The question as the calculator reads it."""
     text = re.sub(r"\s+", " ", re.sub("[¿¡]", "", text)).strip()
     text = re.sub(r"∫\s*([₋₀-₉]+)\s*([⁻⁰¹²³⁴-⁹]+)\s*(.+)", lambda m: f"∫ {m[3]}; {m[1].translate(PLAIN)}…{m[2].translate(PLAIN)}", text)              # ∫₀¹ x² dx
+    text = re.sub(r"([∫∑∏])\[([^\[\]…]+)…([^\[\]…]+)\]\s*(.+)", r"\1 \4; \2…\3", text)             # as an answer is copied: ∫[0…1] x² dx
     text = re.sub(r"([∫∑∏])\s*_\s*(?:[{(]([^{}()]+)[)}]|([^\s^{}()]+))\s*\^\s*(?:[{(]([^{}()]+)[)}]|([^\s{}()]+))\s*(.+)", lambda m: f"{m[1]} {m[6]}; {m[2] or m[3]}…{m[4] or m[5]}", text)
     text = re.sub(r"(?<!\\)\blim\s*_\s*[{(]\s*([a-z]\s*(?:→|->)\s*[^\s{}()]+)\s*[})]", r"lim \1", text)
     if "\\" in text or re.search(r"\^\{|_\{", text):

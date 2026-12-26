@@ -8,13 +8,12 @@ from bisect import bisect_left, bisect_right
 from pathlib import Path
 
 from PyQt6.QtCore import QSettings, Qt
-from PyQt6.QtGui import QColor, QIcon, QKeySequence, QPainter, QPalette, QShortcut, QTextCursor
-from PyQt6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton, QTextBrowser, QTextEdit, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtGui import QIcon, QKeySequence, QPainter, QPalette, QShortcut, QTextCursor
+from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QListWidget, QTextBrowser, QTextEdit, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, heading, show, translation  # noqa: E402
-from vatayana_world import Band, clear, paint_world  # noqa: E402
+from vatayana_ui import _, Arrow, Entry, Line, Slider, heading, listed, show, translation  # noqa: E402
+from vatayana_world import Band, clear, colours, paint_world, tint  # noqa: E402
 
 FOLDER = Path("/usr/share/vatayana")
 
@@ -60,19 +59,23 @@ class Manual(QWidget):
         super().__init__()
         self.setWindowTitle(_("Manual"))
         self.resize(980, 700)
-        self.search = QLineEdit(placeholderText=_("Search"), clearButtonEnabled=True)
+        tint(self)
+        self.search = Line(placeholderText=_("Search"), clearButtonEnabled=True)
         self.search.setAccessibleName(_("Search"))
-        self.before, self.after, self.count = QPushButton(QIcon.fromTheme("go-up"), ""), QPushButton(QIcon.fromTheme("go-down"), ""), QLabel()
+        self.before, self.after, self.count = Arrow(True), Arrow(False), QLabel()
         for button, name, step in ((self.before, _("Previous place"), -1), (self.after, _("Next place"), 1)):
             button.setAccessibleName(name)
             button.setToolTip(name)
             button.clicked.connect(lambda _on, step=step: self.go(step))
         self.contents = QListWidget()
         self.contents.setWordWrap(True)
-        self.contents.setSpacing(2)
+        self.contents.setItemDelegate(Entry(self.contents))
+        self.contents.setMouseTracking(True)
+        self.contents.setVerticalScrollBar(Slider())
         self.contents.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.contents.setAccessibleName(_("Contents"))
         self.page = QTextBrowser(openExternalLinks=True)
+        self.page.setAccessibleName(_("Manual"))
         self.page.document().setDocumentMargin(24)
         self.page.setMarkdown(text())
         self.places, self.titles, self.found, self.at = [], [], [], 0
@@ -90,11 +93,11 @@ class Manual(QWidget):
                 self.titles.append(block.text())
             block = block.next()
         self.tidy_tables()
+        self.colour_links()
         self.plain = plain(self.page.document().toPlainText())
         self.starts = [place.position() for place in self.places]
         self.contents.currentRowChanged.connect(self.show_part)
         self.contents.itemClicked.connect(lambda: self.show_part(self.contents.currentRow()))     # the same one again
-        self.page.verticalScrollBar().valueChanged.connect(self.follow)
         self.search.textChanged.connect(self.find)
         self.search.returnPressed.connect(lambda: self.go(1))
         for keys, run in (("Ctrl+F", self.to_search), ("F3", lambda: self.go(1)), ("Shift+F3", lambda: self.go(-1)), ("Shift+Return", lambda: self.go(-1)),
@@ -103,13 +106,13 @@ class Manual(QWidget):
             QShortcut(QKeySequence(keys), self, run)
         self.larger = 0
         self.left = QWidget()
-        self.left.setFixedWidth(250)
+        self.left.setFixedWidth(260)
         left = QVBoxLayout(self.left)
         left.setContentsMargins(0, 0, 0, 0)
         left.addWidget(self.search)
         self.hits = QWidget()
         line = QHBoxLayout(self.hits)
-        line.setContentsMargins(4, 0, 0, 0)
+        line.setContentsMargins(6, 0, 0, 0)
         line.addWidget(self.count, 1)
         line.addWidget(self.before)
         line.addWidget(self.after)
@@ -119,9 +122,11 @@ class Manual(QWidget):
         clear(self.contents)
         self.contents.setFrameShape(QFrame.Shape.NoFrame)
         parts = QHBoxLayout()
-        parts.setContentsMargins(12, 12, 12, 12)
+        parts.setContentsMargins(16, 14, 16, 16)
+        parts.setSpacing(12)
         parts.addWidget(self.left)
-        parts.addWidget(self.page, 1)
+        parts.addWidget(listed(self.page), 1)
+        self.page.verticalScrollBar().valueChanged.connect(self.follow)        # that's a new one, from listed
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
         whole.setSpacing(0)
@@ -172,7 +177,7 @@ class Manual(QWidget):
             many = bisect_left(starts, end) - bisect_left(starts, self.starts[number])
             item = self.contents.item(number)
             item.setText(f"{title}  ({many})" if many else title)
-            item.setForeground(self.palette().color(QPalette.ColorGroup.Disabled if words and not many else QPalette.ColorGroup.Active, QPalette.ColorRole.Text))
+            item.setForeground(colours().quiet if words and not many else colours().ink)
         self.hits.setVisible(bool(words))
         for button in (self.before, self.after):
             button.setEnabled(len(self.found) > 1)
@@ -184,9 +189,7 @@ class Manual(QWidget):
 
     def mark(self):
         """All places in a pale colour, and the one it's at in the strong one."""
-        strong = self.palette().color(QPalette.ColorRole.Highlight)
-        pale, marks = QColor(strong), []
-        pale.setAlpha(80)
+        strong, pale, marks = colours().main, colours().pale, []
         first = max(0, self.at - 100)               # more of them would make a slow computer wait, and nobody sees them
         for number, (_start, _end, places) in enumerate(self.found[first:self.at + 100], first):
             for start, end in places:
@@ -196,7 +199,7 @@ class Manual(QWidget):
                 one.cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
                 one.format.setBackground(strong if number == self.at else pale)
                 if number == self.at:
-                    one.format.setForeground(self.palette().color(QPalette.ColorRole.HighlightedText))
+                    one.format.setForeground(colours().on)
                 marks.append(one)
         self.page.setExtraSelections(marks)
 

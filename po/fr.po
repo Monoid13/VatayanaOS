@@ -889,8 +889,8 @@ msgstr "Choisissez parmi trois dispositions, clair ou sombre, et votre propre co
 msgid "Your documents just open"
 msgstr "Vos documents s'ouvrent, tout simplement"
 
-msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away in the Start menu."
-msgstr "LibreOffice ouvre et enregistre les fichiers Word, Excel et PowerPoint. Microsoft 365 est à un clic dans le menu Démarrer."
+msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away, in Welcome."
+msgstr "LibreOffice ouvre et enregistre les fichiers Word, Excel et PowerPoint. Microsoft 365 est à un clic, dans Bienvenue."
 
 msgid "Safe from the start"
 msgstr "Sûr dès le départ"

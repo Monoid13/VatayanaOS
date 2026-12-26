@@ -12,11 +12,11 @@ from pathlib import Path
 from PyQt6.QtCore import QDate, QLocale, Qt
 from PyQt6.QtGui import QFont, QIcon, QPainter, QTextDocument
 from PyQt6.QtPrintSupport import QPrintDialog, QPrinter
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QInputDialog, QLabel, QLineEdit, QMessageBox,
-                             QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QDialog, QFileDialog, QInputDialog, QLabel, QLineEdit, QMessageBox, QStackedWidget,
+                             QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, show, start, words  # noqa: E402
+from vatayana_ui import _, Button, Check, Line, Status, action, heading, meanwhile, page, quiet, replace_page, row, show, start, words  # noqa: E402
 from vatayana_world import Band, paint_world  # noqa: E402
 
 MADE = Path("/var/lib/vatayana/recovery-key-made")
@@ -57,7 +57,7 @@ def helper(*lines, how):
 
 
 def secret(hint):
-    line = QLineEdit(placeholderText=hint, echoMode=QLineEdit.EchoMode.Password)
+    line = Line(placeholderText=hint, echoMode=QLineEdit.EchoMode.Password)
     line.setAccessibleName(hint)
     line.setMaxLength(512)
     line.setMinimumWidth(190)
@@ -79,8 +79,8 @@ class Key(QDialog):
         font.setStyleHint(QFont.StyleHint.Monospace)
         numbers.setFont(font)
         numbers.setAccessibleName(_("Your recovery key"))
-        self.kept = QCheckBox(_("I've kept it somewhere outside this computer"))
-        done, stick, paper = QPushButton(_("Done")), QPushButton(_("Save to a USB drive")), QPushButton(_("Print"))
+        self.kept = Check(_("I've kept it somewhere outside this computer"))
+        done, stick, paper = Button(_("Done"), main=True), Button(_("Save to a USB drive")), Button(_("Print"))
         done.setEnabled(False)
         self.kept.toggled.connect(done.setEnabled)
         done.clicked.connect(self.accept)
@@ -152,13 +152,13 @@ class Encryption(QWidget):
 
     @staticmethod
     def locked_folders():
-        return action("folder-locked", "Locked folder",
+        return action("vatayana-locked-folder", "Locked folder",
                       "Make a folder that only opens with a password of its own. You open and lock it with the vault icon at the right of the "
                       "taskbar, behind the arrow. If that password is lost, so is what's inside.", "Make one", lambda: start(*LOCKED))
 
     def disk_page(self):
         self.now, self.new, self.again = secret(_("Disk password now")), secret(_("New disk password")), secret(_("The new one again"))
-        change, make = QPushButton(_("Change")), QPushButton(_("Make a recovery key"))
+        change, make = Button(_("Change"), main=True), Button(_("Make a recovery key"))
         change.clicked.connect(self.change)
         self.again.returnPressed.connect(self.change)
         make.clicked.connect(self.recover)
@@ -176,29 +176,29 @@ class Encryption(QWidget):
         return page(
             heading("Encryption"),
             action("security-high", "This computer is encrypted", "It asks for the disk password at every start. Without it, nobody can read "
-                   "what's on this disk, not even in another computer."),
+                   "what's on this disk, not even in another computer.", state="good"),
             heading("Disk password", 13),
             words("It isn't the password you sign in with. Forgotten? The recovery key works in the first box too. "
                   "Other encrypted drives keep their own password."),
-            row(self.now), row(self.new, self.again), layout, row(change),
+            Status(row(self.now), row(self.new, self.again), quiet(layout), row(change), icon="vatayana-password"),
             heading("Recovery key", 13),
             words("48 digits that open the disk if you forget the disk password. Without either of the two, nobody can get your files back, "
                   "so keep it outside this computer."),
-            before, row(make),
+            quiet(before), row(make),
             heading("For single folders", 13), self.locked_folders())
 
     def open_page(self):
         return page(
             heading("Encryption"),
-            action("security-low", "This computer isn't encrypted", "Someone who takes it, or only its disk, can read your files without your "
-                   "password."),
+            action("security-high", "This computer isn't encrypted", "Someone who takes it, or only its disk, can read your files without your "
+                   "password.", state="warn"),
             heading("Encrypt the whole computer", 13),
             words("That's only possible while installing, so Vatayana has to be installed again:"),
             action("vatayana-backup", "1. Back up your files", "Installing deletes everything on the disk. Look at the backup before you go on.",
-                   "Back up", lambda: start("systemsettings", "vatayana_backup")),
+                   "Back up", lambda: start("systemsettings", "vatayana_backup"), main=True),
             action("system-software-install", "2. Install again", "Start from the USB stick with Vatayana, choose Erase disk, and tick "
                    "“Encrypt this computer”. Beside Windows, choose Replace a partition, and Vatayana's own."),
-            action("folder-download", "3. Get your files back", "Plug in the drive with the backup, and open Back up your files again."),
+            action("vatayana-download", "3. Get your files back", "Plug in the drive with the backup, and open Back up your files again."),
             heading("Or only some files", 13), self.locked_folders())
 
     def tell(self, text):

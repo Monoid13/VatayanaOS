@@ -285,6 +285,33 @@ class Questions(unittest.TestCase):
         self.assertEqual([card["space"] for card in answers("plot z = x² − y²") if "space" in card], [["z = x² − y²"]])
         self.assertEqual([card["graph"] for card in answers("plot f", ENGLISH, {"f": {"of": ["x"], "is": "x³"}}) if "graph" in card], [["f(x)", "f(x) = x³"]])
 
+    def test_cube_roots(self):
+        """∛−8 is −2 here, on every page, and nothing about cube roots may forget the numbers below zero."""
+        for text, title, right in (("∛x = −2", "Solution", ["x = −8"]), ("x^(2/3) = 4", "Solution", ["x = −8", "x = 8"]), ("∛x = x", "Solution", ["x = −1", "x = 0", "x = 1"]), ("∛x < −1", "Solution", ["x < −1"]), ("x^(2/3) > 4", "Solution", ["x < −8 or x > 8"]),
+                                   ("∛x ≠ 2", "Solution", ["x ≠ 8"]), ("(−8)^(2/3)", "Result", ["4"]), ("(−32)^(1/5)", "Result", ["−2"]), ("domain of ∛x", "Has a value for", ["every number"]), ("range of ∛x", "Takes the values", ["every number"]),
+                                   ("range of x^(2/3)", "Takes the values", ["y ≥ 0"]), ("area between ∛x and x", "Area", ["1/2"]), ("∫ ∛x dx from −8 to 0", "Integral", ["∫[−8…0] ∛(x) dx = −12"]), ("lim x→0 1/∛x", "From the left", ["−∞"]),
+                                   ("inverse of x³", "Inverse function", ["f⁻¹(x) = ∛(x)"]), ("inflection points of ∛x", "Bends the other way at", ["x = 0,  height 0"]), ("intersection of ∛x and x/4", "They meet at", ["(−8, −2)", "(0, 0)", "(8, 2)"])):
+            with self.subTest(text):
+                self.assertEqual([card["text"] for card in a.answers(text) if card.get("title") == title], right)
+
+    def test_no_wrong_solutions(self):
+        """These were wrong once: each had solutions that don't fit, or that looked like something else."""
+        for text in ("arcsin(sin(x)) = 2", "arctan(x^1.5) = −1"):
+            self.assertEqual([card["text"] for card in a.answers(text) if card.get("title") == "Solution"], ["There's no solution"], text)
+        with self.assertRaises(a.Problem):
+            list(a.answers("lim x→∞ x/cos(x)"))
+
+    def test_small_and_capital_letters(self):
+        """In F = G M m / r², M and m are two letters."""
+        found = [card["text"] for card in a.answers("F = G M m / r²") if card.get("title") == "Solution"]
+        self.assertIn("m = f·r²/(g·M)", found)
+        self.assertEqual([card["text"] for card in a.answers("sum of n from n=1 to N") if "text" in card][:1], ["∑[n=1…N] n = (N·(N + 1))/2"])
+
+    def test_copied_answers_can_be_typed(self):
+        for text in ("∫ x² dx from 0 to 1", "sum n² for n from 1 to 10"):
+            shown = next(card["text"] for card in a.answers(text))
+            self.assertEqual(next(card["text"] for card in a.answers(shown.split(" = ")[0])), shown)
+
     def test_against_plain_counting(self):
         """Random curves: areas, highest and lowest places, and values, compared with thousands of places on the curve."""
         random.seed(12)

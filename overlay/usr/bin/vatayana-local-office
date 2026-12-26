@@ -34,11 +34,11 @@ from pathlib import Path
 
 from PyQt6.QtCore import QMimeData, QSize, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QIcon, QImage, QPixmap
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLineEdit, QMessageBox, QProgressBar,
-                             QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, only_one, page, replace_page, row, setting, show, start, words  # noqa: E402
+from vatayana_ui import (_, Bar, Button, Check, Choice, Line, Status, action, heading, meanwhile, only_one, page, replace_page, row,  # noqa: E402
+                         setting, show, start, words)
 
 # Exact version, so what runs is what was looked at. Git refuses anything that doesn't match.
 WINAPPS = "a8daa9046bb41d5182cd6790df49e041d6c9fc63"
@@ -503,25 +503,25 @@ class Window(QWidget):
     def first_page(self):
         results = checks()
         good = all(result[1] for result in results)
-        self.iso = QLineEdit(placeholderText=_("The Windows file you downloaded (.iso)"))
+        self.iso = Line(placeholderText=_("The Windows file you downloaded (.iso)"))
         self.iso.setAccessibleName(_("Windows file"))
-        choose = QPushButton(_("Choose…"))
+        choose = Button(_("Choose…"))
         choose.clicked.connect(self.choose)
         line = QHBoxLayout()
         line.addWidget(self.iso, 1)
         line.addWidget(choose)
-        self.licence = QComboBox()
+        self.licence = Choice()
         self.licence.addItems([_(name) for name, _id in LICENCES])
         self.licence.setAccessibleName(_("Your Office licence"))
-        go = QPushButton(_("Install Office"))
-        go.setMinimumSize(150, 38)
+        go = Button(_("Install Office"), main=True)
+        go.setMinimumWidth(150)
         go.setEnabled(good)
         go.clicked.connect(self.install)
         return page(
             heading("Office on this computer"),
             words("Word, Excel, PowerPoint and Outlook, installed here and working without the internet. Office only runs on "
                   "Windows, so a real Windows runs hidden in the background, and the Office apps open as ordinary windows."),
-            *[action("security-high" if ok else "dialog-warning", name, fine if ok else fix, None, None)
+            *[action("vatayana-drivers", name, fine if ok else fix, None, None, state="good" if ok else "bad")
               for name, ok, fine, fix in results],
             heading("1. Get Windows from Microsoft", 13),
             words("On Microsoft's page, go to “Download Windows 11 Disk Image (ISO) for x64 devices”, then choose the file here."),
@@ -536,7 +536,7 @@ class Window(QWidget):
 
     @staticmethod
     def link(text, address):
-        button = QPushButton(_(text))
+        button = Button(_(text))
         button.clicked.connect(lambda: start("xdg-open", address))
         return button
 
@@ -570,25 +570,26 @@ class Window(QWidget):
 
     def begin(self, iso=None, product=None, here=False):
         self.title, self.about = heading("Starting"), words("")
-        bar = QProgressBar()
+        bar = Bar()
         bar.setRange(0, 0)
         self.watch = QPushButton(_("Watch Windows"))
         self.watch.clicked.connect(self.watch_it)
         self.watch.setEnabled(STARTED.exists())
-        self.fixed = QPushButton(_("Office is installed"))
+        self.fixed = Button(_("Office is installed"))
         self.fixed.hide()
         self.fixed.clicked.connect(self.office_is_there)
-        self.again = QPushButton(_("Try again"))
+        self.again = Button(_("Try again"), main=True)
         self.again.hide()
         self.again.clicked.connect(self.retry)
-        self.cancel = QPushButton(_("Cancel and remove"))
+        self.cancel = Button(_("Cancel and remove"))
         self.cancel.hide()
         self.cancel.clicked.connect(self.remove)
-        self.report = QPushButton(_("Save a report"))
+        self.report = Button(_("Save a report"))
         self.report.hide()
         self.report.clicked.connect(self.save_report)
         self.bar = bar
-        self.show_page(page(self.title, self.about, bar, row(self.watch, self.fixed), row(self.again, self.cancel, self.report),
+        self.now = Status(self.about, bar, row(self.again, self.watch, self.fixed, self.report, self.cancel), state="busy")
+        self.show_page(page(self.title, self.now,
                             words("You can close this window once Windows is installing. It carries on by itself as long as the "
                                   "computer stays on, and this window comes back when it's done. Open it again to see how it's going.")))
         self.job = Setup(iso, product)
@@ -619,6 +620,7 @@ class Window(QWidget):
         self.come_back()
         self.title.setText(_("That didn't work"))
         self.about.setText(text)
+        self.now.show_state("bad")
         self.bar.hide()
         self.watch.setEnabled(STARTED.exists())
         self.fixed.setVisible(STARTED.exists() and mine())
@@ -656,31 +658,30 @@ class Window(QWidget):
     def done_page(self):
         return page(
             heading("Office is installed"),
-            words("The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you "
+            Status(words("The first time, Word asks you to sign in with the account that has your Microsoft 365. Windows starts when you "
                   "first open an Office app. That takes a minute or so, and asks for your password. It then keeps running, and keeps "
                   "some of the memory, until you turn it off here or shut down the computer.\n\n"
-                  "To open a document in Word, right-click it in Files and choose Open With."),
-            action("vatayana-word", "Word", "Open it and sign in.", "Open", lambda: start("vatayana-office", "word")),
+                  "To open a document in Word, right-click it in Files and choose Open With."), state="good"),
+            action("vatayana-word", "Word", "Open it and sign in.", "Open", lambda: start("vatayana-office", "word"), main=True),
             action("vatayana-windows", "Windows", "The whole Windows desktop. Enter your Windows Pro licence here: "
                    "Settings, System, Activation.", "Open", lambda: start("vatayana-office", "windows")),
-            action("list-add", "Your Windows programs", "Put other programs that you've installed in that Windows on the Start menu.",
+            action("vatayana-more-apps", "Your Windows programs", "Put other programs that you've installed in that Windows on the Start menu.",
                    "Choose", lambda: self.show_page(self.programs_page())),
-            action("cpu", "Memory and processor", "How much of the computer Windows may use.", "Change", lambda: self.show_page(self.size_page())),
-            action("system-shutdown", "Turn Windows off", "Gives its memory back. Save your documents first. "
+            action("vatayana-drivers", "Memory and processor", "How much of the computer Windows may use.", "Change", lambda: self.show_page(self.size_page())),
+            action("vatayana-power", "Turn Windows off", "Gives its memory back. Save your documents first. "
                    "It starts again when you open an Office app.", "Turn off", self.turn_off),
-            action("dialog-information", "Something wrong?", "Save a report for whoever helps you. It has no passwords or documents in it.",
+            action("hwinfo", "Something wrong?", "Save a report for whoever helps you. It has no passwords or documents in it.",
                    "Save", self.save_report),
-            action("edit-delete", "Remove Windows and Office", "Frees the space. The Office icons go back to the web versions.",
+            action("vatayana-remove", "Remove Windows and Office", "Frees the space. The Office icons go back to the web versions.",
                    "Remove", self.remove))
 
     def back(self):
-        button = QPushButton(_("Back"))
+        button = Button(_("Back"))
         button.clicked.connect(lambda: self.show_page(self.done_page()))
         return button
 
     def programs_page(self):
-        look = QPushButton(_("Look for programs"))
-        look.setMinimumHeight(38)
+        look = Button(_("Look for programs"), main=True)
         look.clicked.connect(self.search)
         now = [one["name"] for one in programs().values()]
         return page(
@@ -693,15 +694,15 @@ class Window(QWidget):
 
     @staticmethod
     def link_to(text, *command):
-        button = QPushButton(text)
+        button = Button(text)
         button.clicked.connect(lambda: start(*command))
         return button
 
     def search(self):
-        title, about, bar = heading("Starting"), words(""), QProgressBar()
+        title, about, bar = heading("Starting"), words(""), Bar()
         bar.setRange(0, 0)
-        cancel = QPushButton(_("Cancel"))
-        self.show_page(page(title, about, bar, row(cancel)))
+        cancel = Button(_("Cancel"))
+        self.show_page(page(title, Status(about, bar, row(cancel), state="busy")))
         self.job = job = Search()
         cancel.clicked.connect(lambda: (job.stop.set(), cancel.setEnabled(False)))
         job.stage.connect(lambda name, text: (title.setText(_(name)), about.setText(_(text))))
@@ -722,13 +723,12 @@ class Window(QWidget):
                         row(self.link_to(_("Open Windows"), "vatayana-office", "windows"), self.back()))
         boxes = {}
         for number, one in found.items():
-            box = boxes[number] = QCheckBox(one["name"].replace("&", "&&"))
+            box = boxes[number] = Check(one["name"].replace("&", "&&"))
             box.setIcon(QIcon.fromTheme("vatayana-windows") if one["picture"].isNull() else QIcon(QPixmap.fromImage(one["picture"])))
             box.setIconSize(QSize(28, 28))
             box.setToolTip(one["path"])
             box.setChecked(number in already)
-        use = QPushButton(_("Save"))
-        use.setMinimumHeight(38)
+        use = Button(_("Save"), main=True)
         use.clicked.connect(lambda: self.use_programs({number: found[number] for number, box in boxes.items() if box.isChecked()}))
         return page(heading("Your Windows programs"), words("Tick the ones you want on the Start menu."), *boxes.values(), row(use, self.back()))
 
@@ -747,7 +747,7 @@ class Window(QWidget):
             now = {"memory": 0, "cores": 0}
         # The same limits as in office-box, which has the last word.
         most, cores = max(4, int(total_memory() / GB * .75)), max(2, os.cpu_count() or 2)
-        memory, processor = QComboBox(), QComboBox()
+        memory, processor = Choice(), Choice()
         memory.addItem(_("Automatic: {much}").format(much=f"{max(4, min(8, round(total_memory() / GB / 2)))} GB"), 0)
         for much in (4, 6, 8, 12, 16, 24, 32, 48, 64):
             if much <= most:
@@ -760,8 +760,7 @@ class Window(QWidget):
             box.setAccessibleName(_(name))
             box.setMinimumWidth(190)
             box.setCurrentIndex(max(0, box.findData(now[key])))
-        use = QPushButton(_("Save"))
-        use.setMinimumHeight(38)
+        use = Button(_("Save"), main=True)
         use.clicked.connect(lambda: self.use_size({"memory": memory.currentData(), "cores": processor.currentData()}))
         return page(
             heading("Memory and processor"),

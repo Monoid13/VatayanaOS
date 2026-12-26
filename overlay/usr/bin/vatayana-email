@@ -161,7 +161,7 @@ def show(message):
                 self.one("gmail", "internet-mail", "Gmail", _("For an address from Google. It opens in your browser."))]
             rows += [self.one(file, icon, name, _("A program on this computer.")) for file, (name, icon, _run) in self.there.items()]
             if not any("thunderbird" in file.lower() for file in self.there):
-                rows.append(action("mail-client", "Another mail program",
+                rows.append(action("thunderbird", "Another mail program",
                                    "Thunderbird works with almost every address. Install it from the App Store, and it opens when you "
                                    "click an e-mail address.", "Show it", self.get_thunderbird))
             replace_page(self.stack, page(
@@ -170,7 +170,8 @@ def show(message):
                       "from the Start menu."), *rows))
 
         def one(self, what, icon, name, about):
-            box = action(icon, name, about, "Chosen" if what == self.now else "Use this", lambda: self.choose(what))
+            box = action(icon, name, about, "Chosen" if what == self.now else "Use this", lambda: self.choose(what),
+                         state="good" if what == self.now else "")
             box.findChild(QPushButton).setEnabled(what != self.now)
             return box
 
