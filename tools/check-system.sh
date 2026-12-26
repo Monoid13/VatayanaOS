@@ -7,6 +7,8 @@ bad=0
 check() { if [ "$2" = 0 ]; then echo "PASS: $1"; else echo "FAIL: $1"; bad=1; fi; }
 none() { [ -z "$2" ]; r=$?; check "$1" $r; [ $r = 0 ] || printf '%s\n' "$2" | head -5; }
 has() { [ -e "$ROOT/$2" ] || [ -L "$ROOT/$2" ]; check "$1" $?; }
+# Where a link ends. A link to a whole path would lead to the computer that builds, so follow it in here.
+end() { e=$ROOT/$1; for _i in 1 2 3 4 5; do [ -L "$e" ] || break; l=$(readlink "$e"); case $l in /*) e=$ROOT$l ;; *) e=${e%/*}/$l ;; esac; done; echo "$e"; }
 
 # The administrator must own the system, or any program could take it over.
 none "system files belong to the administrator" "$(stat -c '%u %n' "$ROOT" | grep -v '^0 '; find "$ROOT/etc" "$ROOT/usr" "$ROOT/boot" "$ROOT/opt" -xdev ! -uid 0 -print 2>/dev/null)"
@@ -20,10 +22,7 @@ grep -q 'Unattended-Upgrade "1"' "$ROOT/etc/apt/apt.conf.d/20auto-upgrades"; che
 [ "$(readlink "$ROOT/etc/resolv.conf")" = ../run/systemd/resolve/stub-resolv.conf ]; check "network name lookup is set up normally" $?
 none "nothing from the build is left behind" "$(ls "$ROOT/usr/sbin/policy-rc.d" "$ROOT/tmp/customise.sh" "$ROOT/tmp/ready-rules.py" 2>/dev/null)"
 [ "$(ls "$ROOT"/boot/vmlinuz-* | wc -l)" = 1 ]; check "only the newest kernel is installed" $?
-# Ubuntu's main.xcd is a link to a whole path, which would lead to the computer that builds: look at its end in here.
-office=$ROOT/usr/lib/libreoffice/share/registry/main.xcd
-if [ -L "$office" ]; then case $(readlink "$office") in /*) office=$ROOT$(readlink "$office") ;; esac; fi
-[ -s "$office" ] && [ -e "$ROOT/usr/lib/libreoffice/share/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
+[ -s "$(end usr/lib/libreoffice/share/registry/main.xcd)" ] && [ -e "$ROOT/usr/lib/libreoffice/share/registry/vatayana.xcd" ]; check "LibreOffice has all its settings" $?
 has "Wine is installed" usr/bin/wine
 has "restore points are there" usr/bin/timeshift
 for f in install-winapps-tools office-box winapps/docker; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ]; check "only the administrator can change $f" $?; done
@@ -279,7 +278,7 @@ wants=$ROOT/etc/systemd/system/multi-user.target.wants
 [ -L "$wants/ufw.service" ] && [ -L "$wants/vatayana-firewall.service" ] && [ -L "$wants/vatayana-firewall.path" ] && [ -e "$ROOT/usr/lib/systemd/system/vatayana-firewall.service" ] && [ -e "$ROOT/usr/lib/systemd/system/vatayana-firewall.path" ] &&
     grep -q '<allow_active>auth_admin</allow_active>' "$ROOT/usr/share/polkit-1/actions/org.vatayana.firewall.policy" && [ "$(stat -c '%a %u' "$ROOT/usr/share/vatayana/vatayana_firewall.py")" = "644 0" ]; check "home and public networks are told apart" $?
 # NetworkManager ignores it without a word if someone else could change it.
-[ "$(stat -c '%a %u %g' "$ROOT/usr/lib/NetworkManager/dispatcher.d/50-vatayana-firewall")" = "755 0 0" ] && [ -x "$ROOT/usr/bin/nmcli" ] && [ -x "$ROOT/usr/sbin/ip" ] && [ -x "$ROOT/usr/sbin/ip6tables-restore" ]; check "the firewall hears of another network" $?
+[ "$(stat -c '%a %u %g' "$ROOT/usr/lib/NetworkManager/dispatcher.d/50-vatayana-firewall")" = "755 0 0" ] && [ -x "$ROOT/usr/bin/nmcli" ] && [ -x "$ROOT/usr/sbin/ip" ] && [ -x "$(end usr/sbin/ip6tables-restore)" ]; check "the firewall hears of another network" $?
 # KDE's window and ours work together only as long as ufw names its parts like this.
 grep -q -- '-A INPUT -j ufw${type}-before-input' "$ROOT/usr/lib/ufw/ufw-init-functions" && [ -x "$ROOT/usr/lib/x86_64-linux-gnu/libexec/kde_ufw_plugin_helper.py" ] && [ -e "$ROOT/usr/share/polkit-1/actions/org.kde.ufw.policy" ]; check "ufw has the places where our rules go" $?
 # A quicker start. The first compares ours with systemd's own file, in case that changes one day.
