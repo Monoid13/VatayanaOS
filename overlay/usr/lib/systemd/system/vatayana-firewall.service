@@ -9,7 +9,8 @@ StartLimitIntervalSec=0
 Type=oneshot
 ExecStart=/usr/libexec/vatayana/firewall apply
 Nice=5
-# It finishes what it's doing before it stops.
+# It finishes what it's doing before it stops. Stopped before it has begun is fine too: then the next one starts.
+SuccessExitStatus=TERM
 TimeoutStopSec=30
 
 [Install]

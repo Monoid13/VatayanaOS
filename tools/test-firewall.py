@@ -338,6 +338,7 @@ esac
                 one, = self.now()["rules"]
                 self.run_it("forget", str(one["number"]))
                 self.assertEqual(self.now()["rules"], [])
+                self.assertNotIn("### tuple", sh("cat /etc/ufw/user.rules /etc/ufw/user6.rules"))
 
     def order(self, six=False):
         return [line.split()[-1] for line in sh(f"{'ip6tables' if six else 'iptables'} -S INPUT").splitlines()[1:]]
@@ -883,7 +884,8 @@ class Whole(unittest.TestCase):
         state = sh("systemctl is-failed vatayana-firewall.service vatayana-firewall.path NetworkManager-dispatcher.service", check=False)
         self.assertNotIn("failed", state)
         self.assertIn("auth_admin", sh("pkaction --verbose --action-id org.vatayana.firewall"))
-        self.assertEqual(sh("journalctl -b -u vatayana-firewall -p warning -o cat -q --no-pager"), "")
+        if sh("journalctl -b -u vatayana-firewall -p warning -q --no-pager"):
+            self.fail(sh("journalctl -b -u vatayana-firewall -u ufw -o short-precise --no-pager"))
 
 
 START = """
