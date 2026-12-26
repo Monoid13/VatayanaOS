@@ -7,6 +7,7 @@ from PyQt6.QtGui import QAction, QIcon, QPainter
 from PyQt6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
 
 import vatayana_calculator as sums
+from vatayana_controls import Button
 from vatayana_formula import Formula
 from vatayana_keys import Key, Typed, chosen, quiet, see_through, settings
 from vatayana_plot import Drawn, Plot
@@ -463,7 +464,8 @@ class Algebra(QWidget):
         self.text.setMinimumHeight(38)
         self.text.equals.connect(self.ask)
         self.text.cleared.connect(self.clear)
-        self.go = QPushButton(_("Work it out"), default=True)
+        self.go = Button(_("Work it out"), main=True)
+        self.go.setDefault(True)
         self.go.setMinimumHeight(38)
         self.go.clicked.connect(self.ask)
         top = QHBoxLayout()

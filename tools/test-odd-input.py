@@ -659,7 +659,7 @@ exec sleep 60
                     it.SIZE.write_text(said)
                 window.show_page(window.size_page())
                 with patch.object(it, "box", return_value=SimpleNamespace(returncode=0, stderr="")) as asked:
-                    next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.text() == "Save").click()
+                    next(x for x in window.pages.currentWidget().findChildren(it.Button) if x.text() == "Save").click()
                 self.assertEqual(json.loads(asked.call_args.kwargs["input"]), {"memory": 4, "cores": 2} if said and '"memory": 4' in said else {"memory": 0, "cores": 0})
             for page in (window.programs_page(), window.found_page({}), window.found_page(it.understood(['{"name": "A&B", "path": "C:\\\\a.exe", "icon": ""}']))):
                 window.show_page(page)
@@ -696,7 +696,7 @@ exec sleep 60
         it, window = self.languages()
         window.show()
         window.show_search()
-        search, results = window.findChildren(it.QLineEdit)[-1], window.findChildren(it.QListWidget)[-1]
+        search, results = window.findChildren(it.Line)[-1], window.findChildren(it.QListWidget)[-1]
         nothing = next(x for x in window.findChildren(QLabel) if x.text().startswith("No language here"))
         for text, some in (("klingonese", False), ("pinyin", True), ("", True)):
             search.setText(text)
@@ -719,7 +719,7 @@ exec sleep 60
                     self.assertIn(part, text)
                 for part in not_wanted:
                     self.assertNotIn(part, text)
-                show = [x for x in page.findChildren(it.QPushButton) if x.text() == "Show the keyboard"]
+                show = [x for x in page.findChildren(it.Button) if x.text() == "Show the keyboard"]
                 self.assertEqual(len(show), 0 if ways else 1)
                 if show:
                     show[0].click()
@@ -732,7 +732,7 @@ exec sleep 60
         parts = {"words": some, "typing": nothing, "spelling": nothing, "pictures": some, "fonts": nothing}
         window.ask = lambda _code: {"parts": parts, "lists": True, "shared": False, "added": None}
         window.show_search()
-        for kind in (it.QLineEdit, it.QListWidget):             # for a screen reader
+        for kind in (it.Line, it.QListWidget):             # for a screen reader
             self.assertTrue(window.findChildren(kind)[-1].accessibleName())
         window.show_choice("zh_TW")
         self.assertEqual(set(window.boxes), {"words", "pictures"})
@@ -923,8 +923,8 @@ exec sleep 60
         def account(name):                      # a folder stands in for Microsoft
             (self.home / name).mkdir(exist_ok=True)
             secret = run("rclone", "obscure", "x").stdout.strip()
-            self.assertEqual(run("rclone", "config", "create", "vatayana-onedrive", "crypt", "remote", str(self.home / name),
-                                 "filename_encryption", "off", "directory_name_encryption", "false", "password", secret).returncode, 0)
+            self.assertEqual(run("rclone", "config", "create", "vatayana-onedrive", "crypt", f"remote={self.home / name}", "filename_encryption=off",
+                                 "directory_name_encryption=false", f"password={secret}").returncode, 0)     # it may begin with a dash
             self.mount(exec_start, folder)
         with patch.object(it, "run", service):
             window = it.OneDrive()
@@ -990,11 +990,11 @@ exec sleep 60
             self.assertEqual(found("task man"), ["Task Manager"])
             self.assertEqual(found("remote desktop"), [])
             self.assertEqual(found("under fonts font"), ["Fonts"])
-            button = next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.isVisible())
+            button = next(x for x in window.pages.currentWidget().findChildren(it.Button) if x.isVisible())
             button.click()
             self.assertEqual(started.call_args.args, ("systemsettings", "kcm_fontinst"))
             found("windows security")
-            next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.isVisible()).click()
+            next(x for x in window.pages.currentWidget().findChildren(it.Button) if x.isVisible()).click()
             self.assertEqual(window.menu.currentRow(), window.PAGES.index("safety"))
             window.menu.setCurrentRow(window.PAGES.index("keyboard"))
             app.processEvents()

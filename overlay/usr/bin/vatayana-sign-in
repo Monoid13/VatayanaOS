@@ -8,10 +8,10 @@ import sys
 
 from PyQt6.QtCore import QRegularExpression, Qt
 from PyQt6.QtGui import QAction, QIcon, QRegularExpressionValidator
-from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, later, meanwhile, page, row, show, start, words  # noqa: E402
+from vatayana_ui import _, Button, Line, Status, action, heading, later, meanwhile, page, quiet, row, show, start, words  # noqa: E402
 
 
 def has_finger_reader():
@@ -50,29 +50,31 @@ class SignIn(QWidget):
         self.again.addAction(self.look, QLineEdit.ActionPosition.TrailingPosition)
         self.now, self.hint = heading("", 11), words("")
         self.now.hide()
-        self.save_button, self.remove = QPushButton(_("Save PIN")), QPushButton(_("Remove PIN"))
+        self.save_button, self.remove = Button(_("Save PIN"), main=True), Button(_("Remove PIN"))
         self.save_button.clicked.connect(self.save)
         self.remove.clicked.connect(lambda: self.send(""))
         for line in (self.pin, self.again):
             line.textChanged.connect(self.check)
         self.again.returnPressed.connect(self.save)
-        reader = has_finger_reader()
-        whole = QVBoxLayout(self)
-        whole.setContentsMargins(0, 0, 0, 0)
-        whole.addWidget(page(
-            heading("Sign-in options"),
+        self.card = Status(
             heading("PIN", 13),
             words("4 to 12 digits, to use instead of your password when you sign in or unlock the screen. It only works on this "
                   "computer. After 5 wrong tries it stops working for an hour. Your password always works, and is still "
                   "needed for changing the system."),
             self.now, row(self.pin, self.again), self.hint, row(self.save_button, self.remove),
-            words("After signing in with a PIN, the computer may ask for your password once, to open your saved passwords."),
+            quiet(words("After signing in with a PIN, the computer may ask for your password once, to open your saved passwords.")), icon="vatayana-sign-in")
+        reader = has_finger_reader()
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.addWidget(page(
+            heading("Sign-in options"),
+            self.card,
             heading("Other ways", 13),
-            action("fingerprint" if reader else "dialog-information", "Fingerprint",
+            action("vatayana-fingerprint", "Fingerprint",
                    "Add a finger under Configure Fingerprint Authentication. Then, to sign in, press Enter without typing "
                    "anything and touch the reader. On the lock screen, just touch it." if reader else "This computer doesn't have a fingerprint reader that works here.",
                    "Add" if reader else None, lambda: start("systemsettings", "kcm_users")),
-            action("dialog-password", "Password", "Choose a new one, or change your picture.", "Change",
+            action("vatayana-password", "Password", "Choose a new one, or change your picture.", "Change",
                    lambda: start("systemsettings", "kcm_users"))))
 
         self.check()
@@ -85,6 +87,7 @@ class SignIn(QWidget):
         self.now.setVisible(bool(state))
         self.now.setText({"set": _("You have a PIN. To change it, type a new one."), "none": _("You don't have a PIN yet."),
                           "off": _("Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password.")}.get(state, ""))
+        self.card.show_state({"set": "good", "off": "warn"}.get(state, ""))
         self.save_button.setText(_("Change PIN") if state in ("set", "off") else _("Save PIN"))
         self.remove.setVisible(state != "none")
 
@@ -112,7 +115,7 @@ class SignIn(QWidget):
 
     @staticmethod
     def box(hint):
-        line = QLineEdit(placeholderText=hint, echoMode=QLineEdit.EchoMode.Password)
+        line = Line(placeholderText=hint, echoMode=QLineEdit.EchoMode.Password)
         line.setAccessibleName(hint)
         line.setMaxLength(12)
         line.setFixedWidth(200)

@@ -22,10 +22,10 @@ from pathlib import Path
 
 from PyQt6.QtCore import QDateTime, QLocale, QSocketNotifier, QThread, pyqtSignal
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox, QProgressBar, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, much, page, save, setting, show, start, when_drives_change, words  # noqa: E402
+from vatayana_ui import _, Bar, Status, action, heading, meanwhile, much, page, quiet, save, setting, show, start, when_drives_change, words  # noqa: E402
 
 HOME = Path.home()
 LOGS = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "kup"
@@ -413,7 +413,7 @@ class Backup(QWidget):
         self.resize(760, 600)
         self.whole = QVBoxLayout(self)
         self.whole.setContentsMargins(0, 0, 0, 0)
-        self.shown, self.copying, self.checking, self.news = None, False, None, ""
+        self.shown, self.copying, self.checking, self.news, self.unharmed = None, False, None, "", None
         self.line = self.ear = self.copies = None
         self.refresh()
         when_drives_change(self, self.refresh)
@@ -475,8 +475,8 @@ class Backup(QWidget):
         self.put(page(heading("Backup"), *(self.state() if ready else self.choice()),
                    action("vatayana-restore", "Get files back", "Bring back something you deleted or changed, as it was on an earlier day.",
                           "Open", self.get_back),
-                   words("Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've "
-                         "made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it.")))
+                   quiet(words("Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've "
+                         "made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it."))))
 
     def state(self):
         last, drive = last_backup(), our_drive()
@@ -485,13 +485,13 @@ class Backup(QWidget):
                                               ) if last else _("Not finished yet.")
         old = time.time() - last > MONTH
         if self.news:
-            yield words(self.news)
+            yield Status(words(self.news), state="good" if self.unharmed else "warn")
         if self.copying or self.checking:
-            bar = QProgressBar()
+            bar = Bar()
             bar.setRange(0, 100 if self.checking else 0)
             yield action("vatayana-backup", "The copies are being checked" if self.checking else "Your files are being copied",
                          name + "\n" + _("You can go on working. Leave the drive plugged in until it's done."),
-                         *(["Stop", self.stop_checking] if self.checking else []))
+                         *(["Stop", self.stop_checking] if self.checking else []), state="busy")
             yield bar
             if self.checking:
                 self.checking.went_on.connect(bar.setValue)
@@ -499,13 +499,13 @@ class Backup(QWidget):
         taken, free = sizes()
         if last and taken:
             when += " " + _("All copies together take {size}, and {free} are free on the drive.").format(size=much(taken), free=much(free))
-        yield action("security-medium" if old else "security-high", "Your files are backed up to a drive",
+        yield action("vatayana-backup", "Your files are backed up to a drive",
                      f"{name}\n{when} " + (_("It's plugged in.") if drive else _("Plug it in, and the next one starts by itself.")),
-                     "Back up now" if drive else None, lambda: self.do(lambda: back_up_now(drive)))
+                     "Back up now" if drive else None, lambda: self.do(lambda: back_up_now(drive)), main=True, state="warn" if old else "good")
         if drive and last:
             yield action("security-high", "Check the copies", "Reads everything on the drive again, to see if it's still whole. That can take an hour.",
                          "Check", self.check)
-        yield action("configure", "More settings", "Choose other folders, another drive, or stop.", "Open",
+        yield action("vatayana-options", "More settings", "Choose other folders, another drive, or stop.", "Open",
                      lambda: start("systemsettings", "kcm_kup"))
 
     def choice(self):
@@ -513,11 +513,11 @@ class Backup(QWidget):
         yield words("Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the "
                     "drive is deleted.")
         for drive in found:
-            yield action("drive-removable-media-usb", drive["name"], _("Use this drive for your backups."), "Use it",
-                         lambda _on, drive=drive: self.do(lambda: set_up(drive)))
+            yield action("usb-creator-kde", drive["name"], _("Use this drive for your backups."), "Use it",
+                         lambda _on, drive=drive: self.do(lambda: set_up(drive)), main=len(found) == 1)
         if not found:
-            yield action("drive-removable-media-usb", "Plug in a drive", "An external disk or a big USB stick. It should have room for all your files.",
-                         "Look again", self.refresh)
+            yield action("usb-creator-kde", "Plug in a drive", "An external disk or a big USB stick. It should have room for all your files.",
+                         "Look again", self.refresh, main=True)
 
     def do(self, work):
         self.news = ""
@@ -544,6 +544,7 @@ class Backup(QWidget):
     def checked(self):
         job, self.checking = self.checking, None
         job.wait()
+        self.unharmed = job.whole
         self.news = _("The copies on the drive are whole.") if job.whole else "" if job.stop else _(
             "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
             ) if job.whole is False else _("The drive was unplugged before it was finished. Plug it in again, and wait until Vatayana says it's done.")

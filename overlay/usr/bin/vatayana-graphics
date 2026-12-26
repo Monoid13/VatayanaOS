@@ -7,11 +7,12 @@ from pathlib import Path
 
 from PyQt6.QtCore import QEvent
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_typing import tell  # noqa: E402
-from vatayana_ui import _, Box, desktops, heading, later, only_one, page, row, save, setting, show, use_waves, waves, words  # noqa: E402
+from vatayana_ui import (_, Action, Button, Check, Choice, Toggle, desktops, heading, later, only_one, page, row, save, setting, show,  # noqa: E402
+                         use_waves, waves, words)
 
 SPEEDS = (("0", "Off"), ("0.5", "Quick"), ("1", "Normal"), ("2", "Slow"))
 POWER, CARDS = Path("/sys/class/power_supply"), Path("/dev/dri")
@@ -78,8 +79,8 @@ class Graphics(QWidget):
         self.setWindowTitle(_("Graphics effects"))
         self.resize(640, 560)
         self.todo, self.now = [], None
-        self.water, self.battery, self.blur = QCheckBox(), QCheckBox(_("Also when running on battery")), QCheckBox()
-        self.speed, self.why = QComboBox(), words("")
+        self.water, self.battery, self.blur = Toggle(), Check(_("Also when running on battery")), Toggle()
+        self.speed, self.why = Choice(), words("")
         for _value, name in SPEEDS:
             self.speed.addItem(_(name))
         self.why.hide()
@@ -88,13 +89,13 @@ class Graphics(QWidget):
         self.battery.clicked.connect(lambda on: self.do(lambda: use_battery(on)))
         self.speed.activated.connect(lambda i: self.do(lambda: use_speed(SPEEDS[i][0])))
         self.blur.clicked.connect(lambda on: self.do(lambda: use_blur(on)))
-        self.none = QPushButton(_("Switch all off"))
+        self.none = Button(_("Switch all off"))
         self.none.clicked.connect(lambda: self.do(self.all_off))
-        self.usual = QPushButton(_("Back to the usual"))
+        self.usual = Button(_("Back to the usual"))
         self.usual.setToolTip(_("What Vatayana chooses for this computer"))
         self.usual.clicked.connect(lambda: self.do(self.as_usual))
-        self.cards = [self.card("preferences-desktop-wallpaper", "Moving water on the desktop", "The waves of the sea roll slowly.", self.water, self.why, self.battery),
-                      self.card("preferences-desktop-animations", "Animations", "Windows and menus open and close smoothly.", self.speed),
+        self.cards = [self.card("vatayana-wallpaper", "Moving water on the desktop", "The waves of the sea roll slowly.", self.water, self.why, self.battery),
+                      self.card("vatayana-animations", "Animations", "Windows and menus open and close smoothly.", self.speed),
                       self.card("preferences-desktop-effects", "See-through taskbar and menus", "What's behind them shines through, blurred.", self.blur)]
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
@@ -105,18 +106,11 @@ class Graphics(QWidget):
 
     @staticmethod
     def card(icon, title, about, control, *more):
-        box = Box()
-        line, text, picture = QHBoxLayout(box), QVBoxLayout(), QLabel()
-        line.setContentsMargins(14, 12, 18, 12)
-        line.setSpacing(14)
-        text.setSpacing(4)
-        picture.setPixmap(QIcon.fromTheme(icon).pixmap(40, 40))
-        for part in (heading(title, 11), words(about), *more):
-            text.addWidget(part)
+        box = Action(icon, title, about)
+        for part in more:
+            box.text.addWidget(part)
         control.setAccessibleName(_(title))
-        line.addWidget(picture)
-        line.addLayout(text, 1)
-        line.addWidget(control)
+        box.add(control)
         return box
 
     def ready(self, on):

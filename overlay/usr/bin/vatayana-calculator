@@ -14,13 +14,14 @@ from decimal import Decimal
 
 from PyQt6.QtCore import QDate, QEvent, QLocale, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QActionGroup, QFont, QFontMetricsF, QIcon, QKeySequence, QPainter, QPalette, QPen
-from PyQt6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QDateEdit, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QPushButton, QRadioButton,
+from PyQt6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QDateEdit, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QPushButton,
                              QSizePolicy, QSpinBox, QStackedWidget, QStyledItemDelegate, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_calculator as sums  # noqa: E402
 from vatayana_calculator import Problem  # noqa: E402
 from vatayana_keys import WIDE, Key, Pad, Typed, blend, chosen, numbers, quiet, see_through, settings, small_row, style, tell  # noqa: E402
+from vatayana_controls import Radio  # noqa: E402
 from vatayana_ui import _, heading, translation, words  # noqa: E402
 from vatayana_world import paint_world  # noqa: E402
 
@@ -696,10 +697,10 @@ class Dates(QWidget):
 
     def __init__(self, _window):
         super().__init__()
-        self.apart, self.add = QRadioButton(_("Between two dates")), QRadioButton(_("Add to a date, or take away"))
+        self.apart, self.add = Radio(_("Between two dates")), Radio(_("Add to a date, or take away"))
         self.apart.setChecked(True)
         self.first, self.second, self.start = self.date_box(_("First date")), self.date_box(_("Second date")), self.date_box(_("Starting date"))
-        self.plus, self.minus = QRadioButton(_("Add this")), QRadioButton(_("Take this away"))
+        self.plus, self.minus = Radio(_("Add this")), Radio(_("Take this away"))
         self.plus.setChecked(True)
         self.years, self.months, self.days = (self.count_box(_(name)) for name in ("Years", "Months", "Days"))
         one, two = QWidget(), QWidget()

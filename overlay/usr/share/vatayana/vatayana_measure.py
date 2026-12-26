@@ -11,10 +11,11 @@ from collections import deque
 from pathlib import Path
 
 from PyQt6.QtCore import QMimeData, QPointF, QProcess, QProcessEnvironment, QRectF, QSize, Qt
-from PyQt6.QtGui import QColor, QImage, QPainter, QPalette, QPen, QPixmap, QPolygonF
-from PyQt6.QtWidgets import QApplication, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSizePolicy, QToolTip, QVBoxLayout
+from PyQt6.QtGui import QColor, QImage, QPainter, QPen, QPixmap, QPolygonF
+from PyQt6.QtWidgets import QApplication, QHBoxLayout, QLabel, QMessageBox, QSizePolicy, QToolTip, QVBoxLayout
 
-from vatayana_ui import _, Box, every, heading, later, much, page, row, words
+from vatayana_ui import _, Box, Button, Line as Field, every, heading, later, much, page, quiet, row, words
+from vatayana_world import colours
 
 SECONDS = 60                                    # how far back the lines go
 ALONG = 5                                       # how long the download is measured
@@ -62,12 +63,12 @@ class Line(Box):
     def __init__(self, name, unit, top):
         super().__init__()
         self.unit, self.top, self.values = unit, top, deque(maxlen=SECONDS + 1)
-        self.now, self.more = heading("–", 13), words("")
+        self.now, self.more = heading("–", 13), quiet(words(""))
         self.now.setAlignment(Qt.AlignmentFlag.AlignRight)
         texts = QVBoxLayout(self)
-        texts.setContentsMargins(16, 10, 16, 10)
+        texts.setContentsMargins(18, 12, 18, 12)
         first = QHBoxLayout()
-        first.addWidget(words(name), 1)
+        first.addWidget(heading(name, 11), 1)
         first.addWidget(self.now)
         texts.addLayout(first)
         texts.addWidget(self.more)
@@ -89,19 +90,18 @@ class Line(Box):
         return f"{value:.0f} {self.unit}" if value >= 10 or self.unit == "%" else f"{value:.1f} {self.unit}"
 
     def place(self):
-        return QRectF(16, 62, self.width() - 32, self.height() - 74)
+        return QRectF(18, 64, self.width() - 36, self.height() - 80)
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        p, where = QPainter(self), self.place()
+        p, where, c = QPainter(self), self.place(), colours()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        faint = QColor(self.palette().color(QPalette.ColorRole.WindowText))
-        faint.setAlphaF(.18)
-        p.setPen(QPen(faint, 1))
+        p.setPen(QPen(c.rim, 1))
         p.drawLine(where.bottomLeft(), where.bottomRight())
         real = [x for x, _lost in self.values if x is not None]
         top = max([self.top] + [x * 1.1 for x in real])
-        ink = QPen(self.palette().color(QPalette.ColorRole.Highlight), 2)
+        ink, below = QPen(c.main, 2), QColor(c.main)
+        below.setAlpha(28)
         ink.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
         part = QPolygonF()
         for number, (value, lost) in enumerate([*self.values, (None, False)]):
@@ -113,10 +113,15 @@ class Line(Box):
                 if part.size() == 1:
                     p.drawPoint(part.first())
                 p.drawPolyline(part)
+                if part.size() > 1:             # a pale face below the line
+                    p.setPen(Qt.PenStyle.NoPen)
+                    p.setBrush(below)
+                    p.drawPolygon(QPolygonF([*part, QPointF(part.last().x(), where.bottom()), QPointF(part.first().x(), where.bottom())]))
+                    p.setBrush(Qt.BrushStyle.NoBrush)
                 part = QPolygonF()
             if lost:
-                p.setPen(QPen(self.palette().color(QPalette.ColorRole.WindowText), 2))
-                p.drawLine(QPointF(x, where.bottom() - 6), QPointF(x, where.bottom()))
+                p.setPen(QPen(c.bad, 3))
+                p.drawLine(QPointF(x, where.bottom() - 9), QPointF(x, where.bottom()))
         p.end()
 
     def mouseMoveEvent(self, event):
@@ -194,19 +199,19 @@ class Measure:
         self.lines = {"signal": Line(_("Wi-Fi signal"), "%", 100), "near": Line(_("Answers from the router"), "ms", 20), "far": Line(_("Answers from the internet"), "ms", 50)}
         self.lines["signal"].setVisible(self.wifi)
         self.lines["near"].setVisible(bool(self.router))
-        self.fast, self.result, self.go = Box(), heading("", 15), QPushButton(_("Measure"))
+        self.fast, self.result, self.go = Box(), heading("", 15), Button(_("Measure"), main=True)
         text, line = QVBoxLayout(), QHBoxLayout(self.fast)
-        line.setContentsMargins(16, 12, 16, 12)
+        line.setContentsMargins(18, 12, 16, 15)
         text.addWidget(heading("Download speed", 11))
         text.addWidget(self.result)
         self.about = words("Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept.")
-        text.addWidget(self.about)
+        text.addWidget(quiet(self.about))
         self.result.hide()
         line.addLayout(text, 1)
         line.addWidget(self.go)
         self.go.setMinimumWidth(110)
         self.go.clicked.connect(self.how_fast)
-        away = QPushButton(_("Back"))
+        away = Button(_("Back"))
         away.setMinimumWidth(110)
         away.clicked.connect(self.end)
         self.page = page(heading("Measure the connection"), self.said,
@@ -354,11 +359,11 @@ class Share:
 
     def __init__(self, window, name, leave):
         self.state, self.box, self.leave = words("One moment…"), Box(), leave
-        self.picture, self.password, self.name = QLabel(), QLineEdit(readOnly=True), heading("", 13)
-        self.copy = QPushButton(_("Copy"))
+        self.picture, self.password, self.name = QLabel(), Field(readOnly=True), heading("", 13)
+        self.copy = Button(_("Copy"), main=True)
         self.copy.clicked.connect(self.copy_it)
         self.password.setAccessibleName(_("Password"))
-        away = QPushButton(_("Back"))
+        away = Button(_("Back"))
         away.setMinimumWidth(110)
         away.clicked.connect(leave)
         line, text = QHBoxLayout(self.box), QVBoxLayout()
@@ -366,13 +371,10 @@ class Share:
         line.setSpacing(20)
         line.addWidget(self.picture)
         text.addWidget(self.name)
-        self.title = words("Password")
+        self.title = quiet(words("Password"))
         text.addWidget(self.title)
-        both = QHBoxLayout()
-        both.addWidget(self.password, 1)
-        both.addWidget(self.copy)
-        text.addLayout(both)
-        text.addWidget(words("Only show this to people who may use your network."))
+        text.addLayout(row(self.password, self.copy))
+        text.addWidget(quiet(words("Only show this to people who may use your network.")))
         text.addStretch()
         line.addLayout(text, 1)
         self.box.hide()

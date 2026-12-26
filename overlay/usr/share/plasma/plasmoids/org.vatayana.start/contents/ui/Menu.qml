@@ -81,7 +81,7 @@ PlasmaCore.Dialog {
             height: 38
             radius: 19
             color: Kirigami.Theme.backgroundColor
-            border { width: 1; color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.16) }
+            border { width: 1; color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.52) }
 
             Kirigami.Theme.inherit: false
             Kirigami.Theme.colorSet: Kirigami.Theme.View
@@ -121,7 +121,7 @@ PlasmaCore.Dialog {
                 visible: search.text === ""
                 text: i18nd("vatayana", "Search for apps, settings and files")
                 font.pixelSize: 14
-                opacity: 0.6
+                opacity: 0.72
             }
         }
 
