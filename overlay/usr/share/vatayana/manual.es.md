@@ -27,7 +27,7 @@ Puedes tener los dos en un mismo equipo y elegir cada vez que lo enciendas.
 
 **Primero, en Windows:**
 
-1. Copia tus archivos importantes a otro disco. Cambiar el tamaño de las particiones suele salir bien, pero no siempre.
+1. Copia tus archivos importantes a otro disco. Cambiar el tamaño de las particiones suele salir bien, pero no siempre. Comprueba también que sabes tu contraseña de Windows, no solo el PIN.
 2. Comprueba si la unidad está cifrada: busca **Cifrado de dispositivo** o **BitLocker** en la Configuración de Windows. Si está activado, guarda la clave de recuperación (de account.microsoft.com/devices/recoverykey) en algún lugar fuera de este equipo. Luego desactívalo y espera a que termine. En la mayoría de las versiones de Windows puedes volver a activarlo después. También puedes dejarlo activado: mira más abajo.
 3. Desactiva el inicio rápido: **Panel de control → Opciones de energía → Elegir el comportamiento de los botones de inicio/apagado → Cambiar la configuración actualmente no disponible**. Desmarca **Activar inicio rápido**. Con él activado, Windows solo se apaga a medias, y no es seguro cambiar sus archivos desde Vatayana.
 4. Haz sitio: haz clic derecho en Inicio, abre **Administración de discos**, haz clic derecho en **C:** y elige **Reducir volumen**. Libera al menos 40 GB (40000 MB), o 100 GB si quieres usar Vatayana cada día. Deja vacío el espacio nuevo.
@@ -46,12 +46,13 @@ Puedes tener los dos en un mismo equipo y elegir cada vez que lo enciendas.
 - Tus archivos de Windows están en **Archivos**, en **Dispositivos**. Si puedes abrirlos pero no cambiarlos, Windows no se ha apagado del todo: desactiva el inicio rápido, como se explica arriba. Windows no puede abrir los archivos de Vatayana sin programas adicionales.
 - Los dos muestran la hora correcta. Si alguno no lo hace tras el cambio de hora de primavera u otoño, déjalo conectado a internet un minuto. Si habías puesto el propio Windows en hora universal (UTC), abre **Terminal** en Vatayana y ejecuta `sudo timedatectl set-local-rtc 0`.
 - Si Windows pide una clave de recuperación de BitLocker, usa la que guardaste.
+- Si Windows dice que tu PIN no está disponible, inicia sesión con la contraseña. Después configura el PIN otra vez: **Configuración → Cuentas → Opciones de inicio de sesión**. Puede pasar después de instalar, y al activar o desactivar Secure Boot. Nunca borres el TPM por eso: también elimina otras claves.
 - Si hay dos Windows en un disco, elige Windows en el menú. Windows te preguntará cuál de los dos.
 
 **Si la unidad de Windows sigue cifrada:**
 
 - Haz sitio con **Administración de discos** de Windows, como se explica arriba. Vatayana no puede cambiar el tamaño de una unidad cifrada. En el instalador, nunca elijas la parte que se llama **BitLocker**: eso elimina Windows.
-- Arranca Windows con **Reiniciar en Windows** o desde el menú de arranque del propio equipo. Si lo eliges en el menú de Vatayana, Windows nota que antes arrancó otra cosa y puede pedir la clave de recuperación cada vez.
+- Arranca Windows desde el menú de Vatayana, con **Reiniciar en Windows** o desde el menú de arranque del propio equipo. Si pide la clave de recuperación cada vez que usas el menú de Vatayana, usa una de las otras formas.
 
 **Si el equipo arranca Windows sin preguntar,** algo habitual tras una actualización grande de Windows:
 

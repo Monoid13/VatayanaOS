@@ -27,7 +27,7 @@ Sie können beides auf einem Computer haben und bei jedem Start wählen.
 
 **Zuerst in Windows:**
 
-1. Kopieren Sie Ihre wichtigen Dateien auf eine andere Festplatte. Die Größe von Partitionen zu ändern geht meistens gut, aber nicht immer.
+1. Kopieren Sie Ihre wichtigen Dateien auf eine andere Festplatte. Die Größe von Partitionen zu ändern geht meistens gut, aber nicht immer. Prüfen Sie auch, ob Sie Ihr Windows-Passwort kennen, nicht nur die PIN.
 2. Prüfen Sie, ob das Laufwerk verschlüsselt ist: Suchen Sie in den Windows-Einstellungen nach **Geräteverschlüsselung** oder **BitLocker**. Ist sie an, dann speichern Sie den Wiederherstellungsschlüssel (von account.microsoft.com/devices/recoverykey) an einem Ort außerhalb dieses Computers. Schalten Sie sie danach aus und warten Sie, bis das fertig ist. Bei den meisten Windows-Versionen können Sie sie später wieder einschalten. Sie können sie auch anlassen: siehe unten.
 3. Schalten Sie den Schnellstart aus: **Systemsteuerung → Energieoptionen → Auswählen, was beim Drücken des Netzschalters geschehen soll → Einige Einstellungen sind momentan nicht verfügbar**. Entfernen Sie das Häkchen bei **Schnellstart aktivieren**. Ist er an, fährt Windows nur halb herunter, und seine Dateien können von Vatayana aus nicht sicher geändert werden.
 4. Schaffen Sie Platz: Klicken Sie mit der rechten Maustaste auf Start, öffnen Sie die **Datenträgerverwaltung**, klicken Sie mit der rechten Maustaste auf **C:** und wählen Sie **Volume verkleinern**. Geben Sie mindestens 40 GB (40000 MB) frei, oder 100 GB, wenn Sie Vatayana jeden Tag benutzen möchten. Lassen Sie den neuen Platz leer.
@@ -46,12 +46,13 @@ Sie können beides auf einem Computer haben und bei jedem Start wählen.
 - Ihre Windows-Dateien finden Sie in **Dateien** unter **Geräte**. Können Sie sie öffnen, aber nicht ändern, ist Windows nicht ganz heruntergefahren: Schalten Sie den Schnellstart aus, wie oben beschrieben. Windows kann die Dateien von Vatayana nicht ohne zusätzliche Software öffnen.
 - Beide zeigen die richtige Uhrzeit. Stimmt sie nach der Zeitumstellung im Frühjahr oder Herbst einmal nicht, lassen Sie das System eine Minute online. Haben Sie Windows selbst auf Weltzeit (UTC) gestellt, öffnen Sie in Vatayana **Terminal** und führen Sie `sudo timedatectl set-local-rtc 0` aus.
 - Fragt Windows nach einem BitLocker-Wiederherstellungsschlüssel, nehmen Sie den, den Sie gespeichert haben.
+- Sagt Windows, dass Ihre PIN nicht verfügbar ist, melden Sie sich mit dem Passwort an. Richten Sie die PIN dann neu ein: **Einstellungen → Konten → Anmeldeoptionen**. Das kann nach der Installation vorkommen, und wenn Secure Boot ein- oder ausgeschaltet wird. Löschen Sie dafür nie das TPM: Damit gehen auch andere Schlüssel verloren.
 - Sind zwei Windows auf einer Festplatte, wählen Sie im Menü Windows. Windows fragt dann, welches von beiden.
 
 **Wenn das Windows-Laufwerk verschlüsselt bleibt:**
 
 - Schaffen Sie Platz mit der **Datenträgerverwaltung** von Windows, wie oben. Vatayana kann die Größe eines verschlüsselten Laufwerks nicht ändern. Wählen Sie im Installationsprogramm nie den Teil, der **BitLocker** heißt: Das löscht Windows.
-- Starten Sie Windows mit **Neu starten mit Windows** oder über das Boot-Menü des Computers. Wählen Sie es im Menü von Vatayana, bemerkt Windows, dass vorher etwas anderes gestartet ist, und fragt vielleicht jedes Mal nach dem Wiederherstellungsschlüssel.
+- Starten Sie Windows über das Menü von Vatayana, mit **Neu starten mit Windows** oder über das Boot-Menü des Computers. Fragt es im Menü von Vatayana jedes Mal nach dem Wiederherstellungsschlüssel, nehmen Sie einen der anderen Wege.
 
 **Wenn der Computer Windows startet, ohne zu fragen,** oft nach einem großen Windows-Update:
 

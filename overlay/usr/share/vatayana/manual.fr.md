@@ -27,7 +27,7 @@ Vous pouvez avoir les deux sur un même ordinateur, et choisir à chaque démarr
 
 **D'abord, dans Windows :**
 
-1. Copiez vos fichiers importants sur un autre disque. Changer la taille des partitions se passe bien en général, mais pas toujours.
+1. Copiez vos fichiers importants sur un autre disque. Changer la taille des partitions se passe bien en général, mais pas toujours. Vérifiez aussi que vous connaissez votre mot de passe Windows, pas seulement le code PIN.
 2. Vérifiez si le disque est chiffré : cherchez **Chiffrement de l'appareil** ou **BitLocker** dans les Paramètres de Windows. S'il est activé, enregistrez la clé de récupération (sur account.microsoft.com/devices/recoverykey) quelque part en dehors de cet ordinateur. Désactivez-le ensuite, et attendez la fin. Avec la plupart des versions de Windows, vous pourrez le réactiver après. Vous pouvez aussi le laisser activé : voir plus bas.
 3. Désactivez le démarrage rapide : **Panneau de configuration → Options d'alimentation → Choisir l'action des boutons d'alimentation → Modifier des paramètres actuellement non disponibles**. Décochez **Activer le démarrage rapide**. S'il est activé, Windows ne s'arrête qu'à moitié, et on ne peut pas modifier ses fichiers sans risque depuis Vatayana.
 4. Faites de la place : cliquez avec le bouton droit sur Démarrer, ouvrez **Gestion des disques**, cliquez avec le bouton droit sur **C:** et choisissez **Réduire le volume**. Libérez au moins 40 Go (40000 Mo), ou 100 Go si vous voulez utiliser Vatayana tous les jours. Laissez vide le nouvel espace.
@@ -46,12 +46,13 @@ Vous pouvez avoir les deux sur un même ordinateur, et choisir à chaque démarr
 - Vos fichiers Windows sont dans **Fichiers**, sous **Périphériques**. Si vous pouvez les ouvrir mais pas les modifier, Windows n'est pas complètement arrêté : désactivez le démarrage rapide, comme ci-dessus. Windows ne peut pas ouvrir les fichiers de Vatayana sans logiciel supplémentaire.
 - Les deux affichent la bonne heure. Si l'un se trompe après le changement d'heure du printemps ou de l'automne, laissez-le en ligne une minute. Si vous aviez réglé Windows lui-même sur l'heure universelle (UTC), ouvrez **Terminal** dans Vatayana et lancez `sudo timedatectl set-local-rtc 0`.
 - Si Windows demande une clé de récupération BitLocker, utilisez celle que vous avez enregistrée.
+- Si Windows dit que votre code PIN n'est pas disponible, connectez-vous avec le mot de passe. Configurez ensuite le code PIN à nouveau : **Paramètres → Comptes → Options de connexion**. Cela peut arriver après l'installation, et quand Secure Boot est activé ou désactivé. N'effacez jamais le TPM pour cela : d'autres clés seraient perdues aussi.
 - S'il y a deux Windows sur un disque, choisissez Windows dans le menu. Windows demande ensuite lequel des deux.
 
 **Si le disque de Windows reste chiffré :**
 
 - Faites de la place avec **Gestion des disques** de Windows, comme ci-dessus. Vatayana ne peut pas changer la taille d'un disque chiffré. Dans le programme d'installation, ne choisissez jamais la partie appelée **BitLocker** : cela supprime Windows.
-- Démarrez Windows avec **Redémarrer sous Windows**, ou depuis le menu de démarrage de l'ordinateur. Si vous le choisissez dans le menu de Vatayana, Windows remarque qu'autre chose a démarré avant, et peut demander la clé de récupération à chaque fois.
+- Démarrez Windows depuis le menu de Vatayana, avec **Redémarrer sous Windows**, ou depuis le menu de démarrage de l'ordinateur. S'il demande la clé de récupération chaque fois que vous passez par le menu de Vatayana, utilisez une des autres façons.
 
 **Si l'ordinateur démarre Windows sans rien demander,** souvent après une grande mise à jour de Windows :
 

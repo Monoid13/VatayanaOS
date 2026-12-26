@@ -27,7 +27,7 @@ You can have both on one computer, and choose at each start.
 
 **First, in Windows:**
 
-1. Copy your important files to another disk. Changing the size of a disk's parts is usually fine, but not always.
+1. Copy your important files to another disk. Changing the size of a disk's parts is usually fine, but not always. Make sure you know your Windows password too, not only the PIN.
 2. Check for drive encryption: search Windows' Settings for **Device encryption** or **BitLocker**. If it's on, save the recovery key (from account.microsoft.com/devices/recoverykey) somewhere outside this computer. Then turn it off and wait until it has finished. Most Windows versions let you turn it on again afterwards. You can also leave it on: see below.
 3. Turn off Fast Startup: **Control Panel → Power Options → Choose what the power buttons do → Change settings that are currently unavailable**. Untick **Turn on fast startup**. With it on, Windows only half shuts down, and its files can't be changed safely from Vatayana.
 4. Make room: right-click Start, open **Disk Management**, right-click **C:** and choose **Shrink Volume**. Free at least 40 GB (40000 MB), or 100 GB if you want to use Vatayana every day. Leave the new space empty.
@@ -46,12 +46,13 @@ You can have both on one computer, and choose at each start.
 - Your Windows files are in **Files**, under **Devices**. If you can open them but not change them, Windows isn't fully shut down: turn off Fast Startup, as above. Windows can't open Vatayana's files without extra software.
 - Both show the right time. If one doesn't after the clocks change in spring or autumn, let it go online for a minute. If you had set Windows itself to world time (UTC), open **Terminal** in Vatayana and run `sudo timedatectl set-local-rtc 0`.
 - If Windows asks for a BitLocker recovery key, use the one you saved.
+- If Windows says that your PIN isn't available, sign in with your password. Then set the PIN up again: **Settings → Accounts → Sign-in options**. This can happen after installing, and when Secure Boot is switched on or off. Never clear the TPM for it: that deletes other keys as well.
 - With two Windows on one disk, choose Windows in the menu. Windows then asks which of the two.
 
 **If Windows' drive stays encrypted:**
 
 - Make room with Windows' **Disk Management**, as above. Vatayana can't change the size of an encrypted drive. In the installer, never choose the part called **BitLocker**: that deletes Windows.
-- Start Windows with **Restart into Windows**, or from the computer's own boot menu. If you choose it in Vatayana's menu, Windows notices that something else started first, and can ask for the recovery key each time.
+- Start Windows from Vatayana's menu, with **Restart into Windows**, or from the computer's own boot menu. If it asks for the recovery key each time you use Vatayana's menu, use one of the others.
 
 **If the computer starts Windows without asking,** often after a big Windows update:
 
