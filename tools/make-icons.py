@@ -3,7 +3,7 @@
 
 Usage: python3 tools/make-icons.py
 
-One rule keeps the set together: apps are plain tiles with a white symbol, blue in
+One rule keeps the set together: apps are plain tiles with a white symbol, dark blue in
 light mode and golden in dark mode, with one small touch of the other colour. Office's papers have letters. The signs beside the clock are solid and have one colour; places (files, computer, bin) are objects; LibreOffice's
 programs are sheets of paper. Any icon not drawn here comes from Papirus.
 The drawings are original and free to use (CC0). They avoid clipping, masks and
@@ -316,6 +316,17 @@ for way, d in (("up", "M4.500 14.200l6.500-6.500 6.500 6.500"), ("down", "M4.500
     also(stroke(d, 2.6), f"arrow-{way}", plain=True)
 
 
+def deep(drawing):
+    """The same icon for light mode: every blue becomes dark blue, which stands out on the pale taskbar."""
+    def navy(found):
+        red, green, b = (int(found[1][i:i + 2], 16) / 255 for i in (0, 2, 4))
+        hue, light, strength = colorsys.rgb_to_hls(red, green, b)
+        if light > .9 or light < .15 or strength < .5:              # white, shadows and grey stay
+            return found[0]
+        return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hls_to_rgb((hue * 360 + 219) / 720, light * .56, .78))
+    return re.sub("#([0-9a-f]{6})", navy, drawing)
+
+
 def golden(drawing):
     """The same icon for dark mode: gold in place of blue. Whatever was lighter blue becomes lighter gold."""
     def gold(found):
@@ -336,7 +347,7 @@ for name, base, shown in (("Vatayana", "Papirus", "Vatayana"), ("Vatayana-Dark",
     for kind, icons in (("apps", APPS), ("places", PLACES), ("devices", KEYS), ("status", STATUS)):
         (theme / "scalable" / kind).mkdir(parents=True)
         for icon, drawing in icons.items():
-            (theme / "scalable" / kind / f"{icon}.svg").write_text(golden(drawing) if kind == "apps" and "Dark" in name else drawing)
+            (theme / "scalable" / kind / f"{icon}.svg").write_text((golden if "Dark" in name else deep)(drawing) if kind == "apps" else drawing)
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name={shown}
 Comment=Vatayana's own app icons, with Papirus for everything else

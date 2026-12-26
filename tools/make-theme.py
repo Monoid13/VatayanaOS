@@ -150,7 +150,7 @@ def popup_shadow(sheet, depth, r, strength):
 def plasma_theme(ident, shown, time):
     base = f"{SHARE}/plasma/desktoptheme/{ident}"
     write(base + "/metadata.json", json.dumps({"KPlugin": {
-        "Authors": [{"Name": "Vatayana"}], "Category": "", "Description": "A golden world on the taskbar, and rounded pop-ups with a golden edge",
+        "Authors": [{"Name": "Vatayana"}], "Category": "", "Description": "A painted world on the taskbar, and rounded pop-ups with a golden edge",
         "EnabledByDefault": True, "Id": ident, "License": "LGPL", "Name": shown, "Version": "1.1"},
         "X-Plasma-API": "5.0"}, indent=4) + "\n")
     write(base + "/plasmarc", "[Wallpaper]\ndefaultWallpaperTheme=Vatayana\ndefaultFileSuffix=.jpg\ndefaultWidth=1920\ndefaultHeight=1080\n\n"
@@ -160,11 +160,11 @@ def plasma_theme(ident, shown, time):
     picture = base64.b64encode(open(f"tools/taskbar-{time}.jpg", "rb").read()).decode()
     for folder, bar, popup in (("", .96, .975), ("opaque/", 1, 1)):
         # The taskbar is a picture (tools/make-taskbar.cpp). It's repeated, not stretched, and its two ends fit together.
-        # A veil, pale by day and dark by night, calms it, so that the apps and the clock stand out. By day the bar also has
+        # A thin veil, pale by day and dark by night, calms it, so that the apps and the clock stand out. By day the bar also has
         # a white edge and a shadow, to keep it apart from the sea.
         s = Sheet()
         s.tile("center", 0, 2560, 120, f'<image width="2560" height="120" preserveAspectRatio="none" opacity="{bar}" xlink:href="data:image/jpeg;base64,{picture}"/>'
-               f'<rect y="1.500" width="2560" height="118.500" {paint("#fffdf8", .58) if time == "day" else paint("#0c1024", .16)}/>'
+               f'<rect y="1.500" width="2560" height="118.500" {paint("#fffdf8", .10) if time == "day" else paint("#0c1024", .16)}/>'
                + (f'<rect width="2560" height="1.500" {paint("#ffffff", .9)}/>' if time == "day" else ""))
         s.down(120)
         s.tile("hint-tile-center", 0, 4, 4, "")

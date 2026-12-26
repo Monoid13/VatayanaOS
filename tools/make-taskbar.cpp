@@ -1,7 +1,8 @@
-// Renders the picture on the taskbar: a panorama above golden clouds, with green peaks, planets and a stream of blue magic.
+// Renders the picture on the taskbar: a panorama above clouds, with green peaks, planets and a stream of blue magic.
 //
-//   g++ -O3 -march=native -ffast-math -fopenmp tools/make-taskbar.cpp -o make-taskbar && for t in day night; do
-//       ./make-taskbar 2 $t | convert ppm:- -quality 90 -sampling-factor 4:4:4 tools/taskbar-$t.jpg; done; python3 tools/make-theme.py ...
+//   g++ -O3 -march=native -ffast-math -fopenmp tools/make-taskbar.cpp -o make-taskbar
+//   ./make-taskbar 2 bright | convert ppm:- -quality 90 -sampling-factor 4:4:4 tools/taskbar-day.jpg
+//   ./make-taskbar 2 night | convert ppm:- -quality 90 -sampling-factor 4:4:4 tools/taskbar-night.jpg; python3 tools/make-theme.py ...
 //
 // The same place, larger, is behind Vatayana's own apps (vatayana_world.py shows it):
 //
@@ -61,6 +62,7 @@ float many(float x, float y, float z, int cells, int octaves, int kind) {
 const float SUN = .5;                                       // where the sun is, in picture widths
 const V PALE{1.0, .83, .52};
 bool night = false;                                         // the same place by moonlight, for dark mode
+bool bright = false;                                        // a clear morning, for light mode's taskbar: pale, with strong colours in it
 float round_to(float x, float to) { float d = std::fabs(x - to); return std::min(d, 1 - d); }
 
 struct Planet { float x, y, r, turn; V colour; bool ring; };
@@ -73,11 +75,12 @@ V sky(float x, float y) {
     c = mix(c, {.24, .20, .34}, step(.70, 1.2, up) * step(.10, .35, sun) * .55f);
     c = c + V{1.0, .62, .24} * (1.1f * std::exp(-sun * sun * 260) + .5f * std::exp(-sun * 9));
     if (night) c = mix(V{.075, .060, .10}, V{.018, .026, .085}, std::pow(up, .7f)) + V{.30, .36, .62} * (.55f * std::exp(-sun * sun * 420) + .16f * std::exp(-sun * 11));
-    float gas = night ? .42f : 1;
+    if (bright) c = mix(V{2.7, 1.95, 1.05}, V{.95, 1.55, 2.5}, std::pow(up, .75f)) + V{.9, .6, .2} * std::exp(-sun * 9);
+    float gas = night ? .42f : bright ? .12f : 1;
     // A nebula: golden and blue gas, with dark lanes
     float a = many(x + .02f * many(x, y / 60, 3, 9, 3, 0), y / 34, 1.5, 11, 6, 0), b = many(x, y / 26, 7.5, 17, 6, 0), lanes = many(x, y / 20, 4.5, 23, 6, 2);
     c = c + V{1.0, .52, .16} * (1.5f * gas * std::pow(step(.42, .80, a), 1.4f)) + V{.16, .42, 1.0} * (1.5f * (night ? gas : .30f) * std::pow(step(.46, .82, b), 1.4f));
-    c = c * (1 - .45f * step(.25, .7, lanes) * up);
+    c = c * (1 - (bright ? .06f : .45f) * step(.25, .7, lanes) * up);
     // High, thin clouds, drawn out by the wind
     float wisps = many(x, y / 5, 2.5, 14, 6, 0);
     c = c + (night ? V{.16, .17, .26} : PALE) * (.55f * step(.50, .82, wisps) * step(2, 16, y));
@@ -96,7 +99,7 @@ V sky(float x, float y) {
             if (!p.ring || (ry > 0) != front) return;
             float d = std::sqrt(rx * rx + ry * ry * 14) / p.r;
             float a = step(1.32, 1.38, d) * (1 - step(2.1, 2.2, d)) * (.45f + .55f * noise(d * 26, .5, .5, 4096)) * (1 - .8f * (step(1.70, 1.72, d) - step(1.76, 1.78, d)));
-            c = mix(c, PALE * 1.25f, a * .85f);
+            c = mix(c, bright ? V{.60, .27, .05} : PALE * 1.25f, a * .85f);
         };
         disc(false);
         float edge = std::sqrt(r2);
@@ -107,7 +110,7 @@ V sky(float x, float y) {
             float craters = many(.4f + n.x * .02f, n.y * 3, n.z * 3 + p.x * 40, 60, 5, 2);
             float lit = clamp(dot(n, light) * 1.15f + .04f);
             V ground = p.colour * (.35f + 1.1f * bands) * (.8f + .4f * craters);
-            V ball = ground * (lit * (who < 5 ? night ? 1.1f : 1.9f : 3.4f)) + p.colour * (std::pow(1 - n.z, 3.f) * (.25f + lit) * 1.1f) + V{.03, .03, .06};
+            V ball = ground * (lit * (who < 5 ? night ? 1.1f : bright ? 2.4f : 1.9f : 3.4f)) + p.colour * (std::pow(1 - n.z, 3.f) * (.25f + lit) * 1.1f) + V{.03, .03, .06};
             c = mix(c, ball, 1 - step(1 - 1.2f / p.r, 1 + .4f / p.r, edge));
         }
         disc(true);
@@ -136,7 +139,7 @@ float cloud(const Clouds &c, float x, float y, float z, int octaves) {
 int main(int argc, char **argv) {
     const int S = argc > 1 ? std::atoi(argv[1]) : 1;
     const int w = W * S, h = H * S;
-    night = argc > 2 && argv[2][0] == 'n';
+    night = argc > 2 && argv[2][0] == 'n'; bright = argc > 2 && argv[2][0] == 'b';
     vector<V> out(w * h);
     vector<float> open(w * h);
     const Clouds LAYERS[] = {{40, 15, 144, 3.5, {1.0, .68, .36}, .34}, {47, 19, 104, 14.5, {1.0, .70, .37}, .16}, {60, 26, 72, 27.5, {1.0, .72, .39}, .05}, {86, 34, 48, 41.5, {1.0, .74, .41}, 0}};
@@ -148,6 +151,7 @@ int main(int argc, char **argv) {
             V c = sky(x, y);
             V haze = mix({.95, .58, .28}, {1.25, .85, .45}, std::exp(-sun * 8));
             if (night) haze = mix({.055, .065, .13}, {.20, .22, .34}, std::exp(-sun * 9));
+            if (bright) haze = {2.2, 1.95, 1.5};
             // The mountains: the first ground that this line of sight meets, from near to far
             float seen = 1;
             for (int n = 0; n < 150; n++) {
@@ -162,7 +166,7 @@ int main(int argc, char **argv) {
                 V ground = mix(V{.035, .13, .045} * (.40f + 1.2f * rough), V{.20, .33, .085} * (.7f + .6f * rough), meadow);
                 ground = mix(mix(ground, V{.26, .20, .15} * (.6f + .8f * rough), rock * .75f), {.95, .93, .95}, snow);
                 V m = ground * ((night ? V{1.25, 1.75, 2.1} : V{3.4, 2.5, 1.25}) * std::pow(lit, 1.1f) + (night ? V{.12, .22, .42} : V{.26, .38, .52}) * (.45f + .55f * nrm.y));
-                c = mix(m, haze * .8f, .02f + .42f * z * z + .16f * step(24, 46, y));
+                c = mix(m * (bright ? 1.2f : 1), haze * .8f, (.02f + .42f * z * z + .16f * step(24, 46, y)) * (bright ? .7f : 1));
                 seen = 0;
                 break;
             }
@@ -185,7 +189,8 @@ int main(int argc, char **argv) {
                     float up = clamp((l.base - y) / l.high);
                     V lightc = V{2.15, 1.42, .74} * (direct * powder * (1 + .8f * std::exp(-sun * 10))) + mix(V{.30, .13, .05}, V{.26, .22, .30}, up) * .62f;
                     if (night) lightc = V{.98, .66, .34} * (direct * powder * (1 + 1.2f * std::exp(-sun * 10))) + V{.055, .050, .10};
-                    glow = glow + l.tint * lightc * (absorb * through);
+                    if (bright) lightc = V{3.1, 2.75, 2.2} * (direct * powder) + mix(V{1.25, .74, .34}, V{1.15, 1.05, 1.05}, up);
+                    glow = glow + (bright ? V{1, .90, .76} : l.tint) * lightc * (absorb * through);
                     through *= 1 - absorb;
                 }
                 c = c * through + mix(glow, haze * (1 - through), l.haze);
@@ -248,6 +253,11 @@ int main(int argc, char **argv) {
         for (int i = 0; i < w; i++) {
             float x = (i + .5f) / w, y = (j + .5f) / S, run = .55f + .75f * many(x, .5, 90.5, 16, 4, 0);
             V c = out[j * w + i] + shine[j * w + i] * (night ? 1.05f : .95f) + V{1.7, 1.05, .42} * (run * (1.1f * std::exp(-y * y * 1.1f) + .16f * std::exp(-y / 2.4f)));
+            if (bright) {                               // on a pale sky, light has to colour what's behind it: it can't add much
+                V s = shine[j * w + i]; float most = std::max(s.x, std::max(s.y, s.z));
+                c = out[j * w + i]; c = {c.x * std::exp(-1.5f * (most - s.x)), c.y * std::exp(-1.1f * (most - s.y)), c.z * std::exp(-1.5f * (most - s.z))};
+                c = c + s * .25f + V{3, 3, 3} * std::exp(-y * y * 1.1f);
+            }
             c = c * (night ? .62f : .46f); c = c * (1 - .10f * step(30, 48, y));
             auto film = [](float v) { v = (v * (2.51f * v + .03f)) / (v * (2.43f * v + .59f) + .14f); return std::pow(clamp(v), 1 / 2.2f); };
             V f{film(c.x), film(c.y), film(c.z)}; float grey = f.x * .3f + f.y * .59f + f.z * .11f;
