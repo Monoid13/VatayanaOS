@@ -4,66 +4,138 @@ Comment installer Vatayana, l'utiliser tous les jours et résoudre les problème
 
 ## L'installer
 
-1. Mettez le fichier de Vatayana (.iso) sur une clé USB de 8 Go ou plus avec [balenaEtcher](https://etcher.balena.io/), sur n'importe quel ordinateur. Cela efface la clé.
-2. Branchez la clé sur l'ordinateur que vous voulez utiliser, et redémarrez-le. Si l'ancien système démarre, redémarrez et appuyez sur la touche du menu de démarrage de l'ordinateur. C'est en général F12, F9, F8 ou Échap, et elle s'affiche souvent un instant à l'écran. Choisissez ensuite la clé USB.
-3. Choisissez **Try or Install Vatayana**. Vous obtenez un bureau qui fonctionne, sans rien changer sur l'ordinateur : vérifiez que le Wi-Fi, le son et le pavé tactile marchent.
-4. **Copiez d'abord sur un autre disque tout ce que vous voulez garder.** Ouvrez ensuite **Installer Vatayana** depuis l'appli Bienvenue.
-5. Répondez aux questions. **Effacer le disque** remplace tout ce qui est sur ce disque. Pour garder Windows, lisez d'abord **Windows et Vatayana ensemble**, plus bas. Sur un portable, cochez **Chiffrer cet ordinateur** : voir **Chiffrement**, plus bas.
-6. Quand c'est terminé, redémarrez, et retirez la clé quand on vous le demande.
+Il vous faut le fichier de Vatayana (.iso) et une clé USB de 8 Go.
+
+**Vous gardez Windows ?** Allez d'abord à **Windows et Vatayana ensemble**.
+
+### 1. Préparer la clé USB
+
+**Cela efface la clé.** Il vous faut aussi votre mot de passe Windows, pas seulement le code PIN.
+
+1. Branchez-la sur n'importe quel ordinateur.
+2. Ouvrez [balenaEtcher](https://etcher.balena.io/).
+3. Choisissez le fichier de Vatayana, puis la clé. Lancez.
+
+### 2. Démarrer avec la clé
+
+1. Branchez-la sur l'ordinateur à utiliser, et redémarrez.
+2. Appuyez sur la touche du menu de démarrage : F12, F9, F8 ou Échap.
+3. Choisissez la clé USB.
+4. Choisissez **Try or Install Vatayana**.
+5. Essayez le Wi-Fi et le son. Rien n'est encore modifié.
+
+### 3. Installer
+
+**« Effacer le disque » supprime tout, Windows aussi. Copiez d'abord vos fichiers sur un autre disque.**
+
+1. Dans **Bienvenue**, appuyez sur **Installer**.
+2. Répondez aux questions.
+3. Sur la page **Partitions**, choisissez **Effacer le disque**.
+4. Sur un portable, cochez **Chiffrer cet ordinateur**.
+5. À la fin, redémarrez et retirez la clé.
+
+Ordinateur chiffré ? Créez maintenant une **clé de récupération** : voir **Chiffrement**, plus bas.
+
+### Si la clé ne marche pas
+
+| Problème | Faites ceci |
+|---|---|
+| L'ancien système démarre | Redémarrez, et appuyez plus tôt sur la touche. L'écran indique parfois laquelle. |
+| L'écran est noir ou brouillé | Redémarrez, et choisissez **Vatayana (safe graphics)**. |
 
 ### L'installer sur un disque externe
 
-Vous pouvez mettre tout Vatayana sur un SSD externe, et démarrer différents ordinateurs avec.
+Prenez un SSD de 32 Go ou plus, pas une clé USB.
 
-1. Prenez un SSD, pas une clé USB : une clé est lente et s'use. Il lui faut au moins 32 Go.
-2. Le plus sûr est de débrancher d'abord le disque de l'ordinateur, si vous le pouvez. Sinon, faites bien attention aux deux étapes suivantes.
-3. Dans le programme d'installation, choisissez le disque externe en haut de la page **Partitions**. **Effacer le disque** l'efface en entier.
-4. Si **Emplacement du chargeur de démarrage** s'affiche, vérifiez que c'est aussi le disque externe.
-5. Pour démarrer avec lui, branchez-le et choisissez-le dans le menu de démarrage de l'ordinateur, comme vous l'avez fait avec la clé USB. L'installation ne change pas ce que l'ordinateur démarre de lui-même.
+**Débranchez d'abord le disque de l'ordinateur, si vous le pouvez. Sinon, choisissez avec soin.**
+
+1. En haut de la page **Partitions**, choisissez le disque externe.
+2. Choisissez **Effacer le disque**. Cela efface tout ce disque.
+3. Vous voyez **Emplacement du chargeur de démarrage** ? Choisissez-y aussi le disque externe.
+4. Pour l'utiliser, branchez-le et choisissez-le dans le menu de démarrage.
 
 ## Windows et Vatayana ensemble
 
-Vous pouvez avoir les deux sur un même ordinateur, et choisir à chaque démarrage.
+Vous pouvez garder les deux. Faites ces quatre parties dans l'ordre.
 
-**D'abord, dans Windows :**
+### 1. Dans Windows : vérifier le chiffrement
 
-1. Copiez vos fichiers importants sur un autre disque. Changer la taille des partitions se passe bien en général, mais pas toujours. Vérifiez aussi que vous connaissez votre mot de passe Windows, pas seulement le code PIN.
-2. Vérifiez si le disque est chiffré : cherchez **Chiffrement de l'appareil** ou **BitLocker** dans les Paramètres de Windows. S'il est activé, enregistrez la clé de récupération (sur account.microsoft.com/devices/recoverykey) quelque part en dehors de cet ordinateur. Désactivez-le ensuite, et attendez la fin. Avec la plupart des versions de Windows, vous pourrez le réactiver après. Vous pouvez aussi le laisser activé : voir plus bas.
-3. Désactivez le démarrage rapide : **Panneau de configuration → Options d'alimentation → Choisir l'action des boutons d'alimentation → Modifier des paramètres actuellement non disponibles**. Décochez **Activer le démarrage rapide**. S'il est activé, Windows ne s'arrête qu'à moitié, et on ne peut pas modifier ses fichiers sans risque depuis Vatayana.
-4. Faites de la place : cliquez avec le bouton droit sur Démarrer, ouvrez **Gestion des disques**, cliquez avec le bouton droit sur **C:** et choisissez **Réduire le volume**. Libérez au moins 40 Go (40000 Mo), ou 100 Go si vous voulez utiliser Vatayana tous les jours. Laissez vide le nouvel espace.
-5. Choisissez **Arrêter**. Ne laissez pas Windows en veille ou en veille prolongée.
+**Copiez d'abord vos fichiers importants sur un autre disque.**
 
-**Installez ensuite Vatayana :**
+1. Dans les Paramètres de Windows, cherchez **Chiffrement de l'appareil** ou **BitLocker**.
+2. Désactivé ? Passez à la partie 2.
+3. Activé ? Trouvez votre clé de récupération : account.microsoft.com/devices/recoverykey.
+4. Enregistrez-la en dehors de cet ordinateur.
+5. Désactivez le chiffrement, et attendez la fin.
 
-1. Démarrez avec la clé USB, et ouvrez **Installer Vatayana**. S'il faut d'abord régler quelque chose dans Windows, il vous le dit avant de changer quoi que ce soit.
-2. Sur la page **Partitions**, choisissez **Remplacer une partition**, et cliquez sur l'espace vide dans la barre **Actuel**. Ne choisissez pas **Effacer le disque** : cela supprime Windows.
-3. Lisez la page **Résumé** avant de continuer. Elle doit seulement créer de nouvelles partitions, et n'en supprimer aucune. Les petites partitions de Windows, comme celle de récupération, restent telles quelles.
+Vous pourrez en général le réactiver plus tard. Pour le laisser activé, voir **Si Windows reste chiffré**.
 
-**Utiliser les deux :**
+### 2. Dans Windows : désactiver le démarrage rapide
 
-- À chaque démarrage, un menu demande lequel vous voulez. Après 10 secondes, il démarre Vatayana.
-- Dans Vatayana, cherchez **Redémarrer sous Windows** dans le menu Démarrer. Certains ordinateurs anciens ne l'ont pas : redémarrez, et choisissez Windows dans le menu. Dans Windows, redémarrez simplement.
-- Vos fichiers Windows sont dans **Fichiers**, sous **Périphériques**. Si vous pouvez les ouvrir mais pas les modifier, Windows n'est pas complètement arrêté : désactivez le démarrage rapide, comme ci-dessus. Windows ne peut pas ouvrir les fichiers de Vatayana sans logiciel supplémentaire.
-- Les deux affichent la bonne heure. Si l'un se trompe après le changement d'heure du printemps ou de l'automne, laissez-le en ligne une minute. Si vous aviez réglé Windows lui-même sur l'heure universelle (UTC), ouvrez **Terminal** dans Vatayana et lancez `sudo timedatectl set-local-rtc 0`.
-- Si Windows demande une clé de récupération BitLocker, utilisez celle que vous avez enregistrée.
-- Si Windows dit que votre code PIN n'est pas disponible, connectez-vous avec le mot de passe. Configurez ensuite le code PIN à nouveau : **Paramètres → Comptes → Options de connexion**. Cela peut arriver après l'installation, et quand Secure Boot est activé ou désactivé. N'effacez jamais le TPM pour cela : d'autres clés seraient perdues aussi.
-- S'il y a deux Windows sur un disque, choisissez Windows dans le menu. Windows demande ensuite lequel des deux.
+1. Ouvrez **Panneau de configuration → Options d'alimentation**.
+2. Cliquez sur **Choisir l'action des boutons d'alimentation**.
+3. Cliquez sur **Modifier des paramètres actuellement non disponibles**.
+4. Décochez **Activer le démarrage rapide**, et enregistrez.
 
-**Si le disque de Windows reste chiffré :**
+### 3. Dans Windows : faire de la place
 
-- Faites de la place avec **Gestion des disques** de Windows, comme ci-dessus. Vatayana ne peut pas changer la taille d'un disque chiffré. Dans le programme d'installation, ne choisissez jamais la partie appelée **BitLocker** : cela supprime Windows.
-- Démarrez Windows depuis le menu de Vatayana, avec **Redémarrer sous Windows**, ou depuis le menu de démarrage de l'ordinateur. S'il demande la clé de récupération chaque fois que vous passez par le menu de Vatayana, utilisez une des autres façons.
+1. Clic droit sur Démarrer, puis ouvrez **Gestion des disques**.
+2. Clic droit sur **C:**, puis choisissez **Réduire le volume**.
+3. Tapez 100000, pour 100 Go. Le minimum est 40000.
+4. Réduisez. Laissez vide le nouvel espace.
+5. Choisissez **Arrêter**, pas la veille ni la veille prolongée.
 
-**Si l'ordinateur démarre Windows sans rien demander,** souvent après une grande mise à jour de Windows :
+### 4. Installer Vatayana
 
-1. Ouvrez le menu de démarrage de l'ordinateur (F12, F9, F8 ou Échap) et choisissez **ubuntu** : c'est Vatayana. S'il n'y est pas, choisissez la ligne avec le nom du disque.
-2. Pour que cela dure, ouvrez **Bienvenue** dans Vatayana, choisissez **Applis**, et appuyez sur **Rétablir**. Ou placez **ubuntu** en premier dans les réglages du micrologiciel de l'ordinateur.
-3. Sur un Acer, appuyez sur F2 pendant le démarrage. Sous **Main**, activez **F12 Boot Menu**. Certains Acer ne gardent **ubuntu** qu'après que vous avez défini un mot de passe superviseur, puis choisi `EFI/ubuntu/shimx64.efi` sous **Security → Select an UEFI file as trusted**.
+**Ne choisissez jamais « Effacer le disque » ici : cela supprime Windows.**
 
-**Si le programme d'installation ne montre pas le disque de l'ordinateur :**
+1. Démarrez avec la clé USB, comme ci-dessus.
+2. Dans **Bienvenue**, appuyez sur **Installer**. S'il y a un avertissement, lisez-le d'abord.
+3. Sur la page **Partitions**, choisissez **Remplacer une partition**.
+4. Dans la barre **Actuel**, cliquez sur l'espace vide.
+5. Lisez le **Résumé**. Il ne doit supprimer aucune partition.
+6. À la fin, redémarrez et retirez la clé.
 
-- L'ordinateur le cache peut-être avec Intel RST, aussi appelé RAID ou Optane. Ne passez pas simplement à AHCI : souvent, Windows ne démarre plus ensuite. Enregistrez la clé de récupération, et lisez d'abord [ce qu'Ubuntu dit de RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) (en anglais).
-- Si les réglages du micrologiciel indiquent **VMD**, laissez-le activé. Vatayana peut utiliser les disques qui sont derrière.
+### Utiliser les deux
+
+- **À chaque démarrage,** choisissez dans le menu. Après 10 secondes, il démarre Vatayana.
+- **Vers Windows :** cherchez **Redémarrer sous Windows** dans le menu Démarrer.
+- **Vers Vatayana :** dans Windows, redémarrez simplement.
+- **Vos fichiers Windows** sont dans **Fichiers**, sous **Périphériques**. Windows ne peut pas ouvrir ceux de Vatayana.
+
+### Si Windows reste chiffré
+
+**Dans le programme d'installation, ne choisissez jamais la partie appelée « BitLocker » : cela supprime Windows.**
+
+- Enregistrez d'abord la clé de récupération en dehors de cet ordinateur.
+- Faites de la place dans Windows, comme ci-dessus.
+- Démarrez Windows depuis le menu de Vatayana, avec **Redémarrer sous Windows**, ou depuis le menu de démarrage de l'ordinateur.
+- Il demande la clé de récupération à chaque fois depuis le menu de Vatayana ? Utilisez une des autres façons.
+
+### Si Windows démarre sans rien demander
+
+Une grande mise à jour de Windows peut en être la cause.
+
+1. Ouvrez le menu de démarrage : F12, F9, F8 ou Échap.
+2. Choisissez **ubuntu** : c'est Vatayana. Absent ? Choisissez le nom du disque.
+3. Dans Vatayana, ouvrez **Bienvenue** et choisissez **Applis**.
+4. Appuyez sur **Rétablir**.
+
+### Si quelque chose ne va pas
+
+| Problème | Faites ceci |
+|---|---|
+| Les fichiers Windows s'ouvrent, mais ne se modifient pas | Désactivez le démarrage rapide, comme ci-dessus. |
+| Windows demande une clé de récupération BitLocker | Tapez celle que vous avez enregistrée. |
+| Windows dit que votre code PIN n'est pas disponible | Connectez-vous avec le mot de passe. Configurez ensuite le code PIN à nouveau : **Paramètres → Comptes → Options de connexion**. N'effacez jamais le TPM pour cela : d'autres clés seraient perdues aussi. |
+| L'heure est fausse au printemps ou en automne | Mettez-vous en ligne une minute. |
+| L'heure est fausse, et Windows est à l'heure universelle (UTC) | Dans Vatayana, ouvrez **Terminal** et lancez `sudo timedatectl set-local-rtc 0`. |
+| Il n'y a pas de **Redémarrer sous Windows** | Redémarrez, et choisissez Windows dans le menu. |
+| **Rétablir** ne suffit pas | Placez **ubuntu** en premier dans les réglages du micrologiciel de l'ordinateur. |
+| Un Acer n'a pas de menu de démarrage | Appuyez sur F2 pendant le démarrage. Sous **Main**, activez **F12 Boot Menu**. |
+| Un Acer oublie **ubuntu** | Appuyez sur F2 et définissez un mot de passe superviseur. Choisissez ensuite `EFI/ubuntu/shimx64.efi` sous **Security → Select an UEFI file as trusted**. |
+| Le programme d'installation ne montre pas le disque | Intel RST (RAID, Optane) le cache peut-être. Ne passez pas simplement à AHCI : Windows pourrait ne plus démarrer. Enregistrez la clé de récupération, et lisez [ce qu'Ubuntu dit de RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) (en anglais). |
+| Les réglages du micrologiciel indiquent **VMD** | Laissez-le activé. Vatayana peut utiliser ces disques. |
 
 ## Où est-ce ?
 
@@ -274,13 +346,15 @@ Cette version de Vatayana reçoit des correctifs de sécurité jusqu'en **avril 
 
 ### Chiffrement
 
-Un ordinateur chiffré demande un **mot de passe du disque** à chaque démarrage. Sans lui, personne ne peut lire ce qui est sur le disque, même dans un autre ordinateur. Il ne protège pas l'ordinateur pendant qu'il est allumé.
+Un ordinateur chiffré demande un **mot de passe du disque** à chaque démarrage. Sans lui, personne ne peut lire le disque. Il ne protège pas l'ordinateur pendant qu'il est allumé.
 
-- **Il s'active pendant l'installation :** cochez **Chiffrer cet ordinateur**. Vatayana ne peut pas chiffrer un ordinateur déjà utilisé. Pour le faire plus tard, sauvegardez vos fichiers, réinstallez avec la case cochée, et récupérez vos fichiers.
-- **Personne ne peut vous aider si le mot de passe du disque est perdu.** Après l'installation, ouvrez donc **Chiffrement** depuis le menu Démarrer, et créez une **clé de récupération** : 48 chiffres qui ouvrent aussi le disque. Notez-les, imprimez-les ou enregistrez-les sur une clé USB, et ne les gardez pas avec l'ordinateur. Une nouvelle clé de récupération remplace l'ancienne.
+- **Pour l'activer,** cochez **Chiffrer cet ordinateur** pendant l'installation.
+- **Déjà installé sans chiffrement ?** Sauvegardez vos fichiers, réinstallez avec la case cochée, et récupérez vos fichiers.
+- **Personne ne peut vous aider si vous perdez le mot de passe du disque.** Juste après l'installation, ouvrez donc **Chiffrement** et créez une **clé de récupération** : 48 chiffres qui ouvrent aussi le disque.
+- **Ne gardez pas la clé de récupération avec l'ordinateur.** Notez-la, imprimez-la ou enregistrez-la sur une clé USB. Une nouvelle remplace l'ancienne.
 - **Pour changer le mot de passe du disque,** ouvrez aussi **Chiffrement**. Ce n'est pas le mot de passe avec lequel vous vous connectez.
-- À la question du démarrage, le clavier a la disposition choisie pendant l'installation. N'utilisez que des lettres sans accent, des chiffres et des signes.
-- **Si vous divisez le disque à la main,** créez une partition séparée de 4 Go pour `/boot`, en ext4 et non chiffrée, et seulement ensuite une partition chiffrée pour `/`. Les autres façons d'installer le font d'elles-mêmes. Les fichiers de démarrage de `/boot` peuvent être lus, mais rien de ce qui est à vous ne s'y trouve.
+- **Au démarrage,** le clavier est celui choisi pendant l'installation. N'utilisez que des lettres sans accent, des chiffres et des signes.
+- **Si vous divisez le disque à la main,** créez d'abord une partition de 4 Go pour `/boot` : ext4, non chiffrée. Puis une partition chiffrée pour `/`. Les autres façons le font d'elles-mêmes.
 - **Pour ne chiffrer que quelques fichiers,** ouvrez **Chiffrement** et créez un **dossier verrouillé**. Il s'ouvre avec son propre mot de passe.
 
 ## Quand quelque chose ne va pas

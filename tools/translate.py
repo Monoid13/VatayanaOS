@@ -25,21 +25,21 @@ RETURNS = {"checks", "wrong", "diagnose", "connections", "in_words"}
 
 # The installer's own words that we say more plainly. Each is (where it's used, its own text, ours).
 CHOICE = " What would you like to do?<br/>You will be able to review and confirm your choices before any change is made to the storage device."
-ENCRYPT = ("To protect your files if this computer is lost or stolen, tick “Encrypt this computer” below. You then type a disk "
-           "password at every start. Without it, nobody can get your files back.")
+ENCRYPT = ("To protect your files from thieves, tick “Encrypt this computer”. You then type a disk password at every start. If "
+           "you lose it, nobody can get your files back.")
 INSTALLER = (
     ("EncryptWidget", "En&crypt system", ("Encrypt this computer",)),
     ("EncryptWidget", "Passphrase", ("Disk password",)),
     ("EncryptWidget", "Confirm passphrase", ("Disk password again",)),
     ("EncryptWidget", "Please enter the same passphrase in both boxes.", ("Type the same disk password in both boxes.",)),
     ("ChoicePage", "This storage device does not seem to have an operating system on it." + CHOICE,
-     ("This drive looks empty.", "What would you like to do? Nothing is changed until you confirm it.", ENCRYPT)),
+     ("This drive looks empty.", "Choose below. Nothing is changed until you confirm it.", ENCRYPT)),
     ("ChoicePage", "This storage device has %1 on it." + CHOICE,
-     ("%1 is on this drive.", "What would you like to do? Nothing is changed until you confirm it.", ENCRYPT)),
+     ("%1 is on this drive.", "Choose below. Nothing is changed until you confirm it.", ENCRYPT)),
     ("ChoicePage", "This storage device already has an operating system on it." + CHOICE,
-     ("This drive already has a system on it.", "What would you like to do? Nothing is changed until you confirm it.", ENCRYPT)),
+     ("This drive already has a system on it.", "Choose below. Nothing is changed until you confirm it.", ENCRYPT)),
     ("ChoicePage", "This storage device has multiple operating systems on it." + CHOICE,
-     ("This drive has several systems on it.", "What would you like to do? Nothing is changed until you confirm it.", ENCRYPT)),
+     ("This drive has several systems on it.", "Choose below. Nothing is changed until you confirm it.", ENCRYPT)),
     # Shown for an encrypted system without its own /boot, which GRUB can't open. build.sh sets the rule.
     ("PartitionViewStep", "Filesystem conflicts found", ("This wouldn't start",)),
     ("PartitionViewStep", "The chosen manual partitioning layout does not comply with the filesystem restrictions set by the distro. "

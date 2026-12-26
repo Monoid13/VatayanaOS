@@ -877,32 +877,32 @@ msgstr "重启"
 msgid "Almost there"
 msgstr "就快好了"
 
-msgid "Vatayana is being copied to your computer. This takes a few minutes."
-msgstr "正在将 Vatayana 复制到你的电脑，需要几分钟。"
+msgid "Vatayana is being copied. This takes a few minutes."
+msgstr "正在复制 Vatayana，需要几分钟。"
 
 msgid "Your desktop, your way"
 msgstr "你的桌面，由你做主"
 
-msgid "Choose from three layouts, light or dark, and your own colour in the Welcome app."
-msgstr "在“欢迎”应用中，可以选择三种布局、浅色或深色，以及自己喜欢的颜色。"
+msgid "Choose a layout, light or dark, and a colour in Welcome."
+msgstr "在“欢迎”中选择布局、浅色或深色，以及颜色。"
 
 msgid "Your documents just open"
 msgstr "文档直接打开"
 
-msgid "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away, in Welcome."
-msgstr "LibreOffice 可以打开和保存 Word、Excel 和 PowerPoint 文件。在“欢迎”中点一下就能启用 Microsoft 365。"
+msgid "LibreOffice opens and saves Word, Excel and PowerPoint files."
+msgstr "LibreOffice 可以打开和保存 Word、Excel 和 PowerPoint 文件。"
 
 msgid "Safe from the start"
 msgstr "从一开始就安全"
 
-msgid "The firewall is on, and security updates install by themselves."
-msgstr "防火墙已开启，安全更新会自动安装。"
+msgid "The firewall is on. Security updates install by themselves."
+msgstr "防火墙已开启。安全更新会自动安装。"
 
 msgid "Familiar keys"
 msgstr "熟悉的按键"
 
-msgid "Windows+E opens your files, Windows+L locks the screen, and Windows+Shift+S takes a screenshot."
-msgstr "Windows+E 打开文件，Windows+L 锁定屏幕，Windows+Shift+S 截图。"
+msgid "Windows+E opens your files. Windows+L locks the screen."
+msgstr "Windows+E 打开文件。Windows+L 锁定屏幕。"
 
 msgid "That PIN is too easy to guess."
 msgstr "这个 PIN 码太容易猜到。"
@@ -1183,50 +1183,50 @@ msgstr "如果 Windows 已加密（BitLocker），请始终从这里启动它。
 msgid "A disk is hidden"
 msgstr "有一个磁盘被隐藏了"
 
-msgid "This computer hides a disk with Intel RST (also called RAID or Optane), so Vatayana can't use it. Don't just change that in the computer's settings: Windows may not start any more. The manual explains it."
-msgstr "这台电脑用 Intel RST（也叫 RAID 或 Optane）隐藏了一个磁盘，所以 Vatayana 无法使用它。请不要直接在电脑设置里更改：Windows 可能会无法启动。手册里有说明。"
+msgid "Intel RST (RAID, Optane) hides it, so Vatayana can't use it. Don't just switch that off: Windows may not start then. The manual says what to do."
+msgstr "Intel RST（RAID、Optane）把它隐藏了，Vatayana 无法使用。不要直接关闭它：Windows 可能会无法启动。手册里说明了该怎么做。"
 
 msgid "No disk was found"
 msgstr "没有找到磁盘"
 
-msgid "Vatayana can't see a disk of 25 GB or more to install on. The computer's settings may hide it with Intel RST, RAID or VMD. The manual explains what to do."
-msgstr "Vatayana 看不到 25 GB 以上可用于安装的磁盘。电脑设置可能用 Intel RST、RAID 或 VMD 把它隐藏了。手册里说明了该怎么做。"
+msgid "Vatayana needs a disk of 25 GB or more. Intel RST, RAID or VMD may hide it. The manual says what to do."
+msgstr "Vatayana 需要 25 GB 以上的磁盘。它可能被 Intel RST、RAID 或 VMD 隐藏了。手册里说明了该怎么做。"
 
 msgid "Two disks work as one"
 msgstr "两个磁盘合并成了一个"
 
-msgid "They're an Intel RAID, which Vatayana doesn't know. Don't install on either of them: that would ruin both."
-msgstr "它们组成了 Vatayana 不认识的 Intel RAID。不要安装到其中任何一个上，否则两个都会损坏。"
+msgid "They're an Intel RAID, which Vatayana can't use. Don't install on either one: that would ruin both."
+msgstr "它们组成了 Intel RAID，Vatayana 无法使用。不要安装到其中任何一个上，否则两个都会损坏。"
 
 msgid "Windows' drive is encrypted"
 msgstr "Windows 的驱动器已加密"
 
-msgid "Vatayana can't make room on it. In Windows, save the recovery key outside this computer, and turn off Device encryption or BitLocker. Or leave it on, and make room with Windows' own Disk Management. In the installer, use only empty space: replacing the part called BitLocker deletes Windows."
-msgstr "Vatayana 无法在上面腾出空间。请在 Windows 中把恢复密钥保存到这台电脑以外的地方，然后关闭设备加密或 BitLocker。也可以保持加密，用 Windows 自带的“磁盘管理”腾出空间。在安装程序里只使用空白空间：替换名为 BitLocker 的部分会删除 Windows。"
+msgid "First save the recovery key outside this computer. Then turn off Device encryption or BitLocker in Windows. Or leave it on, and make room with Windows' Disk Management. In the installer, use only empty space. Never replace the part called BitLocker: that deletes Windows."
+msgstr "先把恢复密钥保存到这台电脑以外的地方。然后在 Windows 中关闭设备加密或 BitLocker。也可以保持加密，用 Windows 的“磁盘管理”腾出空间。在安装程序里只使用空闲空间。绝不要替换名为 BitLocker 的部分：那会删除 Windows。"
 
 msgid "Windows isn't fully shut down"
 msgstr "Windows 没有完全关机"
 
-msgid "Changing its drive now would damage it. Start Windows, turn off Fast Startup, and choose Shut down. The manual shows where."
-msgstr "现在更改它的驱动器会损坏 Windows。请启动 Windows，关闭“快速启动”，然后选择“关机”。手册里说明了在哪里设置。"
+msgid "Installing now could damage it. Start Windows, turn off Fast Startup, and choose Shut down. The manual shows where."
+msgstr "现在安装可能会损坏它。请启动 Windows，关闭“快速启动”，然后选择“关机”。手册里说明了在哪里设置。"
 
 msgid "Windows wants to check its drive"
 msgstr "Windows 需要检查它的驱动器"
 
-msgid "Start Windows and let it finish. Then shut it down and come back."
-msgstr "请启动 Windows，让它检查完。然后关机，再回到这里。"
+msgid "Start Windows and let it finish. Then shut it down, and start from the stick again."
+msgstr "请启动 Windows，让它检查完。然后关机，再从 U 盘启动。"
 
 msgid "The start-up partition is almost full"
 msgstr "启动分区快满了"
 
-msgid "Vatayana's start-up files need 10 MB on it. Without that, installing beside Windows stops before it's finished."
-msgstr "Vatayana 的启动文件需要在上面占用 10 MB。空间不够的话，与 Windows 并存的安装会中途停止。"
+msgid "Vatayana needs 10 MB there. Without it, installing beside Windows stops halfway."
+msgstr "Vatayana 需要在上面占用 10 MB。空间不够的话，与 Windows 并存的安装会中途停止。"
 
 msgid "No place for another partition"
 msgstr "无法再添加分区"
 
-msgid "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. To keep Windows, put Vatayana on another disk."
-msgstr "这种较旧的磁盘（MBR）最多只能有四个分区，而且都已用完。上面的空白空间也用不了。要保留 Windows，请把 Vatayana 装到另一个磁盘上。"
+msgid "This older disk (MBR) can only hold four, and all are used. Empty space doesn't help. To keep Windows, put Vatayana on another disk."
+msgstr "这个较旧的磁盘（MBR）最多只能有四个分区，而且都已用完。空闲空间也用不了。要保留 Windows，请把 Vatayana 装到另一个磁盘上。"
 
 msgid "Encryption needs one more partition"
 msgstr "加密还需要多一个分区"
@@ -1237,14 +1237,14 @@ msgstr "这种较旧的磁盘（MBR）最多只能有四个分区，已用了三
 msgid "The USB stick was started the older way"
 msgstr "U 盘是用旧方式启动的"
 
-msgid "Windows here uses UEFI. Restart, open the boot menu, and choose the line for the stick that says UEFI. Otherwise you can't choose between the two."
-msgstr "这里的 Windows 使用 UEFI。请重新启动，打开启动设备菜单，选择 U 盘中带有 UEFI 字样的那一行。否则你无法在两个系统之间选择。"
+msgid "Restart, and open the boot menu. Choose the line for the stick that says UEFI, as Windows uses it too. Otherwise you can't choose between Windows and Vatayana."
+msgstr "请重启并打开启动菜单。选择 U 盘中带有 UEFI 字样的那一行，因为 Windows 也使用 UEFI。否则你无法在 Windows 和 Vatayana 之间选择。"
 
 msgid "The USB stick was started the newer way"
 msgstr "U 盘是用新方式启动的"
 
-msgid "Windows here uses the older BIOS way. Restart, open the boot menu, and choose the line for the stick that doesn't say UEFI. Otherwise you can't choose between the two."
-msgstr "这里的 Windows 使用较旧的 BIOS 方式。请重新启动，打开启动设备菜单，选择 U 盘中不带 UEFI 字样的那一行。否则你无法在两个系统之间选择。"
+msgid "Restart, and open the boot menu. Choose the line for the stick without UEFI, as Windows uses the older BIOS way. Otherwise you can't choose between Windows and Vatayana."
+msgstr "请重启并打开启动菜单。选择 U 盘中不带 UEFI 字样的那一行，因为 Windows 使用较旧的 BIOS 方式。否则你无法在 Windows 和 Vatayana 之间选择。"
 
 msgid "Before you install"
 msgstr "安装之前"
@@ -1252,8 +1252,8 @@ msgstr "安装之前"
 msgid "Go on"
 msgstr "继续"
 
-msgid "Nothing has been changed yet. Please read this first:"
-msgstr "还没有更改任何内容。请先阅读："
+msgid "Nothing is changed yet. Read this first:"
+msgstr "还没有任何改动。请先阅读："
 
 msgid "The steps are in the manual, under “Windows and Vatayana together”."
 msgstr "具体步骤在手册的“同时使用 Windows 和 Vatayana”一节。"
@@ -1942,11 +1942,11 @@ msgstr "请在两个框中输入相同的磁盘密码。"
 msgid "This drive looks empty."
 msgstr "这个驱动器看起来是空的。"
 
-msgid "What would you like to do? Nothing is changed until you confirm it."
-msgstr "你想做什么？在你确认之前不会做任何改动。"
+msgid "Choose below. Nothing is changed until you confirm it."
+msgstr "请在下面选择。在你确认之前不会做任何改动。"
 
-msgid "To protect your files if this computer is lost or stolen, tick “Encrypt this computer” below. You then type a disk password at every start. Without it, nobody can get your files back."
-msgstr "为了在电脑丢失或被盗时保护你的文件，请勾选下面的“加密这台电脑”。之后每次启动都要输入磁盘密码。没有它，谁也无法取回你的文件。"
+msgid "To protect your files from thieves, tick “Encrypt this computer”. You then type a disk password at every start. If you lose it, nobody can get your files back."
+msgstr "为了防止小偷看到你的文件，请勾选“加密这台电脑”。之后每次启动都要输入磁盘密码。如果忘记了它，谁也无法取回你的文件。"
 
 msgid "%1 is on this drive."
 msgstr "%1 在这个驱动器上。"
@@ -2104,14 +2104,14 @@ msgstr "无法连接到 Microsoft。请检查网络连接，然后重试。"
 msgid "A Windows drive can't be read"
 msgstr "无法读取一个 Windows 驱动器"
 
-msgid "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that it works, save your files elsewhere, and choose Shut down."
-msgstr "Vatayana 无法判断 Windows 是否已正常关机，也无法判断驱动器是否损坏。请启动 Windows，确认它能正常使用，把文件保存到别处，然后选择“关机”。"
+msgid "It may be broken, or Windows isn't fully shut down. Start Windows, and copy your files to another disk. Then choose Shut down."
+msgstr "它可能已损坏，或者 Windows 没有完全关机。请启动 Windows，把文件复制到另一个磁盘。然后选择“关机”。"
 
 msgid "The disks couldn't be checked"
 msgstr "无法检查磁盘"
 
-msgid "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it happens again, one of the disks may be broken."
-msgstr "现在安装可能会损坏磁盘上的内容。请拔下不需要的驱动器，重新启动电脑后再试。如果再次出现，可能有一个磁盘已损坏。"
+msgid "Installing now could damage your files. Unplug drives you don't need, restart and try again. If it happens again, a disk may be broken."
+msgstr "现在安装可能会损坏你的文件。请拔下不需要的驱动器，重启后再试。如果再次出现，可能有一个磁盘已损坏。"
 
 msgid "Notes from OneNote"
 msgstr "OneNote 笔记"

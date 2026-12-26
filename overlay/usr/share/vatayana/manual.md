@@ -4,66 +4,138 @@ How to install Vatayana, use it every day, and fix the common problems. In Vatay
 
 ## Installing it
 
-1. Put the Vatayana file (.iso) on a USB stick of 8 GB or more, using [balenaEtcher](https://etcher.balena.io/) on any computer. This erases the stick.
-2. Put the stick in the computer you want to use, and restart it. If it starts the old system instead, restart and press the key for the boot menu. It's usually F12, F9, F8 or Esc, and often shown for a moment on the screen. Then choose the USB stick.
-3. Choose **Try or Install Vatayana**. You get a working desktop without changing anything on the computer, so check that the Wi-Fi, sound and touchpad work.
-4. **Copy anything you want to keep to another disk first.** Then open **Install Vatayana** from the Welcome app.
-5. Answer the questions. **Erase disk** replaces everything on that disk. To keep Windows, read **Windows and Vatayana together** below first. Tick **Encrypt this computer** on a laptop: see **Encryption** below.
-6. When it's finished, restart, and take out the stick when it asks.
+You need the Vatayana file (.iso) and an 8 GB USB stick.
+
+**Keeping Windows?** Go to **Windows and Vatayana together** first.
+
+### 1. Make the USB stick
+
+**This erases the stick.** Know your Windows password too, not only the PIN.
+
+1. Plug it into any computer.
+2. Open [balenaEtcher](https://etcher.balena.io/).
+3. Choose the Vatayana file, then the stick. Start.
+
+### 2. Start from the stick
+
+1. Put it in the computer you want to use, and restart.
+2. Tap the boot menu key: F12, F9, F8 or Esc.
+3. Choose the USB stick.
+4. Choose **Try or Install Vatayana**.
+5. Try the Wi-Fi and sound. Nothing is changed yet.
+
+### 3. Install it
+
+**“Erase disk” deletes everything, Windows too. First copy your files to another disk.**
+
+1. In **Welcome**, press **Install**.
+2. Answer the questions.
+3. On the **Partitions** page, choose **Erase disk**.
+4. On a laptop, tick **Encrypt this computer**.
+5. At the end, restart, and take out the stick.
+
+Encrypted? Now make a **recovery key**: see **Encryption** below.
+
+### If the stick doesn't work
+
+| Problem | Do this |
+|---|---|
+| The old system starts | Restart, and tap the key sooner. The screen may show which one. |
+| The screen is black or garbled | Start again, and choose **Vatayana (safe graphics)**. |
 
 ### Installing it on an external drive
 
-You can put all of Vatayana on an external SSD, and start different computers from it.
+Use an SSD of 32 GB or more, not a USB stick.
 
-1. Use an SSD, not a USB stick: a stick is slow and wears out. It needs at least 32 GB.
-2. Safest: unplug the computer's own drive first, if you can. Otherwise be careful with the next two steps.
-3. In the installer, choose the external drive at the top of the **Partitions** page. **Erase disk** erases all of it.
-4. Check that **Bootloader location**, if it's shown, is the external drive too.
-5. To start from it, plug it in and choose it in the boot menu, as you did with the USB stick. Installing doesn't change what the computer itself starts.
+**Unplug the computer's own drive first, if you can. If not, choose with care.**
+
+1. At the top of the **Partitions** page, choose the external drive.
+2. Choose **Erase disk**. This erases the whole drive.
+3. See **Bootloader location**? Choose the external drive there too.
+4. To use it, plug it in, and choose it in the boot menu.
 
 ## Windows and Vatayana together
 
-You can have both on one computer, and choose at each start.
+You can keep both. Do these four parts in order.
 
-**First, in Windows:**
+### 1. In Windows: check for encryption
 
-1. Copy your important files to another disk. Changing the size of a disk's parts is usually fine, but not always. Make sure you know your Windows password too, not only the PIN.
-2. Check for drive encryption: search Windows' Settings for **Device encryption** or **BitLocker**. If it's on, save the recovery key (from account.microsoft.com/devices/recoverykey) somewhere outside this computer. Then turn it off and wait until it has finished. Most Windows versions let you turn it on again afterwards. You can also leave it on: see below.
-3. Turn off Fast Startup: **Control Panel → Power Options → Choose what the power buttons do → Change settings that are currently unavailable**. Untick **Turn on fast startup**. With it on, Windows only half shuts down, and its files can't be changed safely from Vatayana.
-4. Make room: right-click Start, open **Disk Management**, right-click **C:** and choose **Shrink Volume**. Free at least 40 GB (40000 MB), or 100 GB if you want to use Vatayana every day. Leave the new space empty.
-5. Choose **Shut down**. Don't let Windows sleep or hibernate.
+**First copy your important files to another disk.**
 
-**Then install Vatayana:**
+1. In Windows' Settings, search for **Device encryption** or **BitLocker**.
+2. Off? Go to part 2.
+3. On? Find your recovery key: account.microsoft.com/devices/recoverykey.
+4. Save it outside this computer.
+5. Turn encryption off, and wait until it's done.
 
-1. Start from the USB stick, and open **Install Vatayana**. If something about Windows needs your attention first, it says so before anything is changed.
-2. On the **Partitions** page, choose **Replace a partition**, and click the empty space in the **Current** bar. Don't choose **Erase disk**: that deletes Windows.
-3. Read the **Summary** page before you go on. It should only create new partitions, and not delete any. Windows' own small partitions, such as recovery, stay as they are.
+You can usually turn it on again later. To leave it on, see **If Windows stays encrypted**.
 
-**Using both:**
+### 2. In Windows: turn off Fast Startup
 
-- A menu at each start asks which one you want. After 10 seconds it starts Vatayana.
-- In Vatayana, search the Start menu for **Restart into Windows**. Some older computers don't have it: restart, and choose Windows in the menu. In Windows, just restart.
-- Your Windows files are in **Files**, under **Devices**. If you can open them but not change them, Windows isn't fully shut down: turn off Fast Startup, as above. Windows can't open Vatayana's files without extra software.
-- Both show the right time. If one doesn't after the clocks change in spring or autumn, let it go online for a minute. If you had set Windows itself to world time (UTC), open **Terminal** in Vatayana and run `sudo timedatectl set-local-rtc 0`.
-- If Windows asks for a BitLocker recovery key, use the one you saved.
-- If Windows says that your PIN isn't available, sign in with your password. Then set the PIN up again: **Settings → Accounts → Sign-in options**. This can happen after installing, and when Secure Boot is switched on or off. Never clear the TPM for it: that deletes other keys as well.
-- With two Windows on one disk, choose Windows in the menu. Windows then asks which of the two.
+1. Open **Control Panel → Power Options**.
+2. Click **Choose what the power buttons do**.
+3. Click **Change settings that are currently unavailable**.
+4. Untick **Turn on fast startup**, and save.
 
-**If Windows' drive stays encrypted:**
+### 3. In Windows: make room
 
-- Make room with Windows' **Disk Management**, as above. Vatayana can't change the size of an encrypted drive. In the installer, never choose the part called **BitLocker**: that deletes Windows.
-- Start Windows from Vatayana's menu, with **Restart into Windows**, or from the computer's own boot menu. If it asks for the recovery key each time you use Vatayana's menu, use one of the others.
+1. Right-click Start, and open **Disk Management**.
+2. Right-click **C:** and choose **Shrink Volume**.
+3. Type 100000, for 100 GB. The least is 40000.
+4. Shrink it. Leave the new space empty.
+5. Choose **Shut down**, not sleep or hibernate.
 
-**If the computer starts Windows without asking,** often after a big Windows update:
+### 4. Install Vatayana
 
-1. Open the computer's boot menu (F12, F9, F8 or Esc) and choose **ubuntu**: that's Vatayana. If it isn't there, choose the line with the name of the disk.
-2. To make it stay, open **Welcome** in Vatayana, choose **Apps**, and press **Bring it back**. Or put **ubuntu** first in the computer's firmware settings.
-3. On an Acer, press F2 while it starts. Under **Main**, turn on **F12 Boot Menu**. Some Acers only keep **ubuntu** after you've set a supervisor password, and then chosen `EFI/ubuntu/shimx64.efi` under **Security → Select an UEFI file as trusted**.
+**Never choose “Erase disk” here: it deletes Windows.**
 
-**If the installer doesn't show the computer's disk:**
+1. Start from the USB stick, as above.
+2. In **Welcome**, press **Install**. If it warns you, stop and read.
+3. On the **Partitions** page, choose **Replace a partition**.
+4. In the **Current** bar, click the empty space.
+5. Read the **Summary**. It must not delete any partition.
+6. At the end, restart, and take out the stick.
 
-- The computer may hide it with Intel RST, also called RAID or Optane. Don't just switch it to AHCI: Windows then often doesn't start any more. Save the recovery key, and read [what Ubuntu says about RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) first.
-- If the firmware settings say **VMD**, leave it on. Vatayana can use disks behind it.
+### Using both
+
+- **At each start,** choose one in the menu. After 10 seconds, it starts Vatayana.
+- **To Windows:** search the Start menu for **Restart into Windows**.
+- **To Vatayana:** in Windows, just restart.
+- **Your Windows files** are in **Files**, under **Devices**. Windows can't open Vatayana's.
+
+### If Windows stays encrypted
+
+**In the installer, never choose the part called “BitLocker”: that deletes Windows.**
+
+- Save the recovery key outside this computer first.
+- Make room in Windows, as above.
+- Start Windows from Vatayana's menu, with **Restart into Windows**, or from the computer's boot menu.
+- Asks for the recovery key each time from Vatayana's menu? Use one of the others.
+
+### If Windows starts without asking
+
+A big Windows update can cause this.
+
+1. Open the boot menu: F12, F9, F8 or Esc.
+2. Choose **ubuntu**: that's Vatayana. Not there? Choose the disk's name.
+3. In Vatayana, open **Welcome** and choose **Apps**.
+4. Press **Bring it back**.
+
+### If something goes wrong
+
+| Problem | Do this |
+|---|---|
+| Windows files open, but can't be changed | Turn off Fast Startup, as above. |
+| Windows asks for a BitLocker recovery key | Type the one you saved. |
+| Windows says that your PIN isn't available | Sign in with your password. Then set the PIN again: **Settings → Accounts → Sign-in options**. Never clear the TPM for it: that deletes other keys too. |
+| The clock is wrong in spring or autumn | Go online for a minute. |
+| The clock is wrong, and Windows is set to world time (UTC) | In Vatayana, open **Terminal** and run `sudo timedatectl set-local-rtc 0`. |
+| There's no **Restart into Windows** | Restart, and choose Windows in the menu. |
+| **Bring it back** doesn't help | Put **ubuntu** first in the computer's firmware settings. |
+| An Acer has no boot menu | Press F2 while it starts. Under **Main**, turn on **F12 Boot Menu**. |
+| An Acer forgets **ubuntu** | Press F2 and set a supervisor password. Then choose `EFI/ubuntu/shimx64.efi` under **Security → Select an UEFI file as trusted**. |
+| The installer doesn't show the disk | Intel RST (RAID, Optane) may hide it. Don't just switch to AHCI: Windows may not start then. Save the recovery key, and read [what Ubuntu says about RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/). |
+| The firmware settings say **VMD** | Leave it on. Vatayana can use those disks. |
 
 ## Where is it?
 
@@ -274,13 +346,15 @@ This version of Vatayana gets security fixes until **April 2029**. It doesn't of
 
 ### Encryption
 
-An encrypted computer asks for a **disk password** at every start. Without it, nobody can read what's on the disk, not even in another computer. It doesn't protect the computer while it's on.
+An encrypted computer asks for a **disk password** at every start. Without it, nobody can read the disk. It doesn't protect the computer while it's on.
 
-- **It's switched on while installing:** tick **Encrypt this computer**. Vatayana can't encrypt a computer that's already in use. To do it later, back up your files, install again with the box ticked, and get your files back.
-- **Nobody can help if the disk password is lost.** So open **Encryption** from the Start menu after installing, and make a **recovery key**: 48 digits that open the disk too. Write them down, print them or save them to a USB drive, and don't keep them with the computer. A new recovery key replaces the old one.
+- **To switch it on,** tick **Encrypt this computer** while installing.
+- **Already installed without it?** Back up your files, install again with the box ticked, and get your files back.
+- **Nobody can help if you lose the disk password.** So open **Encryption** right after installing, and make a **recovery key**: 48 digits that open the disk too.
+- **Keep the recovery key away from the computer.** Write it down, print it or save it to a USB drive. A new one replaces the old one.
 - **To change the disk password,** open **Encryption** too. It isn't the password you sign in with.
-- At the start-up question, the keyboard has the layout you chose while installing. Use only letters without accents, digits and signs.
-- **If you divide the disk by hand,** make a separate partition of 4 GB for `/boot`, as ext4 and not encrypted, and only then an encrypted one for `/`. The other ways of installing do that by themselves. The start-up files on `/boot` can be read, but nothing of yours is there.
+- **At the start,** the keyboard is the one you chose while installing. Use only plain letters, digits and signs.
+- **If you divide the disk by hand,** first make a 4 GB partition for `/boot`: ext4, not encrypted. Then make an encrypted one for `/`. The other ways do this by themselves.
 - **To encrypt only some files,** open **Encryption** and make a **locked folder**. It opens with a password of its own.
 
 ## When something goes wrong

@@ -10,12 +10,18 @@
 
 You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB disk and an 8 GB USB stick.
 
-1. From the [latest release](https://github.com/Monoid13/VatayanaOS/releases/latest), download every **.part** file and the **join** file into one folder.
-2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`.
-3. Write the .iso file to the USB stick with [balenaEtcher](https://etcher.balena.io/).
-4. Start the computer from the stick, look around, then press **Install**. For Word, Excel and Outlook, tick **Windows and Office** on the way.
+**Keeping Windows?** Read [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together) first.
 
-To keep Windows too, first read [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together).
+1. Open the [latest release](https://github.com/Monoid13/VatayanaOS/releases/latest).
+2. Download every **.part** file and the **join** file into one folder.
+3. Double-click **join-on-windows.bat**.
+4. Write the new .iso file to the stick with [balenaEtcher](https://etcher.balena.io/). This erases the stick.
+5. Start the computer from the stick.
+6. In **Welcome**, press **Install**.
+
+- **On Linux or a Mac,** run `sh join-on-linux-or-mac.sh` for step 3.
+- **Want Word, Excel and Outlook?** Tick **Windows and Office** while installing.
+- **Stuck?** See [each step in full](overlay/usr/share/vatayana/manual.md#installing-it).
 
 **Everything else is in the manual**, also in the Start menu: [English](overlay/usr/share/vatayana/manual.md) · [Deutsch](overlay/usr/share/vatayana/manual.de.md) · [Español](overlay/usr/share/vatayana/manual.es.md) · [Français](overlay/usr/share/vatayana/manual.fr.md) · [简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)
 

@@ -15,39 +15,38 @@ EFI = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 RESERVED = "e3c9e316-0b5c-4db8-817d-f92df00215ae"           # only Windows makes these
 TEXTS = {
     "hidden": ("A disk is hidden",
-               "This computer hides a disk with Intel RST (also called RAID or Optane), so Vatayana can't use it. Don't just change "
-               "that in the computer's settings: Windows may not start any more. The manual explains it."),
+               "Intel RST (RAID, Optane) hides it, so Vatayana can't use it. Don't just switch that off: Windows may not start "
+               "then. The manual says what to do."),
     "nothing": ("No disk was found",
-                "Vatayana can't see a disk of 25 GB or more to install on. The computer's settings may hide it with Intel RST, "
-                "RAID or VMD. The manual explains what to do."),
+                "Vatayana needs a disk of 25 GB or more. Intel RST, RAID or VMD may hide it. The manual says what to do."),
     "raid": ("Two disks work as one",
-             "They're an Intel RAID, which Vatayana doesn't know. Don't install on either of them: that would ruin both."),
+             "They're an Intel RAID, which Vatayana can't use. Don't install on either one: that would ruin both."),
     "locked": ("Windows' drive is encrypted",
-               "Vatayana can't make room on it. In Windows, save the recovery key outside this computer, and turn off Device "
-               "encryption or BitLocker. Or leave it on, and make room with Windows' own Disk Management. "
-               "In the installer, use only empty space: replacing the part called BitLocker deletes Windows."),
+               "First save the recovery key outside this computer. Then turn off Device encryption or BitLocker in Windows. Or "
+               "leave it on, and make room with Windows' Disk Management. In the installer, use only empty space. Never replace "
+               "the part called BitLocker: that deletes Windows."),
     "asleep": ("Windows isn't fully shut down",
-               "Changing its drive now would damage it. Start Windows, turn off Fast Startup, and choose Shut down. "
-               "The manual shows where."),
+               "Installing now could damage it. Start Windows, turn off Fast Startup, and choose Shut down. The manual shows "
+               "where."),
     "unchecked": ("Windows wants to check its drive",
-                  "Start Windows and let it finish. Then shut it down and come back."),
+                  "Start Windows and let it finish. Then shut it down, and start from the stick again."),
     "unknown": ("A Windows drive can't be read",
-                "Vatayana couldn't tell whether Windows is shut down properly, or whether the drive is broken. Start Windows, check that "
-                "it works, save your files elsewhere, and choose Shut down."),
+                "It may be broken, or Windows isn't fully shut down. Start Windows, and copy your files to another disk. Then "
+                "choose Shut down."),
     "full": ("The start-up partition is almost full",
-             "Vatayana's start-up files need 10 MB on it. Without that, installing beside Windows stops before it's finished."),
+             "Vatayana needs 10 MB there. Without it, installing beside Windows stops halfway."),
     "four": ("No place for another partition",
-             "This older kind of disk (MBR) can hold four, and all are used. Empty space on it doesn't help. "
-             "To keep Windows, put Vatayana on another disk."),
+             "This older disk (MBR) can only hold four, and all are used. Empty space doesn't help. To keep Windows, put "
+             "Vatayana on another disk."),
     "three": ("Encryption needs one more partition",
               "This older disk (MBR) can only hold four, and three are used. Vatayana still fits, but not with “Encrypt this "
               "computer”: that needs two. To encrypt it, put Vatayana on another disk."),
     "old-way": ("The USB stick was started the older way",
-                "Windows here uses UEFI. Restart, open the boot menu, and choose the line for the stick that says UEFI. "
-                "Otherwise you can't choose between the two."),
+                "Restart, and open the boot menu. Choose the line for the stick that says UEFI, as Windows uses it too. "
+                "Otherwise you can't choose between Windows and Vatayana."),
     "new-way": ("The USB stick was started the newer way",
-                "Windows here uses the older BIOS way. Restart, open the boot menu, and choose the line for the stick that doesn't "
-                "say UEFI. Otherwise you can't choose between the two."),
+                "Restart, and open the boot menu. Choose the line for the stick without UEFI, as Windows uses the older BIOS "
+                "way. Otherwise you can't choose between Windows and Vatayana."),
 }
 
 
@@ -132,11 +131,11 @@ def main():
     app.setDesktopFileName("kubuntu-calamares")
     if problems is None:                                    # nobody knows what's on them, so there's no "Go on"
         QMessageBox.critical(None, _("Before you install"), "<b>" + _("The disks couldn't be checked") + "</b><p>" + _(
-            "Installing now could damage what's on them. Unplug drives you don't need, restart the computer and try again. If it "
-            "happens again, one of the disks may be broken.") + "</p>")
+            "Installing now could damage your files. Unplug drives you don't need, restart and try again. If it happens again, "
+            "a disk may be broken.") + "</p>")
         return 3
     box = QMessageBox(QMessageBox.Icon.Warning, _("Before you install"), "")
-    box.setText("<b>" + _("Nothing has been changed yet. Please read this first:") + "</b>")
+    box.setText("<b>" + _("Nothing is changed yet. Read this first:") + "</b>")
     box.setInformativeText("".join(f"<p><b>{_(title)}</b><br>{_(text)}</p>" for title, text in map(TEXTS.get, problems))
                            + "<p>" + _("The steps are in the manual, under “Windows and Vatayana together”.") + "</p>")
     stop = box.addButton(_("Not now"), QMessageBox.ButtonRole.RejectRole)

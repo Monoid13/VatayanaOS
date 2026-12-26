@@ -544,5 +544,85 @@ class Menu(Computer):
         self.assertIn("set timeout=1", result.stdout)
 
 
+class Order(Computer):
+    """Vatayana and Windows first in the start-up menu. The file must keep its length, and any surprise leaves it alone."""
+    ENTRY = "\trecordfail\n\tlinux\t/boot/vmlinuz-%s root=UUID=1 ro %s\n\tinitrd\t/boot/initrd.img-%s\n"
+
+    def sample(self, windows=("Windows Boot Manager (on /dev/sda1)",), advanced="Advanced options for Vatayana GNU/Linux", comma="with"):
+        def part(name, text):
+            return f"### BEGIN /etc/grub.d/{name} ###\n{text}### END /etc/grub.d/{name} ###\n\n"
+        inside = ""
+        for version in ("7.0.0-56-generic", "7.0.0-14-generic"):
+            for kind, words, title in (("advanced", "quiet splash", ""), ("recovery", "recovery nomodeset", " (recovery mode)")):
+                inside += (f"\tmenuentry 'Vatayana GNU/Linux, {comma} Linux {version}{title}' --class vatayana --class os $menuentry_id_option "
+                           f"'gnulinux-{version}-{kind}-1' {{\n" + self.ENTRY % (version, words, version) + "\t}\n")
+        linux = ("function gfxmode {\n\tset gfxpayload=\"${1}\"\n}\nexport linux_gfx_mode\nmenuentry 'Vatayana GNU/Linux' --class vatayana --class os $menuentry_id_option 'gnulinux-simple-1' {\n"
+                 + self.ENTRY % ("7.0.0-56-generic", "quiet splash", "7.0.0-56-generic") + f"}}\nsubmenu '{advanced}' $menuentry_id_option 'gnulinux-advanced-1' {{\n{inside}}}\n\n")
+        others = "".join(f"# This menu entry is supported only on EFI platforms.\nif [ \"$grub_platform\" = \"efi\" ]; then\nmenuentry '{name}' --class windows --class os "
+                         f"$menuentry_id_option 'osprober-efi-{n}' {{\n\tchainloader /EFI/Microsoft/Boot/bootmgfw.efi\n}}\nfi\n" for n, name in enumerate(windows))
+        firmware = ("if [ \"$grub_platform\" = \"efi\" ]; then\n\tfwsetup --is-supported\n\tif [ \"$?\" = 0 ]; then\n\t\tmenuentry 'UEFI Firmware Settings' "
+                    "$menuentry_id_option 'uefi-firmware' {\n\t\t\tfwsetup\n\t\t}\n\tfi\nfi\n")
+        return (part("00_header", "set timeout=0\n") + part("10_linux", linux) + part("20_linux_xen", "") + part("30_os-prober", others)
+                + part("30_uefi-firmware", firmware) + "### BEGIN /etc/grub.d/31_vatayana ###\n")
+
+    def order(self, text):
+        file = self.write("grub.cfg.new", text)
+        if shutil.which("grub-script-check"):
+            subprocess.run(["grub-script-check", file], check=True)
+        else:
+            self.program("grub-script-check", "exit 0")
+        # As it's called: through a file that's still being written to.
+        with file.open("a") as stream:
+            result = subprocess.run(["sh", "-c", '"$0" /proc/$$/fd/1 || exit; echo after', ROOT / "overlay/usr/libexec/vatayana/start-up-order"], stdout=stream,
+                                    stderr=subprocess.PIPE, text=True, env={**os.environ, "PATH": f"{self.top / 'bin'}:{os.environ['PATH']}"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        new = file.read_text()
+        self.assertTrue(new.endswith("after\n"))
+        self.assertNotIn("\0", new)
+        self.assertEqual(len(new.encode()), len(text.encode()) + 6)
+        return new[:-6]
+
+    @staticmethod
+    def names(text):
+        return re.findall(r"^(\s*)(?:menuentry|submenu) '([^']*)'", text, re.M)
+
+    def test_the_two_systems_come_first(self):
+        old = self.sample()
+        new = self.order(old)
+        self.assertEqual(self.names(new), [("", "Vatayana OS"), ("", "Windows Boot Manager"), ("", "Advanced options for Vatayana"),
+                                           ("\t", "Linux 7.0.0-56"), ("\t", "Linux 7.0.0-56 (recovery mode)"), ("\t", "Linux 7.0.0-14"),
+                                           ("\t", "Linux 7.0.0-14 (recovery mode)"), ("\t\t", "Firmware settings")])
+        # Nothing but names and places has changed.
+        def rest(text):
+            return sorted(line.strip() for line in text.splitlines() if not re.match(r"\s*(menuentry|submenu) ", line))
+        self.assertEqual(rest(new), rest(old))
+        self.assertEqual(sorted(re.findall(r"option '([^']*)'", new)), sorted(re.findall(r"option '([^']*)'", old)))
+        self.assertIn("--class more $menuentry_id_option 'gnulinux-advanced-1'", new)
+
+    def test_other_languages(self):
+        new = self.order(self.sample(["Windows Boot Manager (sur /dev/nvme0n1p1)"], "Options avancées pour Vatayana GNU/Linux", "avec"))
+        self.assertEqual([name for deep, name in self.names(new)][:4], ["Vatayana OS", "Windows Boot Manager", "Options avancées pour Vatayana", "Linux 7.0.0-56"])
+
+    def test_two_of_them_can_be_told_apart(self):
+        both = ["Windows Boot Manager (on /dev/sda1)", "Windows Boot Manager (on /dev/sdb1)"]
+        self.assertEqual([name for deep, name in self.names(self.order(self.sample(both)))][1:3], both)
+
+    def test_no_windows(self):
+        self.assertEqual([name for deep, name in self.names(self.order(self.sample([]))) if not deep], ["Vatayana OS", "Advanced options for Vatayana"])
+
+    def test_surprises_leave_it_alone(self):
+        good = self.sample()
+        for text in ("set a=1\n### BEGIN /etc/grub.d/31_vatayana ###\n", good.replace("submenu ", "menuentry "), good.replace("gnulinux-advanced", "something"),
+                     good.replace("### END /etc/grub.d/10_linux ###", "#"), good.replace("30_uefi-firmware", "30_other"), good + good, good + "set a=1\n"):
+            self.assertEqual(self.order(text), text)
+
+    def test_what_grub_does_not_like_is_not_used(self):
+        text = self.sample()
+        file = self.write("grub.cfg.new", text)
+        self.program("grub-script-check", "exit 1")
+        subprocess.run([ROOT / "overlay/usr/libexec/vatayana/start-up-order", file], check=True, env={**os.environ, "PATH": f"{self.top / 'bin'}:{os.environ['PATH']}"})
+        self.assertEqual(file.read_text(), text)
+
+
 if __name__ == "__main__":
     unittest.main()

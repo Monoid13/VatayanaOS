@@ -27,7 +27,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `po/` | German, Spanish, French and Simplified Chinese |
 | `tools/` | Checks, drawing tools, and `vm.py`, which drives a virtual machine |
 
-Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`) the ten paintings behind the apps (`make-scenes.py`, which also evens out the ones for behind words), the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
+Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`) the ten paintings behind the apps (`make-scenes.py`, which also evens out the ones for behind words), the Terminal's background (`make-terminal.py`), the installed system's start-up menu (`make-start-menu.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
 
 ## Quick checks, without a build
 
@@ -110,6 +110,8 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - A key is only taken off an encrypted disk after another one has been tried and opens it. `disk-password` does that; don't call `cryptsetup luksKillSlot` elsewhere.
 - After changing files in a big icon set, make its `icon-theme.cache` again. Without a good one, GTK apps open much slower.
 - The installer's last step copies `/var/log/syslog` and calls the whole installation failed if it isn't there. `customise.sh` makes an empty one, because `rsyslog` is switched off. Before switching a service off, search `/etc/calamares` and `/usr/bin/calamares-logs-helper` for what it makes.
+- GRUB can't read an encrypted disk before its password is typed, so the start-up menu uses a copy of its pictures in `/boot` (`start-up-theme`). Without that, an encrypted computer shows the plain text menu.
+- `start-up-order` changes the start-up menu while Ubuntu's own parts are still writing to the same file. It must never change the file's length. If something isn't as expected, it leaves Ubuntu's order.
 - systemd's `After=` can't be taken away with a drop-in, only with a whole file in `/etc/systemd/system`. That's why `systemd-user-sessions.service` is there: Ubuntu's own made the sign-in screen wait for the network. `check-system.sh` compares the two.
 - Start-up files are made in `/etc/initramfs-tools/hooks` last, but what earlier steps asked for is copied only after that. `vatayana-lighter` therefore calls `apply_add_modules` first, or the drivers it takes out would come back.
 - Don't give `snapd` a low priority while the computer starts. It then missed its own time limit on a slow computer and was started three times, and Firefox had to wait.

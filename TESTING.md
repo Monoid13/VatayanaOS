@@ -79,7 +79,7 @@ Seen on the finished image, with UEFI and Secure Boot, except where another buil
 | Test | Result |
 |---|---|
 | Install beside a stand-in Windows, its files unchanged | not yet |
-| Start each from the menu, and Restart into Windows | not yet |
+| Start each from the menu, and Restart into Windows | **simulated** (an installed system from before 2.0 with the start-up menu of 26 December copied in, UEFI, no Secure Boot, not encrypted; a stand-in for Windows' start-up program on a second disk): the menu shows both, starts Vatayana by itself after 10 seconds, and starts the stand-in when it's chosen. **Restart into Windows**: not yet |
 | A disk locked with BitLocker, and a Windows that is only half shut down | not yet |
 | **Files from Windows** beside a stand-in Windows: asks for the password, copies, leaves the drive unchanged | not yet |
 | A real Windows | not yet: needs a real computer |
