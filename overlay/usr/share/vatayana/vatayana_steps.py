@@ -1096,7 +1096,7 @@ def integral(shape, e, x, ends, answer):
 
 def limit(shape, e, x, to, side, answer):
     way = Steps(shape)
-    whole = lambda f: s.Limit(f, x, to, side if side in "+-" else "+")            # noqa: E731
+    whole = lambda f: s.Limit(f, x, to, side)            # noqa: E731
 
     def shown(f, value=None):
         return ["row", shape(whole(f)), *([" = ", shape(value)] if value is not None else [])]

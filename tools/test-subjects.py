@@ -71,6 +71,8 @@ F = G × mass of the earth × 70 kg / (radius of the earth)^2; Solution; F = 687
 230 V × 5 A; Result; 1.15 kW
 mean of 5 cm, 7 cm and 9 cm; Average; 7 cm
 5 km > 3 mi; Is it true?; Yes
+F = m a with m = 5 kg, a = 3 m/s²; Solution; F = 15 N
+P = 100 W, t = 1 h; Solution; P = 100 W | t = 1 h
 P V = n R T with P = 101325 Pa, V = 22.4 L, T = 273.15 K; Solution; n = 0.9993767483 mol
 solve P V = n R T for P with n = 1 mol, T = 300 K, V = 2 L; Solution; P = 1.247169393 MPa
 v = √(2 g h) with h = 20 m; Solution; v = 19.80570625 m/s
@@ -361,6 +363,9 @@ days between 2024-01-01 and 2025-01-01; Days; 366
 90 days after 1 January 2025; Date; 2025-04-01
 1 month after 31 January 2024; Date; 2024-02-29
 is 2100 a leap year; Is it a leap year?; No
+255 in binary; Binary number; 11111111
+0xff; Decimal number; 255
+1010 binary to decimal; Decimal number; 10
 is 2000 a leap year; Is it a leap year?; Yes
 week number of 5 May 2025; Calendar week; 19
 Tage zwischen 1. März 2024 und 5. Mai 2025; Days; 430

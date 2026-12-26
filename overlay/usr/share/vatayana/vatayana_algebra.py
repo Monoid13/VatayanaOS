@@ -44,8 +44,8 @@ WORDS = {
     "eigen": "eigenvalues of, eigenvectors of, eigenvalues, eigenvectors", "rank": "rank of, rank", "transpose": "transpose of, transpose",
     "reduce": "row reduce, rref", "characteristic": "characteristic polynomial of, charpoly", "diagonal": "diagonalise, diagonalize", "lu": "lu", "qr": "qr", "svd": "svd, singular values of",
     "gradient": "gradient of, gradient, grad, ∇", "divergence": "divergence of, divergence, div, ∇·, ∇ ·", "curl": "curl of, curl, ∇×, ∇ ×", "laplacian": "laplacian of, laplacian, ∇²",
-    "hessian": "hessian of, hessian", "jacobian": "jacobian of, jacobian", "tangent": "tangent line to, tangent line of, tangent of, tangent to, tangent", "laplace": "laplace transform of, laplace, ℒ",
-    "unlaplace": "inverse laplace transform of, inverse laplace, ℒ⁻¹", "manyfold": "double integral of, triple integral of, ∬, ∭",
+    "hessian": "hessian of, hessian", "jacobian": "jacobian of, jacobian", "tangent": "tangent line to, tangent line of, tangent of, tangent to, tangent", "laplace": "laplace transform of, laplace of, laplace, ℒ",
+    "unlaplace": "inverse laplace transform of, inverse laplace of, inverse laplace, ℒ⁻¹", "manyfold": "double integral of, triple integral of, ∬, ∭",
     "fit": "linear regression, line of best fit, linreg, fit", "confidence": "confidence interval, confidence", "ttest": "t-test, ttest, t test", "paired": "paired t-test, paired ttest, paired t test", "ztest": "z-test, ztest, z test", "anova": "one-way anova, anova", "corrtest": "correlation test", "proptest": "proportion test",
     "chitest": "chi-square test, chi-squared test, chi square test, chi squared test, chi2 test, χ²-test, χ² test", "polar": "polar form of, polar", "data": "statistics of, statistics, stats, mean of, mean, average of, average, median of, median, standard deviation of, variance of",
     "square": "complete the square of, complete the square, completing the square", "division": "long division of, long division, polynomial division of, polynomial division, divide",
@@ -80,6 +80,8 @@ class Reader(sums.Reader):
             left = re.sub("|".join(sorted((name for name in names if len(name) > 1), key=len, reverse=True)), " ", word)
             if any(len(part) > 3 for part in left.split()):
                 raise Problem("The calculator doesn't know “{text}”", text=word)
+        if found := re.search(r"(?<![^\W\d_])(?:of|if|to)(?![^\W\d_])", text, re.I):          # it isn't o·f
+            raise Problem("The calculator doesn't know “{text}”", text=found[0])
 
     def is_letter(self, what):
         return what in self.mine
@@ -181,9 +183,14 @@ def build(node, known):
 
 def tidy(text):
     text = sums.plain(text).strip().rstrip("?").strip()
+    while found := re.search(r"\blog(?:_\(?(\w+)\)?|([₀-₉]+))\s*\(", text):                   # log₃(81), log_3(81)
+        inside, end = sentences.bracket(text, found.end() - 1)
+        text = f"{text[:found.start()]}log({inside}; {found[1] or found[2].translate(sums.LOWER)}){text[end:]}"
     text = re.sub(r"[·⋅∙•]", "ᐧ", text.replace("Σ", "∑").replace("Γ", " gamma").replace("ϕ", "φ").replace("ϵ", "ε").replace("µ", "μ"))        # a letter, so it isn't read as ×
     text = re.sub(r"‖([^‖]*)‖", r" norm(\1) ", text)
     text = re.sub(r"⌊([^⌊⌋]*)⌋", r" floor(\1) ", re.sub(r"⌈([^⌈⌉]*)⌉", r" ceil(\1) ", text))
+    text = re.sub(r"\](\s*)[x.](\s*)\[", r"]\1×\2[", text) if re.search(r"\]\s*x\s*\[", text) else re.sub(r"\]\s*\.\s*\[", "] ᐧ [", text)        # [1, 2] x [3, 4]
+    text = re.sub(r"(?:\bphi|φ)\s*\(\s*(\d+)\s*\)", r"totient(\1)", text)
     text = text.replace("∞", " infinity ").replace("−", "-").replace("–", "-").replace("′", "'").replace("″", "''").replace("’", "'").replace("’", "'")
     text = re.sub(r"\b(?:inf|oo)\b", "infinity", text, flags=re.I)
     return re.sub(r"(\d+(?:[.,]\d+)?)\s*°(?!\s?[CF](?![a-zA-Z]))", r"(\1×π÷180)", text)
@@ -242,6 +249,8 @@ class Question:
         if self.kind in ("all", "prime", "gcd", "lcm", "data", "det", "inverse", "rank", "transpose", "reduce", "eigen", "lu", "qr", "svd", "fit", "confidence", "ttest", "polar") and not re.search("[=<>≤≥≠]", text):
             return
         there = []
+        if any(name not in self.kept.all for name in re.findall(rf"(?<![{keeping.LETTER}])[A-Z](?![{keeping.LETTER}(])", text)):          # F = m a is about F
+            return
         for run in re.findall(rf"[{keeping.LETTER}]+(?:_?[0-9]+|[₀-₉]+)?", text):
             if run in self.kept.all:
                 there += [run] if not self.kept.all[run]["of"] else self.kept.all[run]["of"]
@@ -516,7 +525,10 @@ class Shape:
     def do_Add(self, e):
         out = []
         steps = lambda term: -max((sum(count for _x, count in d.variable_count) for d in term.atoms(s.Derivative)), default=0)      # noqa: E731
-        for term in sorted(e.as_ordered_terms(), key=steps):         # y″ comes before y
+        terms = sorted(e.as_ordered_terms(), key=steps)         # y″ comes before y
+        if len(e.free_symbols) > 1 and terms[0].could_extract_minus_sign() and not e.has(s.Derivative) and not any(part.is_Pow and part.exp == s.S.Half for term in terms for part in s.Mul.make_args(term)):         # b² − 4ac
+            terms.sort(key=lambda term: term.could_extract_minus_sign())
+        for term in terms:
             minus = term.could_extract_minus_sign()
             if minus:
                 term = -term
@@ -534,6 +546,12 @@ class Shape:
             if below != 1:
                 return ["frac", made if above == 1 else row(self.held(above), "·", made), self(below)] if above != -1 else row("−", ["frac", made, self(below)])
             return made if rest == 1 else row("−", made) if rest == -1 else row(self.held(rest), "·", made)
+        if not e.free_symbols:                  # −ln 2/(ln 20 − ln 21) is ln 2/(ln 21 − ln 20)
+            above, below = s.fraction(e)
+            if below.is_Add and any(part.could_extract_minus_sign() for part in below.args) and not all(part.could_extract_minus_sign() for part in below.args):
+                above, below = (-above, -below) if above.could_extract_minus_sign() else (above, below)
+                turned = sorted(below.args, key=lambda part: part.could_extract_minus_sign())
+                return ["frac", self(above), row(*[piece for at, part in enumerate(turned) for piece in ([" − " if part.could_extract_minus_sign() else " + "] * bool(at) + [self(-part) if at and part.could_extract_minus_sign() else self(part)])])]
         if e.could_extract_minus_sign() and not (-e).could_extract_minus_sign():
             return row("−", self.held(-e))
         above, below = s.fraction(e, exact=True)
@@ -637,8 +655,9 @@ class Shape:
         return self.ranged("∏", e)
 
     def do_Limit(self, e):
-        body, letter, to, _way = e.args
-        return row(["under", "lim", row(self(letter), "→", self(to))], " ", self.held(body))
+        body, letter, to, way = e.args
+        side = {"+": "⁺", "-": "⁻"}.get(str(way), "") if to.is_finite else ""
+        return row(["under", "lim", row(self(letter), "→", self(to), side)], " ", self.held(body))
 
     def do_Order(self, e):
         return row("O", ["paren", self(e.expr)])
@@ -677,7 +696,9 @@ def simple(e):
         if e.free_symbols and any(part not in e.atoms(s.Pow, type(s.pi)) for part in better.atoms(s.Pow, type(s.pi)) if not part.free_symbols):         # sin x + cos x, not √2·sin(x + π/4)
             return min((s.factor_terms(e), e), key=s.count_ops)
         return min((better, e), key=s.count_ops)
-    return limited(shortest, 3) or e
+    better = limited(shortest, 3) or e
+    return better.replace(lambda part: isinstance(part, s.log) and part.args[0].is_Integer and 1000 < part.args[0] < 10 ** 30 and bool(s.perfect_power(part.args[0])),          # ln 1048576 is 20·ln 2
+                          lambda part: s.Mul(*(count * s.log(base) for base, count in [s.perfect_power(part.args[0])])))
 
 
 def about(e, count=15):
@@ -1362,6 +1383,8 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         text = q.text
         if found := re.search(r"\s+from\s+(?:the\s+)?(left|right|below|above)\s*$", text, re.I):
             text, way = text[:found.start()], "-" if found[1].lower() in ("left", "below") else "+"
+        if found := re.search(r"(?:->|→|goes to|approaches)\s*-?[\w.]+([+\-⁺⁻])(?=\s|,|$)", text, re.I):            # x→0+
+            text, way = text[:found.end() - 1] + text[found.end():], "+" if found[1] in "+⁺" else "-"
         arrow = r"([a-z])\s*(?:->|→|goes to|approaches)\s*"
         if found := re.search(rf"[\s,;]+(?:as\s+|for\s+)?{arrow}(.+)$", text, re.I):
             text, letter, to = text[:found.start()], found[1], found[2]
@@ -1373,13 +1396,12 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
                 raise Problem("Say where it goes, for example: limit sin(x)/x, x→0", unfinished=True)
             letter, to = rest
         e, x, to = q.read(text), q.symbol(letter), q.read(to)
-        whole = lambda sides: s.Limit(e, x, to, sides)      # noqa: E731
         found = limited(lambda: s.limit(e, x, to, way if to not in (s.oo, -s.oo) else "-"), 8)
         if found is not None and not found.has(s.Limit) and found is not s.zoo:
             if found.has(s.AccumBounds):
                 yield self.card("Limit", ["word", "There's no limit: it keeps going up and down"])
             else:
-                yield self.card("Limit", self.equal(whole("+"), found))
+                yield self.card("Limit", self.equal(s.Limit(e, x, to, way), found))
                 self.last = found
                 yield from self.decimal(found)
                 self.way("Limit", steps.limit, e, x, to, way, found)

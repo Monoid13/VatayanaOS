@@ -197,6 +197,7 @@ def token(text):
 
 SIGNS = [(re.compile(pattern, re.I), to) for pattern, to in (
     (r"\s+squared\b", "²"), (r"\s+cubed\b", "³"), (r"\s+(?:raised\s+)?to\s+the\s+power\s+(?:of\s+)?", "^"), (r"\s+to\s+the\s+(\d+)(?:st|nd|rd|th)(?:\s+power)?", r"^\1"), (r"\s+(?:per\s*cent|percent)\b", "%"),
+    (r"\b(?:an?\s+|one\s+)half\b", "1/2"), (r"\b(one|two|three|a)\s+(third|quarter|fourth|fifth)s?\b", lambda m: f"{NUMBERS.get(m[1].lower(), '1')}/{ {'third': 3, 'quarter': 4, 'fourth': 4, 'fifth': 5}[m[2].lower()]}"),
     (r"\b(?:" + "|".join(NUMBERS) + r")\b", lambda m: NUMBERS[m[0].lower()]), (r"\b(\d+)\s+choose\s+(\d+)\b", r"nCr(\1; \2)"), (r"\b(\d+)\s+factorial\b", r"\1!"),
     (r"\s+plus\s+", " + "), (r"\s+minus\s+(?!infinity)", " − "), (r"\s+(?:times|multiplied\s+by)\s+", " × "), (r"\s+(?:divided\s+by|over(?!\s*(?:\[|the)))\s+", " ÷ "), (r"\s+(?:equals|is\s+equal\s+to|equal\s+to)\s+", " = "),
     (r"\s+is\s+(?:greater|more|bigger)\s+than\s+", " > "), (r"\s+is\s+(?:less|smaller)\s+than\s+", " < "), (r"\s+is\s+at\s+least\s+", " ≥ "), (r"\s+is\s+at\s+most\s+", " ≤ "), (r"\bhalf\s+of\s+", "1/2·"),
@@ -224,6 +225,12 @@ BY = r"(\s+(?:with\s+respect\s+to|wrt)\s+[a-z])?"
 WHOLE = [(re.compile(pattern, re.I), to) for pattern, to in (          # the whole sentence, and what it means. The first that fits counts.
     (rf"(?:solve\s+for|find|what(?:'s|\s+is))\s+([a-z])\s*(?:if|when|where|such\s+that|given\s+that|given|in\s+the\s+equation|in|:|,)\s*(.+[{RELATION}].+)", r"solve \2 for \1"),
     (rf"(.+?[{RELATION}].+?)[,;]?\s+(?:and\s+)?(?:solve|find)\s+(?:for\s+)?([a-z])", r"solve \1 for \2"),
+    (rf"if\s+(.+[{RELATION}].+?)[,;]?\s+(?:then\s+)?(?:what(?:'s|\s+is)|find|solve\s+for)\s+([a-z])", r"solve \1 for \2"),
+    (rf"([a-z])\s+(?:if|when|where)\s+(.*[{RELATION}].+)", r"solve \2 for \1"),
+    (r"(?:length|magnitude|norm)\s+of\s+(?:the\s+)?(?:vector\s+)?(\[.+\])", r"norm(\1)"),
+    (r"(?:correlation|covariance)\s+(?:between\s+|of\s+)?(\[.+\])\s*(?:,|;|and)\s*(\[.+\])", lambda m: f"{m[0][:3].lower()}{'r' if m[0][:3].lower() == 'cor' else ''}({m[1]}; {m[2]})"),
+    (r"next\s+prime(?:\s+number)?\s+(?:after|above|from)\s+(\d+)", r"nextprime(\1)"),
+    (r"(\d+)(?:st|nd|rd|th)\s+root\s+of\s+(.+)", r"root(\2; \1)"),
     (r"what\s*(?:percent(?:age)?|%)\s+of\s+(.+?)\s+is\s+(.+)", r"share \2; \1"),
     (r"(.+?)\s+is\s+what\s*(?:percent(?:age)?|%)\s+of\s+(.+)", r"share \1; \2"),
     (r"(.+?)\s+as\s+an?\s*(?:percent(?:age)?|%)\s+of\s+(.+)", r"share \1; \2"),

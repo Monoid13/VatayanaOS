@@ -19,6 +19,10 @@ PRESENT = re.compile(rf"present value\s+(?:of\s+)?(?P<sum>{MONEY}?)\s*(?:{TIME}\
 FLOWS = re.compile(r"(?P<kind>npv|net present value|irr|internal rate of return)\s*(?:of\s+|\()?\s*(?P<rest>[^()]+)\)?", re.I)
 TIMES = {"y": 1, "a": 1, "j": 1, "m": 12, "q": 4, "v": 4, "w": 52, "d": 365, "t": 365, "h": 2, "s": 2}
 
+SYSTEMS = {word: base for base, words in ((2, "binary binär binario binaire 二进制"), (8, "octal oktal 八进制"), (10, "decimal dezimal décimal 十进制"), (16, "hexadecimal hex hexadezimal hexadécimal 十六进制")) for word in words.split()}
+SYSTEM = "|".join(sorted(SYSTEMS, key=len, reverse=True))
+WRITTEN = re.compile(rf"(?:convert\s+)?(?:(?P<sign>0[xbo])(?P<rest>[0-9a-f]+)|(?P<digits>[0-9][0-9a-f]*|[a-f]+[0-9][0-9a-f]*))(?:\s*(?:from\s+)?(?P<one>{SYSTEM}))?(?:\s*(?:in|to|into|as|als|nach|en|a|转换?为?)\s*(?P<two>{SYSTEM}))?", re.I)
+
 MONTHS = {name: at for names in ("january february march april may june july august september october november december", "jan feb mar apr may jun jul aug sep oct nov dec", "januar februar märz april mai juni juli august september oktober november dezember",
                                  "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "janvier février mars avril mai juin juillet août septembre octobre novembre décembre") for at, name in enumerate(names.split(), 1)} | {"sept": 9, "okt": 10, "dez": 12, "mai": 5}
 MONTH = "|".join(sorted(MONTHS, key=len, reverse=True))
@@ -143,6 +147,20 @@ class Everyday:
         for v in sorted(good):
             yield self.card("Interest in one year", ["row", self.exact(s.N(v * 100, 7)), "%"], note="One a year, and the first one now")
 
+    def written(self, found):
+        """255 in binary, 0xff"""
+        base = SYSTEMS[found["one"].lower()] if found["one"] else {"0x": 16, "0b": 2, "0o": 8}[found["sign"].lower()] if found["sign"] else 10
+        try:
+            value = int(found["rest"] or found["digits"], base)
+        except ValueError:
+            raise Problem("“{text}” isn't a number", text=found["digits"] or found["rest"]) from None
+        if value.bit_length() > 256:
+            raise Problem("This is too long")
+        wish = SYSTEMS[found["two"].lower()] if found["two"] else None
+        for title, other in sorted((("Decimal number", 10), ("Binary number", 2), ("Hexadecimal number", 16), ("Octal number", 8)), key=lambda pair: pair[1] != wish):
+            if other != base:
+                yield self.card(title, in_base(value, other))
+
     # Dates
 
     @staticmethod
@@ -206,6 +224,14 @@ class Everyday:
         yield from self.gap(day, today())
 
 
+def in_base(number, base):
+    out = ""
+    while number or not out:
+        number, left = divmod(number, base)
+        out = "0123456789ABCDEF"[left] + out
+    return out
+
+
 def topic(text):
     """Which of these the question is about: (the method, what was found), or None."""
     for pattern, name in ((LOAN, "loan"), (SAVE, "savings"), (PRESENT, "present"), (FLOWS, "flows"), (BETWEEN, "days_between"), (UNTIL, "days_until"), (WEEKDAY, "weekday"), (LATER, "later"), (WEEK, "week"), (AGE, "age")):
@@ -213,4 +239,6 @@ def topic(text):
             return name, found
     if (found := LEAP.fullmatch(text)) and re.search("leap|schalt|bis|闰", text, re.I):
         return "leap", found
+    if (found := WRITTEN.fullmatch(text)) and (found["sign"] or found["one"] or found["two"]):
+        return "written", found
     return None

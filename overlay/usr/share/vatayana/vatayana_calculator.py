@@ -473,13 +473,28 @@ class Reader:
         if (kind, what) == ("name", "x"):
             return ("x",)
         if kind == "name" and what in FUNCTIONS:
-            if self.next() == ("sign", "("):
-                self.at += 1
-                return what, self.inside(")")
-            if self.take("−"):
-                return what, ("neg", self.argument(what))
-            return what, self.argument(what)
+            high = self.high() if what not in "√∛" else None
+            if high == -1 and "a" + what in FUNCTIONS:
+                what, high = "a" + what, None                   # sin^−1
+            if self.take("("):
+                node = what, self.inside(")")
+            elif self.take("−"):
+                node = what, ("neg", self.argument(what))
+            else:
+                node = what, self.argument(what)
+            return ("^", node, ("number", high)) if high is not None else node
         raise unfinished()
+
+    def high(self):
+        """The 2 in sin²x and sin^2 x."""
+        if self.next()[0] == "small":
+            self.at += 1
+            return self.parts[self.at - 1][1]
+        minus = self.parts[self.at + 1:self.at + 2] == [("sign", "−")]
+        if self.next() == ("sign", "^") and self.parts[self.at + 1 + minus:self.at + 2 + minus] and self.parts[self.at + 1 + minus][0] == "number":
+            self.at += 2 + minus
+            return self.parts[self.at - 1][1] * (-1 if minus else 1)
+        return None
 
     def argument(self, function):
         """Without brackets: sin 2x is sin(2x), but √9x is √(9)x."""

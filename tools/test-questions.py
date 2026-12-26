@@ -30,7 +30,26 @@ solve for x in 2x + 3 = 11; Solution; x = 4
 2x + 3 = 11, solve for x; Solution; x = 4
 find x if 2x + 3 = 11; Solution; x = 4
 What is x when 3x = 12?; Solution; x = 4
-solve v = u + a t for t; Solution; t = (−u + v)/a
+solve v = u + a t for t; Solution; t = (v − u)/a
+solve ax² + bx + c = 0 for x; Solution; x = (−b − √(b² − 4a·c))/(2a) | x = (−b + √(b² − 4a·c))/(2a)
+sin²x + cos²x; Simplified; 1
+2cos²x + cos x − 1 = 0; Solution; x = 2π·n + π/3 | x = 2π·n + π | x = 2π·n + 5π/3
+sin²(30°); Result; 1/4
+log_2(32); Result; 5
+log₃(81); Result; 4
+F = m a with m = 5, a = 3; Solution; f = 15
+[1, 2, 3] x [4, 5, 6]; Result; [[−3, 6, −3]]
+[1, 2, 3] . [4, 5, 6]; Result; 32
+length of [3, 4]; Result; 5
+phi(36); Result; 12
+4th root of 81; Result; 3
+one half plus one third; Result; 5/6
+100 e^(−0.05 t) = 50; Solution; t = 20ln(2)  ≈ 13.8629436111989
+1000 × 1.05^n = 2000; Solution; n = ln(2)/(ln(21) − ln(20))  ≈ 14.2066990828905
+inverse laplace of 1/(s² + 1); Inverse Laplace transform; sin(t)
+limit of x ln x as x → 0+; Limit; lim x→0⁺ x·ln(x) = 0
+lim x→0- 1/x; Limit; lim x→0⁻ 1/x = −∞
+20% of 50; Result; 10
 solve x + y = 5 and x − y = 1; Solution; x = 3,   y = 2
 2x plus 3 equals 11; Solution; x = 4
 roots of x² − 5x + 6; Solution; x = 2 | x = 3
@@ -51,7 +70,7 @@ integrate x^2 dx from x=0 to x=3; Integral; ∫[0…3] x² dx = 9
 integrate 1/(1+x²) from 0 to infinity; Integral; ∫[0…∞] 1/(x² + 1) dx = π/2
 limit of sin(x)/x as x approaches 0; Limit; lim x→0 sin(x)/x = 1
 limit of (1 + 1/n)^n as n goes to infinity; Limit; lim n→∞ (1 + 1/n)^n = e
-limit of |x|/x as x approaches 0 from the left; Limit; lim x→0 (|x|)/x = −1
+limit of |x|/x as x approaches 0 from the left; Limit; lim x→0⁻ (|x|)/x = −1
 evaluate x² + 1 at x = 3; Result; 10
 x² + y when x = 2 and y = 3; Result; 7
 gcd of 12 and 18; Greatest common divisor; 6

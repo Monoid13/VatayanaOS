@@ -179,7 +179,7 @@ class Change:
             if any(value.has(s.zoo, s.nan, s.oo) for value in one.values()):
                 return None
         tidy = {function: algebra.simple(value) for function, value in one.items()}
-        return {function: s.expand(value) if value.is_Mul and value.has(s.exp) and s.count_ops(s.expand(value)) < s.count_ops(value) else value for function, value in tidy.items()}
+        return {function: s.expand(value) if value.is_Mul and value.has(s.exp) and s.count_ops(s.expand(value)) <= s.count_ops(value) + 1 else value for function, value in tidy.items()}
 
     @staticmethod
     def fulfils(one, rules, t):

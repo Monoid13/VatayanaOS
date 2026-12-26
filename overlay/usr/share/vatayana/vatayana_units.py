@@ -197,6 +197,8 @@ def fits(text, skip=()):
         return 0
     if any(len(names) > 1 or len(names[0]) > 1 for *_rest, names, _gap in there) or wish is not None:
         return 2
+    if re.search("[,;]", rest) and all(re.fullmatch(rf"\s*[{LETTER}][{LETTER}\d_₀-₉]*\s*=\s*{NUMBER}\s+{NAME}\s*", part) for part in re.split("[,;]", rest)):         # P = 100 W, t = 1 h
+        return 2
     # Only single letters: 5 N × 2 m, W = 5 N × 2 m, σ × (300 K)^4
     left, equals = rest, re.match(r"\s*[A-Zλ]\s*=(?=[^=]+$)", rest)
     for start, _middle, end, *_rest in reversed(there):
