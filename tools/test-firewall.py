@@ -3,9 +3,9 @@
 
   sudo python3 tools/test-firewall.py [<test>]      pretend cables on this computer (needs ufw, iptables and ip). It changes nothing
                                                     outside. Without IPv6 in the kernel, those parts are left out
-  sudo python3 tools/test-firewall.py machine <iso> [<folder>]
+  sudo python3 tools/test-firewall.py machine <iso> [<folder> [<test>,<test>...]]
                                                     all of it in the ISO's own system, with its NetworkManager, a pretend router and
-                                                    pretend Wi-Fi (needs QEMU, xorriso and mksquashfs; about 20 minutes)
+                                                    pretend Wi-Fi (needs QEMU, xorriso and mksquashfs; about 45 minutes)
 """
 import contextlib
 import ctypes
@@ -403,8 +403,9 @@ esac
             kde(f'--setDefaults=<defaults incoming="{policy}"/>')
             self.assertTrue(self.reaches("near", 1716))
         kde('--setDefaults=<defaults outgoing="allow"/>')
-        kde("--remove=1")
-        kde("--remove=1")
+        kde("--remove=1")                       # one kind of address, as KDE's window lists them
+        for rule in self.now()["rules"]:        # our page takes away whatever is left of it
+            self.run_it("forget", str(rule["number"]))
         kde("--setEnabled=false")
         self.assertEqual((self.now()["on"], self.now()["rules"]), (False, []))
         kde("--setEnabled=true")
@@ -551,30 +552,26 @@ esac
 
     def test_the_log(self):
         """Who's kept out is written down, but not the chatter, and never without end."""
-        log = "/proc/sys/net/netfilter/nf_log_all_netns"
-        if not os.access(log, os.W_OK) or not sh("dmesg | tail -1", check=False):
-            self.skipTest("the kernel's log can't be read here")
-        old = Path(log).read_text()
-        Path(log).write_text("1")
-        try:
-            self.run_it()
-            start = len(sh("dmesg").splitlines())
-            self.assertFalse(self.reaches("near", 4321))
-            self.assertFalse(self.reaches("near", 1716, kind="udp", to="255.255.255.255"))
-            with inside("near", socket.socket, socket.AF_INET, socket.SOCK_DGRAM) as there:
-                there.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                for n in range(300):
-                    there.sendto(b"x", ("239.1.2.3", 5000))
-                    there.sendto(b"x", ("192.168.7.255", 5001))
-                    there.sendto(b"x", (self.MINE["wlp1s0", 4], 6000 + n))
-            time.sleep(.5)
-            lines = [line for line in sh("dmesg").splitlines()[start:] if "[VATAYANA BLOCK]" in line]
-            self.assertTrue(any("DPT=4321" in line for line in lines))
-            self.assertTrue(any("DPT=1716" in line for line in lines))
-            self.assertFalse(any("DPT=5000" in line or "DPT=5001" in line for line in lines))
-            self.assertLess(len(lines), 24)
-        finally:
-            Path(log).write_text(old)
+        if "FIREWALL_LOG" not in os.environ:
+            self.skipTest("the kernel only writes this down for the real computer, unless it's told to")
+        self.run_it()
+        Path("/dev/kmsg").write_text("the log begins\n")
+        for family in FAMILIES:
+            self.assertFalse(self.reaches("near", 4321, family))
+        self.assertFalse(self.reaches("near", 1716, kind="udp", to="255.255.255.255"))
+        with inside("near", socket.socket, socket.AF_INET, socket.SOCK_DGRAM) as there:
+            there.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            there.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton("192.168.7.1"))
+            for n in range(300):
+                there.sendto(b"x", ("239.1.2.3", 5000))
+                there.sendto(b"x", ("192.168.7.255", 5001))
+                there.sendto(b"x", (self.MINE["wlp1s0", 4], 6000 + n))
+        time.sleep(1)
+        lines = [line for line in sh("dmesg").rsplit("the log begins", 1)[1].splitlines() if "[VATAYANA BLOCK]" in line]
+        self.assertEqual(len([line for line in lines if "DPT=4321" in line]), len(FAMILIES))
+        self.assertTrue(any("DPT=1716" in line for line in lines))
+        self.assertFalse(any("DPT=5000" in line or "DPT=5001" in line for line in lines))
+        self.assertLess(len(lines), 24)
 
     def test_two_at_once(self):
         jobs = [subprocess.Popen([sys.executable, "-I", self.helper, *task]) for task in (["phone", HOME], ["open", "tcp", "8080"], ["open", "tcp", "8081"], ["apply"], ["open", "udp", "8082"])]
@@ -648,6 +645,95 @@ class Page(unittest.TestCase):
         self.assertEqual(self.page.service("udp", 3389), "Port 3389 (UDP)")
 
 
+class Buttons(unittest.TestCase):
+    """The real page and the question in Welcome, with a pretend pkexec."""
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        try:
+            from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
+        except ImportError:
+            raise unittest.SkipTest("needs PyQt6")
+        cls.app, cls.QLabel, cls.QMessageBox, cls.QPushButton = QApplication.instance() or QApplication([]), QLabel, QMessageBox, QPushButton
+        with patch.object(sys, "path", [str(OVERLAY / "usr/share/vatayana"), *sys.path]):
+            cls.page = load(OVERLAY / "usr/share/vatayana/vatayana_firewall.py", "vatayana_firewall_buttons")
+
+    def setUp(self):
+        self.asked, self.answer = [], 0
+        self.state = {"on": True, "good": True, "phone": False, "ports": [["tcp", 8080]], "rules": [{"number": 77, "text": "allow 22/tcp"}, {"number": 78, "text": "deny 23"}],
+                      "networks": [{"uuid": HOME, "kind": "Wi-Fi", "device": "wlan0", "home": False, "why": "", "router": None, "name": "<img src=x>"}]}
+
+        def run(command, **_more):
+            if command[0] == "pkexec":
+                self.asked.append(command[2:])
+            return types.SimpleNamespace(returncode=self.answer, stdout="")
+        for what in (patch.object(self.page, "now", lambda: self.state), patch.object(self.page.subprocess, "run", run),
+                     patch.object(self.page, "log", lambda: [(5, Page.line(port=3389)), (6, Page.line(port=1716, number=2))])):
+            what.start()
+            self.addCleanup(what.stop)
+
+    def press(self, window, text, number=0):
+        [b for b in window.findChildren(self.QPushButton) if b.text() == text and b.isVisibleTo(window)][number].click()
+
+    def test_each_button(self):
+        left = []
+        window = self.page.Firewall(lambda *_: left.append(1))
+        shown = [label.text() for label in window.findChildren(self.QLabel)]
+        self.assertIn("<img src=x>: public", shown)
+        self.assertFalse(any("23" == text for text in shown))
+        for text, number, task in (("It's my home", 0, ["home", HOME]), ("Remove", 0, ["close", "tcp", "8080"]), ("Remove", 1, ["forget", "77"]),
+                                   ("Let in at home", 0, ["phone"]), ("Let in at home", 1, ["open", "tcp", "3389"]), ("Turn off", 0, ["off"])):
+            self.press(window, text, number)
+            self.app.processEvents()
+            self.assertEqual(self.asked.pop(), task)
+        for change, text, task in (({"on": False}, "Turn on", ["on"]), ({"on": True, "networks": [{**self.state["networks"][0], "home": True}]}, "Make it public", ["public", HOME])):
+            self.state = {**self.state, **change}
+            window.show_all()
+            self.press(window, text)
+            self.assertEqual(self.asked.pop(), task)
+        self.state = None
+        window.show_all()                       # nothing is known
+        self.press(window, "Back")
+        self.assertEqual(left, [1])
+
+    def ask(self, press):
+        """What Welcome does: (may Phone Connect open, the text of the question)"""
+        said = []
+
+        def answer(box):
+            said.append(box.text())
+            self.assertEqual(box.textFormat().name, "PlainText")
+            if press is not None:
+                next(b for b in box.buttons() if b.text() == press).click()
+            return 0
+        real = self.QMessageBox.exec
+        self.QMessageBox.exec = answer
+        try:
+            return self.page.phone_at_home(self.window), said
+        finally:
+            self.QMessageBox.exec = real
+
+    def test_connect_your_phone(self):
+        from PyQt6.QtWidgets import QWidget
+        self.window = QWidget()
+        may, said = self.ask("Leave it public")
+        self.assertEqual((may, self.asked, len(said)), (False, [], 1))
+        self.assertIn("<img src=x>", said[0])
+        self.state["networks"][0]["why"] = "company"
+        may, said = self.ask(None)
+        self.assertEqual((may, self.asked), (False, []))
+        self.assertIn("university", said[0])
+        self.state["networks"] = []
+        self.assertEqual((self.ask(None)[0], self.asked), (False, []))
+        self.state["networks"] = [{"uuid": HOME, "kind": "Wi-Fi", "device": "wlan0", "home": True, "why": "", "router": None, "name": "x"}]
+        self.assertEqual((self.ask(None), self.asked.pop()), ((True, []), ["phone"]))
+        self.state["phone"] = True
+        self.assertEqual((self.ask(None), self.asked), ((True, []), []))
+        self.state, self.answer = {**self.state, "phone": False}, 126       # no password
+        self.assertEqual(self.ask(None), (False, []))
+
+
 class Files(unittest.TestCase):
     def test_who_may_and_when(self):
         script = OVERLAY / "usr/lib/NetworkManager/dispatcher.d/50-vatayana-firewall"
@@ -663,9 +749,223 @@ class Files(unittest.TestCase):
             self.assertEqual(Path(top, "log").read_text(), "restart --no-block vatayana-firewall.service\n" * 4)
 
 
+@unittest.skipUnless(os.environ.get("FIREWALL_MACHINE"), "needs a whole system: see machine")
+class Whole(unittest.TestCase):
+    """The ISO's own system, with systemd and NetworkManager. Its Wi-Fi is pretended by the kernel, and so is the router."""
+    PASSWORD = "correct horse"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.top = Path(tempfile.mkdtemp())
+        sh("modprobe mac80211_hwsim radios=2; ip netns add place; ip -n place link set lo up; rfkill unblock all", check=False)
+        for _wait in range(60):
+            if "wlan1" in sh("iw dev"):
+                break
+            time.sleep(1)
+        number = re.search(r"wiphy (\d+)", sh("iw dev wlan1 info"))[1]
+        sh(f"iw phy phy{number} set netns name place")
+        # And a cable. NetworkManager leaves pretend ones alone unless it's told not to.
+        sh("""ip link add enp9s0 type veth peer name eth0 netns place; ip -n place link set eth0 address 02:00:00:00:0a:01; ip -n place link set eth0 up
+              ip -n place addr add 192.168.8.1/24 dev eth0; ip -n place addr add fd00:8::1/64 dev eth0 nodad""")
+        cls.router = [cls.gives_addresses("eth0", 8)]
+
+    @classmethod
+    def gives_addresses(cls, device, number):
+        return subprocess.Popen(["ip", "netns", "exec", "place", "dnsmasq", "--keep-in-foreground", "--conf-file=/dev/null", f"--interface={device}", "--bind-interfaces",
+                                 "--port=0", "--dhcp-authoritative", f"--dhcp-range=192.168.{number}.50,192.168.{number}.60,1h", f"--dhcp-range=fd00:{number}::,ra-only",
+                                 "--enable-ra", f"--pid-file={cls.top}/{device}.pid", f"--dhcp-leasefile={cls.top}/{device}.leases"], stderr=subprocess.DEVNULL)
+
+    def place(self, name, password=None):
+        """Another place, with another Wi-Fi."""
+        sh("pkill -f place-wifi; sleep 1", check=False)
+        safe = f'psk="{password}"\nkey_mgmt=WPA-PSK\nproto=RSN\npairwise=CCMP' if password else "key_mgmt=NONE"
+        (self.top / "place-wifi").write_text(f'ctrl_interface={self.top}/control\nnetwork={{\nssid="{name}"\nmode=2\nfrequency=2412\n{safe}\n}}\n')
+        self.router.append(subprocess.Popen(["ip", "netns", "exec", "place", "wpa_supplicant", "-i", "wlan1", "-c", str(self.top / "place-wifi")], stdout=subprocess.DEVNULL))
+        time.sleep(3)
+        sh("""ip -n place addr replace 192.168.7.1/24 dev wlan1; ip -n place addr replace fd00:7::1/64 dev wlan1 nodad""")
+        if len(self.router) == 2:
+            self.router.append(self.gives_addresses("wlan1", 7))
+
+    def until(self, right, what, wait=120):
+        """Nobody tells the firewall: it has to notice by itself."""
+        for _again in range(wait * 2):
+            try:
+                state = json.loads(Path("/run/vatayana-firewall.json").read_text())
+                if right(state):
+                    return state
+            except (OSError, ValueError):
+                state = None
+            time.sleep(.5)
+        self.fail(f"{what}: {state}\n" + sh("nmcli device; nmcli connection; journalctl -b -u vatayana-firewall -u NetworkManager -n 40 --no-pager", check=False))
+
+    def join(self, *command):
+        for _again in range(60):
+            sh("nmcli device wifi rescan", check=False)
+            time.sleep(2)
+            if subprocess.run(["nmcli", *command], capture_output=True).returncode == 0:
+                return
+        self.fail(sh("nmcli device wifi list; journalctl -b -u NetworkManager -n 40 --no-pager", check=False))
+
+    def reaches(self, device, port=1716, family=4):
+        address = next(x["local"] for x in json.loads(sh(f"ip -j -{family} addr show dev {device}"))[0]["addr_info"]
+                       if family == 4 or x["local"].startswith("fd00"))
+        style = socket.AF_INET if family == 4 else socket.AF_INET6
+        with contextlib.suppress(OSError), socket.create_server(("", port), family=style), inside("place", socket.socket, style, socket.SOCK_STREAM) as there:
+            there.settimeout(.8)
+            return there.connect((address, port)) is None
+        return False
+
+    def test_a_day_with_a_laptop(self):
+        firewall = "/usr/libexec/vatayana/firewall"
+        self.until(lambda s: s["on"] and s["good"], "the start")
+        self.assertEqual(sh("iptables -S INPUT").splitlines()[1], "-A INPUT -j vatayana-first")
+        self.place("My <b>home</b>", self.PASSWORD)
+        self.join("device", "wifi", "connect", "My <b>home</b>", "password", self.PASSWORD, "ifname", "wlan0")
+        one = self.until(lambda s: s["networks"], "the first Wi-Fi")["networks"][0]
+        self.assertEqual((one["kind"], one["home"], one["why"], one["name"], one["device"]), ("Wi-Fi", False, "", "My <b>home</b>", "wlan0"))
+        self.assertFalse(self.reaches("wlan0"))
+        sh(f"{firewall} phone {one['uuid']}")
+        for family in (4, 6):
+            for _wait in range(20):                     # the new kind of address comes a little later
+                with contextlib.suppress(StopIteration):
+                    if self.reaches("wlan0", family=family):
+                        break
+                time.sleep(1)
+            else:
+                self.fail(f"no phone over IPv{family}\n" + sh("cat /run/vatayana-firewall.json; ip a; ip -6 r; ip6tables -S", check=False))
+        print("== at home: phones get in", flush=True)
+
+        sh("ufw reload; sleep 4")
+        self.assertTrue(self.reaches("wlan0"))
+        self.assertFalse(self.reaches("wlan0", 22))
+        subprocess.run([KDE, "--setEnabled=false"], check=True)
+        self.until(lambda s: not s["on"], "switched off in KDE's window")
+        self.assertNotIn("vatayana", sh("iptables -S; ip6tables -S"))
+        subprocess.run([KDE, "--setEnabled=true"], check=True)
+        self.until(lambda s: s["on"], "switched on in KDE's window")
+        self.assertTrue(self.reaches("wlan0"))
+        print("== KDE's window is noticed", flush=True)
+
+        self.place("Café")
+        self.join("device", "wifi", "connect", "Café", "ifname", "wlan0")
+        self.until(lambda s: s["networks"] and s["networks"][0]["name"] == "Café" and s["networks"][0]["why"] == "open", "the café")
+        self.assertFalse(self.reaches("wlan0"))
+        self.assertFalse(self.reaches("wlan0", family=6))
+        self.assertEqual(subprocess.run([firewall, "home", json.loads(Path("/run/vatayana-firewall.json").read_text())["networks"][0]["uuid"]]).returncode, 3)
+        print("== in the café: nobody gets in", flush=True)
+
+        sh("nmcli device set enp9s0 managed yes; ip link set enp9s0 up")
+        both = self.until(lambda s: len(s["networks"]) == 2, "a cable as well")["networks"]
+        cable = next(x for x in both if x["kind"] == "Cable")
+        self.assertEqual((cable["why"], cable["home"], cable["router"]), ("", False, "02:00:00:00:0a:01"))
+        self.assertFalse(self.reaches("enp9s0"))
+        sh(f"{firewall} home {cable['uuid']}")
+        self.assertTrue(self.reaches("enp9s0"))
+        self.assertFalse(self.reaches("wlan0"))
+        print("== the cable is home, the Wi-Fi isn't", flush=True)
+
+        # The cable is plugged in somewhere else within a second, so NetworkManager keeps the connection.
+        sh("ip -n place link set eth0 down; ip -n place link set eth0 address 02:00:00:00:0b:01; sleep 1; ip -n place link set eth0 up; ip -n place addr replace fd00:8::1/64 dev eth0 nodad")
+        self.until(lambda s: any(x["router"] == "02:00:00:00:0b:01" and not x["home"] for x in s["networks"]), "the cable at another router")
+        self.assertFalse(self.reaches("enp9s0"))
+        print("== the cable at another router: public again", flush=True)
+
+        self.place("My <b>home</b>", self.PASSWORD)
+        self.join("connection", "up", "uuid", one["uuid"], "ifname", "wlan0")
+        self.until(lambda s: any(x["uuid"] == one["uuid"] and x["home"] for x in s["networks"]), "home again")
+        self.assertTrue(self.reaches("wlan0"))
+        sh("nmcli device disconnect wlan0")
+        self.until(lambda s: all(x["kind"] != "Wi-Fi" for x in s["networks"]), "no Wi-Fi")
+        self.assertNotIn("wlan0", sh("iptables -S; ip6tables -S"))
+        print("== home again, and gone", flush=True)
+
+        sh("ip netns exec place sh -c 'timeout 1 busybox nc 192.168.8.50 4999; true'", check=False)
+        state = sh("systemctl is-failed vatayana-firewall.service vatayana-firewall.path NetworkManager-dispatcher.service", check=False)
+        self.assertNotIn("failed", state)
+        self.assertIn("auth_admin", sh("pkaction --verbose --action-id org.vatayana.firewall"))
+        self.assertEqual(sh("journalctl -b -u vatayana-firewall -p warning -o cat -q --no-pager"), "")
+
+
+START = """
+export PATH=/usr/sbin:/usr/bin
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t tmpfs tmpfs /run
+modprobe overlay
+mkdir -p /run/more /run/t; mount -t squashfs -o ro /dev/vdb /run/more; mount -t tmpfs -o size=700m tmpfs /run/t; mkdir /run/t/up /run/t/work /run/t/root
+mount -t overlay overlay -o lowerdir=/run/more/overlay:/,upperdir=/run/t/up,workdir=/run/t/work /run/t/root
+cd /run/t/root
+mkdir -p test; mount --bind /run/more test
+cd etc/systemd/system
+for unit in snapd.service snapd.socket snapd.seeded.service snapd.apparmor.service ModemManager.service cups.service cups.path cups.socket whoopsie.path earlyoom.service \\
+    unattended-upgrades.service vatayana-update.timer vatayana-app-updates.timer vatayana-restore-point.timer vatayana-windows-beside.service thermald.service \\
+    NetworkManager-wait-online.service casper-md5check.service apt-daily.timer apt-daily-upgrade.timer man-db.timer fwupd.service serial-getty@ttyS0.service; do ln -sf /dev/null $unit; done
+rm -f *.wants/snap-*.mount
+for unit in vatayana-firewall.service vatayana-firewall.path; do ln -sf /usr/lib/systemd/system/$unit multi-user.target.wants/; done
+cat > firewall-test.service <<'UNIT'
+[Unit]
+After=NetworkManager.service ufw.service vatayana-firewall.service dbus.service
+[Service]
+Environment=PYTHON_COLORS=0
+ExecStart=/usr/bin/python3 /test/tools/test-firewall.py inside
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/ttyS0
+UNIT
+ln -s ../firewall-test.service multi-user.target.wants/
+cd ../../..
+exec chroot . /usr/lib/systemd/systemd
+"""
+
+
+def within():
+    """The computer that machine() starts."""
+    good = True
+    Path("/proc/sys/net/netfilter/nf_log_all_netns").write_text("1")
+    wanted = re.search(r"firewall=(\S+)", Path("/proc/cmdline").read_text())[1].split(",")
+    for more, tests in (({"FIREWALL_MACHINE": "1"}, [x for x in wanted if x == "Whole"]), ({"FIREWALL_LOG": "1"}, [x for x in wanted if x != "Whole"])):
+        if tests:
+            good = subprocess.run([sys.executable, __file__, "-v", *tests], env={**os.environ, "PATH": "/usr/sbin:/usr/bin:/sbin:/bin", **more}).returncode == 0 and good
+    print("RESULT", "good" if good else "bad", flush=True)
+    Path("/proc/sysrq-trigger").write_text("o")
+    time.sleep(60)
+
+
+def machine(iso, folder=None, only="Whole,Packets,Page,Buttons,Files"):
+    folder = tempfile.mkdtemp(prefix="firewall-", dir=folder)
+    places = subprocess.run(["xorriso", "-indev", iso, "-find", "/casper", "-type", "f", "-exec", "report_lba"], capture_output=True, text=True).stdout
+    found = {}
+    for start, size, name in re.findall(r"lba:\s*\d+ ,\s*(\d+) ,\s*\d+ ,\s*(\d+) , '(.*?)'", places):
+        found.setdefault(name, (int(start) * 2048, int(size)))      # a file over 4 GB has several lines, and is in one piece
+    start, size = found["/casper/vmlinuz"]
+    with open(iso, "rb") as file:
+        file.seek(start)
+        Path(folder, "vmlinuz").write_bytes(file.read(size))
+    Path(folder, "start").write_text(START)
+    subprocess.run(["mksquashfs", str(OVERLAY), str(ROOT / "tools"), f"{folder}/start", f"{folder}/more", "-quiet", "-no-progress", "-all-root", "-processors", "1"],
+                   check=True, stdout=subprocess.DEVNULL)
+    start, size = found["/casper/filesystem.squashfs"]
+    fast = ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-cpu", "Nehalem"]
+    first = "mkdir -p /run/x; mount -t tmpfs t /run; mkdir /run/x; mount -t squashfs /dev/vdb /run/x; . /run/x/start"
+    job = subprocess.Popen(["nice", "qemu-system-x86_64", *fast, "-m", "2000", "-smp", "1", "-display", "none", "-vga", "none", "-nic", "none", "-no-reboot",
+                            "-monitor", "none", "-serial", "stdio", "-kernel", f"{folder}/vmlinuz",
+                            "-append", f'console=ttyS0 quiet panic=1 firewall={only} systemd.unit=multi-user.target systemd.show_status=no root=/dev/vda rootfstype=squashfs ro init=/bin/sh -- -c "{first}"',
+                            "-blockdev", f"driver=raw,node-name=system,read-only=on,offset={start},size={size},file.driver=file,file.filename={os.path.abspath(iso)}",
+                            "-device", "virtio-blk-pci,drive=system", "-drive", f"file={folder}/more,format=raw,if=virtio,readonly=on"],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    clock = threading.Timer(3000, job.kill)
+    clock.start()
+    said = ""
+    for line in job.stdout:
+        said += line.decode(errors="replace")
+        print(line.decode(errors="replace").rstrip(), flush=True)
+    job.wait()
+    clock.cancel()
+    shutil.rmtree(folder)
+    sys.exit(0 if "RESULT good" in said else 1)
+
+
 def pretend_room():
     """Everything below happens in a network and with files of its own."""
-    if os.geteuid() or os.environ.get("FIREWALL_ROOM") or not all(map(shutil.which, ("ufw", "iptables", "ip", "unshare"))):
+    if os.geteuid() or "FIREWALL_MACHINE" in os.environ or os.environ.get("FIREWALL_ROOM") or not all(map(shutil.which, ("ufw", "iptables", "ip", "unshare"))):
         return
     os.environ["FIREWALL_ROOM"] = "1"
     os.execvp("unshare", ["unshare", "-m", "-n", "sh", "-c", """set -e
@@ -676,5 +976,10 @@ def pretend_room():
 
 
 if __name__ == "__main__":
-    pretend_room()
-    unittest.main()
+    if sys.argv[1:2] == ["machine"]:
+        machine(*sys.argv[2:])
+    elif sys.argv[1:] == ["inside"]:
+        within()
+    else:
+        pretend_room()
+        unittest.main()
