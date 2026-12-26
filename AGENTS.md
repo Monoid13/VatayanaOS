@@ -12,6 +12,8 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/usr/bin/vatayana-*` | Vatayana's own apps (Python with PyQt6, or sh) |
 | `overlay/usr/share/vatayana/vatayana_ui.py` | What those apps share: `action`, `start`, `meanwhile`, `_` for translations |
 | `overlay/usr/share/vatayana/vatayana_world.py` | The look of those apps: the taskbar's world behind them, and cards of glass. A page's first `heading` stands on the picture |
+| `overlay/usr/share/vatayana/vatayana_colours.py` | Every colour of those apps, by day and at night. After changing one, run `python3 tools/test-colours.py`: it measures whether everything can still be read |
+| `overlay/usr/share/vatayana/vatayana_controls.py` | Their buttons, switches, ticks and boxes. One button on a page is the main one: `main=True` |
 | `overlay/usr/share/vatayana/vatayana_graph.py`, `vatayana_space.py`, `vatayana_algebra.py`, `vatayana_functions.py`, `vatayana_steps.py`, `vatayana_kept.py`, `vatayana_sentences.py` | What the calculator works out for graphs, 3D graphs, algebra, questions about curves, steps and kept values, and how it reads sentences, all without a window. After a change, run `tools/test-graph.py`, `test-space.py`, `test-algebra.py`, `test-questions.py`, `test-steps.py` and `test-calculator.py` |
 | `overlay/usr/libexec/vatayana/` | Helpers. Many run as the administrator |
 | `overlay/usr/share/vatayana/packages` | Extra software to install |
