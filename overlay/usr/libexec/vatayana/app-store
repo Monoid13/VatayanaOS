@@ -42,10 +42,10 @@ if now=$(busctl --user status org.kde.discover 2>/dev/null); then
     kdialog --title "$(t "App Store")" --yes-label "$(t "Close and switch")" --no-label "$(t "Cancel")" \
         --warningyesno "$(t "Another store is open. Close it and switch? If it's installing or removing an app, wait until that's done.")" || exit 0
     busctl --user call org.kde.discover /MainApplication org.qtproject.Qt.QCoreApplication quit || true
-    n=0
+    n=0         # a minute at most: a slow computer needs a while to close it
     while busctl --user status org.kde.discover >/dev/null 2>&1; do
         n=$((n + 1))
-        [ $n -lt 50 ] || exit 1
+        [ $n -lt 300 ] || exit 1
         sleep 0.2
     done
 fi

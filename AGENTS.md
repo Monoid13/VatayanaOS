@@ -17,6 +17,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/usr/share/vatayana/vatayana_graph.py`, `vatayana_space.py`, `vatayana_algebra.py`, `vatayana_functions.py`, `vatayana_steps.py`, `vatayana_kept.py`, `vatayana_sentences.py`, `vatayana_units.py`, `vatayana_change.py`, `vatayana_tests.py`, `vatayana_shapes.py`, `vatayana_matter.py`, `vatayana_everyday.py` | What the calculator works out for graphs, 3D graphs, algebra, questions about curves, steps and kept values, how it reads sentences, units, differential equations and sequences, statistical tests, geometry, chemistry, money and dates, all without a window. After a change, run `tools/test-graph.py`, `test-space.py`, `test-algebra.py`, `test-questions.py`, `test-subjects.py`, `test-steps.py` and `test-calculator.py` |
 | `overlay/usr/libexec/vatayana/` | Helpers. Many run as the administrator |
 | `overlay/usr/share/vatayana/packages` | Extra software to install |
+| `overlay/usr/share/vatayana/own-apps` | The built-in apps that `libexec/vatayana/update-own-apps` updates every day |
 | `overlay/usr/share/vatayana/lighter/` | Lighter settings for slower computers. `vatayana-lighter.sh` in `overlay/etc/xdg/plasma-workspace/env/` chooses among them |
 | `overlay/usr/share/plasma/` | Start menu (`plasmoids`), lock screen (`shells`), the three layouts (`look-and-feel`) |
 | `overlay/usr/share/sddm/themes/vatayana/` | Sign-in screen |
@@ -131,6 +132,10 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 - The taskbar has two pictures, one per mode: the styles `vatayana` and `vatayana-dark`. Whatever switches between light and dark must switch them as well.
 - ufw's rules don't know which network they're in. `libexec/vatayana/firewall` therefore keeps two chains of its own around ufw's in INPUT (and `vatayana-quiet` in OUTPUT, which keeps the computer's name to itself in public): `vatayana-first` only closes, `vatayana-then` only opens, after the rules people made. Never jump into ufw's own chains: it couldn't take them away any more. `ufw reload` switches ufw off and on, and `vatayana-firewall.path` then puts ours back within a second.
+- `unattended-upgrade` 2.12 takes no notice of `Package-Whitelist` unless `Package-Whitelist-Strict` is on: with only the first, it also installed a new kernel. `update-own-apps` therefore asks apt what the built-in apps need, and allows exactly that.
+- Discover shows updates for whatever it knows. With its `packagekit-backend`, that's also Music, Videos and the rest of the system. So only `libexec/vatayana/app-store` starts it, and says which stores it should know.
+- Discover can only search Snap, not list its apps. Asked for a category there, it loads for ever.
+- In QML, a `component` inside a file can't use the ids of the rest of that file, and says nothing about it. Give it a file of its own, as `Tiles.qml` in the Start menu.
 - KDE's firewall window also disables `ufw.service` when it switches the firewall off. `ufw enable` alone would then only last until the next start.
 
 ## Not tried yet
