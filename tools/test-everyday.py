@@ -920,6 +920,47 @@ class AppStore(unittest.TestCase):
         self.assertEqual(self.open("snap", already=True), "says The App Store is open already. Close it first, then try again.")
 
 
+@unittest.skipIf(os.geteuid(), "needs the administrator")
+class PinService(unittest.TestCase):
+    """The real program, asked by a pretend person through a real socket."""
+
+    def test_is_there_a_pin(self):
+        text = (OVERLAY / "usr/libexec/vatayana/pin-service").read_text()
+        with tempfile.TemporaryDirectory() as top:
+            Path(top, "pins").mkdir(mode=0o700)
+            Path(top, "service").write_text(text.replace("/var/lib/vatayana/pins", f"{top}/pins"))
+            mine = Path(top, "pins/1")
+            name = "daemon"                         # number 1 on every Debian
+
+            def ask(words, who=1):
+                """The one who connects is who it's asked by, so that's done as them."""
+                os.chmod(top, 0o711)
+                with socket.socket(socket.AF_UNIX) as door:
+                    place = f"{top}/door{time.monotonic_ns()}"
+                    door.bind(place)
+                    os.chmod(place, 0o666)
+                    door.listen()
+                    asker = subprocess.Popen([sys.executable, "-I", "-c", "import socket, sys; s = socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); "
+                                              "s.sendall(sys.argv[2].encode()); print(s.recv(10).decode())", place, words], stdout=subprocess.PIPE, text=True, user=who, group=1, extra_groups=[])
+                    line = door.accept()[0]
+                    subprocess.run([sys.executable, "-I", Path(top, "service")], stdin=line, timeout=20)
+                    line.close()
+                    return asker.communicate(timeout=20)[0].strip()
+            self.assertEqual(ask(f"{name}\t\n"), "none")
+            key = {"salt": "00" * 16, "key": "00" * 64, "wrong": 0, "name": name}
+            for change, wanted in (({}, "set"), ({"wrong": 4}, "set"), ({"wrong": 5, "when": time.time()}, "off"), ({"wrong": 5, "when": time.time() - 4000}, "set"),
+                                   ({"wrong": 10}, "off"), ({"name": "somebody"}, "none")):
+                mine.write_text(json.dumps(key | change))
+                before = mine.read_text()
+                self.assertEqual(ask(f"{name}\t\n"), wanted, change)
+                self.assertEqual(mine.read_text(), before)          # asking isn't a try
+            mine.write_text(json.dumps(key))
+            self.assertEqual(ask(f"{name}\t\n", who=2), "no")      # nobody hears about someone else
+            self.assertEqual(ask("root\t\n"), "no")
+            self.assertEqual(ask(f"{name}\t1379\n"), "no")
+            self.assertEqual(json.loads(mine.read_text())["wrong"], 1)          # and a try is still one
+
+
 class CopyText(unittest.TestCase):
     def test_what_it_says(self):
         """Nothing to read isn't the same as not being able to read."""
