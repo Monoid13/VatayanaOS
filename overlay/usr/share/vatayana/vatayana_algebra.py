@@ -80,7 +80,7 @@ class Reader(sums.Reader):
             left = re.sub("|".join(sorted((name for name in names if len(name) > 1), key=len, reverse=True)), " ", word)
             if any(len(part) > 3 for part in left.split()):
                 raise Problem("The calculator doesn't know “{text}”", text=word)
-        if found := re.search(r"(?<![^\W\d_])(?:of|if|to)(?![^\W\d_])", text, re.I):          # it isn't o·f
+        if found := re.search(r"(?<![^\W\d_])(?:of|if|to|for|in)(?![^\W\d_])", text, re.I):          # it isn't o·f
             raise Problem("The calculator doesn't know “{text}”", text=found[0])
 
     def is_letter(self, what):
@@ -190,6 +190,7 @@ def tidy(text):
     text = re.sub(r"‖([^‖]*)‖", r" norm(\1) ", text)
     text = re.sub(r"⌊([^⌊⌋]*)⌋", r" floor(\1) ", re.sub(r"⌈([^⌈⌉]*)⌉", r" ceil(\1) ", text))
     text = re.sub(r"\](\s*)[x.](\s*)\[", r"]\1×\2[", text) if re.search(r"\]\s*x\s*\[", text) else re.sub(r"\]\s*\.\s*\[", "] ᐧ [", text)        # [1, 2] x [3, 4]
+    text = re.sub(r"(?<![\d.,/^)\w])(\d+)\s+(\d+)\s*/\s*(\d+)(?![\d./])", lambda m: f"({m[1]}+{m[2]}/{m[3]})" if int(m[2]) < int(m[3]) else m[0], text)          # 3 1/2
     text = re.sub(r"(?:\bphi|φ)\s*\(\s*(\d+)\s*\)", r"totient(\1)", text)
     text = text.replace("∞", " infinity ").replace("−", "-").replace("–", "-").replace("′", "'").replace("″", "''").replace("’", "'").replace("’", "'")
     text = re.sub(r"\b(?:inf|oo)\b", "infinity", text, flags=re.I)
@@ -209,6 +210,8 @@ class Question:
         if self.units:
             text, self.wish, self.wish_name = units.turned(text)
         text = tidy(text)
+        if style.group == "," and "[" not in text and re.search(r"(?<![\d,])\d{1,3}(?:,\d{3})+(?:\.\d|\s*[+\-*/×÷^%])|[+\-*/×÷]\s*\d{1,3}(?:,\d{3})+(?![\d,])", text):             # 1,234.5 + 1 is no list
+            text = re.sub(r"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])", lambda m: m[0].replace(",", ""), text)
         if not text:
             raise sums.unfinished()
         self.kind, self.by = "all", None
@@ -874,6 +877,8 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             parts = [simple(part) for part in parts]
             if not any(part.has(s.re, s.im, s.arg) for part in parts):
                 better = parts[0] + s.I * parts[1]
+        if better.has(s.zoo, s.nan):                                # ln 0, tan 90°
+            raise sums.no_answer()
         first = self.has_decimals() and better.is_Rational          # who types 0.1 wants to read 0.3, not 3/10
         if first:
             yield from self.decimal(better, only=None)
@@ -884,7 +889,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             self.way(title, lambda shape: steps.counting(shape, Reader(self.q.text, self.q.style).tree(), better))
         if better.is_Rational and not better.is_Integer:
             whole, rest = divmod(abs(better.p), better.q)
-            if whole:
+            if whole and better.q < 1000:
                 yield self.card("Mixed number", row("−" if better < 0 else "", str(whole), " ", ["frac", str(rest), str(better.q)]))
         if not first:
             yield from self.decimal(better)
@@ -1000,7 +1005,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         letters = []
         if found := re.search(r"\bfor\s+([a-z](?:\s*,\s*[a-z])*)\s*$", text, re.I):
             letters, text = cut(found[1], q.style), text[:found.start()]
-        parts = [part for part in cut(text, q.style) if part]
+        parts = [piece for part in cut(self.between(text), q.style) if part for piece in self.chain(part)]
         while len(parts) > 1 and re.fullmatch(r"[a-z]", parts[-1], re.I):
             letters.insert(0, parts.pop())
         if change.is_differential(text):
@@ -1022,7 +1027,9 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         if unknown := [letter for letter in wanted if letter not in there]:
             raise Problem("There's no {letter} in it", letter=unknown[0].name)
         yield self.card("You typed", row(*[part for at, rule in enumerate(rules) for part in ([",  "] if at else []) + [self.typed(rule)]]))
-        if any(not isinstance(rule, s.Eq) for rule in rules):
+        if len(there) == 1 and len(rules) > 1 and sum(isinstance(rule, s.Eq) for rule in rules) == 1:
+            yield from self.inside(rules, next(iter(there)))
+        elif any(not isinstance(rule, s.Eq) for rule in rules):
             yield from self.unequal(rules, there)
         elif len(rules) == 1:
             order = sorted(there, key=lambda v: ("xyztnuvw".find(v.name) % 99, v.name))
@@ -1037,6 +1044,65 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         else:
             self.rules = rules
             yield from self.system(rules, wanted or sorted(there, key=lambda v: v.name))
+
+    @staticmethod
+    def between(text):
+        """sin x = 1/2 for 0 ≤ x ≤ 2π, on [0, 2π] or from 0 to 2π: the bounds after a comma."""
+        if not re.search("[=<>≤≥]", text):
+            return text
+        letter = next(iter(re.findall(r"(?<![a-zA-Zα-ω])[a-zα-ω](?![a-zA-Zα-ω])|(?<=[\d)])[a-zα-ω](?![a-zA-Zα-ω])|(?<=sin|cos|tan)[a-zα-ω](?![a-zα-ω])", re.sub(r"[πe](?![a-z])", " ", text))), "x")
+        text = re.sub(r"\s+(?:for|where|with|when|if|on|in)\s+(?=[^=]*(?:[<≤>≥][^=]*[<≤>≥]|∈|\bin\b)[^=]*$)", ", ", text.replace("<=", "≤").replace(">=", "≥"))
+        if found := re.search(r"[,;]?\s*(?:\bfor\s+)?(?:([a-zα-ω])\s*(?:∈|in|(?=from))\s*)?(?:\bfrom\s+(\S.*?)\s+to\s+(\S.*)|(?:\b(?:on|over|in)\s+(?:the\s+interval\s+)?)?([\[(])\s*([^\[\](),;]+)[,;]\s*([^\[\](),;]+)([\])]))$", text):
+            if found[2] or found[1] or re.search(r"\b(?:on|over|in)\b", found[0]):
+                low, high = (found[2], found[3]) if found[2] else (found[5], found[6])
+                signs = ("≤", "≤") if found[2] else ("≤" if found[4] == "[" else "<", "≤" if found[7] == "]" else "<")
+                return f"{text[:found.start()]}; {low} {signs[0]} {found[1] or letter} {signs[1]} {high}"
+        return text
+
+    @staticmethod
+    def chain(part):
+        """0 ≤ x < 5 is two of them."""
+        signs = re.findall("[<>≤≥]", part)
+        if len(signs) != 2 or "=" in part.replace("<=", "").replace(">=", "") or (signs[0] in "<≤") != (signs[1] in "<≤"):
+            return [part]
+        low, _one, middle, _two, high = re.split("([<>≤≥]=?)", part)
+        return [f"{low} {signs[0]} {middle}", f"{middle} {signs[1]} {high}"] if low.strip() and middle.strip() and high.strip() else [part]
+
+    def inside(self, rules, x):
+        """The solutions between two bounds."""
+        real = s.Symbol(x.name, real=True)
+        (rule,), others = [one for one in rules if isinstance(one, s.Eq)], [one for one in rules if not isinstance(one, s.Eq)]
+        where = limited(lambda: s.reduce_inequalities([one.subs(x, real) for one in others], [real]).as_set(), 6)
+        self.values_ = []
+        said = list(self.roots(rule, [x], "Solution"))
+        if where is None or self.values_ is None or any(value is s.nan for value in self.values_):
+            raise Problem("No answer was found for this")
+        e, found = rule.lhs - rule.rhs, []
+        for value in self.values_:
+            if value.has(n):
+                if not (where.inf.is_finite and where.sup.is_finite):
+                    raise Problem("Write both ends, for example: 0 ≤ x ≤ 2π")
+                turn = float(about(value.coeff(n)) or 0)
+                start = float(about(value.subs(n, 0)) or 0)
+                if not turn:
+                    raise Problem("No answer was found for this")
+                ends = sorted(((float(end) - start) / turn for end in (where.inf, where.sup)))
+                if ends[1] - ends[0] > 200:
+                    raise Problem("There are too many")
+                found += [simple(value.subs(n, count)) for count in range(int(ends[0]) - 2, int(ends[1]) + 3)]
+            else:
+                found.append(value)
+        good = [value for value in found if value.is_real and where.contains(value) == s.true and limited(lambda: e.subs(x, value).is_finite is not False)]            # noqa: B023
+        degrees = "π÷180" in self.q.text
+        for value in sorted(set(good), key=lambda v: float(about(v)))[:24]:
+            turned = simple(value * 180 / s.pi)
+            yield self.card("Solution", (row(self.shape(x), " ≈ ", self.shape(value)) if value.is_Float else self.line(x, value)) if not degrees else row(self.shape(x), " = " if turned.is_Rational else " ≈ ", self.shape(turned if turned.is_Rational else about(turned, 10)), "°"))
+        if not good:
+            yield self.card("Solution", ["word", "There's no solution"])
+        elif any("trying" in card.get("note", "") for card in said):
+            yield self.card("Note", ["word", "Found by trying numbers. There may be more."])
+        self.graph = e
+        self.view = [float(where.inf), float(where.sup)] if where.inf.is_finite and where.sup.is_finite else None
 
     def solved(self, rule, x, title):
         """The solutions, and the way to them."""
@@ -1118,13 +1184,16 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
                     match = next((a for k, a in exact.items() if k is not None and abs(k - value) < 1e-10), None)
                     yield self.card(title, self.line(x, match) if match is not None else row(self.shape(x), " ≈ ", self.shape(value.evalf(12))), note="There are more." if at == 11 < len(near) - 1 else None)
                 return
-        if answers and poly is None and any(not a.has(s.I) for a in answers):          # sinh x is also zero at iπ, but nobody asked
+        if answers and (poly is None or len(e.free_symbols) > 1) and any(not a.has(s.I) for a in answers):          # sinh x is also zero at iπ, but nobody asked
             answers = [a for a in answers if not a.has(s.I)]
+        if answers and poly is None and e.free_symbols == {x}:
+            answers = self.all_of(e, x, answers)
         if answers:
             for at, value in enumerate(answers[:12]):
                 value = simple(value)
                 self.values_.append(value)
-                yield self.card(title, self.line(x, value), note="There are more." if at == 11 < len(answers) - 1 else note)
+                yield self.card(title, row(self.shape(x), " ≈ ", self.shape(value)) if value.is_Float else self.line(x, value),
+                                note="Found by trying numbers. There may be more." if value.is_Float and poly is None and not self.has_decimals() else "There are more." if at == 11 < len(answers) - 1 else note)
             return
         if e.free_symbols == {x} and not (poly is not None and below.has(x)):
             near = self.search(e, x)
@@ -1135,6 +1204,19 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
                 return
         if answers is not None and (poly is not None or not e.has(s.Function)):
             yield self.card(title, ["word", "There's no solution"])
+
+    def all_of(self, e, x, answers):
+        """The exact answers that are right, and those that were only found by trying numbers."""
+        good = []
+        for answer in answers:
+            gap = limited(lambda: abs(complex(e.subs(x, answer).evalf(20))), 3)               # noqa: B023
+            if gap is None or gap < 1e-9 * max(1, abs(complex(about(answer) or 1))):
+                good.append(answer)
+        found = self.search(e, x)
+        same = lambda a, b: (near := about(a)) is not None and near.is_real and abs(near - b) < 1e-6 * max(1, abs(b))           # noqa: E731
+        exact = [a for a in good if not a.has(s.LambertW)]                          # nobody knows W
+        out = exact + [b for b in found if not any(same(a, b) for a in exact)] + [about(a, 11) for a in good if a not in exact and not any(same(a, b) for b in found) and about(a) is not None]
+        return sorted(out, key=lambda a: float(about(a))) if all(about(a) is not None and about(a).is_real for a in out) else out
 
     @staticmethod
     def turning(found):

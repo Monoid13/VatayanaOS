@@ -42,9 +42,9 @@ class Tests:
         yield self.card("z value", ["row", self.shape(z), *self.near(z)])
         yield from self.verdict(2 * more.Chance("n", [s.Integer(0), s.Integer(1)]).above(abs(s.N(z, 20))))
         far = more.Chance("n", [s.Integer(0), s.Integer(1)]).border(mpmath.mpf("0.975")) * facts["true"] / s.sqrt(facts["count"])
-        yield self.between(facts["mean"], far)
+        yield self.around_average(facts["mean"], far)
 
-    def between(self, centre, far):
+    def around_average(self, centre, far):
         return self.card("The true average is between", ["row", self.shape(s.N(centre - far, 8)), " ", ["word", "and"], " ", self.shape(s.N(centre + far, 8))], note="With 95% certainty")
 
     def t_summary(self):
@@ -55,7 +55,7 @@ class Tests:
             raise no_answer()
         yield from self.t_from((facts["mean"] - facts["wanted"]), facts["spread"] ** 2 / facts["count"], facts["count"] - 1)
         far = more.Chance("t", [facts["count"] - 1]).border(mpmath.mpf("0.975")) * facts["spread"] / s.sqrt(facts["count"])
-        yield self.between(facts["mean"], far)
+        yield self.around_average(facts["mean"], far)
 
     def t_from(self, gap, part, free):
         if not part:

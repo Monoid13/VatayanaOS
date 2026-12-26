@@ -393,5 +393,16 @@ jours entre le 1 mars 2024 et le 5 mai 2025; Days; 430
             self.assertAlmostEqual(float(cards(f"invest {much} at {rate}% for {years} years monthly plus {extra} per month", "Afterwards")[0]) / left, 1, 7)
 
 
+class Whole(unittest.TestCase):
+    def test_nothing_twice(self):
+        """Work is put together from several parts. None of them may hide a method of another."""
+        seen = {}
+        for part in a.Work.__mro__[:-1]:
+            for name in vars(part):
+                if not name.startswith("__"):
+                    self.assertNotIn(name, seen, (part, seen.get(name)))
+                    seen[name] = part
+
+
 if __name__ == "__main__":
     unittest.main()

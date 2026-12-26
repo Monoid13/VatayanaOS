@@ -230,6 +230,7 @@ WHOLE = [(re.compile(pattern, re.I), to) for pattern, to in (          # the who
     (r"(?:length|magnitude|norm)\s+of\s+(?:the\s+)?(?:vector\s+)?(\[.+\])", r"norm(\1)"),
     (r"(?:correlation|covariance)\s+(?:between\s+|of\s+)?(\[.+\])\s*(?:,|;|and)\s*(\[.+\])", lambda m: f"{m[0][:3].lower()}{'r' if m[0][:3].lower() == 'cor' else ''}({m[1]}; {m[2]})"),
     (r"next\s+prime(?:\s+number)?\s+(?:after|above|from)\s+(\d+)", r"nextprime(\1)"),
+    (r"(.+?)\s+(?:as|to|into)\s+an?\s+(?:mixed\s+number|fraction|decimal|decimal\s+number)", r"\1"),
     (r"(\d+)(?:st|nd|rd|th)\s+root\s+of\s+(.+)", r"root(\2; \1)"),
     (r"what\s*(?:percent(?:age)?|%)\s+of\s+(.+?)\s+is\s+(.+)", r"share \2; \1"),
     (r"(.+?)\s+is\s+what\s*(?:percent(?:age)?|%)\s+of\s+(.+)", r"share \1; \2"),
@@ -307,7 +308,8 @@ def plainer(text):
     text = polite(text)
     text = words_to_signs(text)
     text = re.sub(r"\s+(?:tends\s+to|goes\s+to|approaches|→|->)\s+", " → ", text)
-    text = re.sub(r"\s+(?:on|over|in)\s+(?:the\s+interval\s+)?[\[(]\s*([^\[\](),;]+?)\s*[,;]\s*([^\[\](),;]+?)\s*[\])]$", r" from \1 to \2", text, flags=re.I)
+    if not re.search(f"[{RELATION}]", text):
+        text = re.sub(r"\s+(?:on|over|in)\s+(?:the\s+interval\s+)?[\[(]\s*([^\[\](),;]+?)\s*[,;]\s*([^\[\](),;]+?)\s*[\])]$", r" from \1 to \2", text, flags=re.I)
     text = shorter(text)
     if not re.match(r"sum\b|product\b|∑|∏", text, re.I):
         text = re.sub(rf"\s+from\s+[a-z]\s*=\s*({FIXED}?)\s+to\s+(?:[a-z]\s*=\s*)?({FIXED})$", r" from \1 to \2", text, flags=re.I)

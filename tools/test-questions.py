@@ -42,6 +42,17 @@ F = m a with m = 5, a = 3; Solution; f = 15
 [1, 2, 3] . [4, 5, 6]; Result; 32
 length of [3, 4]; Result; 5
 phi(36); Result; 12
+1,234.5 + 1; As a decimal number; 1235.5
+3 1/2 + 2 1/4; Mixed number; 5 3/4
+0.75 as a fraction; As a fraction; 3/4
+e^x = x + 2; Solution; x ≈ −1.8414056604 | x ≈ 1.1461932206
+x² = 2^x; Solution; x ≈ −0.766664696 | x = 2 | x = 4
+V = 4/3 π r³ for r; Solution; r = (∛(6)·∛(v))/(2∛(π))
+cos(2x) = 1/2 for 0 ≤ x ≤ 2π; Solution; x = π/6  ≈ 0.523598775598299 | x = 5π/6  ≈ 2.61799387799149 | x = 7π/6  ≈ 3.66519142918809 | x = 11π/6  ≈ 5.75958653158129
+sin x = 1/2, 0 <= x < 360°; Solution; x = 30° | x = 150°
+sin x = 0 on [0, 2π); Solution; x = 0 | x = π  ≈ 3.14159265358979
+−3 < 2x + 1 ≤ 7; Solution; −2 < x ≤ 3
+x² = 4, x > 0; Solution; x = 2
 4th root of 81; Result; 3
 one half plus one third; Result; 5/6
 100 e^(−0.05 t) = 50; Solution; t = 20ln(2)  ≈ 13.8629436111989
@@ -253,7 +264,7 @@ class Questions(unittest.TestCase):
 
     def test_what_has_no_answer(self):
         """Better nothing than something wrong."""
-        for text in ("tangent to 1/x at x = 0", "tangent to x² at (1, 2)", "area between x² and x² + 1", "area between x² and 5 and 6", "domain of √(x sin(x))", "average value of x²", "arc length of x²", "maximum of x + y subject to x² + y² < 8",
+        for text in ("tangent to 1/x at x = 0", "tangent to x² at (1, 2)", "area between x² and x² + 1", "area between x² and 5 and 6", "domain of √(x sin(x))", "ln 0", "tan 90°", "average value of x²", "arc length of x²", "maximum of x + y subject to x² + y² < 8",
                      "intersection of x²", "inverse of |x| + sin(x)", "slope of x²", "plot hello", "domain of x + y", "average value of 1/x from −1 to 1", "average value of 1/x² from −1 to 1", "area under 1/x² from −1 to 1", "area under 1/x from 1 to infinity", "area under tan(x) from 0 to π", "arc length of 1/x from 0 to 1"):
             with self.assertRaises(a.Problem, msg=text):
                 print(text, [card.get("text") for card in answers(text)])
