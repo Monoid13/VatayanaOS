@@ -1034,6 +1034,16 @@ exec sleep 60
                     known = [x.casefold() for x in line[9:].split(";") if x]
                     self.assertEqual([part for x in known for part in x.split() if not any(y.startswith(part) for y in known)], [], file.name)
 
+    def test_the_message_shows_the_link_it_opens(self):
+        """A QR code can have reassuring words in front, and the message only has room for those."""
+        from vatayana_reading import links, said_first
+        text = "Your bank: https:bank.example" + " " * 90 + "https://example.org/x"
+        self.assertEqual(said_first(text, links(text)[0]), "https://example.org/x")
+        self.assertEqual(said_first("See https://example.org/x", "https://example.org/x"), "See https://example.org/x")
+        self.assertEqual(said_first("a\n" + "b" * 200), "a " + "b" * 88 + "…")
+        long = "https://example.org/" + "x" * 200
+        self.assertEqual(said_first("Menu: " + long, long), "Menu: " + long[:84] + "…")
+
     def test_the_words_of_copy_text_get_the_free_room(self):
         import vatayana_reading
         picture = QImage(300, 60, QImage.Format.Format_RGB32)
