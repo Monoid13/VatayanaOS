@@ -160,15 +160,19 @@ def plasma_theme(ident, shown, time):
     picture = base64.b64encode(open(f"tools/taskbar-{time}.jpg", "rb").read()).decode()
     for folder, bar, popup in (("", .96, .975), ("opaque/", 1, 1)):
         # The taskbar is a picture (tools/make-taskbar.cpp). It's repeated, not stretched, and its two ends fit together.
-        # A thin veil, golden by day and dark by night, calms it, so that the apps and the clock stand out.
+        # A veil, pale by day and dark by night, calms it, so that the apps and the clock stand out. By day the bar also has
+        # a white edge and a shadow, to keep it apart from the sea.
         s = Sheet()
         s.tile("center", 0, 2560, 120, f'<image width="2560" height="120" preserveAspectRatio="none" opacity="{bar}" xlink:href="data:image/jpeg;base64,{picture}"/>'
-               f'<rect y="1.500" width="2560" height="118.500" {paint("#f8d483", .34) if time == "day" else paint("#0c1024", .16)}/>')
+               f'<rect y="1.500" width="2560" height="118.500" {paint("#fffdf8", .58) if time == "day" else paint("#0c1024", .16)}/>'
+               + (f'<rect width="2560" height="1.500" {paint("#ffffff", .9)}/>' if time == "day" else ""))
         s.down(120)
         s.tile("hint-tile-center", 0, 4, 4, "")
         s.down(4)
         hints(s, "", top=4, bottom=4, left=4, right=4)
         hints(s, "thick-", top=4, bottom=4, left=4, right=4)
+        if time == "day":
+            popup_shadow(s, 14, 0, .34)
         s.save(f"{base}/{folder}widgets/panel-background.svg")
 
         for name, depth, strength, inner in (("dialogs/background", 22, .26, 8), ("widgets/tooltip", 10, .2, 6)):
@@ -185,8 +189,8 @@ def plasma_theme(ident, shown, time):
     s = Sheet()
     box(s, "normal", 5, "Text", 0, pill=("Text", .6, .2))
     box(s, "minimized", 5, "Text", 0, pill=("Text", .6, .2))
-    box(s, "focus", 5, "#ffffff", .46, pill=("#1f5bd0" if time == "day" else "#ffc94f", 1, .45))
-    box(s, "hover", 5, "#ffffff", .24, pill=None)
+    box(s, "focus", 5, *(("#1f5bd0", .17) if time == "day" else ("#ffffff", .46)), pill=("#1f5bd0" if time == "day" else "#ffc94f", 1, .45))
+    box(s, "hover", 5, *(("#1f5bd0", .09) if time == "day" else ("#ffffff", .24)), pill=None)
     box(s, "attention", 5, "NeutralText", .28, pill=("NeutralText", 1, .45))
     box(s, "progress", 5, "Highlight", .35)
     s.tile("hint-stretch-borders", 0, 4, 4, "")
