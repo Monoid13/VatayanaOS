@@ -964,6 +964,9 @@ msgstr "Wählen Sie Anordnung und Farben, richten Sie Ihre Apps ein und bleiben 
 msgid "Write documents with Microsoft Word on the web"
 msgstr "Schreiben Sie Dokumente mit Microsoft Word im Web"
 
+msgid "If the browser asks for a name and a password: the name is vatayana, and the password has been copied. Press Ctrl+V to put it in. It keeps others on this computer, and websites, away from this Windows."
+msgstr "Falls der Browser nach einem Namen und einem Passwort fragt: Der Name ist vatayana, und das Passwort wurde kopiert. Fügen Sie es mit Strg+V ein. Es hält andere an diesem Computer und Websites von diesem Windows fern."
+
 msgid "Watch Windows"
 msgstr "Windows ansehen"
 

@@ -105,6 +105,7 @@ class Copies:
     def __init__(self, window, place, leave):
         self.window, self.place, self.leave = window, place, leave
         self.saves, self.path, self.home, self.waiting, self.asked, self.job, self.chosen = [], "", "", {}, 0, None, None
+        self.room = None                                # where a file is put before it goes to its place
         shutil.rmtree(OLD, ignore_errors=True)          # what someone looked at the last time
         self.search, self.days = Line(placeholderText=_("Search all days for a name"), clearButtonEnabled=True), Choice()
         self.search.setAccessibleName(_("Search all days for a name"))
@@ -209,7 +210,7 @@ class Copies:
             number, then = self.waiting.get(answer["do"], (0, None))
             if number != answer["number"]:
                 continue
-            if "problem" in answer:
+            if "problem" in answer and answer["do"] != "sound":
                 self.say(_("This part of the copies couldn't be read. Try another day."))
             else:
                 then(answer)
@@ -342,14 +343,14 @@ class Copies:
     def fetch(self, into, then):
         """Takes the chosen version off the drive, into a new folder inside `into`. then() gets where it is."""
         save, _changed = self.version()
-        room = Path(tempfile.mkdtemp(prefix=".vatayana-back-", dir=into))
-        name, self.job, self.stopped = self.chosen[4].rsplit("/", 1)[1], QProcess(self.window), False
+        path, self.room, self.stopped = self.chosen[4], Path(tempfile.mkdtemp(prefix=".vatayana-back-", dir=into)), False
+        self.job = QProcess(self.window)
 
         def finished(code=1, *_how):
-            job, self.job = self.job, None
+            job, self.job, room, self.room = self.job, None, self.room, None
             if job is None:
                 return
-            said = bytes(job.readAllStandardError()).decode(errors="replace")
+            said, name = bytes(job.readAllStandardError()).decode(errors="replace") if job.isOpen() else "", path.rsplit("/", 1)[1]
             self.busy(False)
             self.can()
             self.say("")
@@ -363,12 +364,19 @@ class Copies:
                 QMessageBox.warning(self.window, _("Backup"), _("It couldn't be put there. Choose another place."))
             finally:
                 self.remove(room)
+
+        def begin(answer):
+            """Somebody else may have had the drive: only what stays inside its own folder is brought back."""
+            if answer.get("sound") and not self.stopped:
+                self.job.start("bup", ["-d", str(self.place), "restore", "-C", str(self.room), f"/kup/{save}{path}"])
+            else:
+                finished()
         self.job.finished.connect(finished)
         self.job.errorOccurred.connect(lambda what: what == QProcess.ProcessError.FailedToStart and finished())
         self.busy(True)
         self.can()
         self.say(_("Bringing back “{name}”…").format(name=self.chosen[0]))
-        self.job.start("bup", ["-d", str(self.place), "restore", "-C", str(room), f"/kup/{save}{self.chosen[4]}"])
+        self.ask({"do": "sound", "save": save, "path": path}, begin)
 
     @staticmethod
     def remove(folder):
@@ -394,7 +402,8 @@ class Copies:
         def there(file):
             place = free_name(OLD / file.name, more)
             os.rename(file, place)
-            place.chmod(0o400)
+            if not place.is_symlink():          # it would make the file read-only that it leads to
+                place.chmod(0o400)
             start("xdg-open", str(place))
         try:
             OLD.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -447,6 +456,8 @@ class Copies:
                     program.closeWriteChannel()
                     program.kill()
                 program.waitForFinished(3000)
+        if self.room:                                   # it hadn't begun yet
+            self.remove(self.room)
 
     def end(self):
         self.close()

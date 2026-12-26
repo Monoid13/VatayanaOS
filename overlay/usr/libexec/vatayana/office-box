@@ -16,6 +16,7 @@ Ends with 0 (done), 2 (wrong question), 3 (it's someone else's), 4 (not a Window
 """
 import contextlib
 import fcntl
+import hashlib
 import json
 import os
 import pwd
@@ -127,10 +128,14 @@ def settings(wishes):
     much = size()
     volumes = ["data:/storage", {**here, "source": str(SHARED), "target": "/shared"}]
     ports = ["127.0.0.1:3389:3389/tcp", "127.0.0.1:3389:3389/udp"]
+    screen = {}
     if wishes["disc"]:              # only while installing
         volumes += [{**here, "source": str(OEM), "target": "/oem", "read_only": True},
                     {**here, "source": str(DISC), "target": "/custom.iso", "read_only": True}]
         ports.append("127.0.0.1:8006:8006")
+        # Every account and every website that's open could use Windows' screen there. vatayana-local-office makes the same
+        # password from the one for Windows, which nobody should have to give to a browser.
+        screen = {"PASS": hashlib.sha256(b"screen " + wishes["password"].encode()).hexdigest()[:24]}
     return {
         "name": "winapps",
         "volumes": {"data": {}},
@@ -141,7 +146,7 @@ def settings(wishes):
                 "VERSION": "11", "USERNAME": "vatayana", "PASSWORD": wishes["password"],
                 "REGION": wishes["region"], "KEYBOARD": wishes["keyboard"],
                 "RAM_SIZE": f"{much['memory']}G", "CPU_CORES": str(much["cores"]),
-                "DISK_SIZE": "64G",
+                "DISK_SIZE": "64G", **screen,
             },
             "ports": ports,
             "cap_add": ["NET_ADMIN", "NET_RAW"],

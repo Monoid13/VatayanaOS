@@ -622,6 +622,23 @@ class OddInput(unittest.TestCase):
             (it.PROGRAMS / "list.json").write_text('{"../../x": {"name": "a", "path": "b"}, "0123456789ab": 7}')
             self.assertEqual(it.programs(), {})
 
+    def test_watching_windows(self):
+        """The password for the screen is copied, the same as office-box made, and it's in no command."""
+        it, box = self.load("local-office"), {"__name__": "box"}
+        it.CONFIG.mkdir(parents=True, exist_ok=True)
+        it.PASSWORD.write_text("Va1secret0secret")
+        exec((HERE / "overlay/usr/libexec/vatayana/office-box").read_text(), box)
+        theirs = box["settings"]({"password": "Va1secret0secret", "region": "en-US", "keyboard": "en-US", "disc": "/x"})["services"]["windows"]["environment"]["PASS"]
+        self.assertEqual(it.screen_password(), theirs)
+        window, opened, said = it.Window(), [], []
+        with patch.object(it, "start", lambda *what: opened.append(what)), patch.object(it.QMessageBox, "information", lambda *what: said.append(what[2])):
+            window.watch_it()
+            self.assertEqual(it.QApplication.clipboard().text(), theirs)
+            self.assertEqual(bytes(it.QApplication.clipboard().mimeData().data("x-kde-passwordManagerHint")), b"secret")
+            it.PASSWORD.unlink()
+            window.watch_it()
+        self.assertEqual((opened, len(said)), ([("xdg-open", "http://127.0.0.1:8006/")] * 2, 1))
+
     def test_asking_windows_for_its_programs(self):
         """At first it lets nobody in, then it answers. The password is in no command."""
         it = self.load("local-office")

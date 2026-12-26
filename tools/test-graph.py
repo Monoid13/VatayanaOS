@@ -531,6 +531,24 @@ class Window(unittest.TestCase):
             page.take({"rows": rows, "view": {"x": "a", "across": -1, "names": 3, "log": 5, "grid": {}, "step": [1, 2]}, "angle": []})
             page.plot.grab()
 
+    def test_a_file_from_a_stranger(self):
+        """Python ends an app for any mistake while it draws. A file could close the calculator that way, with an unsaved graph in it."""
+        page, file, wrong = self.open("x²"), self.folder / "theirs.graph", []
+        big, table = "1" + "0" * 400, '{"kind": "table", "cells": [["x₁", "y₁"], ["1", "1e308"], ["2", "-1e308"], ["3", "1e308"], ["5", "4"]]'
+        with patch.object(sys, "excepthook", lambda kind, what, _where: wrong.append(f"{kind.__name__}: {what}")):
+            for rows in (f'{{"kind": "line", "text": "x²", "marks": [[1, {big}], [NaN, 1], [Infinity, 2]]}}', *(f'{table}, "fit": "{kind}"}}' for kind in g.FITS),
+                         f'{table}}}, {{"kind": "line", "text": "y₁ ~ a x₁ + b"}}', '{"kind": "line", "text": "(cos t, sin t)", "ends": [-Infinity, Infinity]}',
+                         '{"kind": "line", "text": "a = 2", "step": 1e-320}'):
+                file.write_text(f'{{"what": "graph", "rows": [{rows}]}}')
+                page.load(file)
+                self.app.processEvents()
+                page.plot.grab()
+                if isinstance(page.rows[0], self.page.LineRow) and page.rows[0].entry.slider:
+                    page.rows[0].slider.setValue(3)
+                with self.subTest(rows[:120]):
+                    self.assertEqual(wrong, [])
+                wrong.clear()
+
     def test_kept_until_next_time(self):
         page = self.open("x²", "a = 3")
         page.main.close()

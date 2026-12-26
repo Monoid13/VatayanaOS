@@ -4,10 +4,11 @@
   look-in-backup <folder on the drive>
 
 One question for each line, as JSON, and one answer for each: {"do": "saves"}, {"do": "list", "save": ..., "path": ...},
-{"do": "versions", "path": ...} or {"do": "find", "text": ...}. A new question ends a search that's still going on.
+{"do": "versions", "path": ...}, {"do": "sound", "save": ..., "path": ...} or {"do": "find", "text": ...}. A new question ends a search that's still going on.
 """
 import json
 import os
+import resource
 import select
 import stat
 import sys
@@ -22,6 +23,8 @@ sys.path.insert(0, "/usr/lib/bup")
 from bup import git, vfs  # noqa: E402
 from bup.repo import LocalRepo  # noqa: E402
 
+resource.setrlimit(resource.RLIMIT_DATA, (2 << 30, 2 << 30))        # a drive made to be endless can't fill the memory
+
 MOST = 400                              # found files that are shown
 questions = open(0, "rb", buffering=0)
 
@@ -31,11 +34,16 @@ def plain(text):
     return "".join(x for x in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(x))
 
 
+def odd(name):
+    """No computer has such a name: it would lead out of the folder."""
+    return b"/" in name or name == b".."
+
+
 class Copies:
     def __init__(self, place):
         git.check_repo_or_die(os.fsencode(place))
         self.repo = LocalRepo(repo_dir=os.fsencode(place))
-        self.trees, self.saves = {}, []
+        self.trees, self.saves, self.unsound = {}, [], set()       # unsound: folders with an odd name in them, or one twice
         for branch in ("kup",):         # what Kup calls its copies
             top = vfs.resolve(self.repo, b"/" + branch.encode(), want_meta=False)[-1][1]
             if not top:
@@ -53,7 +61,9 @@ class Copies:
             inside = {}
             for mode, name, inner in git.tree_decode(b"".join(parts)):
                 name, kind = git.demangle_name(name, mode)
-                if name not in (b"", b"."):
+                if odd(name) or os.fsdecode(name) in inside:
+                    self.unsound.add(oid)
+                elif name not in (b"", b"."):
                     inside[os.fsdecode(name)] = stat.S_ISDIR(mode) and kind == git.BUP_NORMAL, inner
             inside.pop(".bupm", None)
             self.trees[oid] = inside
@@ -97,7 +107,7 @@ class Copies:
             return None
         lines = []
         for name, inside in vfs.contents(self.repo, item):
-            if name in (b".", b".."):
+            if name == b"." or odd(name):
                 continue
             folder = stat.S_ISDIR(vfs.item_mode(inside))
             size, changed = self.describe(inside)
@@ -115,6 +125,19 @@ class Copies:
                 found.append([save, save])
             before = here
         return [(last, first, *self.facts(last, path)) for last, first in found]
+
+    def sound(self, save, path):
+        """Can it be brought back? bup writes what's in a folder wherever its name leads, so one changed by somebody else
+        could put a file anywhere, such as where programs start by themselves."""
+        rest, seen = [self.there(dict(self.saves)[save], path)], set()
+        while rest:
+            folder, number = rest.pop()
+            if folder and number not in seen:
+                seen.add(number)
+                rest += self.tree(number).values()
+                if number in self.unsound:
+                    return False
+        return True
 
     def find(self, text, stop):
         """Everything with these letters in its name, from all days: (path, is it a folder, the newest copy)."""
@@ -161,6 +184,8 @@ def main():
                 answer = {"list": copies.list(question["save"], question["path"])}
             elif what == "versions":
                 answer = {"versions": copies.versions(question["path"])}
+            elif what == "sound":
+                answer = {"sound": copies.sound(question["save"], question["path"])}
             elif what == "find":
                 answer = dict(zip(("found", "count"), copies.find(question["text"], asked)))
         except Exception as problem:    # one damaged copy mustn't end the rest

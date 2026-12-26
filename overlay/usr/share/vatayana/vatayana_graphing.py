@@ -49,6 +49,11 @@ def pi_text(value, style):
     return number_text(value, style)
 
 
+def usable(*values):
+    """A file can hold anything: words, nan, or a number with 400 digits."""
+    return all(isinstance(v, (int, float)) and abs(v) < 1e300 for v in values)
+
+
 class Dot(QAbstractButton):
     """The colour of a line. Press it to hide what the line draws."""
 
@@ -212,7 +217,7 @@ class Row(QFrame):
         self.style_ = given.get("style") if given.get("style") in [style for style, _name in LINES] else "line"
         self.wide = given.get("wide") if given.get("wide") in [wide for wide, _name in WIDTHS] else 2.0
         self.values = bool(given.get("values"))
-        self.marks = [m for m in given.get("marks", []) if isinstance(m, list) and len(m) >= 2 and all(isinstance(v, (int, float)) for v in m[:2])][:50] if isinstance(given.get("marks"), list) else []
+        self.marks = [m for m in given.get("marks", []) if isinstance(m, list) and len(m) >= 2 and usable(*m[:2])][:50] if isinstance(given.get("marks"), list) else []
 
 
 class Small(QLineEdit):
@@ -344,7 +349,7 @@ class LineRow(Row):
 
     def stride(self):
         """How far one step goes: what was asked for, or a round number."""
-        if self.step > 0:
+        if self.step > (self.high - self.low) * 1e-15:           # a smaller one gets lost in the rounding
             return self.step
         return graph.ticks(0, max(1e-9, self.high - self.low), 150)[0]
 
@@ -383,7 +388,7 @@ class LineRow(Row):
         """Writes it into the line, rounded to the step."""
         if not exactly:
             step = self.stride()
-            value = self.low + round((value - self.low) / step) * step if self.step else round(value / step) * step
+            value = self.low + round((value - self.low) / step) * step if step == self.step else round(value / step) * step
             value = min(self.high, max(self.low, float(f"{value:.12g}")))
         self.busy = True
         name = self.text.text().partition("=")[0].rstrip()
@@ -529,14 +534,14 @@ class LineRow(Row):
 
     def take_state(self, given):
         for name in ("low", "high", "step"):
-            if isinstance(given.get(name), (int, float)) and abs(given[name]) < 1e300:
+            if usable(given.get(name)):
                 setattr(self, name, float(given[name]))
         if not self.low < self.high:
             self.low, self.high = -10.0, 10.0
         ends = given.get("ends")
 
         def pair(p):
-            return isinstance(p, (list, tuple)) and len(p) == 2 and all(isinstance(v, (int, float)) for v in p) and p[0] < p[1]
+            return isinstance(p, (list, tuple)) and len(p) == 2 and usable(*p) and p[0] < p[1]
         self.ends = tuple(ends) if pair(ends) else tuple(map(tuple, ends)) if isinstance(ends, (list, tuple)) and len(ends) == 2 and all(map(pair, ends)) else None
         self.text.blockSignals(True)
         self.text.setText(str(given.get("text", ""))[:graph.LONGEST])
