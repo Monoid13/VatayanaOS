@@ -38,7 +38,7 @@ To keep Windows too, first read [Windows and Vatayana together](overlay/usr/shar
 
 ## The apps
 
-Blue in light mode, golden in dark mode.
+Dark blue and gold in light mode, golden and white in dark mode.
 
 ![The app icons with their names, in light and dark mode](docs/icons.png)
 
