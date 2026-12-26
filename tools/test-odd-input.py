@@ -896,8 +896,8 @@ exec sleep 60
         def account(name):                      # a folder stands in for Microsoft
             (self.home / name).mkdir(exist_ok=True)
             secret = run("rclone", "obscure", "x").stdout.strip()
-            self.assertEqual(run("rclone", "config", "create", "vatayana-onedrive", "crypt", "remote", str(self.home / name),
-                                 "filename_encryption", "off", "directory_name_encryption", "false", "password", secret).returncode, 0)
+            self.assertEqual(run("rclone", "config", "create", "vatayana-onedrive", "crypt", f"remote={self.home / name}", "filename_encryption=off",
+                                 "directory_name_encryption=false", f"password={secret}").returncode, 0)     # it may begin with a dash
             self.mount(exec_start, folder)
         with patch.object(it, "run", service):
             window = it.OneDrive()
