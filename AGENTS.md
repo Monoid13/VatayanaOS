@@ -120,6 +120,7 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - When a service ends, systemd closes everything it started, also in a new session. Start a program from one with `kstart --application <name>`.
 - `earlyoom` runs `-N` after a program is gone, when nobody can say which app it was. `memory-full` therefore uses `-P`, just before. It must stay quick: `earlyoom` waits for it, 0.2 seconds at most.
 - Qt never shows a QML `Window` whose parent is an `Item` without a window. Give it a `QtObject` as its parent.
+- A backup drive is a git repository, and git runs what a repository tells it to. `/usr/local/bin/bup` stops that, so nothing may call `/usr/bin/bup` directly.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 - The taskbar has two pictures, one per mode: the styles `vatayana` and `vatayana-dark`. Whatever switches between light and dark must switch them as well.

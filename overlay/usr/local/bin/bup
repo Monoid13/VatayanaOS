@@ -1,0 +1,7 @@
+#!/bin/sh
+# bup makes the backups, and keeps them as git does. git obeys a repository: it starts programs that lie in it or that its
+# settings name. A backup drive is one, and it's used as soon as it's plugged in. So whoever had it in their hands could
+# run anything here. This stands in front of bup, wherever Kup starts it from, and tells git to run nothing and fetch nothing.
+export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false
+export GIT_NO_LAZY_FETCH=1 GIT_ALLOW_PROTOCOL=none
+exec /usr/bin/bup "$@"

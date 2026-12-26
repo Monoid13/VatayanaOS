@@ -181,6 +181,7 @@ none "every language that can be added has its locale and its keyboard" "$(grep 
 has "a drive is offered for backups when it's plugged in" usr/lib/udev/rules.d/90-vatayana-backup.rules
 has "backups go on by themselves" etc/systemd/user/timers.target.wants/vatayana-backup-check.timer
 [ -x "$ROOT/usr/bin/kup-daemon" ] && [ -x "$ROOT/usr/bin/kup-filedigger" ] && [ -x "$ROOT/usr/bin/bup" ]; check "files can be backed up and brought back" $?
+[ "$(stat -c '%a %u' "$ROOT/usr/local/bin/bup")" = "755 0" ] && grep -q core.hooksPath "$ROOT/usr/local/bin/bup" && grep -q '^exec /usr/bin/bup ' "$ROOT/usr/local/bin/bup"; check "a backup drive can't bring programs that start by themselves" $?
 conf=$ROOT/etc/calamares/modules/partition.conf
 awk '/"vatayana_boot"/ { b = 1 } b && /noEncrypt: true/ { n = 1 } b && /onlyPresentWithEncryption: true/ { o = 1 } /"vatayana"$/ { exit } END { exit !(b && n && o) }' "$conf"; check "an encrypted system gets its own /boot that isn't encrypted" $?
 [ "$(grep -c '^directoryFilesystemRestrictions:' "$conf")" = 1 ] && grep -q 'directory: "/boot"' "$conf"; check "the installer warns about an encrypted system without its own /boot" $?
