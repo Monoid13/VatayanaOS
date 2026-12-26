@@ -129,6 +129,36 @@ def run(*command, **more):
     return subprocess.run([str(part) for part in command], capture_output=True, text=True, **more)
 
 
+# Opens the real window, presses its buttons, and prints what stands in it each time.
+WINDOW = '''
+import importlib.machinery, importlib.util, sys, time
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
+sys.dont_write_bytecode = True
+loader = importlib.machinery.SourceFileLoader("backup", sys.argv[1])
+it = importlib.util.module_from_spec(importlib.util.spec_from_loader("backup", loader))
+loader.exec_module(it)
+app = QApplication([])
+QMessageBox.warning = lambda *said, **more: print("warning:", said[2])
+window = it.Backup()
+def says(): return " ".join(label.text() for label in window.shown.findChildren(QLabel)).replace("\\n", " ")
+def wait(ready):
+    until = time.time() + 90
+    while time.time() < until and not ready():
+        app.processEvents()
+        time.sleep(.02)
+    print(says(), flush=True)
+def press(name): next(b for b in window.shown.findChildren(QPushButton) if b.accessibleName().startswith(name)).click()
+wait(lambda: "All copies" in says())
+if sys.argv[2:] != ["check"]:
+    press("Back up now:")
+    wait(lambda: "being copied" in says())
+    wait(lambda: "being copied" not in says())
+press("Check:")
+print("Stop:" in " ".join(b.accessibleName() for b in window.shown.findChildren(QPushButton)))
+wait(lambda: window.news)
+'''
+
+
 class Machine:
     """A person's session: two message buses, a stand-in disk service and message area, and the real Kup."""
 
@@ -362,6 +392,31 @@ class Backups(unittest.TestCase):
         self.same(TOP / "Documents", self.get_back(0, "Documents") / "Documents")
         self.same(TOP / "Pictures", self.get_back(0, "Pictures") / "Pictures")
         self.assertEqual((self.get_back(1, "Documents/letter.txt") / "letter.txt").read_text(), "overwritten")
+
+    def test_the_window(self):
+        """It shows by itself that Kup is busy, then how much room the copies take, and whether they're whole."""
+        self.set_up()
+        (HOME / "Music/big").write_bytes(os.urandom(60000000))
+        window = TOP / "run/window.py"
+        window.write_text(WINDOW)
+        said = self.pc.do("/usr/bin/python3", window, HERE / "overlay/usr/bin/vatayana-backup").stdout.splitlines()
+        self.assertEqual((len(said), said[3]), (5, "True"), said)
+        self.assertRegex(said[0], r"Your files are backed up to a drive.*All copies together take .* MB, and .*B are free on the drive\. .*Check the copies")
+        self.assertIn("Your files are being copied", said[1])
+        self.assertRegex(said[2], r"Your files are backed up to a drive.*All copies together take [6-9]\d\.\d MB")
+        self.assertIn("The copies on the drive are whole.", said[4])
+
+    def test_a_damaged_copy(self):
+        self.set_up()
+        for pack in (self.repository() / "objects/pack").glob("*.pack"):
+            inside = bytearray(pack.read_bytes())
+            inside[len(inside) // 2] ^= 255
+            pack.chmod(0o644)
+            pack.write_bytes(inside)
+        window = TOP / "run/window.py"
+        window.write_text(WINDOW)
+        said = self.pc.do("/usr/bin/python3", window, HERE / "overlay/usr/bin/vatayana-backup", "check").stdout.splitlines()
+        self.assertIn("Some of the copies on the drive are damaged", said[-1])
 
     def test_no_drive(self):
         """Nothing is written anywhere while the drive is away, and after a month it's said once."""

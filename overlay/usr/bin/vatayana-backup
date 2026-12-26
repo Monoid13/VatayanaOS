@@ -20,12 +20,13 @@ import tempfile
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QDateTime, QLocale
+from PyQt6.QtCore import QDateTime, QLocale, QThread, pyqtSignal
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox, QVBoxLayout, QWidget
+from PyQt6.QtNetwork import QLocalSocket
+from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox, QProgressBar, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, save, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, much, page, save, setting, show, start, when_drives_change, words  # noqa: E402
 
 HOME = Path.home()
 LOGS = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "kup"
@@ -124,6 +125,11 @@ def last_backup():
         return calendar.timegm(tuple(int(float(part)) for part in parts)) if len(parts) == 6 else 0
     except ValueError:
         return 0
+
+
+def sizes():
+    """How much room all copies take, and how much is left on the drive, when Kup last looked."""
+    return tuple(int(float(setting("kuprc", "Plan/1", key, "0") or 0)) for key in ("Last backup size", "Last available space"))
 
 
 def our_drive():
@@ -233,6 +239,37 @@ def back_up_now(drive):
     (RUN / "vatayana-backup-tell").touch()
     if not kup("saveNewBackup", "i", "1"):
         raise Problem(_("The backup couldn't be started. Sign out and in again, and try once more."))
+
+
+class Checking(QThread):
+    """Reads everything on the drive again, one of bup's files after the other. They're only read."""
+    went_on = pyqtSignal(int)
+
+    def __init__(self, place):
+        super().__init__()
+        self.place, self.bup, self.stop, self.whole = place, None, False, None
+
+    def run(self):
+        try:
+            packs = [(pack, pack.stat().st_size) for pack in sorted((self.place / "objects/pack").glob("*.pack"))]
+            total, done, damaged = sum(size for _pack, size in packs) or 1, 0, False
+            for pack, size in packs:
+                self.bup = subprocess.Popen(["ionice", "-c3", "bup", "-d", self.place, "fsck", pack], stdin=subprocess.DEVNULL,
+                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                while self.bup.poll() is None:
+                    if self.stop:
+                        self.bup.terminate()
+                    time.sleep(.1)
+                if self.stop:
+                    return
+                if self.bup.returncode:
+                    pack.stat()                         # if the drive has gone, that says nothing about its files
+                    damaged = True
+                done += size
+                self.went_on.emit(done * 100 // total)
+            self.whole = bool(packs) and not damaged
+        except OSError:                                 # the drive was pulled out
+            pass
 
 
 # Things to tell
@@ -375,10 +412,32 @@ class Backup(QWidget):
         self.resize(720, 560)
         self.whole = QVBoxLayout(self)
         self.whole.setContentsMargins(0, 0, 0, 0)
-        self.shown = None
+        self.shown, self.copying, self.checking, self.news = None, False, None, ""
+        # Kup says by itself when it starts and when it's done.
+        self.line = QLocalSocket(self)
+        self.line.connected.connect(lambda: self.line.write(b'{"operation name": "get status"}'))
+        self.line.readyRead.connect(self.listen)
+        self.refresh()
+        when_drives_change(self, self.refresh)
+
+    def listen(self):
+        text, plans = bytes(self.line.readAll()).decode(errors="replace").strip(), None
+        while text:                     # several may have come at once
+            try:
+                said, end = json.JSONDecoder().raw_decode(text)
+                plans = said.get("plans", plans)
+            except (ValueError, AttributeError):
+                break
+            text = text[end:].strip()
+        busy = plans is not None and any(plan.get("busy") for plan in plans)
+        if plans is None or busy == self.copying:
+            return
+        self.copying = busy
         self.refresh()
 
     def refresh(self):
+        if self.line.state() == QLocalSocket.LocalSocketState.UnconnectedState and is_set_up():
+            self.line.connectToServer("kup-daemon-" + os.environ.get("USER", ""))
         new = page(heading("Backup"), *(self.state() if is_set_up() else self.choice()),
                    action("vatayana-restore", "Get files back", "Bring back something you deleted or changed, as it was on an earlier day.",
                           "Open", self.get_back),
@@ -396,9 +455,27 @@ class Backup(QWidget):
         when = _("Last time: {time}.").format(time=QLocale().toString(QDateTime.fromSecsSinceEpoch(last), QLocale.FormatType.ShortFormat)
                                               ) if last else _("Not finished yet.")
         old = time.time() - last > MONTH
+        if self.news:
+            yield words(self.news)
+        if self.copying or self.checking:
+            bar = QProgressBar()
+            bar.setRange(0, 100 if self.checking else 0)
+            yield action("vatayana-backup", "The copies are being checked" if self.checking else "Your files are being copied",
+                         name + "\n" + _("You can go on working. Leave the drive plugged in until it's done."),
+                         *(["Stop", self.stop_checking] if self.checking else []))
+            yield bar
+            if self.checking:
+                self.checking.went_on.connect(bar.setValue)
+            return
+        taken, free = sizes()
+        if last and taken:
+            when += " " + _("All copies together take {size}, and {free} are free on the drive.").format(size=much(taken), free=much(free))
         yield action("security-medium" if old else "security-high", "Your files are backed up to a drive",
                      f"{name}\n{when} " + (_("It's plugged in.") if drive else _("Plug it in, and the next one starts by itself.")),
-                     "Back up now" if drive else None, lambda: self.do(lambda: back_up_now(drive), "The backup has started."))
+                     "Back up now" if drive else None, lambda: self.do(lambda: back_up_now(drive)))
+        if drive and last:
+            yield action("security-high", "Check the copies", "Reads everything on the drive again, to see if it's still whole. That can take an hour.",
+                         "Check", self.check)
         yield action("configure", "More settings", "Choose other folders, another drive, or stop.", "Open",
                      lambda: start("systemsettings", "kcm_kup"))
 
@@ -408,19 +485,47 @@ class Backup(QWidget):
                     "drive is deleted.")
         for drive in found:
             yield action("drive-removable-media-usb", drive["name"], _("Use this drive for your backups."), "Use it",
-                         lambda _on, drive=drive: self.do(lambda: set_up(drive), "Vatayana is copying your files now. You can go on working."))
+                         lambda _on, drive=drive: self.do(lambda: set_up(drive)))
         if not found:
             yield action("drive-removable-media-usb", "Plug in a drive", "An external disk or a big USB stick. It should have room for all your files.",
                          "Look again", self.refresh)
 
-    def do(self, work, done):
+    def do(self, work):
+        self.news = ""
         try:
             meanwhile(self, work)
         except (Problem, OSError) as problem:
             QMessageBox.warning(self, _("Backup"), in_words(problem))
-        else:
-            QMessageBox.information(self, _("Backup"), _(done))
         self.refresh()
+
+    def check(self):
+        try:
+            place = meanwhile(self, lambda: opened(our_drive() or {"places": [], "path": "/"}))
+        except (Problem, OSError) as problem:
+            QMessageBox.warning(self, _("Backup"), in_words(problem))
+            return
+        self.checking = Checking(place / setting("kuprc", "Plan/1", "External drive destination path"))
+        self.checking.finished.connect(self.checked)
+        self.checking.start()
+        self.refresh()
+
+    def stop_checking(self):
+        self.checking.stop = True
+
+    def checked(self):
+        job, self.checking = self.checking, None
+        job.wait()
+        self.news = _("The copies on the drive are whole.") if job.whole else "" if job.stop else _(
+            "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
+            ) if job.whole is False else _("The drive was unplugged before it was finished. Plug it in again, and wait until Vatayana says it's done.")
+        self.refresh()
+
+    def closeEvent(self, event):
+        if self.checking:                       # it only reads, so nothing is lost
+            self.checking.finished.disconnect(self.checked)
+            self.checking.stop = True
+            self.checking.wait()
+        event.accept()
 
     def get_back(self):
         def look():
@@ -475,7 +580,7 @@ def main():
     app.setDesktopFileName("vatayana-backup")
     app.setWindowIcon(QIcon.fromTheme("vatayana-backup"))
     window = Backup()
-    window.show()
+    show(window, "backup")
     return app.exec()
 
 
