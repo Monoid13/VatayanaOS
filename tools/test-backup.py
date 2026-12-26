@@ -159,6 +159,79 @@ wait(lambda: window.news)
 '''
 
 
+# Goes through the page with the older versions as a person would.
+LOOKING = '''
+import importlib.machinery, importlib.util, json, sys, time
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication, QFileDialog, QMessageBox
+sys.dont_write_bytecode = True
+sys.path.insert(0, sys.argv[1] + "/usr/share/vatayana")
+loader = importlib.machinery.SourceFileLoader("backup", sys.argv[1] + "/usr/bin/vatayana-backup")
+it = importlib.util.module_from_spec(importlib.util.spec_from_loader("backup", loader))
+loader.exec_module(it)
+import vatayana_versions
+vatayana_versions.LOOK = sys.argv[1] + "/usr/libexec/vatayana/look-in-backup"
+app, said = QApplication([]), {}
+QMessageBox.warning = lambda *text, **more: print("warning:", text[2])
+window = it.Backup()
+window.show()
+def wait(ready=lambda: False, most=20):
+    until = time.time() + most
+    while time.time() < until and not ready():
+        app.processEvents()
+        time.sleep(.01)
+def names(): return [line[0] for line in c.model.lines]
+def pick(name):
+    c.tree.setCurrentIndex(c.model.index(names().index(name), 0))
+    wait(lambda: c.see.isEnabled())
+def answer(word):
+    """What someone presses when the file is still there."""
+    QMessageBox.exec = lambda box: next(b for b in box.buttons() if b.text() == word).click()
+def bring(button):
+    button.click()
+    wait(lambda: c.job is None)
+window.get_back()
+c = window.copies
+wait(lambda: c.model.lines)
+said["days"], said["first"] = c.days.count(), names()
+pick("Documents")
+c.look_at()
+wait(lambda: "letter.txt" in names())
+said["documents"] = names()
+pick("letter.txt")
+said["versions"] = [int(c.versions.item(i).text().split("\\n")[1].split()[0]) for i in range(c.versions.count())]
+c.versions.setCurrentRow(1)
+bring(c.see)
+answer("Keep both")
+bring(c.back)
+c.versions.setCurrentRow(0)
+answer("Replace")
+bring(c.back)
+c.search.setText("Ü.TXT")
+wait(lambda: names() == ["ß, ü.txt"])
+said["found"] = names()
+wait(lambda: c.see.isEnabled())
+said["gone"] = c.facts.text()
+bring(c.back)
+c.search.setText("no such file")
+wait(lambda: not names())
+said["nothing"] = c.state.text()
+c.search.setText("Stuff I")
+wait(lambda: names())
+wait(lambda: c.see.isEnabled())
+bring(c.back)
+c.search.setText("")
+c.path = c.home
+c.look()
+wait(lambda: "Desktop" in names())
+pick("Desktop")
+QFileDialog.getExistingDirectory = lambda *_: str(vatayana_versions.Path.home() / "elsewhere")
+bring(c.elsewhere)
+window.close()
+print(json.dumps(said))
+'''
+
+
 class Machine:
     """A person's session: two message buses, a stand-in disk service and message area, and the real Kup."""
 
@@ -417,6 +490,49 @@ class Backups(unittest.TestCase):
         window.write_text(WINDOW)
         said = self.pc.do("/usr/bin/python3", window, HERE / "overlay/usr/bin/vatayana-backup", "check").stdout.splitlines()
         self.assertIn("Some of the copies on the drive are damaged", said[-1])
+
+    def test_get_files_back(self):
+        """An older version and a deleted file are found by name, looked at, and brought back without losing anything."""
+        self.set_up()
+        letter, day = HOME / "Documents/letter.txt", 86400
+        (HOME / "Documents/letter.txt").write_text("second one")
+        (HOME / "Documents/Größe/ß, ü.txt").unlink()
+        os.utime(letter, (1700000000, 1700000000))
+        before = self.log()
+        self.pc.do("busctl", "--user", "call", "org.kde.kupdaemon", "/DaemonControl", "org.kde.kupdaemon.KupDaemon", "saveNewBackup", "i", "1")
+        self.assertTrue(self.done(before), self.log())
+        letter.write_text("third")
+        shutil.rmtree(HOME / "Stuff I made")
+        self.fill(HOME, {".local/share/x": "everyone who has signed in has this folder"})
+        script = TOP / "run/window.py"
+        script.write_text(LOOKING)
+        for name in ("xdg-open", "dolphin"):
+            (TOP / "bin" / name).write_text(f'#!/bin/sh\necho "{name} $*" >> {TOP}/run/opened\n')
+            (TOP / "bin" / name).chmod(0o755)
+        done = self.pc.do("/usr/bin/python3", script, HERE / "overlay")
+        self.assertEqual(done.stderr.replace("This plugin does not support propagateSizeHints()\n", ""), "")
+        said = json.loads(done.stdout.splitlines()[-1])
+        self.assertEqual(said["days"], 2)
+        self.assertEqual(said["first"], ["Desktop", "Documents", "Downloads", "Music", "Pictures", "Stuff I made", "Videos"])
+        self.assertEqual(said["documents"], ["Größe", ".hidden", "letter.txt", "link"])
+        self.assertEqual(said["versions"], [10, 5])
+        self.assertEqual(said["found"], ["ß, ü.txt"])               # deleted, so only an older day has it
+        self.assertEqual(said["gone"], "It isn't on this computer any more.")
+        self.assertEqual(said["nothing"], "Nothing with this name was found.")
+        looked = Path((TOP / "run/opened").read_text().splitlines()[0].removeprefix("xdg-open "))
+        self.assertEqual((looked.read_text(), looked.stat().st_mode & 0o777), ("first", 0o400))
+        self.assertRegex(looked.name, r"letter \(.+\)\.txt")
+        # Keep both, then replace: the one from now is in the Recycle Bin.
+        both = [file for file in (HOME / "Documents").glob("letter (*).txt")]
+        self.assertEqual([file.read_text() for file in both], ["first"])
+        self.assertEqual(letter.read_text(), "second one")
+        self.assertEqual(int(letter.stat().st_mtime), 1700000000)
+        self.assertEqual((HOME / ".local/share/Trash/files/letter.txt").read_text(), "third")
+        self.assertEqual((HOME / "Documents/Größe/ß, ü.txt").read_text(), "ü")
+        self.assertEqual((HOME / "Stuff I made/x").read_text(), "x")
+        self.assertEqual((HOME / "elsewhere/Desktop/a:b?.txt").read_text(), "odd name")
+        self.assertEqual(list(HOME.rglob(".vatayana-back-*")), [])
+        self.assertEqual(run("pgrep", "-u", self.pc.uid, "-f", "look-in-backup").stdout, "")
 
     def test_no_drive(self):
         """Nothing is written anywhere while the drive is away, and after a month it's said once."""

@@ -408,11 +408,11 @@ class Backup(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(_("Backup"))
-        self.resize(720, 560)
+        self.resize(760, 600)
         self.whole = QVBoxLayout(self)
         self.whole.setContentsMargins(0, 0, 0, 0)
         self.shown, self.copying, self.checking, self.news = None, False, None, ""
-        self.line = self.ear = None
+        self.line = self.ear = self.copies = None
         self.refresh()
         when_drives_change(self, self.refresh)
 
@@ -454,20 +454,27 @@ class Backup(QWidget):
         self.copying = busy
         self.refresh()
 
-    def refresh(self):
-        ready = is_set_up()
-        if not self.line and ready:
-            self.call_kup()
-        new = page(heading("Backup"), *(self.state() if ready else self.choice()),
-                   action("vatayana-restore", "Get files back", "Bring back something you deleted or changed, as it was on an earlier day.",
-                          "Open", self.get_back),
-                   words("Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've "
-                         "made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it."))
+    def put(self, new):
         if self.shown:
             self.whole.removeWidget(self.shown)
             self.shown.deleteLater()
         self.shown = new
         self.whole.addWidget(new)
+
+    def refresh(self):
+        if self.copies:
+            if self.copies.place.exists():              # nobody is thrown out of there, unless the drive has gone
+                return
+            self.copies.close()
+            self.copies = None
+        ready = is_set_up()
+        if not self.line and ready:
+            self.call_kup()
+        self.put(page(heading("Backup"), *(self.state() if ready else self.choice()),
+                   action("vatayana-restore", "Get files back", "Bring back something you deleted or changed, as it was on an earlier day.",
+                          "Open", self.get_back),
+                   words("Everything in your own folder is copied: Documents, Pictures, Desktop, Music, Videos, Downloads and folders you've "
+                         "made. OneDrive, apps and their settings aren't. Anyone who has the drive can read what's on it.")))
 
     def state(self):
         last, drive = last_backup(), our_drive()
@@ -545,6 +552,8 @@ class Backup(QWidget):
             self.checking.finished.disconnect(self.checked)
             self.checking.stop = True
             self.checking.wait()
+        if self.copies:
+            self.copies.close()
         event.accept()
 
     def get_back(self):
@@ -576,9 +585,13 @@ class Backup(QWidget):
             if not chosen:
                 return
             place = found[names.index(name)]
-        QMessageBox.information(self, _("Get files back"), _(
-            "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."))
-        start("kup-filedigger", str(place))
+        from vatayana_versions import Copies            # only here: the window opens sooner without it
+        self.copies = Copies(self, place, self.came_back)
+        self.put(self.copies.page)
+
+    def came_back(self):
+        self.copies = None
+        self.refresh()
 
 
 def main():

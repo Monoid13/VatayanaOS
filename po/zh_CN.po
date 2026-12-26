@@ -1714,9 +1714,6 @@ msgstr "选择其他文件夹或驱动器，或停止备份。"
 msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
 msgstr "每次插入驱动器时，都会把你的文件复制到上面，并保留旧版本。驱动器上已有的内容不会删除。"
 
-msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
-msgstr "在左侧选择文件或文件夹，在右侧选择日期，然后点击“恢复”：可以放回原处，也可以放到别处。"
-
 msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
 msgstr "无法打开这个驱动器。请拔出后重新插入，再试一次。"
 
@@ -5511,3 +5508,102 @@ msgstr "其他"
 
 msgid "To download: {size}"
 msgstr "需要下载：{size}"
+
+msgid "Search all days for a name"
+msgstr "在所有日期中按名称搜索"
+
+msgid "Day"
+msgstr "日期"
+
+msgid "Up"
+msgstr "上一级"
+
+msgid "Versions"
+msgstr "版本"
+
+msgid "Looking…"
+msgstr "正在查找…"
+
+msgid "Where to?"
+msgstr "放到哪里？"
+
+msgid "Look at it"
+msgstr "查看"
+
+msgid "Put it elsewhere…"
+msgstr "放到其他位置…"
+
+msgid "There's nothing in this backup yet."
+msgstr "此备份中还没有任何内容。"
+
+msgid "Found in all days"
+msgstr "在所有日期中找到的内容"
+
+msgid "This folder wasn't there on that day."
+msgstr "那一天还没有这个文件夹。"
+
+msgid "This folder was empty."
+msgstr "这个文件夹是空的。"
+
+msgid "Nothing with this name was found."
+msgstr "没有找到这个名称的内容。"
+
+msgid "Older versions"
+msgstr "旧版本"
+
+msgid "Choose a file to see how it was on other days."
+msgstr "选择一个文件，查看它在其他日期的样子。"
+
+msgid "It isn't on this computer any more."
+msgstr "它已不在这台电脑上。"
+
+msgid "Open it"
+msgstr "打开"
+
+msgid "If you replace it, the one that's there now goes to the Recycle Bin."
+msgstr "如果替换，现在的这个会移到回收站。"
+
+msgid "Keep both"
+msgstr "两个都保留"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "This part of the copies couldn't be read. Try another day."
+msgstr "无法读取这部分副本。请试试其他日期。"
+
+msgid "Bringing back “{name}”…"
+msgstr "正在恢复“{name}”…"
+
+msgid "It couldn't be put there. Choose another place."
+msgstr "无法放到那里。请选择其他位置。"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Changed"
+msgstr "修改时间"
+
+msgid "The whole folder, as it was: {day}"
+msgstr "整个文件夹当时的样子：{day}"
+
+msgid "Versions: {count}"
+msgstr "版本数：{count}"
+
+msgid "“{name}” is still there. What should happen with it?"
+msgstr "“{name}”还在。要怎么处理它？"
+
+msgid "Found: {count}. Type more letters to see the right one."
+msgstr "找到 {count} 个。请多输入几个字，以便找到你要的那个。"
+
+msgid "as it is now"
+msgstr "与现在相同"
+
+msgid "“{name}” is back in {folder}."
+msgstr "“{name}”已恢复到 {folder}。"
+
+msgid "There isn't enough room on this computer."
+msgstr "这台电脑上的空间不够。"
+
+msgid "It couldn't be brought back. Check that the drive is still plugged in, or try another version."
+msgstr "无法恢复。请检查驱动器是否仍然连接，或试试其他版本。"

@@ -1714,9 +1714,6 @@ msgstr "Elige otras carpetas u otra unidad, o deja de hacerlas."
 msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
 msgstr "Tus archivos se copian a una unidad cada vez que la conectas, y se guardan las versiones anteriores. No se borra nada de lo que ya hay en la unidad."
 
-msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
-msgstr "Elige un archivo o una carpeta a la izquierda y un día a la derecha. Luego pulsa Restaurar: puedes devolverlo a su sitio o ponerlo en otro lugar."
-
 msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
 msgstr "No se pudo abrir la unidad. Desconéctala, vuelve a conectarla e inténtalo otra vez."
 
@@ -5511,3 +5508,102 @@ msgstr "Otras"
 
 msgid "To download: {size}"
 msgstr "Por descargar: {size}"
+
+msgid "Search all days for a name"
+msgstr "Buscar un nombre en todos los días"
+
+msgid "Day"
+msgstr "Día"
+
+msgid "Up"
+msgstr "Subir"
+
+msgid "Versions"
+msgstr "Versiones"
+
+msgid "Looking…"
+msgstr "Buscando…"
+
+msgid "Where to?"
+msgstr "¿Adónde?"
+
+msgid "Look at it"
+msgstr "Verlo"
+
+msgid "Put it elsewhere…"
+msgstr "Ponerlo en otro sitio…"
+
+msgid "There's nothing in this backup yet."
+msgstr "Todavía no hay nada en esta copia de seguridad."
+
+msgid "Found in all days"
+msgstr "Encontrado en todos los días"
+
+msgid "This folder wasn't there on that day."
+msgstr "Esa carpeta no existía ese día."
+
+msgid "This folder was empty."
+msgstr "Esa carpeta estaba vacía."
+
+msgid "Nothing with this name was found."
+msgstr "No se encontró nada con ese nombre."
+
+msgid "Older versions"
+msgstr "Versiones anteriores"
+
+msgid "Choose a file to see how it was on other days."
+msgstr "Elige un archivo para ver cómo era otros días."
+
+msgid "It isn't on this computer any more."
+msgstr "Ya no está en este ordenador."
+
+msgid "Open it"
+msgstr "Abrirla"
+
+msgid "If you replace it, the one that's there now goes to the Recycle Bin."
+msgstr "Si lo reemplazas, lo que hay ahora va a la papelera de reciclaje."
+
+msgid "Keep both"
+msgstr "Conservar ambos"
+
+msgid "Replace"
+msgstr "Reemplazar"
+
+msgid "This part of the copies couldn't be read. Try another day."
+msgstr "No se pudo leer esta parte de las copias. Prueba con otro día."
+
+msgid "Bringing back “{name}”…"
+msgstr "Recuperando «{name}»…"
+
+msgid "It couldn't be put there. Choose another place."
+msgstr "No se pudo poner ahí. Elige otro sitio."
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Changed"
+msgstr "Modificado"
+
+msgid "The whole folder, as it was: {day}"
+msgstr "Toda la carpeta, tal como estaba: {day}"
+
+msgid "Versions: {count}"
+msgstr "Versiones: {count}"
+
+msgid "“{name}” is still there. What should happen with it?"
+msgstr "«{name}» todavía está ahí. ¿Qué hacemos con él?"
+
+msgid "Found: {count}. Type more letters to see the right one."
+msgstr "Encontrados: {count}. Escribe más letras para ver el correcto."
+
+msgid "as it is now"
+msgstr "como ahora"
+
+msgid "“{name}” is back in {folder}."
+msgstr "«{name}» vuelve a estar en {folder}."
+
+msgid "There isn't enough room on this computer."
+msgstr "No hay sitio suficiente en este ordenador."
+
+msgid "It couldn't be brought back. Check that the drive is still plugged in, or try another version."
+msgstr "No se pudo recuperar. Comprueba que la unidad siga conectada o prueba con otra versión."

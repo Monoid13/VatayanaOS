@@ -180,7 +180,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 
 ### Vos fichiers de Windows
 
-- Si Windows est sur cet ordinateur, ou si vous avez branché son disque, ouvrez **Fichiers de Windows** depuis le menu Démarrer. Il copie les documents, images, musiques, vidéos, le bureau, les téléchargements et les marque-pages de la personne que vous choisissez. Le disque de Windows est seulement lu, et rien de ce que vous avez ici n'est remplacé. S'il y a déjà un autre fichier du même nom, les deux restent.
+- Si Windows est sur cet ordinateur, ou si vous avez branché son disque, ouvrez **Fichiers de Windows** depuis le menu Démarrer. Il copie les documents, images, musiques, vidéos, le bureau, les téléchargements et les marque-pages de la personne que vous choisissez. Le disque de Windows est seulement lu, et rien de ce que vous avez ici n'est remplacé. S'il y a déjà un autre fichier du même nom, les deux restent. Vous voyez ce que contient chaque dossier et sa taille, et vous cochez ce que vous voulez.
 - Les fichiers dont OneDrive s'occupe ne peuvent pas être ouverts d'ici. Récupérez-les avec **OneDrive dans Fichiers**.
 - Un disque verrouillé par BitLocker ou par le chiffrement de l'appareil ne peut pas être lu. Désactivez-le d'abord dans Windows, ou copiez-y vos fichiers sur une clé USB.
 - **Les marque-pages** arrivent sous forme de fichier dans Documents. Dans Firefox, appuyez sur Ctrl+Maj+O, puis sur **Importation et sauvegarde**, et **Importer des marque-pages au format HTML**. Les mots de passe ne sont pas copiés : connectez-vous au compte de votre navigateur, ou tapez-les à nouveau.
@@ -259,7 +259,7 @@ Elles attendent tant qu'un portable est sur batterie, ou que la connexion a un f
 
 Les autres correctifs du système vous attendent. Une fois par semaine, un message le dit s'il y en a. Appuyez dedans sur **Ouvrir Mises à jour**, puis sur **Mettre à jour**.
 
-Pour tout avoir tout de suite, ouvrez **Mises à jour** depuis le menu Démarrer et appuyez sur **Mettre à jour**. Si un redémarrage est demandé ensuite, enregistrez votre travail et redémarrez quand cela vous convient.
+Pour tout avoir tout de suite, ouvrez **Mises à jour** depuis le menu Démarrer et appuyez sur **Mettre à jour**. Si un redémarrage est demandé ensuite, enregistrez votre travail et redémarrez quand cela vous convient. L'**Historique des mises à jour**, plus bas, montre ce qui a été mis à jour et quand.
 
 Cette version de Vatayana reçoit des correctifs de sécurité jusqu'en **avril 2029**. Elle ne propose pas d'elle-même de passer à l'Ubuntu suivant, car cela pourrait la casser.
 
@@ -267,7 +267,7 @@ Cette version de Vatayana reçoit des correctifs de sécurité jusqu'en **avril 
 
 - **Points de restauration** contient des copies du *système*, auxquelles revenir si un changement se passe mal. Si le disque fait 100 Go ou plus et a beaucoup de place, Vatayana en enregistre une chaque semaine et garde les deux dernières. Si le disque se remplit, il les enlève. Créez-en une vous-même avant tout grand changement. Vos propres fichiers n'y sont pas.
 - **Vos propres fichiers** ont aussi besoin d'une sauvegarde. Branchez un disque externe de 64 Go ou plus, et Vatayana demande une fois s'il faut l'utiliser. Plus tard, ouvrez **Sauvegarde** depuis le menu Démarrer. Dès lors, vos fichiers sont copiés quand ce disque est branché, une fois par jour au plus. Les anciennes versions sont gardées, et le reste du contenu du disque n'est pas touché. Les fichiers cachés, OneDrive et les données propres aux applis ne sont pas copiés.
-- **Pour récupérer des fichiers,** ouvrez **Sauvegarde** avec le disque branché, et appuyez sur **Récupérer des fichiers**. Cela marche aussi sur un autre ordinateur avec Vatayana.
+- **Pour récupérer des fichiers,** ouvrez **Sauvegarde** avec le disque branché, et appuyez sur **Récupérer des fichiers**. Cela marche aussi sur un autre ordinateur avec Vatayana. Cherchez son nom, ou parcourez les dossiers d'un jour précédent. Choisissez une version, regardez-la, et appuyez sur **Rétablir**.
 - La sauvegarde elle-même n'est pas chiffrée. Gardez le disque en lieu sûr, et pas toujours branché.
 - Prenez vos applis dans la boutique. Méfiez-vous de tout le reste qui demande votre mot de passe.
 

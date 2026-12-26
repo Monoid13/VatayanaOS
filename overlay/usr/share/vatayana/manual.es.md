@@ -180,7 +180,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 
 ### Tus archivos de Windows
 
-- Si Windows está en este equipo, o has conectado su disco, abre **Archivos de Windows** desde el menú Inicio. Copia los documentos, imágenes, música, vídeos, escritorio, descargas y marcadores de la persona que elijas. La unidad de Windows solo se lee, y no se sustituye nada de lo que tienes aquí. Si ya hay otro archivo con el mismo nombre, se quedan los dos.
+- Si Windows está en este equipo, o has conectado su disco, abre **Archivos de Windows** desde el menú Inicio. Copia los documentos, imágenes, música, vídeos, escritorio, descargas y marcadores de la persona que elijas. La unidad de Windows solo se lee, y no se sustituye nada de lo que tienes aquí. Si ya hay otro archivo con el mismo nombre, se quedan los dos. Ves qué hay en cada carpeta y cuánto ocupa, y marcas lo que quieres.
 - Los archivos de los que se ocupa OneDrive no se pueden abrir desde aquí. Consíguelos con **OneDrive en Archivos**.
 - Una unidad bloqueada con BitLocker o con el cifrado de dispositivo no se puede leer. Desactívalo antes en Windows, o copia allí tus archivos a una unidad USB.
 - **Los marcadores** llegan como un archivo en Documentos. En Firefox, pulsa Ctrl+Mayús+O, después **Importar y respaldar** e **Importar marcadores**. Las contraseñas no se copian: inicia sesión en la cuenta de tu navegador o escríbelas de nuevo.
@@ -259,7 +259,7 @@ Esperan mientras un portátil funciona con la batería, o mientras la conexión 
 
 Las demás correcciones del sistema te esperan. Una vez por semana, un mensaje lo dice si hay alguna. Pulsa en él **Abrir Actualizaciones** y luego **Actualizar ahora**.
 
-Para tenerlo todo ya, abre **Actualizaciones** desde el menú Inicio y pulsa **Actualizar ahora**. Si después te pide reiniciar, guarda tu trabajo y reinicia cuando te venga bien.
+Para tenerlo todo ya, abre **Actualizaciones** desde el menú Inicio y pulsa **Actualizar ahora**. Si después te pide reiniciar, guarda tu trabajo y reinicia cuando te venga bien. El **Historial de actualizaciones**, más abajo, muestra qué se actualizó y cuándo.
 
 Esta versión de Vatayana recibe correcciones de seguridad hasta **abril de 2029**. No ofrece por sí sola pasar al siguiente Ubuntu, porque eso podría estropearla.
 
@@ -267,7 +267,7 @@ Esta versión de Vatayana recibe correcciones de seguridad hasta **abril de 2029
 
 - **Puntos de restauración** guarda copias del *sistema*, para volver a ellas si un cambio sale mal. Si el disco tiene 100 GB o más y bastante sitio, Vatayana guarda una cada semana y conserva las dos últimas. Si el disco se llena, las quita. Crea una tú mismo antes de cualquier cambio grande. No incluyen tus propios archivos.
 - **Tus propios archivos** también necesitan una copia de seguridad. Conecta una unidad externa de 64 GB o más, y Vatayana te pregunta una vez si quieres usarla para eso. Más adelante, abre **Copia de seguridad** desde el menú Inicio. Desde entonces, tus archivos se copian cada vez que esa unidad está conectada, como mucho una vez al día. Se conservan las versiones anteriores, y lo demás que haya en la unidad se queda. No se copian los archivos ocultos, OneDrive ni los datos propios de las aplicaciones.
-- **Para recuperar archivos,** abre **Copia de seguridad** con la unidad conectada y pulsa **Recuperar archivos**. También funciona en otro equipo con Vatayana.
+- **Para recuperar archivos,** abre **Copia de seguridad** con la unidad conectada y pulsa **Recuperar archivos**. También funciona en otro equipo con Vatayana. Busca su nombre o recorre las carpetas de un día anterior. Elige una versión, mírala y pulsa **Recuperarlo**.
 - La copia de seguridad en sí no está cifrada. Guarda la unidad en un lugar seguro, y no la dejes siempre conectada.
 - Consigue las aplicaciones en la tienda. Ten cuidado con cualquier otra cosa que te pida la contraseña.
 

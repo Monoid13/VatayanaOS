@@ -1,0 +1,170 @@
+#!/usr/bin/python3
+"""Answers questions about the copies on a backup drive, for Backup's page "Get files back". It only reads.
+
+  look-in-backup <folder on the drive>
+
+One question for each line, as JSON, and one answer for each: {"do": "saves"}, {"do": "list", "save": ..., "path": ...},
+{"do": "versions", "path": ...} or {"do": "find", "text": ...}. A new question ends a search that's still going on.
+"""
+import json
+import os
+import select
+import stat
+import sys
+import time
+import unicodedata
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/usr/lib/bup")
+from bup import git, vfs  # noqa: E402
+from bup.repo import LocalRepo  # noqa: E402
+
+MOST = 400                              # found files that are shown
+questions = open(0, "rb", buffering=0)
+
+
+def plain(text):
+    """Without accents and capitals, for searching."""
+    return "".join(x for x in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(x))
+
+
+class Copies:
+    def __init__(self, place):
+        git.check_repo_or_die(os.fsencode(place))
+        self.repo = LocalRepo(repo_dir=os.fsencode(place))
+        self.trees, self.saves = {}, []
+        for branch in ("kup",):         # what Kup calls its copies
+            top = vfs.resolve(self.repo, b"/" + branch.encode(), want_meta=False)[-1][1]
+            if not top:
+                continue
+            for name, item in vfs.contents(self.repo, top, want_meta=False):
+                if name not in (b".", b"latest"):
+                    self.saves.append((name.decode(), item.oid))
+        self.saves.sort(reverse=True)
+
+    def tree(self, oid):
+        """What's in a folder: {name: (is it a folder, its number)}. A folder that stayed the same has the same number each day."""
+        if oid not in self.trees:
+            parts = self.repo.cat(oid.hex().encode())
+            next(parts)
+            inside = {}
+            for mode, name, inner in git.tree_decode(b"".join(parts)):
+                name, kind = git.demangle_name(name, mode)
+                if name not in (b"", b"."):
+                    inside[os.fsdecode(name)] = stat.S_ISDIR(mode) and kind == git.BUP_NORMAL, inner
+            inside.pop(".bupm", None)
+            self.trees[oid] = inside
+        return self.trees[oid]
+
+    def there(self, tree, path):
+        """(is it a folder, its number) of what's at that path, or None."""
+        found = True, tree
+        for part in filter(None, path.split("/")):
+            if not found[0]:
+                return None
+            found = self.tree(found[1]).get(part)
+            if not found:
+                return None
+        return found
+
+    def facts(self, save, path):
+        """How big a file was, and when it was changed."""
+        item = vfs.resolve(self.repo, b"/kup/" + save.encode() + os.fsencode(path), follow=False)[-1][1]
+        return self.describe(item) if item else (0, 0)
+
+    def describe(self, item):
+        mode, size, changed = vfs.item_mode(item), getattr(item.meta, "size", None), getattr(item.meta, "mtime", 0) or 0
+        if size is None:
+            size = vfs.item_size(self.repo, item) if stat.S_ISREG(mode) else 0
+        return size, changed / 1e9
+
+    def home(self):
+        """The first folder with more than one thing in it: that's where someone starts to look."""
+        path, tree = "", self.saves[0][1] if self.saves else None
+        while tree and len(self.tree(tree)) == 1:
+            (name, (folder, inner)), = self.tree(tree).items()
+            if not folder:
+                break
+            path, tree = f"{path}/{name}", inner
+        return path
+
+    def list(self, save, path):
+        item = vfs.resolve(self.repo, b"/kup/" + save.encode() + os.fsencode(path))[-1][1]
+        if not item:
+            return None
+        lines = []
+        for name, inside in vfs.contents(self.repo, item):
+            if name in (b".", b".."):
+                continue
+            folder = stat.S_ISDIR(vfs.item_mode(inside))
+            size, changed = self.describe(inside)
+            lines.append((os.fsdecode(name), folder, 0 if folder else size, changed))
+        return lines
+
+    def versions(self, path):
+        """The copies that differ, the newest first: (from which day, until which day, size, changed)."""
+        found, before = [], None
+        for save, tree in self.saves:
+            here = self.there(tree, path)
+            if here and before and here[1] == before[1]:
+                found[-1][1] = save     # the same as a day later
+            elif here:
+                found.append([save, save])
+            before = here
+        return [(last, first, *self.facts(last, path)) for last, first in found]
+
+    def find(self, text, stop):
+        """Everything with these letters in its name, from all days: (path, is it a folder, the newest copy)."""
+        words, found, seen = plain(text).split(), {}, set()
+
+        def look(tree, path, save):
+            if (tree, path) in seen or stop():
+                return
+            seen.add((tree, path))
+            for name, (folder, inner) in self.tree(tree).items():
+                whole = f"{path}/{name}"
+                if whole not in found and all(word in plain(name) for word in words):
+                    found[whole] = folder, save
+                if folder:
+                    look(inner, whole, save)
+        for save, tree in self.saves:
+            look(tree, "", save)
+        wanted = plain(text)
+
+        def rank(path):
+            name = plain(path.rsplit("/", 1)[1])
+            return name.rsplit(".", 1)[0] != wanted and name != wanted, not name.startswith(wanted), name, path
+        return [(path, *found[path]) for path in sorted(found, key=rank)[:MOST]], len(found)
+
+
+def main():
+    copies = Copies(sys.argv[1])
+    looked = waits = 0
+
+    def asked():
+        """Is there another question already? Asking the system each time would take longer than the search."""
+        nonlocal looked, waits
+        now = time.monotonic()
+        if not waits and now - looked > .05:
+            looked, waits = now, bool(select.select([questions], [], [], 0)[0])
+        return waits
+    while line := questions.readline():
+        question = json.loads(line)
+        what, answer, waits = question["do"], {}, False
+        try:
+            if what == "saves":
+                answer = {"saves": [name for name, _tree in copies.saves], "home": copies.home()}
+            elif what == "list":
+                answer = {"list": copies.list(question["save"], question["path"])}
+            elif what == "versions":
+                answer = {"versions": copies.versions(question["path"])}
+            elif what == "find":
+                answer = dict(zip(("found", "count"), copies.find(question["text"], asked)))
+        except Exception as problem:    # one damaged copy mustn't end the rest
+            answer = {"problem": f"{type(problem).__name__}: {problem}"}
+        print(json.dumps({**question, **answer}), flush=True)
+    copies.repo.close()
+
+
+if __name__ == "__main__":
+    main()
