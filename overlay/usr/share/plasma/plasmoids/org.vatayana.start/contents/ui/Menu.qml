@@ -249,6 +249,7 @@ PlasmaCore.Dialog {
                 id: results
                 anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
                 source: menu.source.found
+                meant: menu.source.meant
                 searching: menu.searching
                 typed: search.text
                 onRun: (model, row) => menu.run(model, row)

@@ -1197,7 +1197,9 @@ exec sleep 60
 
             def data(self, index, role):
                 name = self.lines[index.row()]
-                return {b"display": name, b"decoration": "x-" + name, b"favoriteId": name}.get(roles.get(role, b""), "")
+                page = name.startswith("kcm_") and self is matches      # KDE's search only gives a page's place
+                return {b"display": name, b"decoration": "x-" + name, b"favoriteId": "" if page else name,
+                        b"url": f"file:///usr/share/applications/{name}" if page else ""}.get(roles.get(role, b""), "")
 
             def become(self, wanted):               # as KDE's: rows go, come and move one by one
                 for i in range(len(self.lines) - 1, -1, -1):
@@ -1232,6 +1234,15 @@ exec sleep 60
             def modelForRow(self, _row):
                 return matches
 
+        class Meant(Matches):                       # as KDE's: all at once, and only what's installed
+            favorites = pyqtProperty("QVariant", lambda self: self.lines, lambda self, wanted: self.fill(wanted))
+
+            def fill(self, wanted):
+                self.beginResetModel()
+                self.lines = [x for x in wanted.toVariant() if x != "org.remmina.Remmina.desktop"]
+                self.endResetModel()
+        meant = Meant()
+
         class Words(QObject):
             @pyqtSlot(str, str, result=str)
             @pyqtSlot(str, str, str, result=str)
@@ -1246,11 +1257,12 @@ exec sleep 60
                 function go() { results.open(); }
                 function rows() { return below(results.contentItem, []); }
                 function below(from, all) { for (const x of from.children) { if (x.visible) { x.title === undefined ? below(x, all) : all.push([x.title, x.y, x.height]); } } return all; }
-                Results { id: results; anchors.fill: parent; source: search; searching: typed !== ""; onRun: (model, row) => top.ran = [...top.ran, model.data(model.index(row, 0), Qt.DisplayRole)] } }""")
+                Results { id: results; anchors.fill: parent; source: search; meant: meantModel; searching: typed !== ""; onRun: (model, row) => top.ran = [...top.ran, model.data(model.index(row, 0), Qt.DisplayRole)] } }""")
         view, search, words = QQuickView(), Search(), Words()
         self.addCleanup(view.destroy)
         view.rootContext().setContextObject(words)
         view.rootContext().setContextProperty("search", search)
+        view.rootContext().setContextProperty("meantModel", meant)
         view.setSource(QUrl.fromLocalFile(str(self.home / "Try.qml")))
         self.assertEqual([x.toString() for x in view.errors()], [])
         view.show()
@@ -1282,34 +1294,45 @@ exec sleep 60
             rest(.06)
             rows = sorted(top.rows().toVariant(), key=lambda x: x[1])
             self.assertEqual(len({x[0] for x in rows}), len(rows), (turn, rows))
-            self.assertTrue(all(x[0] in names[typed] for x in rows), (turn, typed, rows))
-            self.assertEqual(len(rows), len(names[typed]))
+            self.assertTrue(all(x[0] in names[typed] + meant.lines for x in rows), (turn, typed, rows))
+            self.assertEqual(len(rows), len(names[typed]) + len(meant.lines))
             for a, b in zip(rows, rows[1:]):
                 self.assertGreaterEqual(b[1], a[1] + a[2], (turn, rows))
         # Enter before the search has ended: not what the letters before had found.
-        top.setProperty("typed", "paint")
+        top.setProperty("typed", "draft")
         top.go()
         rest(.02)
         self.assertEqual(top.property("ran").toVariant(), [])
         matches.work(True)
         rest(.05)
-        matches.become(["Kolour", "Paint"])
+        matches.become(["Copy", "Draft"])
         rest(.03)
         self.assertEqual(top.property("ran").toVariant(), [])
         matches.work(False)
         rest(.1)
-        self.assertEqual(top.property("ran").toVariant(), ["Paint"])
+        self.assertEqual(top.property("ran").toVariant(), ["Draft"])
         # The name begins with it: at once. And a search that never ends is not waited for.
-        top.setProperty("typed", "pai")
+        top.setProperty("typed", "dra")
         top.go()
-        self.assertEqual(top.property("ran").toVariant(), ["Paint", "Paint"])
-        top.setProperty("typed", "draw")
+        self.assertEqual(top.property("ran").toVariant(), ["Draft", "Draft"])
+        top.setProperty("typed", "sketch")
         matches.work(True)
         top.go()
         rest(.2)
         self.assertEqual(len(top.property("ran").toVariant()), 2)
         rest(1.6)
         self.assertEqual(len(top.property("ran").toVariant()), 3)
+        # A name from Windows: what it means here is on top before the search has said anything, and only once.
+        top.setProperty("typed", "Volume mixer")
+        top.go()
+        self.assertEqual(top.property("ran").toVariant()[3:], ["kcm_pulseaudio.desktop"])
+        matches.become(["Mixer", "kcm_pulseaudio.desktop"])
+        rest(.05)
+        self.assertEqual([x[0] for x in sorted(top.rows().toVariant(), key=lambda x: x[1])], ["kcm_pulseaudio.desktop", "Mixer"])
+        # Not installed: what the search finds.
+        top.setProperty("typed", "mstsc")
+        rest(.05)
+        self.assertEqual({x[0] for x in top.rows().toVariant()}, {"Mixer", "kcm_pulseaudio.desktop"})
 
     def test_the_order_of_what_was_found(self):
         """An exact name first, whether app or setting, no page twice, and otherwise KDE's own order."""
