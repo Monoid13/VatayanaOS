@@ -811,9 +811,6 @@ msgstr "返回"
 msgid "Best matches"
 msgstr "最佳匹配"
 
-msgid "Nothing found yet"
-msgstr "还没有找到结果"
-
 msgid "Power"
 msgstr "电源"
 
@@ -5829,3 +5826,66 @@ msgstr "与屏幕上相同"
 
 msgid "Without line breaks"
 msgstr "去掉换行"
+
+msgid "Show the digits"
+msgstr "显示数字"
+
+msgid "Hide the digits"
+msgstr "隐藏数字"
+
+msgid "Change PIN"
+msgstr "更改 PIN"
+
+msgid "You have a PIN. To change it, type a new one."
+msgstr "你已设置 PIN。要更改，请输入新的 PIN。"
+
+msgid "You don't have a PIN yet."
+msgstr "你还没有设置 PIN。"
+
+msgid "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password."
+msgstr "错误次数过多，你的 PIN 已停用。请输入新的 PIN，或使用密码登录。"
+
+msgid "Searching…"
+msgstr "正在搜索…"
+
+msgid "Type how it sounds, such as nihao. Space takes the first word, and a number takes another."
+msgstr "按读音输入，例如 nihao。空格键选择第一个词，数字键选择其他词。"
+
+msgid "Each key is a Zhuyin sign, as on a Taiwanese keyboard. Space ends a syllable without a tone key, the down arrow shows other characters, and Enter takes the text."
+msgstr "每个键对应一个注音符号，与台湾键盘相同。没有声调键时按空格键结束音节，向下箭头显示其他字，回车键确认文字。"
+
+msgid "Each letter is a part of the character. Space finishes it, and a number takes another one."
+msgstr "每个字母是字的一个部件。空格键完成输入，数字键选择其他字。"
+
+msgid "Type only the first and the last part of the character, then its number."
+msgstr "只输入字的第一个和最后一个部件，然后输入它的编号。"
+
+msgid "Type how it sounds in Cantonese, such as neihou. Space takes the first word, and a number takes another."
+msgstr "按粤语读音输入，例如 neihou。空格键选择第一个词，数字键选择其他词。"
+
+msgid "Type how it sounds, such as nihon. Space shows it in kanji, Space again goes to the next one, and Enter takes it."
+msgstr "按读音输入，例如 nihon。空格键显示汉字，再按空格键切换到下一个，回车键确认。"
+
+msgid "The keys are placed as on a Korean keyboard, and the letters join into syllables by themselves."
+msgstr "按键位置与韩语键盘相同，字母会自动组成音节。"
+
+msgid "Type the marks after the letters (Telex): aa gives â, dd gives đ, and s, f, r, x and j give the tones. So tieengs gives tiếng."
+msgstr "在字母之后输入符号（Telex）：aa 得到 â，dd 得到 đ，s、f、r、x 和 j 表示声调。例如 tieengs 得到 tiếng。"
+
+msgid "No language here has that name. Try its English name, or its own."
+msgstr "这里没有叫这个名称的语言。请试试它的英文名称或它自己的名称。"
+
+msgid "Try it here"
+msgstr "在这里试试"
+
+msgid "How to type"
+msgstr "如何输入"
+
+msgid "The letters and signs are where they are on keyboards made for this language, whatever is printed on yours."
+msgstr "字母和符号的位置与该语言的专用键盘相同，不管你的键盘上印着什么。"
+
+msgid "Press Windows+Space until {language} appears. The taskbar shows which language you're in."
+msgstr "按 Windows+空格键，直到出现{language}。任务栏会显示当前的语言。"
+
+msgid "Show the keyboard"
+msgstr "显示键盘"
