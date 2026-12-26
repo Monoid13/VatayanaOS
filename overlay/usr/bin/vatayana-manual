@@ -73,6 +73,7 @@ class Manual(QWidget):
         self.contents.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.contents.setAccessibleName(_("Contents"))
         self.page = QTextBrowser(openExternalLinks=True)
+        self.page.setAccessibleName(_("Manual"))
         self.page.document().setDocumentMargin(24)
         self.page.setMarkdown(text())
         self.places, self.titles, self.found, self.at = [], [], [], 0
