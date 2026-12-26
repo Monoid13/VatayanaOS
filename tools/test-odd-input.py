@@ -376,6 +376,45 @@ class OddInput(unittest.TestCase):
                 window.send("1379")
             self.assertEqual(self.told.pop(), told.strip())
 
+    def test_what_is_said_about_a_pin(self):
+        """Whether there's one, and what's wrong with a new one before the password is asked for."""
+        import ast
+        it = self.load("sign-in")
+        helper = ast.parse((HERE / "overlay/usr/libexec/vatayana/set-pin").read_text())
+        real = {}
+        exec(compile(ast.Module([x for x in helper.body if getattr(x, "name", "") == "easy"], []), "set-pin", "exec"), real)
+        for pin in (*(f"{x:04}" for x in range(10000)), "112233", "123321", "121212", "121213", "98765432"):
+            self.assertEqual(it.easy(pin), real["easy"](pin), pin)
+        for state, shown, button, remove in (("set", "You have a PIN. To change it, type a new one.", "Change PIN", True), ("none", "You don't have a PIN yet.", "Save PIN", False),
+                                             ("", "", "Save PIN", True), ("off", "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password.", "Change PIN", True)):
+            with patch.object(it, "pin_now", lambda state=state: state):
+                window = it.SignIn()
+                window.show()
+                until = time.time() + 5
+                while time.time() < until and window.now.text() != shown:
+                    app.processEvents()
+                    time.sleep(.01)
+                app.processEvents()
+            self.assertEqual((window.now.text(), window.save_button.text(), window.remove.isVisible()), (shown, button, remove))
+        asked = []
+        with patch.object(it.SignIn, "send", lambda _self, pin: asked.append(pin)):
+            for pin, again, hint, told in (("13", "", "", "A PIN is 4 to 12 digits."), ("1379", "13", "", "The two PINs aren't the same."), ("1379", "14", "The two PINs aren't the same.", None),
+                                           ("1234", "", "That PIN is too easy to guess.", None), ("1379", "1379", "", "")):
+                window.pin.setText(pin)
+                window.again.setText(again)
+                self.assertEqual(window.hint.text(), hint, (pin, again))
+                window.save()
+                if told is not None:
+                    self.assertEqual(self.told[-1:] if told else asked, [told] if told else ["1379"])
+        self.assertEqual(asked, ["1379"])
+        window.look.setChecked(True)
+        self.assertEqual({x.echoMode() for x in (window.pin, window.again)}, {it.QLineEdit.EchoMode.Normal})
+        window.look.setChecked(False)
+        self.assertEqual({x.echoMode() for x in (window.pin, window.again)}, {it.QLineEdit.EchoMode.Password})
+        # Nobody answers, or something from before this question was known.
+        with patch.object(it.socket, "socket", side_effect=OSError):
+            self.assertEqual(it.pin_now(), "")
+
     # Updates
 
     def test_updating_that_does_not_begin(self):
@@ -651,6 +690,39 @@ exec sleep 60
         window = it.Languages()
         self.addCleanup(window.close)
         return it, window
+
+    def test_no_language_has_that_name(self):
+        it, window = self.languages()
+        window.show()
+        window.show_search()
+        search, results = window.findChildren(it.QLineEdit)[-1], window.findChildren(it.QListWidget)[-1]
+        nothing = next(x for x in window.findChildren(QLabel) if x.text().startswith("No language here"))
+        for text, some in (("klingonese", False), ("pinyin", True), ("", True)):
+            search.setText(text)
+            app.processEvents()
+            self.assertEqual((results.isVisible(), nothing.isVisible()), (some, not some), text)
+
+    def test_how_to_type(self):
+        """Every way of typing is explained, and what's shown can be tried at once."""
+        it, window = self.languages()
+        self.assertEqual({way for language in window.person.table.values() for way in language.ways}, set(it.HOW))
+        window.show()
+        for code, ways, typed, wanted, not_wanted in (("zh_TW", ["chewing", "cangjie3"], ["en_US", "zh_TW"], ("Zhuyin", "part of the character", "Windows+Space", "倉頡"), ("nihao",)),
+                                                      ("ja", ["mozc"], ["ja"], ("nihon",), ("Windows+Space", "日本語\n")), ("de", [], ["en_US", "de"], ("whatever is printed",), ("number",))):
+            with patch.object(window.person, "ways", lambda _code, ways=ways: ways), patch.object(window.person, "typed", lambda typed=typed: typed), patch.object(it.shutil, "which", lambda _name: "/x"), \
+                    patch.object(it, "start") as started:
+                window.show_how(code)
+                page = window.pages.currentWidget()
+                text = "\n".join(x.text() for x in page.findChildren(QLabel)) + "\n"
+                for part in wanted:
+                    self.assertIn(part, text)
+                for part in not_wanted:
+                    self.assertNotIn(part, text)
+                show = [x for x in page.findChildren(it.QPushButton) if x.text() == "Show the keyboard"]
+                self.assertEqual(len(show), 0 if ways else 1)
+                if show:
+                    show[0].click()
+                    self.assertEqual(started.call_args.args, ("tastenbrett", "--model", "pc105", "--layout", "de", "--variant", ""))
 
     def test_a_way_of_typing_that_cannot_be_installed(self):
         """Only half of the lists of packages came through."""
@@ -945,6 +1017,36 @@ exec sleep 60
         self.assertEqual(bars("screenCount = 1; wanted = 'false'"), [0])
         self.assertEqual(bars("screenCount = 3; bar(1, 'left'); wanted = 'true'"), [0, 1, 2])       # their own stays the only one
         self.assertEqual(bars("wanted = ''"), [0, 1])
+
+    # Start menu
+
+    def test_the_order_of_what_was_found(self):
+        """An exact name first, whether app or setting, no page twice, and otherwise KDE's own order."""
+        try:
+            from PyQt6.QtQml import QJSEngine
+        except ImportError:
+            self.skipTest("python3-pyqt6.qtqml isn't here")
+        engine = QJSEngine()
+        script = (HERE / "overlay/usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/rank.js").read_text().replace(".pragma library", "")
+        self.assertFalse(engine.evaluate(script).isError())
+
+        def order(query, *found):
+            """Each is (name, description, icon, kind)."""
+            those = [{"name": name, "note": note, "icon": icon, "app": "x.desktop" if kind == "app" else "", "setting": kind in ("setting", "ours"), "page": kind == "setting", "store": kind == "store"}
+                     for name, note, icon, kind in found]
+            result = engine.evaluate(f"order({json.dumps(query)}, {json.dumps(those)})")
+            self.assertFalse(result.isError(), result.toString())
+            return [(found[int(row)][0], found[int(row)][3]) for row in result.toVariant()]
+        self.assertEqual(order("wallpaper", ("Graphics effects", "Moving water", "g", "app"), ("Wallpaper", "Configure the wallpaper", "w", "setting"), ("Graphics effects", "Moving water", "g", "ours")),
+                         [("Wallpaper", "setting"), ("Graphics effects", "app")])
+        self.assertEqual(order("pin", ("Snipping Tool", "Takes pictures", "s", "app"), ("Paint", "", "p", "app"), ("Sign-in options", "Use a PIN or a fingerprint", "i", "app"), ("Pinta", "", "q", "app"))[:2],
+                         [("Pinta", "app"), ("Sign-in options", "app")])
+        self.assertEqual(order("Wi-Fi", ("Network", "", "n", "app"), ("Wi-Fi & Networking", "", "f", "setting"), ("Other", "", "n", "ours"))[0], ("Wi-Fi & Networking", "setting"))
+        self.assertEqual(order("cafe", ("Le Café", "", "c", "app"), ("cafe.txt", "", "t", "file"), ("Cafeteria", "", "d", "app")), [("Cafeteria", "app"), ("Le Café", "app"), ("cafe.txt", "file")])
+        self.assertEqual(order("sicher", ("Datei", "", "f", "file"), ("Network", "", "n", "ours"), ("Sicherung", "", "b", "ours")), [("Sicherung", "ours"), ("Datei", "file"), ("Network", "ours")])     # its app wasn't found
+        self.assertEqual(order("krita", ("Get Krita…", "", "k", "store"), ("Get Pencil…", "like Krita", "p", "store")), [("Get Krita…", "store")])
+        self.assertEqual(order("词", ("词典", "", "d", "app"), ("x", "", "", "file")), [("词典", "app"), ("x", "file")])
+        self.assertEqual(order("a", *[("same", "", "i", "file")] * 3), [("same", "file")] * 3)       # files with one name in several folders
 
     # Manual
 

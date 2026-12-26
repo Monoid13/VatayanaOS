@@ -69,7 +69,7 @@ org.kde.konsole|Terminal|终端|Terminal|Terminal|Terminal|cmd;Command Prompt;Po
 org.kde.kwrite|Text Editor|文本编辑器|Editor de texto|Éditeur de texte|Texteditor|Notepad;Editor;Bloc de notas;Bloc-notes;记事本
 org.kde.gwenview|Photos|照片|Fotos|Photos|Fotos|Windows Photo Viewer;Pictures;Bilder;Windows-Fotoanzeige;Imágenes;Images;图片;照片查看器
 org.kde.okular|PDF Reader|PDF 阅读器|Lector de PDF|Lecteur PDF|PDF-Reader|Adobe Reader;Acrobat
-org.kde.spectacle|Snipping Tool|截图工具|Recortes|Outil Capture d'écran|Snipping Tool|Print Screen;Screenshot;Snip and Sketch;Druck-Taste;Bildschirmfoto;Imprimir pantalla;Impr Pant;Captura de pantalla;Impression écran;Impr écran;Capture d'écran;打印屏幕;截图和草图;截屏
+org.kde.spectacle|Snipping Tool|截图工具|Recortes|Outil Capture d'écran|Snipping Tool|Print Screen;Screenshot;Snip and Sketch;Screen recorder;Screen recording;record;Bildschirmaufnahme;grabar pantalla;enregistrer l'écran;屏幕录制;录屏;Druck-Taste;Bildschirmfoto;Imprimir pantalla;Impr Pant;Captura de pantalla;Impression écran;Impr écran;Capture d'écran;打印屏幕;截图和草图;截屏
 org.kde.elisa|Music|音乐|Música|Musique|Musik|Windows Media Player;Groove
 org.kde.haruna|Videos|视频|Vídeos|Vidéos|Videos|Windows Media Player;Movies and TV;Filme und TV;Películas y TV;Films et TV;电影和电视
 org.kde.ark|Zip Files|压缩文件|Archivos ZIP|Fichiers ZIP|ZIP-Dateien|WinZip;WinRAR;7-Zip;unzip;extract;entpacken;descomprimir;décompresser;解压
@@ -108,6 +108,7 @@ htop
 im-config
 info
 kde_wacom_tabletfinder
+kcm_notificationhelper
 org.fcitx.Fcitx5
 org.kde.drkonqi.coredump.gui
 org.kde.kate
@@ -120,6 +121,7 @@ org.kubuntu.restore-desktop-links
 org.kubuntu.web.home
 synaptic
 vim
+xfreerdp
 HIDDEN
 
 # Vatayana has its own Calculator now. Up to 2.0, KCalc had that name, and a copy here says so. It leaves the menu once and

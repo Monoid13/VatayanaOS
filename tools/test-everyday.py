@@ -487,8 +487,9 @@ class Measuring(unittest.TestCase):
         self.assertLessEqual(self.it.MOST, 150_000_000)             # other people use that server too
         self.assertLessEqual(self.it.ALONG, 5)
         with self.server(1_000_000) as address, patch.object(self.it, "ALONG", 2.5):      # it's asked for again and again
-            bits = self.it.Speed(address).measure()
-            self.assertTrue(80e6 < bits < 165e6, bits)              # four times 5 MB in a second, less what the pauses really take
+            fast = self.it.Speed(address)
+            bits = fast.measure()
+            self.assertTrue(.5 < bits / (fast.got * 8 / 2.5) < 2, (bits, fast.got))       # how much that is depends on this computer
             with patch.object(self.it, "MOST", 3_000_000):
                 few = self.it.Speed(address)
                 self.assertTrue(few.measure())
