@@ -251,6 +251,26 @@ class Beside(Computer):
         self.assertEqual(self.read("changes"), "")
 
 
+class UnsafeList(Computer):
+    """Windows ties its PIN and BitLocker to Secure Boot's list of unsafe start-up files."""
+    FILE = ROOT / "overlay/usr/lib/systemd/system/secureboot-db.service.d/50-vatayana.conf"
+
+    def changes_it(self, entries):
+        self.write("entries", entries)
+        self.program("efibootmgr", EFIBOOTMGR)
+        command = re.search(r"^ExecCondition=/bin/sh -c '(.*)'$", self.FILE.read_text(), re.M)[1]
+        return subprocess.run(["/bin/sh", "-c", command], env={"T": str(self.top), "PATH": f"{self.top}/bin:/usr/bin:/bin"}).returncode
+
+    def test_beside_windows_it_stays_as_it_is(self):
+        self.assertEqual(self.changes_it(ENTRIES), 2, "with 1, systemd would go on: the unit has SuccessExitStatus=1")
+
+    def test_without_windows_it_is_kept_up_to_date(self):
+        self.assertEqual(self.changes_it("".join(line for line in ENTRIES.splitlines(True) if "Windows" not in line)), 0)
+
+    def test_only_trying_it_out(self):
+        self.assertIn("\n[Unit]\nConditionPathExists=!/cdrom/casper\n", self.FILE.read_text())
+
+
 class StartUpFiles(Computer):
     INSTALL = ["--target=x86_64-efi", "--efi-directory=/boot/efi", "--bootloader-id=ubuntu", "--force"]
 
