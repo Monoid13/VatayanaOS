@@ -71,10 +71,11 @@ if aa-enabled -q 2>/dev/null; then apparmor_parser -r /etc/apparmor.d/notify-sen
 /usr/libexec/vatayana/trim-encrypted || failed=1
 
 # The start-up menu, the start-up picture, the question for the disk password and the list of encrypted disks are kept in /boot, so they have to be made again if they changed.
-if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /etc/grub.d/31_vatayana /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
-    update-grub || failed=1
-fi
-if [ -n "$(find /usr/share/plymouth/themes/vatayana /usr/share/initramfs-tools/hooks/vatayana-disk-password /etc/initramfs-tools/hooks/vatayana-lighter /etc/crypttab -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
+if [ -n "$(find /usr/share/plymouth/themes/vatayana /usr/share/initramfs-tools/hooks/vatayana-disk-password /usr/share/initramfs-tools/hooks/vatayana-windows /etc/initramfs-tools/hooks/vatayana-lighter /etc/crypttab -newer "/boot/initrd.img-$(uname -r)" -print -quit 2>/dev/null)" ]; then
     update-initramfs -u || failed=1
+fi
+# After that: the menu lets the start-up file start Windows, if it can.
+if [ -e /boot/grub/grub.cfg ] && [ -n "$(find /etc/default/grub.d/50-vatayana.cfg /etc/grub.d/31_vatayana /etc/grub.d/06_vatayana_windows /usr/share/grub/themes/vatayana -newer /boot/grub/grub.cfg -print -quit)" ]; then
+    update-grub || failed=1
 fi
 exit $failed

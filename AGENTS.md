@@ -125,6 +125,8 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - `earlyoom` runs `-N` after a program is gone, when nobody can say which app it was. `memory-full` therefore uses `-P`, just before. It must stay quick: `earlyoom` waits for it, 0.2 seconds at most.
 - Qt never shows a QML `Window` whose parent is an `Item` without a window. Give it a `QtObject` as its parent.
 - A backup drive is a git repository, and git runs what a repository tells it to. `/usr/local/bin/bup` stops that, so nothing may call `/usr/bin/bup` directly.
+- Windows ties its PIN and BitLocker to what the computer's TPM chip has measured: Secure Boot's lists, and whatever started before Windows. So nothing here may change those lists beside a Windows (Ubuntu's `secureboot-db` did, even from the USB stick), and the start-up menu lets the computer start Windows itself (`/etc/grub.d/06_vatayana_windows`). GRUB can't ask for that, so the start-up file does.
+- `ExecCondition=` needs a code that isn't in the unit's `SuccessExitStatus=`. Otherwise the service runs all the same.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 - The taskbar has two pictures, one per mode: the styles `vatayana` and `vatayana-dark`. Whatever switches between light and dark must switch them as well.

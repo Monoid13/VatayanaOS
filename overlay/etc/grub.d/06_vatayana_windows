@@ -11,8 +11,9 @@ folder=$(make_system_path_relative_to_its_root /boot)
 
 echo "function windows_itself {"
 prepare_grub_to_access_device "$(${grub_probe} --target=device /boot)"
+# If that start-up file is ever an older one, which doesn't know the word, Vatayana starts instead.
 cat <<MENU
-linux ${folder%/}/vmlinuz quiet vatayana.windows
+linux ${folder%/}/vmlinuz root=${GRUB_DEVICE_UUID:+UUID=}${GRUB_DEVICE_UUID:-$GRUB_DEVICE} ro quiet vatayana.windows
 initrd ${folder%/}/initrd.img
 }
 MENU
