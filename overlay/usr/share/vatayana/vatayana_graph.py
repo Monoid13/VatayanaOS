@@ -1761,10 +1761,14 @@ def best(work, ys, count):
         return None
     found = []
     for start in (1.0, 0.1, -1.0, 10.0):
-        one = closer(work, ys, [start * (1 + .1 * k) for k in range(count)])
+        try:
+            one = closer(work, ys, [start * (1 + .1 * k) for k in range(count)])
+            share = one and quality(ys, one[1])
+        except (ArithmeticError, ValueError):   # the squares of 1e200 are too big
+            continue
         if one:
             found.append(one)
-            if quality(ys, one[1]) > .999999:
+            if share > .999999:
                 break
     if not found:
         return None
@@ -1792,6 +1796,13 @@ FITS = ["line", "parabola", "cubic", "fourth", "exponential", "power", "logarith
 
 def fit(kind, points):
     """The curve of that kind that fits best: (its formula as a tree, its numbers, R²)."""
+    try:
+        return fitted(kind, points)
+    except (ArithmeticError, ValueError):       # as in best()
+        raise Problem("No good fit was found") from None
+
+
+def fitted(kind, points):
     points = [(float(x), float(y)) for x, y in points if x == x and y == y]
     degree = {"line": 1, "parabola": 2, "cubic": 3, "fourth": 4}.get(kind)
     xs, ys, x = [p[0] for p in points], [p[1] for p in points], ("var", "x")
