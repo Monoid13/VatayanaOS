@@ -25,14 +25,6 @@ You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB d
 
 **Everything else is in the manual**, also in the Start menu: [English](overlay/usr/share/vatayana/manual.md) · [Deutsch](overlay/usr/share/vatayana/manual.de.md) · [Español](overlay/usr/share/vatayana/manual.es.md) · [Français](overlay/usr/share/vatayana/manual.fr.md) · [简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)
 
-## New in 2.1
-
-- **Start menu:** every app from A to Z, right below your pinned ones.
-- **App Store:** choose between Flatpak and Snap. It recommends nothing.
-- **Built-in apps**, such as Music and Videos, update by themselves.
-- **Start-up menu:** pick Vatayana OS or Windows. Windows now starts in its usual way, which should keep its PIN working.
-- **Shorter steps** for installing.
-
 **Did your Windows PIN stop working?** The 2.0 USB stick may have caused it. Sign in with your password, set the PIN again, and use the new stick from now on. [The manual says how](overlay/usr/share/vatayana/manual.md#if-something-goes-wrong).
 
 ## What you get
