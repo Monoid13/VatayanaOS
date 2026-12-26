@@ -165,7 +165,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 | Windows+V | Things you copied earlier |
 | Print Screen, or Windows+Shift+S | Picture of part of the screen |
 | Windows+Shift+R | Record part of the screen; the same keys stop it |
-| Windows+Shift+T | Copy text out of a picture or video |
+| Windows+Shift+T | Copy text out of a picture or video. Tables stay tables, and QR codes are read too |
 | Windows+. | Emoji |
 | Windows+Space | Next language to type in |
 | Windows+Ctrl+O | On-screen keyboard |

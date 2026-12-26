@@ -17,7 +17,8 @@ PLACES = {
     "vatayana-email": ("internet-mail", .055), "vatayana-backup": ("vatayana-backup", .1), "vatayana-from-windows": ("vatayana-windows", .17),
     "vatayana-local-office": ("vatayana-word", .205), "vatayana-sign-in": ("vatayana-sign-in", .275), "vatayana-languages": ("preferences-desktop-locale", .31),
     "vatayana-teach-key": ("preferences-desktop-keyboard-shortcut", .43), "vatayana-welcome": ("vatayana-welcome", .48),
-    "vatayana-graphics": ("preferences-desktop-effects", .57), "vatayana-calculator": ("accessories-calculator", .655),
+    "vatayana-graphics": ("preferences-desktop-effects", .57), "vatayana-copy-text": ("vatayana-copy-text", .37),
+    "vatayana-calculator": ("accessories-calculator", .655),
     "vatayana-updates": ("vatayana-updates", .64), "vatayana-onedrive-folder": ("vatayana-onedrive", .77), "vatayana-manual": ("vatayana-manual", .81),
     "vatayana-network": ("vatayana-network", .84), "vatayana-encryption": ("security-high", .885)}
 GOLD = {False: QColor(176, 120, 24), True: QColor(217, 164, 65)}

@@ -5802,3 +5802,30 @@ msgstr "Nichts gefunden"
 
 msgid "{number} of {count}"
 msgstr "{number} von {count}"
+
+msgid "Copied as a table: {rows} rows, {columns} columns"
+msgstr "Als Tabelle kopiert: {rows} Zeilen, {columns} Spalten"
+
+msgid "See and change…"
+msgstr "Ansehen und ändern …"
+
+msgid "Open link"
+msgstr "Link öffnen"
+
+msgid "The picture"
+msgstr "Das Bild"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "As a table"
+msgstr "Als Tabelle"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "As on the screen"
+msgstr "Wie auf dem Bildschirm"
+
+msgid "Without line breaks"
+msgstr "Ohne Zeilenumbrüche"

@@ -5802,3 +5802,30 @@ msgstr "Rien trouvé"
 
 msgid "{number} of {count}"
 msgstr "{number} sur {count}"
+
+msgid "Copied as a table: {rows} rows, {columns} columns"
+msgstr "Copié comme tableau : {rows} lignes, {columns} colonnes"
+
+msgid "See and change…"
+msgstr "Voir et modifier…"
+
+msgid "Open link"
+msgstr "Ouvrir le lien"
+
+msgid "The picture"
+msgstr "L'image"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "As a table"
+msgstr "Comme tableau"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "As on the screen"
+msgstr "Comme à l'écran"
+
+msgid "Without line breaks"
+msgstr "Sans retours à la ligne"

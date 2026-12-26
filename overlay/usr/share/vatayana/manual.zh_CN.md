@@ -165,7 +165,7 @@
 | Windows+V | 之前复制过的内容 |
 | Print Screen 或 Windows+Shift+S | 截取部分屏幕 |
 | Windows+Shift+R | 录制屏幕的一部分；再按一次停止 |
-| Windows+Shift+T | 复制图片或视频中的文字 |
+| Windows+Shift+T | 复制图片或视频中的文字。表格仍是表格，也能读取二维码 |
 | Windows+. | 表情符号 |
 | Windows+空格 | 切换到下一种输入语言 |
 | Windows+Ctrl+O | 屏幕键盘 |

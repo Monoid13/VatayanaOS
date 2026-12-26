@@ -165,7 +165,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 | Windows+V | Was Sie vorher kopiert haben |
 | Druck, oder Windows+Umschalt+S | Bild von einem Teil des Bildschirms |
 | Windows+Umschalt+R | Einen Teil des Bildschirms aufnehmen; dieselben Tasten beenden die Aufnahme |
-| Windows+Umschalt+T | Text aus einem Bild oder Video kopieren |
+| Windows+Umschalt+T | Text aus einem Bild oder Video kopieren. Tabellen bleiben Tabellen, und QR-Codes werden auch gelesen |
 | Windows+. | Emojis |
 | Windows+Leertaste | Nächste Sprache zum Schreiben |
 | Windows+Strg+O | Bildschirmtastatur |

@@ -165,7 +165,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 | Windows+V | Lo que copiaste antes |
 | Impr Pant, o Windows+Mayús+S | Captura de una parte de la pantalla |
 | Windows+Mayús+R | Grabar una parte de la pantalla; las mismas teclas paran la grabación |
-| Windows+Mayús+T | Copiar texto de una imagen o un vídeo |
+| Windows+Mayús+T | Copiar texto de una imagen o un vídeo. Las tablas siguen siendo tablas, y también lee códigos QR |
 | Windows+. | Emojis |
 | Windows+Espacio | Siguiente idioma para escribir |
 | Windows+Ctrl+O | Teclado en pantalla |

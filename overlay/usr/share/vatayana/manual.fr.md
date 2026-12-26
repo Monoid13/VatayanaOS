@@ -165,7 +165,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 | Windows+V | Ce que vous avez copié avant |
 | Impr. écran, ou Windows+Maj+S | Capture d'une partie de l'écran |
 | Windows+Maj+R | Filmer une partie de l'écran ; les mêmes touches arrêtent |
-| Windows+Maj+T | Copier le texte d'une image ou d'une vidéo |
+| Windows+Maj+T | Copier le texte d'une image ou d'une vidéo. Les tableaux restent des tableaux, et les codes QR sont lus aussi |
 | Windows+. | Émojis |
 | Windows+Espace | Langue de saisie suivante |
 | Windows+Ctrl+O | Clavier à l'écran |

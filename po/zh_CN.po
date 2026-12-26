@@ -5802,3 +5802,30 @@ msgstr "未找到"
 
 msgid "{number} of {count}"
 msgstr "第 {number} 处，共 {count} 处"
+
+msgid "Copied as a table: {rows} rows, {columns} columns"
+msgstr "已复制为表格：{rows} 行，{columns} 列"
+
+msgid "See and change…"
+msgstr "查看并修改…"
+
+msgid "Open link"
+msgstr "打开链接"
+
+msgid "The picture"
+msgstr "图片"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "As a table"
+msgstr "作为表格"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "As on the screen"
+msgstr "与屏幕上相同"
+
+msgid "Without line breaks"
+msgstr "去掉换行"

@@ -923,7 +923,7 @@ class CopyText(unittest.TestCase):
         """Nothing to read isn't the same as not being able to read."""
         text = (OVERLAY / "usr/bin/vatayana-copy-text").read_text()
 
-        def said(read, **more):
+        def said(read, codes=(), pressed=""):
             told = []
             with tempfile.TemporaryDirectory() as folder, patch.object(tempfile, "TemporaryDirectory", lambda: contextlib.nullcontext(folder)):
                 def run(command, **_more):
@@ -931,17 +931,23 @@ class CopyText(unittest.TestCase):
                         Path(folder, "shot.png").write_text("x")
                     if command[0] == "notify-send":
                         told.append(command[-1])
+                        return subprocess.CompletedProcess(command, 0, pressed if any(x.startswith(f"--action={pressed}=") for x in command) else "", "")
+                    if command[0] == "xdg-open":
+                        told.append("opens " + command[1])
                     if command[0] == "tesseract" and "--list-langs" not in command:
                         if isinstance(read, OSError):
                             raise read
-                        return subprocess.CompletedProcess(command, *read)
+                        Path(folder, "read.txt").write_text(read[1])
+                        return subprocess.CompletedProcess(command, read[0], "", read[2])
                     return subprocess.CompletedProcess(command, 0, "", "")
                 qt = {name: MagicMock() for name in ("PyQt6", "PyQt6.QtCore", "PyQt6.QtGui")}
                 qt["PyQt6.QtGui"].QImage.return_value.isNull.return_value = False
                 shared = types.ModuleType("vatayana_ui")
                 shared._ = lambda x: x
+                reading = self.reading()
+                reading.codes, reading.rules = lambda _picture: list(codes), lambda _picture: ([], [])
                 path = list(sys.path)
-                with patch.dict(sys.modules, {**qt, "vatayana_ui": shared}), patch.object(subprocess, "run", run), patch.dict(os.environ):
+                with patch.dict(sys.modules, {**qt, "vatayana_ui": shared, "vatayana_reading": reading}), patch.object(subprocess, "run", run), patch.dict(os.environ):
                     exec(compile(text, "vatayana-copy-text", "exec"), {"__name__": "__main__"})
                 sys.path[:] = path
             return told[-1]
@@ -950,6 +956,88 @@ class CopyText(unittest.TestCase):
         self.assertIn("went wrong: Could not initialize tesseract.", said((1, "", "Error opening data file\nCould not initialize tesseract.\n")))
         self.assertIn("went wrong: tesseract: -9", said((-9, "", "")))
         self.assertIn("No such file", said(FileNotFoundError(2, "No such file or directory")))
+        # A code comes before letters. Only a website can be opened, and only by a press of the button.
+        self.assertEqual(said((0, "scan me", ""), ["https://example.org/a?b=1"]), "Copied: https://example.org/a?b=1")
+        self.assertEqual(said((0, "", ""), ["https://example.org/a?b=1"], "open"), "opens https://example.org/a?b=1")
+        for other in ("file:///etc/passwd", "WIFI:T:WPA;S:x;P:y;;", "javascript:alert(1)"):
+            self.assertEqual(said((0, "", ""), [other], "open"), "Copied: " + other)
+
+    @staticmethod
+    def reading():
+        module = types.ModuleType("vatayana_reading")
+        exec(compile((OVERLAY / "usr/share/vatayana/vatayana_reading.py").read_text(), "vatayana_reading", "exec"), module.__dict__)
+        return module
+
+    def test_text_in_other_shapes(self):
+        it = self.reading()
+        self.assertEqual(it.joined("The vil-\nlage by the\nsea.\n\nAnother\npart. 1990-\n1995"), "The village by the sea.\n\nAnother part. 1990- 1995")
+        self.assertEqual(it.joined("按名称\n搜索"), "按名称搜索")
+        self.assertEqual(it.tidy("选择 一 个 版本 in Word 里 看"), "选择一个版本 in Word 里看")
+        self.assertEqual(it.links("See https://a.org/x_(1). Or (http://b.org), not ftp://c or file:///d"), ["https://a.org/x_(1", "http://b.org"])
+        self.assertEqual(it.as_table([["a<b", "1"]]), "<table><tr><td>a&lt;b</td><td>1</td></tr></table>")
+        self.assertEqual(it.as_lines([["a\tb", ""], ["", "c"]]), "a b\t\n\tc")
+
+        def lines(*rows, high=30):
+            """Each word is (from the left, word), each letter 20 wide."""
+            return it.words_of("level\tpage_num\n" + "\n".join(f"5\t1\t1\t1\t{y}\t{n}\t{x}\t{y * 60}\t{20 * len(word)}\t{high}\t90\t{word}" for y, row in enumerate(rows) for n, (x, word) in enumerate(row)))
+        table = lines([(0, "Name"), (300, "Mark")], [(0, "New"), (80, "Delhi"), (300, "1")], [(0, "Rome"), (300, "2"), (360, "|")])
+        self.assertEqual(it.cells(table, it.gaps(table)), [["Name", "Mark"], ["New Delhi", "1"], ["Rome", "2"]])
+        self.assertEqual(it.gaps(lines([(0, "one"), (75, "two")], [(0, "ein"), (75, "zwei")])), [])             # just a space
+        self.assertEqual(it.gaps(lines([(0, "one")], [(300, "two")], [(0, "three")])), [])                      # never side by side
+        self.assertEqual(it.gaps([]), [])
+        titled = lines([(0, "Marks"), (120, "of"), (180, "this"), (280, "year")], [(0, "Name"), (300, "Mark")], [(0, "Wellington"), (300, "1")], [(0, "Rome"), (300, "2")])
+        self.assertEqual(it.cells(titled, it.gaps(titled)), [["Marks of this year", ""], ["Name", "Mark"], ["Wellington", "1"], ["Rome", "2"]])
+        code = lines([(0, "def"), (80, "double(x):")], [(80, "return"), (220, "2"), (260, "*"), (300, "x")], [(0, "print(double(4))")])
+        self.assertEqual(it.spaced(code), "def double(x):\n    return 2 * x\nprint(double(4))")
+        self.assertEqual(it.boxed(lines([(0, "a"), (300, "b")]), [200], []), [])                                # the edge of a list
+
+    @unittest.skipUnless(shutil.which("tesseract") and importlib.util.find_spec("PyQt6") and importlib.util.find_spec("PIL"), "needs tesseract, PyQt6 and PIL")
+    def test_real_pictures(self):
+        """The whole app reads what's drawn here. Only the pointer, the clipboard and the message are pretended."""
+        from PIL import Image, ImageDraw, ImageFont
+
+        def letters(size, name="Inter"):
+            return ImageFont.truetype(subprocess.run(["fc-match", "-f", "%{file}", name], capture_output=True, text=True).stdout, size)
+        rows = [["Country", "Capital", "People"], ["France", "Paris", "68 million"], ["New Zealand", "Wellington", "5 million"], ["Chile", "Santiago", "19 million"]]
+        with tempfile.TemporaryDirectory() as top:
+            for name, does in (("spectacle", f'for f; do :; done; cp {top}/in.png "$f"'), ("wl-copy", f"cat > {top}/copied"), ("notify-send", ":")):
+                Path(top, name).write_text(f"#!/bin/sh\n{does}\n")
+                Path(top, name).chmod(0o755)
+
+            def read(picture):
+                picture.save(top + "/in.png")
+                done = subprocess.run([sys.executable, OVERLAY / "usr/bin/vatayana-copy-text"], capture_output=True, text=True,
+                                      env={**os.environ, "PATH": f"{top}:{os.environ['PATH']}", "LANG": "en_US.UTF-8", "PYTHONPATH": str(OVERLAY / "usr/share/vatayana")})
+                self.assertEqual(done.stderr, "")
+                return Path(top, "copied").read_text()
+
+            def table(ink, paper, drawn):
+                picture = Image.new("RGB", (400, 120), paper)
+                pen = ImageDraw.Draw(picture)
+                for y, row in enumerate(rows):
+                    for x, cell in zip((8, 150, 280), row):
+                        pen.text((x, 8 + y * 27), cell, font=letters(14), fill=ink)
+                for at in range(5) if drawn else ():
+                    pen.line((0, 3 + at * 27, 399, 3 + at * 27), fill="#888")
+                    pen.line(((0, 142, 272, 399, 399)[at], 3, (0, 142, 272, 399, 399)[at], 111), fill="#888")
+                return picture
+            wanted = "\n".join("\t".join(row) for row in rows)
+            for look in (("#111", "white", False), ("#eee", "#202020", False), ("#111", "white", True), ("#eee", "#202020", True)):
+                self.assertEqual(read(table(*look)), wanted, look)
+            picture = Image.new("RGB", (640, 190), "white")
+            pen = ImageDraw.Draw(picture)
+            left = ["The people of the village met every", "evening under the old tree and spoke", "about the harvest and the weather.", "Nobody wrote anything down."]
+            right = ["Many years later a traveller asked", "about the tree. It had been cut for a", "new road, but the stories were still", "told in every house of the village."]
+            pen.text((12, 8), "The tree of the village and its many stories told", font=letters(20), fill="black")
+            for x, those in ((12, left), (335, right)):
+                for y, line in enumerate(those):
+                    pen.text((x, 50 + y * 24), line, font=letters(14), fill="black")
+            self.assertEqual(read(picture).split("\n\n"), ["The tree of the village and its many stories told", "\n".join(left), "\n".join(right)])
+            code = "for name in names:\n    if name:\n        print(name)\n\nfinish(names)"
+            picture = Image.new("RGB", (300, 130), "#202020")
+            for y, line in enumerate(code.split("\n")):
+                ImageDraw.Draw(picture).text((10, 8 + y * 22), line, font=letters(15, "monospace"), fill="#eee")
+            self.assertEqual(read(picture), code)
 
 
 if __name__ == "__main__":
