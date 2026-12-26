@@ -3,8 +3,8 @@
 
 Usage: python3 tools/make-icons.py
 
-One rule keeps the set together: apps are plain tiles with a white symbol, dark blue in
-light mode and golden in dark mode, with one small touch of the other colour. Office's papers have letters. The signs beside the clock are solid and have one colour; places (files, computer, bin) are objects; LibreOffice's
+One rule keeps the set together: apps are plain tiles, dark blue with a golden symbol in
+light mode, golden with a white symbol in dark mode. Office's papers have letters. The signs beside the clock are solid and have one colour; places (files, computer, bin) are objects; LibreOffice's
 programs are sheets of paper. Any icon not drawn here comes from Papirus.
 The drawings are original and free to use (CC0). They avoid clipping, masks and
 filters, because some of the desktop's software ignores those.
@@ -38,6 +38,7 @@ def blue(colour, light):
 
 # One small touch in each app: gold on the blue tiles, deep blue on the golden ones. In capitals, so `golden` can find them.
 TOUCH, GLOW = "#C98200", "#FFC83D"          # on white, on the tile itself
+GOLD = "#ffc445"                            # the symbols of light mode
 
 
 def tile(top, bottom, symbol, extra=""):
@@ -317,14 +318,19 @@ for way, d in (("up", "M4.500 14.200l6.500-6.500 6.500 6.500"), ("down", "M4.500
 
 
 def deep(drawing):
-    """The same icon for light mode: every blue becomes dark blue, which stands out on the pale taskbar."""
+    """The same icon for light mode: dark blue with a golden symbol, which stands out on the pale taskbar."""
     def navy(found):
         red, green, b = (int(found[1][i:i + 2], 16) / 255 for i in (0, 2, 4))
         hue, light, strength = colorsys.rgb_to_hls(red, green, b)
         if light > .9 or light < .15 or strength < .5:              # white, shadows and grey stay
             return found[0]
         return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hls_to_rgb((hue * 360 + 219) / 720, light * .56, .78))
-    return re.sub("#([0-9a-f]{6})", navy, drawing)
+    drawing = re.sub("#([0-9a-f]{6})", navy, drawing)
+    dark = "#" + re.search('stop-color="#([0-9a-f]{6})"/></linearGradient>', drawing)[1]
+    edges = f'rx="15" fill="{W}"/>', f'fill="{W}" stroke="{W}" stroke-width="3.600"'        # the edge round it stays white
+    for edge in edges:
+        drawing = drawing.replace(edge, edge.replace(W, "EDGE"))
+    return drawing.replace(TOUCH, dark).replace(W, GOLD).replace(GLOW, GOLD).replace("EDGE", W)
 
 
 def golden(drawing):
