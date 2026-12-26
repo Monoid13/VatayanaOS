@@ -278,6 +278,8 @@ grep -q -- '-A INPUT -j ufw${type}-before-input' "$ROOT/usr/lib/ufw/ufw-init-fun
 ours=$ROOT/etc/systemd/system/systemd-user-sessions.service
 [ "$(grep -v '^#' "$ours" | grep .)" = "$(grep -v '^#' "$ROOT/usr/lib/systemd/system/systemd-user-sessions.service" | grep . | sed '/^After=/s/ network\.target//')" ]; check "the sign-in screen doesn't wait for the network" $?
 none "no helper starts for nothing" "$(for u in rsyslog lm-sensors e2scrub_reap; do ls "$ROOT/etc/systemd/system/multi-user.target.wants/$u.service" 2>/dev/null; done)"
+# The start of the live system makes casper.log, and the disc brings its own files.
+none "the installer's last step finds the files it copies" "$(for f in $(sed -n 's/^cp \(\/var\/[^ ]*\) .*/\1/p' "$ROOT/usr/bin/calamares-logs-helper"); do [ "$f" = /var/log/casper.log ] || ls "$ROOT$f" 2>&1 >/dev/null; done)"
 inside=$(chroot "$ROOT" lsinitramfs "/boot/$(ls "$ROOT/boot" | grep '^initrd.img-' | tail -1)" 2>/dev/null)
 none "the start-up file has all it needs to open a disk, and no network drivers" "$(for part in nvme/host/nvme.ko ata/ahci.ko usb/storage/uas.ko usb/storage/usb-storage.ko pci/controller/vmd.ko md/dm-crypt.ko mmc/host/sdhci-pci.ko sbin/cryptsetup askpass \
     drivers/hid/usbhid/usbhid.ko watermark.png; do echo "$inside" | grep -q "$part" || grep -q "/$part" "$ROOT"/lib/modules/*/modules.builtin || echo "missing: $part"; done; echo "$inside" | grep -m3 'drivers/net/ethernet/.*\.ko')"
