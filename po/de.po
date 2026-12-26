@@ -1543,9 +1543,6 @@ msgstr "Was Sie aus Windows kennen, und wo Sie es hier finden."
 msgid "App Store"
 msgstr "App Store"
 
-msgid "The Start menu knows these names too: press the Windows key and type one."
-msgstr "Das Startmenü kennt diese Namen auch: Drücken Sie die Windows-Taste und tippen Sie einen ein."
-
 msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "Fertig. Beim nächsten Start fragt das Menü wieder, welches System Sie möchten."
 
@@ -6102,3 +6099,84 @@ msgstr "Volumen, wenn sie sich um die Achse dreht"
 
 msgid "Draw it"
 msgstr "Zeichnen"
+
+msgid "Close the window"
+msgstr "Fenster schließen"
+
+msgid "Startup apps"
+msgstr "Autostart-Apps"
+
+msgid "Settings, under Autostart."
+msgstr "Einstellungen, unter Autostart."
+
+msgid "Default apps"
+msgstr "Standard-Apps"
+
+msgid "Settings, under Default Applications."
+msgstr "Einstellungen, unter Standard-Anwendungen."
+
+msgid "Power options, sleep"
+msgstr "Energieoptionen, Energie sparen"
+
+msgid "Settings, under Power Management."
+msgstr "Einstellungen, unter Energieverwaltung."
+
+msgid "Volume mixer"
+msgstr "Lautstärkemixer"
+
+msgid "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too."
+msgstr "Einstellungen, unter Klang. Ein Klick auf den Lautsprecher in der Taskleiste zeigt ihn auch."
+
+msgid "Printers and scanners"
+msgstr "Drucker und Scanner"
+
+msgid "Settings, under Printers. Scanner is an app of its own."
+msgstr "Einstellungen, unter Drucker. Scanner ist eine eigene App."
+
+msgid "Fonts"
+msgstr "Schriftarten"
+
+msgid "Settings, under Font Management."
+msgstr "Einstellungen, unter Schriftarten-Verwaltung."
+
+msgid "BitLocker, device encryption"
+msgstr "BitLocker, Geräteverschlüsselung"
+
+msgid "Encryption."
+msgstr "Verschlüsselung."
+
+msgid "File History"
+msgstr "Dateiversionsverlauf"
+
+msgid "Backup."
+msgstr "Sicherung."
+
+msgid "Network adapters, ipconfig"
+msgstr "Netzwerkadapter, ipconfig"
+
+msgid "Network. It shows your address, and tests the connection."
+msgstr "Netzwerk. Es zeigt Ihre Adresse und prüft die Verbindung."
+
+msgid "Remote Desktop Connection"
+msgstr "Remotedesktopverbindung"
+
+msgid "Remote Desktop."
+msgstr "Remotedesktop."
+
+msgid "Registry Editor, msconfig"
+msgstr "Registrierungs-Editor, msconfig"
+
+msgid "There's nothing like them here. Settings has what can be changed."
+msgstr "So etwas gibt es hier nicht. Was sich ändern lässt, steht in den Einstellungen."
+
+msgid "Nothing found. Try the Start menu's search: it finds apps, settings and files."
+msgstr "Nichts gefunden. Versuchen Sie es mit der Suche im Startmenü: Sie findet Apps, Einstellungen und Dateien."
+
+msgid "Search for a key or what it does"
+msgstr "Nach einer Taste oder ihrer Aufgabe suchen"
+
+msgid "What was it called in Windows?"
+msgstr "Wie hieß es in Windows?"
+
+msgid "The Start menu knows most of these names too: press the Windows key and type one."
+msgstr "Das Startmenü kennt die meisten dieser Namen auch: Drücken Sie die Windows-Taste und tippen Sie einen ein."

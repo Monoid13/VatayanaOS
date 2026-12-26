@@ -5,4 +5,4 @@ Comment=Copy your files to a drive, and get them back
 Exec=systemsettings vatayana_backup
 Icon=vatayana-backup
 Categories=Settings;
-Keywords=backup;file history;restore;recover;deleted;versions;old version;copy;Sicherungskopie;Dateiversionsverlauf;copia;sauvegarde;USB;drive;
+Keywords=backup;file history;restore;recover;deleted;versions;old version;copy;Sicherungskopie;Dateiversionsverlauf;copia;sauvegarde;USB;drive;history;

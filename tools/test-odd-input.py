@@ -28,6 +28,7 @@ os.environ["LANGUAGE"] = "en"
 sys.path.insert(0, str(HERE / "overlay/usr/share/vatayana"))
 
 from PyQt6.QtCore import QTimer  # noqa: E402
+from PyQt6.QtGui import QImage  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QScrollArea  # noqa: E402
 
 app = QApplication([])
@@ -920,6 +921,72 @@ exec sleep 60
             account("ben")
             time.sleep(8)                               # it sends what's waiting after five seconds
             self.assertEqual(list((self.home / "ben").iterdir()), [])
+
+    # Welcome > Keyboard, and Where is it?
+
+    def test_searching_welcomes_lists(self):
+        it = self.load("welcome")
+        with patch.object(it.shutil, "which", lambda name: None if name == "remmina" else "/x"), patch.object(it.Welcome, "use_colours", lambda *_: None), patch.object(it, "start") as started:
+            window = it.Welcome("where")
+            self.addCleanup(window.close)
+            window.show()
+
+            def found(typed):
+                table = window.pages.currentWidget().findChild(it.Table)
+                table.search.setText(typed)
+                app.processEvents()
+                lines = [widgets[0].text() for widgets, _found in table.lines if widgets[0].isVisible()]
+                self.assertEqual(table.nothing.isVisible(), not lines)
+                places = [table.table.itemAt(i).widget().geometry() for i in range(table.table.count())]
+                self.assertFalse(any(a.intersects(b) for i, a in enumerate(places) for b in places[:i]))         # nothing on top of something else
+                return lines
+            self.assertEqual(len(found("")), len(it.WHERE) - 1)         # someone took Remote Desktop off
+            self.assertEqual(found("bitlock"), ["BitLocker, device encryption"])
+            self.assertEqual(found("  MANAGEMENT disk "), ["Disk Management"])
+            self.assertEqual(found("task man"), ["Task Manager"])
+            self.assertEqual(found("remote desktop"), [])
+            self.assertEqual(found("under fonts font"), ["Fonts"])
+            button = next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.isVisible())
+            button.click()
+            self.assertEqual(started.call_args.args, ("systemsettings", "kcm_fontinst"))
+            found("windows security")
+            next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.isVisible()).click()
+            self.assertEqual(window.menu.currentRow(), window.PAGES.index("safety"))
+            window.menu.setCurrentRow(window.PAGES.index("keyboard"))
+            app.processEvents()
+            self.assertEqual(len(found("")), len(it.KEYS))
+            self.assertEqual(found("shift+s"), ["Windows+Shift+S"])
+            self.assertEqual(found("picture part"), ["Print Screen", "Windows+Shift+S"])
+            self.assertEqual(found("nonsense"), [])
+        # In another language, the names from an English Windows still find it, and accents don't matter.
+        with patch.object(it, "_", lambda text: {"Task Manager": "Gestionnaire des tâches"}.get(text, text)), patch.object(it.shutil, "which", lambda _name: "/x"), \
+                patch.object(it, "words", lambda text: QLabel(it._(text))), patch.object(it.Welcome, "use_colours", lambda *_: None):
+            window = it.Welcome("where")
+            window.show()
+            self.assertEqual((found("des taches"), found("task manager")), (["Gestionnaire des tâches"], ["Gestionnaire des tâches"]))
+
+    def test_each_word_finds_the_app(self):
+        """KDE's search wants a keyword at the start of each word typed, so the parts of "file history" have to be there too."""
+        for file in (HERE / "overlay/usr/share/applications").glob("*.desktop"):
+            for line in file.read_text().splitlines():
+                if line.startswith("Keywords="):
+                    known = [x.casefold() for x in line[9:].split(";") if x]
+                    self.assertEqual([part for x in known for part in x.split() if not any(y.startswith(part) for y in known)], [], file.name)
+
+    def test_the_words_of_copy_text_get_the_free_room(self):
+        import vatayana_reading
+        picture = QImage(300, 60, QImage.Format.Format_RGB32)
+        picture.fill(0xffffff)
+        picture.save(str(self.home / "seen.png"))
+        with patch.object(vatayana_reading, "codes", lambda _picture: []):
+            window = vatayana_reading.show_window(str(self.home / "seen.png"), "one\ntwo", [])
+        self.addCleanup(window.close)
+        tall = []
+        for height in (560, 860):
+            window.resize(720, height)
+            app.processEvents()
+            tall.append(window.parts["edit"].height())
+        self.assertGreater(tall[1] - tall[0], 280)
 
     # Welcome > Look
 

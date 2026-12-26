@@ -66,7 +66,7 @@ Puedes tener los dos en un mismo equipo y elegir cada vez que lo enciendas.
 
 ## ¿Dónde está?
 
-Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde está?** tiene la misma lista con botones, y la búsqueda del menú Inicio también conoce los nombres de Windows.
+Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde está?** tiene una lista más larga con botones y un buscador, y la búsqueda del menú Inicio también conoce los nombres de Windows.
 
 | En Windows | Aquí |
 |---|---|

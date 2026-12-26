@@ -66,7 +66,7 @@ You can have both on one computer, and choose at each start.
 
 ## Where is it?
 
-What you know from Windows, and where to find it here. **Welcome → Where is it?** has the same list with buttons, and the Start menu's search knows the Windows names too.
+What you know from Windows, and where to find it here. **Welcome → Where is it?** has a longer list with buttons and a search, and the Start menu's search knows the Windows names too.
 
 | In Windows | Here |
 |---|---|

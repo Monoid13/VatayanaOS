@@ -9,12 +9,13 @@ import os
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 from PyQt6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer
-from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPen
+from PyQt6.QtGui import QColor, QFont, QIcon, QKeySequence, QPainter, QPalette, QPen, QShortcut
 from PyQt6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
-                             QLabel, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
+                             QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
                              QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
@@ -45,6 +46,7 @@ KEYS = [
     ("Windows+V", "Clipboard history"), ("Windows+P", "Second screen"),
     ("Windows+.", "Emoji"), ("Ctrl+Shift+Esc", "Task Manager"),
     ("Print Screen", "Picture of part of the screen"), ("Windows+Print Screen", "Picture of the whole screen"),
+    ("Windows+Shift+S", "Picture of part of the screen"), ("Alt+F4", "Close the window"),
     ("Alt+Print Screen", "Picture of one window"), ("Windows+Shift+R", "Record part of the screen"),
     ("Windows+Shift+T", "Copy text from the screen"),
     ("Windows+Space", "Next language to type in"), ("Windows+Ctrl+O", "On-screen keyboard"),
@@ -67,6 +69,17 @@ WHERE = [
     ("Notepad", "Text Editor.", ("kwrite",)),
     ("Paint", "It has the same name.", ("kolourpaint",)),
     ("Print Screen", "The same key. Drag a box, and the picture is ready to paste.", ("spectacle",)),
+    ("Startup apps", "Settings, under Autostart.", ("systemsettings", "kcm_autostart")),
+    ("Default apps", "Settings, under Default Applications.", ("systemsettings", "kcm_componentchooser")),
+    ("Power options, sleep", "Settings, under Power Management.", ("systemsettings", "kcm_powerdevilprofilesconfig")),
+    ("Volume mixer", "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too.", ("systemsettings", "kcm_pulseaudio")),
+    ("Printers and scanners", "Settings, under Printers. Scanner is an app of its own.", ("systemsettings", "kcm_printer_manager")),
+    ("Fonts", "Settings, under Font Management.", ("systemsettings", "kcm_fontinst")),
+    ("BitLocker, device encryption", "Encryption.", ("systemsettings", "vatayana_encryption")),
+    ("File History", "Backup.", ("systemsettings", "vatayana_backup")),
+    ("Network adapters, ipconfig", "Network. It shows your address, and tests the connection.", ("systemsettings", "vatayana_network")),
+    ("Remote Desktop Connection", "Remote Desktop.", ("remmina",)),
+    ("Registry Editor, msconfig", "There's nothing like them here. Settings has what can be changed.", ()),
     ("Ctrl+Alt+Del", "The same keys. Restart, shut down or sign out there.", ()),
     ("Command Prompt, PowerShell", "Terminal. It has other commands than Windows.", ("konsole",)),
 ]
@@ -105,6 +118,49 @@ def online():
                               env=dict(os.environ, LC_ALL="C", LANGUAGE="C")).stdout.startswith("connected")
     except (OSError, subprocess.TimeoutExpired):
         return False
+
+
+def plainly(text):
+    """For searching: small letters, and no accents."""
+    return "".join(x for x in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(x))
+
+
+class Table(QWidget):
+    """Lines of widgets with a field above that keeps only those with all the words typed. `lines` has the widgets of each
+    line and what it's found by: its words here, and the English ones."""
+
+    def __init__(self, hint, lines, beside=1):
+        super().__init__()
+        self.lines, self.beside = [(widgets, plainly(" ".join(found))) for widgets, found in lines], beside
+        self.search = QLineEdit(placeholderText=_(hint), clearButtonEnabled=True)
+        self.search.setAccessibleName(_(hint))
+        self.search.textChanged.connect(self.keep)
+        QShortcut(QKeySequence.StandardKey.Find, self, lambda: self.search.setFocus(Qt.FocusReason.ShortcutFocusReason))
+        self.nothing = words("Nothing found. Try the Start menu's search: it finds apps, settings and files.")
+        self.table = QGridLayout()
+        self.table.setHorizontalSpacing(22)
+        self.table.setVerticalSpacing(8)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.setSpacing(14)
+        for part in (self.search, self.nothing):
+            whole.addWidget(part)
+        whole.addLayout(self.table)
+        self.keep("")
+
+    def keep(self, typed):
+        wanted = plainly(typed).split()
+        while self.table.count():
+            self.table.takeAt(0)
+        shown = 0
+        for widgets, found in self.lines:
+            fits = all(x in found for x in wanted)
+            for i, widget in enumerate(widgets):
+                if fits:
+                    self.table.addWidget(widget, shown // self.beside, shown % self.beside * len(widgets) + i)
+                widget.setVisible(fits)
+            shown += fits
+        self.nothing.setVisible(not shown)
 
 
 class Card(QAbstractButton):
@@ -551,16 +607,16 @@ class Welcome(QWidget):
             action("kclock", "Clock", "Alarms, timers and a stopwatch.", "Open", lambda: start("kclock")))
 
     def keyboard_page(self):
-        table = QGridLayout()
-        table.setHorizontalSpacing(24)
-        table.setVerticalSpacing(7)
-        for i, (keys, does) in enumerate(KEYS):
+        lines = []
+        for keys, does in KEYS:
             key = words(keys)
             font = key.font()
             font.setBold(True)
             key.setFont(font)
-            table.addWidget(key, i // 2, i % 2 * 2)
-            table.addWidget(words(does), i // 2, i % 2 * 2 + 1)
+            lines.append(((key, words(does)), (keys, does, _(keys), _(does))))
+        table = Table("Search for a key or what it does", lines, beside=2)
+        table.table.setColumnStretch(1, 1)
+        table.table.setColumnStretch(3, 1)
         return page(
             heading("Keyboard"),
             action("preferences-desktop-locale", "Languages",
@@ -612,11 +668,8 @@ class Welcome(QWidget):
                    None, None))
 
     def where_page(self):
-        table = QGridLayout()
-        table.setHorizontalSpacing(20)
-        table.setVerticalSpacing(8)
-        table.setColumnStretch(1, 1)
-        for i, (there, here, opens) in enumerate(WHERE):
+        lines = []
+        for there, here, opens in WHERE:
             if opens and opens[0] not in self.PAGES and not shutil.which(opens[0]):
                 continue            # someone took the app off
             name = words(there)
@@ -624,15 +677,15 @@ class Welcome(QWidget):
             font.setBold(True)
             name.setFont(font)
             name.setFixedWidth(200)
-            table.addWidget(name, i, 0)
-            table.addWidget(words(here), i, 1)
+            button = QPushButton(_("Open")) if opens else QWidget()
             if opens:
-                button = QPushButton(_("Open"))
                 button.setAccessibleName(f"{_('Open')}: {_(there)}")
                 button.clicked.connect(self.go(opens[0]) if opens[0] in self.PAGES else lambda _on, command=opens: start(*command))
-                table.addWidget(button, i, 2)
+            lines.append(((name, words(here), button), (there, here, _(there), _(here))))
+        table = Table("What was it called in Windows?", lines)
+        table.table.setColumnStretch(1, 1)
         return page(heading("Where is it?"),
-                    words("The Start menu knows these names too: press the Windows key and type one."), table)
+                    words("The Start menu knows most of these names too: press the Windows key and type one."), table)
 
 
 def main():

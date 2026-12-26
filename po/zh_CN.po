@@ -1543,9 +1543,6 @@ msgstr "你熟悉的 Windows 功能在这里的位置。"
 msgid "App Store"
 msgstr "应用商店"
 
-msgid "The Start menu knows these names too: press the Windows key and type one."
-msgstr "开始菜单也认识这些名称：按 Windows 键，然后输入其中一个。"
-
 msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "完成。下次开机时，菜单会再次让你选择系统。"
 
@@ -6102,3 +6099,84 @@ msgstr "绕轴旋转所得的体积"
 
 msgid "Draw it"
 msgstr "画出来"
+
+msgid "Close the window"
+msgstr "关闭窗口"
+
+msgid "Startup apps"
+msgstr "启动应用"
+
+msgid "Settings, under Autostart."
+msgstr "设置的“自动启动”中。"
+
+msgid "Default apps"
+msgstr "默认应用"
+
+msgid "Settings, under Default Applications."
+msgstr "设置的“默认应用程序”中。"
+
+msgid "Power options, sleep"
+msgstr "电源选项、睡眠"
+
+msgid "Settings, under Power Management."
+msgstr "设置的“电源管理”中。"
+
+msgid "Volume mixer"
+msgstr "音量合成器"
+
+msgid "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too."
+msgstr "设置的“声音”中。单击任务栏上的扬声器也能看到。"
+
+msgid "Printers and scanners"
+msgstr "打印机和扫描仪"
+
+msgid "Settings, under Printers. Scanner is an app of its own."
+msgstr "设置的“打印机”中。扫描仪是单独的应用。"
+
+msgid "Fonts"
+msgstr "字体"
+
+msgid "Settings, under Font Management."
+msgstr "设置的“字体管理”中。"
+
+msgid "BitLocker, device encryption"
+msgstr "BitLocker、设备加密"
+
+msgid "Encryption."
+msgstr "加密。"
+
+msgid "File History"
+msgstr "文件历史记录"
+
+msgid "Backup."
+msgstr "备份。"
+
+msgid "Network adapters, ipconfig"
+msgstr "网络适配器、ipconfig"
+
+msgid "Network. It shows your address, and tests the connection."
+msgstr "网络。它显示你的地址，并测试连接。"
+
+msgid "Remote Desktop Connection"
+msgstr "远程桌面连接"
+
+msgid "Remote Desktop."
+msgstr "远程桌面。"
+
+msgid "Registry Editor, msconfig"
+msgstr "注册表编辑器、msconfig"
+
+msgid "There's nothing like them here. Settings has what can be changed."
+msgstr "这里没有类似的工具。可以更改的内容都在设置中。"
+
+msgid "Nothing found. Try the Start menu's search: it finds apps, settings and files."
+msgstr "没有找到。请试试开始菜单的搜索：它能找到应用、设置和文件。"
+
+msgid "Search for a key or what it does"
+msgstr "搜索按键或它的作用"
+
+msgid "What was it called in Windows?"
+msgstr "它在 Windows 中叫什么？"
+
+msgid "The Start menu knows most of these names too: press the Windows key and type one."
+msgstr "开始菜单也认识其中大多数名称：按 Windows 键，然后输入其中一个。"
