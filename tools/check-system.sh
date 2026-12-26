@@ -158,7 +158,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language firewall disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full start-up-menu/linux-boot-prober; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language firewall disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full start-up-menu/linux-boot-prober start-up-windows; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
@@ -288,6 +288,7 @@ none "no helper starts for nothing" "$(for u in rsyslog lm-sensors e2scrub_reap;
 # The start of the live system makes casper.log, and the disc brings its own files.
 none "the installer's last step finds the files it copies" "$(for f in $(sed -n 's/^cp \(\/var\/[^ ]*\) .*/\1/p' "$ROOT/usr/bin/calamares-logs-helper"); do [ "$f" = /var/log/casper.log ] || ls "$ROOT$f" 2>&1 >/dev/null; done)"
 inside=$(chroot "$ROOT" lsinitramfs "/boot/$(ls "$ROOT/boot" | grep '^initrd.img-' | tail -1)" 2>/dev/null)
+none "the start-up file can hand over to Windows" "$(for f in scripts/init-premount/vatayana-windows usr/bin/efibootmgr usr/libexec/vatayana/windows-beside; do echo "$inside" | grep -qx "$f" || echo "$f"; done)"
 none "the start-up file has all it needs to open a disk, and no network drivers" "$(for part in nvme/host/nvme.ko ata/ahci.ko usb/storage/uas.ko usb/storage/usb-storage.ko pci/controller/vmd.ko md/dm-crypt.ko mmc/host/sdhci-pci.ko sbin/cryptsetup askpass \
     drivers/hid/usbhid/usbhid.ko watermark.png; do echo "$inside" | grep -q "$part" || grep -q "/$part" "$ROOT"/lib/modules/*/modules.builtin || echo "missing: $part"; done; echo "$inside" | grep -m3 'drivers/net/ethernet/.*\.ko')"
 exit $bad

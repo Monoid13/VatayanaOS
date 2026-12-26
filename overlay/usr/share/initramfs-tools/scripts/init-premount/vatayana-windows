@@ -1,0 +1,12 @@
+#!/bin/sh
+# "Windows" in the start-up menu comes here first. Windows ties its PIN and BitLocker to what was started before it. If that
+# was Vatayana's menu, it can refuse the PIN or ask for its recovery key. So this tells the computer to start Windows itself,
+# once, and restarts it. No disk is opened for that.
+case "${1:-}" in prereqs) exit 0 ;; esac
+grep -qw vatayana.windows /proc/cmdline || exit 0
+mount -t efivarfs efivarfs /sys/firmware/efi/efivars 2>/dev/null || true
+for try in 1 2 3 4 5 6 7 8 9 10; do             # until its disk is known
+    if /usr/libexec/vatayana/windows-beside next 2>/dev/null; then reboot -f; fi
+    sleep 1
+done
+reboot -f                                       # back to the menu

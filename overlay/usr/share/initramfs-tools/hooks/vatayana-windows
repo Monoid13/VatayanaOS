@@ -1,0 +1,7 @@
+#!/bin/sh
+# What "Windows" in the start-up menu needs before any disk is open: see scripts/init-premount/vatayana-windows.
+case "${1:-}" in prereqs) exit 0 ;; esac
+[ -x /usr/bin/efibootmgr ] || exit 0
+. /usr/share/initramfs-tools/hook-functions
+copy_exec /usr/bin/efibootmgr
+copy_file script /usr/libexec/vatayana/windows-beside

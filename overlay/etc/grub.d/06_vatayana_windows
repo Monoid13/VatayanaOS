@@ -1,0 +1,18 @@
+#!/bin/sh
+# How the start-up menu starts Windows. Windows ties its PIN and BitLocker to what was started before it, so it must be the
+# first thing the computer starts. The menu can't ask the computer for that, but Vatayana's start-up file can. It takes a few
+# seconds longer. libexec/vatayana/start-up-windows puts this into Windows' place in the menu.
+set -e
+[ -d /sys/firmware/efi ] || exit 0
+/usr/libexec/vatayana/windows-beside here || exit 0
+[ -e /boot/vmlinuz ] && lsinitramfs /boot/initrd.img 2>/dev/null | grep -x scripts/init-premount/vatayana-windows > /dev/null || exit 0
+. "${pkgdatadir:-/usr/share/grub}/grub-mkconfig_lib"
+folder=$(make_system_path_relative_to_its_root /boot)
+
+echo "function windows_itself {"
+prepare_grub_to_access_device "$(${grub_probe} --target=device /boot)"
+cat <<MENU
+linux ${folder%/}/vmlinuz quiet vatayana.windows
+initrd ${folder%/}/initrd.img
+}
+MENU

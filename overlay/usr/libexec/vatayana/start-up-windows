@@ -1,0 +1,48 @@
+#!/usr/bin/python3 -I
+"""Lets "Windows" in the start-up menu start the way /etc/grub.d/06_vatayana_windows says.
+
+  start-up-windows /proc/.../fd/1       the unfinished menu (see /etc/grub.d/31_vatayana)
+
+A mistake here could keep the computer from starting. So only one line changes, and the file keeps its length, because the menu's
+other parts are still being added after this. If anything isn't as expected, Windows starts the way Ubuntu does it.
+"""
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+
+LINE = re.compile(rb"^(menuentry '[^\n]* 'osprober-efi-[^\n]*\{\n(?:\t[^\n]*\n)*?)(\tchainloader /EFI/Microsoft/Boot/bootmgfw\.efi)\n\}\n",
+                  re.M | re.I)
+OURS = b"\twindows_itself"
+
+
+def direct(menu):
+    """The changed menu, or None to leave it alone. With two Windows, nobody could tell which one the computer would start."""
+    found = list(LINE.finditer(menu))
+    if len(found) != 1 or len(re.findall(rb"^function windows_itself \{$", menu, re.M)) != 1:
+        return None
+    start, end = found[0].span(2)
+    return menu[:start] + OURS + b" " * (end - start - len(OURS)) + menu[end:]
+
+
+def main():
+    with open(sys.argv[1], "r+b") as file:
+        if not stat.S_ISREG(os.fstat(file.fileno()).st_mode):
+            return
+        menu = file.read()
+        new = direct(menu)
+        if new is None or len(new) != len(menu):
+            return
+        with tempfile.NamedTemporaryFile() as trial:
+            trial.write(new)
+            trial.flush()
+            if subprocess.run(["grub-script-check", trial.name]).returncode:
+                return
+        file.seek(0)
+        file.write(new)
+
+
+if __name__ == "__main__":
+    main()
