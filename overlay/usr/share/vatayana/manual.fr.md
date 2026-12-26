@@ -192,7 +192,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 
 ## Obtenir des applis
 
-- **Boutique d'applications :** cherchez l'appli que vous voulez, puis appuyez sur Installer. Commencez ici. Spotify, Zoom, VLC et des milliers d'autres y sont.
+- **Boutique d'applications :** cherchez l'appli que vous voulez, puis appuyez sur Installer. Commencez ici. Spotify, Zoom, VLC et des milliers d'autres y sont. Elle affiche les applis de Flathub (Flatpak) et de Snap. Dans **Bienvenue → Applis**, vous pouvez n'en choisir qu'une source. Pour une seule fois, faites un clic droit sur l'icône de la boutique.
 - **Programmes Windows (.exe et .msi) :** double-cliquez sur le fichier. Beaucoup marchent, mais pas tous. Les jeux avec anti-triche, et les programmes qui ont besoin de leurs propres pilotes, ne marchent en général pas. S'il existe une version faite pour ce système, Vatayana la propose d'abord.
 - **Fichiers pour Linux :** un site web peut en proposer plusieurs. Regardez d'abord dans la boutique : les applis qui en viennent se mettent à jour toutes seules. S'il vous faut un fichier, prenez celui qui finit par **.deb**. Double-cliquez dessus, et la boutique l'installe. Un fichier qui finit par **.AppImage** ne s'installe pas : double-cliquez dessus, et l'appli s'ouvre. N'ouvrez que des fichiers de sites auxquels vous faites confiance.
 - **Supprimez une appli** dans la boutique, sous **Installé(s)**. Les programmes Windows se suppriment dans **Bienvenue → Applis**, à côté de **Programmes Windows**.
@@ -202,10 +202,10 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 Ouvrez **Bienvenue** et choisissez **Office** pour comparer les possibilités.
 
 - **LibreOffice** est déjà installé. Il ouvre et enregistre les fichiers Office, sans Internet.
-- **Word**, **Excel**, **PowerPoint** et **Outlook**, dans le menu Démarrer, ouvrent les versions web de Microsoft. Il vous faut Internet et un compte Microsoft.
+- **Word**, **Excel**, **PowerPoint** et **Outlook**, dans le menu Démarrer, ouvrent les versions web de Microsoft. Il vous faut Internet et un compte Microsoft. Ils n'apparaissent que si vous avez coché **Windows and Office** pendant l'installation. Pour les afficher ou les masquer plus tard, ouvrez **Bienvenue → Office**.
 - Cliquez sur une adresse e-mail et un nouveau message commence, dans Thunderbird s'il est installé. Pour utiliser Outlook ou Gmail, ouvrez **Liens e-mail** dans le menu Démarrer.
 - Si un programme se ferme tout seul, un message le dit. Si la mémoire était pleine, fermez les onglets et les programmes dont vous n'avez pas besoin avant de le rouvrir.
-- **Office sur cet ordinateur** installe l'Office de bureau complet dans un Windows caché. Il lui faut vos propres licences de Windows 11 Pro et de Microsoft 365, et un ordinateur assez puissant. Seul le compte d'un administrateur peut l'installer.
+- **Office sur cet ordinateur** installe l'Office de bureau complet dans un Windows caché. Il lui faut vos propres licences de Windows 11 Pro et de Microsoft 365, et un ordinateur assez puissant. Seul le compte d'un administrateur peut l'installer. Ensuite, vous pouvez aussi mettre dans le menu Démarrer d'autres programmes installés dans ce Windows, et choisir la mémoire qu'il reçoit.
 
 ## Se connecter
 

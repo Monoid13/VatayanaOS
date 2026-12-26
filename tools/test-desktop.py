@@ -50,8 +50,8 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
         for connected, steps in ((False, set()), (True, {"languages"})):
             table["online"], done["FirstSteps"] = (lambda answer=connected: answer), steps
             window.tick_steps()
-            assert window.ticked == steps | ({"online"} if connected else set()) and window.steps.count() == 4
-            ticks = sum(label.text().startswith("✓") for i in range(4) for label in window.steps.itemAt(i).widget().findChildren(QLabel))
+            assert window.ticked == steps | ({"online"} if connected else set()) and window.steps.count() == 4 + table["can_run_windows"]()
+            ticks = sum(label.text().startswith("✓") for i in range(window.steps.count()) for label in window.steps.itemAt(i).widget().findChildren(QLabel))
             assert ticks == len(window.ticked)
     if suffix == "manual":
         assert window.contents.count() > 5
@@ -93,7 +93,7 @@ for suffix, cls in [("welcome", "Welcome"), ("manual", "Manual"), ("local-office
             window.show_result({"kind": kind, "code": 148 * (kind == "special"), "with": [], "can": True, "keyboard": "event1-0", "scan": "d6"})
             app.processEvents()
             assert not window.grab().isNull()
-            titles.add(window.pages.currentWidget().findChildren(QLabel)[0].text())
+            titles.add(next(label.text() for label in window.pages.currentWidget().findChildren(QLabel) if label.text()))
         assert len(titles) == 6                         # four kinds of keys simply work
         assert window.list.count() == 17                 # no aeroplane mode: there's no such keyboard here
         window.show_result({"kind": "unknown", "code": 0, "with": [], "can": False})

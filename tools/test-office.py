@@ -96,6 +96,23 @@ class OfficeTests(unittest.TestCase):
             (self.home / "Dokumente").unlink()
             (self.home / "old").rename(self.home / "Dokumente")
 
+    def test_another_program(self):
+        """One that was chosen in vatayana-local-office. It sees the same folders as Office."""
+        def ask(*what):
+            result = subprocess.run(["sh", SCRIPT, "program", *what], capture_output=True, text=True,
+                                    env={"HOME": str(self.home), "PATH": f"{self.home}/bin:{os.environ['PATH']}", "LANGUAGE": "en",
+                                         "VATAYANA_OFFICE_OWNER": str(self.owner)})
+            return result.returncode, result.stdout.splitlines()
+        (self.home / "Dokumente/x.spv").touch()
+        self.assertEqual(ask("0123456789ab")[1][2:], ["vatayana-0123456789ab"])
+        self.assertEqual(ask("0123456789ab", str(self.home / "Dokumente/x.spv"))[1][2:], ["vatayana-0123456789ab", r"\\tsclient\docs\x.spv"])
+        self.assertIn(f"/drive:docs,{self.home}/Dokumente", ask("0123456789ab")[1][0])
+        for wrong in ((), ("",), ("../x",), ("word-o365",), ("a b",)):
+            self.assertEqual(ask(*wrong), (2, []), wrong)
+        (self.home / ".config/winapps/vatayana-ready").unlink()
+        self.assertEqual(ask("0123456789ab"), (0, []))
+        self.assertTrue((self.home / "set-up").exists())
+
     def test_not_theirs(self):
         """Set up before office-box existed, or by someone else: the window that explains it opens instead."""
         for owner in ("", f"{os.getuid() + 1}\n"):
@@ -161,6 +178,72 @@ class OfficeTests(unittest.TestCase):
         self.assertIn("/drive:docs", self.open()[1][0])
         self.assertEqual(self.conf.read_text(), 'REMOVABLE_MEDIA="${office_usb:-$HOME/.local/share/vatayana-local-office/shared}"\n'
                          'RDP_SCALE="100"\nRDP_FLAGS="/cert:tofu /sound $office_folders"\n')
+
+
+class InTheStartMenu(unittest.TestCase):
+    """office-apps: Word and the others only show for someone who wants them."""
+    APPS = ("word", "excel", "powerpoint", "outlook", "onedrive", "teams")
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.own, self.everyone, self.system = (Path(temp.name) / name for name in ("data/applications", "local", "usr"))
+        self.system.mkdir()
+        for app in self.APPS:
+            (self.system / f"vatayana-{app}.desktop").write_text(f"[Desktop Entry]\nName={app}\nExec=vatayana-office {app}\n")
+        self.env = {"HOME": temp.name, "XDG_DATA_HOME": f"{temp.name}/data", "VATAYANA_LOCAL_APPS": str(self.everyone),
+                    "VATAYANA_APPS": str(self.system), "PATH": "/usr/bin:/bin"}
+
+    def office(self, *change, code=0):
+        result = subprocess.run(["sh", SCRIPT.parents[1] / "libexec/vatayana/office-apps", *change], capture_output=True, text=True, env=self.env)
+        self.assertEqual((result.returncode, bool(result.stderr)), (code, code != 0), result.stderr)
+        return result.stdout.strip()
+
+    def seen(self):
+        """What KDE would show: the first file with that name counts."""
+        found = []
+        for app in self.APPS:
+            file = next(folder / f"vatayana-{app}.desktop" for folder in (self.own, self.everyone, self.system)
+                        if (folder / f"vatayana-{app}.desktop").exists())
+            text = file.read_text()
+            if "\nHidden=true\n" not in text:
+                self.assertIn(f"Exec=vatayana-office {app}", text)
+                found.append(app)
+        return found
+
+    def test_without_the_tick(self):
+        self.assertEqual((self.office(), self.seen()), ("on", list(self.APPS)))        # as it was until now, also after an update
+        person, self.env = self.env, {name: value for name, value in self.env.items() if name not in ("HOME", "XDG_DATA_HOME")}
+        self.office("not-ticked")               # the installer has no home folder
+        self.env = person
+        self.assertEqual((self.office(), self.seen()), ("off", []))
+        self.assertFalse(self.own.exists())
+
+    def test_changing_ones_mind(self):
+        for ticked in (True, False):
+            if not ticked:
+                self.office("not-ticked")
+            for change, shown in (("on", list(self.APPS)), ("on", list(self.APPS)), ("off", []), ("off", []), ("on", list(self.APPS))):
+                self.office(change)
+                self.assertEqual((self.office(), self.seen()), (change, shown))
+        # An update brings new files, and they show.
+        (self.system / "vatayana-word.desktop").write_text("[Desktop Entry]\nName=New\nExec=vatayana-office word\n")
+        self.assertIn("Name=New", (self.own / "vatayana-word.desktop").read_text())
+
+    def test_what_someone_changed_stays(self):
+        self.own.mkdir(parents=True)
+        file, text = self.own / "vatayana-word.desktop", "[Desktop Entry]\nName=My Word\nExec=vatayana-office word %f\n[Desktop Action x]\nName=x\n"
+        file.write_text(text)
+        self.office("not-ticked")
+        self.assertEqual((self.office(), self.seen()), ("on", ["word"]))               # Office on this computer has been set up
+        self.office("off")
+        self.assertEqual((self.office(), self.seen()), ("off", []))
+        self.office("on")
+        self.assertEqual((file.read_text(), self.seen()), (text, list(self.APPS)))
+
+    def test_nothing_else_is_understood(self):
+        self.office("maybe", code=2)
+        self.assertFalse(self.own.exists() or self.everyone.exists())
 
 
 if __name__ == "__main__":

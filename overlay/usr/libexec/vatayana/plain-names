@@ -36,6 +36,29 @@ while IFS='|' read -r app name zh es fr de words; do
         main && /^Keywords(\[[^]]*\])?=/ { if (/^Keywords=/) had = 1; sub(/;?$/, ";"); print $0 extra; next }
         { print }
         END { finish() }' "$original" > "$to/.$app.new"
+    if [ "$app" = org.kde.discover ]; then          # it shows Flathub, Snap or both. See app-store
+        sed -i -e '0,/^Actions=/s/^Actions=/&Flathub;Snap;/' -e 's|^Exec=plasma-discover %F$|Exec=/usr/libexec/vatayana/app-store %F|' "$to/.$app.new"
+        cat >> "$to/.$app.new" <<'ACTIONS'
+
+[Desktop Action Flathub]
+Name=Only apps from Flathub
+Name[de]=Nur Apps von Flathub
+Name[es]=Solo aplicaciones de Flathub
+Name[fr]=Seulement les applis de Flathub
+Name[zh_CN]=仅显示 Flathub 应用
+Icon=plasmadiscover
+Exec=/usr/libexec/vatayana/app-store flathub
+
+[Desktop Action Snap]
+Name=Only apps from Snap
+Name[de]=Nur Apps von Snap
+Name[es]=Solo aplicaciones de Snap
+Name[fr]=Seulement les applis de Snap
+Name[zh_CN]=仅显示 Snap 应用
+Icon=plasmadiscover
+Exec=/usr/libexec/vatayana/app-store snap
+ACTIONS
+    fi
     chmod 644 "$to/.$app.new"
     mv "$to/.$app.new" "$to/$app.desktop"
 done <<'NAMES'

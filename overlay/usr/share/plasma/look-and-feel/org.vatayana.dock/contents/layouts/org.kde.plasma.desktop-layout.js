@@ -3,7 +3,7 @@
 var pinnedToBar = [
     "applications:org.kde.dolphin.desktop", "applications:firefox_firefox.desktop",
     "applications:vatayana-word.desktop", "applications:org.kde.discover.desktop", "applications:systemsettings.desktop"
-];
+].filter(app => app !== "applications:vatayana-word.desktop" || applicationExists("vatayana-word.desktop"));      // see office-apps
 function addStart(panel) {
     var start = panel.addWidget("org.vatayana.start");
     start.currentConfigGroup = ["Shortcuts"];

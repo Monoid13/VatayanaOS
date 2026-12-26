@@ -192,7 +192,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 ## Apps bekommen
 
-- **App Store:** Suchen Sie die App, die Sie möchten, und drücken Sie „Installieren“. Fangen Sie hier an. Spotify, Zoom, VLC und Tausende mehr sind dabei.
+- **App Store:** Suchen Sie die App, die Sie möchten, und drücken Sie „Installieren“. Fangen Sie hier an. Spotify, Zoom, VLC und Tausende mehr sind dabei. Er zeigt die Apps von Flathub (Flatpak) und Snap. Unter **Willkommen → Apps** können Sie nur eines davon wählen. Für ein einziges Mal geht das auch mit einem Rechtsklick auf das Symbol des App Stores.
 - **Windows-Programme (.exe und .msi):** Doppelklicken Sie auf die Datei. Viele funktionieren, aber nicht alle. Spiele mit Anti-Cheat und Programme, die eigene Treiber brauchen, meist nicht. Gibt es eine Fassung für dieses System, bietet Vatayana sie zuerst an.
 - **Dateien für Linux:** Eine Website bietet vielleicht mehrere an. Sehen Sie zuerst im App Store nach: Apps von dort aktualisieren sich selbst. Brauchen Sie eine Datei, nehmen Sie die, die auf **.deb** endet. Doppelklicken Sie darauf, und der App Store installiert sie. Eine Datei, die auf **.AppImage** endet, wird nicht installiert: Doppelklicken Sie darauf, und die App läuft. Öffnen Sie nur Dateien von Websites, denen Sie vertrauen.
 - **Eine App entfernen** Sie im App Store unter **Installiert**. Windows-Programme entfernen Sie unter **Willkommen → Apps** neben **Windows-Programme**.
@@ -202,10 +202,10 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 Öffnen Sie **Willkommen** und wählen Sie **Office**, um die Möglichkeiten zu vergleichen.
 
 - **LibreOffice** ist schon installiert. Es öffnet und speichert Office-Dateien, auch ohne Internet.
-- **Word**, **Excel**, **PowerPoint** und **Outlook** im Startmenü öffnen Microsofts eigene Web-Versionen. Sie brauchen das Internet und ein Microsoft-Konto.
+- **Word**, **Excel**, **PowerPoint** und **Outlook** im Startmenü öffnen Microsofts eigene Web-Versionen. Sie brauchen das Internet und ein Microsoft-Konto. Sie erscheinen nur, wenn Sie beim Installieren **Windows and Office** angekreuzt haben. Unter **Willkommen → Office** können Sie sie später ein- oder ausblenden.
 - Klicken Sie auf eine E-Mail-Adresse, und eine neue Nachricht beginnt, in Thunderbird, falls es installiert ist. Wenn Sie lieber Outlook oder Gmail nehmen, öffnen Sie **E-Mail-Links** im Startmenü.
 - Wenn sich ein Programm von selbst schließt, sagt das eine Meldung. War der Arbeitsspeicher voll, schließen Sie Tabs und Programme, die Sie nicht brauchen, bevor Sie es erneut öffnen.
-- **Office auf diesem Computer** richtet das vollständige Desktop-Office in einem versteckten Windows ein. Es braucht Ihre eigenen Lizenzen für Windows 11 Pro und Microsoft 365 und einen recht starken Computer. Nur das Konto eines Administrators kann es einrichten.
+- **Office auf diesem Computer** richtet das vollständige Desktop-Office in einem versteckten Windows ein. Es braucht Ihre eigenen Lizenzen für Windows 11 Pro und Microsoft 365 und einen recht starken Computer. Nur das Konto eines Administrators kann es einrichten. Danach können Sie auch andere Programme, die Sie in diesem Windows installiert haben, ins Startmenü aufnehmen und festlegen, wie viel Arbeitsspeicher es bekommt.
 
 ## Anmelden
 

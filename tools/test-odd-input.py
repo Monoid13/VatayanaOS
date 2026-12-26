@@ -4,6 +4,7 @@
 Strange names, drives that are pulled out, and windows closed at a bad moment. An app that doesn't expect them just
 disappears from the screen, so each test runs the real app, without a screen.
 """
+import base64
 import http.client
 import importlib.machinery
 import importlib.util
@@ -17,6 +18,7 @@ import time
 import unittest
 import urllib.error
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
@@ -407,6 +409,88 @@ class OddInput(unittest.TestCase):
             window.save_report()
         self.assertEqual(len(self.told), 1)
         self.assertIsNone(QApplication.overrideCursor())
+
+    def test_programs_from_windows(self):
+        """What that Windows says about its programs isn't trusted: it ends up in files that start something."""
+        it = self.load("local-office")
+        picture = it.QImage(8, 8, it.QImage.Format.Format_ARGB32)
+        picture.fill(0xff00ff00)
+        picture.save(str(self.home / "x.png"))
+        good = base64.b64encode((self.home / "x.png").read_bytes()).decode()
+
+        def line(name, path, icon=""):
+            return json.dumps({"name": name, "path": path, "icon": icon})
+        spss = r"C:\Program Files\IBM\stats & more\stats.exe"
+        found = it.understood([
+            line("IBM SPSS", spss, good), line("Übung (x64)", "D:\\ü'b $(touch x)`.exe", "not a picture"), line("A\nExec=evil", r"C:\a.exe"), line('$(evil)"', r"C:\b.exe"),
+            line("Comma", r"C:\a,cmd:evil.exe"), line("Quote", 'C:\\a".exe'), line("Script", r"C:\a.bat"), line("Elsewhere", r"\\tsclient\docs\a.exe"), line("", r"C:\c.exe"),
+            line("Uninstall it", r"C:\d.exe"), line("Word", r"C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE"), "{", "[]", "7", '{"name": 1}', "\0"])
+        self.assertEqual([one["name"] for one in found.values()], ["(evil)", "A Exec evil", "IBM SPSS", "Übung (x64)"])
+        self.assertEqual([not one["picture"].isNull() for one in found.values()], [False, False, True, False])
+        self.assertEqual(it.understood([line("x" * 999, "C:\\x.exe")] * 9999).popitem()[1]["name"], "x" * 60)
+        with patch.object(it, "run"):
+            it.put_on_menu(found)
+            self.assertEqual(it.programs(), {number: {"name": one["name"], "path": one["path"]} for number, one in found.items()})
+            for number, one in found.items():
+                # WinApps reads this file as a program
+                said = subprocess.run(["bash", "-c", '. "$1"; printf "%s\\n" "$FULL_NAME" "$WIN_EXECUTABLE"', "bash", it.STARTS / f"vatayana-{number}/info"],
+                                      capture_output=True, text=True, cwd=self.home)
+                self.assertEqual((said.stdout.splitlines(), said.stderr), ([one["name"], one["path"]], ""))
+                entry = (it.MENU / f"vatayana-windows-{number}.desktop").read_text().splitlines()
+                self.assertEqual((len(entry), [x for x in entry if x.startswith("Exec=")]), (8, [f"Exec=vatayana-office program {number} %f"]))
+            self.assertFalse((self.home / "x").exists())
+            one = next(number for number, one in found.items() if one["name"] == "IBM SPSS")
+            it.put_on_menu({one: found[one]})
+            self.assertEqual([file.name for file in it.MENU.glob("vatayana-windows-*")], [f"vatayana-windows-{one}.desktop"])
+            self.assertIn(f"Icon={it.PROGRAMS / one}.png", (it.MENU / f"vatayana-windows-{one}.desktop").read_text())
+            it.put_on_menu({})
+            self.assertEqual((list(it.MENU.glob("vatayana-windows-*")), list(it.STARTS.iterdir()), it.programs()), ([], [], {}))
+            (it.PROGRAMS / "list.json").write_text('{"../../x": {"name": "a", "path": "b"}, "0123456789ab": 7}')
+            self.assertEqual(it.programs(), {})
+
+    def test_asking_windows_for_its_programs(self):
+        """At first it lets nobody in, then it answers. The password is in no command."""
+        it = self.load("local-office")
+        for folder in (it.CONFIG, it.DATA, self.home / "bin"):
+            folder.mkdir(parents=True, exist_ok=True)
+        it.PASSWORD.write_text("Va1secret")
+        freerdp = self.home / "bin/xfreerdp3"
+        freerdp.write_text("""#!/bin/sh
+printf '%s\\n' "$*" >> "$HOME/asked"; [ "$($FREERDP_ASKPASS)" = Va1secret ] || exit 9
+[ "$(wc -l < "$HOME/asked")" -ge 2 ] || exit 1
+for what; do case $what in /drive:vatayana,*) room=${what#*,} ;; esac; done
+[ -s "$room/find.bat" ] && [ -s "$room/find.ps1" ] || exit 8
+printf '\\357\\273\\277{"name": "SPSS", "path": "C:\\\\\\\\a.exe", "icon": ""}\\r\\n' > "$room/found.new"; mv "$room/found.new" "$room/found"
+exec sleep 60
+""")
+        freerdp.chmod(0o755)
+        search, told = it.Search(), []
+        search.found.connect(told.append)
+        search.trouble.connect(told.append)
+        wait = search.stop.wait
+        with patch.dict(os.environ, {"PATH": f"{self.home}/bin:{os.environ['PATH']}", "HOME": str(self.home)}), patch.object(it, "answers", lambda: True), \
+                patch.object(search.stop, "wait", lambda seconds: wait(min(seconds, .05))):
+            search.run()
+        self.assertEqual([one["name"] for one in told[0].values()], ["SPSS"], told)
+        self.assertNotIn("secret", (self.home / "asked").read_text())
+        self.assertEqual(sorted(it.DATA.iterdir()), [])         # nothing is left behind
+
+    def test_pages_of_the_hidden_windows(self):
+        it = self.load("local-office")
+        window = it.Window()
+        self.addCleanup(window.close)
+        with patch.object(it, "SIZE", self.home / "size.json"), patch.object(it, "answers", lambda: False):
+            for said in (None, "{", '{"memory": 4, "cores": 2}', '{"memory": "x", "cores": 2}'):
+                if said:
+                    it.SIZE.write_text(said)
+                window.show_page(window.size_page())
+                with patch.object(it, "box", return_value=SimpleNamespace(returncode=0, stderr="")) as asked:
+                    next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.text() == "Save").click()
+                self.assertEqual(json.loads(asked.call_args.kwargs["input"]), {"memory": 4, "cores": 2} if said and '"memory": 4' in said else {"memory": 0, "cores": 0})
+            for page in (window.programs_page(), window.found_page({}), window.found_page(it.understood(['{"name": "A&B", "path": "C:\\\\a.exe", "icon": ""}']))):
+                window.show_page(page)
+                window.show()
+                app.processEvents()
 
     def test_all_buttons_fit(self):
         """In German they are long, and the page doesn't scroll sideways."""

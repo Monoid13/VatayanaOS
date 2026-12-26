@@ -13,7 +13,7 @@ You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB d
 1. From the [latest release](https://github.com/Monoid13/VatayanaOS/releases/latest), download every **.part** file and the **join** file into one folder.
 2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`.
 3. Write the .iso file to the USB stick with [balenaEtcher](https://etcher.balena.io/).
-4. Start the computer from the stick, look around, then press **Install**.
+4. Start the computer from the stick, look around, then press **Install**. For Word, Excel and Outlook, tick **Windows and Office** on the way.
 
 To keep Windows too, first read [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together).
 
@@ -45,7 +45,7 @@ Blue in light mode, golden in dark mode.
 | App | What it's for |
 |---|---|
 | **Firefox** | Web pages |
-| **Word, Excel, PowerPoint** | Microsoft 365 on the web: writing, tables, presentations |
+| **Word, Excel, PowerPoint** | Microsoft 365 on the web: writing, tables, presentations. Only if you want them |
 | **Outlook** | E-mail |
 | **LibreOffice Writer, Calc, Impress** (LO in the picture) | The same three jobs, free and without the internet |
 | **App Store** | Install and remove apps |

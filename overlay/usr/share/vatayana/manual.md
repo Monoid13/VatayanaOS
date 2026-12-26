@@ -192,7 +192,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 
 ## Getting apps
 
-- **App Store:** search for the app you want, then press Install. Start here. Spotify, Zoom, VLC and thousands more are in it.
+- **App Store:** search for the app you want, then press Install. Start here. Spotify, Zoom, VLC and thousands more are in it. It shows the apps from Flathub (Flatpak) and Snap. In **Welcome → Apps** you can choose only one of them. For just once, right-click the App Store's icon.
 - **Windows programs (.exe and .msi):** double-click the file. Many work, but not all. Games with anti-cheat, and programs that need their own drivers, usually don't. If there's a version made for this system, Vatayana offers that first.
 - **Files for Linux:** a website may offer several. Look in the App Store first: apps from there update themselves. If you need a file, take the one that ends in **.deb**. Double-click it, and the App Store installs it. A file that ends in **.AppImage** isn't installed: double-click it, and the app runs. Only open files from websites you trust.
 - **Remove an app** in the App Store, under **Installed**. Windows programs are removed in **Welcome → Apps**, next to **Windows programs**.
@@ -202,10 +202,10 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 Open **Welcome** and choose **Office** to compare the choices.
 
 - **LibreOffice** is already installed. It opens and saves Office files, without the internet.
-- **Word**, **Excel**, **PowerPoint** and **Outlook** in the Start menu open Microsoft's own web versions. You need the internet and a Microsoft account.
+- **Word**, **Excel**, **PowerPoint** and **Outlook** in the Start menu open Microsoft's own web versions. You need the internet and a Microsoft account. They only show if you ticked **Windows and Office** while installing. To show or hide them later, open **Welcome → Office**.
 - Click an e-mail address and a new message starts, in Thunderbird if it's installed. To use Outlook or Gmail instead, open **E-mail links** from the Start menu.
 - If a program closes by itself, a message says so. If the memory was full, close tabs and programs you don't need before you open it again.
-- **Office on this computer** sets up the full desktop Office inside a hidden Windows. It needs your own Windows 11 Pro and Microsoft 365 licences, and a fairly strong computer. Only an administrator's account can set it up.
+- **Office on this computer** sets up the full desktop Office inside a hidden Windows. It needs your own Windows 11 Pro and Microsoft 365 licences, and a fairly strong computer. Only an administrator's account can set it up. Once that's done, you can put other programs you've installed in that Windows on the Start menu too, and choose how much memory it gets.
 
 ## Signing in
 

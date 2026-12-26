@@ -761,6 +761,31 @@ class UsbDrives(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
+class AppStore(unittest.TestCase):
+    """Flathub, Snap or both. Every program is a stand-in."""
+    def open(self, *args, chosen="", already=False):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, text in (("busctl", f'[ "$*" = "--user status org.kde.discover" ] || exit 9; exit {0 if already else 1}'),
+                               ("kreadconfig6", f'[ "$*" = "--file vatayanarc --group AppStore --key From" ] && echo "{chosen}"'),
+                               ("plasma-discover", 'echo "store $*"'), ("kdialog", 'echo "says $4"')):
+                (Path(folder) / name).write_text("#!/bin/sh\n" + text + "\n")
+                (Path(folder) / name).chmod(0o755)
+            return subprocess.run(["sh", OVERLAY / "usr/libexec/vatayana/app-store", *args], capture_output=True, text=True,
+                                  env={"PATH": f"{folder}:/usr/bin:/bin", "LANGUAGE": "en"}).stdout.strip()
+
+    def test_what_was_chosen(self):
+        for chosen, opens in (("", "store"), ("both", "store"), ("flathub", "store --backends flatpak-backend"), ("snap", "store --backends snap-backend"),
+                              ("something else", "store")):
+            self.assertEqual(self.open(chosen=chosen), opens)
+        self.assertEqual(self.open("snap", chosen="flathub"), "store --backends snap-backend")          # just this once
+        self.assertEqual(self.open("flathub"), "store --backends flatpak-backend")
+        self.assertEqual(self.open("/a b/x.deb", chosen="snap"), "store /a b/x.deb")
+
+    def test_never_closes_an_open_store(self):
+        self.assertEqual(self.open(chosen="snap", already=True), "store")
+        self.assertEqual(self.open("snap", already=True), "says The App Store is open already. Close it first, then try again.")
+
+
 class CopyText(unittest.TestCase):
     def test_what_it_says(self):
         """Nothing to read isn't the same as not being able to read."""

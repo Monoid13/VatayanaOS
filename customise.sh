@@ -37,6 +37,11 @@ echo "-- Adding software"
 # shellcheck disable=SC2046
 apt install -qq --no-install-recommends $(sed 's/#.*//' /usr/share/vatayana/packages)
 
+# What "Office on this computer" needs, so it has less to wait for. Docker stays off until someone sets that up:
+# install-winapps-tools switches it on, and also installs all this where it's missing.
+apt install -qq --no-install-recommends docker.io docker-compose-v2 freerdp3-x11 git netcat-openbsd libnotify-bin
+systemctl disable -q docker.service docker.socket containerd.service
+
 echo "-- Removing the old kernel"
 newest=$(ls /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
 for package in $old_kernels; do
@@ -109,8 +114,15 @@ echo "-- The installer's software page"
 page=/usr/lib/x86_64-linux-gnu/calamares/modules/pkgselect/libcalamares_viewmodule_pkgselect.so
 modules=/etc/calamares/modules/pkgselect_context.conf
 perl -0pi -e 's/Web browser, utilities, office software, games, and media players/Web browser, utilities, office software and media players\0\0\0\0\0\0\0\0/; s/Only the desktop environment/Without music and video apps/' "$page"
+# The tick box for a tool to run virtual machines (it's in the App Store) becomes the one for Windows and Office. Without
+# the tick, Word and the others don't show anywhere. With it, Welcome offers to set Windows up after the first sign-in.
+perl -0pi -e 'sub same { my ($new, $old) = @_; $new . "\0" x (length($old) - length($new)) }
+    s/(Virtual Machine Manager)/same("Windows and Office", $1)/e;
+    s/(Desktop user interface for managing virtual machines through libvirt)/same("Word, Excel, Outlook and more. Needs your own Windows and Office", $1)/e' "$page"
+perl -0pi -e 's/("packages\.virtmanagerButton":\n).*?(?=^"|\z)/$1    true: "-true"\n    "*": "\/usr\/libexec\/vatayana\/office-apps not-ticked"\n/ms' "$modules"
 sed -i 's/--purge remove kmahjongg .*"$/--purge remove elisa haruna"/; /apt-get -y autoremove/d; s/--force-confnew/--force-confold/' "$modules"
-if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa haruna"' "$modules" || grep -q 'confnew' "$modules"; then
+if ! grep -q 'Without music and video apps' "$page" || ! grep -q 'remove elisa haruna"' "$modules" || grep -q 'confnew' "$modules" ||
+    ! grep -q 'Windows and Office' "$page" || ! grep -q 'office-apps not-ticked' "$modules" || grep -q 'virt-manager' "$modules"; then
     echo "The installer's software page has changed: look at it again." >&2; exit 1
 fi
 

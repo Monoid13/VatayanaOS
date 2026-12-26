@@ -192,7 +192,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 
 ## Conseguir aplicaciones
 
-- **Tienda de aplicaciones:** busca la aplicación que quieras y pulsa Instalar. Empieza por aquí. Tiene Spotify, Zoom, VLC y miles más.
+- **Tienda de aplicaciones:** busca la aplicación que quieras y pulsa Instalar. Empieza por aquí. Tiene Spotify, Zoom, VLC y miles más. Muestra las aplicaciones de Flathub (Flatpak) y de Snap. En **Bienvenida → Aplicaciones** puedes elegir solo una de las dos fuentes. Para una sola vez, haz clic derecho en el icono de la tienda.
 - **Programas de Windows (.exe y .msi):** haz doble clic en el archivo. Muchos funcionan, pero no todos. Los juegos con antitrampas y los programas que necesitan sus propios controladores no suelen funcionar. Si hay una versión hecha para este sistema, Vatayana te la ofrece primero.
 - **Archivos para Linux:** una página web puede ofrecer varios. Mira antes en la tienda: las aplicaciones de ahí se actualizan solas. Si necesitas un archivo, coge el que termina en **.deb**. Haz doble clic en él y la tienda lo instala. Un archivo que termina en **.AppImage** no se instala: haz doble clic en él y la aplicación se abre. Abre solo archivos de páginas web en las que confíes.
 - **Quita una aplicación** en la tienda, en **Instalado**. Los programas de Windows se quitan en **Bienvenida → Aplicaciones**, junto a **Programas de Windows**.
@@ -202,10 +202,10 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 Abre **Bienvenida** y elige **Office** para comparar las opciones.
 
 - **LibreOffice** ya está instalado. Abre y guarda archivos de Office, sin internet.
-- **Word**, **Excel**, **PowerPoint** y **Outlook**, en el menú Inicio, abren las versiones web de Microsoft. Necesitas internet y una cuenta de Microsoft.
+- **Word**, **Excel**, **PowerPoint** y **Outlook**, en el menú Inicio, abren las versiones web de Microsoft. Necesitas internet y una cuenta de Microsoft. Solo aparecen si marcaste **Windows and Office** al instalar. Para mostrarlos u ocultarlos después, abre **Bienvenida → Office**.
 - Haz clic en una dirección de correo y empieza un mensaje nuevo, en Thunderbird si está instalado. Para usar Outlook o Gmail, abre **Enlaces de correo** en el menú Inicio.
 - Si un programa se cierra solo, un mensaje lo dice. Si la memoria estaba llena, cierra las pestañas y los programas que no necesites antes de volver a abrirlo.
-- **Office en este equipo** prepara el Office de escritorio completo dentro de un Windows oculto. Necesita tus propias licencias de Windows 11 Pro y Microsoft 365, y un equipo bastante potente. Solo puede prepararlo la cuenta de un administrador.
+- **Office en este equipo** prepara el Office de escritorio completo dentro de un Windows oculto. Necesita tus propias licencias de Windows 11 Pro y Microsoft 365, y un equipo bastante potente. Solo puede prepararlo la cuenta de un administrador. Después también puedes poner en el menú Inicio otros programas que hayas instalado en ese Windows, y elegir cuánta memoria recibe.
 
 ## Iniciar sesión
 
