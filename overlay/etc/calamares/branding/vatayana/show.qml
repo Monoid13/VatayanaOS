@@ -9,7 +9,7 @@ Rectangle {
     readonly property var tips: [
         ["Almost there", "Vatayana is being copied to your computer. This takes a few minutes."],
         ["Your desktop, your way", "Choose from three layouts, light or dark, and your own colour in the Welcome app."],
-        ["Your documents just open", "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away in the Start menu."],
+        ["Your documents just open", "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away, in Welcome."],
         ["Safe from the start", "The firewall is on, and security updates install by themselves."],
         ["Familiar keys", "Windows+E opens your files, Windows+L locks the screen, and Windows+Shift+S takes a screenshot."]
     ]
