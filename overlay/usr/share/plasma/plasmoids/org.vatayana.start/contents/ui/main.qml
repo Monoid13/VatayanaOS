@@ -25,6 +25,7 @@ PlasmoidItem {
         showRecentApps: false
         showRecentDocs: false
         showFavoritesPlaceholder: false
+        onRefreshed: everything.all = count > 0 ? modelForRow(0) : null         // it makes a new list when an app comes or goes
 
         Component.onCompleted: {
             everything.usePins();
@@ -37,6 +38,7 @@ PlasmoidItem {
             refresh();
         }
     }
+    property var all: null          // all apps, A to Z
     // With a taskbar on every screen, the extra Start buttons show the pinned apps of the main one.
     readonly property int pinnedWith: Plasmoid.configuration.pinnedWith
     onPinnedWithChanged: usePins()

@@ -1,4 +1,5 @@
-/* The Start menu: search, pinned apps, recent files, and you and the power button at the bottom. */
+/* The Start menu: search, the pinned apps with all others right below, and you and the power button at the bottom.
+   Recent files are on a page of their own. */
 import QtQuick
 import QtQuick.Window
 import QtQuick.Layouts
@@ -9,6 +10,7 @@ import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.components as PC3
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
+import "steps.js" as Steps
 
 PlasmaCore.Dialog {
     id: menu
@@ -16,7 +18,8 @@ PlasmaCore.Dialog {
     property Item source
     property Item button
     property bool justClosed: false
-    property bool showAll: false
+    property bool showRecent: false
+    property bool ready: false          // all the apps' pictures are made once and stay, a moment after signing in
     readonly property bool searching: search.text.trim() !== ""
     readonly property int gap: 12
 
@@ -26,10 +29,11 @@ PlasmaCore.Dialog {
     hideOnWindowDeactivate: true
 
     function open() {
-        showAll = false;
+        ready = true;
+        showRecent = false;
         search.text = "";
-        pinned.positionViewAtBeginning();
-        pinned.currentIndex = -1;
+        home.at = files.at = -1;
+        home.contentY = 0;
         source.recent.refresh();
         // In the middle above a middle button, at the edge above an edge button; below a bar at the top.
         const screen = Plasmoid.containment.screenGeometry;
@@ -57,6 +61,11 @@ PlasmaCore.Dialog {
     }
     onVisibleChanged: if (!visible) { justClosed = true; closedTimer.restart(); }
 
+    readonly property Timer soon: Timer {
+        interval: 9000      // when the desktop has settled
+        running: true
+        onTriggered: menu.ready = true
+    }
     readonly property Timer closedTimer: Timer {
         interval: 250
         onTriggered: menu.justClosed = false
@@ -66,13 +75,16 @@ PlasmaCore.Dialog {
         id: body
 
         readonly property int roomForIt: Plasmoid.containment.screenGeometry.height - menu.button.height - 60
-        width: 624
-        height: Math.min(700, roomForIt)
+        // As much of it as the screen has room for: nine apps side by side, if it isn't very narrow.
+        readonly property int roomBeside: Plasmoid.containment.screenGeometry.width - (Plasmoid.formFactor === PlasmaCore.Types.Vertical ? menu.button.width : 0) - 76
+        readonly property int columns: Math.max(4, Math.min(9, Math.floor((roomBeside - 48) / 100)))
+        width: columns * 100 + 48
+        height: Math.min(900, roomForIt)
         focus: true
 
         LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
-        Keys.onEscapePressed: menu.searching ? search.text = "" : menu.showAll ? menu.showAll = false : menu.close()
+        Keys.onEscapePressed: menu.searching ? search.text = "" : menu.showRecent ? menu.showRecent = false : menu.close()
 
         //-- Search ------------------------------------------------------------------------------------
         Rectangle {
@@ -106,11 +118,16 @@ PlasmaCore.Dialog {
                 font.pixelSize: 14
                 Accessible.name: hint.text
                 onTextChanged: menu.source.found.query = text
-                readonly property Item list: menu.searching ? results : menu.showAll ? everything : pinned
-                Keys.onDownPressed: list === pinned && pinned.currentIndex < 0 ? pinned.currentIndex = 0 : list.moveDown()
-                Keys.onUpPressed: list.moveUp()
-                Keys.onLeftPressed: event => list === pinned && pinned.currentIndex >= 0 ? pinned.moveCurrentIndexLeft() : event.accepted = false
-                Keys.onRightPressed: event => list === pinned && pinned.currentIndex >= 0 ? pinned.moveCurrentIndexRight() : event.accepted = false
+                readonly property Item list: menu.searching ? results : menu.showRecent ? files : home
+                function go(event, way) {
+                    const before = way === "left" || way === "right";       // in the text, the cursor moves
+                    event.accepted = !(before && (menu.searching || list.at < 0));
+                    if (event.accepted) list.move(before && body.LayoutMirroring.enabled ? (way === "left" ? "right" : "left") : way);
+                }
+                Keys.onDownPressed: event => go(event, "down")
+                Keys.onUpPressed: event => go(event, "up")
+                Keys.onLeftPressed: event => go(event, "left")
+                Keys.onRightPressed: event => go(event, "right")
                 Keys.onReturnPressed: list === results ? results.open() : list.currentItem?.opened()
                 Keys.onEnterPressed: list === results ? results.open() : list.currentItem?.opened()
             }
@@ -125,77 +142,102 @@ PlasmaCore.Dialog {
             }
         }
 
-        //-- Pinned apps and recent files ----------------------------------------------------------------
-        component Title: PC3.Label { anchors { left: parent.left; leftMargin: 12 } font { pixelSize: 14; weight: Font.DemiBold } }
+        //-- Pinned apps, and all of them from A to Z --------------------------------------------------------
+        component Title: PC3.Label { height: 28; leftPadding: 12; rightPadding: 12; verticalAlignment: Text.AlignVCenter; font { pixelSize: 14; weight: Font.DemiBold } }
         component Pill: PC3.Button { implicitHeight: 28; font.pixelSize: 12; focusPolicy: Qt.TabFocus }
 
-        Item {
+        Flickable {
             id: home
-            anchors { left: parent.left; right: parent.right; top: searchBox.bottom; bottom: bottomBar.top; leftMargin: 24; rightMargin: 24; topMargin: 18 }
-            visible: !menu.searching && !menu.showAll
+            anchors { left: parent.left; right: parent.right; top: searchBox.bottom; bottom: bottomBar.top; leftMargin: 24; rightMargin: 8; topMargin: 14; bottomMargin: 4 }
+            visible: !menu.searching && !menu.showRecent
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentHeight: page.height
 
-            Title { id: pinnedTitle; height: 28; verticalAlignment: Text.AlignVCenter; text: i18nd("vatayana", "Pinned") }
+            property int at: -1             // the app the arrow keys are on
+            readonly property Tile currentItem: at < 0 ? null : at < pinned.count ? pinned.itemAt(at) : all.itemAt(at - pinned.count)
+            function move(way) {
+                at = Steps.step(at, way, pinned.count, all.count, body.columns);
+                if (at < body.columns) { contentY = 0; return; }
+                const top = currentItem.mapToItem(page, 0, 0).y;
+                contentY = Math.max(Math.min(contentY, top - 36), top + currentItem.height - height);
+            }
+
+            Column {
+                id: page
+                x: body.LayoutMirroring.enabled ? home.width - width : 0        // beside the scroll bar
+                width: body.columns * 100
+                spacing: 4
+                Item {
+                    width: parent.width; height: 28
+                    Title { anchors.left: parent.left; text: i18nd("vatayana", "Pinned") }
+                    Pill {
+                        anchors { right: parent.right; rightMargin: 8 }
+                        text: i18nd("vatayana", "Recent files") + "  ›"
+                        onClicked: { menu.showRecent = true; search.forceActiveFocus(); }
+                    }
+                }
+                Tiles {
+                    id: pinned
+                    columns: body.columns
+                    apps: menu.source.apps.favoritesModel
+                    chosen: home.at
+                    onOpened: row => menu.run(apps, row)
+                    onMenuWanted: (tile, row, entry) => options.show(tile, apps, row, entry, true)
+                }
+                Title { width: parent.width; height: 36; horizontalAlignment: Text.AlignLeft; text: i18nd("vatayana", "All apps") }
+                Tiles {
+                    id: all
+                    columns: body.columns
+                    apps: menu.ready ? menu.source.all : null
+                    chosen: home.at - pinned.count
+                    onOpened: row => menu.run(apps, row)
+                    onMenuWanted: (tile, row, entry) => options.show(tile, apps, row, entry, true)
+                }
+            }
+            PC3.ScrollBar.vertical: PC3.ScrollBar {}
+        }
+
+        //-- Recent files ------------------------------------------------------------------------------------
+        Item {
+            id: files
+            anchors { fill: home; rightMargin: 16 }
+            visible: menu.showRecent && !menu.searching
+
+            readonly property int count: Math.min(recent.count, Math.floor((height - 36) / 54) * 2)      // as many as there's room for
+            property int at: -1
+            readonly property Tile currentItem: at < 0 ? null : recent.itemAt(at)
+            function move(way) { at = Steps.step(at, way, count, 0, 2); }
+
+            Title { anchors.left: parent.left; text: i18nd("vatayana", "Recent files") }
             Pill {
                 anchors { right: parent.right; rightMargin: 8 }
-                text: i18nd("vatayana", "All apps") + "  ›"
-                onClicked: { menu.showAll = true; search.forceActiveFocus(); }
-            }
-            GridView {
-                id: pinned
-                anchors { left: parent.left; right: parent.right; top: pinnedTitle.bottom; topMargin: 8 }
-                readonly property int rows: Math.max(1, Math.min(3, Math.floor((home.height - 130) / cellHeight)))
-                height: rows * cellHeight
-                cellWidth: Math.floor(width / 6)
-                cellHeight: 86
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                currentIndex: -1
-                keyNavigationEnabled: false
-                model: menu.source.apps.favoritesModel
-                function moveUp() { moveCurrentIndexUp(); }
-                function moveDown() { moveCurrentIndexDown(); }
-                delegate: Tile {
-                    width: pinned.cellWidth; height: pinned.cellHeight
-                    picture: model.decoration
-                    title: model.display || ""
-                    chosen: GridView.isCurrentItem
-                    onOpened: menu.run(pinned.model, index)
-                    onMenuWanted: options.show(this, pinned.model, index, model, true)
-                }
-                PC3.ScrollBar.vertical: PC3.ScrollBar {}
-            }
-            Title {
-                id: recentTitle
-                visible: files.visible
-                anchors { top: pinned.bottom; topMargin: 10; left: parent.left; leftMargin: 12 }
-                height: 28; verticalAlignment: Text.AlignVCenter
-                text: i18nd("vatayana", "Recent files")
+                text: "‹  " + i18nd("vatayana", "Back")
+                onClicked: { menu.showRecent = false; search.forceActiveFocus(); }
             }
             PC3.Label {
-                anchors { top: recentTitle.bottom; topMargin: 6; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
+                anchors { top: parent.top; topMargin: 42; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
                 wrapMode: Text.Wrap
-                visible: recent.count === 0 && files.visible
+                horizontalAlignment: Text.AlignLeft
+                visible: recent.count === 0
                 text: i18nd("vatayana", "Files you open will show up here.")
                 font.pixelSize: 13
                 opacity: 0.65
             }
-            Grid {      // no GridView: that one can leave old tiles under the new ones when the list changes quickly
-                id: files
-                anchors { left: parent.left; right: parent.right; top: recentTitle.bottom; topMargin: 4 }
+            Grid {
+                y: 36
                 columns: 2
-                readonly property int tile: 54
-                readonly property int fit: Math.max(0, Math.min(3, Math.floor((home.height - y) / tile))) * columns
-                visible: fit > 0
                 Repeater {
                     id: recent
                     model: menu.source.recent
                     Tile {
-                        visible: index < files.fit
-                        width: Math.floor(files.width / files.columns); height: files.tile
+                        visible: index < files.count
+                        width: Math.floor(files.width / 2); height: 54
                         line: true
                         picture: model.decoration
                         title: model.display || ""
                         note: model.description || ""
+                        chosen: files.at === index
                         onOpened: menu.run(recent.model, index)
                         onMenuWanted: options.show(this, recent.model, index, model, false)
                     }
@@ -203,49 +245,11 @@ PlasmaCore.Dialog {
             }
         }
 
-        //-- All apps, A to Z ----------------------------------------------------------------------------
-        Item {
-            anchors.fill: home
-            visible: menu.showAll && !menu.searching
-            Title { id: allTitle; height: 28; verticalAlignment: Text.AlignVCenter; text: i18nd("vatayana", "All apps") }
-            Pill {
-                anchors { right: parent.right; rightMargin: 8 }
-                text: "‹  " + i18nd("vatayana", "Back")
-                onClicked: { menu.showAll = false; search.forceActiveFocus(); }
-            }
-            ListView {
-                id: everything
-                anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                model: menu.showAll && menu.source.apps.count > 0 ? menu.source.apps.modelForRow(0) : null
-                section { property: "group"; criteria: ViewSection.FirstCharacter }
-                section.delegate: PC3.Label {
-                    width: everything.width; leftPadding: 18; rightPadding: 18; horizontalAlignment: Text.AlignLeft
-                    height: 32; verticalAlignment: Text.AlignVCenter
-                    text: section.toUpperCase()
-                    font { pixelSize: 13; weight: Font.DemiBold }
-                }
-                function moveUp() { decrementCurrentIndex(); }
-                function moveDown() { incrementCurrentIndex(); }
-                delegate: Tile {
-                    width: everything.width; height: 42
-                    line: true; iconSize: 24
-                    picture: model.decoration
-                    title: model.display || ""
-                    chosen: ListView.isCurrentItem
-                    onOpened: menu.run(everything.model, index)
-                    onMenuWanted: options.show(this, everything.model, index, model, true)
-                }
-                PC3.ScrollBar.vertical: PC3.ScrollBar {}
-            }
-        }
-
         //-- What the search found -------------------------------------------------------------------------
         Item {
-            anchors.fill: home
+            anchors { fill: home; rightMargin: 16 }
             visible: menu.searching
-            Title { height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : results.busy || results.old ? i18nd("vatayana", "Searching…") : i18nd("vatayana", "Nothing found") }
+            Title { anchors.left: parent.left; text: results.count > 0 ? i18nd("vatayana", "Best matches") : results.busy || results.old ? i18nd("vatayana", "Searching…") : i18nd("vatayana", "Nothing found") }
             Results {
                 id: results
                 anchors { fill: parent; topMargin: 36; bottomMargin: 6 }

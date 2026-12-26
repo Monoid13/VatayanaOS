@@ -94,8 +94,7 @@ Flickable {
         currentIndex = Math.max(0, Math.min(count - 1, row));
         contentY = Math.max(Math.min(contentY, currentItem.y), currentItem.y + currentItem.height - height);
     }
-    function moveUp() { moveTo(currentIndex - 1); }
-    function moveDown() { moveTo(currentIndex + 1); }
+    function move(way) { moveTo(currentIndex + (way === "up" ? -1 : 1)); }
 
     Column {
         id: column

@@ -1365,6 +1365,38 @@ exec sleep 60
         rest(1.6)
         self.assertEqual(len(top.property("ran").toVariant()), 3)
 
+    def test_the_arrow_keys(self):
+        """From the search box through the pinned apps and on into all of them, and the same way back."""
+        try:
+            from PyQt6.QtQml import QJSEngine
+        except ImportError:
+            self.skipTest("python3-pyqt6.qtqml isn't here")
+        engine = QJSEngine()
+        script = (HERE / "overlay/usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/steps.js").read_text().replace(".pragma library", "")
+        self.assertFalse(engine.evaluate(script).isError())
+
+        def go(at, *ways, pinned=11, others=20, columns=9):
+            for way in ways:
+                result = engine.evaluate(f"step({at}, '{way}', {pinned}, {others}, {columns})")
+                self.assertFalse(result.isError(), result.toString())
+                at = int(result.toNumber())
+            return at
+        down, up, left, right = "down", "up", "left", "right"
+        self.assertEqual([go(-1, x) for x in (down, up, left, right)], [0, -1, -1, -1])
+        self.assertEqual([go(3, *[down] * n) for n in range(1, 6)], [10, 12, 21, 30, 30])       # the last lines are short
+        self.assertEqual([go(30, *[up] * n) for n in range(1, 6)], [21, 12, 10, 1, -1])
+        self.assertEqual((go(10, right), go(11, left), go(0, left), go(30, right)), (11, 10, 0, 30))
+        self.assertEqual((go(-1, down, pinned=0), go(0, up, pinned=0), go(0, down, pinned=0)), (0, -1, 9))
+        self.assertEqual((go(0, down, others=0), go(1, down, others=0), go(9, down, others=0)), (9, 10, 9))
+        self.assertEqual((go(-1, down, pinned=0, others=0), go(5, right, pinned=0, others=0)), (-1, -1))
+        self.assertEqual(go(40, left), 29)                      # an app was removed while the keys were on it
+        for columns in range(1, 10):
+            for pinned, others in ((0, 5), (1, 1), (7, 30), (18, 56), (3, 0)):
+                everything = pinned + others
+                for at in range(everything):
+                    self.assertTrue(all(-1 <= go(at, way, pinned=pinned, others=others, columns=columns) < everything for way in (down, up, left, right)))
+                self.assertEqual(go(-1, *[down] * everything, *[up] * (everything + 1), pinned=pinned, others=others, columns=columns), -1)
+
     def test_the_order_of_what_was_found(self):
         """An exact name first, whether app or setting, no page twice, and otherwise KDE's own order."""
         try:
