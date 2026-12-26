@@ -4,65 +4,137 @@ Wie Sie Vatayana installieren, jeden Tag benutzen und die häufigsten Probleme l
 
 ## Installieren
 
-1. Schreiben Sie die Vatayana-Datei (.iso) auf einem beliebigen Computer mit [balenaEtcher](https://etcher.balena.io/) auf einen USB-Stick mit mindestens 8 GB. Dabei wird der Stick gelöscht.
-2. Stecken Sie den Stick in den Computer, den Sie benutzen möchten, und starten Sie ihn neu. Startet das alte System, dann starten Sie noch einmal und drücken Sie die Taste für das Boot-Menü des Computers. Meist ist es F12, F9, F8 oder Esc, und oft steht sie kurz auf dem Bildschirm. Wählen Sie dann den USB-Stick.
-3. Wählen Sie **Try or Install Vatayana**. Sie bekommen einen benutzbaren Desktop, ohne dass sich am Computer etwas ändert. Prüfen Sie dort, ob WLAN, Ton und Touchpad funktionieren.
-4. **Kopieren Sie zuerst alles, was Sie behalten möchten, auf eine andere Festplatte.** Öffnen Sie dann **Vatayana installieren** in der App „Willkommen“.
-5. Beantworten Sie die Fragen. **Festplatte löschen** ersetzt alles auf dieser Festplatte. Möchten Sie Windows behalten, dann lesen Sie zuerst **Windows und Vatayana zusammen** weiter unten. Setzen Sie auf einem Laptop das Häkchen bei **Diesen Computer verschlüsseln**: siehe **Verschlüsselung** weiter unten.
-6. Wenn alles fertig ist, starten Sie neu und ziehen Sie den Stick ab, sobald Sie dazu aufgefordert werden.
+Sie brauchen die Vatayana-Datei (.iso) und einen USB-Stick mit 8 GB.
+
+**Windows behalten?** Gehen Sie zuerst zu **Windows und Vatayana zusammen**.
+
+### 1. Den USB-Stick machen
+
+**Das löscht den Stick.**
+
+1. Stecken Sie ihn in einen beliebigen Computer.
+2. Öffnen Sie [balenaEtcher](https://etcher.balena.io/).
+3. Wählen Sie die Vatayana-Datei, dann den Stick. Starten Sie.
+
+### 2. Vom Stick starten
+
+1. Stecken Sie ihn in den gewünschten Computer. Starten Sie neu.
+2. Tippen Sie auf die Taste fürs Boot-Menü: F12, F9, F8 oder Esc.
+3. Wählen Sie den USB-Stick.
+4. Wählen Sie **Try or Install Vatayana**.
+5. Testen Sie WLAN und Ton. Noch ist nichts geändert.
+
+### 3. Installieren
+
+**„Festplatte löschen“ löscht alles, auch Windows. Kopieren Sie zuerst Ihre Dateien auf eine andere Festplatte.**
+
+1. Drücken Sie in **Willkommen** auf **Installieren**.
+2. Beantworten Sie die Fragen.
+3. Wählen Sie auf der Seite **Partitionen** **Festplatte löschen**.
+4. Auf einem Laptop: Haken bei **Diesen Computer verschlüsseln**.
+5. Starten Sie am Ende neu und ziehen Sie den Stick ab.
+
+Verschlüsselt? Machen Sie jetzt einen **Wiederherstellungsschlüssel**: siehe **Verschlüsselung** unten.
+
+### Wenn der Stick nicht geht
+
+| Problem | Das hilft |
+|---|---|
+| Das alte System startet | Starten Sie neu und tippen Sie früher auf die Taste. Oft zeigt der Bildschirm, welche es ist. |
+| Der Bildschirm ist schwarz oder verzerrt | Starten Sie noch einmal und wählen Sie **Vatayana (safe graphics)**. |
 
 ### Auf einem externen Laufwerk installieren
 
-Sie können Vatayana vollständig auf eine externe SSD installieren und verschiedene Computer damit starten.
+Nehmen Sie eine SSD ab 32 GB, keinen USB-Stick.
 
-1. Nehmen Sie eine SSD, keinen USB-Stick: Ein Stick ist langsam und nutzt sich ab. Sie braucht mindestens 32 GB.
-2. Am sichersten ist es, vorher die eingebaute Festplatte des Computers abzustecken, wenn das geht. Seien Sie sonst bei den nächsten beiden Schritten besonders sorgfältig.
-3. Wählen Sie im Installationsprogramm oben auf der Seite **Partitionen** das externe Laufwerk. **Festplatte löschen** löscht es vollständig.
-4. Falls der **Speicherort des Bootloaders** angezeigt wird, prüfen Sie, dass auch dort das externe Laufwerk steht.
-5. Zum Starten stecken Sie es ein und wählen es im Boot-Menü des Computers, so wie vorher den USB-Stick. Was der Computer sonst von selbst startet, ändert sich durch die Installation nicht.
+**Stecken Sie zuerst die eigene Festplatte des Computers ab, wenn das geht. Wenn nicht, wählen Sie mit Vorsicht.**
+
+1. Wählen Sie oben auf der Seite **Partitionen** das externe Laufwerk.
+2. Wählen Sie **Festplatte löschen**. Das löscht das ganze Laufwerk.
+3. Sehen Sie **Speicherort des Bootloaders**? Wählen Sie auch dort das externe Laufwerk.
+4. Zum Benutzen: einstecken und im Boot-Menü wählen.
 
 ## Windows und Vatayana zusammen
 
-Sie können beides auf einem Computer haben und bei jedem Start wählen.
+Sie können beide behalten. Machen Sie diese vier Teile der Reihe nach.
 
-**Zuerst in Windows:**
+### 1. In Windows: Verschlüsselung prüfen
 
-1. Kopieren Sie Ihre wichtigen Dateien auf eine andere Festplatte. Die Größe von Partitionen zu ändern geht meistens gut, aber nicht immer.
-2. Prüfen Sie, ob das Laufwerk verschlüsselt ist: Suchen Sie in den Windows-Einstellungen nach **Geräteverschlüsselung** oder **BitLocker**. Ist sie an, dann speichern Sie den Wiederherstellungsschlüssel (von account.microsoft.com/devices/recoverykey) an einem Ort außerhalb dieses Computers. Schalten Sie sie danach aus und warten Sie, bis das fertig ist. Bei den meisten Windows-Versionen können Sie sie später wieder einschalten. Sie können sie auch anlassen: siehe unten.
-3. Schalten Sie den Schnellstart aus: **Systemsteuerung → Energieoptionen → Auswählen, was beim Drücken des Netzschalters geschehen soll → Einige Einstellungen sind momentan nicht verfügbar**. Entfernen Sie das Häkchen bei **Schnellstart aktivieren**. Ist er an, fährt Windows nur halb herunter, und seine Dateien können von Vatayana aus nicht sicher geändert werden.
-4. Schaffen Sie Platz: Klicken Sie mit der rechten Maustaste auf Start, öffnen Sie die **Datenträgerverwaltung**, klicken Sie mit der rechten Maustaste auf **C:** und wählen Sie **Volume verkleinern**. Geben Sie mindestens 40 GB (40000 MB) frei, oder 100 GB, wenn Sie Vatayana jeden Tag benutzen möchten. Lassen Sie den neuen Platz leer.
-5. Wählen Sie **Herunterfahren**. Lassen Sie Windows nicht im Energiesparmodus oder Ruhezustand.
+**Kopieren Sie zuerst Ihre wichtigen Dateien auf eine andere Festplatte.**
 
-**Installieren Sie dann Vatayana:**
+1. Suchen Sie in den Windows-Einstellungen nach **Geräteverschlüsselung** oder **BitLocker**.
+2. Aus? Weiter mit Teil 2.
+3. An? Suchen Sie Ihren Wiederherstellungsschlüssel: account.microsoft.com/devices/recoverykey.
+4. Speichern Sie ihn außerhalb dieses Computers.
+5. Schalten Sie die Verschlüsselung aus. Warten Sie, bis das fertig ist.
 
-1. Starten Sie vom USB-Stick und öffnen Sie **Vatayana installieren**. Muss in Windows vorher noch etwas erledigt werden, sagt es Ihnen das, bevor etwas geändert wird.
-2. Wählen Sie auf der Seite **Partitionen** den Punkt **Ersetze eine Partition** und klicken Sie im Balken **Aktuell** auf den leeren Platz. Wählen Sie nicht **Festplatte löschen**: Das löscht Windows.
-3. Lesen Sie die Seite **Zusammenfassung**, bevor Sie weitermachen. Dort sollen nur neue Partitionen erstellt und keine gelöscht werden. Die kleinen Partitionen von Windows, etwa zur Wiederherstellung, bleiben, wie sie sind.
+Meist können Sie sie später wieder einschalten. Soll sie an bleiben, siehe **Wenn Windows verschlüsselt bleibt**.
 
-**Beide benutzen:**
+### 2. In Windows: Schnellstart ausschalten
 
-- Bei jedem Start fragt ein Menü, was Sie möchten. Nach 10 Sekunden startet Vatayana.
-- Suchen Sie in Vatayana im Startmenü nach **Neu starten mit Windows**. Manche älteren Computer haben das nicht: Starten Sie dort neu und wählen Sie Windows im Menü. In Windows starten Sie einfach neu.
-- Ihre Windows-Dateien finden Sie in **Dateien** unter **Geräte**. Können Sie sie öffnen, aber nicht ändern, ist Windows nicht ganz heruntergefahren: Schalten Sie den Schnellstart aus, wie oben beschrieben. Windows kann die Dateien von Vatayana nicht ohne zusätzliche Software öffnen.
-- Beide zeigen die richtige Uhrzeit. Stimmt sie nach der Zeitumstellung im Frühjahr oder Herbst einmal nicht, lassen Sie das System eine Minute online. Haben Sie Windows selbst auf Weltzeit (UTC) gestellt, öffnen Sie in Vatayana **Terminal** und führen Sie `sudo timedatectl set-local-rtc 0` aus.
-- Fragt Windows nach einem BitLocker-Wiederherstellungsschlüssel, nehmen Sie den, den Sie gespeichert haben.
-- Sind zwei Windows auf einer Festplatte, wählen Sie im Menü Windows. Windows fragt dann, welches von beiden.
+1. Öffnen Sie **Systemsteuerung → Energieoptionen**.
+2. Klicken Sie auf **Auswählen, was beim Drücken des Netzschalters geschehen soll**.
+3. Klicken Sie auf **Einige Einstellungen sind momentan nicht verfügbar**.
+4. Haken weg bei **Schnellstart aktivieren**, dann speichern.
 
-**Wenn das Windows-Laufwerk verschlüsselt bleibt:**
+### 3. In Windows: Platz machen
 
-- Schaffen Sie Platz mit der **Datenträgerverwaltung** von Windows, wie oben. Vatayana kann die Größe eines verschlüsselten Laufwerks nicht ändern. Wählen Sie im Installationsprogramm nie den Teil, der **BitLocker** heißt: Das löscht Windows.
-- Starten Sie Windows mit **Neu starten mit Windows** oder über das Boot-Menü des Computers. Wählen Sie es im Menü von Vatayana, bemerkt Windows, dass vorher etwas anderes gestartet ist, und fragt vielleicht jedes Mal nach dem Wiederherstellungsschlüssel.
+1. Rechtsklick auf Start, dann **Datenträgerverwaltung** öffnen.
+2. Rechtsklick auf **C:**, dann **Volume verkleinern** wählen.
+3. Tippen Sie 100000 ein, für 100 GB. Das Mindeste ist 40000.
+4. Verkleinern Sie. Lassen Sie den neuen Platz leer.
+5. Wählen Sie **Herunterfahren**, nicht Energie sparen oder Ruhezustand.
 
-**Wenn der Computer Windows startet, ohne zu fragen,** oft nach einem großen Windows-Update:
+### 4. Vatayana installieren
 
-1. Öffnen Sie das Boot-Menü des Computers (F12, F9, F8 oder Esc) und wählen Sie **ubuntu**: Das ist Vatayana. Fehlt es, wählen Sie die Zeile mit dem Namen der Festplatte.
-2. Damit es so bleibt, öffnen Sie in Vatayana **Willkommen**, wählen Sie **Apps** und drücken Sie **Zurückholen**. Oder setzen Sie **ubuntu** in den Firmware-Einstellungen des Computers an die erste Stelle.
-3. Drücken Sie bei einem Acer während des Starts F2. Schalten Sie unter **Main** das **F12 Boot Menu** ein. Manche Acer behalten **ubuntu** erst, nachdem Sie ein Supervisor-Passwort gesetzt und dann unter **Security → Select an UEFI file as trusted** die Datei `EFI/ubuntu/shimx64.efi` ausgewählt haben.
+**Wählen Sie hier nie „Festplatte löschen“: Das löscht Windows.**
 
-**Wenn das Installationsprogramm die Festplatte des Computers nicht zeigt:**
+1. Starten Sie vom USB-Stick, wie oben.
+2. Drücken Sie in **Willkommen** auf **Installieren**. Kommt eine Warnung, lesen Sie sie zuerst.
+3. Wählen Sie auf der Seite **Partitionen** **Ersetze eine Partition**.
+4. Klicken Sie im Balken **Aktuell** auf den leeren Platz.
+5. Lesen Sie die **Zusammenfassung**. Keine Partition darf gelöscht werden.
+6. Starten Sie am Ende neu und ziehen Sie den Stick ab.
 
-- Vielleicht versteckt der Computer sie mit Intel RST, auch RAID oder Optane genannt. Stellen Sie nicht einfach auf AHCI um: Windows startet danach oft nicht mehr. Speichern Sie den Wiederherstellungsschlüssel und lesen Sie zuerst, [was Ubuntu über RST schreibt](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) (auf Englisch).
-- Steht in den Firmware-Einstellungen **VMD**, lassen Sie es an. Vatayana kann Festplatten dahinter benutzen.
+### Beide benutzen
+
+- **Bei jedem Start** wählen Sie im Menü. Nach 10 Sekunden startet Vatayana.
+- **Zu Windows:** Suchen Sie im Startmenü nach **Neu starten mit Windows**.
+- **Zu Vatayana:** Starten Sie Windows einfach neu.
+- **Ihre Windows-Dateien** sind in **Dateien** unter **Geräte**. Windows kann die von Vatayana nicht öffnen.
+
+### Wenn Windows verschlüsselt bleibt
+
+**Wählen Sie im Installationsprogramm nie den Teil namens „BitLocker“: Das löscht Windows.**
+
+- Speichern Sie zuerst den Wiederherstellungsschlüssel außerhalb dieses Computers.
+- Machen Sie in Windows Platz, wie oben.
+- Starten Sie Windows mit **Neu starten mit Windows** oder über das Boot-Menü des Computers.
+- Aus dem Menü von Vatayana fragt Windows vielleicht jedes Mal nach dem Wiederherstellungsschlüssel.
+
+### Wenn Windows startet, ohne zu fragen
+
+Das kann nach einem großen Windows-Update passieren.
+
+1. Öffnen Sie das Boot-Menü: F12, F9, F8 oder Esc.
+2. Wählen Sie **ubuntu**: Das ist Vatayana. Fehlt es? Wählen Sie den Namen der Festplatte.
+3. Öffnen Sie in Vatayana **Willkommen** und wählen Sie **Apps**.
+4. Drücken Sie **Zurückholen**.
+
+### Wenn etwas nicht klappt
+
+| Problem | Das hilft |
+|---|---|
+| Windows-Dateien gehen auf, lassen sich aber nicht ändern | Schalten Sie den Schnellstart aus, wie oben. |
+| Windows fragt nach einem BitLocker-Wiederherstellungsschlüssel | Geben Sie den gespeicherten ein. |
+| Die Uhr geht im Frühjahr oder Herbst falsch | Gehen Sie eine Minute online. |
+| Die Uhr geht falsch, und Windows steht auf Weltzeit (UTC) | Öffnen Sie in Vatayana **Terminal** und führen Sie `sudo timedatectl set-local-rtc 0` aus. |
+| **Neu starten mit Windows** gibt es nicht | Starten Sie neu und wählen Sie Windows im Menü. |
+| **Zurückholen** hilft nicht | Setzen Sie **ubuntu** in den Firmware-Einstellungen des Computers an die erste Stelle. |
+| Ein Acer hat kein Boot-Menü | Drücken Sie beim Start F2. Schalten Sie unter **Main** das **F12 Boot Menu** ein. |
+| Ein Acer vergisst **ubuntu** | Drücken Sie F2 und setzen Sie ein Supervisor-Passwort. Wählen Sie dann `EFI/ubuntu/shimx64.efi` unter **Security → Select an UEFI file as trusted**. |
+| Das Installationsprogramm zeigt die Festplatte nicht | Vielleicht versteckt Intel RST sie (RAID, Optane). Stellen Sie nicht einfach auf AHCI um: Windows startet dann vielleicht nicht mehr. Speichern Sie den Wiederherstellungsschlüssel und lesen Sie, [was Ubuntu über RST schreibt](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) (auf Englisch). |
+| In den Firmware-Einstellungen steht **VMD** | Lassen Sie es an. Vatayana kann diese Festplatten benutzen. |
 
 ## Wo finde ich was?
 
@@ -273,13 +345,15 @@ Diese Version von Vatayana bekommt Sicherheitskorrekturen bis **April 2029**. Si
 
 ### Verschlüsselung
 
-Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpasswort**. Ohne es kann niemand lesen, was auf der Festplatte ist, auch nicht in einem anderen Computer. Solange der Computer an ist, schützt es ihn nicht.
+Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpasswort**. Ohne es kann niemand die Festplatte lesen. Solange der Computer an ist, schützt es ihn nicht.
 
-- **Sie wird bei der Installation eingeschaltet:** Setzen Sie das Häkchen bei **Diesen Computer verschlüsseln**. Vatayana kann keinen Computer verschlüsseln, der schon benutzt wird. Um es später zu tun, sichern Sie Ihre Dateien, installieren Sie neu mit diesem Häkchen und holen Sie Ihre Dateien zurück.
-- **Niemand kann helfen, wenn das Festplattenpasswort verloren ist.** Öffnen Sie deshalb nach der Installation **Verschlüsselung** im Startmenü und erstellen Sie einen **Wiederherstellungsschlüssel**: 48 Ziffern, die die Festplatte ebenfalls öffnen. Schreiben Sie sie auf, drucken Sie sie aus oder speichern Sie sie auf einem USB-Laufwerk, und bewahren Sie sie nicht beim Computer auf. Ein neuer Wiederherstellungsschlüssel ersetzt den alten.
+- **Einschalten:** Setzen Sie beim Installieren den Haken bei **Diesen Computer verschlüsseln**.
+- **Schon ohne installiert?** Sichern Sie Ihre Dateien, installieren Sie neu mit dem Haken und holen Sie Ihre Dateien zurück.
+- **Niemand kann helfen, wenn Sie das Festplattenpasswort verlieren.** Öffnen Sie deshalb gleich nach dem Installieren **Verschlüsselung** und machen Sie einen **Wiederherstellungsschlüssel**: 48 Ziffern, die die Festplatte auch öffnen.
+- **Bewahren Sie den Wiederherstellungsschlüssel nicht beim Computer auf.** Schreiben Sie ihn auf, drucken Sie ihn oder speichern Sie ihn auf einem USB-Laufwerk. Ein neuer ersetzt den alten.
 - **Um das Festplattenpasswort zu ändern,** öffnen Sie ebenfalls **Verschlüsselung**. Es ist nicht das Passwort, mit dem Sie sich anmelden.
-- Bei der Frage zu Beginn hat die Tastatur die Belegung, die Sie bei der Installation gewählt haben. Benutzen Sie nur Buchstaben ohne Akzente und Umlaute, Ziffern und Zeichen.
-- **Wenn Sie die Festplatte von Hand aufteilen,** erstellen Sie eine eigene Partition von 4 GB für `/boot`, als ext4 und unverschlüsselt, und erst dann eine verschlüsselte für `/`. Die anderen Arten der Installation machen das von selbst. Die Startdateien auf `/boot` können gelesen werden, aber von Ihnen ist dort nichts.
+- **Beim Start** hat die Tastatur die Belegung, die Sie beim Installieren gewählt haben. Benutzen Sie nur Buchstaben ohne Akzente und Umlaute, Ziffern und Zeichen.
+- **Wenn Sie die Festplatte von Hand aufteilen,** machen Sie zuerst eine Partition von 4 GB für `/boot`: ext4, nicht verschlüsselt. Dann eine verschlüsselte für `/`. Die anderen Wege machen das von selbst.
 - **Um nur einige Dateien zu verschlüsseln,** öffnen Sie **Verschlüsselung** und erstellen Sie einen **gesperrten Ordner**. Er öffnet sich mit einem eigenen Passwort.
 
 ## Wenn etwas nicht klappt

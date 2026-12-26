@@ -105,26 +105,41 @@ jobs:
           cat > notes.md <<'NOTES'
           ## Download
 
-          The system is one 6 GB file, cut into parts because GitHub's limit is 2 GB per file.
+          You need 13 GB of free space and a USB stick of 8 GB or more.
 
-          1. Download every file whose name has **.part** in it, and the **join** file for your computer, into one folder. You need 13 GB of free space.
-          2. On Windows, double-click **join-on-windows.bat**. On Linux or a Mac, run `sh join-on-linux-or-mac.sh`. It joins the parts and checks them.
-          3. Write the .iso file to a USB stick of 8 GB or more with [balenaEtcher](https://etcher.balena.io/), then start the computer from it.
+          **Keeping Windows?** Read [Windows and Vatayana together](https://github.com/Monoid13/VatayanaOS/blob/main/overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together) first.
 
-          Windows may warn about the .bat file because it came from the internet: choose **More info**, then **Run anyway**. You can open it in Notepad to see what it does.
+          1. Download every **.part** file into one folder.
+          2. Download **join-on-windows.bat** into the same folder.
+          3. Double-click it. It joins the parts and checks them.
+          4. Write the new .iso file to the stick with [balenaEtcher](https://etcher.balena.io/). This erases the stick.
+          5. **Copy your files to another disk.**
+          6. Start the computer from the stick.
 
-          If Windows blocks it completely, open the folder with the parts, right-click an empty place in it and choose **Open in Terminal**. Then run these two commands:
+          **On Linux or a Mac,** download **join-on-linux-or-mac.sh** instead, and run `sh join-on-linux-or-mac.sh`.
+
+          **Already have Vatayana, on Kubuntu 26.04?** Don't download anything. It updates itself.
+
+          The README says what has been tested, and what hasn't.
+
+          ### If something goes wrong
+
+          **Windows warns about the .bat file:** choose **More info**, then **Run anyway**. To see what it does, open it in Notepad.
+
+          **Windows blocks it completely:** join the parts yourself.
+
+          1. Open the folder with the parts.
+          2. Right-click an empty place, and choose **Open in Terminal**.
+          3. Run these two commands:
 
           ```
           cmd /c copy /y /b PARTS NAME
           certutil -hashfile NAME SHA256
           ```
 
-          The second one must show exactly this, or a part is missing or damaged: `WHOLE`
+          The second one must show this: `WHOLE`
 
-          **Back up first** if the computer has anything on it you want to keep. The README says what has and hasn't been tested.
-
-          Already have this version of Vatayana, on Kubuntu 26.04? It fetches the small update file by itself, so there's nothing to download.
+          If it doesn't, a part is missing or damaged. Download the parts again.
           NOTES
           name=vatayana-$version.iso
           parts=$(cd release && echo "$name".part* | sed 's/ / + /g')

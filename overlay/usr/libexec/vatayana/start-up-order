@@ -1,0 +1,69 @@
+#!/usr/bin/python3 -I
+"""Puts the start-up menu in order while it's being made: Vatayana, then Windows, then everything technical in one place.
+
+  start-up-order /proc/.../fd/1       the unfinished menu (see /etc/grub.d/31_vatayana)
+
+A mistake here could keep the computer from starting. So whole parts are only moved, and names only get shorter: the file keeps
+its length, which it must, because the menu's other parts are still being added after this. If anything isn't as expected, or
+GRUB's own check doesn't like the result, the menu stays as Ubuntu makes it.
+"""
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+
+PART = rb"### BEGIN /etc/grub\.d/%s ###\n.*?### END /etc/grub\.d/%s ###\n"
+
+
+def ordered(menu):
+    """The menu in the new order, or None to leave it alone."""
+    def part(name):
+        found = re.findall(PART % (name, name), menu, re.S)
+        return found[0] if len(found) == 1 else None
+    linux, others, firmware = part(b"10_linux"), part(b"30_os-prober"), part(b"30_uefi-firmware")
+    if not linux or others is None or firmware is None:
+        return None
+    more = re.findall(rb"^submenu '[^\n]*'gnulinux-advanced-[^\n]*\{\n.*?^\}\n", linux, re.S | re.M)
+    if len(more) != 1 or len(re.findall(rb"^menuentry ", linux, re.M)) != 1 or linux.index(b"\nmenuentry ") > linux.index(more[0]):
+        return None
+
+    inside = more[0].replace(b" GNU/Linux'", b"'", 1).replace(b"' $menuentry_id_option", b"' --class more $menuentry_id_option", 1)
+    # "Vatayana GNU/Linux, with Linux 7.0.0-14-generic (recovery mode)" is too long for the menu
+    inside = re.sub(rb"(menuentry ')Vatayana GNU/Linux, [^'\n]*?Linux ([^' \n]+?)(?:-generic)?((?: \([^'\n]*\))?' )", rb"\1Linux \2\3", inside)
+    inside = inside[:-2] + firmware.replace(b"menuentry 'UEFI Firmware Settings' ", b"menuentry 'Firmware settings' --class os ") + b"}\n"
+    first = linux.replace(more[0], b"\0").replace(b"\nmenuentry 'Vatayana GNU/Linux' ", b"\nmenuentry 'Vatayana OS' ", 1)
+
+    # Which disk Windows is on only matters if there are two.
+    where = re.compile(rb"^(menuentry '(Windows[^'\n]*?)) \([^'()\n]*/dev/[^'()\n]*\)' ", re.M)
+    names = [found[2] for found in where.finditer(others)]
+    systems = where.sub(lambda found: found[1] + b"' " if names.count(found[2]) == 1 else found[0], others)
+
+    new = menu.replace(others, b"").replace(firmware, b"").replace(linux, first.replace(b"\0", systems + inside))
+    room = len(menu) - len(new)
+    if room < 0 or not new.endswith(b" ###\n"):         # the last line is a remark, where blanks do no harm
+        return None
+    return new[:-1] + b" " * room + b"\n"
+
+
+def main():
+    with open(sys.argv[1], "r+b") as file:
+        if not stat.S_ISREG(os.fstat(file.fileno()).st_mode):
+            return
+        menu = file.read()
+        new = ordered(menu)
+        if new is None or len(new) != len(menu):
+            print("The start-up menu isn't as expected, so its order stays.", file=sys.stderr)
+            return
+        with tempfile.NamedTemporaryFile() as trial:
+            trial.write(new)
+            trial.flush()
+            if subprocess.run(["grub-script-check", trial.name]).returncode:
+                return
+        file.seek(0)
+        file.write(new)
+
+
+if __name__ == "__main__":
+    main()

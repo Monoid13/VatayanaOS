@@ -7,11 +7,11 @@ Rectangle {
     color: "#0b1c2a"
     property int current: 0
     readonly property var tips: [
-        ["Almost there", "Vatayana is being copied to your computer. This takes a few minutes."],
-        ["Your desktop, your way", "Choose from three layouts, light or dark, and your own colour in the Welcome app."],
-        ["Your documents just open", "LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 is one click away, in Welcome."],
-        ["Safe from the start", "The firewall is on, and security updates install by themselves."],
-        ["Familiar keys", "Windows+E opens your files, Windows+L locks the screen, and Windows+Shift+S takes a screenshot."]
+        ["Almost there", "Vatayana is being copied. This takes a few minutes."],
+        ["Your desktop, your way", "Choose a layout, light or dark, and a colour in Welcome."],
+        ["Your documents just open", "LibreOffice opens and saves Word, Excel and PowerPoint files."],
+        ["Safe from the start", "The firewall is on. Security updates install by themselves."],
+        ["Familiar keys", "Windows+E opens your files. Windows+L locks the screen."]
     ]
     function onActivate() { timer.restart() }
     function onLeave() { timer.stop() }

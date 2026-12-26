@@ -4,65 +4,137 @@ Cómo instalar Vatayana, usarlo cada día y resolver los problemas más comunes.
 
 ## Instalarlo
 
-1. Graba el archivo de Vatayana (.iso) en una memoria USB de 8 GB o más con [balenaEtcher](https://etcher.balena.io/), en cualquier equipo. Esto borra la memoria.
-2. Conecta la memoria al equipo que quieres usar y reinícialo. Si arranca el sistema de antes, reinicia otra vez y pulsa la tecla del menú de arranque. Suele ser F12, F9, F8 o Esc, y a menudo aparece un momento en la pantalla. Después elige la memoria USB.
-3. Elige **Try or Install Vatayana**. Tendrás un escritorio que funciona sin cambiar nada en el equipo, así que comprueba que van bien el wifi, el sonido y el panel táctil.
-4. **Copia antes a otro disco todo lo que quieras conservar.** Luego abre **Instalar Vatayana** desde la aplicación Bienvenida.
-5. Responde a las preguntas. **Borrar el disco** sustituye todo lo que hay en ese disco. Para conservar Windows, lee antes **Windows y Vatayana juntos**, más abajo. En un portátil, marca **Cifrar este equipo**: mira **Cifrado**, más abajo.
-6. Cuando termine, reinicia y saca la memoria cuando te lo pida.
+Necesitas el archivo de Vatayana (.iso) y una memoria USB de 8 GB.
+
+**¿Quieres conservar Windows?** Ve primero a **Windows y Vatayana juntos**.
+
+### 1. Prepara la memoria USB
+
+**Esto borra la memoria.**
+
+1. Conéctala a cualquier equipo.
+2. Abre [balenaEtcher](https://etcher.balena.io/).
+3. Elige el archivo de Vatayana y luego la memoria. Empieza.
+
+### 2. Arranca desde la memoria
+
+1. Conéctala al equipo que quieres usar y reinicia.
+2. Pulsa la tecla del menú de arranque: F12, F9, F8 o Esc.
+3. Elige la memoria USB.
+4. Elige **Try or Install Vatayana**.
+5. Prueba el wifi y el sonido. Aún no ha cambiado nada.
+
+### 3. Instálalo
+
+**«Borrar el disco» lo elimina todo, también Windows. Copia antes tus archivos a otro disco.**
+
+1. En **Bienvenida**, pulsa **Instalar**.
+2. Responde a las preguntas.
+3. En la página **Particiones**, elige **Borrar el disco**.
+4. En un portátil, marca **Cifrar este equipo**.
+5. Al final, reinicia y saca la memoria.
+
+¿Lo has cifrado? Crea ahora una **clave de recuperación**: mira **Cifrado**, más abajo.
+
+### Si la memoria no funciona
+
+| Problema | Haz esto |
+|---|---|
+| Arranca el sistema de antes | Reinicia y pulsa la tecla antes. A veces la pantalla dice cuál es. |
+| La pantalla se queda negra o se ve mal | Arranca otra vez y elige **Vatayana (safe graphics)**. |
 
 ### Instalarlo en una unidad externa
 
-Puedes poner todo Vatayana en un SSD externo y arrancar con él distintos equipos.
+Usa un SSD de 32 GB o más, no una memoria USB.
 
-1. Usa un SSD, no una memoria USB: una memoria es lenta y se desgasta. Necesita al menos 32 GB.
-2. Lo más seguro es desconectar antes el disco propio del equipo, si puedes. Si no, ten cuidado con los dos pasos siguientes.
-3. En el instalador, elige la unidad externa en la parte de arriba de la página **Particiones**. **Borrar el disco** la borra entera.
-4. Si aparece **Ubicación del gestor de arranque**, comprueba que también sea la unidad externa.
-5. Para arrancar desde ella, conéctala y elígela en el menú de arranque, como hiciste con la memoria USB. La instalación no cambia lo que arranca el equipo por sí solo.
+**Desconecta antes el disco propio del equipo, si puedes. Si no, elige con cuidado.**
+
+1. Arriba en la página **Particiones**, elige la unidad externa.
+2. Elige **Borrar el disco**. Esto borra toda la unidad.
+3. ¿Ves **Ubicación del gestor de arranque**? Elige ahí también la unidad externa.
+4. Para usarla, conéctala y elígela en el menú de arranque.
 
 ## Windows y Vatayana juntos
 
-Puedes tener los dos en un mismo equipo y elegir cada vez que lo enciendas.
+Puedes tener los dos. Haz estas cuatro partes en orden.
 
-**Primero, en Windows:**
+### 1. En Windows: mira si hay cifrado
 
-1. Copia tus archivos importantes a otro disco. Cambiar el tamaño de las particiones suele salir bien, pero no siempre.
-2. Comprueba si la unidad está cifrada: busca **Cifrado de dispositivo** o **BitLocker** en la Configuración de Windows. Si está activado, guarda la clave de recuperación (de account.microsoft.com/devices/recoverykey) en algún lugar fuera de este equipo. Luego desactívalo y espera a que termine. En la mayoría de las versiones de Windows puedes volver a activarlo después. También puedes dejarlo activado: mira más abajo.
-3. Desactiva el inicio rápido: **Panel de control → Opciones de energía → Elegir el comportamiento de los botones de inicio/apagado → Cambiar la configuración actualmente no disponible**. Desmarca **Activar inicio rápido**. Con él activado, Windows solo se apaga a medias, y no es seguro cambiar sus archivos desde Vatayana.
-4. Haz sitio: haz clic derecho en Inicio, abre **Administración de discos**, haz clic derecho en **C:** y elige **Reducir volumen**. Libera al menos 40 GB (40000 MB), o 100 GB si quieres usar Vatayana cada día. Deja vacío el espacio nuevo.
-5. Elige **Apagar**. No dejes Windows suspendido ni hibernado.
+**Copia antes tus archivos importantes a otro disco.**
 
-**Después instala Vatayana:**
+1. En la Configuración de Windows, busca **Cifrado de dispositivo** o **BitLocker**.
+2. ¿Desactivado? Pasa a la parte 2.
+3. ¿Activado? Busca tu clave de recuperación: account.microsoft.com/devices/recoverykey.
+4. Guárdala fuera de este equipo.
+5. Desactiva el cifrado y espera a que termine.
 
-1. Arranca desde la memoria USB y abre **Instalar Vatayana**. Si antes hay que resolver algo de Windows, te lo dice antes de cambiar nada.
-2. En la página **Particiones**, elige **Reemplazar una partición** y haz clic en el espacio vacío de la barra **Ahora**. No elijas **Borrar el disco**: eso elimina Windows.
-3. Lee la página **Resumen** antes de seguir. Solo debe crear particiones nuevas y no eliminar ninguna. Las particiones pequeñas de Windows, como la de recuperación, se quedan como están.
+Casi siempre puedes volver a activarlo después. Para dejarlo activado, mira **Si Windows sigue cifrado**.
 
-**Usar los dos:**
+### 2. En Windows: desactiva el inicio rápido
 
-- En cada arranque, un menú te pregunta cuál quieres. A los 10 segundos arranca Vatayana.
-- En Vatayana, busca **Reiniciar en Windows** en el menú Inicio. Algunos equipos antiguos no lo tienen: reinicia y elige Windows en el menú. En Windows, simplemente reinicia.
-- Tus archivos de Windows están en **Archivos**, en **Dispositivos**. Si puedes abrirlos pero no cambiarlos, Windows no se ha apagado del todo: desactiva el inicio rápido, como se explica arriba. Windows no puede abrir los archivos de Vatayana sin programas adicionales.
-- Los dos muestran la hora correcta. Si alguno no lo hace tras el cambio de hora de primavera u otoño, déjalo conectado a internet un minuto. Si habías puesto el propio Windows en hora universal (UTC), abre **Terminal** en Vatayana y ejecuta `sudo timedatectl set-local-rtc 0`.
-- Si Windows pide una clave de recuperación de BitLocker, usa la que guardaste.
-- Si hay dos Windows en un disco, elige Windows en el menú. Windows te preguntará cuál de los dos.
+1. Abre **Panel de control → Opciones de energía**.
+2. Haz clic en **Elegir el comportamiento de los botones de inicio/apagado**.
+3. Haz clic en **Cambiar la configuración actualmente no disponible**.
+4. Desmarca **Activar inicio rápido** y guarda.
 
-**Si la unidad de Windows sigue cifrada:**
+### 3. En Windows: haz sitio
 
-- Haz sitio con **Administración de discos** de Windows, como se explica arriba. Vatayana no puede cambiar el tamaño de una unidad cifrada. En el instalador, nunca elijas la parte que se llama **BitLocker**: eso elimina Windows.
-- Arranca Windows con **Reiniciar en Windows** o desde el menú de arranque del propio equipo. Si lo eliges en el menú de Vatayana, Windows nota que antes arrancó otra cosa y puede pedir la clave de recuperación cada vez.
+1. Haz clic derecho en Inicio y abre **Administración de discos**.
+2. Haz clic derecho en **C:** y elige **Reducir volumen**.
+3. Escribe 100000, para 100 GB. Lo mínimo es 40000.
+4. Redúcelo. Deja vacío el espacio nuevo.
+5. Elige **Apagar**, no suspender ni hibernar.
 
-**Si el equipo arranca Windows sin preguntar,** algo habitual tras una actualización grande de Windows:
+### 4. Instala Vatayana
 
-1. Abre el menú de arranque del equipo (F12, F9, F8 o Esc) y elige **ubuntu**: es Vatayana. Si no está, elige la línea con el nombre del disco.
-2. Para que se quede así, abre **Bienvenida** en Vatayana, elige **Aplicaciones** y pulsa **Recuperarlo**. O pon **ubuntu** en primer lugar en los ajustes del firmware del equipo.
-3. En un Acer, pulsa F2 mientras arranca. En **Main**, activa **F12 Boot Menu**. Algunos Acer solo conservan **ubuntu** después de poner una contraseña de supervisor y elegir `EFI/ubuntu/shimx64.efi` en **Security → Select an UEFI file as trusted**.
+**Aquí nunca elijas «Borrar el disco»: eso elimina Windows.**
 
-**Si el instalador no muestra el disco del equipo:**
+1. Arranca desde la memoria USB, como arriba.
+2. En **Bienvenida**, pulsa **Instalar**. Si sale un aviso, léelo primero.
+3. En la página **Particiones**, elige **Reemplazar una partición**.
+4. En la barra **Ahora**, haz clic en el espacio vacío.
+5. Lee el **Resumen**. No debe eliminar ninguna partición.
+6. Al final, reinicia y saca la memoria.
 
-- Puede que el equipo lo oculte con Intel RST, también llamado RAID u Optane. No lo cambies sin más a AHCI: después, Windows muchas veces ya no arranca. Guarda la clave de recuperación y lee antes [lo que dice Ubuntu sobre RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) (en inglés).
-- Si los ajustes del firmware dicen **VMD**, déjalo activado. Vatayana puede usar los discos que hay detrás.
+### Usar los dos
+
+- **En cada arranque,** elige uno en el menú. A los 10 segundos arranca Vatayana.
+- **A Windows:** busca **Reiniciar en Windows** en el menú Inicio.
+- **A Vatayana:** en Windows, simplemente reinicia.
+- **Tus archivos de Windows** están en **Archivos**, en **Dispositivos**. Windows no puede abrir los de Vatayana.
+
+### Si Windows sigue cifrado
+
+**En el instalador, nunca elijas la parte llamada «BitLocker»: eso elimina Windows.**
+
+- Guarda antes la clave de recuperación fuera de este equipo.
+- Haz sitio en Windows, como arriba.
+- Arranca Windows con **Reiniciar en Windows** o desde el menú de arranque del equipo.
+- Desde el menú de Vatayana, Windows puede pedir la clave de recuperación cada vez.
+
+### Si arranca Windows sin preguntar
+
+Puede pasar tras una actualización grande de Windows.
+
+1. Abre el menú de arranque: F12, F9, F8 o Esc.
+2. Elige **ubuntu**: es Vatayana. ¿No está? Elige el nombre del disco.
+3. En Vatayana, abre **Bienvenida** y elige **Aplicaciones**.
+4. Pulsa **Recuperarlo**.
+
+### Si algo va mal
+
+| Problema | Haz esto |
+|---|---|
+| Los archivos de Windows se abren, pero no se pueden cambiar | Desactiva el inicio rápido, como arriba. |
+| Windows pide una clave de recuperación de BitLocker | Escribe la que guardaste. |
+| El reloj va mal en primavera u otoño | Conéctate a internet un minuto. |
+| El reloj va mal y Windows usa la hora universal (UTC) | En Vatayana, abre **Terminal** y ejecuta `sudo timedatectl set-local-rtc 0`. |
+| No aparece **Reiniciar en Windows** | Reinicia y elige Windows en el menú. |
+| **Recuperarlo** no ayuda | Pon **ubuntu** en primer lugar en los ajustes del firmware del equipo. |
+| Un Acer no tiene menú de arranque | Pulsa F2 mientras arranca. En **Main**, activa **F12 Boot Menu**. |
+| Un Acer olvida **ubuntu** | Pulsa F2 y pon una contraseña de supervisor. Luego elige `EFI/ubuntu/shimx64.efi` en **Security → Select an UEFI file as trusted**. |
+| El instalador no muestra el disco | Puede que Intel RST (RAID, Optane) lo oculte. No lo cambies sin más a AHCI: puede que Windows ya no arranque. Guarda la clave de recuperación y lee [lo que dice Ubuntu sobre RST](https://documentation.ubuntu.com/desktop/en/latest/reference/intel-rst-during-ubuntu-installation/) (en inglés). |
+| Los ajustes del firmware dicen **VMD** | Déjalo activado. Vatayana puede usar esos discos. |
 
 ## ¿Dónde está?
 
@@ -273,13 +345,15 @@ Esta versión de Vatayana recibe correcciones de seguridad hasta **abril de 2029
 
 ### Cifrado
 
-Un equipo cifrado pide una **contraseña del disco** cada vez que se enciende. Sin ella, nadie puede leer lo que hay en el disco, ni siquiera en otro equipo. No protege el equipo mientras está encendido.
+Un equipo cifrado pide una **contraseña del disco** en cada arranque. Sin ella, nadie puede leer el disco. No protege el equipo mientras está encendido.
 
-- **Se activa durante la instalación:** marca **Cifrar este equipo**. Vatayana no puede cifrar un equipo que ya se está usando. Para hacerlo más tarde, haz una copia de tus archivos, instala de nuevo con la casilla marcada y recupera tus archivos.
-- **Nadie puede ayudarte si pierdes la contraseña del disco.** Por eso, después de instalar, abre **Cifrado** desde el menú Inicio y crea una **clave de recuperación**: 48 cifras que también abren el disco. Apúntalas, imprímelas o guárdalas en una unidad USB, y no las tengas junto al equipo. Una clave de recuperación nueva sustituye a la anterior.
+- **Para activarlo,** marca **Cifrar este equipo** al instalar.
+- **¿Ya lo instalaste sin cifrar?** Haz una copia de tus archivos, instala de nuevo con la casilla marcada y recupera tus archivos.
+- **Nadie puede ayudarte si pierdes la contraseña del disco.** Por eso, justo después de instalar, abre **Cifrado** y crea una **clave de recuperación**: 48 cifras que también abren el disco.
+- **No guardes la clave de recuperación junto al equipo.** Apúntala, imprímela o guárdala en una unidad USB. Una nueva sustituye a la anterior.
 - **Para cambiar la contraseña del disco,** abre también **Cifrado**. No es la contraseña con la que inicias sesión.
-- En la pregunta del arranque, el teclado tiene la distribución que elegiste al instalar. Usa solo letras sin acentos, cifras y signos.
-- **Si divides el disco a mano,** crea una partición aparte de 4 GB para `/boot`, en ext4 y sin cifrar, y solo después una cifrada para `/`. Las otras formas de instalar lo hacen por sí solas. Los archivos de arranque de `/boot` se pueden leer, pero ahí no hay nada tuyo.
+- **Al arrancar,** el teclado es el que elegiste al instalar. Usa solo letras sin acentos, cifras y signos.
+- **Si divides el disco a mano,** crea primero una partición de 4 GB para `/boot`: ext4, sin cifrar. Luego una cifrada para `/`. Las otras formas lo hacen solas.
 - **Para cifrar solo algunos archivos,** abre **Cifrado** y crea una **carpeta protegida**. Se abre con una contraseña propia.
 
 ## Cuando algo va mal

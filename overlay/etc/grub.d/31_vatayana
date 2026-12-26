@@ -2,6 +2,10 @@
 # The start-up menu stays hidden, but F4, Esc or Shift opens it. Ubuntu waits no time at all for that key,
 # so it's easily missed. This waits one second. After a failed start, or with Windows, the menu shows anyway.
 
+# Vatayana and Windows first, everything technical in one place below. If that can't be done, the menu works as it is.
+order=/usr/libexec/vatayana/start-up-order
+if [ -f /proc/$$/fd/1 ] && [ -x $order ]; then $order /proc/$$/fd/1 || true; fi
+
 # On older computers (BIOS), Ubuntu forgets to show the menu for Windows. The menu made so far is in the file this writes to.
 if [ -f /proc/$$/fd/1 ] && grep -q '^menuentry .*osprober-chain-' /proc/$$/fd/1; then
     cat <<'MENU'
