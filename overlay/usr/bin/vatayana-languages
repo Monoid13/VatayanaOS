@@ -323,7 +323,7 @@ class Languages(QWidget):
     def unknown(self):
         QMessageBox.warning(self, "Vatayana", _("It couldn't be found out what belongs to this language. Try again in a minute."))
 
-    def size(self, facts):
+    def download_size(self, facts):
         if not facts["packages"]:
             return _("size not known yet")
         if not facts["missing"]:
@@ -349,7 +349,7 @@ class Languages(QWidget):
                 continue                            # there's nothing like it for this language
             if part == "fonts" and not facts["missing"]:
                 continue
-            note = _("nothing to download") if letters else self.size(facts)
+            note = _("nothing to download") if letters else self.download_size(facts)
             boxes[part] = Check(f"{_(text)}  ({note})")
             boxes[part].setChecked(part != "fonts")
         desktop = Check(_("Use it for the desktop, from the next time you sign in"))
@@ -365,7 +365,7 @@ class Languages(QWidget):
             def other_way(_index):
                 self.way = way_box.currentData()
                 facts = plan["parts"][self.typing_part(language)]
-                boxes["typing"].setText(f"{_('Typing')}  ({self.size(facts)})")
+                boxes["typing"].setText(f"{_('Typing')}  ({self.download_size(facts)})")
             way_box.currentIndexChanged.connect(other_way)
             boxes["typing"].toggled.connect(way_box.setEnabled)
             way_box.setAccessibleName(_("Way of typing"))
