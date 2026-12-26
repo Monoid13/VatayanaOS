@@ -145,7 +145,13 @@ range of x³ from 0 to 2; Takes the values; 0 ≤ y ≤ 8
 inverse of 2x + 3; Inverse function; f⁻¹(x) = x/2 − 3/2
 inverse of (2x + 1)/(x − 3); Inverse function; f⁻¹(x) = (3x + 1)/(x − 2)
 inverse function of e^x; Inverse function; f⁻¹(x) = ln(x)
-inverse of x²; Inverse function; f⁻¹(x) = −√(x) | f⁻¹(x) = √(x)
+inverse function of x³ + x; Inverse function; f⁻¹(x) = (2√(3)·sinh((asinh((3√(3)·x)/2))/3))/3
+inverse function of √(x − 2) + 1; Has a value for; x ≥ 1
+inverse function of x^5 + x; Inverse function; There is one, but no simple formula for it
+domain of √(sin x); Has a value for; 2π·n ≤ x ≤ 2π·n + π
+domain of ln(cos x); Has a value for; 2π·n − π/2 < x < 2π·n + π/2
+range of √(sin x); Takes the values; 0 ≤ y ≤ 1
+inverse of x²; Inverse function; f⁻¹(x) = √(x) | f⁻¹(x) = −√(x)
 period of tan(3x); Repeats after; π/3
 period of sin(x) + cos(2x); Repeats after; 2π
 period of x²; Repeats after; It never repeats
@@ -228,7 +234,7 @@ class Questions(unittest.TestCase):
 
     def test_what_has_no_answer(self):
         """Better nothing than something wrong."""
-        for text in ("tangent to 1/x at x = 0", "tangent to x² at (1, 2)", "area between x² and x² + 1", "area between x² and 5 and 6", "domain of √(sin(x))", "average value of x²", "arc length of x²", "maximum of x + y subject to x² + y² < 8",
+        for text in ("tangent to 1/x at x = 0", "tangent to x² at (1, 2)", "area between x² and x² + 1", "area between x² and 5 and 6", "domain of √(x sin(x))", "average value of x²", "arc length of x²", "maximum of x + y subject to x² + y² < 8",
                      "intersection of x²", "inverse of |x| + sin(x)", "slope of x²", "plot hello", "domain of x + y", "average value of 1/x from −1 to 1", "average value of 1/x² from −1 to 1", "area under 1/x² from −1 to 1", "area under 1/x from 1 to infinity", "area under tan(x) from 0 to π", "arc length of 1/x from 0 to 1"):
             with self.assertRaises(a.Problem, msg=text):
                 print(text, [card.get("text") for card in answers(text)])

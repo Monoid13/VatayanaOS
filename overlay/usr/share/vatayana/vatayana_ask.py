@@ -387,7 +387,8 @@ class Algebra(QWidget):
             ("O(xⁿ)", "series ", 0, "Taylor series", "series e^x"), ("⟋", "tangent  at x = 1", 9, "Tangent line", "tangent x² at x = 3"), ("∇", "∇ ()", 1, "Gradient", "∇ (x² + y² − 2x)"),
             ("∇·", "∇· [, , ]", 5, "Divergence", "∇· [x²; y z; z]"), ("∇×", "∇× [, , ]", 5, "Curl", "∇× [y; −x; 0]"), ("∇²", "∇² ()", 1, "Laplacian", "∇² (x² y)"),
             ("H", "hessian ", 0, "Hessian matrix", "hessian x³ + y³"), ("J", "jacobian [, ]", 3, "Jacobian matrix", "jacobian [x y; x + y]"), ("ℒ", "ℒ ", 0, "Laplace transform", "ℒ sin(2t)"),
-            ("ℒ⁻¹", "ℒ⁻¹ ", 0, "Inverse Laplace transform", "ℒ⁻¹ 1/(s² + 4)")]),
+            ("ℒ⁻¹", "ℒ⁻¹ ", 0, "Inverse Laplace transform", "ℒ⁻¹ 1/(s² + 4)"),
+            ("aₙ", "a(n) = a(n−1) ; a(0) = 1", 10, "Each from the one before", "a(n) = 2a(n−1) + 1; a(0) = 1"), ("1, 2, …", "sequence ", 0, "How does it go on?", "sequence 2; 6; 18; 54"), ("∑ < ∞", "converges ", 0, "Does it have a sum?", "converges 1/n²")]),
         ("Curves", [
             ("↕", "critical points of ", 0, "Highest and lowest points", "critical points of x³ − 3x"), ("∿", "inflection points of ", 0, "Where it bends the other way", "inflection points of x³ − 3x²"),
             ("∩", "intersection of  and ", 5, "Where two curves meet", "intersection of x² and x + 2"), ("A", "area between  and ", 5, "Area", "area between x² and x + 2"),
@@ -420,7 +421,10 @@ class Algebra(QWidget):
             ("t", "P(X ≤ ); X ~ t(10)", 12, "Student's t distribution: degrees of freedom", "P(X ≤ 2); X ~ t(10)"), ("χ²", "P(X ≥ ); X ~ χ²(1)", 12, "Chi-squared distribution: degrees of freedom", "P(X ≥ 3); X ~ χ²(1)"),
             ("F", "P(X ≥ ); X ~ F(3; 10)", 15, "F distribution: degrees of freedom", "P(X ≥ 3); X ~ F(3; 10)"), ("Exp", "P(X ≤ ); X ~ Exp(1)", 13, "Exponential distribution: how often", "P(X ≤ 2); X ~ Exp(1)"),
             ("P=?", "P(X ≤ a) = 95%; X ~ N(0; 1)", 0, "Which border has this chance?", "P(X ≤ a) = 95%; X ~ N(0; 1)"), ("CI", "confidence []; 95%", 6, "Confidence interval", "confidence [5; 6; 7; 8]; 95%"),
-            ("t-test", "ttest []; []", 5, "Compare two samples (t-test)", "ttest [5; 6; 7; 8]; [7; 8; 9; 11]")]),
+            ("t-test", "ttest []; []", 5, "Compare two samples (t-test)", "ttest [5; 6; 7; 8]; [7; 8; 9; 11]"),
+            ("2×t", "paired t-test []; []", 5, "Compare the same people twice", "paired t-test [5; 6; 7; 9]; [6; 7; 9; 9]"), ("z-test", "z-test mean = ; μ = ; σ = ; n = ", 18, "Compare with a known average (z-test)", "z-test mean = 52; μ = 50; σ = 5; n = 30"),
+            ("F-test", "anova []; []; []", 9, "Compare several groups (ANOVA)", "anova [5; 6; 7]; [6; 7; 9]; [8; 9; 12]"), ("χ²-test", "chi-square test [[; ]; [; ]]", 9, "Do rows and columns depend on each other?", "chi-square test [[10; 20]; [30; 40]]"),
+            ("p̂", "proportion test  of 100; 50%", 12, "Compare a share", "proportion test 55 of 100; 50%")]),
         ("Numbers", [
             ("i", "i", 0, "Imaginary unit", "(1 + 2i)/(3 − i)"), ("Re", "re()", 1, "Real part", "re(3 + 4i)"), ("Im", "im()", 1, "Imaginary part", "im(3 + 4i)"), ("|z|", "||", 1, "Distance from zero", "|3 + 4i|"),
             ("arg", "arg()", 1, "Angle of a complex number", "arg(1 + i)"), ("z̄", "conj()", 1, "Complex conjugate", "conj(3 + 4i)"), ("reⁱᶿ", "polar ", 0, "Polar form", "polar 1 + i"),
@@ -430,12 +434,22 @@ class Algebra(QWidget):
             ("Fₙ", "fib()", 1, "Fibonacci number", "fib(50)"), ("a/b+c/d", "partial fractions ", 0, "Partial fractions", "partial fractions 1/(x² − 1)"), ("(x+a)²+b", "complete the square ()", 1, "Complete the square", "complete the square (x² + 6x + 2)"),
             ("p(x)÷q(x)", "divide  by ", 4, "Long division", "divide x³ − 1 by x − 1"), ("(…)(…)", "factor ()", 1, "Factorise a formula", "factor (x³ − x)"),
             ("a+b+c", "expand ()", 1, "Multiply out", "expand ((x + 1)³)"), ("→ simple", "simplify ()", 1, "Simplify", "simplify (sin(x)² + cos(x)²)")]),
-        ("Sets and logic", [
+        ("Sets", [
             ("{ }", "{}", 1, "Set", "{1; 2; 3} ∪ {3; 4}"), ("∪", " ∪ ", 0, "In one or the other", "{1; 2} ∪ {2; 3}"), ("∩", " ∩ ", 0, "In both", "{1; 2} ∩ {2; 3}"), ("∖", " ∖ ", 0, "In the first only", "{1; 2} ∖ {2; 3}"),
             ("△", " △ ", 0, "In exactly one", "{1; 2} △ {2; 3}"), ("∈", " ∈ ", 0, "Is in", "2 ∈ {1; 2}"), ("∉", " ∉ ", 0, "Isn't in", "3 ∉ {1; 2}"), ("⊆", " ⊆ ", 0, "Is part of", "{1; 2} ⊆ {1; 2; 3}"),
             ("⊂", " ⊂ ", 0, "Is part of, but not all", "{1; 2} ⊂ {1; 2; 3}"), ("∅", "∅", 0, "Empty set", "{1; 2} ∩ ∅"), ("¬", "¬", 0, "Not", "¬(p ∨ q)"), ("∧", " ∧ ", 0, "And", "p ∧ ¬q"), ("∨", " ∨ ", 0, "Or", "p ∨ q"),
             ("⊕", " ⊕ ", 0, "Either, but not both", "(p ⊕ q) ⇔ r"), ("⇒", " ⇒ ", 0, "If … then", "(p ∧ q) ⇒ p"), ("⇔", " ⇔ ", 0, "Exactly when", "(p ⇒ q) ⇔ (¬p ∨ q)")]),
         ("Greek", [(c, c, 0, name, f"{c}² = 4") for c, name in zip("αβγδεηθκλμνξρστφχψω", "alpha beta gamma delta epsilon eta theta kappa lambda mu nu xi rho sigma tau phi chi psi omega".split())]),
+        ("More", [
+            ("km → mi", " in ", 0, "In another unit", "60 km/h in mph"), ("5 N = …", "10 N = m × 2 m/s²", 0, "Equation with units", "10 N = m × 2 m/s²"), ("c", "speed of light", 0, "Speed of light", "speed of light in km/h"), ("h", "planck constant", 0, "Planck constant", "planck constant"),
+            ("G", "gravitational constant", 0, "Gravitational constant", "gravitational constant"), ("g", "standard gravity", 0, "Gravity on Earth", "70 kg × standard gravity"), ("k", "boltzmann constant", 0, "Boltzmann constant", "boltzmann constant × 300 K"),
+            ("R", "gas constant", 0, "Gas constant", "gas constant"), ("Nₐ", "avogadro constant", 0, "Avogadro constant", "avogadro constant"), ("q", "elementary charge", 0, "Elementary charge", "elementary charge"),
+            ("A—B", "distance between (; ) and (; )", 11, "Distance between two points", "distance between (1; 2) and (4; 6)"), ("╱", "line through (; ) and (; )", 11, "Line through two points", "line through (1; 2) and (3; 8)"), ("△", "triangle a = ; b = ; c = ", 12, "Triangle", "triangle a = 5; b = 7; C = 40°"),
+            ("○", "circle r = ", 0, "Circle", "circle r = 5 cm"), ("⬠", "polygon (; ); (; ); (; )", 14, "Area between points", "polygon (0; 0); (4; 0); (4; 3)"), ("πr²h", "cylinder r = ; h = ", 6, "Cylinder", "cylinder r = 2; h = 5"),
+            ("πr²h/3", "cone r = ; h = ", 6, "Cone", "cone r = 3; h = 4"), ("4πr³/3", "sphere r = ", 0, "Sphere", "sphere r = 3"), ("g/mol", "molar mass of ", 0, "Molar mass", "molar mass of H2SO4"), ("A + B → C", " -> ", 0, "Balance a chemical equation", "C3H8 + O2 -> CO2 + H2O"),
+            ("g → mol", " g H2O in mol", 13, "From grams to moles", "18 g H2O in mol"), ("pH", "pH of  mol/L", 6, "pH", "pH of 0.01 mol/L"),
+            ("Loan", "loan  at 5% for 10 years", 20, "Loan", "loan 200000 at 5% for 30 years"), ("Savings", "invest  at 5% for 10 years", 20, "Savings", "invest 1000 at 5% for 10 years"), ("Days", "days between  and today", 10, "Days", "days between 1 March 2024 and 5 May 2025"),
+            ("Which day?", "what day is ", 0, "Which day?", "what day is 4 July 2026")]),
     ]
     LONGEST = 45                # seconds for one question
 
@@ -455,8 +469,12 @@ class Algebra(QWidget):
         top = QHBoxLayout()
         top.addWidget(self.text, 1)
         top.addWidget(self.go)
-        groups = self.tabs = QGridLayout()
+        groups = QVBoxLayout()
         groups.setSpacing(2)
+        self.tabs = [QHBoxLayout() for _row in range(4)]            # only as many rows as they need
+        for row in self.tabs:
+            row.setSpacing(2)
+            groups.addLayout(row)
         self.groups, self.pads, self.sheets = {}, QStackedWidget(), []
         for name, keys in self.GROUPS:
             tab = self.groups[name] = Key(_(name), _(name), "small", 10)
@@ -468,7 +486,7 @@ class Algebra(QWidget):
             grid.setContentsMargins(0, 0, 0, 0)
             grid.setSpacing(2)
             for shown, typed, back, title, example in keys:
-                key = Key(shown, _(title), "number", 11)
+                key = Key(_(title) if shown == title else shown, _(title), "number", 11)
                 key.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
                 key.setToolTip(f"{_(title)}\n{self.local(example)}")
                 key.clicked.connect(lambda _on, typed=typed, back=back: self.put(self.local(typed), back))
@@ -492,7 +510,7 @@ class Algebra(QWidget):
             key.clicked.connect(lambda _on, near=near: self.turn(near))
             line.addWidget(key)
         self.forms.hide()
-        self.across = 0
+        self.across = self.rows = 0
         self.arrange()
         self.choose(chosen("symbols", list(self.groups), "Basics"))
         self.list = QVBoxLayout()
@@ -545,12 +563,21 @@ class Algebra(QWidget):
         self.arrange()
 
     def arrange(self):
-        across = max(5, min(ACROSS, (self.width() - 20) // 70))
+        room = self.width() - 20
+        tabs = list(self.groups.values())
+        wides = [tab.sizeHint().width() + 2 for tab in tabs]
+        rows = min(len(self.tabs), -(-sum(wides) // max(1, room)))
+        if rows != self.rows:
+            self.rows, at, used = rows, 0, 0
+            for tab, wide in zip(tabs, wides):
+                if used + wide / 2 > sum(wides) / rows and at < rows - 1:
+                    at, used = at + 1, 0
+                used += wide
+                self.tabs[at].addWidget(tab, wide)
+        across = max(5, min(ACROSS, room // 70))
         if across == self.across:
             return
         self.across = across
-        for at, tab in enumerate(self.groups.values()):
-            self.tabs.addWidget(tab, at // (8 if across > 9 else 4), at % (8 if across > 9 else 4))
         for grid, sheet in self.sheets:
             for at, key in enumerate(sheet):
                 grid.addWidget(key, at // across, at % across)
