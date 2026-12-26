@@ -1,6 +1,6 @@
 #!/bin/sh
-# Ordinary fixes for the system don't install by themselves. Once a week, this says that some are waiting, and opens Updates. It runs
-# for whoever is signed in, from vatayana-tell-updates.timer. KDE's own message steps aside (see
+# Ordinary fixes for the system don't install by themselves. Once a week, this says that some are waiting, and opens Updates.
+# It runs for whoever is signed in, from vatayana-tell-updates.timer. KDE's own message steps aside (see
 # app-org.kde.discover.notifier@autostart.service.d): it leads to the App Store.
 set -u
 # English first means English, although there's no file for it.
@@ -26,7 +26,7 @@ if [ -e /run/reboot-required ]; then
     title=$(t "Restart to finish updating") about=$(t "Save your work first.")
 elif all=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade 2>/dev/null); then
     # Those with a security fix in them install by themselves within a day, and so do Vatayana's own apps (update-own-apps).
-    own=$(sed -n 's/\*/[^ ]*/; s/^[a-z0-9][^ ]*.*$/&/p' /usr/share/vatayana/own-apps 2>/dev/null | paste -sd '|')
+    own=$(grep -xE '[a-z0-9][a-z0-9+.-]*\*?' /usr/share/vatayana/own-apps 2>/dev/null | sed 's/[+.]/[&]/g; s/\*/[^ ]*/' | paste -sd '|')
     echo "$all" | grep '^Inst ' | grep -vE -- "^Inst (${own:-none}) " | grep -qvE -- '-security|edge stable' || exit 0
 fi      # If apt can't even look, an update was cut off. Update now puts that right too.
 

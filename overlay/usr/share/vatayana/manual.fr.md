@@ -324,7 +324,7 @@ Votre téléphone et cet ordinateur peuvent travailler ensemble avec **KDE Conne
 Vatayana se met à jour tout seul :
 
 - **Les correctifs de sécurité** s'installent chaque jour.
-- **Les applis** de la boutique sont mises à jour chaque jour.
+- **Les applis** sont mises à jour chaque jour : celles fournies, comme Musique et Vidéos, et celles de la boutique.
 - **Les parties propres à Vatayana** (le menu Démarrer, les apparences et les applis comme celle-ci) sont vérifiées chaque jour.
 
 Elles attendent tant qu'un portable est sur batterie, ou que la connexion a un forfait limité, comme celle d'un téléphone. **Mises à jour** le dit alors. Au bout d'une semaine, elles s'installent aussi sur batterie, s'il reste au moins 40 %. Avec un forfait limité, elles attendent un mois au plus.

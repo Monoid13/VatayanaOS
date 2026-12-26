@@ -324,7 +324,7 @@ Ihr Handy und dieser Computer können über **KDE Connect** zusammenarbeiten, ei
 Vatayana aktualisiert sich selbst:
 
 - **Sicherheitskorrekturen** werden jeden Tag installiert.
-- **Apps** aus dem App Store werden jeden Tag aktualisiert.
+- **Apps** werden jeden Tag aktualisiert: die mitgelieferten, etwa Musik und Videos, und die aus dem App Store.
 - **Vatayanas eigene Teile** (Startmenü, Aussehen und Apps wie diese) werden jeden Tag geprüft.
 
 Sie warten, solange ein Laptop im Akkubetrieb läuft oder das Datenvolumen der Verbindung begrenzt ist, etwa bei einem Handy. **Updates** sagt das dann. Nach einer Woche werden sie auch im Akkubetrieb installiert, wenn der Akku mindestens 40 % hat. Bei begrenztem Datenvolumen warten sie höchstens einen Monat.

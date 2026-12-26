@@ -324,7 +324,7 @@ Your phone and this computer can work together through **KDE Connect**, a free a
 Vatayana updates itself:
 
 - **Security fixes** install every day.
-- **Apps** from the App Store update every day.
+- **Apps** update every day: the built-in ones, such as Music and Videos, and those from the App Store.
 - **Vatayana's own parts** (the Start menu, looks and apps like this one) are checked every day.
 
 They wait while a laptop runs on its battery, or while the connection has a data limit, such as a phone's. **Updates** then says so. After a week they install on the battery too, if it's at least 40% full. With a data limit, they wait for a month at most.

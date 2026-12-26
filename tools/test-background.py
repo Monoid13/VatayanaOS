@@ -127,6 +127,62 @@ class ReadyRules(Folder):
         self.assertIn("another kernel", check())
 
 
+class OwnApps(Folder):
+    """update-own-apps, with stand-ins for apt and Ubuntu's updater. These are all the packages there are:"""
+    HERE = ["elisa", "haruna", "libreoffice-writer", "libreoffice-core", "nano", "linux-generic"]
+
+    def update(self, names="# apps\n\nelisa\nharuna\nkwrite\nlibreoffice*\nbad name; x\n", waiting=None, look=0):
+        """`waiting`: {app: what its update would do, as apt says it}"""
+        self.program("dpkg-query", f"""for x in {" ".join(self.HERE)}; do case "$x" in $4) echo "ii  $x";; esac; done
+                                       case kwrite in $4) echo "rc  kwrite";; esac\n""")
+        lines = "".join(f"case \" $* \" in *' {app} '*) printf '%s\\n' '{does}';; esac\n" for app, does in (waiting or {}).items())
+        self.program("apt-get", f"""case "$*" in "-s --only-upgrade --no-install-recommends install "*) ;; *) exit 9;; esac
+                                    echo "$*" >> {self.top}/asked\n{lines}exit {look}\n""")
+        self.program("unattended-upgrade", f"cat \"$APT_CONFIG\" > {self.top}/rules\n")
+        for name in ("rules", "asked", "made"):
+            (self.top / name).unlink(missing_ok=True)
+        (self.top / "list").write_text(names) if names is not None else (self.top / "list").unlink(missing_ok=True)
+        (self.top / "times").write_text('Unattended-Upgrade::OnlyOnACPower "false";\n')
+        text = (OVERLAY / "usr/libexec/vatayana/update-own-apps").read_text()
+        for old, new in (("list=/usr/share/vatayana/own-apps", f"list={self.top}/list"), ("/run/vatayana-own-apps.conf", f"{self.top}/made"),
+                         ("cat /run/vatayana-apt.conf", f"cat {self.top}/times")):
+            self.assertEqual(text.count(old), 1, old)
+            text = text.replace(old, new)
+        subprocess.run(["sh", "-c", text], capture_output=True, timeout=20, env={"PATH": f"{self.top}/bin:{os.environ['PATH']}"})
+        rules = self.top / "rules"
+        return rules.read_text() if rules.exists() else None
+
+    def allowed(self, **how):
+        rules = self.update(**how)
+        return rules and re.findall(r'^    "(.*)";$', rules, re.M)
+
+    def test_only_these_and_what_they_need(self):
+        waiting = {"elisa": "Inst elisa [1] (2 Ubuntu)\nInst libnew++1.0 (1 Ubuntu)\nConf elisa (2)", "libreoffice-core": "Inst libreoffice-core:amd64 [1] (2)"}
+        rules = self.update(waiting=waiting)
+        self.assertEqual(re.findall(r'^    "(.*)";$', rules, re.M), ["elisa$", "libnew[+][+]1[.]0$", "libreoffice-core$"])
+        # Without "strict", Ubuntu's updater lets everything through.
+        self.assertIn('Unattended-Upgrade::Package-Whitelist-Strict "true";', rules)
+        self.assertIn('{ "${distro_id}:${distro_codename}-updates"; }', rules)
+        self.assertIn('OnlyOnACPower "false"', rules)
+        self.assertEqual((self.top / "asked").read_text().split("install ")[1].split(), ["elisa", "haruna", "libreoffice-writer", "libreoffice-core"])       # and not kwrite
+
+    def test_the_system_is_left_alone(self):
+        """One that would change it waits for Update now. The others go on."""
+        for bad in ("Inst linux-generic [1] (2)", "Remv nano [1]", "Inst plasma-workspace [1] (2)", "Inst kwin-wayland [1] (2)", "Inst systemd [1] (2)"):
+            self.assertEqual(self.allowed(waiting={"elisa": f"Inst elisa [1] (2)\n{bad}", "haruna": "Inst haruna [1] (2)"}), ["haruna$"], bad)
+
+    def test_nothing_to_do(self):
+        for how in ({}, {"names": None}, {"names": ""}, {"names": "# nothing\n"}, {"names": "*\n"}, {"names": "kwrite\n"}):
+            self.assertIsNone(self.update(**how), how)
+        self.assertIsNone(self.update(waiting={"elisa": "Inst elisa [1] (2)"}, look=100))       # an update was cut off
+
+    def test_the_list(self):
+        names = [x for x in (OVERLAY / "usr/share/vatayana/own-apps").read_text().splitlines() if x and not x.startswith("#")]
+        self.assertIn("elisa", names)
+        for name in names:
+            self.assertRegex(name, r"^[a-z0-9][a-z0-9+.-]+\*?$")
+
+
 class WeeklyMessage(Folder):
     SECURITY = "Inst a [1] (2 Ubuntu:26.04/resolute-updates, Ubuntu:26.04/resolute-security [amd64])\n"
     ORDINARY = "Inst b [1] (2 Ubuntu:26.04/resolute-updates [amd64])\n"
@@ -148,6 +204,7 @@ class WeeklyMessage(Folder):
             (self.top / "restart").touch()
         text = (OVERLAY / "usr/libexec/vatayana/tell-updates").read_text()
         for old, new in (("/usr/libexec/vatayana/good-time", "good-time"), ("/run/reboot-required", f"{self.top}/restart"),
+                         ("/usr/share/vatayana/own-apps", str(OVERLAY / "usr/share/vatayana/own-apps")),
                          ("/var/lib/vatayana/updated", f"{self.top}/updated")):
             self.assertEqual(text.count(old), 1, old)
             text = text.replace(old, new)
@@ -172,6 +229,14 @@ class WeeklyMessage(Folder):
         self.assertIn("ready", self.tell(waiting=self.SECURITY + self.ORDINARY)[0])
         self.assertIn("ready", self.tell(waiting="", look=100)[0])          # cut off: Update now puts it right
         self.assertIn("Restart to finish", self.tell(waiting="", restart=True)[0])
+
+    def test_apps_that_update_themselves(self):
+        """update-own-apps has them within a day."""
+        own = "".join(self.ORDINARY.replace(" b ", f" {name} ") for name in ("elisa", "libreoffice-writer", "libreoffice"))
+        self.assertEqual(self.tell(waiting=own + self.SECURITY)[0], "")
+        self.assertIn("ready", self.tell(waiting=own + self.ORDINARY)[0])
+        for name in ("elisa-data", "xelisa", "libreoffic", "plasma-discover"):
+            self.assertIn("ready", self.tell(waiting=self.ORDINARY.replace(" b ", f" {name} "))[0], name)
 
     def test_once_a_week(self):
         self.assertEqual(self.tell(told=6.9)[0], "")

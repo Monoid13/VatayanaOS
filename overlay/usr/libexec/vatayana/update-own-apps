@@ -2,15 +2,33 @@
 # Updates the apps in /usr/share/vatayana/own-apps, such as Music and Videos, and what they need. Ubuntu's updater only installs
 # security fixes by itself. So this runs it a second time, right after that, for these apps alone: it knows how to stop safely
 # when the computer is switched off. Started by apt-daily-upgrade.service, when good-time has said yes.
+#
+# Its list must be strict. The other kind lets everything through, the kernel too (unattended-upgrades 2.12). A strict one needs
+# the names of all that comes along, so apt says first what that would be.
 set -eu
-rules=/run/vatayana-own-apps.conf
+export LC_ALL=C.UTF-8
+list=/usr/share/vatayana/own-apps rules=/run/vatayana-own-apps.conf
+
+# What an update of these would install. No, if it removes anything or changes the system itself: that's for Update now.
+needs() {
+    plan=$(apt-get -s --only-upgrade --no-install-recommends install "$@" 2>/dev/null) || return 1
+    ! printf '%s\n' "$plan" | grep -qE '^Remv |^Inst (linux-|grub|shim|systemd|initramfs|dracut|sddm|kwin|libkwin|plasma-(workspace|desktop|discover)|fwupd)' || return 1
+    printf '%s\n' "$plan" | sed -n 's/^Inst \([^ :]*\).*/\1/p'
+}
+here() { dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' "$1" 2>/dev/null | sed -n 's/^ii  *//p'; }
+
+lines=$(grep -xE '[a-z0-9][a-z0-9+.-]*\*?' $list)        # without a list, there's nothing to do
+apps=$(for line in $lines; do here "$line"; done)
+[ -n "$apps" ] || exit 0
+# shellcheck disable=SC2086
+names=$(needs $apps) || names=$(for line in $lines; do apps=$(here "$line"); [ -z "$apps" ] || needs $apps || true; done | sort -u)
+[ -n "$names" ] || exit 0
 {
     cat /run/vatayana-apt.conf 2>/dev/null || true          # good-time's word about batteries and data limits
     echo 'Unattended-Upgrade::Allowed-Origins { "${distro_id}:${distro_codename}-updates"; };'
+    echo 'Unattended-Upgrade::Package-Whitelist-Strict "true";'
     echo 'Unattended-Upgrade::Package-Whitelist {'
-    sed -n 's/\*/.*/; s/^[a-z0-9][a-z0-9+.*-]*$/    "&$";/p' /usr/share/vatayana/own-apps
+    printf '%s\n' "$names" | sed 's/[+.]/[&]/g; s/.*/    "&$";/'
     echo '};'
 } > $rules
-# Without a list, it would update everything.
-grep -q '^    "' $rules || { echo "There's no list of apps." >&2; exit 1; }
 APT_CONFIG=$rules exec unattended-upgrade

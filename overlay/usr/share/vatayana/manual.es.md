@@ -324,7 +324,7 @@ Tu teléfono y este equipo pueden trabajar juntos con **KDE Connect**, una aplic
 Vatayana se actualiza solo:
 
 - **Las correcciones de seguridad** se instalan cada día.
-- **Las aplicaciones** de la tienda se actualizan cada día.
+- **Las aplicaciones** se actualizan cada día: las incluidas, como Música y Vídeos, y las de la tienda.
 - **Las partes propias de Vatayana** (el menú Inicio, los aspectos y aplicaciones como esta) se comprueban cada día.
 
 Esperan mientras un portátil funciona con la batería, o mientras la conexión tiene un límite de datos, como la de un móvil. **Actualizaciones** lo dice entonces. Al cabo de una semana se instalan también con la batería, si le queda al menos un 40 %. Con un límite de datos, esperan un mes como máximo.

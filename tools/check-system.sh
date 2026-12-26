@@ -94,6 +94,11 @@ none "what installs things gets time to finish when switching off" "$(cd "$ROOT/
         ./apt-daily-upgrade.service ./unattended-upgrades.service ./vatayana-update.service ./vatayana-update-everything.service ./vatayana-app-updates.service ./vatayana-restore-point.service; } 2>&1 | sort -u); do
     stops "$ROOT/usr/lib/systemd/system/${u#./}" | grep -qxE '0|infinity|9[0-9]s?|[0-9]{3,}s?|[0-9]+min' || echo "${u#./}"; done)"
 none "the first start needn't work out the rules that keep apps apart" "$(python3 -I "$(dirname "$0")/ready-rules.py" check "$ROOT" 2>&1)"
+none "the apps that come with Vatayana update themselves" "$(grep -q '^ExecStartPost=-/usr/libexec/vatayana/update-own-apps$' "$ROOT/usr/lib/systemd/system/apt-daily-upgrade.service.d/50-vatayana.conf" || echo "nothing starts update-own-apps"
+    every=$(sed -n 's/^Package: //p' "$ROOT/var/lib/dpkg/status")
+    grep -xE '[a-z0-9][a-z0-9+.-]*\*?' "$ROOT/usr/share/vatayana/own-apps" | while read -r app; do
+        # shellcheck disable=SC2046
+        [ -n "$(installed $(printf '%s\n' "$every" | grep -xE "$(printf '%s' "$app" | sed 's/[+.]/[&]/g; s/\*/.*/')"))" ] || echo "$app isn't installed"; done)"
 has "apps from Flathub update themselves" etc/systemd/system/timers.target.wants/vatayana-app-updates.timer
 store=$ROOT/usr/local/share/applications/org.kde.discover.desktop
 [ "$(grep -cE '^(Actions=Flathub;Snap;.*|Exec=/usr/libexec/vatayana/app-store (%F|flathub|snap))$' "$store")" = 4 ] &&
@@ -162,7 +167,7 @@ grep -q '<message xml:lang="de">' "$ROOT/usr/share/polkit-1/actions/org.vatayana
 grep -q '^@include vatayana-sign-in' "$ROOT/etc/pam.d/sddm" && [ -e "$ROOT/etc/pam.d/vatayana-sign-in" ]; check "the sign-in screen takes a PIN, a finger or a password" $?
 grep -q '^@include common-auth' "$ROOT/etc/pam.d/vatayana-sign-in"; check "the password always works" $?
 ! grep -q pam_fprintd "$ROOT/etc/pam.d/common-auth"; check "other password boxes don't wait for a finger" $?
-none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language firewall disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full start-up-menu/linux-boot-prober start-up-order start-up-theme; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
+none "only the administrator can change what runs as the administrator" "$(for f in pin-service set-pin check-pin after-update switch-on link-icons update-everything update-apps good-time windows-beside windows-drive ntfsresize start-up-files before-install install-language firewall disk-password trim-encrypted teach-key phone-icon start-phone-helper memory-full start-up-menu/linux-boot-prober start-up-order start-up-theme update-own-apps; do [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/$f")" = "755 0" ] || echo "$f"; done)"
 [ -x "$ROOT/etc/shadow-maint/userdel-post.d/vatayana-pin" ] && grep -qa '/etc/shadow-maint/userdel-post.d' "$ROOT/usr/sbin/userdel"; check "a deleted account's PIN goes too" $?
 [ -e "$ROOT/usr/share/mime/application/onenote.xml" ] && [ -e "$ROOT/usr/share/applications/vatayana-only-windows.desktop" ]; check "files for Windows apps are explained" $?
 has "PINs are checked" etc/systemd/system/sockets.target.wants/vatayana-pin.socket
