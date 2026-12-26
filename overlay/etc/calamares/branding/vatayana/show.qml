@@ -1,4 +1,4 @@
-/* What the installer shows while it copies files: a few tips over the golden sea. */
+/* What the installer shows while it copies files: a few tips over the sea. */
 import QtQuick
 import "Words.js" as Words      // made by tools/translate.py
 
