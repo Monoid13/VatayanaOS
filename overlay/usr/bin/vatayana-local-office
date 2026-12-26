@@ -461,7 +461,7 @@ class Setup(QThread):
         must("finish")
         MENU.mkdir(parents=True, exist_ok=True)
         for app, name in APPS.items():
-            entry = Path(f"/usr/share/applications/vatayana-{app}.desktop").read_text()
+            entry = Path(f"/usr/share/vatayana/office/vatayana-{app}.desktop").read_text()
             lines = [x for x in entry.splitlines() if not x.startswith(("Exec=", "Comment=", "Comment[", "StartupWMClass=", "MimeType="))]
             lines += [f"Exec=vatayana-office {app} %f", "Comment=" + _("{app}, on this computer").format(app=name), f"StartupWMClass={name}"]
             if TYPES[app]:

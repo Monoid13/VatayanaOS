@@ -127,6 +127,9 @@ grep -aq 'Windows and Office' "$ROOT/usr/lib/x86_64-linux-gnu/calamares/modules/
     grep -q 'office-apps not-ticked' "$ROOT/etc/calamares/modules/shellprocess_add386arch.conf" &&
     sed -n '/shellprocess@add386arch/,/contextualprocess@pkgselect_action/p' "$ROOT/etc/calamares/settings.conf" | grep -q pkgselect_action &&
     [ -x "$ROOT/usr/libexec/vatayana/office-apps" ]; check "the installer asks about Windows and Office" $?
+none "Word and the others show, and only through their links" "$(for app in word excel powerpoint outlook onedrive teams; do
+    [ ! -e "$ROOT/usr/share/applications/vatayana-$app.desktop" ] || echo "$app is in /usr/share/applications"
+    [ -L "$ROOT/usr/local/share/applications/vatayana-$app.desktop" ] && [ -e "$ROOT/usr/local/share/applications/vatayana-$app.desktop" ] || echo "$app has no link"; done)"
 has "the Welcome app is there" usr/bin/vatayana-welcome
 [ -x "$ROOT/usr/bin/vatayana-calculator" ] && [ -e "$ROOT/usr/share/vatayana/vatayana_calculator.py" ] && grep -q '^X-KDE-Shortcuts=Calculator$' "$ROOT/usr/share/applications/vatayana-calculator.desktop"; check "the calculator is there, also for the calculator key" $?
 [ "$(chroot "$ROOT" sh -c 'echo "{\"text\": \"x² = 9\", \"style\": [\".\", \",\", 4]}" | setpriv --reuid=65534 --regid=65534 --clear-groups /usr/libexec/vatayana/algebra' 2> /dev/null | grep -c '"text": "x = \(3\|\\u22123\)"')" = 2 ]; check "the calculator can solve an equation" $?
@@ -211,7 +214,7 @@ none "Vatayana's own pages are in Settings" "$(for f in "$(dirname "$0")"/settin
     LC_ALL=C grep -qaF "$(sed -n 's/^Name=//p' "$f")" "$so" || echo "$app: make.py wasn't run again"; done)"
 [ -e "$ROOT/usr/share/language-selector/data/pkg_depends" ] && [ -e "$ROOT/usr/lib/python3/dist-packages/language_support_pkgs.py" ] && [ -e "$ROOT/usr/share/iso-codes/json/iso_639-3.json" ]; check "it's known which packages belong to a language" $?
 has "OneDrive can appear in Files" usr/bin/rclone
-none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"
+none "every desktop entry's program exists" "$(for f in "$ROOT"/usr/share/applications/vatayana-*.desktop "$ROOT"/usr/share/vatayana/office/*.desktop; do p=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f"); case $p in /*) ;; *) p=/usr/bin/$p ;; esac; [ -x "$ROOT$p" ] || echo "$f"; done)"
 # The last file by name wins, wherever it is.
 userns=$(for f in "$ROOT"/etc/sysctl.d/*.conf "$ROOT"/usr/lib/sysctl.d/*.conf; do echo "${f##*/} $f"; done | LC_ALL=C sort | while read -r _ f; do
     sed -n 's/^kernel\.apparmor_restrict_unprivileged_userns *= *//p' "$f"; done | tail -n 1)
