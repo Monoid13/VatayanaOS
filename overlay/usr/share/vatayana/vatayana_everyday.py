@@ -157,9 +157,11 @@ class Everyday:
         if value.bit_length() > 256:
             raise Problem("This is too long")
         wish = SYSTEMS[found["two"].lower()] if found["two"] else None
-        for title, other in sorted((("Decimal number", 10), ("Binary number", 2), ("Hexadecimal number", 16), ("Octal number", 8)), key=lambda pair: pair[1] != wish):
+        found = []
+        for title, other in (("Decimal number", 10), ("Binary number", 2), ("Hexadecimal number", 16), ("Octal number", 8)):
             if other != base:
-                yield self.card(title, in_base(value, other))
+                found.insert(0 if other == wish else len(found), self.card(title, in_base(value, other)))
+        yield from found
 
     # Dates
 

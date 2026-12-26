@@ -126,8 +126,9 @@ class Change:
         found = [one for one in (self.fitted(one, starts, functions, t) for one in found) if one and self.fulfils(one, rules, t)]
         for one in found[:4]:
             free = sorted({symbol.name for value in one.values() for symbol in value.free_symbols if re.fullmatch(r"C\d", symbol.name)})
+            note = None if not free else "C₁ can be any number" if len(free) == 1 else "C₁ and C₂ can be any number" if len(free) == 2 else "C₁, C₂ and so on can be any number"
             for function, value in one.items():
-                yield self.card("Solution", s.Eq(function, value, evaluate=False), note=(None, "C₁ can be any number", "C₁ and C₂ can be any number", "C₁, C₂ and so on can be any number")[min(3, len(free))])
+                yield self.card("Solution", s.Eq(function, value, evaluate=False), note=note)
             if len(one) == 1 and not (value.free_symbols - {t}):
                 self.graph = value.subs(t, s.Symbol(t.name))
                 self.view = self.view_from(starts)

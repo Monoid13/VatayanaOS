@@ -142,7 +142,7 @@ class Tests:
 
     def shares(self, text):
         """55 of 100 and 45 of 100"""
-        return [(self.q.read(part[1]), self.q.read(part[2])) for part in re.finditer(r"(\d+)\s*(?:of|out of|/)\s*(\d+)", text)]
+        return [(self.q.read(part[1]), self.q.read(part[2])) for part in re.finditer(r"(\d+)\s*(?:of|out of|von|de|sur|/)\s*(\d+)", text)]
 
     def do_proptest(self):
         """55 of 100, 50% or 55 of 100 and 45 of 100"""
@@ -154,7 +154,7 @@ class Tests:
             both = (a + b) / (m + k)
             gap, part = a / m - b / k, both * (1 - both) * (1 / m + 1 / k)
         else:
-            rest = [part for part in self.q.cut(re.sub(r"\d+\s*(?:of|out of|/)\s*\d+|p\s*=", "", self.q.text).strip(" ,;")) if part]
+            rest = [part for part in self.q.cut(re.sub(r"\d+\s*(?:of|out of|von|de|sur|/)\s*\d+|p\s*=", "", self.q.text).strip(" ,;")) if part]
             wanted = self.q.read(rest[0]) if rest else s.Rational(1, 2)
             if not 0 < wanted < 1:
                 raise no_answer()
@@ -186,7 +186,7 @@ class Tests:
         """confidence [5, 6, 7], 95% or confidence 55 of 100, 95%"""
         there = self.shares(self.q.text) if "[" not in self.q.text else []
         if there:
-            rest = re.sub(r"\d+\s*(?:of|out of|/)\s*\d+", "", self.q.text, count=1).strip(" ,;")
+            rest = re.sub(r"\d+\s*(?:of|out of|von|de|sur|/)\s*\d+", "", self.q.text, count=1).strip(" ,;")
             a, rest = None, [self.q.read(rest)] if rest else []
         else:
             (a, *_), rest = self.lists(1)

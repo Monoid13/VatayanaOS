@@ -324,16 +324,15 @@ class Shapes:
         values = self.sizes_of(text, needs.split())
         letters = {letter: s.Symbol(letter, positive=True) for letter in "rhabcn"}
         if corners:
-            formulas = [("Area", corners * a ** 2 / (4 * s.tan(PI / corners))), ("Way around", corners * a), ("Angle at each corner", s.Integer(180 * (corners - 2)) / corners)]
+            formulas = [("Area", corners * a ** 2 / (4 * s.tan(PI / corners))), ("Way around", corners * a)]
         else:
             formulas = SHAPES[name][1]
         first = WANTED.get(re.sub(r"\s+", " ", (wish or "").lower()))
         for title, formula in sorted(formulas, key=lambda pair: pair[0] != first):
             value = algebra.simple(formula.subs({letters[key]: value for key, value in values.items()}, simultaneous=True))
-            if title == "Angle at each corner":
-                yield self.card(title, ["row", self.shape(value), "°"])
-                continue
             yield from self.exactly(title, value)
+        if corners:
+            yield self.card("Angle at each corner", ["row", self.shape(s.Integer(180 * (corners - 2)) / corners), "°"])
 
     def sizes_of(self, text, needs, count=None):
         """radius 5 and height 3, r = 5, 3 by 4 by 5, or only 5"""

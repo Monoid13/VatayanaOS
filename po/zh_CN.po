@@ -4117,9 +4117,6 @@ msgstr "展开公式"
 msgid "Simplify"
 msgstr "化简公式"
 
-msgid "Sets and logic"
-msgstr "集合与逻辑"
-
 msgid "Set"
 msgstr "集合"
 
@@ -6042,3 +6039,516 @@ msgstr "绕轴旋转所得的体积"
 
 msgid "Draw it"
 msgstr "画出来"
+
+msgid "Write both ends, for example: 0 ≤ x ≤ 2π"
+msgstr "请写出两端，例如：0 ≤ x ≤ 2π"
+
+msgid "There are too many"
+msgstr "太多了"
+
+msgid "There is one, but no simple formula for it"
+msgstr "存在，但没有简单的公式"
+
+msgid "Speed of light"
+msgstr "光速"
+
+msgid "Planck constant"
+msgstr "普朗克常数"
+
+msgid "Reduced Planck constant"
+msgstr "约化普朗克常数"
+
+msgid "Gravitational constant"
+msgstr "引力常数"
+
+msgid "Gravity on Earth"
+msgstr "重力加速度"
+
+msgid "Elementary charge"
+msgstr "元电荷"
+
+msgid "Boltzmann constant"
+msgstr "玻尔兹曼常数"
+
+msgid "Avogadro constant"
+msgstr "阿伏伽德罗常数"
+
+msgid "Gas constant"
+msgstr "气体常数"
+
+msgid "Faraday constant"
+msgstr "法拉第常数"
+
+msgid "Electric constant"
+msgstr "真空电容率"
+
+msgid "Magnetic constant"
+msgstr "真空磁导率"
+
+msgid "Coulomb constant"
+msgstr "库仑常数"
+
+msgid "Stefan-Boltzmann constant"
+msgstr "斯特藩-玻尔兹曼常数"
+
+msgid "Wien constant"
+msgstr "维恩常数"
+
+msgid "Rydberg constant"
+msgstr "里德伯常数"
+
+msgid "Fine-structure constant"
+msgstr "精细结构常数"
+
+msgid "Bohr radius"
+msgstr "玻尔半径"
+
+msgid "Bohr magneton"
+msgstr "玻尔磁子"
+
+msgid "Mass of an electron"
+msgstr "电子质量"
+
+msgid "Mass of a proton"
+msgstr "质子质量"
+
+msgid "Mass of a neutron"
+msgstr "中子质量"
+
+msgid "Atomic mass constant"
+msgstr "原子质量常数"
+
+msgid "Standard atmosphere"
+msgstr "标准大气压"
+
+msgid "Molar volume of a gas"
+msgstr "气体摩尔体积"
+
+msgid "Mass of the Earth"
+msgstr "地球质量"
+
+msgid "Radius of the Earth"
+msgstr "地球半径"
+
+msgid "Mass of the Sun"
+msgstr "太阳质量"
+
+msgid "Radius of the Sun"
+msgstr "太阳半径"
+
+msgid "Mass of the Moon"
+msgstr "月球质量"
+
+msgid "Radius of the Moon"
+msgstr "月球半径"
+
+msgid "Distance to the Sun"
+msgstr "到太阳的距离"
+
+msgid "Distance to the Moon"
+msgstr "到月球的距离"
+
+msgid "Light output of the Sun"
+msgstr "太阳光度"
+
+msgid "These units don't fit together"
+msgstr "这些单位不相配"
+
+msgid "In other units"
+msgstr "换成其他单位"
+
+msgid "Always the same added"
+msgstr "每次加上相同的数"
+
+msgid "Always multiplied by the same"
+msgstr "每次乘以相同的数"
+
+msgid "Prime numbers"
+msgstr "质数"
+
+msgid "Factorials"
+msgstr "阶乘"
+
+msgid "Powers of n"
+msgstr "n 的幂"
+
+msgid "Each from the ones before it"
+msgstr "每一项由前面的项得出"
+
+msgid "Write one equation for each letter with a ′"
+msgstr "请为每个带 ′ 的字母写一个方程"
+
+msgid "Up to the fourth derivative"
+msgstr "最多到四阶导数"
+
+msgid "No formula was found. Say where it starts, for example: y(0) = 1"
+msgstr "没有找到公式。请说明起点，例如：y(0) = 1"
+
+msgid "Followed step by step"
+msgstr "逐步计算"
+
+msgid "There's no formula for it, or none was found"
+msgstr "没有公式，或没有找到"
+
+msgid "Say where it starts, for example: a(0) = 1"
+msgstr "请说明起点，例如：a(0) = 1"
+
+msgid "First terms"
+msgstr "前几项"
+
+msgid "Without the ones before"
+msgstr "通项"
+
+msgid "Write three or more numbers with commas between them"
+msgstr "请写出三个或更多数字，用逗号隔开"
+
+msgid "No rule was found that fits all of them"
+msgstr "没有找到适合所有数字的规律"
+
+msgid "Next ones"
+msgstr "接下来的"
+
+msgid "The simplest rule that fits. Others are possible."
+msgstr "最简单的规律。也可能有其他规律。"
+
+msgid "Kind"
+msgstr "类型"
+
+msgid "Write it with n, for example: 1/n²"
+msgstr "请用 n 来写，例如：1/n²"
+
+msgid "Does it have a sum?"
+msgstr "和是否存在？"
+
+msgid "Its terms don't come closer and closer to zero"
+msgstr "各项不趋近于零"
+
+msgid "Rule"
+msgstr "规律"
+
+msgid "The first one is n = 1"
+msgstr "第一项为 n = 1"
+
+msgid "The one you asked for"
+msgstr "所求的项"
+
+msgid "Radius of convergence"
+msgstr "收敛半径"
+
+msgid "Letters without a value stand for positive numbers"
+msgstr "没有值的字母代表正数"
+
+msgid "It grows without end near"
+msgstr "在此附近无限增大："
+
+msgid "It can't be followed further than"
+msgstr "无法继续计算到此之后："
+
+msgid "Sum of the first n"
+msgstr "前 n 项的和"
+
+msgid "Sum of all of them"
+msgstr "所有项的和"
+
+msgid "With 95% certainty"
+msgstr "有 95% 的把握"
+
+msgid "Significant at 5%?"
+msgstr "在 5% 水平上显著吗？"
+
+msgid "This doesn't prove that there's no difference"
+msgstr "这并不能证明没有差别"
+
+msgid "Write it like this: mean = 52, μ = 50, σ = 5, n = 30"
+msgstr "请这样写：mean = 52, μ = 50, σ = 5, n = 30"
+
+msgid "z value"
+msgstr "z 值"
+
+msgid "Write it like this: mean = 52, μ = 50, s = 5, n = 30"
+msgstr "请这样写：mean = 52, μ = 50, s = 5, n = 30"
+
+msgid "Both lists need the same number of values"
+msgstr "两个列表的数值个数必须相同"
+
+msgid "Average difference"
+msgstr "平均差"
+
+msgid "F value"
+msgstr "F 值"
+
+msgid "How much the groups explain"
+msgstr "各组能解释多少"
+
+msgid "χ² value"
+msgstr "χ² 值"
+
+msgid "Expected"
+msgstr "期望值"
+
+msgid "Write it like this: 55 of 100, 50%"
+msgstr "请这样写：55 of 100, 50%"
+
+msgid "Share"
+msgstr "比例"
+
+msgid "The true share is between"
+msgstr "真实比例介于"
+
+msgid "Some expected numbers are below 5, so this is only a rough answer"
+msgstr "有些期望值小于 5，因此这只是粗略的结果"
+
+msgid "Way around"
+msgstr "周长"
+
+msgid "Surface"
+msgstr "表面积"
+
+msgid "Surface without top and bottom"
+msgstr "侧面积"
+
+msgid "Slanted side"
+msgstr "母线"
+
+msgid "Longest line inside"
+msgstr "体对角线"
+
+msgid "Diagonal"
+msgstr "对角线"
+
+msgid "Side"
+msgstr "边"
+
+msgid "Write points like this: (1, 2) and (4, 6)"
+msgstr "请这样写点：(1, 2) 和 (4, 6)"
+
+msgid "Distance"
+msgstr "距离"
+
+msgid "Middle"
+msgstr "中点"
+
+msgid "This only works with a straight line or a plane"
+msgstr "这只适用于直线或平面"
+
+msgid "Nearest point"
+msgstr "最近的点"
+
+msgid "These two points are the same"
+msgstr "这两个点相同"
+
+msgid "t can be any number"
+msgstr "t 可以是任何数"
+
+msgid "Write points with three numbers, such as (1, 2, 3)"
+msgstr "请写出有三个数的点，例如 (1, 2, 3)"
+
+msgid "These points are all on one line"
+msgstr "这些点都在一条直线上"
+
+msgid "Plane"
+msgstr "平面"
+
+msgid "Circle"
+msgstr "圆"
+
+msgid "Centre"
+msgstr "圆心"
+
+msgid "Radius"
+msgstr "半径"
+
+msgid "A triangle needs three values, and one of them a side"
+msgstr "三角形需要三个值，其中至少一条边"
+
+msgid "There's no such triangle"
+msgstr "不存在这样的三角形"
+
+msgid "This shape needs one more value: {letter}"
+msgstr "这个图形还需要一个值：{letter}"
+
+msgid "It goes straight up"
+msgstr "它是竖直的"
+
+msgid "Write it like this: triangle a = 3, b = 4, C = 60°"
+msgstr "请这样写：三角形 a = 3, b = 4, C = 60°"
+
+msgid "Triangle"
+msgstr "三角形"
+
+msgid "Two triangles fit"
+msgstr "有两个符合的三角形"
+
+msgid "It has a right angle"
+msgstr "它有一个直角"
+
+msgid "Molar mass"
+msgstr "摩尔质量"
+
+msgid "This can't be balanced"
+msgstr "无法配平"
+
+msgid "There's more than one way to balance this"
+msgstr "有不止一种配平方法"
+
+msgid "Balanced"
+msgstr "配平后"
+
+msgid "pH"
+msgstr "pH"
+
+msgid "In water at 25 °C"
+msgstr "在 25 °C 的水中"
+
+msgid "Element"
+msgstr "元素"
+
+msgid "Atomic number"
+msgstr "原子序数"
+
+msgid "Acid (H⁺)"
+msgstr "酸 (H⁺)"
+
+msgid "Base (OH⁻)"
+msgstr "碱 (OH⁻)"
+
+msgid "Share by mass"
+msgstr "质量分数"
+
+msgid "Mass"
+msgstr "质量"
+
+msgid "There's no such date"
+msgstr "没有这个日期"
+
+msgid "Monthly payment"
+msgstr "每月还款"
+
+msgid "Paid altogether"
+msgstr "总还款"
+
+msgid "Interest"
+msgstr "利息"
+
+msgid "Payments"
+msgstr "期数"
+
+msgid "Afterwards"
+msgstr "之后"
+
+msgid "Paid in"
+msgstr "存入"
+
+msgid "Worth today"
+msgstr "现值"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Is it a leap year?"
+msgstr "是闰年吗？"
+
+msgid "Calendar week"
+msgstr "第几周"
+
+msgid "Age"
+msgstr "年龄"
+
+msgid "Write the month as a word, such as 3 April 2025, so that it's clear"
+msgstr "请把月份写清楚，例如 2025年4月3日"
+
+msgid "Doubles after"
+msgstr "翻倍所需时间"
+
+msgid "Interest in one year"
+msgstr "年利率"
+
+msgid "One a year, and the first one now"
+msgstr "每年一笔，第一笔在现在"
+
+msgid "The same in years and months"
+msgstr "换成年和月"
+
+msgid "Each from the one before"
+msgstr "每一项由前一项得出"
+
+msgid "How does it go on?"
+msgstr "接下来是什么？"
+
+msgid "Compare the same people twice"
+msgstr "同一组人前后比较"
+
+msgid "Compare with a known average (z-test)"
+msgstr "与已知平均值比较（z 检验）"
+
+msgid "Compare several groups (ANOVA)"
+msgstr "比较多个组（方差分析）"
+
+msgid "Do rows and columns depend on each other?"
+msgstr "行与列是否相关？"
+
+msgid "Compare a share"
+msgstr "比较比例"
+
+msgid "Sets"
+msgstr "集合"
+
+msgid "In another unit"
+msgstr "换算单位"
+
+msgid "Equation with units"
+msgstr "带单位的方程"
+
+msgid "Distance between two points"
+msgstr "两点间的距离"
+
+msgid "Line through two points"
+msgstr "过两点的直线"
+
+msgid "Area between points"
+msgstr "多边形面积"
+
+msgid "Cylinder"
+msgstr "圆柱"
+
+msgid "Cone"
+msgstr "圆锥"
+
+msgid "Sphere"
+msgstr "球"
+
+msgid "Balance a chemical equation"
+msgstr "配平化学方程式"
+
+msgid "From grams to moles"
+msgstr "克换算成摩尔"
+
+msgid "Loan"
+msgstr "贷款"
+
+msgid "Savings"
+msgstr "存款"
+
+msgid "Which day?"
+msgstr "星期几"
+
+msgid "C₁ can be any number"
+msgstr "C₁ 可以是任何数"
+
+msgid "C₁, C₂ and so on can be any number"
+msgstr "C₁、C₂ 等可以是任何数"
+
+msgid "Angle at each corner"
+msgstr "每个内角"
+
+msgid "Decimal number"
+msgstr "十进制数"
+
+msgid "Binary number"
+msgstr "二进制数"
+
+msgid "Hexadecimal number"
+msgstr "十六进制数"
+
+msgid "Octal number"
+msgstr "八进制数"
