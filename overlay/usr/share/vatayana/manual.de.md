@@ -188,7 +188,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 ### Andere Computer bei Ihnen zu Hause
 
 - Die Firewall lässt zu, dass Drucker im selben Netzwerk gefunden werden.
-- Windows-Computer erscheinen in „Dateien“ unter **Netzwerk**, sobald Sie Vatayana gesagt haben, dass das Ihr eigenes Netzwerk ist. Bis dahin gilt jedes Netzwerk als öffentlich, und die Firewall hält sie draußen. Öffnen Sie **Netzwerk**, dann **Firewall**, und drücken Sie auf **Mein Zuhause**. Dort sehen Sie auch, was draußen blieb, und können es zu Hause hereinlassen. Um einen freigegebenen Ordner zu öffnen, drücken Sie in **Dateien** Strg+L und tippen Sie `smb://` und die Adresse des anderen Computers, etwa `smb://192.168.1.20`. In Windows zeigt `ipconfig` in der Eingabeaufforderung sie als IPv4-Adresse.
+- Windows-Computer erscheinen in „Dateien“ unter **Netzwerk**, sobald Sie Vatayana gesagt haben, dass das Ihr eigenes Netzwerk ist. Bis dahin gilt jedes Netzwerk als öffentlich, und die Firewall hält sie draußen und verrät ihnen den Namen dieses Computers nicht. Öffnen Sie **Netzwerk**, dann **Firewall**, und drücken Sie auf **Mein Zuhause**. Dort sehen Sie auch, was draußen blieb, und können es zu Hause hereinlassen. Um einen freigegebenen Ordner zu öffnen, drücken Sie in **Dateien** Strg+L und tippen Sie `smb://` und die Adresse des anderen Computers, etwa `smb://192.168.1.20`. In Windows zeigt `ipconfig` in der Eingabeaufforderung sie als IPv4-Adresse.
 
 ## Apps bekommen
 

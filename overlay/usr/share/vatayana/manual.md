@@ -188,7 +188,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 ### Other computers in your home
 
 - The firewall lets printers on the same network be found.
-- Windows computers appear under **Network** in Files once you've told Vatayana that this is your own network. Until then, every network counts as public, and the firewall keeps them out. Open **Network**, then **Firewall**, and press **It's my home**. There you also see what was kept out, and can let it in at home. To open a shared folder, press Ctrl+L in **Files** and type `smb://` and the other computer's address, like `smb://192.168.1.20`. In Windows, `ipconfig` in the Command Prompt shows it as the IPv4 address.
+- Windows computers appear under **Network** in Files once you've told Vatayana that this is your own network. Until then, every network counts as public, and the firewall keeps them out and doesn't tell them this computer's name. Open **Network**, then **Firewall**, and press **It's my home**. There you also see what was kept out, and can let it in at home. To open a shared folder, press Ctrl+L in **Files** and type `smb://` and the other computer's address, like `smb://192.168.1.20`. In Windows, `ipconfig` in the Command Prompt shows it as the IPv4 address.
 
 ## Getting apps
 

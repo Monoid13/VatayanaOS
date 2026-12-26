@@ -10,11 +10,13 @@
   firewall on|off
 
 Every network is public until someone says otherwise, and whenever something goes wrong. The rules are in two chains. What
-only closes comes before ufw's. What opens comes right after the rules people made themselves, so those always win:
+only closes comes before ufw's. What opens comes right after the rules people made themselves, so those always win. A third
+keeps the computer from telling everyone in a public network its name:
 
   vatayana-first    no answer to a ping, except at home
   vatayana-then     at home, and only from there: phones, answers to a search for computers, and what was let in.
                     Then it writes down who is kept out
+  vatayana-quiet    (on the way out) this computer can ask for printers everywhere, but says who it is only at home
 """
 import fcntl
 import ipaddress
@@ -169,14 +171,26 @@ def rules(six, connected, ports, phone, log):
     return [f"-A vatayana-first {rule}" for rule in first] + [f"-A vatayana-then {rule}" for rule in then]
 
 
+def quiet(six, connected):
+    """Asking and telling go through the same port (mDNS, 5353). A message that tells something has the first bit set. Before
+    that, a computer asks whether its name is taken, and puts what it's going to say below the question."""
+    # The message begins behind the addresses, which are always as long in IPv6, and 8 more for the ports.
+    flags, below = ("48", "56") if six else ("0>>22&0x3C@8", "0>>22&0x3C@16")
+    told = "-p udp -m udp --sport 5353 -m u32 --u32"
+    public = [one["device"] for one in connected if not one["home"]]
+    return [f"-A vatayana-quiet -o {one['device']} -j RETURN" for one in connected if one["home"]] + [
+        f'-A vatayana-quiet -o {name} {told} "{part}" -j DROP' for name in dict.fromkeys(REAL + public)
+        for part in (f"{flags}&0x8000=0x8000", f"{below}>>16=0x1:0xFFFF")]
+
+
 def tool(six):
     return "ip6tables" if six else "iptables"
 
 
-def there(six):
-    """INPUT as it is: its policy, and its rules in order."""
-    policy, *lines = (ask(tool(six), "-w", "-S", "INPUT") or "-P INPUT ACCEPT").splitlines()
-    return policy.split()[-1], [line.removeprefix("-A INPUT ") for line in lines]
+def there(six, chain="INPUT"):
+    """A chain as it is: its policy, and its rules in order."""
+    policy, *lines = (ask(tool(six), "-w", "-S", chain) or f"-P {chain} ACCEPT").splitlines()
+    return policy.split()[-1], [line.removeprefix(f"-A {chain} ") for line in lines]
 
 
 def change(six, lines):
@@ -205,8 +219,20 @@ def put(six, make):
     return change(six, lines)
 
 
+def hush(six, connected):
+    """On its own: if this can't be done, the rest still has to work."""
+    now, ours = there(six, "OUTPUT")[1], "-j vatayana-quiet"
+    lines = [":vatayana-quiet - [0:0]", *quiet(six, connected)]
+    if now[:1] != [ours] or now.count(ours) != 1:
+        lines += [f"-D OUTPUT {ours}"] * now.count(ours) + [f"-I OUTPUT 1 {ours}"]
+    return change(six, lines)
+
+
 def take_away(six):
     """The firewall is off, so nothing of ours stays."""
+    if ask(tool(six), "-w", "-S", "vatayana-quiet") is not None:
+        jumps = there(six, "OUTPUT")[1].count("-j vatayana-quiet")
+        change(six, [":vatayana-quiet - [0:0]", *["-D OUTPUT -j vatayana-quiet"] * jumps, "-X vatayana-quiet"])
     if ask(tool(six), "-w", "-S", "vatayana-first") is not None:
         lines = [f"-D INPUT {line}" for line in there(six)[1] if line in ("-j vatayana-first", "-j vatayana-then")]
         change(six, [":vatayana-first - [0:0]", ":vatayana-then - [0:0]", *lines, "-X vatayana-first", "-X vatayana-then"])
@@ -255,6 +281,7 @@ def apply():
         connected = networks(homes)
         for six in (False, True):
             if on and (not six or says(Path("/etc/default/ufw"), "IPV6")):
+                hush(six, connected)
                 if not put(six, lambda log, six=six: rules(six, connected, ports, PHONE.exists(), log)):
                     good = False                # what was there may belong to another network
                     put(six, lambda _log, six=six: rules(six, [], [], False, False))

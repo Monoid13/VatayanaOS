@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -296,6 +297,53 @@ esac
             rules = sh("ip6tables -S vatayana-first")
             self.assertEqual(set(re.findall(r"-p (\S+)", rules)), {"ipv6-icmp"})
             self.assertEqual(set(re.findall(r"--icmpv6-type (\S+)", rules)), {"128"})       # "packet too big" and the others get in
+
+    def hears(self, space, device, message, family=4):
+        """What someone in the network gets of a message that this computer sends to everyone (mDNS)."""
+        style, mine = (socket.AF_INET, self.MINE[device, 4]) if family == 4 else (socket.AF_INET6, None)
+        with socket.socket(style, socket.SOCK_DGRAM) as here, inside(space, socket.socket, style, socket.SOCK_DGRAM) as there:
+            here.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            there.settimeout(.35)
+            if family == 4:
+                there.bind(("", 5353))
+                there.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, socket.inet_aton("224.0.0.251") +
+                                 socket.inet_aton("192.168.7.1" if space == "near" else "192.168.8.1"))
+                here.bind(("", 5353))
+                here.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(mine))
+                to = ("224.0.0.251", 5353)
+            else:
+                there.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+                here.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+                there.bind(("", 5353))
+                number = inside(space, socket.if_nametoindex, "eth0")
+                there.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_JOIN_GROUP, socket.inet_pton(socket.AF_INET6, "ff02::fb") + number.to_bytes(4, sys.byteorder))
+                here.bind(("", 5353))
+                to = ("ff02::fb", 5353, 0, socket.if_nametoindex(device))
+            with contextlib.suppress(PermissionError):          # what the firewall says to a program whose message it drops
+                here.sendto(message, to)
+            try:
+                return there.recv(999) == message
+            except TimeoutError:
+                return False
+
+    def test_its_name_is_only_told_at_home(self):
+        name = b"\x09my-laptop\x05local\0"
+        address = b"\0\x01\x80\x01\0\0\0\x78\0\x04\xc0\xa8\x07\x32"
+        ask = struct.pack(">6H", 0, 0, 1, 0, 0, 0) + b"\x04_ipp\x04_tcp\x05local\0\0\x0c\0\x01"
+        knows = struct.pack(">6H", 0, 0, 1, 1, 0, 0) + ask[12:] + name + address         # "who prints? I know of this one already"
+        tell = struct.pack(">6H", 0, 0x8400, 0, 1, 0, 0) + name + address
+        taken = struct.pack(">6H", 0, 0, 1, 0, 1, 0) + name + b"\0\xff\0\x01" + name + address
+        self.run_it()
+        for home in (False, True, False):
+            self.run_it("home" if home else "public", HOME)
+            for family in self.each():
+                for message, everywhere in ((ask, True), (knows, True), (tell, False), (taken, False)):
+                    self.assertEqual(self.hears("near", "wlp1s0", message, family), home or everywhere, (home, family, message))
+                    self.assertEqual(self.hears("wire", "enp2s0", message, family), everywhere, (family, message))
+        self.assertEqual(sh("iptables -S OUTPUT").count("vatayana-quiet"), 1)
+        self.run_it("off")
+        self.assertTrue(self.hears("near", "wlp1s0", tell))
+        self.assertNotIn("vatayana", sh("iptables-save"))
 
     def multicast(self, group, port):
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as here, inside("near", socket.socket, socket.AF_INET, socket.SOCK_DGRAM) as there:

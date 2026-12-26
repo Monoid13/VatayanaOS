@@ -188,7 +188,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 ### Les autres ordinateurs de la maison
 
 - Le pare-feu permet de trouver les imprimantes du même réseau.
-- Les ordinateurs Windows apparaissent sous **Réseau** dans Fichiers dès que vous avez dit à Vatayana que ce réseau est le vôtre. Jusque-là, tout réseau est considéré comme public, et le pare-feu les tient à l'écart. Ouvrez **Réseau**, puis **Pare-feu**, et appuyez sur **C'est chez moi**. Vous y voyez aussi ce qui est resté dehors, et pouvez le laisser entrer chez vous. Pour ouvrir un dossier partagé, appuyez sur Ctrl+L dans **Fichiers** et tapez `smb://` et l'adresse de l'autre ordinateur, comme `smb://192.168.1.20`. Dans Windows, `ipconfig` dans l'invite de commandes la montre comme adresse IPv4.
+- Les ordinateurs Windows apparaissent sous **Réseau** dans Fichiers dès que vous avez dit à Vatayana que ce réseau est le vôtre. Jusque-là, tout réseau est considéré comme public, et le pare-feu les tient à l'écart et ne leur dit pas le nom de cet ordinateur. Ouvrez **Réseau**, puis **Pare-feu**, et appuyez sur **C'est chez moi**. Vous y voyez aussi ce qui est resté dehors, et pouvez le laisser entrer chez vous. Pour ouvrir un dossier partagé, appuyez sur Ctrl+L dans **Fichiers** et tapez `smb://` et l'adresse de l'autre ordinateur, comme `smb://192.168.1.20`. Dans Windows, `ipconfig` dans l'invite de commandes la montre comme adresse IPv4.
 
 ## Obtenir des applis
 
