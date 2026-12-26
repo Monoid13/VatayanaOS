@@ -25,11 +25,21 @@ You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB d
 
 **Everything else is in the manual**, also in the Start menu: [English](overlay/usr/share/vatayana/manual.md) · [Deutsch](overlay/usr/share/vatayana/manual.de.md) · [Español](overlay/usr/share/vatayana/manual.es.md) · [Français](overlay/usr/share/vatayana/manual.fr.md) · [简体中文](overlay/usr/share/vatayana/manual.zh_CN.md)
 
+## New in 2.1
+
+- **Start menu:** every app from A to Z, right below your pinned ones.
+- **App Store:** choose between Flatpak and Snap. It recommends nothing.
+- **Built-in apps**, such as Music and Videos, update by themselves.
+- **Start-up menu:** pick Vatayana OS or Windows. Windows now starts in its usual way, which should keep its PIN working.
+- **Shorter steps** for installing.
+
+**Did your Windows PIN stop working?** The 2.0 USB stick may have caused it. Sign in with your password, set the PIN again, and use the new stick from now on. [The manual says how](overlay/usr/share/vatayana/manual.md#if-something-goes-wrong).
+
 ## What you get
 
 | | |
 |---|---|
-| **Feels like Windows** | Start menu, taskbar, snapping windows, and the keys you know. Three layouts to choose from |
+| **Feels like Windows** | A Start menu with all your apps, a taskbar, snapping windows, and the keys you know. Three layouts to choose from |
 | **A look of its own** | A sea that moves, dark blue and gold by day, and a night version |
 | **Your documents** | LibreOffice opens and saves Word, Excel and PowerPoint files. Microsoft 365 on the web is one click away |
 | **Windows programs** | Double-click an `.exe` or `.msi` file. Many work, not all |
@@ -37,7 +47,8 @@ You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB d
 | **A way back** | Backups, restore points, and undoing an update |
 | **A calculator that can do maths** | Graphs, 3D, algebra with steps, statistics and units, all without the internet |
 | **Your language** | English, German, Spanish, French and Chinese, and over 130 more to add |
-| **More apps** | Thousands in the App Store |
+| **Beside Windows** | A start-up menu to choose Vatayana OS or Windows |
+| **More apps** | Thousands in the App Store, from Flatpak or Snap |
 
 ![The Start menu](docs/start-menu.png)
 
@@ -52,7 +63,7 @@ You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB d
 | **Firefox** | Web pages and PDF files |
 | **Files** | Your folders and drives |
 | **Settings** | Everything you can change, in one place |
-| **App Store** | Install and remove apps |
+| **App Store** | Get apps from Flatpak or Snap, and remove them |
 | **LibreOffice Writer, Calc, Impress** (LO in the picture) | Writing, tables, presentations |
 | **Word, Excel, PowerPoint, Outlook** | Microsoft 365 on the web. Only if you ticked **Windows and Office** |
 | **Photos, Videos, Music** | Look, watch, listen |
@@ -80,7 +91,7 @@ You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB d
 
 ## Updates
 
-They install by themselves every day. To get them now, open **Updates** and press **Update now**.
+Security fixes, your apps and Vatayana's own parts update by themselves every day. Other fixes for the system wait for you. To get them now, open **Updates** and press **Update now**.
 
 Go back to the version before:
 
