@@ -913,9 +913,15 @@ class AppStore(unittest.TestCase):
     ALL = BOTH + ",packagekit-backend"              # with Ubuntu's packages, and so with updates for them
     LIST = " --category All Applications"           # and not Discover's first page, which recommends apps
 
-    def open(self, *args, already=None, answer=0, stays=False):
+    def open(self, *args, already=None, answer=0, stays=False, snaps=("firefox_firefox",)):
         """`already`: how the one that's open was started. `answer`: 0 closes it."""
         with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "snaps").mkdir()
+            for name in snaps:
+                (Path(folder) / f"snaps/{name}.desktop").touch()
+            script = (OVERLAY / "usr/libexec/vatayana/app-store").read_text()
+            self.assertEqual(script.count("/var/lib/snapd/desktop/applications/"), 1)
+            script = script.replace("/var/lib/snapd/desktop/applications/", f"{folder}/snaps/")
             if already is not None:
                 (Path(folder) / "open").touch()
             for name, text in (("busctl", f"""case "$*" in
@@ -926,7 +932,7 @@ class AppStore(unittest.TestCase):
                                ("kdialog", f"echo asks; exit {answer}")):
                 (Path(folder) / name).write_text("#!/bin/sh\n" + text + "\n")
                 (Path(folder) / name).chmod(0o755)
-            return subprocess.run(["sh", OVERLAY / "usr/libexec/vatayana/app-store", *args], capture_output=True, text=True,
+            return subprocess.run(["sh", "-c", script, "app-store", *args], capture_output=True, text=True,
                                   env={"PATH": f"{folder}:/usr/bin:/bin", "LANGUAGE": "en"}).stdout.strip()
 
     def test_each_store(self):
@@ -941,7 +947,10 @@ class AppStore(unittest.TestCase):
 
     def test_the_rest(self):
         self.assertEqual(self.open("app", "org.x.Y"), self.FLATHUB + " --application appstream://org.x.Y")
-        self.assertEqual(self.open("installed"), self.BOTH + " --mode installed")
+        # Snap's Firefox came with the system, and would show its updates
+        for snaps in ((), ("firefox_firefox",)):
+            self.assertEqual(self.open("installed", snaps=snaps), self.FLATHUB + " --mode installed")
+        self.assertEqual(self.open("installed", snaps=("firefox_firefox", "krita_krita")), self.BOTH + " --mode installed")
         self.assertEqual(self.open("/a/x.flatpakref"), self.FLATHUB + " /a/x.flatpakref")
         self.assertEqual(self.open("snap://x"), self.SNAP + " snap://x")
         for what in ("/a b/x.deb", "appstream://org.x.Y", "apt://x"):
@@ -959,16 +968,17 @@ class AppStore(unittest.TestCase):
         self.assertEqual(self.open("snap://x", already=everything), "store snap://x")
         self.assertEqual(self.open("/a b/x.deb", already=everything), "store /a b/x.deb")
         self.assertEqual(self.open("built-in", already=everything), "store --mode installed")
+        self.assertEqual(self.open("installed", already=flathub), "store --mode installed")
 
     def test_switching_asks_first(self):
         """Closing it could stop something it's installing."""
         flathub, snap, everything = (x.removeprefix("store ") for x in (self.FLATHUB, self.SNAP, self.ALL))
         for args, already, opens in ((["snap", "y"], flathub, self.SNAP + " --search y"), (["flathub", "x"], snap, self.FLATHUB + " --search x"),
-                                     (["both"], snap, self.BOTH + self.LIST), (["installed"], flathub, self.BOTH + " --mode installed"),
+                                     (["both"], snap, self.BOTH + self.LIST), (["installed"], snap, self.FLATHUB + " --mode installed"),
                                      (["built-in"], flathub, self.ALL + " --mode installed"), (["/a b/x.deb"], flathub, self.ALL + " /a b/x.deb"),
                                      (["app", "org.x.Y"], snap, self.FLATHUB + " --application appstream://org.x.Y"),
                                      # Ubuntu's packages, or started by something else: they'd show their updates
-                                     (["snap", "y"], everything, self.SNAP + " --search y"), (["installed"], everything, self.BOTH + " --mode installed"),
+                                     (["snap", "y"], everything, self.SNAP + " --search y"), (["installed"], everything, self.FLATHUB + " --mode installed"),
                                      (["flathub"], "", self.FLATHUB + self.LIST), (["both"], "--mode update", self.BOTH + self.LIST)):
             self.assertEqual(self.open(*args, already=already), f"asks\nclosed\n{opens}")
             for no in (1, 2):

@@ -19,7 +19,13 @@ asked=$1
 case $asked in
     flathub|app|flatpak+https:*|*.flatpakref) from=flatpak-backend ;;
     snap|snap://*) from=snap-backend ;;
-    both|installed) from=flatpak-backend,snap-backend ;;
+    both) from=flatpak-backend,snap-backend ;;
+    installed)
+        # Snap only if there's more from it than Firefox. It came with the system, and would show updates too.
+        from=flatpak-backend
+        for file in /var/lib/snapd/desktop/applications/*_*.desktop; do
+            case ${file##*/} in firefox_*|"*_*.desktop") ;; *) from=flatpak-backend,snap-backend ;; esac
+        done ;;
     *) from=flatpak-backend,snap-backend,packagekit-backend ;;      # a file or an address can be of any kind
 esac
 case $asked in
