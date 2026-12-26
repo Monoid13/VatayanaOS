@@ -32,6 +32,7 @@ class Scene:
 
     def __init__(self, box):
         self.box, self.corners, self.faces, self.lines, self.dots, self.edges = box, [], [], [], [], {}
+        self.outward = {}               # for closed shapes: which way round a face goes, seen from outside
 
     def corner(self, point):
         self.corners.append(point)
@@ -49,6 +50,42 @@ class Scene:
         self.faces.append((places, item, min(1.0, light), min(1.0, max(0.0, (high + 1) / 2))))
         if rims:
             self.edges[len(self.faces) - 1] = rims
+
+    def close(self):
+        """A ball or a ring has no rim: its far side is never seen, and needn't be drawn. Finds these shapes, and which way out is."""
+        same, corners, pieces = {}, self.corners, {}
+        one = [same.setdefault((round(x, 5), round(y, 5), round(z, 5)), i) for i, (x, y, z) in enumerate(corners)]
+        for at, (places, item, _light, _high) in enumerate(self.faces):
+            pieces.setdefault(item, []).append((at, [one[i] for i in places]))
+        for faces in pieces.values():
+            rims = {}
+            for at, places in faces:
+                for a, b in zip(places, places[1:] + places[:1]):
+                    if a != b:
+                        rims.setdefault((min(a, b), max(a, b)), []).append((at, a < b))
+            if any(len(two) != 2 or two[0][0] == two[1][0] for two in rims.values()):
+                continue                                    # it has a rim somewhere, so one can look inside
+            beside, way = {}, {}
+            for (one_, ahead), (other, ahead_) in rims.values():
+                beside.setdefault(one_, []).append((other, ahead != ahead_))
+                beside.setdefault(other, []).append((one_, ahead != ahead_))
+            rings = dict(faces)
+            for first, _places in faces:
+                if first in way or first not in beside:
+                    continue
+                way[first], found, size = 1, [first], 0.0
+                for at in found:
+                    a, *others = rings[at]
+                    for b, c in zip(others, others[1:]):
+                        (ax, ay, az), (bx, by, bz), (cx, cy, cz) = corners[a], corners[b], corners[c]
+                        size += way[at] * (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx))
+                    for other, alike in beside[at]:
+                        if other not in way:
+                            way[other] = way[at] if alike else -way[at]
+                            found.append(other)
+                        elif way[other] != (way[at] if alike else -way[at]):
+                            size = math.nan                 # inside and outside are the same, as in a Klein bottle
+                self.outward |= {at: way[at] if size > 0 else -way[at] for at in found if size - size == 0 and size}
 
     def soften(self):
         """Light that goes smoothly from one face to the next, instead of one light for each."""
@@ -467,6 +504,8 @@ def scene(items, box, fine=False, few=1.0):
                 for three in split_polygon(points):
                     made.polygon(three, at)
                 made.curve([*points, points[0]], at, item.wide)
+    if not fine:
+        made.close()
     if fine:
         made.soften()
         walls = [(at, wall) for at, item in enumerate(items) for part in item.parts if (wall := wall_of(part))]

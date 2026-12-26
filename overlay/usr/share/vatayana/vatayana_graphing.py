@@ -1182,6 +1182,8 @@ class Graphs(QWidget):
             self.beat.stop()
 
     def next_moment(self):
+        if self.plot.tracer.busy:                       # the last step isn't drawn yet
+            return
         now = time.monotonic()
         passed, self.last = min(.2, now - self.last), now
         for row in list(self.moving):

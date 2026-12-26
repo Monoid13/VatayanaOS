@@ -359,10 +359,77 @@ class Window(unittest.TestCase):
         self.assertEqual(plot.box.half, (5, 5, 5))
         page.buttons["turn"].click()
         before = plot.camera.turn
-        QTest.qWait(200)
+        end = time.monotonic() + 30             # a busy computer turns it late
+        while plot.camera.turn == before and time.monotonic() < end:
+            QTest.qWait(20)
         self.assertNotEqual(before, plot.camera.turn)
         page.buttons["turn"].click()
         self.assertFalse(plot.turning.isActive())
+
+    def test_turning_by_itself_is_light(self):
+        """Few pictures, with most of the time free between them, and none while nobody can see them."""
+        page = self.open("x² + y² + z² = 9", "z = sin(x)·cos(y)", "((3+cos v) cos u, (3+cos v) sin u, sin v)")
+        plot, drawn = page.plot, []
+        before = plot.paintEvent
+
+        def paint(_self, event):
+            drawn.append(time.monotonic())
+            before(event)
+        with patch.object(type(plot), "paintEvent", paint):
+            page.buttons["turn"].click()
+            self.assertTrue(plot.maker.only_rough)
+
+            def wait(until):
+                end = time.monotonic() + 30
+                while not until() and time.monotonic() < end:
+                    QTest.qWait(20)
+                self.assertTrue(until())
+            wait(lambda: len(drawn) > 12)
+            used, start = time.process_time(), time.monotonic()
+            QTest.qWait(1500)
+            self.assertLess((time.process_time() - used) / (time.monotonic() - start), .5)
+            self.assertLessEqual(len([at for at in drawn if at > start]), 1.5 / .06 + 1)
+            self.assertIs(plot.now(), plot.rough_scene)
+            for away, back in ((page.window().hide, page.window().show), (page.window().showMinimized, page.window().showNormal), (lambda: page.window().go("standard"), lambda: page.window().go("space"))):
+                away()
+                QTest.qWait(150)
+                self.assertFalse(plot.turning.isActive())
+                now = len(drawn)
+                QTest.qWait(250)
+                self.assertEqual(len(drawn), now)
+                back()
+                wait(lambda: len(drawn) > now + 3)                                  # noqa: B023
+            plot.setUpdatesEnabled(False)                       # as when another window is in front of it: no picture is asked for
+            wait(lambda: not plot.turning.isActive())
+            plot.setUpdatesEnabled(True)
+            now = len(drawn)
+            wait(lambda: len(drawn) > now + 3)
+            plot.took(.2)                                       # a slow computer: fewer pictures, then fewer pieces
+            for _ in range(7):
+                plot.took(.2)
+            self.assertEqual(plot.turning.interval(), 250)
+            self.assertLess(plot.maker.lighter, 1)
+            page.buttons["turn"].click()
+            self.assertFalse(plot.turning.isActive())
+            wait(lambda: not plot.quick and plot.now() is plot.fine_scene)
+
+    def test_far_sides_are_left_out(self):
+        """What's not drawn, because it's behind a closed shape, makes no difference."""
+        for text, closed in (("x² + y² + z² = 9", True), ("((3+cos v) cos u, (3+cos v) sin u, sin v)", True), ("x² + y² + z² = 60", False), ("z = x² − y²", False), ("sphere((1, 1, 0), 2)", True), ("x² + y² = 4", False)):
+            page = self.open(text)
+            plot = page.plot
+            scene = plot.rough_scene
+            self.assertEqual(len(scene.outward), len(scene.faces) if closed else 0, text)
+            plot.quick = True
+            for turn, tilt in ((-60, 24), (30, -40), (100, 80)):
+                plot.camera.turn, plot.camera.tilt = turn, tilt
+                outward, pictures = scene.outward, []
+                for scene.outward in ({}, outward):
+                    pictures.append(plot.image(scene, 1, plot.colours()[1]))
+                scene.outward = outward
+                places = [(x, y) for x in range(0, pictures[0].width(), 3) for y in range(0, pictures[0].height(), 3)]
+                other = sum(max(abs(a - b) for a, b in zip(*(QColor(picture.pixel(x, y)).getRgb() for picture in pictures))) > 60 for x, y in places)
+                self.assertLess(other, len(places) * .004, (text, turn, tilt))
 
     def test_box(self):
         page = self.open("(cos t, sin t, t÷20)")

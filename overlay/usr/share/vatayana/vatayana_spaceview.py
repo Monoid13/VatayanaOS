@@ -14,6 +14,7 @@ from vatayana_keys import blend, quiet
 from vatayana_plot import Plot, arrow, night, tint
 from vatayana_ui import _, setting
 
+SHARE = .2                      # of one processor core, at most, for turning by itself
 QUICK = .035                    # seconds: a finer picture that takes longer isn't used while it's being turned
 HEIGHTS = {False: ("#23408f", "#1f7fb0", "#27a58c", "#8fbf4d", "#f0c23c"), True: ("#3b5fc4", "#2b93c4", "#2fb89c", "#9fcf5b", "#ffd45a")}          # from low to high
 VIEWS = {"above": (-90.0, 90.0), "front": (-90.0, 0.0), "side": (0.0, 0.0), "corner": (-60.0, 24.0)}
@@ -30,6 +31,7 @@ class Maker(QObject):
     def __init__(self):
         super().__init__()
         self.wish, self.count, self.few, self.bell, self.ended = None, 0, 1.0, threading.Event(), False
+        self.only_rough, self.lighter = False, 1.0          # while it turns by itself
         self.thread = threading.Thread(target=self.work, daemon=True)
         self.thread.start()
 
@@ -50,13 +52,14 @@ class Maker(QObject):
                 return
             number, items, box, options, moving, more = self.wish
             graph.clock.asked = lambda number=number: self.count != number
-            for fine in (False, True):
+            only_rough = self.only_rough
+            for fine in (False,) if only_rough else (False, True):
                 if fine and moving:                         # wait a bit: most likely there's more to come
                     if self.bell.wait(.12):
                         break
                 graph.clock.give(20 if fine else 6)
                 try:
-                    made = space.scene(items, box, fine, self.few)
+                    made = space.scene(items, box, fine, self.few * (self.lighter if only_rough else 1))
                     levels = [z for z in options["levels"] if abs(z) < 1]
                     made.cuts = space.heights_of(made, levels) if levels else {}
                     made.cut = space.heights_of(made, [options["cut"]]) if options["cut"] is not None and abs(options["cut"]) < 1 else {}
@@ -107,8 +110,9 @@ class View(QWidget):
         self.went, self.quick, self.cost, self.fine_cost, self.extra, self.brushes = False, False, 0.0, 0.0, None, {}
         self.rest = QTimer(self, singleShot=True, interval=140)
         self.rest.timeout.connect(self.finer)
-        self.turning = QTimer(self, interval=33)
+        self.turning = QTimer(self)
         self.turning.timeout.connect(self.turn_on)
+        self.spins, self.unseen, self.costs = False, 0, []
         self.look = QTimer(self, singleShot=True, interval=25)
         self.look.timeout.connect(self.point_at)
 
@@ -215,7 +219,8 @@ class View(QWidget):
 
     def turned(self):
         self.quick, self.layer = True, None
-        self.rest.start()
+        if not self.turning.isActive() or self.turning.interval() > 600:
+            self.rest.start()
         self.changed_view.emit()
         self.update()
 
@@ -228,17 +233,60 @@ class View(QWidget):
         self.update()
 
     def turn_slowly(self, on):
+        """Turns by itself, with a net of few pieces and never more pictures than the processor makes easily."""
+        self.spins, self.costs = on, []
+        self.steps = on and setting("kdeglobals", "KDE", "AnimationDurationFactor", "1") in ("0", "0.0")           # then one step after the other
+        self.maker.only_rough = on and not self.steps
         if on:
-            still = setting("kdeglobals", "KDE", "AnimationDurationFactor", "1") in ("0", "0.0")           # then one step after the other
-            self.turning.start(700 if still else 33)
-            self.turned_at = time.monotonic()
+            self.rest.stop()
+            self.go_on()
         else:
             self.turning.stop()
+            self.rest.start()
+        if self.maker.lighter < 1:
+            self.changed()
+
+    def go_on(self):
+        """Starts turning, or goes on when the window can be seen again."""
+        if self.spins and not self.turning.isActive() and self.isVisible() and not self.window().isMinimized():
+            self.turned_at, self.unseen = time.monotonic(), 0
+            self.turning.start(700 if self.steps else 66)
+            self.update()
 
     def turn_on(self):
+        self.unseen += 1
+        if self.unseen > 3 or self.window().isMinimized():          # nobody has seen the last pictures. The next one that's asked for goes on
+            self.turning.stop()
+            return
         now = time.monotonic()
-        self.turn(-18 * min(1.0, now - self.turned_at), 0)
+        self.turn((-18 if self.steps else -12) * min(1.0, now - self.turned_at), 0)
         self.turned_at = now
+
+    def took(self, seconds):
+        """How long a picture of the turning took. The next one comes so much later that most of the time is free."""
+        self.unseen = 0
+        if not self.spins or self.steps:
+            return
+        if not self.turning.isActive():
+            self.go_on()
+        self.costs = [*self.costs[-6:], seconds]
+        usual = sorted(self.costs)[len(self.costs) // 2]
+        self.turning.setInterval(round(1000 * min(.25, max(.06, usual * (1 / SHARE - 1)))))
+        if len(self.costs) == 7 and usual > .066 * SHARE * 1.2 and self.maker.lighter > .5:
+            self.maker.lighter, self.costs = self.maker.lighter * .8, []
+            self.changed()
+
+    def hideEvent(self, event):
+        self.turning.stop()
+        self.rest.stop()
+        super().hideEvent(event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self.spins:
+            self.go_on()
+        elif self.quick:
+            self.rest.start()
 
     def made(self, scene, fine, number):
         """Something is ready."""
@@ -263,6 +311,8 @@ class View(QWidget):
 
     def now(self):
         """The scene to draw at this moment."""
+        if self.maker.only_rough and self.rough_scene:
+            return self.rough_scene
         if self.quick and self.fine_scene and self.fine_cost > QUICK and self.rough_scene:
             return self.rough_scene
         return self.fine_scene or self.rough_scene
@@ -294,7 +344,12 @@ class View(QWidget):
         xs, ys, near = self.camera.seen(scene.corners, wide, high)
         spots = [QPointF(x, y) for x, y in zip(xs, ys)]
         order = []
+        outward = scene.outward if not options["through"] else {}
         for at, (places, item, light, tall) in enumerate(scene.faces):
+            if at in outward:
+                a, b, c, d = places if len(places) == 4 else (*places, places[0])
+                if ((xs[c] - xs[a]) * (ys[d] - ys[b]) - (ys[c] - ys[a]) * (xs[d] - xs[b])) * outward[at] > 0:
+                    continue                                # the far side of a ball
             if len(places) == 4:
                 a, b, c, d = places
                 order.append(((near[a] + near[b] + near[c] + near[d]) / 4, 0, at))
@@ -496,6 +551,7 @@ class View(QWidget):
         p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
 
     def paintEvent(self, _event):
+        begun = time.perf_counter()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         colour = self.palette().color
@@ -515,7 +571,7 @@ class View(QWidget):
             if self.quick:
                 if scene is self.fine_scene:
                     self.fine_cost = self.cost
-                elif self.cost > .06 and self.maker.few > .4:       # a slow computer: fewer pieces next time
+                elif self.cost > .06 and self.maker.few > .4 and not self.spins:       # a slow computer: fewer pieces next time
                     self.maker.few *= .8
                     self.changed()
             elif scene is self.fine_scene:
@@ -530,6 +586,8 @@ class View(QWidget):
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setPen(QPen(colour(QPalette.ColorRole.Highlight), 2) if self.hasFocus() else QPen(blend(ground, ink, .2), 1))
         p.drawRoundedRect(whole, 8, 8)
+        p.end()
+        self.took(time.perf_counter() - begun)
 
     def image(self, scene, times, ground, more=1.0):
         image = QImage(max(1, round(self.width() * times)), max(1, round(self.height() * times)), QImage.Format.Format_RGB32)
@@ -1126,11 +1184,6 @@ class Space(Graphs):
             self.box.hide()
             self.box.deleteLater()
             self.box = None
-
-    def hideEvent(self, event):
-        self.buttons["turn"].setChecked(False)
-        self.plot.turn_slowly(False)
-        super().hideEvent(event)
 
     def leave(self):
         super().leave()

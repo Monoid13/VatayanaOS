@@ -1,6 +1,6 @@
 """Shows a formula as in a schoolbook: fractions, powers, roots, matrices. vatayana_algebra.py makes them, as boxes inside boxes."""
 from PyQt6.QtCore import QPointF, QRectF, QSize, Qt
-from PyQt6.QtGui import QFont, QFontMetricsF, QPainter, QPainterPath, QPalette, QPen
+from PyQt6.QtGui import QFont, QFontMetricsF, QImage, QPainter, QPainterPath, QPalette, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from vatayana_ui import _
@@ -241,6 +241,24 @@ class Formula(QWidget):
         self.setToolTip("")
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.fit(10 ** 6)
+
+    def show_box(self, box, text):
+        self.box = box
+        self.setAccessibleName(text)
+        self.fit(10 ** 6)
+
+    def picture(self, size=36):
+        """Black on white, and large enough to print, for a document."""
+        piece = Setter(self.font())(self.box, size)
+        edge = size * .5
+        made = QImage(min(16000, round(piece.wide + 2 * edge)), min(16000, round(piece.up + piece.down + 2 * edge)), QImage.Format.Format_RGB32)
+        made.fill(Qt.GlobalColor.white)
+        p = QPainter(made)
+        p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
+        p.setPen(Qt.GlobalColor.black)
+        piece.draw(p, edge, edge + piece.up)
+        p.end()
+        return made
 
     def fit(self, room):
         for size in (self.size_, self.size_ * .87, self.size_ * .75):
