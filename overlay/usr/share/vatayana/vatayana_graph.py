@@ -917,6 +917,7 @@ def plainer(texts, unit):
         for name in numbered:
             text = re.sub(rf"(?<![A-Za-z]){name}(?![\d.A-Za-z])", name[0] + name[1:].translate(LOW), text)
         text = WHERE.sub(", ", text)
+        text = re.sub(r"\s*(?:y\s*=\s*)?normal\s*\(([^()x]+[,;][^()x]+)\)\s*", r"y = normal(x; \1)", text) if re.fullmatch(r"[^x]*", text) else text              # the curve, not one of its heights
         if found := BOTH.fullmatch(text):
             text = f"({'; '.join(part.strip() for part in found.groups()[:3] if part)}){found[4]}"
         if "°" in text:

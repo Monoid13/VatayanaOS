@@ -140,11 +140,80 @@ def raised(a, b):
         raise sums.too_big()
     if getattr(a, "is_zero", False) and getattr(b, "is_negative", False):
         raise sums.by_zero()
-    return a ** b
+    return real_roots(a ** b)
+
+
+# ∛−8 is −2, here as on the other pages. For SymPy it's a number with i in it, so whatever has roots like that needs these.
+
+def odd_root(power):
+    return power.is_Pow and power.exp.is_Rational and power.exp.q % 2 == 1 and power.exp.q > 1
+
+
+def real_roots(e):
+    """2·(−1)^(1/3) is −2."""
+    return e.replace(lambda part: odd_root(part) and part.base.is_negative, lambda part: (-1) ** (part.exp.p % 2) * (-part.base) ** part.exp) if isinstance(e, s.Basic) else e
+
+
+def odd_bases(e):
+    """What stands under cube roots and the like, if it has a letter."""
+    return sorted({part.base for part in e.atoms(s.Pow) if odd_root(part) and part.base.free_symbols and not part.base.is_nonnegative}, key=str)
+
+
+def on_side(e, base):
+    """The same formula where the base is below zero: ∛x is −∛(−x) there."""
+    return e.replace(lambda part: odd_root(part) and part.base == base, lambda part: (-1) ** (part.exp.p % 2) * (-base) ** part.exp)
+
+
+def odd_sides(e):
+    """The formula for each side of its cube roots."""
+    out = [e]
+    for base in odd_bases(e)[:3]:
+        out += [on_side(one, base) for one in out]
+    return out
+
+
+def beside(e, x, at):
+    """The formula as it is on that side."""
+    for base in odd_bases(e):
+        if (value := about(base.subs(x, at))) is not None and value.is_negative:
+            e = on_side(e, base)
+    return e
+
+
+def solve(e, x):
+    """All solutions. With cube roots some may be wrong: they must be put back."""
+    return list(dict.fromkeys(a for side in odd_sides(e) for a in s.solve(side, x, check=False))) if odd_bases(e) and e.free_symbols == {x} else s.solve(e, x)
+
+
+def integral(e, x, low, high):
+    """The exact area between two places, on each side of a cube root's zero by itself."""
+    if not odd_bases(e):
+        return s.integrate(e, (x, low, high))
+    cuts = sorted({at for base in odd_bases(e) for at in s.solveset(base, x, s.Interval.open(*sorted((low, high), key=about)))}, key=about, reverse=bool(low > high))
+    return s.Add(*(s.integrate(beside(e, x, (a + b) / 2 if (a + b).is_finite else b - 1 if b.is_finite else a + 1), (x, a, b)) for a, b in zip([low, *cuts], [*cuts, high])))
+
+
+def limit(e, x, to, side="+"):
+    if odd_bases(e):
+        step = s.Rational(1, 10 ** 7) * (-1 if side == "-" else 1)
+        if side == "+-":
+            left, right = limit(e, x, to, "-"), limit(e, x, to, "+")
+            return left if left == right else s.zoo
+        e = beside(e, x, to + step if to.is_finite else 10 ** 9 * s.sign(to))
+    return real_roots(s.limit(e, x, to, side))
+
+
+def for_numbers(e, x):
+    """The formula as a function for plain numbers."""
+    def root(base, above, below):
+        return abs(base) ** (above / below) * (-1 if base < 0 and above % 2 else 1)
+    if odd_bases(e):
+        e = e.replace(odd_root, lambda part: s.Function("odd_root")(part.base, part.exp.p, part.exp.q))
+    return s.lambdify(x, e, [{"odd_root": root}, "math"])
 
 
 def cube_root(a):
-    return -s.cbrt(-a) if a.is_negative else s.cbrt(a)
+    return real_roots(s.cbrt(a))
 
 
 def factorial(a):
@@ -234,7 +303,7 @@ class Question:
             text = text[1:-1].strip()
         if not text:
             raise sums.unfinished()
-        self.text = text
+        self.text = text = self.capitals(text)
 
         # A letter that something is worked out for isn't its kept value there: x in ∫ … dx, or in “for x from 1 to 5”.
         self.kept.free |= {letter for letter, _count in self.by or ()} | {found[1] for found in re.finditer(
@@ -243,6 +312,17 @@ class Question:
             found[1] for found in re.finditer(r"\bat\s+([a-zα-ω])\s*=", text)}
         if self.kept.all:
             self.leave_one(text)
+
+    def capitals(self, text):
+        """M and m are the same letter here, but not in F = G M m / r², where both are there: M is m₉₉ then, and is still shown as M."""
+        if self.kind not in ("all", "solve", "sum", "product", "derivative", "integral", "limit") or units.fits(text) or re.search(r"[~{\[∪∩]|\bP\s*\(", text):
+            return text
+        runs = [run for run in re.finditer(r"(?<![a-zA-Zα-ω])[a-zA-Z]{1,4}(?![a-zA-Zα-ω(])", text) if len(run[0]) == 1 or re.search("[A-Z]", run[0]) and run[0].lower() not in FUNCTIONS]
+        there = {letter for run in runs for letter in run[0]}
+        both = {letter for letter in there if letter.isupper() and letter.lower() in there - {"e", "i"}}
+        for run in reversed(runs):
+            text = text[:run.start()] + "".join(letter.lower() + "₉₉" if letter in both else letter for letter in run[0]) + text[run.end():]
+        return text
 
     def names(self):
         return {name for name in self.kept.all if name not in self.kept.free}
@@ -492,6 +572,8 @@ class Shape:
         return row("−", made) if e < 0 else made
 
     def do_Symbol(self, e):
+        if e.name.endswith("₉₉"):
+            return ["letter", e.name[0].upper()]
         if re.fullmatch(r"[a-zα-ωA-ZΑ-Ω][₀-₉]+", e.name):
             return row(["letter", e.name[0]], e.name[1:])
         if re.fullmatch(r"C\d", e.name):          # any number, in the answer to a differential equation
@@ -691,8 +773,12 @@ def simple(e):
     if e is None or not isinstance(e, s.Basic) or e.is_Matrix:
         return e
 
+    e = real_roots(e)
+
     def shortest():
         better = s.simplify(e)
+        if any(part.base.is_negative for part in better.atoms(s.Pow) if odd_root(part)):               # that's another way to write a number with i
+            return e
         if e.free_symbols and e.is_rational_function() and not e.is_polynomial():
             above, below = s.fraction(s.cancel(s.together(e)))
             return min((better, e, s.factor(e), s.expand(above) / s.factor(below)), key=s.count_ops)
@@ -708,7 +794,7 @@ def about(e, count=15):
     """As a decimal number, or None if it has letters."""
     if e is None or getattr(e, "free_symbols", True) or not e.is_number or e.has(s.oo, s.zoo, s.nan):
         return None
-    found = limited(lambda: e.evalf(count + 5, chop=True).evalf(count), 4)
+    found = limited(lambda: real_roots(e).evalf(count + 5, chop=True).evalf(count), 4)
     if found is None or found.has(s.Integral, s.Sum) or not (found.is_Float or found.is_Integer or found.is_Add or found.is_Mul):
         return None
     return found
@@ -981,7 +1067,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
                 near = about(plainer.subs(at, 1000 if end == s.oo else -1000))
                 if near is None or not near.is_real:          # ln x has no value there
                     continue
-                found = limited(lambda: s.limit(real, at, end), 3)
+                found = limited(lambda: limit(real, at, end), 3)
                 if found is not None and not found.has(s.Limit, s.AccumBounds):
                     yield self.card("Far away", self.equal(s.Limit(real, at, end), found))
             line = limited(lambda: s.series(plainer, at, 0, 6), 3)
@@ -1166,7 +1252,8 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         top = s.fraction(s.together(e))[0]
         poly = limited(lambda: s.Poly(top, x), 2) if top.is_polynomial(x) else None
         real = s.Symbol(x.name, real=True)
-        answers = limited(lambda: [a for a in s.solve(e.subs(x, real), real)] if e.has(s.Abs) and e.free_symbols == {x} else s.solve(e, x, dict=False), 6)
+        mixed = e.free_symbols == {x} and e.has(s.Function) and e.subs({part: 1 for part in e.atoms(s.Function)}).has(x)            # x = cos x hardly ever has a formula
+        answers = limited(lambda: [a for a in s.solve(e.subs(x, real), real)] if e.has(s.Abs) and e.free_symbols == {x} else solve(e, x), 1.5 if mixed else 6)
         if answers and any(a.has(s.RootOf) for a in answers if isinstance(a, s.Basic)):
             answers = None
         below = s.fraction(s.together(e))[1]
@@ -1216,7 +1303,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         """The exact answers that are right, and those that were only found by trying numbers."""
         good = []
         for answer in answers:
-            gap = limited(lambda: abs(complex(e.subs(x, answer).evalf(20))), 3)               # noqa: B023
+            gap = limited(lambda: abs(complex(real_roots(e.subs(x, answer)).evalf(20))), 3)               # noqa: B023
             if gap is None or gap < 1e-9 * max(1, abs(complex(about(answer) or 1))):
                 good.append(answer)
         found = self.search(e, x)
@@ -1250,7 +1337,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
     @staticmethod
     def search(e, x):
         """Where the curve crosses zero, between −100 and 100."""
-        quick = limited(lambda: s.lambdify(x, e, "math"), 2)
+        quick = limited(lambda: for_numbers(e, x), 2)
         if not quick:
             return []
 
@@ -1279,6 +1366,22 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             before = (at, now)
         return sorted(sorted(found, key=abs)[:8])
 
+    @staticmethod
+    def where(rule, x):
+        """Where a rule with cube roots is true: looked at between the places where both sides are the same."""
+        gap = rule.lhs - rule.rhs
+        torn = [at for part in gap.atoms(s.Pow) if part.exp.is_negative for at in functions.zeros(part.base, x) or []]
+        same = functions.zeros(gap, x)
+        if same is None or functions.Functions.domain(gap, x) not in (s.S.Reals, s.S.Reals - s.FiniteSet(*torn)):
+            raise Problem("No answer was found for this")
+        ends, out = sorted({*same, *torn}, key=about), s.S.EmptySet
+        for low, high in zip([-s.oo, *ends], [*ends, s.oo]):
+            at = (low + high) / 2 if (low + high).is_finite else high - 1 if high.is_finite else low + 1 if low.is_finite else s.Integer(0)
+            value = about(gap.subs(x, at))
+            if value is not None and (value > 0) == isinstance(rule, (s.Gt, s.Ge)):
+                out |= s.Interval.open(low, high)
+        return out | s.FiniteSet(*(at for at in same if at not in torn)) if isinstance(rule, (s.Le, s.Ge)) else out
+
     def unequal(self, rules, there):
         if len(there) != 1:
             raise Problem("This only works with one letter")
@@ -1289,7 +1392,11 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
                 yield self.card("Solution", row(*[part for at, value in enumerate(places) for part in [" ", ["word", "and"], " "] * bool(at) + [self.shape(real), " ≠ ", self.shape(value)]])
                                 if places else ["word", "True for every value"])
             return
-        found = limited(lambda: s.reduce_inequalities([rule.subs(next(iter(there)), real) for rule in rules], [real]), 8)
+        rules = [rule.subs(next(iter(there)), real) for rule in rules]
+        if any(odd_bases(rule) for rule in rules):
+            found = s.And(*(self.where(rule, real).as_relational(real) for rule in rules))
+        else:
+            found = limited(lambda: s.reduce_inequalities(rules, [real]), 8)
         if found is None:
             return
         # Everything is less than ∞: nobody needs to hear that.
@@ -1453,7 +1560,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             return
         low, high = q.read(ends[0]), q.read(ends[1])
         whole = s.Integral(e, (x, low, high))
-        found = limited(lambda: whole.doit(), 12)
+        found = limited(lambda: integral(e, x, low, high), 12)
         if found is not None and not found.has(s.Integral, s.nan):
             better = simple(found)
             yield self.card("Integral", self.equal(whole, better))
@@ -1485,7 +1592,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
                 raise Problem("Say where it goes, for example: limit sin(x)/x, x→0", unfinished=True)
             letter, to = rest
         e, x, to = q.read(text), q.symbol(letter), q.read(to)
-        found = limited(lambda: s.limit(e, x, to, way if to not in (s.oo, -s.oo) else "-"), 8)
+        found = limited(lambda: limit(e, x, to, way if to not in (s.oo, -s.oo) else "-"), 8)
         if found is not None and not found.has(s.Limit) and found is not s.zoo:
             if found.has(s.AccumBounds):
                 yield self.card("Limit", ["word", "There's no limit: it keeps going up and down"])
@@ -1496,7 +1603,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
                 self.way("Limit", steps.limit, e, x, to, way, found)
         elif way == "+-":
             for title, side in (("From the left", "-"), ("From the right", "+")):
-                if (part := limited(lambda: s.limit(e, x, to, side), 5)) is not None:
+                if (part := limited(lambda: limit(e, x, to, side), 5)) is not None:
                     yield self.card(title, part)
         if e.free_symbols == {x}:
             self.graph = e
@@ -1513,6 +1620,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         where = q.read(at[2]) if at else q.read(rest[1]) if len(rest) > 1 else s.Integer(0)
         count = int(rest[2]) if len(rest) > 2 and re.fullmatch(r"\d\d?", rest[2]) else 6
         step = s.Symbol("h") if where != 0 else x
+        e = beside(e, x, where)
         found = limited(lambda: s.series(e.subs(x, where + step) if where != 0 else e, step, 0, min(count, 20)), 10)
         if found is not None:
             box = self.shape(found)
