@@ -1705,9 +1705,6 @@ msgstr "Branchez-le, et la prochaine démarrera toute seule."
 msgid "Back up now"
 msgstr "Sauvegarder maintenant"
 
-msgid "The backup has started."
-msgstr "La sauvegarde a commencé."
-
 msgid "More settings"
 msgstr "Plus de réglages"
 
@@ -1761,9 +1758,6 @@ msgstr "OK"
 
 msgid "Use it"
 msgstr "Utiliser"
-
-msgid "Vatayana is copying your files now. You can go on working."
-msgstr "Vatayana copie vos fichiers. Vous pouvez continuer à travailler."
 
 msgid "Plug in a drive"
 msgstr "Branchez un disque"
@@ -2029,17 +2023,11 @@ msgstr "Branchez le disque qui contient vos fichiers Windows."
 msgid "Nobody's files were found on this drive. You can look yourself in Files."
 msgstr "Aucun fichier personnel n'a été trouvé sur ce disque. Vous pouvez regarder vous-même dans Fichiers."
 
-msgid "That isn't enough room. Copy the most important folders yourself, in Files."
-msgstr "Il n'y a pas assez de place. Copiez vous-même les dossiers les plus importants, dans Fichiers."
-
 msgid "(from Windows)"
 msgstr "(de Windows)"
 
 msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
 msgstr "Windows a verrouillé ce disque : il ne peut pas être lu ici. Démarrez Windows et désactivez le chiffrement de l'appareil ou BitLocker, ou copiez-y vos fichiers sur une clé USB."
-
-msgid "{count} files, {size} GB. There's room for {free} GB."
-msgstr "{count} fichiers, {size} Go. Il y a de la place pour {free} Go."
 
 msgid "{count} files were copied. They're in the same folders as in Windows."
 msgstr "{count} fichiers ont été copiés. Ils sont dans les mêmes dossiers que sous Windows."
@@ -4633,6 +4621,39 @@ msgstr "1, 10, 100, 1000 sont à la même distance"
 msgid "Copy as a picture"
 msgstr "Copier comme image"
 
+msgid "The copies on the drive are whole."
+msgstr "Les copies sur le disque sont complètes et intactes."
+
+msgid "The copies are being checked"
+msgstr "Les copies sont en cours de vérification"
+
+msgid "Your files are being copied"
+msgstr "Vos fichiers sont en cours de copie"
+
+msgid "You can go on working. Leave the drive plugged in until it's done."
+msgstr "Vous pouvez continuer à travailler. Laissez le disque branché jusqu'à la fin."
+
+msgid "Check the copies"
+msgstr "Vérifier les copies"
+
+msgid "Reads everything on the drive again, to see if it's still whole. That can take an hour."
+msgstr "Relit toutes les copies du disque pour voir si elles sont toujours intactes. Cela peut prendre une heure."
+
+msgid "Check"
+msgstr "Vérifier"
+
+msgid "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
+msgstr "Certaines copies sur le disque sont endommagées. Utilisez désormais un autre disque : celui-ci est peut-être en fin de vie."
+
+msgid "All copies together take {size}, and {free} are free on the drive."
+msgstr "Toutes les copies occupent {size} au total, et il reste {free} sur le disque."
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Documents"
+msgstr "Documents"
+
 msgid "Pictures"
 msgstr "Images"
 
@@ -5433,3 +5454,42 @@ msgstr "Seulement les applis de Snap"
 
 msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
 msgstr "Cela compte à partir de la prochaine ouverture. Tout ce que vous avez installé reste, et continue d'être mis à jour."
+
+msgid "Music"
+msgstr "Musique"
+
+msgid "Videos"
+msgstr "Vidéos"
+
+msgid "Desktop"
+msgstr "Bureau"
+
+msgid "Downloads"
+msgstr "Téléchargements"
+
+msgid "Choose what to copy to your own folders here."
+msgstr "Choisissez ce qu'il faut copier dans vos dossiers ici."
+
+msgid "There's nothing to copy here."
+msgstr "Il n'y a rien à copier ici."
+
+msgid "Bookmarks"
+msgstr "Marque-pages"
+
+msgid "{number} of {count} files, {done} of {size}"
+msgstr "{number} fichiers sur {count}, {done} sur {size}"
+
+msgid "Chosen: {size}. There's room for {free}."
+msgstr "Sélection : {size}. Il y a de la place pour {free}."
+
+msgid "That isn't enough room. Untick a folder, or make room first."
+msgstr "Il n'y a pas assez de place. Décochez un dossier, ou libérez d'abord de l'espace."
+
+msgid "About a minute left"
+msgstr "Encore environ une minute"
+
+msgid "About {minutes} minutes left"
+msgstr "Encore environ {minutes} minutes"
+
+msgid "About {hours} hours left"
+msgstr "Encore environ {hours} heures"

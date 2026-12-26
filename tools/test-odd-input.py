@@ -55,6 +55,48 @@ class OddInput(unittest.TestCase):
         loader.exec_module(module)
         return module
 
+    # Every window
+
+    def test_the_size_of_a_window(self):
+        """As large as the last time, but never larger than the screen. On a short one, the picture at the top makes room."""
+        import vatayana_ui
+        import vatayana_world
+        from PyQt6.QtCore import QRect
+        it = self.load("updates")
+
+        class Screen:
+            room = QRect(0, 0, 1366, 768)
+
+            def availableGeometry(self):
+                return self.room
+
+        def opened():
+            window = it.Updates()
+            window.screen = Screen
+            window.closeEvent = lambda _event: None
+            vatayana_ui.show(window, "updates")
+            app.processEvents()
+            return window
+        with patch.dict(os.environ, XDG_STATE_HOME=str(self.home / "state")), patch.object(it.subprocess, "run", return_value=SimpleNamespace(stdout="", returncode=1)):
+            window = opened()
+            self.assertEqual((window.width(), window.height()), (680, 540))
+            self.assertEqual(window.findChild(vatayana_world.Band).height(), vatayana_world.BAND)
+            window.resize(800, 640)
+            app.aboutToQuit.emit()
+            app.aboutToQuit.disconnect()
+            window.close()
+            self.assertEqual((opened().width(), opened().height()), (800, 640))
+            app.aboutToQuit.disconnect()
+            Screen.room = QRect(0, 0, 683, 384)             # a small laptop at 200%
+            window = opened()
+            self.assertEqual((window.width(), window.height()), (663, 294))
+            self.assertEqual(window.findChild(vatayana_world.Band).height(), vatayana_world.LOW)
+            app.aboutToQuit.disconnect()
+            (self.home / "state/vatayana-windows").write_text("[General]\nupdates=axb\n")
+            Screen.room = QRect(0, 0, 1366, 768)
+            self.assertEqual(opened().width(), 680)
+            app.aboutToQuit.disconnect()
+
     # Encryption
 
     def test_closed_while_a_recovery_key_is_made(self):
@@ -212,8 +254,7 @@ class OddInput(unittest.TestCase):
         here.mkdir()
         shutil.copy2(ann / "Documents/a.txt", here)
         with patch.object(it, "free_name", side_effect=AssertionError("unnecessary comparison")), \
-                patch.object(it.shutil, "disk_usage", return_value=shutil._ntuple_diskusage(0, 0, it.SPARE + (4 << 20))), \
-                patch.object(QMessageBox, "exec", return_value=0):
+                patch.object(it.shutil, "disk_usage", return_value=shutil._ntuple_diskusage(0, 0, it.SPARE + (4 << 20))):
             window = it.FromWindows()
             self.addCleanup(window.close)
             window.ask(ann)
@@ -227,14 +268,58 @@ class OddInput(unittest.TestCase):
         os.utime(ann / "Documents/a.txt", (1500000000, 1500000000))
         (self.home / "Documents").mkdir()
         shutil.copy2(ann / "Documents/a.txt", self.home / "Documents/a.txt")
-        window, asked = it.FromWindows(), []
+        window = it.FromWindows()
         self.addCleanup(window.close)
         for free, enough in ((it.SPARE + 500, True), (it.SPARE + 50, False)):
-            self.told.clear()
-            with patch.object(it.shutil, "disk_usage", lambda _place, free=free: shutil._ntuple_diskusage(0, 0, free)), \
-                    patch.object(QMessageBox, "exec", lambda _box: asked.append(1)):
+            with patch.object(it.shutil, "disk_usage", lambda _place, free=free: shutil._ntuple_diskusage(0, 0, free)):
                 window.ask(ann)
-            self.assertEqual((len(asked), len(self.told)), (1, 0 if enough else 1))
+            self.assertEqual(window.go.isEnabled(), enough)
+
+    def test_only_some_folders(self):
+        """What isn't ticked needs no room and isn't copied."""
+        it = self.load("from-windows")
+        ann = self.person({"Documents/a.txt": "a" * 100, "Pictures/big.jpg": "b" * 5000, "OneDrive - Work/c.txt": "c",
+                           "AppData/Local/Google/Chrome/User Data/Default/Bookmarks": json.dumps(
+                               {"roots": {"bar": {"type": "folder", "children": [{"type": "url", "name": "n", "url": "https://a.example/"}]}}})})
+        window = it.FromWindows()
+        self.addCleanup(window.close)
+        with patch.object(it.shutil, "disk_usage", return_value=shutil._ntuple_diskusage(0, 0, it.SPARE + 1000)), \
+                patch.object(it, "on_taskbar", lambda *_: None):
+            window.ask(ann)
+            self.assertEqual(list(window.ticks), ["Documents", "Pictures", "OneDrive - Work", None])
+            self.assertFalse(window.go.isEnabled())
+            window.ticks["Pictures"].setChecked(False)
+            window.ticks[None].setChecked(False)
+            self.assertTrue(window.go.isEnabled())
+            window.go.click()
+            self.assertEqual((window.job.total, len(window.job.files)), (101, 2))
+            until = time.monotonic() + 20
+            while window.job and time.monotonic() < until:
+                app.processEvents()
+        self.assertIsNone(window.job)
+        self.assertEqual(sorted(str(file.relative_to(self.home)) for file in self.home.rglob("*.*") if file.is_file() and "Users" not in file.parts
+                                and not file.name.startswith(".")), ["Documents/OneDrive - Work/c.txt", "Documents/a.txt"])
+        window.ask(ann)
+        for tick in window.ticks.values():
+            tick.setChecked(False)
+        self.assertFalse(window.go.isEnabled())             # nothing chosen, nothing to do
+
+    def test_how_far_it_is(self):
+        """Files that are here already count as done, but not for how long the rest takes."""
+        it = self.load("from-windows")
+        ann = self.person({"Documents/a.txt": "a" * 3000, "Documents/b.txt": "b" * 1000})
+        self.copy(it, ann)
+        (self.home / "Documents/b.txt").unlink()
+        job = self.copy(it, ann)
+        self.assertEqual((job.number, job.done, job.skipped, job.total), (2, 4000, 3000, 4000))
+
+    def test_somebody_without_files(self):
+        it = self.load("from-windows")
+        ann = self.person({"Documents/desktop.ini": "x"})
+        window = it.FromWindows()
+        self.addCleanup(window.close)
+        window.ask(ann)
+        self.assertIn("There's nothing to copy here.", [label.text() for label in window.shown.findChildren(QLabel)])
 
     def test_copying_in_two_windows(self):
         """Both would use the same name for the file they're halfway through, and one could end up with the other's contents."""
@@ -261,12 +346,11 @@ class OddInput(unittest.TestCase):
         names = [os.fsencode(ann / "Documents") + b"/" + name for name in (b"caf\xe9.txt", b"cut \xed\xa0\xbd.txt", b"\xe9" * 100 + b".txt")]
         for name in names:
             Path(os.fsdecode(name)).write_text("b")
-        it, asked = self.load("from-windows"), []
+        it = self.load("from-windows")
         window = it.FromWindows()
         self.addCleanup(window.close)
-        with patch.object(QMessageBox, "exec", lambda _box: asked.append(1)):
-            window.ask(ann)
-        self.assertEqual(len(asked), 1)
+        window.ask(ann)
+        self.assertTrue(window.go.isEnabled())
         window.show_page(it.words(os.fsdecode(names[0])))           # as in the list of what couldn't be read
         for _again in range(2):
             job = self.copy(it, ann)
@@ -614,7 +698,7 @@ exec sleep 60
                 raise problem
             with patch.object(it, "opened", fail), patch.object(it, "our_drive", lambda: {"path": "/x"}):
                 window = it.Backup()
-                for press in (window.get_back, lambda window=window: window.do(lambda: it.back_up_now({}), "done")):
+                for press in (window.get_back, lambda window=window: window.do(lambda: it.back_up_now({}))):
                     self.told.clear()
                     press()
                     self.assertEqual(self.told, ["the drive" if isinstance(problem, it.Problem) else

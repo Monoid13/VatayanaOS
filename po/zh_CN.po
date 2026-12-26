@@ -1705,9 +1705,6 @@ msgstr "插入后，下一次备份会自动开始。"
 msgid "Back up now"
 msgstr "立即备份"
 
-msgid "The backup has started."
-msgstr "备份已开始。"
-
 msgid "More settings"
 msgstr "更多设置"
 
@@ -1761,9 +1758,6 @@ msgstr "确定"
 
 msgid "Use it"
 msgstr "使用"
-
-msgid "Vatayana is copying your files now. You can go on working."
-msgstr "Vatayana 正在复制你的文件。你可以继续工作。"
 
 msgid "Plug in a drive"
 msgstr "插入一个驱动器"
@@ -2029,17 +2023,11 @@ msgstr "请插入存有 Windows 文件的磁盘。"
 msgid "Nobody's files were found on this drive. You can look yourself in Files."
 msgstr "在这个驱动器上没有找到任何人的文件。你可以自己在文件管理器中查看。"
 
-msgid "That isn't enough room. Copy the most important folders yourself, in Files."
-msgstr "空间不够。请自己在文件管理器中复制最重要的文件夹。"
-
 msgid "(from Windows)"
 msgstr "（来自 Windows）"
 
 msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
 msgstr "Windows 已锁定这个驱动器，所以无法在这里读取。请启动 Windows 并关闭设备加密或 BitLocker，或在那里把文件复制到 U 盘。"
-
-msgid "{count} files, {size} GB. There's room for {free} GB."
-msgstr "{count} 个文件，{size} GB。可用空间 {free} GB。"
 
 msgid "{count} files were copied. They're in the same folders as in Windows."
 msgstr "已复制 {count} 个文件。它们所在的文件夹与 Windows 中相同。"
@@ -4633,6 +4621,39 @@ msgstr "1、10、100、1000 之间的距离相同"
 msgid "Copy as a picture"
 msgstr "复制为图片"
 
+msgid "The copies on the drive are whole."
+msgstr "驱动器上的副本完好无损。"
+
+msgid "The copies are being checked"
+msgstr "正在检查副本"
+
+msgid "Your files are being copied"
+msgstr "正在复制你的文件"
+
+msgid "You can go on working. Leave the drive plugged in until it's done."
+msgstr "你可以继续工作。完成之前请不要拔下驱动器。"
+
+msgid "Check the copies"
+msgstr "检查副本"
+
+msgid "Reads everything on the drive again, to see if it's still whole. That can take an hour."
+msgstr "重新读取驱动器上的所有副本，看它们是否完好。这可能需要一个小时。"
+
+msgid "Check"
+msgstr "检查"
+
+msgid "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
+msgstr "驱动器上的部分副本已损坏。从现在起请换用另一个驱动器：这个可能快要坏了。"
+
+msgid "All copies together take {size}, and {free} are free on the drive."
+msgstr "所有副本共占用 {size}，驱动器上还剩 {free}。"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Documents"
+msgstr "文档"
+
 msgid "Pictures"
 msgstr "图片"
 
@@ -5433,3 +5454,42 @@ msgstr "仅来自 Snap 的应用"
 
 msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
 msgstr "下次打开时生效。已安装的应用都会保留，并继续更新。"
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Videos"
+msgstr "视频"
+
+msgid "Desktop"
+msgstr "桌面"
+
+msgid "Downloads"
+msgstr "下载"
+
+msgid "Choose what to copy to your own folders here."
+msgstr "选择要复制到这里你自己文件夹中的内容。"
+
+msgid "There's nothing to copy here."
+msgstr "这里没有可复制的内容。"
+
+msgid "Bookmarks"
+msgstr "书签"
+
+msgid "{number} of {count} files, {done} of {size}"
+msgstr "第 {number} 个文件，共 {count} 个；{done} / {size}"
+
+msgid "Chosen: {size}. There's room for {free}."
+msgstr "已选择：{size}。可用空间：{free}。"
+
+msgid "That isn't enough room. Untick a folder, or make room first."
+msgstr "空间不够。请取消勾选一个文件夹，或先腾出空间。"
+
+msgid "About a minute left"
+msgstr "大约还剩一分钟"
+
+msgid "About {minutes} minutes left"
+msgstr "大约还剩 {minutes} 分钟"
+
+msgid "About {hours} hours left"
+msgstr "大约还剩 {hours} 小时"

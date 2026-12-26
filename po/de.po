@@ -1705,9 +1705,6 @@ msgstr "Stecken Sie es ein, dann startet die nächste von selbst."
 msgid "Back up now"
 msgstr "Jetzt sichern"
 
-msgid "The backup has started."
-msgstr "Die Sicherung hat begonnen."
-
 msgid "More settings"
 msgstr "Weitere Einstellungen"
 
@@ -1761,9 +1758,6 @@ msgstr "OK"
 
 msgid "Use it"
 msgstr "Verwenden"
-
-msgid "Vatayana is copying your files now. You can go on working."
-msgstr "Vatayana kopiert jetzt Ihre Dateien. Sie können weiterarbeiten."
 
 msgid "Plug in a drive"
 msgstr "Ein Laufwerk einstecken"
@@ -2029,17 +2023,11 @@ msgstr "Stecken Sie die Festplatte mit Ihren Windows-Dateien ein."
 msgid "Nobody's files were found on this drive. You can look yourself in Files."
 msgstr "Auf diesem Laufwerk wurden keine persönlichen Dateien gefunden. Sie können in Dateien selbst nachsehen."
 
-msgid "That isn't enough room. Copy the most important folders yourself, in Files."
-msgstr "Das ist nicht genug Platz. Kopieren Sie die wichtigsten Ordner selbst, in Dateien."
-
 msgid "(from Windows)"
 msgstr "(aus Windows)"
 
 msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
 msgstr "Windows hat dieses Laufwerk gesperrt, deshalb kann es hier nicht gelesen werden. Starten Sie Windows und schalten Sie die Geräteverschlüsselung oder BitLocker aus, oder kopieren Sie Ihre Dateien dort auf ein USB-Laufwerk."
-
-msgid "{count} files, {size} GB. There's room for {free} GB."
-msgstr "{count} Dateien, {size} GB. Es ist Platz für {free} GB."
 
 msgid "{count} files were copied. They're in the same folders as in Windows."
 msgstr "{count} Dateien wurden kopiert. Sie sind in denselben Ordnern wie in Windows."
@@ -4633,6 +4621,39 @@ msgstr "1, 10, 100, 1000 haben denselben Abstand"
 msgid "Copy as a picture"
 msgstr "Als Bild kopieren"
 
+msgid "The copies on the drive are whole."
+msgstr "Die Kopien auf dem Laufwerk sind vollständig und unbeschädigt."
+
+msgid "The copies are being checked"
+msgstr "Die Kopien werden geprüft"
+
+msgid "Your files are being copied"
+msgstr "Ihre Dateien werden kopiert"
+
+msgid "You can go on working. Leave the drive plugged in until it's done."
+msgstr "Sie können weiterarbeiten. Lassen Sie das Laufwerk angeschlossen, bis es fertig ist."
+
+msgid "Check the copies"
+msgstr "Kopien prüfen"
+
+msgid "Reads everything on the drive again, to see if it's still whole. That can take an hour."
+msgstr "Liest alle Kopien auf dem Laufwerk noch einmal, um zu sehen, ob sie unbeschädigt sind. Das kann eine Stunde dauern."
+
+msgid "Check"
+msgstr "Prüfen"
+
+msgid "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
+msgstr "Einige Kopien auf dem Laufwerk sind beschädigt. Verwenden Sie ab jetzt ein anderes Laufwerk: Dieses könnte bald ausfallen."
+
+msgid "All copies together take {size}, and {free} are free on the drive."
+msgstr "Alle Kopien zusammen belegen {size}, und auf dem Laufwerk sind {free} frei."
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "Documents"
+msgstr "Dokumente"
+
 msgid "Pictures"
 msgstr "Bilder"
 
@@ -5433,3 +5454,42 @@ msgstr "Nur Apps von Snap"
 
 msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
 msgstr "Das gilt ab dem nächsten Öffnen. Alles, was Sie installiert haben, bleibt und wird weiter aktualisiert."
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "Videos"
+msgstr "Videos"
+
+msgid "Desktop"
+msgstr "Schreibtisch"
+
+msgid "Downloads"
+msgstr "Downloads"
+
+msgid "Choose what to copy to your own folders here."
+msgstr "Wählen Sie, was in Ihre eigenen Ordner hier kopiert werden soll."
+
+msgid "There's nothing to copy here."
+msgstr "Hier gibt es nichts zu kopieren."
+
+msgid "Bookmarks"
+msgstr "Lesezeichen"
+
+msgid "{number} of {count} files, {done} of {size}"
+msgstr "{number} von {count} Dateien, {done} von {size}"
+
+msgid "Chosen: {size}. There's room for {free}."
+msgstr "Ausgewählt: {size}. Platz ist für {free}."
+
+msgid "That isn't enough room. Untick a folder, or make room first."
+msgstr "Der Platz reicht nicht. Entfernen Sie das Häkchen bei einem Ordner, oder schaffen Sie zuerst Platz."
+
+msgid "About a minute left"
+msgstr "Noch etwa eine Minute"
+
+msgid "About {minutes} minutes left"
+msgstr "Noch etwa {minutes} Minuten"
+
+msgid "About {hours} hours left"
+msgstr "Noch etwa {hours} Stunden"
