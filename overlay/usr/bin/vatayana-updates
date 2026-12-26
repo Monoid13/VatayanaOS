@@ -1,5 +1,7 @@
 #!/usr/bin/python3
 """Updates: the system, the apps and Vatayana itself, with one button."""
+import gzip
+import re
 import shutil
 import subprocess
 import sys
@@ -7,12 +9,14 @@ import time
 from datetime import date, datetime
 from pathlib import Path
 
-from PyQt6.QtCore import QLocale, QProcess, QTimer
+from PyQt6.QtCore import QDate, QLocale, QProcess, QSize, Qt, QTimer
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (QApplication, QFrame, QHeaderView, QMessageBox, QProgressBar, QPushButton, QScrollArea, QStackedWidget, QTreeWidget,
+                             QTreeWidgetItem, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, row, show, start, version, words  # noqa: E402
+from vatayana_ui import _, Box, action, every, heading, later, meanwhile, much, page, row, show, start, version, words  # noqa: E402
+from vatayana_world import clear  # noqa: E402
 
 STATE = Path("/run/vatayana-updates")
 LAST = Path("/var/lib/vatayana/updated")
@@ -20,6 +24,9 @@ BEFORE = Path("/var/lib/vatayana/previous")             # vatayana-update keeps 
 UNDONE = Path("/var/lib/vatayana/undone-versions")      # and writes down here which one someone went back from
 STEPS = {"system": "Updating the system…", "apps": "Updating apps…", "vatayana": "Updating Vatayana…"}
 RESTART = Path("/run/reboot-required")
+LOGS, FLATPAKS = Path("/var/log/apt"), Path("/var/lib/flatpak")
+LOOK = """all=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade) || exit 1; echo "$all" | grep ^Inst
+LC_ALL=C apt-get -qq --print-uris --with-new-pkgs -o Debug::NoLocking=1 upgrade; exit 0"""        # and how big they are
 NEARLY_OVER = date(2029, 1, 1)          # Kubuntu 26.04 gets fixes until April 2029
 
 
@@ -41,6 +48,69 @@ def connection():
     return "".join(ask(found[0], ".Connection.Active", "Uuid")), found[1] in ("1", "3")
 
 
+def in_plain_words(changes):
+    """[(package, old, new)] as [(what it is, old, new)]. Packages made from the same source become one line."""
+    said = subprocess.run(["dpkg-query", "-W", "-f", "${Package}\t${source:Package}\t${binary:Summary}\n"], capture_output=True, text=True,
+                          errors="replace").stdout
+    about = {line.split("\t")[0]: line.split("\t")[1:] for line in said.splitlines() if line.count("\t") == 2}
+    groups = {}
+    for package, old, new in changes:
+        source, summary = about.get(package, (package, package))
+        # The one that's called like its source says best what it is. Otherwise, the one with the shortest name.
+        groups.setdefault((source, new), []).append((package != source, len(package), summary[:1].upper() + summary[1:], old, new))
+    return sorted((min(group)[2:] for group in groups.values()), key=lambda line: line[0].lower())
+
+
+def waiting_ones(text):
+    """What apt would install: [(package, old, new)], the ones with a security fix, and how many bytes it would download."""
+    found, fixes, size = [], set(), 0
+    for line in text.splitlines():
+        one = re.match(r"Inst (\S+?)(?::\w+)?(?: \[(\S+)\])? \((\S+) (.*?)(?: \[\w+\])?\)", line)
+        if one:
+            found.append((one[1], one[2] or "", one[3]))
+            if "-security" in one[4]:
+                fixes.add(one[1])
+        elif line.startswith("'") and len(line.split()) >= 3 and line.split()[2].isdigit():
+            size += int(line.split()[2])
+    return found, fixes, size
+
+
+def history():
+    """What was updated: {day: [(what it is, old, new)]}, the newest day first. apt, Flathub and Vatayana each keep it their own way."""
+    days = {}
+    for file in LOGS.glob("history.log*"):
+        try:
+            text = gzip.decompress(file.read_bytes()).decode(errors="replace") if file.suffix == ".gz" else file.read_text(errors="replace")
+        except (OSError, EOFError):
+            continue
+        for part in text.split("\n\n"):
+            when = re.search(r"^Start-Date: (\d{4}-\d\d-\d\d)", part, re.M)
+            if not when or "\nUpgrade: " not in part:            # only something new was installed, or taken off
+                continue
+            for kind, line in re.findall(r"^(Upgrade|Install): (.*)$", part, re.M):
+                for name, versions in re.findall(r"(\S+?):\w+ \((.*?)\)", line):
+                    old, new = (versions.split(", ") + [""])[:2] if kind == "Upgrade" else ("", versions.split(", ")[0])
+                    days.setdefault(date.fromisoformat(when[1]), []).append((name, old, new))
+    days = {day: in_plain_words(changes) for day, changes in days.items()}
+    others = []
+    try:
+        others += [(app / "current/active", app.name) for app in (FLATPAKS / "app").iterdir()]
+    except OSError:
+        pass                                                    # there are none
+    for place, name in others:
+        try:
+            when = date.fromtimestamp(place.lstat().st_mtime)
+            entry = (FLATPAKS / "exports/share/applications" / f"{name}.desktop").read_text(errors="replace")
+            name = re.search(r"^Name=(.*)$", entry, re.M)[1]
+        except (OSError, TypeError):
+            if not place.is_symlink():
+                continue
+        days.setdefault(when, []).insert(0, (name, "", ""))
+    if BEFORE.is_dir():
+        days.setdefault(date.fromtimestamp(BEFORE.stat().st_mtime), []).insert(0, (_("Vatayana {version}").format(version=version()), "", ""))
+    return dict(sorted(days.items(), reverse=True))
+
+
 class Updates(QWidget):
     def __init__(self):
         super().__init__()
@@ -56,10 +126,15 @@ class Updates(QWidget):
         self.why = words("")
         self.limit = action("network-wireless", "Online through a phone, or with a data limit?",
                             "When this is on, nothing is downloaded by itself on the connection you're using.", "Switch on", self.save_data)
+        self.which = QPushButton(_("Which ones?"))
+        self.which.setMinimumSize(110, 38)
+        self.which.clicked.connect(self.show_waiting)
+        self.stack = QStackedWidget()
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
-        whole.addWidget(page(
-            self.title, self.about, self.bar, row(self.go, self.restart),
+        whole.addWidget(self.stack)
+        self.first = page(
+            self.title, self.about, self.bar, row(self.go, self.restart, self.which),
             heading("What updates by itself", 13),
             self.why,
             action("security-high", "Security fixes", "Installed every day, for the whole system."),
@@ -69,39 +144,97 @@ class Updates(QWidget):
             self.limit,
             action("plasmadiscover", "Choose updates one by one", "See each update in the App Store, and what it changes.", "Open",
                    lambda: start("plasma-discover", "--mode", "update")),
-            *self.going_back()))
+            action("view-history", "Update history", "What was updated, and when.", "Show", self.show_history),
+            *self.going_back())
+        self.stack.addWidget(self.first)
         self.job = None
         self.count = QProcess(self)                     # how many are waiting, without needing a password
         self.count.finished.connect(self.counted)
-        self.waiting, self.begun = None, -99
-        self.timer = QTimer(self, interval=1500)
-        self.timer.timeout.connect(self.look)
+        self.waiting, self.begun, self.found, self.connection = None, -99, ([], set(), 0), ""
+        self.limit.hide()
+        self.timer = every(self, 1.5, self.look)
         self.tell_why()
         self.look()
-        self.reason = QTimer(self, interval=5000)       # the cable or the Wi-Fi may change. It starts a dozen programs: not in look()
-        self.reason.timeout.connect(self.tell_why)
-        self.reason.start()
+        every(self, 5, self.tell_why).start()           # the cable or the Wi-Fi may change
 
     def tell_why(self):
         """Why the updates in the background are waiting, and whether this connection has a data limit."""
-        reason = subprocess.run(["/usr/libexec/vatayana/good-time", "system"], capture_output=True, text=True).stdout.strip()
+        # It starts a dozen programs, so the window doesn't wait for them.
+        later(self, lambda: (subprocess.run(["/usr/libexec/vatayana/good-time", "system"], capture_output=True, text=True).stdout.strip(),
+                             connection()), lambda found: self.say_why(*found))
+
+    def say_why(self, reason, line):
         self.why.setText(
             _("Waiting for now, because this connection has a data limit. Update now still works, and uses some of it.") if reason == "metered" else
             _("Waiting for now, because the computer runs on its battery. Plug it in, or press Update now.") if reason == "battery" else
             _("Updates wait while a laptop runs on its battery, or while the connection has a data limit."))
-        self.connection, limited = connection()
+        self.connection, limited = line
         self.limit.setVisible(bool(self.connection))
         button = self.limit.findChild(QPushButton)
         button.setText(_("Switch off") if limited else _("Switch on"))
         button.setAccessibleName(f"{button.text()}: {_('Online through a phone, or with a data limit?')}")
 
     def save_data(self):
-        value = "no" if connection()[1] else "yes"
-        code = meanwhile(self, lambda: subprocess.run(
-            ["nmcli", "connection", "modify", "uuid", self.connection, "connection.metered", value], capture_output=True).returncode)
+        code = meanwhile(self, lambda: subprocess.run(["nmcli", "connection", "modify", "uuid", self.connection, "connection.metered",
+                                                       "no" if connection()[1] else "yes"], capture_output=True).returncode)
         if code:
             QMessageBox.warning(self, _("Updates"), _("That didn't work. Only an administrator can change this connection."))
         QTimer.singleShot(500, self.tell_why)           # NetworkManager needs a moment
+
+    # What's in an update
+
+    def show_list(self, title, about, groups):
+        """A page with lines of (what it is, versions) under each heading."""
+        tree = QTreeWidget()
+        tree.setColumnCount(2)
+        tree.setHeaderHidden(True)
+        tree.setAllColumnsShowFocus(True)
+        tree.setFrameShape(QFrame.Shape.NoFrame)
+        clear(tree)
+        box = Box()
+        QVBoxLayout(box).addWidget(tree)
+        tree.setMinimumHeight(280)
+        tree.setAccessibleName(title)
+        tree.header().setStretchLastSection(False)
+        tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        for number, (name, lines) in enumerate(groups):
+            top = QTreeWidgetItem([f"{name}  ({len(lines)})", ""])
+            bold = top.font(0)
+            bold.setBold(True)
+            top.setFont(0, bold)
+            top.setSizeHint(0, QSize(0, 30))
+            for what, old, new in lines:
+                line = QTreeWidgetItem([what, new])
+                line.setToolTip(0, what)
+                line.setToolTip(1, f"{old} → {new}" if old else new)
+                line.setSizeHint(0, QSize(0, 24))
+                line.setTextAlignment(1, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                top.addChild(line)
+            tree.addTopLevelItem(top)
+            top.setFirstColumnSpanned(True)
+            top.setExpanded(number == 0)
+        back = QPushButton(_("Back"))
+        back.setMinimumSize(110, 38)
+        back.clicked.connect(lambda: self.stack.setCurrentWidget(self.first))
+        if self.stack.count() > 1:
+            self.stack.removeWidget(self.stack.widget(1))
+        lines = page(heading(title), *([words(about)] if about else []), *([box] if groups else []), row(back))
+        lines.findChild(QScrollArea).widget().layout().setStretchFactor(box, 1000)     # the list takes all the room there is
+        self.stack.addWidget(lines)
+        self.stack.setCurrentWidget(lines)
+        (tree if groups else back).setFocus()
+
+    def show_history(self):
+        days = meanwhile(self, history)
+        self.show_list(_("Update history"), "" if days else _("Nothing has been updated yet."),
+                       [(QLocale().toString(QDate(day.year, day.month, day.day), QLocale.FormatType.LongFormat), lines) for day, lines in days.items()])
+
+    def show_waiting(self):
+        changes, fixes, size = self.found
+        groups = meanwhile(self, lambda: [(name, in_plain_words(some)) for name, some in (
+            (_("Security fixes"), [one for one in changes if one[0] in fixes]), (_("Others"), [one for one in changes if one[0] not in fixes])) if some])
+        self.show_list(_("Updates are ready"), _("To download: {size}").format(size=much(size)) if size else "", groups)
 
     def going_back(self):
         if BEFORE.is_dir():
@@ -119,7 +252,7 @@ class Updates(QWidget):
         self.timer.stop()
         self.say(_("Going back…") if how == "--undo" else _("Installing…"),
                  _("This can take a few minutes. Please don't switch the computer off."), True)
-        self.findChild(QScrollArea).verticalScrollBar().setValue(0)
+        self.first.findChild(QScrollArea).verticalScrollBar().setValue(0)
         code = meanwhile(self, lambda: subprocess.run(["pkexec", "/usr/bin/vatayana-update", how], capture_output=True).returncode)
         if code == 0:
             QMessageBox.information(self, _("Updates"), _("Done. Sign out and in again to see it."))
@@ -134,6 +267,8 @@ class Updates(QWidget):
     def say(self, title, about, busy=False):
         self.title.setText(title)
         self.about.setText(about)
+        self.about.setVisible(bool(about))
+        self.which.setVisible(not busy and bool(self.waiting and self.waiting > 0 and self.found[0]))
         self.bar.setVisible(busy)
         self.go.setVisible(not busy)
         self.restart.setVisible(not busy and RESTART.exists())
@@ -164,11 +299,12 @@ class Updates(QWidget):
             self.say(_("Restart to finish updating"), _("Save your work first."))
         elif self.waiting is None:
             self.say(_("Looking for updates…"), "", True)
-            self.count.start("sh", ["-c", "all=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade) || exit 1; echo \"$all\" | grep -c ^Inst; exit 0"])
+            self.count.start("sh", ["-c", LOOK])
         elif self.waiting < 0:
             self.say(_("Couldn't look for updates"), _("Press Update now. That also repairs an update that was cut off."))
         elif self.waiting:
-            self.say(_("Updates are ready"), _("Waiting to be installed: {count}").format(count=self.waiting))
+            size = " " + _("To download: {size}").format(size=much(self.found[2])) if self.found[2] else ""
+            self.say(_("Updates are ready"), _("Waiting to be installed: {count}").format(count=self.waiting) + "." * bool(size) + size)
         else:
             over = " " + _("Security fixes for this version end in April 2029. Install the newest Vatayana before then.")
             self.say(_("You're up to date"), self.last() + (over if date.today() >= NEARLY_OVER else ""))
@@ -180,9 +316,9 @@ class Updates(QWidget):
             return _("Press Update now to look again.")
         return _("Everything was last checked: {when}").format(when=QLocale().toString(when, QLocale.FormatType.ShortFormat))
 
-    def counted(self):
-        found = self.count.readAllStandardOutput().data().strip()
-        self.waiting = int(found) if found.isdigit() else -1
+    def counted(self, code, _status):
+        self.found = waiting_ones(self.count.readAllStandardOutput().data().decode(errors="replace"))
+        self.waiting = len(self.found[0]) if code == 0 else -1
         self.look()
 
     def begin(self):

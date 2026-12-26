@@ -5493,3 +5493,21 @@ msgstr "Noch etwa {minutes} Minuten"
 
 msgid "About {hours} hours left"
 msgstr "Noch etwa {hours} Stunden"
+
+msgid "Which ones?"
+msgstr "Welche?"
+
+msgid "Update history"
+msgstr "Updateverlauf"
+
+msgid "What was updated, and when."
+msgstr "Was wann aktualisiert wurde."
+
+msgid "Nothing has been updated yet."
+msgstr "Es wurde noch nichts aktualisiert."
+
+msgid "Others"
+msgstr "Andere"
+
+msgid "To download: {size}"
+msgstr "Herunterzuladen: {size}"

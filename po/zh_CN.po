@@ -5493,3 +5493,21 @@ msgstr "大约还剩 {minutes} 分钟"
 
 msgid "About {hours} hours left"
 msgstr "大约还剩 {hours} 小时"
+
+msgid "Which ones?"
+msgstr "有哪些？"
+
+msgid "Update history"
+msgstr "更新历史记录"
+
+msgid "What was updated, and when."
+msgstr "更新了什么，以及更新时间。"
+
+msgid "Nothing has been updated yet."
+msgstr "还没有更新过任何内容。"
+
+msgid "Others"
+msgstr "其他"
+
+msgid "To download: {size}"
+msgstr "需要下载：{size}"

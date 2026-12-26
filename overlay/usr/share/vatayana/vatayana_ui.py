@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import time
+import traceback
 from pathlib import Path
 
 from PyQt6.QtCore import QEventLoop, QFileSystemWatcher, QLocale, QProcess, QRectF, QSettings, Qt, QThread, QTimer
@@ -95,6 +96,38 @@ def meanwhile(window, work):
     if job.problem:
         raise job.problem
     return job.result
+
+
+beside = {}
+
+
+def later(window, work, then):
+    """Do something slow beside the window, which stays as it is, and call then(result) when it's done."""
+    job = Work(work)
+    job.gone = False
+    window.destroyed.connect(lambda: setattr(job, "gone", True))
+
+    def finished():
+        beside.pop(job)
+        if job.problem:
+            traceback.print_exception(job.problem)      # raising it here would end the whole app
+        elif not job.gone:
+            then(job.result)
+    # Kept here until it's done, also if the app is closed in the meantime.
+    beside[job] = QApplication.instance().aboutToQuit.connect(job.wait)
+    job.finished.connect(finished)
+    job.start()
+
+
+def every(window, seconds, run):
+    """A clock that calls run, but rests while nobody can see the window."""
+    def tick():
+        whole = window.window().windowHandle()
+        if window.isVisible() and whole and whole.isExposed():
+            run()
+    clock = QTimer(window, interval=int(seconds * 1000))
+    clock.timeout.connect(tick)
+    return clock
 
 
 def end():

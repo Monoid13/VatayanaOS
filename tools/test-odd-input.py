@@ -396,6 +396,56 @@ class OddInput(unittest.TestCase):
                 self.assertEqual(len(self.told), told, code)
                 self.assertTrue(window.go.isEnabled())
 
+    def test_what_is_waiting(self):
+        it = self.load("updates")
+        found, fixes, size = it.waiting_ones(
+            "Inst tar [1.35-3] (1.35-4 Ubuntu:26.04/resolute-updates, Ubuntu:26.04/resolute-security [amd64])\n"
+            "Inst libdrm2:i386 [2.4] (2.5 Ubuntu:26.04/resolute-updates [i386]) []\n"
+            "Inst linux-image-7.0.0-9-generic (7.0.0-9.9 Ubuntu:26.04/resolute-updates [amd64])\nInst odd\n"
+            "'http://a.example/tar.deb' tar.deb 1500 SHA256:0\n'http://a.example/x.deb' x.deb 500 SHA256:0\n'broken\n")
+        self.assertEqual(found, [("tar", "1.35-3", "1.35-4"), ("libdrm2", "2.4", "2.5"), ("linux-image-7.0.0-9-generic", "", "7.0.0-9.9")])
+        self.assertEqual((fixes, size), ({"tar"}, 2000))
+        self.assertEqual(it.waiting_ones(""), ([], set(), 0))
+
+    def test_update_history(self):
+        """apt's own notes, some of them packed, one cut off; an app from Flathub; and Vatayana."""
+        import gzip
+        it, logs, flatpaks, before = self.load("updates"), self.home / "apt", self.home / "flatpak", self.home / "previous"
+        logs.mkdir()
+        before.mkdir()
+        entry = "\nStart-Date: {}  10:00:00\nCommandline: x\n{}\nEnd-Date: {}  10:00:09\n"
+        (logs / "history.log").write_text(
+            entry.format("2026-12-24", "Upgrade: one:amd64 (1, 2), one-tools:amd64 (1, 2), other:i386 (5:3, 5:4)\nInstall: new-kernel:amd64 (9, automatic)", "2026-12-24")
+            + entry.format("2026-12-24", "Install: game:amd64 (1)", "2026-12-24") + "\nStart-Date: 2026-12-25  1")
+        (logs / "history.log.1.gz").write_bytes(gzip.compress(entry.format("2026-11-02", "Upgrade: one:amd64 (0.9, 1)", "2026-11-02").encode()))
+        (logs / "history.log.2.gz").write_bytes(b"\x1f\x8bbroken")
+        app_folder = flatpaks / "app/org.example.App/current"
+        app_folder.mkdir(parents=True)
+        (app_folder / "active").symlink_to("abc")
+        (flatpaks / "app/org.example.Gone").mkdir()
+        (flatpaks / "exports/share/applications").mkdir(parents=True)
+        (flatpaks / "exports/share/applications/org.example.App.desktop").write_text("[Desktop Entry]\nName=Example\nName[de]=Beispiel\n")
+        noon = time.mktime((2026, 12, 23, 12, 0, 0, 0, 0, -1))
+        os.utime(app_folder / "active", (noon, noon), follow_symlinks=False)
+        os.utime(before, (noon, noon))
+        said = "one\tone\tthe first thing\none-tools\tone\ttools for it\nother\tother\tAnother thing\nbad line\n"
+        with patch.multiple(it, LOGS=logs, FLATPAKS=flatpaks, BEFORE=before, version=lambda: "2.1"), \
+                patch.object(it.subprocess, "run", return_value=SimpleNamespace(stdout=said, returncode=0)):
+            days = it.history()
+            self.assertEqual({str(day): lines for day, lines in days.items()}, {
+                "2026-12-24": [("Another thing", "5:3", "5:4"), ("New-kernel", "", "9"), ("The first thing", "1", "2")],
+                "2026-12-23": [("Vatayana 2.1", "", ""), ("Example", "", "")], "2026-11-02": [("The first thing", "0.9", "1")]})
+            self.assertEqual(list(map(str, days)), ["2026-12-24", "2026-12-23", "2026-11-02"])
+            window = it.Updates()
+            self.addCleanup(window.close)
+            window.show_history()
+            window.show_history()                               # again: the older page goes
+            self.assertEqual(window.stack.count(), 2)
+        with patch.multiple(it, LOGS=self.home / "none", FLATPAKS=self.home / "none", BEFORE=self.home / "none"):
+            self.assertEqual(it.history(), {})
+            window.show_history()
+            self.assertIn("Nothing has been updated yet.", [label.text() for label in window.stack.currentWidget().findChildren(QLabel)])
+
     # Office on this computer
 
     def test_office_that_was_set_up_before(self):
