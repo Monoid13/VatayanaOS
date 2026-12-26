@@ -182,7 +182,14 @@ def beside(e, x, at):
 
 def solve(e, x):
     """All solutions. With cube roots some may be wrong: they must be put back."""
-    return list(dict.fromkeys(a for side in odd_sides(e) for a in s.solve(side, x, check=False))) if odd_bases(e) and e.free_symbols == {x} else s.solve(e, x)
+    found = [a for side in odd_sides(e) for a in s.solve(side, x, check=False)] if odd_bases(e) and e.free_symbols == {x} else s.solve(e, x)
+    return list(dict.fromkeys(better for a in found if (better := real_roots(a)) == a or fits(e, x, better)))
+
+
+def fits(e, x, value):
+    """Is it zero there? None if nobody can say."""
+    gap = limited(lambda: abs(complex(real_roots(e.subs(x, value)).evalf(20))), 3)
+    return None if gap is None else gap < 1e-9 * max(1, abs(complex(about(value) or 1)))
 
 
 def integral(e, x, low, high):
@@ -1232,12 +1239,14 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             self.values_ = None
             yield self.card(title, ["word", "True for every value"])
             return
-        note = None
+        note, wait = None, 2 if title == "Zero when" else 6                         # nobody asked for the zeros of a slope
         if e.has(s.sin, s.cos, s.tan, s.sec, s.csc, s.cot) and e.free_symbols == {x}:
             real = s.Symbol(x.name, real=True)
             above, below = s.fraction(s.together(e.subs(x, real)))
             some = False
-            for value in self.turning(limited(lambda: s.solveset(above, real, s.S.Reals))):
+            for value in self.turning(limited(lambda: s.solveset(above, real, s.S.Reals), wait)):
+                if any(fits(e, x, value.subs(n, i)) is False for i in (0, 1, -2)) and below.is_number:              # arcsin(sin x) is never 2
+                    continue
                 gone = [i for i in range(-3, 4) if below.is_number is False and limited(lambda: s.simplify(below.subs(real, value.subs(n, i)))) == 0]
                 if len(gone) < 7:               # otherwise it would always divide by zero there
                     some = True
@@ -1253,12 +1262,15 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         poly = limited(lambda: s.Poly(top, x), 2) if top.is_polynomial(x) else None
         real = s.Symbol(x.name, real=True)
         mixed = e.free_symbols == {x} and e.has(s.Function) and e.subs({part: 1 for part in e.atoms(s.Function)}).has(x)            # x = cos x hardly ever has a formula
-        answers = limited(lambda: [a for a in s.solve(e.subs(x, real), real)] if e.has(s.Abs) and e.free_symbols == {x} else solve(e, x), 1.5 if mixed else 6)
+        answers = limited(lambda: [a for a in s.solve(e.subs(x, real), real)] if e.has(s.Abs) and e.free_symbols == {x} else solve(e, x), 1.5 if mixed else wait)
         if answers and any(a.has(s.RootOf) for a in answers if isinstance(a, s.Basic)):
             answers = None
         below = s.fraction(s.together(e))[1]
         if below.has(x):                        # there, it would divide by zero
-            gone = lambda a: limited(lambda: s.simplify(below.subs(x, a.subs(real, x)))) == 0           # noqa: E731
+            def gone(a):
+                there = below.subs(x, a.subs(real, x))
+                near = about(there)
+                return abs(near) < 1e-12 if near is not None else limited(lambda: s.simplify(there), 2) == 0
             answers = [a for a in answers if not gone(a)] if answers else answers
             for value in list(s.roots(poly)) if poly is not None and e.free_symbols == {x} else []:
                 if gone(value):
@@ -1282,6 +1294,8 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             answers = self.all_of(e, x, answers)
         if title == "Zero when" and answers and any(not a.has(s.I) for a in answers):          # on the curve that's drawn
             answers = [a for a in answers if not a.has(s.I)]
+        if answers and poly is None and len(answers) > 2 and all(a.has(s.I) for a in answers) and None not in [about(a) for a in answers]:              # e^x = −2: endlessly many, and none on the number line
+            answers, note = sorted(answers, key=lambda a: abs(s.im(about(a))))[:2], "There are more."
         if answers:
             for at, value in enumerate(answers[:12]):
                 value = simple(value)
@@ -1301,11 +1315,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
 
     def all_of(self, e, x, answers):
         """The exact answers that are right, and those that were only found by trying numbers."""
-        good = []
-        for answer in answers:
-            gap = limited(lambda: abs(complex(real_roots(e.subs(x, answer)).evalf(20))), 3)               # noqa: B023
-            if gap is None or gap < 1e-9 * max(1, abs(complex(about(answer) or 1))):
-                good.append(answer)
+        good = [answer for answer in answers if fits(e, x, answer) is not False]
         found = self.search(e, x)
         same = lambda a, b: (near := about(a)) is not None and near.is_real and abs(near - b) < 1e-6 * max(1, abs(b))           # noqa: E731
         exact = [a for a in good if not a.has(s.LambertW)]                          # nobody knows W
@@ -1603,7 +1613,7 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
                 self.way("Limit", steps.limit, e, x, to, way, found)
         elif way == "+-":
             for title, side in (("From the left", "-"), ("From the right", "+")):
-                if (part := limited(lambda: limit(e, x, to, side), 5)) is not None:
+                if (part := limited(lambda: limit(e, x, to, side), 5)) is not None and not part.has(s.Limit):
                     yield self.card(title, part)
         if e.free_symbols == {x}:
             self.graph = e
