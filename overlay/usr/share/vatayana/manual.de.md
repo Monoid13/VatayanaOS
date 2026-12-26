@@ -165,7 +165,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 | Windows+V | Was Sie vorher kopiert haben |
 | Druck, oder Windows+Umschalt+S | Bild von einem Teil des Bildschirms |
 | Windows+Umschalt+R | Einen Teil des Bildschirms aufnehmen; dieselben Tasten beenden die Aufnahme |
-| Windows+Umschalt+T | Text aus einem Bild oder Video kopieren |
+| Windows+Umschalt+T | Text aus einem Bild oder Video kopieren. Tabellen bleiben Tabellen, und QR-Codes werden auch gelesen |
 | Windows+. | Emojis |
 | Windows+Leertaste | Nächste Sprache zum Schreiben |
 | Windows+Strg+O | Bildschirmtastatur |
@@ -180,7 +180,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 ### Ihre Dateien aus Windows
 
-- Ist Windows auf diesem Computer oder haben Sie seine Festplatte angesteckt, öffnen Sie **Dateien aus Windows** im Startmenü. Es kopiert Dokumente, Bilder, Musik, Videos, Desktop, Downloads und Lesezeichen der Person, die Sie wählen. Das Windows-Laufwerk wird nur gelesen, und nichts, was Sie hier haben, wird ersetzt. Gibt es schon eine andere Datei mit demselben Namen, bleiben beide.
+- Ist Windows auf diesem Computer oder haben Sie seine Festplatte angesteckt, öffnen Sie **Dateien aus Windows** im Startmenü. Es kopiert Dokumente, Bilder, Musik, Videos, Desktop, Downloads und Lesezeichen der Person, die Sie wählen. Das Windows-Laufwerk wird nur gelesen, und nichts, was Sie hier haben, wird ersetzt. Gibt es schon eine andere Datei mit demselben Namen, bleiben beide. Sie sehen, was in jedem Ordner ist und wie groß er ist, und haken an, was Sie möchten.
 - Dateien, um die sich OneDrive kümmert, lassen sich von hier aus nicht öffnen. Holen Sie sie mit **OneDrive in Dateien**.
 - Ein Laufwerk, das mit BitLocker oder der Geräteverschlüsselung gesperrt ist, kann nicht gelesen werden. Schalten Sie das zuerst in Windows aus, oder kopieren Sie Ihre Dateien dort auf ein USB-Laufwerk.
 - **Lesezeichen** kommen als Datei in „Dokumente“ an. Drücken Sie in Firefox Strg+Umschalt+O, dann **Importieren und Sichern** und **Lesezeichen von HTML importieren**. Passwörter werden nicht kopiert: Melden Sie sich beim Konto Ihres Browsers an, oder geben Sie sie neu ein.
@@ -259,7 +259,7 @@ Sie warten, solange ein Laptop im Akkubetrieb läuft oder das Datenvolumen der V
 
 Andere Korrekturen für das System warten auf Sie. Einmal in der Woche sagt das eine Nachricht, wenn es welche gibt. Drücken Sie darin auf **Updates öffnen** und dann auf **Jetzt aktualisieren**.
 
-Um alles sofort zu bekommen, öffnen Sie **Updates** im Startmenü und drücken Sie **Jetzt aktualisieren**. Werden Sie danach um einen Neustart gebeten, speichern Sie Ihre Arbeit und starten Sie neu, wann es Ihnen passt.
+Um alles sofort zu bekommen, öffnen Sie **Updates** im Startmenü und drücken Sie **Jetzt aktualisieren**. Werden Sie danach um einen Neustart gebeten, speichern Sie Ihre Arbeit und starten Sie neu, wann es Ihnen passt. Der **Updateverlauf** weiter unten zeigt, was wann aktualisiert wurde.
 
 Diese Version von Vatayana bekommt Sicherheitskorrekturen bis **April 2029**. Sie bietet den Umstieg auf das nächste Ubuntu nicht von selbst an, weil dabei etwas kaputtgehen könnte.
 
@@ -267,7 +267,7 @@ Diese Version von Vatayana bekommt Sicherheitskorrekturen bis **April 2029**. Si
 
 - **Wiederherstellungspunkte** sind Kopien des *Systems*, zu denen Sie zurückkehren können, wenn eine Änderung schiefgeht. Hat die Festplatte mindestens 100 GB und viel freien Platz, speichert Vatayana jede Woche einen und behält die letzten zwei. Wird die Festplatte voll, nimmt es sie wieder weg. Erstellen Sie vor jeder großen Änderung selbst einen. Ihre eigenen Dateien sind nicht dabei.
 - **Ihre eigenen Dateien** brauchen auch eine Sicherung. Stecken Sie ein externes Laufwerk mit mindestens 64 GB an, und Vatayana fragt einmal, ob es dafür benutzt werden soll. Später öffnen Sie **Sicherung** im Startmenü. Von da an werden Ihre Dateien kopiert, wenn dieses Laufwerk angesteckt ist, höchstens einmal am Tag. Ältere Fassungen werden aufgehoben, und was sonst auf dem Laufwerk ist, bleibt. Versteckte Dateien, OneDrive und die eigenen Daten der Apps werden nicht kopiert.
-- **Um Dateien zurückzubekommen,** öffnen Sie **Sicherung** bei angestecktem Laufwerk und drücken Sie **Dateien zurückholen**. Das geht auch auf einem anderen Computer mit Vatayana.
+- **Um Dateien zurückzubekommen,** öffnen Sie **Sicherung** bei angestecktem Laufwerk und drücken Sie **Dateien zurückholen**. Das geht auch auf einem anderen Computer mit Vatayana. Suchen Sie nach dem Namen, oder sehen Sie die Ordner eines früheren Tages durch. Wählen Sie eine Version, sehen Sie sie an, und drücken Sie **Zurückholen**.
 - Die Sicherung selbst ist nicht verschlüsselt. Bewahren Sie das Laufwerk an einem sicheren Ort auf, und lassen Sie es nicht immer angesteckt.
 - Holen Sie Apps aus dem App Store. Seien Sie bei allem anderen vorsichtig, das nach Ihrem Passwort fragt.
 
@@ -286,7 +286,7 @@ Ein verschlüsselter Computer fragt bei jedem Start nach einem **Festplattenpass
 
 | Problem | Versuchen Sie das |
 |---|---|
-| **Das Internet geht nicht** | Öffnen Sie **Netzwerk**. Es sagt, was nicht stimmt und wie Sie es beheben. |
+| **Das Internet geht nicht** | Öffnen Sie **Netzwerk**. Es sagt, was nicht stimmt und wie Sie es beheben. Um herauszufinden, was es langsam macht, öffnen Sie dort **Verbindung messen**. **Dieses WLAN teilen** zeigt das Passwort und einen Code für die Handykamera. |
 | **Eine App hängt** | Drücken Sie Strg+Umschalt+Esc, klicken Sie auf die App und dann auf **Anwendung beenden**. |
 | **Desktop oder Taskleiste sind weg** | Warten Sie eine Minute. Kommen sie nicht wieder, drücken Sie Strg+Alt+Entf, melden Sie sich ab und wieder an. Fehlen sie immer noch, drücken Sie Windows+R, öffnen Sie **Willkommen bei Vatayana**, wählen Sie **Aussehen** und klicken Sie auf Ihre Anordnung. Das baut eine neue Taskleiste. |
 | **Alles ist eingefroren** | Warten Sie eine Minute. Halten Sie dann den Einschaltknopf zehn Sekunden lang gedrückt und starten Sie neu. Was Sie gespeichert hatten, ist noch da. |

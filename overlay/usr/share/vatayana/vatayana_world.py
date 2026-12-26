@@ -10,14 +10,15 @@ from PyQt6.QtGui import QColor, QGuiApplication, QIcon, QLinearGradient, QPainte
 from PyQt6.QtWidgets import QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 WORLD = Path("/usr/share/vatayana/world")
-BAND = 104                          # how high the picture is that nothing covers
+BAND, LOW, SHORT = 104, 64, 480     # how high the picture is that nothing covers, and in a window that's shorter than the last one
 # Each app's picture, and where it looks, from the left end of the panorama (0) to the right (1).
 # The planets are at .112, .335, .664 and .905, the sun and the moon at .5.
 PLACES = {
     "vatayana-email": ("internet-mail", .055), "vatayana-backup": ("vatayana-backup", .1), "vatayana-from-windows": ("vatayana-windows", .17),
     "vatayana-local-office": ("vatayana-word", .205), "vatayana-sign-in": ("vatayana-sign-in", .275), "vatayana-languages": ("preferences-desktop-locale", .31),
     "vatayana-teach-key": ("preferences-desktop-keyboard-shortcut", .43), "vatayana-welcome": ("vatayana-welcome", .48),
-    "vatayana-graphics": ("preferences-desktop-effects", .57), "vatayana-calculator": ("accessories-calculator", .655),
+    "vatayana-graphics": ("preferences-desktop-effects", .57), "vatayana-copy-text": ("vatayana-copy-text", .37),
+    "vatayana-calculator": ("accessories-calculator", .655),
     "vatayana-updates": ("vatayana-updates", .64), "vatayana-onedrive-folder": ("vatayana-onedrive", .77), "vatayana-manual": ("vatayana-manual", .81),
     "vatayana-network": ("vatayana-network", .84), "vatayana-encryption": ("security-high", .885)}
 GOLD = {False: QColor(176, 120, 24), True: QColor(217, 164, 65)}
@@ -90,14 +91,13 @@ class Band(QWidget):
 
     def __init__(self, title, about=None):
         super().__init__()
-        self.setFixedHeight(BAND)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         line, texts = QHBoxLayout(self), QVBoxLayout()
         line.setContentsMargins(28, 8, 24, 10)
         line.setSpacing(16)
         texts.setSpacing(2)
-        self.picture = QLabel()
-        self.picture.setFixedSize(56, 56)
+        self.picture, self.about = QLabel(), about
+        self.use(BAND)
         texts.addStretch()
         for label in (title, about):
             if label:
@@ -107,9 +107,20 @@ class Band(QWidget):
         line.addWidget(self.picture)
         line.addLayout(texts, 1)
 
+    def use(self, height):
+        self.setFixedHeight(height)
+        self.picture.setFixedSize(*[56 if height == BAND else 40] * 2)
+        if self.about:
+            self.about.setVisible(height == BAND)
+        if self.isVisible():
+            self.show_icon()
+
     def showEvent(self, _event):
+        self.show_icon()
+
+    def show_icon(self):
         icon = QIcon.fromTheme(PLACES.get(app_of(self)[0], ("vatayana-start", 0))[0])
-        self.picture.setPixmap(icon.pixmap(56))
+        self.picture.setPixmap(icon.pixmap(self.picture.width()))
         self.picture.setVisible(not icon.isNull())
 
     def paintEvent(self, _event):
@@ -127,6 +138,15 @@ class Scene(QWidget):
     def __init__(self, band=BAND):
         super().__init__()
         self.band = band
+
+    def resizeEvent(self, event):
+        # On a small screen, the picture leaves more room for the rest.
+        fits = LOW if self.height() < SHORT else BAND
+        if self.band and self.band != fits:
+            self.band = fits
+            for picture in self.findChildren(Band):
+                picture.use(fits)
+        super().resizeEvent(event)
 
     def paintEvent(self, _event):
         paint_world(self, QPainter(self), self.band)

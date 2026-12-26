@@ -337,9 +337,6 @@ msgstr "Appuyez sur Relancer la connexion."
 msgid "Wi-Fi is switched off, or the computer is in flight mode."
 msgstr "Le Wi-Fi est désactivé, ou l'ordinateur est en mode avion."
 
-msgid "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
-msgstr "Activez-le depuis l'icône réseau de la barre des tâches. Certains portables ont aussi une touche pour cela."
-
 msgid "You're not connected to any network."
 msgstr "Vous n'êtes connecté à aucun réseau."
 
@@ -1705,9 +1702,6 @@ msgstr "Branchez-le, et la prochaine démarrera toute seule."
 msgid "Back up now"
 msgstr "Sauvegarder maintenant"
 
-msgid "The backup has started."
-msgstr "La sauvegarde a commencé."
-
 msgid "More settings"
 msgstr "Plus de réglages"
 
@@ -1716,9 +1710,6 @@ msgstr "Choisir d'autres dossiers ou un autre disque, ou arrêter."
 
 msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
 msgstr "Vos fichiers sont copiés sur un disque dès qu'il est branché, et les anciennes versions sont conservées. Rien de ce qui est déjà sur le disque n'est supprimé."
-
-msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
-msgstr "Choisissez un fichier ou un dossier à gauche, et un jour à droite. Appuyez ensuite sur Restaurer : vous pouvez le remettre à sa place ou ailleurs."
 
 msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
 msgstr "Le disque n'a pas pu être ouvert. Débranchez-le, rebranchez-le et réessayez."
@@ -1761,9 +1752,6 @@ msgstr "OK"
 
 msgid "Use it"
 msgstr "Utiliser"
-
-msgid "Vatayana is copying your files now. You can go on working."
-msgstr "Vatayana copie vos fichiers. Vous pouvez continuer à travailler."
 
 msgid "Plug in a drive"
 msgstr "Branchez un disque"
@@ -2029,17 +2017,11 @@ msgstr "Branchez le disque qui contient vos fichiers Windows."
 msgid "Nobody's files were found on this drive. You can look yourself in Files."
 msgstr "Aucun fichier personnel n'a été trouvé sur ce disque. Vous pouvez regarder vous-même dans Fichiers."
 
-msgid "That isn't enough room. Copy the most important folders yourself, in Files."
-msgstr "Il n'y a pas assez de place. Copiez vous-même les dossiers les plus importants, dans Fichiers."
-
 msgid "(from Windows)"
 msgstr "(de Windows)"
 
 msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
 msgstr "Windows a verrouillé ce disque : il ne peut pas être lu ici. Démarrez Windows et désactivez le chiffrement de l'appareil ou BitLocker, ou copiez-y vos fichiers sur une clé USB."
-
-msgid "{count} files, {size} GB. There's room for {free} GB."
-msgstr "{count} fichiers, {size} Go. Il y a de la place pour {free} Go."
 
 msgid "{count} files were copied. They're in the same folders as in Windows."
 msgstr "{count} fichiers ont été copiés. Ils sont dans les mêmes dossiers que sous Windows."
@@ -4633,6 +4615,39 @@ msgstr "1, 10, 100, 1000 sont à la même distance"
 msgid "Copy as a picture"
 msgstr "Copier comme image"
 
+msgid "The copies on the drive are whole."
+msgstr "Les copies sur le disque sont complètes et intactes."
+
+msgid "The copies are being checked"
+msgstr "Les copies sont en cours de vérification"
+
+msgid "Your files are being copied"
+msgstr "Vos fichiers sont en cours de copie"
+
+msgid "You can go on working. Leave the drive plugged in until it's done."
+msgstr "Vous pouvez continuer à travailler. Laissez le disque branché jusqu'à la fin."
+
+msgid "Check the copies"
+msgstr "Vérifier les copies"
+
+msgid "Reads everything on the drive again, to see if it's still whole. That can take an hour."
+msgstr "Relit toutes les copies du disque pour voir si elles sont toujours intactes. Cela peut prendre une heure."
+
+msgid "Check"
+msgstr "Vérifier"
+
+msgid "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
+msgstr "Certaines copies sur le disque sont endommagées. Utilisez désormais un autre disque : celui-ci est peut-être en fin de vie."
+
+msgid "All copies together take {size}, and {free} are free on the drive."
+msgstr "Toutes les copies occupent {size} au total, et il reste {free} sur le disque."
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Documents"
+msgstr "Documents"
+
 msgid "Pictures"
 msgstr "Images"
 
@@ -5433,3 +5448,384 @@ msgstr "Seulement les applis de Snap"
 
 msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
 msgstr "Cela compte à partir de la prochaine ouverture. Tout ce que vous avez installé reste, et continue d'être mis à jour."
+
+msgid "Music"
+msgstr "Musique"
+
+msgid "Videos"
+msgstr "Vidéos"
+
+msgid "Desktop"
+msgstr "Bureau"
+
+msgid "Downloads"
+msgstr "Téléchargements"
+
+msgid "Choose what to copy to your own folders here."
+msgstr "Choisissez ce qu'il faut copier dans vos dossiers ici."
+
+msgid "There's nothing to copy here."
+msgstr "Il n'y a rien à copier ici."
+
+msgid "Bookmarks"
+msgstr "Marque-pages"
+
+msgid "{number} of {count} files, {done} of {size}"
+msgstr "{number} fichiers sur {count}, {done} sur {size}"
+
+msgid "Chosen: {size}. There's room for {free}."
+msgstr "Sélection : {size}. Il y a de la place pour {free}."
+
+msgid "That isn't enough room. Untick a folder, or make room first."
+msgstr "Il n'y a pas assez de place. Décochez un dossier, ou libérez d'abord de l'espace."
+
+msgid "About a minute left"
+msgstr "Encore environ une minute"
+
+msgid "About {minutes} minutes left"
+msgstr "Encore environ {minutes} minutes"
+
+msgid "About {hours} hours left"
+msgstr "Encore environ {hours} heures"
+
+msgid "Which ones?"
+msgstr "Lesquelles ?"
+
+msgid "Update history"
+msgstr "Historique des mises à jour"
+
+msgid "What was updated, and when."
+msgstr "Ce qui a été mis à jour, et quand."
+
+msgid "Nothing has been updated yet."
+msgstr "Rien n'a encore été mis à jour."
+
+msgid "Others"
+msgstr "Autres"
+
+msgid "To download: {size}"
+msgstr "À télécharger : {size}"
+
+msgid "Search all days for a name"
+msgstr "Rechercher un nom dans tous les jours"
+
+msgid "Day"
+msgstr "Jour"
+
+msgid "Up"
+msgstr "Remonter"
+
+msgid "Versions"
+msgstr "Versions"
+
+msgid "Looking…"
+msgstr "Recherche…"
+
+msgid "Where to?"
+msgstr "Où ?"
+
+msgid "Look at it"
+msgstr "L'afficher"
+
+msgid "Put it elsewhere…"
+msgstr "Le mettre ailleurs…"
+
+msgid "There's nothing in this backup yet."
+msgstr "Il n'y a encore rien dans cette sauvegarde."
+
+msgid "Found in all days"
+msgstr "Trouvé dans tous les jours"
+
+msgid "This folder wasn't there on that day."
+msgstr "Ce dossier n'existait pas ce jour-là."
+
+msgid "This folder was empty."
+msgstr "Ce dossier était vide."
+
+msgid "Nothing with this name was found."
+msgstr "Rien n'a été trouvé avec ce nom."
+
+msgid "Older versions"
+msgstr "Anciennes versions"
+
+msgid "Choose a file to see how it was on other days."
+msgstr "Choisissez un fichier pour voir comment il était d'autres jours."
+
+msgid "It isn't on this computer any more."
+msgstr "Il n'est plus sur cet ordinateur."
+
+msgid "Open it"
+msgstr "L'ouvrir"
+
+msgid "If you replace it, the one that's there now goes to the Recycle Bin."
+msgstr "Si vous le remplacez, ce qui s'y trouve maintenant va dans la corbeille."
+
+msgid "Keep both"
+msgstr "Garder les deux"
+
+msgid "Replace"
+msgstr "Remplacer"
+
+msgid "This part of the copies couldn't be read. Try another day."
+msgstr "Cette partie des copies n'a pas pu être lue. Essayez un autre jour."
+
+msgid "Bringing back “{name}”…"
+msgstr "Récupération de « {name} »…"
+
+msgid "It couldn't be put there. Choose another place."
+msgstr "Impossible de le mettre là. Choisissez un autre endroit."
+
+msgid "Folder"
+msgstr "Dossier"
+
+msgid "Changed"
+msgstr "Modifié"
+
+msgid "The whole folder, as it was: {day}"
+msgstr "Tout le dossier, tel qu'il était : {day}"
+
+msgid "Versions: {count}"
+msgstr "Versions : {count}"
+
+msgid "“{name}” is still there. What should happen with it?"
+msgstr "« {name} » est toujours là. Que faut-il en faire ?"
+
+msgid "Found: {count}. Type more letters to see the right one."
+msgstr "Trouvés : {count}. Tapez plus de lettres pour voir le bon."
+
+msgid "as it is now"
+msgstr "comme maintenant"
+
+msgid "“{name}” is back in {folder}."
+msgstr "« {name} » est de retour dans {folder}."
+
+msgid "There isn't enough room on this computer."
+msgstr "Il n'y a pas assez de place sur cet ordinateur."
+
+msgid "It couldn't be brought back. Check that the drive is still plugged in, or try another version."
+msgstr "La récupération a échoué. Vérifiez que le disque est toujours branché, ou essayez une autre version."
+
+msgid "Press Switch Wi-Fi on. If it stays off, look for a key or a switch for it on the laptop."
+msgstr "Appuyez sur « Activer le Wi-Fi ». S'il reste désactivé, cherchez une touche ou un interrupteur sur l'ordinateur portable."
+
+msgid "The router doesn't answer."
+msgstr "Le routeur ne répond pas."
+
+msgid "Go closer to it if you use Wi-Fi. Otherwise switch it off for 30 seconds and on again."
+msgstr "Rapprochez-vous si vous utilisez le Wi-Fi. Sinon, éteignez-le 30 secondes puis rallumez-le."
+
+msgid "A VPN is switched on, and nothing comes through it."
+msgstr "Un VPN est activé, et rien ne passe."
+
+msgid "Switch the VPN off from the network icon on the taskbar, then press Check again."
+msgstr "Désactivez le VPN depuis l'icône de réseau dans la barre des tâches, puis appuyez sur « Vérifier à nouveau »."
+
+msgid "Wi-Fi or cable"
+msgstr "Wi-Fi ou câble"
+
+msgid "Router"
+msgstr "Routeur"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Website names"
+msgstr "Noms des sites web"
+
+msgid "Share this Wi-Fi"
+msgstr "Partager ce Wi-Fi"
+
+msgid "Its password, and a code for a phone's camera."
+msgstr "Son mot de passe, et un code pour l'appareil photo d'un téléphone."
+
+msgid "Measure the connection"
+msgstr "Mesurer la connexion"
+
+msgid "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are."
+msgstr "La force du Wi-Fi, la rapidité des réponses et la vitesse des téléchargements."
+
+msgid "Signal"
+msgstr "Signal"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "Data used"
+msgstr "Données utilisées"
+
+msgid "{down} received, {up} sent since the computer started"
+msgstr "{down} reçus, {up} envoyés depuis le démarrage de l'ordinateur"
+
+msgid "Switch Wi-Fi on"
+msgstr "Activer le Wi-Fi"
+
+msgid "Switching Wi-Fi on…"
+msgstr "Activation du Wi-Fi…"
+
+msgid "Restarting the connection…"
+msgstr "Redémarrage de la connexion…"
+
+msgid "Copy these details"
+msgstr "Copier ces détails"
+
+msgid "Copied"
+msgstr "Copié"
+
+msgid "works"
+msgstr "fonctionne"
+
+msgid "doesn't work"
+msgstr "ne fonctionne pas"
+
+msgid "not checked"
+msgstr "non vérifié"
+
+msgid "not protected"
+msgstr "non protégé"
+
+msgid "Your own network is fine. The slow part comes after the router: somebody else may be using the connection now, or it's the internet company."
+msgstr "Votre propre réseau va bien. La partie lente se trouve après le routeur : quelqu'un d'autre utilise peut-être la connexion, ou cela vient du fournisseur d'accès."
+
+msgid "Nothing comes back from the internet. Go back and press Check again."
+msgstr "Rien ne revient d'Internet. Revenez en arrière et appuyez sur « Vérifier à nouveau »."
+
+msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
+msgstr "Le Wi-Fi est faible ici. Rapprochez-vous du routeur, ou placez-le plus haut, loin des murs et du métal."
+
+msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
+msgstr "Télécharge pendant 8 secondes depuis le serveur des mises à jour, 400 Mo au plus. Rien n'est conservé."
+
+msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
+msgstr "Votre connexion répond vite et ne perd rien. C'est bien aussi pour les appels et les jeux."
+
+msgid "Your connection is fine. Only fast games may notice a delay."
+msgstr "Votre connexion va bien. Seuls les jeux rapides peuvent avoir un léger retard."
+
+msgid "The Wi-Fi is the slow part. Try the 5 GHz network if the router has one, move away from microwaves and other radios, or use a cable."
+msgstr "C'est le Wi-Fi qui est lent. Essayez le réseau 5 GHz si le routeur en a un, éloignez-vous des micro-ondes et des autres appareils sans fil, ou utilisez un câble."
+
+msgid "The way to the router is the slow part. Try another cable or another socket on the router."
+msgstr "C'est le chemin jusqu'au routeur qui est lent. Essayez un autre câble ou une autre prise du routeur."
+
+msgid "Answers from the internet are slow or get lost. Try it again next to the router, to find out if it's the Wi-Fi."
+msgstr "Les réponses d'Internet sont lentes ou se perdent. Réessayez à côté du routeur, pour savoir si cela vient du Wi-Fi."
+
+msgid "Answers from the internet are slow or get lost. Restart the router. If it stays like this, ask your internet company."
+msgstr "Les réponses d'Internet sont lentes ou se perdent. Redémarrez le routeur. Si cela continue, demandez à votre fournisseur d'accès."
+
+msgid "Measuring…"
+msgstr "Mesure en cours…"
+
+msgid "Download speed"
+msgstr "Vitesse de téléchargement"
+
+msgid "One moment…"
+msgstr "Un instant…"
+
+msgid "Only show this to people who may use your network."
+msgstr "Ne montrez ceci qu'aux personnes autorisées à utiliser votre réseau."
+
+msgid "Point a phone's camera at the code to connect it."
+msgstr "Pointez l'appareil photo d'un téléphone vers le code pour le connecter."
+
+msgid "Wi-Fi signal"
+msgstr "Signal du Wi-Fi"
+
+msgid "Answers from the router"
+msgstr "Réponses du routeur"
+
+msgid "Answers from the internet"
+msgstr "Réponses d'Internet"
+
+msgid "Measure"
+msgstr "Mesurer"
+
+msgid "Walk around with the laptop and watch how the signal changes."
+msgstr "Déplacez-vous avec l'ordinateur portable et regardez comment le signal change."
+
+msgid "The lines show the last minute."
+msgstr "Les lignes montrent la dernière minute."
+
+msgid "The password couldn't be read. Only an administrator of this computer may see it."
+msgstr "Le mot de passe n'a pas pu être lu. Seul un administrateur de cet ordinateur peut le voir."
+
+msgid "Everyone signs in to this network with their own name, so there's no password to share."
+msgstr "Sur ce réseau, chacun se connecte avec son propre nom : il n'y a donc pas de mot de passe à partager."
+
+msgid "Type this password on the other device."
+msgstr "Tapez ce mot de passe sur l'autre appareil."
+
+msgid "Got lost"
+msgstr "Perdu"
+
+msgid "some got lost"
+msgstr "certaines se sont perdues"
+
+msgid "{speed} Mbit/s"
+msgstr "{speed} Mbit/s"
+
+msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
+msgstr "Cette connexion peut coûter de l'argent ou avoir une limite. Télécharger quand même jusqu'à 400 Mo ?"
+
+msgid "{count} seconds"
+msgstr "{count} secondes"
+
+msgid "{count} minutes"
+msgstr "{count} minutes"
+
+msgid "{count} hours"
+msgstr "{count} heures"
+
+msgid "Usually {middle}, from {least} to {most}"
+msgstr "En général {middle}, de {least} à {most}"
+
+msgid "Stopped."
+msgstr "Arrêté."
+
+msgid "That's {size} in a second. A file of 1 GB takes about {time}. The server can be the slow part, so your connection may be even faster."
+msgstr "Cela fait {size} par seconde. Un fichier de 1 Go prend environ {time}. Le serveur peut être la partie lente : votre connexion est peut-être encore plus rapide."
+
+msgid "The server for updates didn't answer. Try again later."
+msgstr "Le serveur des mises à jour n'a pas répondu. Réessayez plus tard."
+
+msgid "Too little arrived to say how fast it is."
+msgstr "Trop peu de données sont arrivées pour donner la vitesse."
+
+msgid "Previous place"
+msgstr "Endroit précédent"
+
+msgid "Next place"
+msgstr "Endroit suivant"
+
+msgid "Nothing found"
+msgstr "Rien trouvé"
+
+msgid "{number} of {count}"
+msgstr "{number} sur {count}"
+
+msgid "Copied as a table: {rows} rows, {columns} columns"
+msgstr "Copié comme tableau : {rows} lignes, {columns} colonnes"
+
+msgid "See and change…"
+msgstr "Voir et modifier…"
+
+msgid "Open link"
+msgstr "Ouvrir le lien"
+
+msgid "The picture"
+msgstr "L'image"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "As a table"
+msgstr "Comme tableau"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "As on the screen"
+msgstr "Comme à l'écran"
+
+msgid "Without line breaks"
+msgstr "Sans retours à la ligne"

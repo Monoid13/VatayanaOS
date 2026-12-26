@@ -337,9 +337,6 @@ msgstr "请按“重新连接”。"
 msgid "Wi-Fi is switched off, or the computer is in flight mode."
 msgstr "Wi-Fi 已关闭，或电脑处于飞行模式。"
 
-msgid "Turn it on from the network icon on the taskbar. Some laptops also have a key for it."
-msgstr "请点击任务栏上的网络图标将其打开。有些笔记本电脑也有专门的按键。"
-
 msgid "You're not connected to any network."
 msgstr "你没有连接到任何网络。"
 
@@ -1705,9 +1702,6 @@ msgstr "插入后，下一次备份会自动开始。"
 msgid "Back up now"
 msgstr "立即备份"
 
-msgid "The backup has started."
-msgstr "备份已开始。"
-
 msgid "More settings"
 msgstr "更多设置"
 
@@ -1716,9 +1710,6 @@ msgstr "选择其他文件夹或驱动器，或停止备份。"
 
 msgid "Your files are copied to a drive whenever it's plugged in, and older versions are kept. Nothing that's already on the drive is deleted."
 msgstr "每次插入驱动器时，都会把你的文件复制到上面，并保留旧版本。驱动器上已有的内容不会删除。"
-
-msgid "Choose a file or folder on the left, and a day on the right. Then press Restore: you can put it back where it was, or somewhere else."
-msgstr "在左侧选择文件或文件夹，在右侧选择日期，然后点击“恢复”：可以放回原处，也可以放到别处。"
 
 msgid "The drive couldn't be opened. Unplug it, plug it in again and try once more."
 msgstr "无法打开这个驱动器。请拔出后重新插入，再试一次。"
@@ -1761,9 +1752,6 @@ msgstr "确定"
 
 msgid "Use it"
 msgstr "使用"
-
-msgid "Vatayana is copying your files now. You can go on working."
-msgstr "Vatayana 正在复制你的文件。你可以继续工作。"
 
 msgid "Plug in a drive"
 msgstr "插入一个驱动器"
@@ -2029,17 +2017,11 @@ msgstr "请插入存有 Windows 文件的磁盘。"
 msgid "Nobody's files were found on this drive. You can look yourself in Files."
 msgstr "在这个驱动器上没有找到任何人的文件。你可以自己在文件管理器中查看。"
 
-msgid "That isn't enough room. Copy the most important folders yourself, in Files."
-msgstr "空间不够。请自己在文件管理器中复制最重要的文件夹。"
-
 msgid "(from Windows)"
 msgstr "（来自 Windows）"
 
 msgid "Windows has locked this drive, so it can't be read here. Start Windows and switch off device encryption or BitLocker, or copy your files to a USB drive there."
 msgstr "Windows 已锁定这个驱动器，所以无法在这里读取。请启动 Windows 并关闭设备加密或 BitLocker，或在那里把文件复制到 U 盘。"
-
-msgid "{count} files, {size} GB. There's room for {free} GB."
-msgstr "{count} 个文件，{size} GB。可用空间 {free} GB。"
 
 msgid "{count} files were copied. They're in the same folders as in Windows."
 msgstr "已复制 {count} 个文件。它们所在的文件夹与 Windows 中相同。"
@@ -4633,6 +4615,39 @@ msgstr "1、10、100、1000 之间的距离相同"
 msgid "Copy as a picture"
 msgstr "复制为图片"
 
+msgid "The copies on the drive are whole."
+msgstr "驱动器上的副本完好无损。"
+
+msgid "The copies are being checked"
+msgstr "正在检查副本"
+
+msgid "Your files are being copied"
+msgstr "正在复制你的文件"
+
+msgid "You can go on working. Leave the drive plugged in until it's done."
+msgstr "你可以继续工作。完成之前请不要拔下驱动器。"
+
+msgid "Check the copies"
+msgstr "检查副本"
+
+msgid "Reads everything on the drive again, to see if it's still whole. That can take an hour."
+msgstr "重新读取驱动器上的所有副本，看它们是否完好。这可能需要一个小时。"
+
+msgid "Check"
+msgstr "检查"
+
+msgid "Some of the copies on the drive are damaged. Use another drive from now on: this one may be wearing out."
+msgstr "驱动器上的部分副本已损坏。从现在起请换用另一个驱动器：这个可能快要坏了。"
+
+msgid "All copies together take {size}, and {free} are free on the drive."
+msgstr "所有副本共占用 {size}，驱动器上还剩 {free}。"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Documents"
+msgstr "文档"
+
 msgid "Pictures"
 msgstr "图片"
 
@@ -5433,3 +5448,384 @@ msgstr "仅来自 Snap 的应用"
 
 msgid "This counts from the next time it opens. Everything you've installed stays, and goes on being updated."
 msgstr "下次打开时生效。已安装的应用都会保留，并继续更新。"
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Videos"
+msgstr "视频"
+
+msgid "Desktop"
+msgstr "桌面"
+
+msgid "Downloads"
+msgstr "下载"
+
+msgid "Choose what to copy to your own folders here."
+msgstr "选择要复制到这里你自己文件夹中的内容。"
+
+msgid "There's nothing to copy here."
+msgstr "这里没有可复制的内容。"
+
+msgid "Bookmarks"
+msgstr "书签"
+
+msgid "{number} of {count} files, {done} of {size}"
+msgstr "第 {number} 个文件，共 {count} 个；{done} / {size}"
+
+msgid "Chosen: {size}. There's room for {free}."
+msgstr "已选择：{size}。可用空间：{free}。"
+
+msgid "That isn't enough room. Untick a folder, or make room first."
+msgstr "空间不够。请取消勾选一个文件夹，或先腾出空间。"
+
+msgid "About a minute left"
+msgstr "大约还剩一分钟"
+
+msgid "About {minutes} minutes left"
+msgstr "大约还剩 {minutes} 分钟"
+
+msgid "About {hours} hours left"
+msgstr "大约还剩 {hours} 小时"
+
+msgid "Which ones?"
+msgstr "有哪些？"
+
+msgid "Update history"
+msgstr "更新历史记录"
+
+msgid "What was updated, and when."
+msgstr "更新了什么，以及更新时间。"
+
+msgid "Nothing has been updated yet."
+msgstr "还没有更新过任何内容。"
+
+msgid "Others"
+msgstr "其他"
+
+msgid "To download: {size}"
+msgstr "需要下载：{size}"
+
+msgid "Search all days for a name"
+msgstr "在所有日期中按名称搜索"
+
+msgid "Day"
+msgstr "日期"
+
+msgid "Up"
+msgstr "上一级"
+
+msgid "Versions"
+msgstr "版本"
+
+msgid "Looking…"
+msgstr "正在查找…"
+
+msgid "Where to?"
+msgstr "放到哪里？"
+
+msgid "Look at it"
+msgstr "查看"
+
+msgid "Put it elsewhere…"
+msgstr "放到其他位置…"
+
+msgid "There's nothing in this backup yet."
+msgstr "此备份中还没有任何内容。"
+
+msgid "Found in all days"
+msgstr "在所有日期中找到的内容"
+
+msgid "This folder wasn't there on that day."
+msgstr "那一天还没有这个文件夹。"
+
+msgid "This folder was empty."
+msgstr "这个文件夹是空的。"
+
+msgid "Nothing with this name was found."
+msgstr "没有找到这个名称的内容。"
+
+msgid "Older versions"
+msgstr "旧版本"
+
+msgid "Choose a file to see how it was on other days."
+msgstr "选择一个文件，查看它在其他日期的样子。"
+
+msgid "It isn't on this computer any more."
+msgstr "它已不在这台电脑上。"
+
+msgid "Open it"
+msgstr "打开"
+
+msgid "If you replace it, the one that's there now goes to the Recycle Bin."
+msgstr "如果替换，现在的这个会移到回收站。"
+
+msgid "Keep both"
+msgstr "两个都保留"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "This part of the copies couldn't be read. Try another day."
+msgstr "无法读取这部分副本。请试试其他日期。"
+
+msgid "Bringing back “{name}”…"
+msgstr "正在恢复“{name}”…"
+
+msgid "It couldn't be put there. Choose another place."
+msgstr "无法放到那里。请选择其他位置。"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Changed"
+msgstr "修改时间"
+
+msgid "The whole folder, as it was: {day}"
+msgstr "整个文件夹当时的样子：{day}"
+
+msgid "Versions: {count}"
+msgstr "版本数：{count}"
+
+msgid "“{name}” is still there. What should happen with it?"
+msgstr "“{name}”还在。要怎么处理它？"
+
+msgid "Found: {count}. Type more letters to see the right one."
+msgstr "找到 {count} 个。请多输入几个字，以便找到你要的那个。"
+
+msgid "as it is now"
+msgstr "与现在相同"
+
+msgid "“{name}” is back in {folder}."
+msgstr "“{name}”已恢复到 {folder}。"
+
+msgid "There isn't enough room on this computer."
+msgstr "这台电脑上的空间不够。"
+
+msgid "It couldn't be brought back. Check that the drive is still plugged in, or try another version."
+msgstr "无法恢复。请检查驱动器是否仍然连接，或试试其他版本。"
+
+msgid "Press Switch Wi-Fi on. If it stays off, look for a key or a switch for it on the laptop."
+msgstr "请点击“打开 Wi-Fi”。如果仍然关闭，请在笔记本电脑上找一找它的按键或开关。"
+
+msgid "The router doesn't answer."
+msgstr "路由器没有回应。"
+
+msgid "Go closer to it if you use Wi-Fi. Otherwise switch it off for 30 seconds and on again."
+msgstr "如果使用 Wi-Fi，请靠近一些。否则请关闭路由器 30 秒，再重新打开。"
+
+msgid "A VPN is switched on, and nothing comes through it."
+msgstr "VPN 已打开，但没有任何数据通过。"
+
+msgid "Switch the VPN off from the network icon on the taskbar, then press Check again."
+msgstr "请通过任务栏上的网络图标关闭 VPN，然后点击“重新检查”。"
+
+msgid "Wi-Fi or cable"
+msgstr "Wi-Fi 或网线"
+
+msgid "Router"
+msgstr "路由器"
+
+msgid "Internet"
+msgstr "互联网"
+
+msgid "Website names"
+msgstr "网站名称"
+
+msgid "Share this Wi-Fi"
+msgstr "共享此 Wi-Fi"
+
+msgid "Its password, and a code for a phone's camera."
+msgstr "显示密码，以及可用手机相机扫描的二维码。"
+
+msgid "Measure the connection"
+msgstr "测量连接"
+
+msgid "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are."
+msgstr "查看 Wi-Fi 信号强度、响应快慢和下载速度。"
+
+msgid "Signal"
+msgstr "信号"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "Data used"
+msgstr "已用流量"
+
+msgid "{down} received, {up} sent since the computer started"
+msgstr "自开机以来接收 {down}，发送 {up}"
+
+msgid "Switch Wi-Fi on"
+msgstr "打开 Wi-Fi"
+
+msgid "Switching Wi-Fi on…"
+msgstr "正在打开 Wi-Fi…"
+
+msgid "Restarting the connection…"
+msgstr "正在重新启动连接…"
+
+msgid "Copy these details"
+msgstr "复制这些信息"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "works"
+msgstr "正常"
+
+msgid "doesn't work"
+msgstr "不正常"
+
+msgid "not checked"
+msgstr "未检查"
+
+msgid "not protected"
+msgstr "未加密"
+
+msgid "Your own network is fine. The slow part comes after the router: somebody else may be using the connection now, or it's the internet company."
+msgstr "你自己的网络没有问题。慢的部分在路由器之后：可能有其他人正在使用网络，或者是网络运营商的问题。"
+
+msgid "Nothing comes back from the internet. Go back and press Check again."
+msgstr "没有收到来自互联网的回应。请返回并点击“重新检查”。"
+
+msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
+msgstr "这里的 Wi-Fi 信号较弱。请靠近路由器，或把它放高一些，远离墙壁和金属。"
+
+msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
+msgstr "从更新服务器下载 8 秒，最多 400 MB。不会保留任何内容。"
+
+msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
+msgstr "你的连接响应迅速，没有丢失数据。通话和游戏也没问题。"
+
+msgid "Your connection is fine. Only fast games may notice a delay."
+msgstr "你的连接没有问题。只有快节奏的游戏可能会有延迟。"
+
+msgid "The Wi-Fi is the slow part. Try the 5 GHz network if the router has one, move away from microwaves and other radios, or use a cable."
+msgstr "慢的部分是 Wi-Fi。如果路由器有 5 GHz 网络，请试试它；远离微波炉和其他无线设备，或使用网线。"
+
+msgid "The way to the router is the slow part. Try another cable or another socket on the router."
+msgstr "慢的部分是到路由器的线路。请换一根网线，或换用路由器上的另一个接口。"
+
+msgid "Answers from the internet are slow or get lost. Try it again next to the router, to find out if it's the Wi-Fi."
+msgstr "来自互联网的回应很慢或丢失。请在路由器旁边再试一次，看看是不是 Wi-Fi 的问题。"
+
+msgid "Answers from the internet are slow or get lost. Restart the router. If it stays like this, ask your internet company."
+msgstr "来自互联网的回应很慢或丢失。请重启路由器。如果仍然如此，请联系网络运营商。"
+
+msgid "Measuring…"
+msgstr "正在测量…"
+
+msgid "Download speed"
+msgstr "下载速度"
+
+msgid "One moment…"
+msgstr "请稍候…"
+
+msgid "Only show this to people who may use your network."
+msgstr "请只给可以使用你网络的人看。"
+
+msgid "Point a phone's camera at the code to connect it."
+msgstr "用手机相机对准二维码即可连接。"
+
+msgid "Wi-Fi signal"
+msgstr "Wi-Fi 信号"
+
+msgid "Answers from the router"
+msgstr "路由器的响应"
+
+msgid "Answers from the internet"
+msgstr "互联网的响应"
+
+msgid "Measure"
+msgstr "测量"
+
+msgid "Walk around with the laptop and watch how the signal changes."
+msgstr "拿着笔记本电脑走动，观察信号如何变化。"
+
+msgid "The lines show the last minute."
+msgstr "线条显示最近一分钟的情况。"
+
+msgid "The password couldn't be read. Only an administrator of this computer may see it."
+msgstr "无法读取密码。只有这台电脑的管理员可以查看。"
+
+msgid "Everyone signs in to this network with their own name, so there's no password to share."
+msgstr "这个网络的每位用户都用自己的账户登录，因此没有可共享的密码。"
+
+msgid "Type this password on the other device."
+msgstr "请在另一台设备上输入此密码。"
+
+msgid "Got lost"
+msgstr "已丢失"
+
+msgid "some got lost"
+msgstr "部分丢失"
+
+msgid "{speed} Mbit/s"
+msgstr "{speed} Mbit/s"
+
+msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
+msgstr "此连接可能收费或有流量限制。仍要下载最多 400 MB 吗？"
+
+msgid "{count} seconds"
+msgstr "{count} 秒"
+
+msgid "{count} minutes"
+msgstr "{count} 分钟"
+
+msgid "{count} hours"
+msgstr "{count} 小时"
+
+msgid "Usually {middle}, from {least} to {most}"
+msgstr "通常 {middle}，范围 {least} 到 {most}"
+
+msgid "Stopped."
+msgstr "已停止。"
+
+msgid "That's {size} in a second. A file of 1 GB takes about {time}. The server can be the slow part, so your connection may be even faster."
+msgstr "即每秒 {size}。下载一个 1 GB 的文件大约需要 {time}。慢的部分可能是服务器，所以你的连接也许更快。"
+
+msgid "The server for updates didn't answer. Try again later."
+msgstr "更新服务器没有回应。请稍后再试。"
+
+msgid "Too little arrived to say how fast it is."
+msgstr "收到的数据太少，无法判断速度。"
+
+msgid "Previous place"
+msgstr "上一处"
+
+msgid "Next place"
+msgstr "下一处"
+
+msgid "Nothing found"
+msgstr "未找到"
+
+msgid "{number} of {count}"
+msgstr "第 {number} 处，共 {count} 处"
+
+msgid "Copied as a table: {rows} rows, {columns} columns"
+msgstr "已复制为表格：{rows} 行，{columns} 列"
+
+msgid "See and change…"
+msgstr "查看并修改…"
+
+msgid "Open link"
+msgstr "打开链接"
+
+msgid "The picture"
+msgstr "图片"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "As a table"
+msgstr "作为表格"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "As on the screen"
+msgstr "与屏幕上相同"
+
+msgid "Without line breaks"
+msgstr "去掉换行"

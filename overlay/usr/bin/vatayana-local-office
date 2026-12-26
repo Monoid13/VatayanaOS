@@ -38,7 +38,7 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QH
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, only_one, page, replace_page, row, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, only_one, page, replace_page, row, setting, show, start, words  # noqa: E402
 
 # Exact version, so what runs is what was looked at. Git refuses anything that doesn't match.
 WINAPPS = "a8daa9046bb41d5182cd6790df49e041d6c9fc63"
@@ -815,7 +815,7 @@ if __name__ == "__main__":
     app.setQuitOnLastWindowClosed(False)        # see closeEvent
     window = Window()
     only_one(window, "local-office")
-    window.show()
+    show(window, "local-office")
     code = app.exec()
     if window.job:
         window.job.stop.set()

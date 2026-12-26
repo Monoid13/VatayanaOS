@@ -132,6 +132,7 @@ def show(message):
     from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton, QStackedWidget, QVBoxLayout, QWidget
     sys.path.insert(0, "/usr/share/vatayana")
     from vatayana_ui import _, action, heading, meanwhile, only_one, page, replace_page, start, words
+    from vatayana_ui import show as show_window
 
     class Email(QWidget):
         def __init__(self):
@@ -218,7 +219,7 @@ def show(message):
     window = Email()
     if not message:
         only_one(window, "email")
-    window.show()
+    show_window(window, "email")
     return app.exec()
 
 

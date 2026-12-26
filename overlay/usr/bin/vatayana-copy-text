@@ -1,8 +1,9 @@
 #!/usr/bin/python3
 """Copies text out of anything on the screen: a picture, a video, an error message.
 
-Drag a box around the text and it's put on the clipboard. Everything happens on
-this computer; nothing is sent anywhere.
+Drag a box around the text and it's put on the clipboard: a table as a table, text in
+columns one column after the other, and what a QR code says. The message has a button to
+change it first. Everything happens on this computer; nothing is sent anywhere.
 """
 import html
 import os
@@ -17,8 +18,21 @@ sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_ui import _  # noqa: E402
 
 
-def tell(text):
-    subprocess.run(["notify-send", "--app-name=" + _("Copy Text"), "--icon=vatayana-copy-text", _("Copy Text"), html.escape(text, quote=False)])
+def tell(text, **buttons):
+    """Shows a message, and waits a minute for it if it has buttons. Says which one was pressed."""
+    try:
+        return subprocess.run(["notify-send", "--app-name=" + _("Copy Text"), "--icon=vatayana-copy-text", *(f"--action={name}={what}" for name, what in buttons.items()),
+                               _("Copy Text"), html.escape(text, quote=False)], capture_output=True, text=True, timeout=60).stdout.strip()
+    except subprocess.TimeoutExpired:
+        return ""
+
+
+def copy(text):
+    subprocess.run(["wl-copy"], input=text, text=True, stdout=subprocess.DEVNULL)
+
+
+def short(text):
+    return _("Copied: {text}").format(text=(text if len(text) < 90 else text[:90] + "…").replace("\n", " "))
 
 
 def read(*what):
@@ -36,8 +50,13 @@ with tempfile.TemporaryDirectory() as folder:
     picture = QImage(shot)
     if picture.isNull():                      # Esc was pressed
         raise SystemExit
-    # Reading works best on big, grey letters.
+    from vatayana_reading import (as_lines, band, boxed, cells, codes, column, gaps, is_prose, links, rules, show_window, spaced, sure,  # noqa: E402
+                                  tidy, words_of)                         # only now: the person could choose sooner
+    # Reading works best on big, grey letters without a table's lines.
     picture = picture.convertToFormat(QImage.Format.Format_Grayscale8)
+    picture.save(folder + "/seen.png")
+    said = codes(picture)
+    across, down = ([], []) if said else rules(picture)
     picture = picture.scaled(picture.size() * 3, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
     picture.save(shot)
     os.environ["OMP_THREAD_LIMIT"] = "1"      # on a busy computer, sharing the work between cores takes far longer
@@ -48,15 +67,58 @@ with tempfile.TemporaryDirectory() as folder:
     extra += [x for code, x in {"zh_CN": "chi_sim", "es": "spa", "fr": "fra", "de": "deu"}.items()        # already here, and chosen in Languages
               if x in known and x != own and code in {y for z in added.strip().split(",") for y in (z, z.split("_")[0])}]
     languages = "+".join(([own] if own in known else []) + ["eng"] + extra)
-    result = read(shot, "-", "-l", languages, "--psm", "6")
-    text = result.stdout.strip()
+    def text_of(picture):
+        """Reads a picture: what happened, its text, and where the words are."""
+        result, told = read(picture, folder + "/read", "-l", languages, "--psm", "6", "txt", "tsv"), []
+        for kind in ("txt", "tsv"):
+            try:
+                with open(f"{folder}/read.{kind}", encoding="utf-8", errors="replace") as file:
+                    told.append(file.read())
+                os.remove(f"{folder}/read.{kind}")
+            except OSError:
+                told.append("")
+        return result, tidy(told[0].strip()), told[1]
+    if said:
+        text, rows = "\n".join(said), []
+    else:
+        result, text, told = text_of(shot)
+        lines = words_of(told)
+        rows = boxed(lines, [3 * x for x in across], [3 * y for y in down]) if lines and across else []
+        cuts = [] if rows else gaps(lines)
+        rows = rows or (cells(lines, cuts) if cuts else [])
+        if not rows:
+            text = spaced(lines) or text
+        elif cuts and is_prose(rows):
+            # One column after the other, and a heading that goes across them stays at the top.
+            first, last = band(lines, cuts)
+            top = min(word[2] for word in lines[first]) - 12
+            bottom = max(word[3] for word in lines[last]) + 12
+            parts, edges = [" ".join(word[4] for word in line) for line in lines[:first]], [0, *cuts, picture.width()]
+            for number, (left, right) in enumerate(zip(edges, edges[1:])):
+                if sure(told):
+                    parts.append(column(lines[first:last + 1], number, cuts))
+                    continue
+                # Reading each column by itself takes as long again, but gets lines right that aren't level.
+                picture.copy(left, max(0, top), right - left, bottom - max(0, top)).save(folder + "/part.png")
+                parts.append(text_of(folder + "/part.png")[1])
+            text, rows = tidy("\n\n".join(x for x in [*parts, *(" ".join(word[4] for word in line) for line in lines[last + 1:])] if x)), []
 
-if text:
-    subprocess.run(["wl-copy"], input=text, text=True, stdout=subprocess.DEVNULL)
-    tell(_("Copied: {text}").format(text=(text if len(text) < 90 else text[:90] + "…").replace("\n", " ")))
-elif result.returncode:
-    # Not the same as a picture without text: trying another place on the screen won't help. The last line says the most.
-    problem = (result.stderr.strip().splitlines() or [f"tesseract: {result.returncode}"])[-1]
-    tell(_("The text couldn't be read, because something went wrong: {problem}").format(problem=problem[:200]))
-else:
-    tell(_("No text was found there."))
+    if text:
+        copy(as_lines(rows) if rows else text)
+        more = {"change": _("See and change…")}
+        if said and links(text):
+            more = {"open": _("Open link"), **more}
+        pressed = tell(_("Copied as a table: {rows} rows, {columns} columns").format(rows=len(rows), columns=len(rows[0])) if rows else short(text), **more)
+        if pressed == "open":
+            subprocess.run(["xdg-open", links(text)[0]])
+        elif pressed == "change":
+            from PyQt6.QtWidgets import QApplication
+            app = QApplication(sys.argv)
+            window = show_window(folder + "/seen.png", text, rows)
+            app.exec()
+    elif result.returncode:
+        # Not the same as a picture without text: trying another place on the screen won't help. The last line says the most.
+        problem = (result.stderr.strip().splitlines() or [f"tesseract: {result.returncode}"])[-1]
+        tell(_("The text couldn't be read, because something went wrong: {problem}").format(problem=problem[:200]))
+    else:
+        tell(_("No text was found there."))

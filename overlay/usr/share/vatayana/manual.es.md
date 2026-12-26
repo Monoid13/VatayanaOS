@@ -165,7 +165,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 | Windows+V | Lo que copiaste antes |
 | Impr Pant, o Windows+Mayús+S | Captura de una parte de la pantalla |
 | Windows+Mayús+R | Grabar una parte de la pantalla; las mismas teclas paran la grabación |
-| Windows+Mayús+T | Copiar texto de una imagen o un vídeo |
+| Windows+Mayús+T | Copiar texto de una imagen o un vídeo. Las tablas siguen siendo tablas, y también lee códigos QR |
 | Windows+. | Emojis |
 | Windows+Espacio | Siguiente idioma para escribir |
 | Windows+Ctrl+O | Teclado en pantalla |
@@ -180,7 +180,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 
 ### Tus archivos de Windows
 
-- Si Windows está en este equipo, o has conectado su disco, abre **Archivos de Windows** desde el menú Inicio. Copia los documentos, imágenes, música, vídeos, escritorio, descargas y marcadores de la persona que elijas. La unidad de Windows solo se lee, y no se sustituye nada de lo que tienes aquí. Si ya hay otro archivo con el mismo nombre, se quedan los dos.
+- Si Windows está en este equipo, o has conectado su disco, abre **Archivos de Windows** desde el menú Inicio. Copia los documentos, imágenes, música, vídeos, escritorio, descargas y marcadores de la persona que elijas. La unidad de Windows solo se lee, y no se sustituye nada de lo que tienes aquí. Si ya hay otro archivo con el mismo nombre, se quedan los dos. Ves qué hay en cada carpeta y cuánto ocupa, y marcas lo que quieres.
 - Los archivos de los que se ocupa OneDrive no se pueden abrir desde aquí. Consíguelos con **OneDrive en Archivos**.
 - Una unidad bloqueada con BitLocker o con el cifrado de dispositivo no se puede leer. Desactívalo antes en Windows, o copia allí tus archivos a una unidad USB.
 - **Los marcadores** llegan como un archivo en Documentos. En Firefox, pulsa Ctrl+Mayús+O, después **Importar y respaldar** e **Importar marcadores**. Las contraseñas no se copian: inicia sesión en la cuenta de tu navegador o escríbelas de nuevo.
@@ -259,7 +259,7 @@ Esperan mientras un portátil funciona con la batería, o mientras la conexión 
 
 Las demás correcciones del sistema te esperan. Una vez por semana, un mensaje lo dice si hay alguna. Pulsa en él **Abrir Actualizaciones** y luego **Actualizar ahora**.
 
-Para tenerlo todo ya, abre **Actualizaciones** desde el menú Inicio y pulsa **Actualizar ahora**. Si después te pide reiniciar, guarda tu trabajo y reinicia cuando te venga bien.
+Para tenerlo todo ya, abre **Actualizaciones** desde el menú Inicio y pulsa **Actualizar ahora**. Si después te pide reiniciar, guarda tu trabajo y reinicia cuando te venga bien. El **Historial de actualizaciones**, más abajo, muestra qué se actualizó y cuándo.
 
 Esta versión de Vatayana recibe correcciones de seguridad hasta **abril de 2029**. No ofrece por sí sola pasar al siguiente Ubuntu, porque eso podría estropearla.
 
@@ -267,7 +267,7 @@ Esta versión de Vatayana recibe correcciones de seguridad hasta **abril de 2029
 
 - **Puntos de restauración** guarda copias del *sistema*, para volver a ellas si un cambio sale mal. Si el disco tiene 100 GB o más y bastante sitio, Vatayana guarda una cada semana y conserva las dos últimas. Si el disco se llena, las quita. Crea una tú mismo antes de cualquier cambio grande. No incluyen tus propios archivos.
 - **Tus propios archivos** también necesitan una copia de seguridad. Conecta una unidad externa de 64 GB o más, y Vatayana te pregunta una vez si quieres usarla para eso. Más adelante, abre **Copia de seguridad** desde el menú Inicio. Desde entonces, tus archivos se copian cada vez que esa unidad está conectada, como mucho una vez al día. Se conservan las versiones anteriores, y lo demás que haya en la unidad se queda. No se copian los archivos ocultos, OneDrive ni los datos propios de las aplicaciones.
-- **Para recuperar archivos,** abre **Copia de seguridad** con la unidad conectada y pulsa **Recuperar archivos**. También funciona en otro equipo con Vatayana.
+- **Para recuperar archivos,** abre **Copia de seguridad** con la unidad conectada y pulsa **Recuperar archivos**. También funciona en otro equipo con Vatayana. Busca su nombre o recorre las carpetas de un día anterior. Elige una versión, mírala y pulsa **Recuperarlo**.
 - La copia de seguridad en sí no está cifrada. Guarda la unidad en un lugar seguro, y no la dejes siempre conectada.
 - Consigue las aplicaciones en la tienda. Ten cuidado con cualquier otra cosa que te pida la contraseña.
 
@@ -286,7 +286,7 @@ Un equipo cifrado pide una **contraseña del disco** cada vez que se enciende. S
 
 | Problema | Prueba esto |
 |---|---|
-| **Internet no funciona** | Abre **Red**. Te dice qué va mal y cómo arreglarlo. |
+| **Internet no funciona** | Abre **Red**. Te dice qué va mal y cómo arreglarlo. Para saber qué lo hace lento, abre allí **Medir la conexión**. **Compartir este wifi** muestra la contraseña y un código para la cámara del móvil. |
 | **Una aplicación no responde** | Pulsa Ctrl+Mayús+Esc, haz clic en la aplicación y después en **Salir de la aplicación**. |
 | **Han desaparecido el escritorio o la barra de tareas** | Espera un minuto. Si no vuelven, pulsa Ctrl+Alt+Supr, cierra la sesión y vuelve a entrar. Si siguen sin aparecer, pulsa Windows+R, abre **Te damos la bienvenida a Vatayana**, elige **Aspecto** y haz clic en tu diseño. Eso crea una barra de tareas nueva. |
 | **Todo está congelado** | Espera un minuto. Después mantén pulsado el botón de encendido diez segundos y enciende de nuevo. Lo que habías guardado sigue ahí. |

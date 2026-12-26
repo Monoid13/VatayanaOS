@@ -8,9 +8,10 @@ import os
 import shutil
 import subprocess
 import time
+import traceback
 from pathlib import Path
 
-from PyQt6.QtCore import QEventLoop, QProcess, QRectF, Qt, QThread, QTimer
+from PyQt6.QtCore import QEventLoop, QFileSystemWatcher, QLocale, QProcess, QRectF, QSettings, Qt, QThread, QTimer
 from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette
 from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QMessageBox, QPushButton,
                              QScrollArea, QVBoxLayout, QWidget)
@@ -97,6 +98,38 @@ def meanwhile(window, work):
     return job.result
 
 
+beside = {}
+
+
+def later(window, work, then):
+    """Do something slow beside the window, which stays as it is, and call then(result) when it's done."""
+    job = Work(work)
+    job.gone = False
+    window.destroyed.connect(lambda: setattr(job, "gone", True))
+
+    def finished():
+        beside.pop(job)
+        if job.problem:
+            traceback.print_exception(job.problem)      # raising it here would end the whole app
+        elif not job.gone:
+            then(job.result)
+    # Kept here until it's done, also if the app is closed in the meantime.
+    beside[job] = QApplication.instance().aboutToQuit.connect(job.wait)
+    job.finished.connect(finished)
+    job.start()
+
+
+def every(window, seconds, run):
+    """A clock that calls run, but rests while nobody can see the window."""
+    def tick():
+        whole = window.window().windowHandle()
+        if window.isVisible() and whole and whole.isExposed():
+            run()
+    clock = QTimer(window, interval=int(seconds * 1000))
+    clock.timeout.connect(tick)
+    return clock
+
+
 def end():
     """The work is done and its window was closed long ago. Inside Settings, that may still be open."""
     if not any(w.isVisible() for w in QApplication.topLevelWidgets()):
@@ -136,6 +169,54 @@ def only_one(window, name):
     QLocalServer.removeServer(place)
     server.listen(place)
     return False
+
+
+def show(window, name):
+    """Shows an app's window as large as it was the last time, but never larger than the screen."""
+    kept = QSettings(str(Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "vatayana-windows"), QSettings.Format.IniFormat)
+    try:
+        width, height = (int(x) for x in str(kept.value(name, "")).split("x"))
+    except ValueError:
+        width, height = window.width(), window.height()
+    space = window.screen().availableGeometry()             # with the taskbar: Wayland doesn't tell how high it is
+    window.resize(min(max(width, 360), space.width() - 20), min(max(height, 300), space.height() - 90))
+    window.setWindowState(Qt.WindowState.WindowMaximized if kept.value(name + "-full") == "true" else Qt.WindowState.WindowNoState)
+    window.show()
+
+    def keep():
+        full = window.isMaximized()
+        kept.setValue(name + "-full", "true" if full else "false")
+        if not full:
+            kept.setValue(name, f"{window.width()}x{window.height()}")
+    QApplication.instance().aboutToQuit.connect(keep)
+
+
+def much(size):
+    """How big something is, as people say it: 12.3 GB."""
+    return QLocale().formattedDataSize(int(size), 0 if size < 1e6 else 1, QLocale.DataSizeFormat.DataSizeSIFormat)
+
+
+def time_left(seconds):
+    if seconds < 90:
+        return _("About a minute left")
+    if seconds < 5400:
+        return _("About {minutes} minutes left").format(minutes=round(seconds / 60))
+    return _("About {hours} hours left").format(hours=round(seconds / 3600))
+
+
+def on_taskbar(app, part=None):
+    """Shows how far a long job is, from 0 to 1, on the app's button on the taskbar. Without a number, that goes away."""
+    from PyQt6.QtDBus import QDBusConnection, QDBusMessage      # only a few apps need it
+    says = QDBusMessage.createSignal("/org/vatayana", "com.canonical.Unity.LauncherEntry", "Update")
+    says.setArguments([f"application://{app}.desktop", {"progress": float(part or 0), "progress-visible": part is not None}])
+    QDBusConnection.sessionBus().send(says)
+
+
+def when_drives_change(window, run):
+    """Calls run a moment after a drive was plugged in or pulled out, unless the window is busy."""
+    watch, soon = QFileSystemWatcher(["/dev/disk/by-uuid"], window), QTimer(window, interval=1500, singleShot=True)
+    watch.directoryChanged.connect(lambda: soon.start())
+    soon.timeout.connect(lambda: run() if window.isEnabled() else soon.start())
 
 
 def version():

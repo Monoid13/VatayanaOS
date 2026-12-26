@@ -165,7 +165,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 | Windows+V | Things you copied earlier |
 | Print Screen, or Windows+Shift+S | Picture of part of the screen |
 | Windows+Shift+R | Record part of the screen; the same keys stop it |
-| Windows+Shift+T | Copy text out of a picture or video |
+| Windows+Shift+T | Copy text out of a picture or video. Tables stay tables, and QR codes are read too |
 | Windows+. | Emoji |
 | Windows+Space | Next language to type in |
 | Windows+Ctrl+O | On-screen keyboard |
@@ -180,7 +180,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 
 ### Your files from Windows
 
-- If Windows is on this computer, or you've plugged in its disk, open **Files from Windows** from the Start menu. It copies the documents, pictures, music, videos, desktop, downloads and bookmarks of the person you choose. The Windows drive is only read, and nothing you have here is replaced. If there's already another file of the same name, both stay.
+- If Windows is on this computer, or you've plugged in its disk, open **Files from Windows** from the Start menu. It copies the documents, pictures, music, videos, desktop, downloads and bookmarks of the person you choose. The Windows drive is only read, and nothing you have here is replaced. If there's already another file of the same name, both stay. You see what's in each folder and how big it is, and tick what you want.
 - Files that OneDrive looks after can't be opened from here. Get them with **OneDrive in Files**.
 - A drive locked with BitLocker or device encryption can't be read. Switch that off in Windows first, or copy your files to a USB drive there.
 - **Bookmarks** arrive as a file in Documents. In Firefox, press Ctrl+Shift+O, then **Import and Backup**, and **Import Bookmarks from HTML**. Passwords aren't copied: sign in to your browser's account, or type them again.
@@ -259,7 +259,7 @@ They wait while a laptop runs on its battery, or while the connection has a data
 
 Other fixes for the system wait for you. Once a week, a message says so if there are any. Press **Open Updates** in it, and then **Update now**.
 
-To get everything right away, open **Updates** from the Start menu and press **Update now**. If it asks for a restart afterwards, save your work and restart when it suits you.
+To get everything right away, open **Updates** from the Start menu and press **Update now**. If it asks for a restart afterwards, save your work and restart when it suits you. **Update history**, further down there, shows what was updated and when.
 
 This version of Vatayana gets security fixes until **April 2029**. It doesn't offer to move to the next Ubuntu by itself, because that could break it.
 
@@ -267,7 +267,7 @@ This version of Vatayana gets security fixes until **April 2029**. It doesn't of
 
 - **Restore Points** holds copies of the *system*, to go back to if a change goes wrong. If the disk has 100 GB or more and plenty of room, Vatayana saves one every week and keeps the last two. If the disk fills up, it takes them away again. Make one yourself before any big change. They don't cover your own files.
 - **Your own files** need a backup too. Plug in an external drive of 64 GB or more, and Vatayana asks once whether to use it. Later, open **Backup** from the Start menu. From then on, your files are copied whenever that drive is plugged in, at most once a day. Older versions are kept, and what else is on the drive stays. Hidden files, OneDrive and apps' own data aren't copied.
-- **To get files back,** open **Backup** with the drive plugged in, and press **Get files back**. That works on another computer with Vatayana too.
+- **To get files back,** open **Backup** with the drive plugged in, and press **Get files back**. That works on another computer with Vatayana too. Search for its name, or look through the folders of an earlier day. Pick a version, look at it, and press **Bring it back**.
 - The backup itself isn't encrypted. Keep the drive somewhere safe, and not always plugged in.
 - Get apps from the App Store. Be careful with anything else that asks for your password.
 
@@ -286,7 +286,7 @@ An encrypted computer asks for a **disk password** at every start. Without it, n
 
 | Problem | Try this |
 |---|---|
-| **The internet doesn't work** | Open **Network**. It says what's wrong and how to fix it. |
+| **The internet doesn't work** | Open **Network**. It says what's wrong and how to fix it. To find out what makes it slow, open **Measure the connection** there. **Share this Wi-Fi** shows its password, and a code for a phone's camera. |
 | **An app is stuck** | Press Ctrl+Shift+Esc, click the app, then **Quit Application**. |
 | **The desktop or taskbar is gone** | Wait a minute. If it doesn't come back, press Ctrl+Alt+Delete, sign out and sign in again. If it's still gone, press Windows+R, open **Welcome to Vatayana**, choose **Look** and click your layout. That builds a new taskbar. |
 | **Everything is frozen** | Wait a minute. Then hold the power button for ten seconds, and start again. What you had saved is still there. |
