@@ -961,6 +961,58 @@ class PinService(unittest.TestCase):
             self.assertEqual(json.loads(mine.read_text())["wrong"], 1)          # and a try is still one
 
 
+class OpenPdf(unittest.TestCase):
+    """Firefox may only read ordinary files in someone's own folders, so everything else gets there as a copy."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.top = Path(folder.name).resolve()
+        self.home = self.top / "home"
+        for place in ("home/Documents", "home/.cache/mail", "home/snap/app", "programs", "stick"):
+            (self.top / place).mkdir(parents=True)
+        for app in ("firefox", "okular"):
+            (self.top / "programs" / app).write_text(f'#!/bin/sh\necho "{app} $#"\nprintf %s "$1"\n')
+            (self.top / "programs" / app).chmod(0o755)
+
+    def open(self, file):
+        script = self.top / "open-pdf"
+        script.write_text((OVERLAY / "usr/bin/vatayana-open-pdf").read_text().replace("/snap/bin/", f"{self.top}/programs/"))
+        done = subprocess.run(["sh", script, file], capture_output=True, text=True, cwd=self.home,
+                              env={"HOME": str(self.home), "PATH": f"{self.top}/programs:/usr/bin:/bin"})
+        self.assertEqual(done.stderr, "")
+        app, path = done.stdout.split("\n", 1)
+        return app, Path(path)
+
+    def test_where_it_opens(self):
+        mine = self.home / "Documents/50% #1 -my file.pdf"
+        mine.write_text("one")
+        self.assertEqual(self.open(mine), ("firefox 1", mine))
+        link = self.home / "Documents/link.pdf"
+        for place in (self.top / "stick/-a b.pdf", self.home / ".cache/mail/x.pdf", self.home / "snap/app/x.pdf"):
+            place.write_text("two")
+            link.unlink(missing_ok=True)
+            link.symlink_to(place)
+            for way in (place, link):
+                app, copy = self.open(way)
+                self.assertEqual((app, copy.name, copy.read_text()), ("firefox 1", place.name, "two"))
+                self.assertTrue(copy.is_relative_to(self.home / "snap/firefox/common"))
+                self.assertEqual(copy.parent.stat().st_mode & 0o777, 0o700)
+
+    def test_copies_go_after_a_day(self):
+        (self.top / "stick/x.pdf").write_text("x")
+        old, new = self.open(self.top / "stick/x.pdf")[1], self.open(self.top / "stick/x.pdf")[1]
+        os.utime(old.parent, (1, 1))
+        self.open(self.top / "stick/x.pdf")
+        self.assertFalse(old.parent.exists())
+        self.assertTrue(new.exists())
+
+    def test_without_firefox(self):
+        (self.top / "programs/firefox").unlink()
+        (self.top / "stick/x.pdf").write_text("x")
+        self.assertEqual(self.open(self.top / "stick/x.pdf"), ("okular 1", self.top / "stick/x.pdf"))
+
+
 class CopyText(unittest.TestCase):
     def test_what_it_says(self):
         """Nothing to read isn't the same as not being able to read."""

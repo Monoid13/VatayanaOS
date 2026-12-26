@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Firefox
+Exec=vatayana-open-pdf %f
+Icon=firefox
+MimeType=application/pdf;
+NoDisplay=true

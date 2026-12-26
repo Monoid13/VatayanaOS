@@ -6906,3 +6906,6 @@ msgstr "十六进制数"
 
 msgid "Octal number"
 msgstr "八进制数"
+
+msgid "Firefox"
+msgstr "Firefox"

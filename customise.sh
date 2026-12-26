@@ -139,6 +139,15 @@ sed -i 's/^allowWeakPasswordsDefault: false$/allowWeakPasswordsDefault: true/; /
 
 echo "-- Plain names for the everyday apps"
 /usr/libexec/vatayana/plain-names install
+
+# Two readers with known holes that Ubuntu doesn't mend for everybody. The picture kind EXR is for film studios, but any file
+# called .jpg reaches its reader, and Files makes a preview without a click. The other is for faxes. "Diverted" stays so after updates.
+mkdir -p /usr/lib/vatayana-off                      # not beside the others: Qt loads them there under any name
+for part in qt6/plugins/imageformats/kimg_exr.so qt6/plugins/kf6/thumbcreator/exrthumbnail.so qt6/plugins/okular_generators/okularGenerator_fax.so; do
+    [ -e "/usr/lib/x86_64-linux-gnu/$part" ]            # moved? Then this must be looked at again
+    dpkg-divert --quiet --local --rename --divert "/usr/lib/vatayana-off/${part##*/}" --add "/usr/lib/x86_64-linux-gnu/$part"
+done
+dpkg-divert --quiet --local --rename --divert /usr/lib/vatayana-off/okularApplication_fax.desktop --add /usr/share/applications/okularApplication_fax.desktop
 # Word and the others: the installer takes them away again if nobody ticks Windows and Office.
 /usr/libexec/vatayana/office-apps ticked
 mkdir -p /var/lib/vatayana && touch /var/lib/vatayana/office-apps

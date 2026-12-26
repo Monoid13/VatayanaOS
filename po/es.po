@@ -6906,3 +6906,6 @@ msgstr "Número hexadecimal"
 
 msgid "Octal number"
 msgstr "Número octal"
+
+msgid "Firefox"
+msgstr "Firefox"

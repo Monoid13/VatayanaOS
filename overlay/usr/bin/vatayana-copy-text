@@ -31,10 +31,6 @@ def copy(text):
     subprocess.run(["wl-copy"], input=text, text=True, stdout=subprocess.DEVNULL)
 
 
-def short(text):
-    return _("Copied: {text}").format(text=(text if len(text) < 90 else text[:90] + "…").replace("\n", " "))
-
-
 def read(*what):
     try:
         return subprocess.run(["tesseract", *what], capture_output=True, text=True, errors="replace")
@@ -50,7 +46,7 @@ with tempfile.TemporaryDirectory() as folder:
     picture = QImage(shot)
     if picture.isNull():                      # Esc was pressed
         raise SystemExit
-    from vatayana_reading import (as_lines, band, boxed, cells, codes, column, gaps, is_prose, links, rules, show_window, spaced, sure,  # noqa: E402
+    from vatayana_reading import (as_lines, band, boxed, cells, codes, column, gaps, is_prose, links, rules, said_first, show_window, spaced, sure,  # noqa: E402
                                   tidy, words_of)                         # only now: the person could choose sooner
     # Reading works best on big, grey letters without a table's lines.
     picture = picture.convertToFormat(QImage.Format.Format_Grayscale8)
@@ -105,12 +101,12 @@ with tempfile.TemporaryDirectory() as folder:
 
     if text:
         copy(as_lines(rows) if rows else text)
-        more = {"change": _("See and change…")}
-        if said and links(text):
+        more, link = {"change": _("See and change…")}, (links(text) or [""])[0] if said else ""
+        if link:
             more = {"open": _("Open link"), **more}
-        pressed = tell(_("Copied as a table: {rows} rows, {columns} columns").format(rows=len(rows), columns=len(rows[0])) if rows else short(text), **more)
+        pressed = tell(_("Copied as a table: {rows} rows, {columns} columns").format(rows=len(rows), columns=len(rows[0])) if rows else _("Copied: {text}").format(text=said_first(text, link)), **more)
         if pressed == "open":
-            subprocess.run(["xdg-open", links(text)[0]])
+            subprocess.run(["xdg-open", link])
         elif pressed == "change":
             from PyQt6.QtWidgets import QApplication
             app = QApplication(sys.argv)

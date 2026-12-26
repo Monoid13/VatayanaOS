@@ -61,6 +61,11 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
                 if [ -z "$there" ]; then
                     there=media/${file#/media/*/*/}
                     office_usb=${file%"/${there#media/}"}
+                    # Whoever made the drive chose its name, and WinApps would run commands in it. Again, a link stands in.
+                    case $office_usb in *[!A-Za-z0-9\ ._/-]*)
+                        mkdir -p "$links" && ln -sfn -- "$office_usb" "$links/usb" || exit 1
+                        office_usb=$links/usb ;;
+                    esac
                 fi ;;
         esac
         if [ -n "$file" ]; then
@@ -68,7 +73,8 @@ if [ -e "$HOME/.config/winapps/vatayana-ready" ]; then
                 kdialog --title "Office" --sorry "$(t "Office can only open files in Documents, Desktop, Downloads and OneDrive, or on a USB drive. Copy this one there first.")"
                 exit 1
             }
-            file="\\\\tsclient\\$(printf %s "$there" | tr / '\\')"
+            # Windows has no names with a quote. Word would take what comes after one for something it's told to do.
+            file="\\\\tsclient\\$(printf %s "$there" | tr '/"' '\\_')"
         fi
         # Set up before this was so? Then it still shares everything.
         conf=$HOME/.config/winapps/winapps.conf

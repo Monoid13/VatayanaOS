@@ -92,7 +92,7 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 
 | Para | Haz esto |
 |---|---|
-| Firmar un PDF | Haz clic derecho en él y ábrelo con **Firefox**. Pulsa **Añadir firma** arriba, dibuja o escribe tu nombre, colócalo en su sitio y guarda el archivo |
+| Firmar un PDF | Haz doble clic en él y se abrirá en Firefox. Pulsa **Añadir firma** arriba, dibuja o escribe tu nombre, colócalo en su sitio y guarda el archivo |
 | Escanear una página | Enciende el escáner, abre **Escáner**, pulsa **Escanear** y guárdala como PDF o como imagen |
 | Usar un proyector o una segunda pantalla | Conéctalo, pulsa Windows+P y elige |
 | Conectar auriculares Bluetooth | Mantén pulsado el botón de los auriculares hasta que parpadee su luz. Luego haz clic en el símbolo de Bluetooth de la barra de tareas y añádelos como dispositivo nuevo |

@@ -173,6 +173,37 @@ class OfficeTests(unittest.TestCase):
             self.assertEqual((usb, file), (str(stick), r"\\tsclient\media\in\x.docx"))
             self.assertNotIn("/media", flags)
 
+    # What WinApps does with a file's name, word for word. sed takes the drive's name for a part of its commands.
+    SED = """. "$HOME/.config/winapps/winapps.conf"
+FILE_PATH=$(echo "$2" | sed \\
+                -e 's|^'"${HOME}"'|\\\\\\\\tsclient\\\\home|' \\
+                -e 's|^'"${REMOVABLE_MEDIA}"'|\\\\\\\\tsclient\\\\media|' \\
+                -e 's|/|\\\\|g')
+printf "%s\\n" "$REMOVABLE_MEDIA" "$FILE_PATH"
+"""
+
+    @unittest.skipUnless(os.access("/media", os.W_OK), "needs to write in /media")
+    def test_a_usb_drive_whose_name_is_a_command(self):
+        winapps = self.home / ".local/share/vatayana-local-office/winapps/bin/winapps"
+        self.program(winapps, self.SED)
+        winapps.write_text(winapps.read_text().replace("#!/bin/sh", "#!/bin/bash"))
+        link = self.home / ".local/share/vatayana-local-office/folders/usb"
+        with tempfile.TemporaryDirectory(dir="/media") as person:
+            for name in ("x|x|;1e cd; touch it-ran #", "a[b", "Müller", "a\\"):
+                stick = Path(person, name)
+                stick.mkdir()
+                (stick / "x.docx").touch()
+                code, said, problems = self.open(stick / "x.docx")
+                self.assertFalse((self.home / "it-ran").exists(), "the drive's name was run as a command")
+                self.assertEqual((code, said, problems), (0, [str(link), r"\\tsclient\media\x.docx"], ""))
+                self.assertTrue(Path(link, "x.docx").samefile(stick / "x.docx"))
+
+    def test_a_name_that_adds_options(self):
+        """Word would take what comes after a quote for something it's told to do. Windows has no names with one."""
+        file = self.home / 'Downloads/a" -lx.wll ".docx'
+        file.touch()
+        self.assertEqual(self.open(file)[1][-1], r"\\tsclient\loads\a_ -lx.wll _.docx")
+
     def test_older_setup(self):
         self.conf.write_text('REMOVABLE_MEDIA="/media"\nRDP_SCALE="100"\nRDP_FLAGS="/cert:tofu /sound +home-drive"\n')
         self.assertIn("/drive:docs", self.open()[1][0])

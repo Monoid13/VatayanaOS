@@ -1,0 +1,19 @@
+#!/bin/sh
+# PDF files open in Firefox, which updates itself and keeps what's in them away from everything else.
+# It may only read what's in someone's own folders. A file from anywhere else (inside a zip file, an e-mail, a stick, a
+# phone, the network) opens as a copy, which goes after a day.
+set -eu
+[ $# -eq 1 ] && [ -f "$1" ] || { echo "Usage: $0 <file.pdf>" >&2; exit 2; }
+file=$(realpath -- "$1")
+firefox=/snap/bin/firefox                                    # /usr/bin/firefox is there without it too, and only complains
+[ -x "$firefox" ] || exec okular "$file"                     # someone took it off
+copies=$HOME/snap/firefox/common/vatayana-pdf
+if [ -d "$copies" ]; then find "$copies" -mindepth 1 -maxdepth 1 -mmin +1440 -exec rm -rf {} +; fi
+case $file in
+    "$HOME"/.* | "$HOME"/snap/*) ;;
+    "$HOME"/*) if [ -O "$file" ]; then exec "$firefox" "$file"; fi ;;
+esac
+mkdir -p "$copies"                                           # and each copy gets a folder nobody else can look into
+copy=$(mktemp -d "$copies/XXXXXX")/$(basename -- "$file")
+cp -- "$file" "$copy"
+exec "$firefox" "$copy"
