@@ -92,7 +92,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 
 | Um das zu tun | So geht's |
 |---|---|
-| Ein PDF unterschreiben | Klicken Sie mit der rechten Maustaste darauf und öffnen Sie es mit **Firefox**. Drücken Sie oben auf **Unterschrift hinzufügen**, zeichnen oder tippen Sie Ihren Namen, schieben Sie ihn an seinen Platz, und speichern Sie die Datei |
+| Ein PDF unterschreiben | Doppelklicken Sie darauf, dann öffnet es sich in Firefox. Drücken Sie oben auf **Unterschrift hinzufügen**, zeichnen oder tippen Sie Ihren Namen, schieben Sie ihn an seinen Platz, und speichern Sie die Datei |
 | Eine Seite scannen | Schalten Sie den Scanner ein, öffnen Sie **Scanner**, drücken Sie auf **Scannen**, und speichern Sie die Seite als PDF oder Bild |
 | Einen Beamer oder zweiten Bildschirm nutzen | Schließen Sie ihn an, drücken Sie Windows+P, und wählen Sie |
 | Bluetooth-Kopfhörer verbinden | Halten Sie die Taste der Kopfhörer gedrückt, bis ihr Licht blinkt. Klicken Sie dann auf das Bluetooth-Zeichen in der Taskleiste, und fügen Sie sie als neues Gerät hinzu |

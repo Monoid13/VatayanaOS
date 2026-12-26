@@ -36,6 +36,8 @@ image/x-canon-cr3=org.kde.gwenview.desktop
 font/ttf=org.kde.kfontview.desktop
 font/otf=org.kde.kfontview.desktop
 font/collection=org.kde.kfontview.desktop
+# In Firefox, through our own opener. PDF Reader has holes that Ubuntu only mends for some people.
+application/pdf=vatayana-open-pdf.desktop;okularApplication_pdf.desktop
 # The other choice is made for phones.
 image/vnd.djvu=okularApplication_djvu.desktop
 application/epub+zip=okularApplication_epub.desktop
@@ -54,3 +56,7 @@ text/tcl=org.kde.kwrite.desktop
 text/x-moc=org.kde.kwrite.desktop
 # An e-mail address: a mail program if there is one. Otherwise ours asks whether it's Outlook, Gmail or something else.
 x-scheme-handler/mailto=thunderbird_thunderbird.desktop;org.mozilla.thunderbird.desktop;org.mozilla.Thunderbird.desktop;thunderbird.desktop;vatayana-email.desktop;
+
+[Removed Associations]
+# The same Firefox, but this one can't open files from zips, e-mails or the network.
+application/pdf=firefox_firefox.desktop;

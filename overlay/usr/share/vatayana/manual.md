@@ -92,7 +92,7 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 
 | To | Do this |
 |---|---|
-| Sign a PDF | Right-click it, and open it with **Firefox**. Press **Add signature** at the top, draw or type your name, put it in its place, and save the file |
+| Sign a PDF | Double-click it, and it opens in Firefox. Press **Add signature** at the top, draw or type your name, put it in its place, and save the file |
 | Scan a page | Switch the scanner on, open **Scanner**, press **Scan**, and save it as a PDF or a picture |
 | Use a projector or a second screen | Connect it, press Windows+P, and choose |
 | Connect Bluetooth headphones | Hold the headphones' button until their light blinks. Then click the Bluetooth sign on the taskbar, and add them as a new device |

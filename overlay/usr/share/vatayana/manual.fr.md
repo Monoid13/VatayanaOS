@@ -92,7 +92,7 @@ Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où es
 
 | Pour | Faites ceci |
 |---|---|
-| Signer un PDF | Faites un clic droit dessus et ouvrez-le avec **Firefox**. Appuyez sur **Ajouter une signature** en haut, dessinez ou tapez votre nom, placez-le où il faut, et enregistrez le fichier |
+| Signer un PDF | Double-cliquez dessus, il s'ouvre dans Firefox. Appuyez sur **Ajouter une signature** en haut, dessinez ou tapez votre nom, placez-le où il faut, et enregistrez le fichier |
 | Scanner une page | Allumez le scanner, ouvrez **Scanner**, appuyez sur **Numériser**, et enregistrez la page en PDF ou en image |
 | Utiliser un projecteur ou un deuxième écran | Branchez-le, appuyez sur Windows+P, et choisissez |
 | Connecter un casque Bluetooth | Gardez le bouton du casque enfoncé jusqu'à ce que son voyant clignote. Cliquez ensuite sur le signe Bluetooth de la barre des tâches, et ajoutez-le comme nouvel appareil |
