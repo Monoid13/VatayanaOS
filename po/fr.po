@@ -1540,9 +1540,6 @@ msgstr "Ce que vous connaissez de Windows, et où le trouver ici."
 msgid "App Store"
 msgstr "Boutique d'applications"
 
-msgid "The Start menu knows these names too: press the Windows key and type one."
-msgstr "Le menu Démarrer connaît aussi ces noms : appuyez sur la touche Windows et tapez-en un."
-
 msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "C'est fait. Au prochain démarrage, le menu vous demandera de nouveau lequel vous voulez."
 
@@ -3432,12 +3429,6 @@ msgstr "Eau animée sur le bureau"
 
 msgid "Also when running on battery"
 msgstr "Aussi sur batterie"
-
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "Sans puce graphique ou sans animations, l'eau reste toujours immobile."
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "Animations : les fenêtres et les menus s'ouvrent et se ferment en douceur"
 
 msgid "See-through taskbar and menus"
 msgstr "Barre des tâches et menus translucides"
@@ -6261,3 +6252,147 @@ msgstr "Appuyez sur Windows+Espace jusqu'à ce que {language} apparaisse. La bar
 
 msgid "Show the keyboard"
 msgstr "Afficher le clavier"
+
+msgid "Close the window"
+msgstr "Fermer la fenêtre"
+
+msgid "Startup apps"
+msgstr "Applications de démarrage"
+
+msgid "Settings, under Autostart."
+msgstr "Paramètres, sous Démarrage automatique."
+
+msgid "Default apps"
+msgstr "Applications par défaut"
+
+msgid "Settings, under Default Applications."
+msgstr "Paramètres, sous Applications par défaut."
+
+msgid "Power options, sleep"
+msgstr "Options d'alimentation, mise en veille"
+
+msgid "Settings, under Power Management."
+msgstr "Paramètres, sous Système de gestion de l'énergie."
+
+msgid "Volume mixer"
+msgstr "Mélangeur de volume"
+
+msgid "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too."
+msgstr "Paramètres, sous Son. Un clic sur le haut-parleur de la barre des tâches l'affiche aussi."
+
+msgid "Printers and scanners"
+msgstr "Imprimantes et scanners"
+
+msgid "Settings, under Printers. Scanner is an app of its own."
+msgstr "Paramètres, sous Imprimantes. Scanner est une application à part."
+
+msgid "Fonts"
+msgstr "Polices"
+
+msgid "Settings, under Font Management."
+msgstr "Paramètres, sous Gestion des polices de caractères."
+
+msgid "BitLocker, device encryption"
+msgstr "BitLocker, chiffrement de l'appareil"
+
+msgid "Encryption."
+msgstr "Chiffrement."
+
+msgid "File History"
+msgstr "Historique des fichiers"
+
+msgid "Backup."
+msgstr "Sauvegarde."
+
+msgid "Network adapters, ipconfig"
+msgstr "Cartes réseau, ipconfig"
+
+msgid "Network. It shows your address, and tests the connection."
+msgstr "Réseau. Il affiche votre adresse et teste la connexion."
+
+msgid "Remote Desktop Connection"
+msgstr "Connexion Bureau à distance"
+
+msgid "Remote Desktop."
+msgstr "Bureau à distance."
+
+msgid "Registry Editor, msconfig"
+msgstr "Éditeur du Registre, msconfig"
+
+msgid "There's nothing like them here. Settings has what can be changed."
+msgstr "Il n'y a rien de tel ici. Ce qui peut être changé se trouve dans Paramètres."
+
+msgid "Nothing found. Try the Start menu's search: it finds apps, settings and files."
+msgstr "Rien trouvé. Essayez la recherche du menu Démarrer : elle trouve les applications, les réglages et les fichiers."
+
+msgid "Search for a key or what it does"
+msgstr "Chercher une touche ou ce qu'elle fait"
+
+msgid "What was it called in Windows?"
+msgstr "Comment cela s'appelait-il dans Windows ?"
+
+msgid "The Start menu knows most of these names too: press the Windows key and type one."
+msgstr "Le menu Démarrer connaît aussi la plupart de ces noms : appuyez sur la touche Windows et tapez-en un."
+
+msgid "Off"
+msgstr "Désactivées"
+
+msgid "Quick"
+msgstr "Rapides"
+
+msgid "Slow"
+msgstr "Lentes"
+
+msgid "Switch all off"
+msgstr "Tout désactiver"
+
+msgid "Back to the usual"
+msgstr "Revenir à l'habituel"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Ce que Vatayana choisit pour cet ordinateur"
+
+msgid "The waves of the sea roll slowly."
+msgstr "Les vagues de la mer roulent doucement."
+
+msgid "Animations"
+msgstr "Animations"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "Les fenêtres et les menus s'ouvrent et se ferment en douceur."
+
+msgid "What's behind them shines through, blurred."
+msgstr "Ce qui est derrière transparaît, flou."
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "Ici, elle reste immobile : cet ordinateur n'a pas de puce graphique capable de la dessiner."
+
+msgid "It keeps still while animations are off."
+msgstr "Elle reste immobile tant que les animations sont désactivées."
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "Elle est immobile pour l'instant, car l'ordinateur est sur batterie."
+
+msgid "Room"
+msgstr "Espace"
+
+msgid "All your changes have been sent."
+msgstr "Toutes vos modifications ont été envoyées."
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "Un fichier est encore en cours d'envoi. Laissez l'ordinateur allumé."
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "{count} fichiers sont encore en cours d'envoi. Laissez l'ordinateur allumé."
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "{size} sont aussi gardés sur cet ordinateur, pour une ouverture rapide."
+
+msgid "{used} of {all} is used."
+msgstr "{used} sur {all} sont utilisés."
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "Un fichier que vous avez modifié n'a pas encore été envoyé vers OneDrive. Si vous déconnectez maintenant, ces modifications seront perdues. Déconnecter quand même ?"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "Rien n'est encore gardé sur cet ordinateur."

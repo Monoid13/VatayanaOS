@@ -5,4 +5,4 @@ Comment=Protect the files on this computer if it's lost or stolen
 Exec=systemsettings vatayana_encryption
 Icon=security-high
 Categories=Settings;
-Keywords=BitLocker;encrypt;disk password;recovery key;vault;locked folder;device encryption;
+Keywords=BitLocker;encrypt;disk password;recovery key;vault;locked folder;device encryption;password;key;folder;encryption;

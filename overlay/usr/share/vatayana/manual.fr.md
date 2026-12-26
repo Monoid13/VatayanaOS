@@ -66,7 +66,7 @@ Vous pouvez avoir les deux sur un même ordinateur, et choisir à chaque démarr
 
 ## Où est-ce ?
 
-Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où est-ce ?** a la même liste avec des boutons, et la recherche du menu Démarrer connaît aussi les noms de Windows.
+Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où est-ce ?** a une liste plus longue avec des boutons et une recherche, et la recherche du menu Démarrer connaît aussi les noms de Windows.
 
 | Dans Windows | Ici |
 |---|---|
@@ -176,7 +176,7 @@ Ouvrez **Langues** depuis le menu Démarrer, **Paramètres → Langue & Heure �
 - **Fichiers** contient vos documents, images et téléchargements. Vos propres dossiers sont sous **Dossier Personnel**.
 - **Les clés USB** apparaissent à gauche quand vous les branchez. Appuyez sur le bouton d'éjection à côté du nom avant d'en retirer une. Même quand la copie est finie, la toute fin peut encore être en route.
 - **Les fichiers supprimés** vont dans la Corbeille. Cliquez avec le bouton droit sur un fichier qui s'y trouve pour le remettre à sa place.
-- **OneDrive :** ouvrez **OneDrive dans Fichiers** depuis le menu Démarrer et connectez-vous. Vous obtenez un dossier OneDrive que toutes les applis peuvent utiliser.
+- **OneDrive :** ouvrez **OneDrive dans Fichiers** depuis le menu Démarrer et connectez-vous. Vous obtenez un dossier OneDrive que toutes les applis peuvent utiliser. La même application indique si toutes vos modifications ont été envoyées et combien d'espace est utilisé.
 
 ### Vos fichiers de Windows
 

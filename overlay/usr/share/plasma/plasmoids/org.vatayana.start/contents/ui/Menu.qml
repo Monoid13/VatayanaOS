@@ -9,7 +9,6 @@ import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.components as PC3
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
-import "rank.js" as Rank
 
 PlasmaCore.Dialog {
     id: menu
@@ -106,14 +105,14 @@ PlasmaCore.Dialog {
                 selectedTextColor: Kirigami.Theme.highlightedTextColor
                 font.pixelSize: 14
                 Accessible.name: hint.text
-                onTextChanged: { menu.source.found.query = text; results.moved = false; results.toTop(); }
+                onTextChanged: menu.source.found.query = text
                 readonly property Item list: menu.searching ? results : menu.showAll ? everything : pinned
                 Keys.onDownPressed: list === pinned && pinned.currentIndex < 0 ? pinned.currentIndex = 0 : list.moveDown()
                 Keys.onUpPressed: list.moveUp()
                 Keys.onLeftPressed: event => list === pinned && pinned.currentIndex >= 0 ? pinned.moveCurrentIndexLeft() : event.accepted = false
                 Keys.onRightPressed: event => list === pinned && pinned.currentIndex >= 0 ? pinned.moveCurrentIndexRight() : event.accepted = false
-                Keys.onReturnPressed: if (list.currentItem) { list.currentItem.opened(); }
-                Keys.onEnterPressed: if (list.currentItem) { list.currentItem.opened(); }
+                Keys.onReturnPressed: list === results ? results.open() : list.currentItem?.opened()
+                Keys.onEnterPressed: list === results ? results.open() : list.currentItem?.opened()
             }
             PC3.Label {
                 id: hint
@@ -245,59 +244,15 @@ PlasmaCore.Dialog {
         Item {
             anchors.fill: home
             visible: menu.searching
-            Title { height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : menu.source.found.querying ? i18nd("vatayana", "Searching…") : i18nd("vatayana", "Nothing found") }
-            ListView {
+            Title { height: 28; verticalAlignment: Text.AlignVCenter; text: results.count > 0 ? i18nd("vatayana", "Best matches") : results.busy || results.old ? i18nd("vatayana", "Searching…") : i18nd("vatayana", "Nothing found") }
+            Results {
                 id: results
                 anchors { fill: parent; topMargin: 36; bottomMargin: 6 }
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                model: []
-                readonly property Instantiator all: Instantiator {      // as KDE gives it. Each part of the search answers by itself, so it grows
-                    model: menu.searching && menu.source.found.count > 0 ? menu.source.found.modelForRow(0) : null
-                    delegate: QtObject {
-                        required property var model
-                        required property int index
-                        readonly property string name: model.display || ""
-                        onNameChanged: results.again.restart()
-                    }
-                    onObjectAdded: results.again.restart()
-                    onObjectRemoved: results.again.restart()
-                }
-                readonly property Timer again: Timer {
-                    interval: 15
-                    onTriggered: {
-                        const found = [];
-                        for (let i = 0; i < results.all.count; ++i) found.push(results.all.objectAt(i));
-                        const settings = i18nd("systemsettings", "System Settings"), at = results.currentItem?.modelData;
-                        const offer = i18nd("plasma_runner_appstream", "Get %1…", "\n").split("\n");       // what the App Store could install
-                        results.model = Rank.order(search.text, found.map(x => ({
-                            name: x.name, note: x.model.description || "", icon: x.model.decoration, app: x.model.favoriteId || "",
-                            setting: x.model.group === settings, page: String(x.model.url || "") !== "",
-                            store: !x.model.favoriteId && offer.length === 2 && x.name.startsWith(offer[0]) && x.name.endsWith(offer[1])
-                        }))).map(row => found[row]);
-                        if (results.moved) results.currentIndex = Math.max(0, results.model.indexOf(at));
-                    }
-                }
-                // Better matches can come in above the first ones. Stay on the best, until an arrow key is pressed.
-                property bool moved: false
-                function toTop() { if (!moved && count > 0) { currentIndex = 0; positionViewAtBeginning(); } }
-                onCountChanged: Qt.callLater(toTop)
-                onCurrentIndexChanged: if (!moved && currentIndex !== 0) { Qt.callLater(toTop); }
-                function moveUp() { moved = true; decrementCurrentIndex(); }
-                function moveDown() { moved = true; incrementCurrentIndex(); }
-                delegate: Tile {
-                    width: results.width; height: index === 0 ? 64 : 46
-                    line: true; iconSize: index === 0 ? 40 : 24
-                    required property var modelData
-                    required property int index
-                    picture: modelData?.model?.decoration
-                    title: modelData?.name ?? ""
-                    note: modelData?.model?.description ?? ""
-                    chosen: ListView.isCurrentItem
-                    onOpened: if (modelData) menu.run(results.all.model, modelData.index)
-                    onMenuWanted: if (modelData) options.show(this, results.all.model, modelData.index, modelData.model, true)
-                }
-                PC3.ScrollBar.vertical: PC3.ScrollBar {}
+                source: menu.source.found
+                searching: menu.searching
+                typed: search.text
+                onRun: (model, row) => menu.run(model, row)
+                onMenuWanted: (tile, model, row, entry) => options.show(tile, model, row, entry, true)
             }
         }
 

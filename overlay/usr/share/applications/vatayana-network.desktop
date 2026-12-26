@@ -5,4 +5,4 @@ Comment=Your connection, and help when the internet isn't working
 Exec=systemsettings vatayana_network
 Icon=vatayana-network
 Categories=Network;
-Keywords=wifi;wi-fi;internet;ip;address;ipconfig;ethernet;hotspot;troubleshoot;connection;troubleshooter;vpn;wlan;router;signal;speed;speed test;Internetverbindung;conexión;velocidad;connexion;débit;网速;
+Keywords=wifi;wi-fi;internet;ip;address;ipconfig;ethernet;hotspot;troubleshoot;connection;troubleshooter;vpn;wlan;router;signal;speed;speed test;Internetverbindung;conexión;velocidad;connexion;débit;网速;test;

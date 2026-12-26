@@ -66,7 +66,7 @@ Puedes tener los dos en un mismo equipo y elegir cada vez que lo enciendas.
 
 ## ¿Dónde está?
 
-Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde está?** tiene la misma lista con botones, y la búsqueda del menú Inicio también conoce los nombres de Windows.
+Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde está?** tiene una lista más larga con botones y un buscador, y la búsqueda del menú Inicio también conoce los nombres de Windows.
 
 | En Windows | Aquí |
 |---|---|
@@ -176,7 +176,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 - En **Archivos** están tus documentos, imágenes y descargas. Tus propias carpetas están en **Carpeta personal**.
 - **Las memorias USB** aparecen a la izquierda al conectarlas. Pulsa el botón de expulsar junto al nombre antes de sacar una. Aunque la copia haya terminado, puede que falte por llegar un último trozo.
 - **Los archivos eliminados** van a la papelera de reciclaje. Haz clic derecho en un archivo de ahí para devolverlo a su sitio.
-- **OneDrive:** abre **OneDrive en Archivos** desde el menú Inicio e inicia sesión. Tendrás una carpeta de OneDrive que cualquier aplicación puede usar.
+- **OneDrive:** abre **OneDrive en Archivos** desde el menú Inicio e inicia sesión. Tendrás una carpeta de OneDrive que cualquier aplicación puede usar. La misma aplicación dice si todos tus cambios se han enviado y cuánto espacio se usa.
 
 ### Tus archivos de Windows
 

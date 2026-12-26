@@ -66,7 +66,7 @@ Sie können beides auf einem Computer haben und bei jedem Start wählen.
 
 ## Wo finde ich was?
 
-Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde ich was?** hat dieselbe Liste mit Knöpfen, und auch die Suche im Startmenü kennt die Namen aus Windows.
+Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde ich was?** hat eine längere Liste mit Knöpfen und einer Suche, und auch die Suche im Startmenü kennt die Namen aus Windows.
 
 | In Windows | Hier |
 |---|---|
@@ -176,7 +176,7 @@ Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde
 - In **Dateien** sind Ihre Dokumente, Bilder und Downloads. Ihre eigenen Ordner stehen unter **Persönlicher Ordner**.
 - **USB-Sticks** erscheinen links, wenn Sie sie einstecken. Drücken Sie den Auswerfen-Knopf neben dem Namen, bevor Sie einen abziehen. Auch wenn das Kopieren fertig ist, kann der letzte Rest noch unterwegs sein.
 - **Gelöschte Dateien** kommen in den Papierkorb. Klicken Sie dort eine Datei mit der rechten Maustaste an, um sie zurückzulegen.
-- **OneDrive:** Öffnen Sie **OneDrive in Dateien** im Startmenü und melden Sie sich an. Sie bekommen einen OneDrive-Ordner, den jede App benutzen kann.
+- **OneDrive:** Öffnen Sie **OneDrive in Dateien** im Startmenü und melden Sie sich an. Sie bekommen einen OneDrive-Ordner, den jede App benutzen kann. Dieselbe App zeigt, ob alle Ihre Änderungen gesendet sind und wie viel Platz belegt ist.
 
 ### Ihre Dateien aus Windows
 

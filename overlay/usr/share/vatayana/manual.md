@@ -66,7 +66,7 @@ You can have both on one computer, and choose at each start.
 
 ## Where is it?
 
-What you know from Windows, and where to find it here. **Welcome → Where is it?** has the same list with buttons, and the Start menu's search knows the Windows names too.
+What you know from Windows, and where to find it here. **Welcome → Where is it?** has a longer list with buttons and a search, and the Start menu's search knows the Windows names too.
 
 | In Windows | Here |
 |---|---|
@@ -176,7 +176,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 - **Files** is where your documents, pictures and downloads are. Your own folders are under **Home**.
 - **USB sticks** appear on the left when you plug them in. Press the eject button beside the name before you pull one out. When a copy says it's finished, the last bit may still be on its way.
 - **Deleted files** go to the Recycle Bin. Right-click a file there to put it back.
-- **OneDrive:** open **OneDrive in Files** from the Start menu and sign in. You get a OneDrive folder that any app can use.
+- **OneDrive:** open **OneDrive in Files** from the Start menu and sign in. You get a OneDrive folder that any app can use. The same app says whether all your changes have been sent, and how much room is used.
 
 ### Your files from Windows
 
