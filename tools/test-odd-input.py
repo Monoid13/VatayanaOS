@@ -19,7 +19,7 @@ import unittest
 import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parents[1]
@@ -756,7 +756,7 @@ exec sleep 60
         (place / "objects/pack").mkdir(parents=True)
         (place / "vatayana-test").write_text("mine")
         with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
-                patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup"):
+                patch.object(it, "save"), patch.object(it, "is_on", return_value=True), patch.object(it, "remember"), patch.object(it, "kup"):
             it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
         self.assertEqual((place / "vatayana-test").read_text(), "mine")
 
@@ -764,7 +764,7 @@ exec sleep 60
         it = self.load("backup")
         for replies in ([False], [True, False]):
             with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
-                    patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup", side_effect=replies), \
+                    patch.object(it, "save"), patch.object(it, "is_on", return_value=True), patch.object(it, "remember"), patch.object(it, "kup", side_effect=replies), \
                     self.assertRaisesRegex(it.Problem, "couldn't be started"):
                 it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
 
@@ -774,10 +774,37 @@ exec sleep 60
         place.parent.mkdir()
         place.write_text("mine")
         with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), \
-                patch.object(it, "save"), patch.object(it, "remember"), patch.object(it, "kup"):
+                patch.object(it, "save"), patch.object(it, "is_on", return_value=True), patch.object(it, "remember"), patch.object(it, "kup"):
             it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
         self.assertEqual(place.read_text(), "mine")
         self.assertTrue(place.with_name(place.name + " 2").is_dir())
+
+    def test_a_full_computer(self):
+        """Nothing can be written down here: it's said, and no window ends."""
+        it = self.load("backup")
+        with patch.object(it, "opened", return_value=self.home), patch.object(it, "folders", return_value=[]), patch.object(it, "save"), \
+                patch.object(it, "is_on", return_value=False), patch.object(it, "remember"), patch.object(it, "kup") as kup, \
+                self.assertRaisesRegex(it.Problem, "enough room on this computer"):
+            it.set_up(dict(name="USB", label="USB", uuid="drive", size=100))
+        kup.assert_not_called()
+        import vatayana_versions as versions
+        full = OSError(28, "No space left on device")
+        page = MagicMock(chosen=("a.txt", False, 1, 1, "/home/ann/a.txt", "2026-12-25-183000"), version=lambda: ("2026-12-25-183000", 1.0))
+        page.fetch.side_effect = full
+        with patch.object(versions, "OLD", self.home / "old"), patch.object(versions.QMessageBox, "warning") as said:
+            versions.Copies.look_at(page)
+        self.assertIn("enough room", said.call_args.args[2])
+        it, window = self.languages()
+        with patch.object(window.person, "type_in", side_effect=full), patch.object(window.person, "stop_typing", side_effect=full), \
+                patch.object(window.person, "keep") as keep, patch.object(it.QMessageBox, "warning") as said:
+            window.wishes = ("de", ["typing"], False, False, "")
+            window.added()
+            self.assertNotIn("then type", window.news)
+            keep.reset_mock()
+            window.going = "de"
+            window.removed()
+            keep.assert_not_called()
+        self.assertEqual(said.call_count, 2)
 
     def test_backup_full_drive_keeps_existing_empty_folder(self):
         it = self.load("backup")

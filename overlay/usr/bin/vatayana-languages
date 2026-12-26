@@ -419,8 +419,12 @@ class Languages(QWidget):
         self.person.keep("Added", code)
         self.person.keep("Reading", code, "pictures" in parts)
         if types:
-            if not meanwhile(self, lambda: self.person.type_in(code, way)):
-                self.full()
+            try:
+                if not meanwhile(self, lambda: self.person.type_in(code, way)):
+                    self.full()
+            except (OSError, subprocess.CalledProcessError):        # such as a full disk
+                types = False
+                QMessageBox.warning(self, "Vatayana", _("Something unexpected went wrong."))
         if desktop:
             self.use(code, formats)
         called = name(code, QLocale().name())
@@ -471,7 +475,12 @@ class Languages(QWidget):
             self.removed()
 
     def removed(self):
-        meanwhile(self, lambda: self.person.stop_typing(self.going))
+        try:
+            meanwhile(self, lambda: self.person.stop_typing(self.going))
+        except (OSError, subprocess.CalledProcessError):
+            QMessageBox.warning(self, "Vatayana", _("Something unexpected went wrong."))
+            self.show_first()
+            return
         for key in ["Added", "Reading"]:
             self.person.keep(key, self.going, False)
         self.news = _("{language} was removed.").format(language=name(self.going, QLocale().name()))

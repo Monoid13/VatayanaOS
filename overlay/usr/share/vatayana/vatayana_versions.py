@@ -387,14 +387,17 @@ class Copies:
             self.opened(self.tree.currentIndex())
             return
         more = QLocale().toString(QDateTime.fromSecsSinceEpoch(int(self.version()[1])).date(), QLocale.FormatType.ShortFormat).replace("/", "-")
-        OLD.mkdir(mode=0o700, parents=True, exist_ok=True)
 
         def there(file):
             place = free_name(OLD / file.name, more)
             os.rename(file, place)
             place.chmod(0o400)
             start("xdg-open", str(place))
-        self.fetch(OLD, there)
+        try:
+            OLD.mkdir(mode=0o700, parents=True, exist_ok=True)
+            self.fetch(OLD, there)
+        except OSError:                                 # such as a full disk
+            QMessageBox.warning(self.window, _("Backup"), _("There isn't enough room on this computer."))
 
     def bring_elsewhere(self):
         folder = QFileDialog.getExistingDirectory(self.window, _("Where to?"), str(Path.home()))
