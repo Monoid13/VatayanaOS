@@ -154,6 +154,23 @@ def is_prose(rows):
     return len(rows) >= 4 and statistics.median(full) >= 3 and statistics.mean(full) >= 3.2 and sum(full) >= 9 * len(rows[0])
 
 
+def sure(told):
+    """Did the reader know nearly all the words? Columns whose lines aren't level confuse it."""
+    known = [float(part[10]) for part in (line.split("\t") for line in told.splitlines()) if len(part) == 12 and part[0] == "5" and part[11].strip()]
+    return bool(known) and sum(x > 60 for x in known) > .93 * len(known)
+
+
+def column(lines, number, cuts):
+    """The text of one column out of lines that go through all of them."""
+    those = [[word for word in line if sum((word[0] + word[1]) / 2 > cut for cut in cuts) == number] for line in lines]
+    those = [line for line in those if line]
+    apart = statistics.median([b[0][3] - a[0][3] for a, b in zip(those, those[1:])] or [0])
+    said = ""
+    for before, line in zip([None, *those], those):
+        said += ("" if before is None else "\n\n" if line[0][3] - before[0][3] > 1.6 * apart else "\n") + " ".join(word[4] for word in line)
+    return tidy(said)
+
+
 def band(lines, cuts):
     """The first and the last line that keep to the columns. What's before or after, such as a heading, goes across."""
     keep = [number for number, line in enumerate(lines) if len(line) > 1 and not any(word[0] < cut < word[1] for word in line for cut in cuts)

@@ -50,8 +50,8 @@ with tempfile.TemporaryDirectory() as folder:
     picture = QImage(shot)
     if picture.isNull():                      # Esc was pressed
         raise SystemExit
-    from vatayana_reading import (as_lines, band, boxed, cells, codes, gaps, is_prose, links, rules, show_window, spaced, tidy,  # noqa: E402
-                                  words_of)                         # only now: the person could choose sooner
+    from vatayana_reading import (as_lines, band, boxed, cells, codes, column, gaps, is_prose, links, rules, show_window, spaced, sure,  # noqa: E402
+                                  tidy, words_of)                         # only now: the person could choose sooner
     # Reading works best on big, grey letters without a table's lines.
     picture = picture.convertToFormat(QImage.Format.Format_Grayscale8)
     picture.save(folder + "/seen.png")
@@ -77,23 +77,28 @@ with tempfile.TemporaryDirectory() as folder:
                 os.remove(f"{folder}/read.{kind}")
             except OSError:
                 told.append("")
-        return result, tidy(told[0].strip()), words_of(told[1])
+        return result, tidy(told[0].strip()), told[1]
     if said:
         text, rows = "\n".join(said), []
     else:
-        result, text, lines = text_of(shot)
+        result, text, told = text_of(shot)
+        lines = words_of(told)
         rows = boxed(lines, [3 * x for x in across], [3 * y for y in down]) if lines and across else []
         cuts = [] if rows else gaps(lines)
         rows = rows or (cells(lines, cuts) if cuts else [])
         if not rows:
             text = spaced(lines) or text
         elif cuts and is_prose(rows):
-            # Each column is read by itself, and a heading that goes across them stays at the top.
+            # One column after the other, and a heading that goes across them stays at the top.
             first, last = band(lines, cuts)
             top = min(word[2] for word in lines[first]) - 12
             bottom = max(word[3] for word in lines[last]) + 12
             parts, edges = [" ".join(word[4] for word in line) for line in lines[:first]], [0, *cuts, picture.width()]
-            for left, right in zip(edges, edges[1:]):
+            for number, (left, right) in enumerate(zip(edges, edges[1:])):
+                if sure(told):
+                    parts.append(column(lines[first:last + 1], number, cuts))
+                    continue
+                # Reading each column by itself takes as long again, but gets lines right that aren't level.
                 picture.copy(left, max(0, top), right - left, bottom - max(0, top)).save(folder + "/part.png")
                 parts.append(text_of(folder + "/part.png")[1])
             text, rows = tidy("\n\n".join(x for x in [*parts, *(" ".join(word[4] for word in line) for line in lines[last + 1:])] if x)), []
