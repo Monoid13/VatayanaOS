@@ -1,0 +1,11 @@
+#!/bin/sh
+# Copies the start-up menu's pictures to /boot, and says where its layout is. On an encrypted computer, nothing else can be
+# read yet when the menu shows. If there's no room there, the usual place is tried. Used by /etc/default/grub.d/50-vatayana.cfg.
+from=/usr/share/grub/themes/vatayana-start
+to=/boot/grub/themes/vatayana-start
+if [ -d /boot/grub ] && rm -rf "$to.new" && mkdir -p "${to%/*}" && cp -r "$from" "$to.new" && rm -rf "$to" && mv "$to.new" "$to"; then
+    echo "$to/theme.txt"
+else
+    rm -rf "$to.new"
+    echo "$from/theme.txt"
+fi 2>/dev/null
