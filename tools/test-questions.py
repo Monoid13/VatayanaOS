@@ -30,7 +30,37 @@ solve for x in 2x + 3 = 11; Solution; x = 4
 2x + 3 = 11, solve for x; Solution; x = 4
 find x if 2x + 3 = 11; Solution; x = 4
 What is x when 3x = 12?; Solution; x = 4
-solve v = u + a t for t; Solution; t = (−u + v)/a
+solve v = u + a t for t; Solution; t = (v − u)/a
+solve ax² + bx + c = 0 for x; Solution; x = (−b − √(b² − 4a·c))/(2a) | x = (−b + √(b² − 4a·c))/(2a)
+sin²x + cos²x; Simplified; 1
+2cos²x + cos x − 1 = 0; Solution; x = 2π·n + π/3 | x = 2π·n + π | x = 2π·n + 5π/3
+sin²(30°); Result; 1/4
+log_2(32); Result; 5
+log₃(81); Result; 4
+F = m a with m = 5, a = 3; Solution; f = 15
+[1, 2, 3] x [4, 5, 6]; Result; [[−3, 6, −3]]
+[1, 2, 3] . [4, 5, 6]; Result; 32
+length of [3, 4]; Result; 5
+phi(36); Result; 12
+1,234.5 + 1; As a decimal number; 1235.5
+3 1/2 + 2 1/4; Mixed number; 5 3/4
+0.75 as a fraction; As a fraction; 3/4
+e^x = x + 2; Solution; x ≈ −1.8414056604 | x ≈ 1.1461932206
+x² = 2^x; Solution; x ≈ −0.766664696 | x = 2 | x = 4
+V = 4/3 π r³ for r; Solution; r = (∛(6)·∛(v))/(2∛(π))
+cos(2x) = 1/2 for 0 ≤ x ≤ 2π; Solution; x = π/6  ≈ 0.523598775598299 | x = 5π/6  ≈ 2.61799387799149 | x = 7π/6  ≈ 3.66519142918809 | x = 11π/6  ≈ 5.75958653158129
+sin x = 1/2, 0 <= x < 360°; Solution; x = 30° | x = 150°
+sin x = 0 on [0, 2π); Solution; x = 0 | x = π  ≈ 3.14159265358979
+−3 < 2x + 1 ≤ 7; Solution; −2 < x ≤ 3
+x² = 4, x > 0; Solution; x = 2
+4th root of 81; Result; 3
+one half plus one third; Result; 5/6
+100 e^(−0.05 t) = 50; Solution; t = 20ln(2)  ≈ 13.8629436111989
+1000 × 1.05^n = 2000; Solution; n = ln(2)/(ln(21) − ln(20))  ≈ 14.2066990828905
+inverse laplace of 1/(s² + 1); Inverse Laplace transform; sin(t)
+limit of x ln x as x → 0+; Limit; lim x→0⁺ x·ln(x) = 0
+lim x→0- 1/x; Limit; lim x→0⁻ 1/x = −∞
+20% of 50; Result; 10
 solve x + y = 5 and x − y = 1; Solution; x = 3,   y = 2
 2x plus 3 equals 11; Solution; x = 4
 roots of x² − 5x + 6; Solution; x = 2 | x = 3
@@ -51,7 +81,7 @@ integrate x^2 dx from x=0 to x=3; Integral; ∫[0…3] x² dx = 9
 integrate 1/(1+x²) from 0 to infinity; Integral; ∫[0…∞] 1/(x² + 1) dx = π/2
 limit of sin(x)/x as x approaches 0; Limit; lim x→0 sin(x)/x = 1
 limit of (1 + 1/n)^n as n goes to infinity; Limit; lim n→∞ (1 + 1/n)^n = e
-limit of |x|/x as x approaches 0 from the left; Limit; lim x→0 (|x|)/x = −1
+limit of |x|/x as x approaches 0 from the left; Limit; lim x→0⁻ (|x|)/x = −1
 evaluate x² + 1 at x = 3; Result; 10
 x² + y when x = 2 and y = 3; Result; 7
 gcd of 12 and 18; Greatest common divisor; 6
@@ -145,7 +175,13 @@ range of x³ from 0 to 2; Takes the values; 0 ≤ y ≤ 8
 inverse of 2x + 3; Inverse function; f⁻¹(x) = x/2 − 3/2
 inverse of (2x + 1)/(x − 3); Inverse function; f⁻¹(x) = (3x + 1)/(x − 2)
 inverse function of e^x; Inverse function; f⁻¹(x) = ln(x)
-inverse of x²; Inverse function; f⁻¹(x) = −√(x) | f⁻¹(x) = √(x)
+inverse function of x³ + x; Inverse function; f⁻¹(x) = (2√(3)·sinh((asinh((3√(3)·x)/2))/3))/3
+inverse function of √(x − 2) + 1; Has a value for; x ≥ 1
+inverse function of x^5 + x; Inverse function; There is one, but no simple formula for it
+domain of √(sin x); Has a value for; 2π·n ≤ x ≤ 2π·n + π
+domain of ln(cos x); Has a value for; 2π·n − π/2 < x < 2π·n + π/2
+range of √(sin x); Takes the values; 0 ≤ y ≤ 1
+inverse of x²; Inverse function; f⁻¹(x) = √(x) | f⁻¹(x) = −√(x)
 period of tan(3x); Repeats after; π/3
 period of sin(x) + cos(2x); Repeats after; 2π
 period of x²; Repeats after; It never repeats
@@ -228,7 +264,7 @@ class Questions(unittest.TestCase):
 
     def test_what_has_no_answer(self):
         """Better nothing than something wrong."""
-        for text in ("tangent to 1/x at x = 0", "tangent to x² at (1, 2)", "area between x² and x² + 1", "area between x² and 5 and 6", "domain of √(sin(x))", "average value of x²", "arc length of x²", "maximum of x + y subject to x² + y² < 8",
+        for text in ("tangent to 1/x at x = 0", "tangent to x² at (1, 2)", "area between x² and x² + 1", "area between x² and 5 and 6", "domain of √(x sin(x))", "ln 0", "tan 90°", "average value of x²", "arc length of x²", "maximum of x + y subject to x² + y² < 8",
                      "intersection of x²", "inverse of |x| + sin(x)", "slope of x²", "plot hello", "domain of x + y", "average value of 1/x from −1 to 1", "average value of 1/x² from −1 to 1", "area under 1/x² from −1 to 1", "area under 1/x from 1 to infinity", "area under tan(x) from 0 to π", "arc length of 1/x from 0 to 1"):
             with self.assertRaises(a.Problem, msg=text):
                 print(text, [card.get("text") for card in answers(text)])

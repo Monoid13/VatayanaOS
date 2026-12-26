@@ -1238,9 +1238,9 @@ class Drawn:
     """What a graph needs from its page, for curves among the answers."""
     among_answers = True
 
-    def __init__(self, style, texts):
+    def __init__(self, style, texts, joined=False):
         self.style = style
-        self.own = [Item(entry.parts, at, entry.name) for at, entry in enumerate(graph.Sheet(texts, style).entries) if not entry.problem]
+        self.own = [Item(entry.parts, at, entry.name, joined=joined) for at, entry in enumerate(graph.Sheet(texts, style).entries) if not entry.problem]
         self.plot = None
 
     def items(self):
