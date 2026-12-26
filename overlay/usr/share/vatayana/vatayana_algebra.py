@@ -80,7 +80,7 @@ class Reader(sums.Reader):
             left = re.sub("|".join(sorted((name for name in names if len(name) > 1), key=len, reverse=True)), " ", word)
             if any(len(part) > 3 for part in left.split()):
                 raise Problem("The calculator doesn't know “{text}”", text=word)
-        if found := re.search(r"(?<![^\W\d_])(?:of|if|to|for|in)(?![^\W\d_])", text, re.I):          # it isn't o·f
+        if found := re.search(r"(?<![^\W\d_])(?:of|if|to|for|in|von|und|ist|der|die|das|les|des|est|una|con|por|para|the|are|and)(?![^\W\d_])", text, re.I):          # it isn't o·f
             raise Problem("The calculator doesn't know “{text}”", text=found[0])
 
     def is_letter(self, what):
@@ -761,7 +761,10 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             return self.last_text
         for form in (self.last, nearly(self.last, 15)):
             text = flat(self.exact(form))
-            again = limited(lambda: Question("0", self.q.style).read(tidy(text)), 2)              # noqa: B023
+            try:
+                again = limited(lambda: Question("0", self.q.style).read(tidy(text)), 2)              # noqa: B023
+            except Problem:                         # x³ (x ≠ 0), or 1000!
+                continue
             if again is not None and limited(lambda: again == form or (again - form).is_zero_matrix if getattr(form, "is_Matrix", False) else abs(s.N((again - form).subs({v: s.Rational(7, 5) for v in form.free_symbols | again.free_symbols}))) < 1e-9, 2):     # noqa: B023
                 return text
         return None
@@ -1177,6 +1180,8 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             if poly.degree() > 40:
                 return
             near = limited(lambda: poly.sqf_part().nroots(n=15, maxsteps=200))             # each one only once
+            if near and title == "Zero when" and any(value.is_real for value in near):
+                near = [value for value in near if value.is_real]
             if near:
                 exact = {about(a): a for a in answers or [] if s.count_ops(a) <= LONG}
                 for at, value in enumerate(near[:12]):
@@ -1188,6 +1193,8 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
             answers = [a for a in answers if not a.has(s.I)]
         if answers and poly is None and e.free_symbols == {x}:
             answers = self.all_of(e, x, answers)
+        if title == "Zero when" and answers and any(not a.has(s.I) for a in answers):          # on the curve that's drawn
+            answers = [a for a in answers if not a.has(s.I)]
         if answers:
             for at, value in enumerate(answers[:12]):
                 value = simple(value)
@@ -1505,9 +1512,16 @@ class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matte
         x = q.symbol(at[1]) if at else q.symbol(rest[0]) if rest else q.main(e)
         where = q.read(at[2]) if at else q.read(rest[1]) if len(rest) > 1 else s.Integer(0)
         count = int(rest[2]) if len(rest) > 2 and re.fullmatch(r"\d\d?", rest[2]) else 6
-        found = limited(lambda: s.series(e, x, where, min(count, 20)), 10)
+        step = s.Symbol("h") if where != 0 else x
+        found = limited(lambda: s.series(e.subs(x, where + step) if where != 0 else e, step, 0, min(count, 20)), 10)
         if found is not None:
-            yield self.card("Series", found)
+            box = self.shape(found)
+            if where != 0:                          # in powers of x − 1
+
+                def put(part):
+                    return ["paren", self.shape(x - where)] if part == ["letter", "h"] else [put(one) for one in part] if isinstance(part, list) else part
+                box = put(box)
+            yield self.card("Series", box)
 
     def do_sum(self):
         yield from self.many(s.Sum, "Sum")
@@ -2026,6 +2040,10 @@ def subject(text):
 def answers(text, style=sums.Style(), kept=None):
     """Cards for the window, then what can be drawn, if anything: a formula with x in it."""
     kept, typed = keeping.good(kept or {}), text
+    if found := re.fullmatch(r"(.+?)[,;]?\s+(?:when|where|if|for|with|given)\s+([a-z])\s*\(\s*([a-z])\s*\)\s*=\s*([^=]+)", text, re.I) or re.fullmatch(
+            r"(?:if|given|let)\s+(?P<f>[a-z])\s*\(\s*(?P<x>[a-z])\s*\)\s*=\s*(?P<is>[^=]+?)[,;]\s*(?:then\s+)?(?:find\s+|what\s+is\s+|what's\s+|calculate\s+)?(?P<what>[^,;=]+?)\s*\??", text, re.I):       # f(2) when f(x) = x² + 1
+        what, name, letter, value = found.group("what", "f", "x", "is") if "what" in found.re.groupindex else found.groups()
+        kept[name], text = {"of": [letter], "is": value.strip()}, what
     if found := subject(text):
         work = Work("0", style, kept)
         work.q.text = found[1][0] if isinstance(found[1], re.Match) else text

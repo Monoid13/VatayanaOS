@@ -29,7 +29,7 @@ LANGUAGES = [
       r"(?:el\s+)?(?:rango|recorrido)\s+de": "range of", r"(?:la\s+)?funci[óo]n\s+inversa\s+de": "inverse function of", r"(?:las\s+)?as[íi]ntotas\s+de": "asymptotes of", r"dibuja|grafica|representa": "plot", r"(?:la\s+|los\s+)?(?:intersecci[óo]n|puntos?\s+de\s+corte)\s+(?:de|entre)": "intersection of", r"(?:la\s+)?(?:recta\s+)?normal\s+a": "normal to", r"(?:el\s+)?per[íi]odo\s+de": "period of",
       r"(?:la\s+)?longitud\s+de\s+arco\s+de": "arc length of", r"(?:el\s+)?volumen\s+de\s+revoluci[óo]n\s+de": "volume of revolution of", r"(?:la\s+)?pendiente\s+de": "slope of", r"(?:el\s+)?determinante\s+de": "determinant of", r"(?:la\s+)?inversa\s+de": "inverse of",
       r"(?:los\s+)?valores\s+propios\s+de|(?:los\s+)?autovalores\s+de": "eigenvalues of", r"(?:la\s+)?media\s+de": "mean of", r"(?:la\s+)?ra[íi]z\s+cuadrada\s+de": "square root of", r"(?:la\s+)?distancia\s+entre": "distance between", r"(?:el\s+)?punto\s+medio\s+(?:entre|de)": "midpoint of", r"(?:la\s+)?recta\s+(?:que\s+pasa\s+)?por": "line through", r"¿?cu[áa]nto\s+es|calcula": ""},
-     {r"\s+(?:de|desde)\s+(\S+)\s+(?:a|hasta)\s+(?=\S+$)": r" from \1 to ", r"\s+(?:cuando|si)\s+([a-z])\s*(?:→|->|tiende\s+a)\s*": r" as \1 approaches ", r"\s+para\s+([a-z])$": r" for \1", r"\s+respecto\s+(?:a|de)\s+([a-z])$": r" with respect to \1", r"\s+en\s+([a-z])\s*=": r" at \1 =",
+     {r"\s+(?:de|desde)\s+(\S+)\s+(?:a|hasta)\s+(?=\S+$)": r" from \1 to ", r"\s+(?:cuando|si|quand|lorsque)\s+([a-z])\s*(?:→|->|tiende\s+a|tend\s+vers)\s*": r" as \1 approaches ", r"\s+para\s+([a-z])$": r" for \1", r"\s+respecto\s+(?:a|de)\s+([a-z])$": r" with respect to \1", r"\s+en\s+([a-z])\s*=": r" at \1 =",
       r"\s+y\s+": " and ", r"\binfinito\b": "∞", r"%\s+de\s+": "% of "}),
     ({r"r[ée]sous|r[ée]soudre|r[ée]solvez": "solve", r"(?:la\s+)?d[ée]riv[ée]e\s+(?:de|du)|d[ée]rive[rz]?": "derivative of", r"(?:la\s+)?d[ée]riv[ée]e\s+seconde\s+de": "second derivative of", r"(?:l['’])?int[ée]grale\s+de|(?:une\s+)?primitive\s+de|int[èe]gre[rz]?|int[ée]grer": "integral of",
       r"(?:la\s+)?limite\s+de": "limit of", r"factorise[rz]?": "factor", r"d[ée]veloppe[rz]?": "expand", r"simplifie[rz]?": "simplify", r"(?:les\s+)?(?:racines|z[ée]ros)\s+de": "roots of", r"(?:la\s+)?tangente\s+(?:à|de)": "tangent to", r"(?:l['’])?aire\s+entre": "area between", r"(?:l['’])?aire\s+sous": "area under",
@@ -169,6 +169,7 @@ def other_language(text):
                 for pattern, to in between.items():
                     rest = re.sub(pattern, to, rest, flags=re.I)
                 return f"{meant} {rest.strip()}".strip()
+    text = re.sub(r"%\s+(?:von|de|du)\s+(?=[\d(])", "% of ", text)
     if re.search("[\u4e00-\u9fff]", text):
         text = re.sub("^(?:请|计算|求(?!导|解)|什么是)+", "", text.replace("，", ", ").replace("。", "").replace("；", "; ").replace("？", ""))
         text = re.sub("趋(?:近)?于", " → ", re.sub("从(.+?)到(.+?)(?=的|$)", r" from \1 to \2 ", text).replace("无穷大", "∞").replace("无穷", "∞"))
@@ -230,6 +231,8 @@ WHOLE = [(re.compile(pattern, re.I), to) for pattern, to in (          # the who
     (r"(?:length|magnitude|norm)\s+of\s+(?:the\s+)?(?:vector\s+)?(\[.+\])", r"norm(\1)"),
     (r"(?:correlation|covariance)\s+(?:between\s+|of\s+)?(\[.+\])\s*(?:,|;|and)\s*(\[.+\])", lambda m: f"{m[0][:3].lower()}{'r' if m[0][:3].lower() == 'cor' else ''}({m[1]}; {m[2]})"),
     (r"next\s+prime(?:\s+number)?\s+(?:after|above|from)\s+(\d+)", r"nextprime(\1)"),
+    (r"(?:analy[sz]e|study|investigate|discuss|curve\s+sketching(?:\s+(?:of|for))?)\s+(.+)", r"\1"),
+    (r"(.+?)\s+(?:and|,)\s+(.+?)\s+intersections?(?:\s+points?)?", r"intersection of \1 and \2"),
     (r"(.+?)\s+(?:as|to|into)\s+an?\s+(?:mixed\s+number|fraction|decimal|decimal\s+number)", r"\1"),
     (r"(\d+)(?:st|nd|rd|th)\s+root\s+of\s+(.+)", r"root(\2; \1)"),
     (r"what\s*(?:percent(?:age)?|%)\s+of\s+(.+?)\s+is\s+(.+)", r"share \2; \1"),
@@ -282,9 +285,12 @@ def shorter(text):
     return text
 
 
+PLAIN = str.maketrans("₋₀₁₂₃₄₅₆₇₈₉⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789-0123456789")
+
+
 def polite(text):
     """Without “please”, “what is the” and the like."""
-    text = re.sub(r"[\s,]+(?:please|thanks|thank you)$", "", re.sub(r"[?\s]+$|(?<!\.)\.$", "", re.sub(r"\s+", " ", text).strip()), flags=re.I)
+    text = re.sub(r"[\s,]+(?:please|thanks|thank you)$", "", re.sub(r"[?\s]+$|(?<!\.)\.$", "", re.sub(r"\s+", " ", re.sub("[¿¡]", "", text)).strip()), flags=re.I)
     if not re.match(r"what(?:'s|\s+is)\s+[a-z]\s+(?:if|when|where|given)|what\s*(?:percent|%)", text, re.I):
         while (found := POLITE.match(text)) and found.end() < len(text):
             text = text[found.end():]
@@ -293,12 +299,15 @@ def polite(text):
 
 def plainer(text):
     """The question as the calculator reads it."""
-    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", re.sub("[¿¡]", "", text)).strip()
+    text = re.sub(r"∫\s*([₋₀-₉]+)\s*([⁻⁰¹²³⁴-⁹]+)\s*(.+)", lambda m: f"∫ {m[3]}; {m[1].translate(PLAIN)}…{m[2].translate(PLAIN)}", text)              # ∫₀¹ x² dx
+    text = re.sub(r"([∫∑∏])\s*_\s*(?:[{(]([^{}()]+)[)}]|([^\s^{}()]+))\s*\^\s*(?:[{(]([^{}()]+)[)}]|([^\s{}()]+))\s*(.+)", lambda m: f"{m[1]} {m[6]}; {m[2] or m[3]}…{m[4] or m[5]}", text)
+    text = re.sub(r"(?<!\\)\blim\s*_\s*[{(]\s*([a-z]\s*(?:→|->)\s*[^\s{}()]+)\s*[})]", r"lim \1", text)
     if "\\" in text or re.search(r"\^\{|_\{", text):
         text = re.sub(r"\s+", " ", from_latex(text)).strip()
     if found := re.fullmatch(r"1\s*\+\s*2\s*\+(?:\s*3\s*\+)?\s*(?:…|\.\.\.)\s*\+\s*(\w+)", text):
         return f"sum k for k from 1 to {found[1]}"
-    if not re.search(r"[^\W\d_]{3}|\bof\b|[\u4e00-\u9fff]", text):
+    if not re.search(r"[^\W\d_]{2}|[\u4e00-\u9fff]", text):
         return text
     if not text.endswith("!"):
         text = re.sub(r"[?.\s]+$", "", text)

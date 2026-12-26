@@ -26,7 +26,7 @@ WRITTEN = re.compile(rf"(?:convert\s+)?(?:(?P<sign>0[xbo])(?P<rest>[0-9a-f]+)|(?
 MONTHS = {name: at for names in ("january february march april may june july august september october november december", "jan feb mar apr may jun jul aug sep oct nov dec", "januar februar märz april mai juni juli august september oktober november dezember",
                                  "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre", "janvier février mars avril mai juin juillet août septembre octobre novembre décembre") for at, name in enumerate(names.split(), 1)} | {"sept": 9, "okt": 10, "dez": 12, "mai": 5}
 MONTH = "|".join(sorted(MONTHS, key=len, reverse=True))
-DAY = rf"(?:\d{{4}}-\d{{1,2}}-\d{{1,2}}|\d{{1,2}}\.\s?\d{{1,2}}\.\s?\d{{4}}|\d{{1,2}}/\d{{1,2}}/\d{{4}}|\d{{4}}年\d{{1,2}}月\d{{1,2}}日|\d{{1,2}}月\d{{1,2}}日|(?:\d{{1,2}}(?:st|nd|rd|th|\.)?\s+(?:of\s+|de\s+)?(?:{MONTH})\.?|(?:{MONTH})\.?\s+\d{{1,2}}(?:st|nd|rd|th)?)(?:,?\s+(?:de\s+)?\d{{4}})?|today|tomorrow|yesterday|heute|morgen|gestern|hoy|mañana|ayer|aujourd['’]hui|demain|hier|今天|明天|昨天|now|christmas|new year)"
+DAY = rf"(?:\d{{4}}-\d{{1,2}}-\d{{1,2}}|\d{{1,2}}\.\s?\d{{1,2}}\.\s?\d{{4}}|\d{{1,2}}/\d{{1,2}}/\d{{4}}|\d{{4}}年\d{{1,2}}月\d{{1,2}}日|\d{{1,2}}月\d{{1,2}}日|(?:\d{{1,2}}(?:st|nd|rd|th|\.)?\s+(?:of\s+|de\s+)?(?:{MONTH})\.?|(?:{MONTH})\.?\s+\d{{1,2}}(?:st|nd|rd|th)?)(?:,?\s+(?:de\s+)?\d{{4}})?|today|tomorrow|yesterday|heute|morgen|gestern|hoy|mañana|ayer|aujourd['’]hui|demain|hier|今天|明天|昨天|now|christmas|weihnachten|navidad|noël|圣诞节|new year)"
 SPAN = r"(?P<count>\d+)\s*(?P<span>days?|weeks?|months?|years?|tage?n?|wochen?|monate?n?|jahre?n?|días?|semanas?|mes(?:es)?|años?|jours?|semaines?|mois|ans?|années?|天|周|个月|年)"
 BETWEEN = re.compile(rf"(?:(?:how many\s+)?(?:days|weeks|time|months|years)|(?:wie viele\s+)?tage|(?:cuántos\s+)?días|(?:combien de\s+)?jours)\s+(?:are there\s+)?(?:between|from|zwischen|von|entre|del?|du)\s+(?:the\s+|dem\s+|el\s+|le\s+)?(?P<one>{DAY})\s+(?:and|to|until|und|bis|y|al?|et|au)\s+(?:the\s+|zum\s+|dem\s+|el\s+|le\s+)?(?P<two>{DAY})|(?P<one2>{DAY})\s*(?:到|和|至)\s*(?P<two2>{DAY})(?:之间)?(?:有)?(?:几天|多少天)?", re.I)
 UNTIL = re.compile(rf"(?:(?:how many|wie viele|cuántos|combien de)\s+)?(?:days|weeks|time|tage|días|jours|how long)\s+(?:is it\s+|sind es\s+|faltan\s+|reste-t-il\s+)?(?:until|till|to|since|bis(?:\s+zum)?|seit(?:\s+dem)?|hasta(?:\s+el)?|desde(?:\s+el)?|para(?:\s+el)?|jusqu['’]au|avant(?:\s+le)?|depuis(?:\s+le)?)\s+(?:the\s+)?(?P<day>{DAY})", re.I)
@@ -48,7 +48,7 @@ def read_day(text, later=False):
     for words, days in (("today heute hoy aujourd'hui aujourd’hui 今天 now", 0), ("tomorrow morgen mañana demain 明天", 1), ("yesterday gestern ayer hier 昨天", -1)):
         if text in words.split():
             return now + datetime.timedelta(days=days)
-    text = {"christmas": "25 december", "new year": "1 january"}.get(text, text)
+    text = {**dict.fromkeys(("christmas", "weihnachten", "navidad", "noël", "圣诞节"), "25 december"), "new year": "1 january"}.get(text, text)
     try:
         if found := re.fullmatch(r"(\d{4})(?:-|年)(\d{1,2})(?:-|月)(\d{1,2})日?", text):
             return datetime.date(*map(int, found.groups()))

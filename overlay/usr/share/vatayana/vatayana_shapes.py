@@ -31,7 +31,7 @@ WANTED = {"area": "Area", "volume": "Volume", "surface": "Surface", "surface are
 # The same words in German, Spanish, French and Chinese
 SPOKEN = {"circle": "kreis kreises círculo cercle 圆", "sphere": "kugel esfera sphère 球", "cylinder": "zylinder cilindro cylindre 圆柱", "cone": "kegel cono cône 圆锥", "cube": "würfel cubo 立方体", "square": "quadrat cuadrado carré 正方形", "rectangle": "rechteck rectángulo 长方形 矩形",
           "box": "quader pavé 长方体", "triangle": "dreieck triángulo 三角形", "ellipse": "elipse 椭圆", "radius": "radio rayon 半径", "diameter": "durchmesser diámetro diamètre 直径", "height": "höhe altura hauteur 高", "side": "seite kante lado arista côté 边长", "sides": "seiten lados côtés", "legs": "katheten catetos cathètes", "hypotenuse": "hipotenusa hypoténuse", "base": "grundseite", "length": "länge largo longueur 长", "width": "breite ancho largeur 宽", "with": "mit con avec de of", "and": "und y et",
-          "area of": "fläche área aire 面积", "volume of": "volumen volume 体积"}
+          "area of": "fläche área aire 面积", "volume of": "volumen volume 体积", "perimeter of": "umfang perímetro périmètre circunferencia circonférence 周长"}
 SPOKEN = {word: meant for meant, words in SPOKEN.items() for word in words.split()}
 
 
@@ -40,17 +40,18 @@ def english(text):
     if text.isascii() and not re.search("[a-z]{4}", text, re.I) or not any(word in text.lower() for word, meant in SPOKEN.items() if meant in ("circle", "sphere", "cylinder", "cone", "cube", "square", "rectangle", "box", "triangle", "ellipse")):
         return text
     kinds = "圆柱|圆锥|圆|球|立方体|正方形|长方形|长方体|三角形"
-    if found := re.fullmatch(rf"(.+?)的({kinds})(?:的(面积|体积))?", text) or re.fullmatch(rf"({kinds})的(面积|体积)[，,\s]*(.*)", text):
+    if found := re.fullmatch(rf"(.+?)的({kinds})(?:的(面积|体积|周长))?", text) or re.fullmatch(rf"({kinds})的(面积|体积|周长)[，,\s]*(.*)", text):
         parts = found.groups() if not re.fullmatch(kinds, found[1]) else (found[3], found[1], found[2])
         text = f"{parts[2] or ''} {parts[1]} {parts[0].replace('为', ' ')}"          # 半径为5的圆的面积
     text = re.sub("([\u4e00-\u9fff]+)", r" \1 ", text).replace("的", " ")
+    text = re.sub(r"\b[dl]['’]", "de ", text)
     text = re.sub(r"tri[aá]ngulo\s+rect[aá]ngulo|triangle\s+rectangle|rechtwinklig\w*\s+dreiecke?s?", "right triangle", text, flags=re.I)
 
     def meant(word):                                        # Dreiecks, Kreises
         low = word.lower().rstrip(",;")
         return next((SPOKEN[one] + word[len(low):] for one in (low, low[:-1] if low[-1:] == "s" else "", low[:-2] if low[-2:] == "es" else "") if one in SPOKEN), word)
     out = " ".join(meant(word) for word in text.split()).strip()
-    out = re.sub(r"\b(area|volume) of (?:with|des|der|del|du|un|una|une|eines|einer)\s+", r"\1 of ", out)
+    out = re.sub(r"\b(area|volume|perimeter) of (?:with|des|der|del|du|un|una|une|eines|einer)\s+", r"\1 of ", out)
     return re.sub(r"\b(?:un|una|une|ein|eine|einen|einem|la|le|el)\s+", "", out)
 
 
