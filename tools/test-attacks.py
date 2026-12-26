@@ -93,6 +93,43 @@ class BackupDrive(Folder):
         self.bup_does("gc", "--unsafe")
 
 
+class Disc(Folder):
+    """A file called .iso can be any kind of disk, and Linux has drivers for kinds that nobody looks after."""
+
+    def opened(self, image):
+        """What was mounted, and as what."""
+        tools, log = self.top / "tools", self.top / "log"
+        tools.mkdir(exist_ok=True)
+        log.write_text("")
+        for name, script in {"losetup": "", "udevadm": "", "findmnt": "", "ark": "", "dolphin": "",
+                             "udisksctl": f'echo "$@" >> {log}; [ "$1" != loop-setup ] || echo "Mapped image as /dev/loop2."'}.items():
+            (tools / name).write_text(f"#!/bin/sh\n{script}\n")
+            (tools / name).chmod(0o755)
+        run("sh", OVERLAY / "usr/bin/vatayana-open-disc", image, env={**os.environ, "PATH": f"{tools}:/usr/sbin:/usr/bin:/sbin:/bin"})
+        return [line for line in log.read_text().splitlines() if line.startswith("mount")]
+
+    def test_another_kind_of_disk(self):
+        image = self.top / "film.iso"
+        for kind, *make in (("ext4", "mkfs.ext4", "-q"), ("jfs", "mkfs.jfs", "-q"), ("xfs", "mkfs.xfs", "-q"), ("vfat", "mkfs.vfat")):
+            if shutil.which(make[0]):
+                with self.subTest(kind):
+                    image.unlink(missing_ok=True)
+                    with image.open("wb") as file:
+                        file.truncate(320 << 20)
+                    run(*make, image, check=True)
+                    self.assertEqual(self.opened(image), [])
+
+    @unittest.skipUnless(shutil.which("genisoimage"), "needs genisoimage")
+    def test_real_discs(self):
+        (self.top / "in").mkdir()
+        (self.top / "in/readme.txt").write_text("hello")
+        for kind, *how in (("iso9660", "-J", "-R"), ("udf", "-udf", "-J")):         # Windows' own discs are both, and UDF counts
+            with self.subTest(kind):
+                image = self.top / f"{kind} -n disc.iso"
+                run("genisoimage", "-quiet", *how, "-o", image, self.top / "in", check=True)
+                self.assertEqual(self.opened(image), [f"mount --filesystem-type {kind} --block-device /dev/loop2"])
+
+
 @unittest.skipUnless(os.geteuid() == 0, "needs root")
 class RestorePoint(Folder):
     """A restore point keeps the old sudo, with the administrator's rights and with mistakes that are repaired since."""
