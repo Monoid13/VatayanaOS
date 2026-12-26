@@ -1,32 +1,34 @@
 """The world behind Vatayana's own apps: the one on the taskbar, with golden clouds, green peaks and planets.
 
-Each app looks at a place of its own. Its name stands on the picture, and everything to read stands on calm ground below.
-tools/make-taskbar.cpp paints the pictures in world/, one by day and one by night. The colours are in vatayana_colours.py.
+Each app looks at a place of its own. The painting fills the window. Its name stands on the sky, and everything to read on frosted
+glass below: the painting still shines through, but blurred, so it doesn't disturb the words.
+tools/make-scenes.py paints the pictures in world/: five by day, and the same five at night. The colours are in vatayana_colours.py.
 """
 from pathlib import Path
 from types import SimpleNamespace
 
 from PyQt6.QtCore import QPoint, QPointF, QRect, QRectF, Qt
-from PyQt6.QtGui import QColor, QGuiApplication, QIcon, QLinearGradient, QPainter, QPalette, QPen, QPixmap
+from PyQt6.QtGui import QColor, QGuiApplication, QIcon, QLinearGradient, QPainter, QPainterPath, QPalette, QPen, QPixmap
 from PyQt6.QtWidgets import QApplication, QFocusFrame, QHBoxLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
-from vatayana_colours import ACCENT, DAY, HAZE, MIXED, NIGHT, ROUND, SCHEMES, SIDE, WIDEST, contrast
+from vatayana_colours import ACCENT, DAY, GLASS, HAZE, MIXED, NIGHT, ROUND, SCHEMES, SIDE, WIDEST, contrast
 
 WORLD = Path("/usr/share/vatayana/world")
 BAND, LOW, SHORT = 104, 64, 480     # how high the picture is that nothing covers, and in a window that's shorter than the last one
-# Each app's picture, and where it looks, from the left end of the panorama (0) to the right (1).
-# The planets are at .112, .335, .664 and .905, the sun and the moon at .5.
+SKY = 140                           # how much of the painting is above the window's upper edge
+# Each app's picture, which painting it has, and where in the window its planet, sun or moon stands, from left (0) to right (1).
+# 1 is the golden planet with a ring, 2 a small moon, 3 the sun or the moon, 4 the big blue planet, 5 snowy peaks with a ringed blue planet.
 PLACES = {
-    "vatayana-email": ("internet-mail", .055), "vatayana-backup": ("vatayana-backup", .1), "vatayana-from-windows": ("vatayana-windows", .17),
-    "vatayana-local-office": ("vatayana-word", .205), "vatayana-sign-in": ("vatayana-sign-in", .275), "vatayana-languages": ("preferences-desktop-locale", .31),
-    "vatayana-teach-key": ("preferences-desktop-keyboard-shortcut", .43), "vatayana-welcome": ("vatayana-welcome", .48),
-    "vatayana-graphics": ("preferences-desktop-effects", .57), "vatayana-copy-text": ("vatayana-copy-text", .37),
-    "vatayana-calculator": ("accessories-calculator", .655),
-    "vatayana-updates": ("vatayana-updates", .64), "vatayana-onedrive-folder": ("vatayana-onedrive", .77), "vatayana-manual": ("vatayana-manual", .81),
-    "vatayana-network": ("vatayana-network", .84), "vatayana-encryption": ("security-high", .885)}
+    "vatayana-email": ("internet-mail", 2, .7), "vatayana-backup": ("vatayana-backup", 1, .74), "vatayana-from-windows": ("vatayana-windows", 4, .84),
+    "vatayana-local-office": ("vatayana-word", 5, .72), "vatayana-sign-in": ("vatayana-sign-in", 2, .8), "vatayana-languages": ("preferences-desktop-locale", 1, .84),
+    "vatayana-teach-key": ("preferences-desktop-keyboard-shortcut", 2, .6), "vatayana-welcome": ("vatayana-welcome", 3, .8),
+    "vatayana-graphics": ("preferences-desktop-effects", 1, .66), "vatayana-copy-text": ("vatayana-copy-text", 5, .8),
+    "vatayana-calculator": ("accessories-calculator", 4, .5),
+    "vatayana-updates": ("vatayana-updates", 4, .76), "vatayana-onedrive-folder": ("vatayana-onedrive", 3, .72), "vatayana-manual": ("vatayana-manual", 5, .8),
+    "vatayana-network": ("vatayana-network", 5, .76), "vatayana-encryption": ("security-high", 5, .84)}
 GOLD = {False: QColor(DAY["gold"]), True: QColor(NIGHT["gold"])}
 ROLE, GROUP = QPalette.ColorRole, QPalette.ColorGroup
-kept, made = {}, {}
+kept, made, shown = {}, {}, {}
 
 
 def mix(a, b, share):
@@ -93,11 +95,41 @@ def app_of(widget):
     return own if own in PLACES else name, whole
 
 
-def picture(night):
-    if night not in kept:
-        kept.clear()                # only one is ever needed at a time
-        kept[night] = QPixmap(str(WORLD / ("night.jpg" if night else "day.jpg")))
-    return kept[night]
+def picture(night, number=3, frosted=False):
+    if (night, number, frosted) not in kept:
+        for old in [x for x in kept if x[2] == frosted]:        # only one of each is ever needed at a time
+            del kept[old]
+        kept[night, number, frosted] = QPixmap(str(WORLD / f"{'night' if night else 'day'}-{number}{'-glass' if frosted else ''}.jpg"))
+    return kept[night, number, frosted]
+
+
+def view(name, wide, high, dense, frosted):
+    """The painting as this app sees it, in the size of its window: clear, or as through frosted glass. Kept until the size changes."""
+    c = colours()
+    key = (name, wide, high, dense, frosted, c.ground.rgb(), c.night)
+    if key not in shown:
+        for old in [x for x in shown if x[4] == frosted]:
+            del shown[old]
+        _icon, number, where = PLACES.get(name, ("", 3, .75))
+        photo = picture(c.night, number, frosted)
+        if photo.isNull():
+            return photo
+        full = photo.width() / 1920         # the frosted one has half the size
+        scale = max(wide / 1920, high / (1200 - SKY), .5, min(1.15, where * wide / 960))
+        across, down = wide / scale, high / scale
+        left = max(0, min(960 - where * across, 1920 - across))
+        part, size = QPixmap(round(wide * dense), round(high * dense)), QRectF(0, 0, round(wide * dense), round(high * dense))
+        p = QPainter(part)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        p.drawPixmap(size, photo, QRectF(left * full, SKY * full, across * full, down * full))
+        if frosted and not c.ours:  # someone's own colour scheme: only a hint of the painting
+            veil = QColor(c.ground)
+            veil.setAlphaF(.94)
+            p.fillRect(size, veil)
+        p.end()
+        part.setDevicePixelRatio(dense)
+        shown[key] = part
+    return shown[key]
 
 
 def by_keys(widget):
@@ -112,29 +144,35 @@ def without_second_ring(_before, now):
             frame.setWidget(None)
 
 
-def paint_world(widget, p, band=BAND):
-    """The picture from the top. Below the band it fades into the ground."""
+def paint_world(widget, p, band=BAND, sheet=None):
+    """The painting, and from below the band a sheet of frosted glass for the words, or only where `sheet` says."""
     tint(widget)
     c = colours()
-    p.fillRect(widget.rect(), c.ground)
-    photo = picture(c.night)
-    if photo.isNull():
-        return
     name, whole = app_of(widget)
-    wide, top = whole.width(), 5                            # without the taskbar's edge of light
-    scale = max(1, wide / photo.width())
-    left = PLACES.get(name, ("", .5))[1] * photo.width() - wide / scale / 2
-    left = max(0, min(left, photo.width() - wide / scale)) + widget.mapTo(whole, QPoint(0, 0)).x() / scale
-    height = round((photo.height() - top) * scale)
-    p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-    p.drawPixmap(QRectF(0, 0, widget.width(), height), photo, QRectF(left, top, widget.width() / scale, photo.height() - top))
-    veil = QLinearGradient(0, band, 0, max(height, band + 1))
-    for at, much, colour in ((0, .91, mix(c.ground, c.haze, .75)), (.35, .955, mix(c.ground, c.haze, .2)), (1, 1, c.ground)):
-        shade = QColor(colour)
-        shade.setAlphaF(much)
-        veil.setColorAt(at, shade)
-    p.fillRect(QRect(0, band, widget.width(), widget.height() - band), veil)
-    if band:                        # a fine golden line under it
+    size, dense, corner = whole.size(), widget.devicePixelRatioF(), widget.mapTo(whole, QPoint(0, 0))
+    clear_view = view(name, size.width(), size.height(), dense, False)
+    if clear_view.isNull():
+        p.fillRect(widget.rect(), c.ground)
+        return
+    p.drawPixmap(-corner, clear_view)
+    around = QPainterPath()
+    if sheet:
+        around.addRoundedRect(QRectF(sheet), 12, 12)
+    else:
+        around.addRect(QRectF(0, band, widget.width(), widget.height() - band))
+    p.save()
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.setClipPath(around)
+    p.drawPixmap(-corner, view(name, size.width(), size.height(), dense, True))
+    p.setClipping(False)
+    if sheet:                       # its edge catches the light
+        light = QColor("#ffe9b8" if c.night else "#ffffff")
+        light.setAlphaF(.30 if c.night else .85)
+        p.setPen(QPen(light, 1))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(QRectF(sheet).adjusted(.5, .5, -.5, -.5), 12, 12)
+    p.restore()
+    if band and not sheet:          # a fine golden line under the sky
         p.fillRect(QRect(0, band - 2, widget.width(), 2), c.gold)
 
 
@@ -238,11 +276,11 @@ class Band(QWidget):
         end = max(left + label.fontMetrics().horizontalAdvance(label.text()) for label in (self.title, self.about) if label)
         end = min(end, self.width()) + 12
         shade = QLinearGradient(0, 0, end + 240, 0)
-        for at, much in ((0, HAZE), (end / (end + 240), HAZE), (1, 0)):
+        for at, much in ((0, HAZE[c.night]), (end / (end + 240), HAZE[c.night]), (1, 0)):
             haze = QColor(c.haze)
             haze.setAlphaF(much)
             shade.setColorAt(at, haze)
-        p.fillRect(self.rect().adjusted(0, 0, 0, -2), shade)
+        p.fillRect(self.rect(), shade)
 
 
 class Scene(QWidget):
@@ -262,8 +300,20 @@ class Scene(QWidget):
                 picture.use(fits)
         super().resizeEvent(event)
 
+    def sheet(self):
+        """Where the words are: as wide as the page, and down to where they end. Below that, the painting is clear."""
+        edge = 10 if self.width() > 300 else 4
+        full = QRect(edge, self.band + (4 if self.band else edge), self.width() - 2 * edge, self.height() - self.band - edge - (4 if self.band else edge))
+        for area in self.findChildren(QScrollArea):
+            inside = area.widget()
+            if area.parent() is self and inside and inside.layout():
+                ends = [x.geometry().bottom() for x in inside.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly) if x.isVisible()]
+                if ends:
+                    full.setBottom(min(full.bottom(), max(inside.mapTo(self, QPoint(0, max(ends))).y() + 16, full.top() + 60)))
+        return full
+
     def paintEvent(self, _event):
-        paint_world(self, QPainter(self), self.band)
+        paint_world(self, QPainter(self), self.band, self.sheet())
 
 
 def glass(widget, p, radius=ROUND, edge=None, face=None):
@@ -274,7 +324,10 @@ def glass(widget, p, radius=ROUND, edge=None, face=None):
         p.setBrush(QColor(0, 0, 0, much * 4) if c.night else QColor(20, 50, 110, much))
         p.drawRoundedRect(whole.adjusted(-far, 0, far, far + 1), radius + far, radius + far)
     p.setPen(edge or QPen(c.rim, 1))
-    p.setBrush(face or c.card)
+    face = QColor(face or c.card)
+    if c.ours:                      # a little of the painting shines through
+        face.setAlphaF(GLASS[c.night])
+    p.setBrush(face)
     p.drawRoundedRect(whole.adjusted(.5, .5, -.5, -.5), radius, radius)
 
 

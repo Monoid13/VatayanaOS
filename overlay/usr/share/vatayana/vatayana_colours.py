@@ -5,13 +5,13 @@ By day they stand on a pale blue sea, at night on a dark one. tools/test-colours
 DAY = {
     "ground": "#eef4fb",        # behind everything
     "card": "#ffffff", "rim": "#c6d5ea",                    # what cards are made of, and their edge
-    "ink": "#13233f", "quiet": "#485a76",                   # words, and less important ones
-    "face": "#f5f9fe", "edge": "#73839c",                   # calm buttons and boxes to type in
+    "ink": "#13233f", "quiet": "#3f506b",                   # words, and less important ones
+    "face": "#f5f9fe", "edge": "#5b6c86",                   # calm buttons and boxes to type in
     "pale": "#dfeafa",          # what's chosen in a list, or under the pointer
     "main": "#17479e", "over": "#1f57bb", "on": "#ffffff",  # the most important button, under the pointer, and the words on it
     "gold": "#b07818", "blue": "#1f5fc4",
     "good": "#17753f", "bad": "#b8261f", "warn": "#8f5b00", "teal": "#0b7285", "sign": "#ffffff",       # and the sign on those four
-    "haze": "#fffaf0"}          # between the picture and a page's name
+    "haze": "#ffffff"}          # between the picture and a page's name
 NIGHT = {
     "ground": "#131c2e",
     "card": "#1c2840", "rim": "#354871",
@@ -22,7 +22,8 @@ NIGHT = {
     "gold": "#d9a441", "blue": "#8ab4ff",
     "good": "#5fd08a", "bad": "#ff8d85", "warn": "#ffc861", "teal": "#5ccfe0", "sign": "#131c2e",
     "haze": "#0a142e"}
-HAZE = .68                      # how thick that is
+HAZE = {False: .54, True: .60}  # how thick that is by day, and at night
+GLASS = {False: .74, True: .74} # how much of a card's own colour there is. The rest is the painting behind it
 SIDE, WIDEST = 28, 1000         # beside a page, and how wide it gets
 ROUND = 8                       # corners of cards. Buttons have 6
 

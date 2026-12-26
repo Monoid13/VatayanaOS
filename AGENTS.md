@@ -11,7 +11,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `overlay/` | Copied onto the system as it is. `overlay/etc/xdg/kwinrc` becomes `/etc/xdg/kwinrc` |
 | `overlay/usr/bin/vatayana-*` | Vatayana's own apps (Python with PyQt6, or sh) |
 | `overlay/usr/share/vatayana/vatayana_ui.py` | What those apps share: `action`, `start`, `meanwhile`, `_` for translations |
-| `overlay/usr/share/vatayana/vatayana_world.py` | The look of those apps: the taskbar's world behind them, and cards of glass. A page's first `heading` stands on the picture |
+| `overlay/usr/share/vatayana/vatayana_world.py` | The look of those apps: a painting of the taskbar's world fills the window, and words stand on frosted glass. A page's first `heading` stands on the sky |
 | `overlay/usr/share/vatayana/vatayana_colours.py` | Every colour of those apps, by day and at night. After changing one, run `python3 tools/test-colours.py`: it measures whether everything can still be read |
 | `overlay/usr/share/vatayana/vatayana_controls.py` | Their buttons, switches, ticks and boxes. One button on a page is the main one: `main=True` |
 | `overlay/usr/share/vatayana/vatayana_graph.py`, `vatayana_space.py`, `vatayana_algebra.py`, `vatayana_functions.py`, `vatayana_steps.py`, `vatayana_kept.py`, `vatayana_sentences.py`, `vatayana_units.py`, `vatayana_change.py`, `vatayana_tests.py`, `vatayana_shapes.py`, `vatayana_matter.py`, `vatayana_everyday.py` | What the calculator works out for graphs, 3D graphs, algebra, questions about curves, steps and kept values, how it reads sentences, units, differential equations and sequences, statistical tests, geometry, chemistry, money and dates, all without a window. After a change, run `tools/test-graph.py`, `test-space.py`, `test-algebra.py`, `test-questions.py`, `test-subjects.py`, `test-steps.py` and `test-calculator.py` |
@@ -27,7 +27,7 @@ Goal: reliable for daily use, and as close to Windows as possible. **No junk fea
 | `po/` | German, Spanish, French and Simplified Chinese |
 | `tools/` | Checks, drawing tools, and `vm.py`, which drives a virtual machine |
 
-Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`) and the larger one behind the apps, the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
+Some files are made by tools, so change the tool, not its output: icons (`make-icons.py`), taskbar and window frames (`make-theme.py`), wallpaper (`make-wallpaper.py`), start-up ring (`make-spinner.py`), the window logo and the installer's pictures (`make-mark.py`), the moving sea's tile of waves (`make-waves.py`), the picture on the taskbar (`make-taskbar.cpp`, then `make-theme.py`) the ten paintings behind the apps (`make-scenes.py`, which also evens out the ones for behind words), the Terminal's background (`make-terminal.py`). The moving sea itself is `sea.frag` in `overlay/usr/share/plasma/wallpapers`; its first lines say how to turn it into `sea.frag.qsb`.
 
 ## Quick checks, without a build
 

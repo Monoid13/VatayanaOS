@@ -10,11 +10,11 @@ sys.dont_write_bytecode = True
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 OVERLAY = Path(__file__).resolve().parents[1] / "overlay/usr"
 sys.path.insert(0, str(OVERLAY / "share/vatayana"))
-from PyQt6.QtGui import QColor, QFont, QFontInfo, QPalette  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QLabel  # noqa: E402
+from PyQt6.QtGui import QColor, QFont, QFontInfo, QPainter, QPalette  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QLabel, QWidget  # noqa: E402
 
 import vatayana_world as world  # noqa: E402
-from vatayana_colours import ACCENT, DAY, MIXED, NIGHT, SCHEMES, contrast  # noqa: E402
+from vatayana_colours import ACCENT, DAY, MIXED, NIGHT, SCHEMES, brightness, contrast  # noqa: E402
 
 app = QApplication(sys.argv)
 world.WORLD = OVERLAY / "share/vatayana/world"
@@ -45,6 +45,12 @@ class Unwritten(QLabel):
 
     def paintEvent(self, _event):
         pass
+
+
+class Card(QWidget):
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        world.glass(self, p)
 
 
 class Colours(unittest.TestCase):
@@ -120,7 +126,10 @@ class Colours(unittest.TestCase):
 class OnThePicture(unittest.TestCase):
     def setUp(self):
         for night in (False, True):
-            self.assertFalse(world.picture(night).isNull(), "the pictures behind the apps")
+            for number in range(1, 6):
+                for frosted in (False, True):
+                    self.assertFalse(world.picture(night, number, frosted).isNull(), "the paintings behind the apps")
+        self.assertEqual({place[1] for place in world.PLACES.values()}, {1, 2, 3, 4, 5})
 
     def test_a_pages_name(self):
         """For every app's part of the picture, by day and at night, in narrow, usual and wide windows."""
@@ -148,21 +157,54 @@ class OnThePicture(unittest.TestCase):
                             self.assertGreaterEqual(worst, least, label.text())
                     page.hide()
 
-    def test_words_below_the_picture(self):
-        """The part under it isn't one colour either: the picture still shows a little."""
+    def test_words_on_the_frosted_glass(self):
+        """Every point of it, for every app, in three sizes. Also on a card there, which lets a little of the painting through."""
         for time, window in WINDOWS.items():
             wear(window)
             c = world.colours()
             for name in world.PLACES:
                 app.setDesktopFileName(name)
-                page = world.Scene()
-                page.resize(700, 700)
-                seen = page.grab().toImage()
-                for word, least in ((c.ink, WORDS), (c.quiet, WORDS), (c.edge, SIGNS)):
-                    worst = min(contrast(word.getRgb()[:3], seen.pixelColor(x, y).getRgb()[:3])
-                                for y in range(world.BAND, 700, 7) for x in range(0, 700, 7))
-                    with self.subTest(app=name, time=time):
-                        self.assertGreaterEqual(worst, least, word.name())
+                for wide, high in ((420, 560), (700, 700), (1300, 900)):
+                    page = world.Scene()
+                    page.resize(wide, high)
+                    card = Card()
+                    card.setParent(page)
+                    card.setGeometry(30, 180, wide - 60, high - 220)
+                    card.hide()
+                    for behind, tested in (("glass", ((c.ink, WORDS), (c.quiet, WORDS), (c.edge, SIGNS))),
+                                           ("card", ((c.ink, WORDS), (c.quiet, WORDS), (c.edge, SIGNS), *((getattr(c, x), WORDS) for x in ("good", "bad", "warn", "teal", "blue")),
+                                                     (c.main, SIGNS)))):
+                        card.setVisible(behind == "card")
+                        seen, place = page.grab().toImage(), (card.geometry() if behind == "card" else page.sheet()).adjusted(12, 12, -12, -12)
+                        points = {seen.pixelColor(x, y).getRgb()[:3] for y in range(place.top(), place.bottom(), 9) for x in range(place.left(), place.right(), 9)}
+                        by_light = sorted(points, key=brightness)
+                        for word, least in tested:
+                            worst = min(contrast(word.getRgb()[:3], x) for x in (by_light[0], by_light[-1]))
+                            with self.subTest(app=name, time=time, behind=behind, wide=wide):
+                                self.assertGreaterEqual(worst, least, word.name())
+
+    def test_the_sheet_of_glass_is_behind_all_words(self):
+        """It ends where the page's words end, and never before."""
+        from PyQt6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
+        wear(WINDOWS["day"])
+        for lines in (1, 3, 60):
+            page, area, inside = world.Scene(), QScrollArea(widgetResizable=True), QWidget()
+            column = QVBoxLayout(inside)
+            labels = [QLabel("Some words") for _line in range(lines)]
+            for label in labels:
+                column.addWidget(label)
+            column.addStretch()
+            area.setWidget(inside)
+            whole = QVBoxLayout(page)
+            whole.setContentsMargins(0, world.BAND, 0, 0)
+            whole.addWidget(area)
+            page.resize(600, 600)
+            page.show()
+            app.processEvents()
+            last = labels[-1].mapTo(page, labels[-1].rect().bottomLeft()).y()
+            self.assertGreaterEqual(page.sheet().bottom(), min(last, page.height() - 11))
+            self.assertLess(page.sheet().bottom(), page.height())
+            page.hide()
 
 
 class Desktop(unittest.TestCase):
