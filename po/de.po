@@ -4096,9 +4096,6 @@ msgstr "Ausmultiplizieren"
 msgid "Simplify"
 msgstr "Vereinfachen"
 
-msgid "Sets and logic"
-msgstr "Mengen und Logik"
-
 msgid "Set"
 msgstr "Menge"
 
@@ -6396,3 +6393,516 @@ msgstr "Eine Datei, die Sie geändert haben, wurde noch nicht an OneDrive gesend
 
 msgid "Nothing is kept on this computer yet."
 msgstr "Auf diesem Computer liegt noch nichts davon."
+
+msgid "Write both ends, for example: 0 ≤ x ≤ 2π"
+msgstr "Schreiben Sie beide Grenzen, zum Beispiel: 0 ≤ x ≤ 2π"
+
+msgid "There are too many"
+msgstr "Es sind zu viele"
+
+msgid "There is one, but no simple formula for it"
+msgstr "Es gibt eine, aber keine einfache Formel dafür"
+
+msgid "Speed of light"
+msgstr "Lichtgeschwindigkeit"
+
+msgid "Planck constant"
+msgstr "Planck-Konstante"
+
+msgid "Reduced Planck constant"
+msgstr "Reduzierte Planck-Konstante"
+
+msgid "Gravitational constant"
+msgstr "Gravitationskonstante"
+
+msgid "Gravity on Earth"
+msgstr "Erdbeschleunigung"
+
+msgid "Elementary charge"
+msgstr "Elementarladung"
+
+msgid "Boltzmann constant"
+msgstr "Boltzmann-Konstante"
+
+msgid "Avogadro constant"
+msgstr "Avogadro-Konstante"
+
+msgid "Gas constant"
+msgstr "Gaskonstante"
+
+msgid "Faraday constant"
+msgstr "Faraday-Konstante"
+
+msgid "Electric constant"
+msgstr "Elektrische Feldkonstante"
+
+msgid "Magnetic constant"
+msgstr "Magnetische Feldkonstante"
+
+msgid "Coulomb constant"
+msgstr "Coulomb-Konstante"
+
+msgid "Stefan-Boltzmann constant"
+msgstr "Stefan-Boltzmann-Konstante"
+
+msgid "Wien constant"
+msgstr "Wien-Konstante"
+
+msgid "Rydberg constant"
+msgstr "Rydberg-Konstante"
+
+msgid "Fine-structure constant"
+msgstr "Feinstrukturkonstante"
+
+msgid "Bohr radius"
+msgstr "Bohrscher Radius"
+
+msgid "Bohr magneton"
+msgstr "Bohrsches Magneton"
+
+msgid "Mass of an electron"
+msgstr "Masse eines Elektrons"
+
+msgid "Mass of a proton"
+msgstr "Masse eines Protons"
+
+msgid "Mass of a neutron"
+msgstr "Masse eines Neutrons"
+
+msgid "Atomic mass constant"
+msgstr "Atomare Masseneinheit"
+
+msgid "Standard atmosphere"
+msgstr "Normaldruck"
+
+msgid "Molar volume of a gas"
+msgstr "Molares Volumen eines Gases"
+
+msgid "Mass of the Earth"
+msgstr "Masse der Erde"
+
+msgid "Radius of the Earth"
+msgstr "Radius der Erde"
+
+msgid "Mass of the Sun"
+msgstr "Masse der Sonne"
+
+msgid "Radius of the Sun"
+msgstr "Radius der Sonne"
+
+msgid "Mass of the Moon"
+msgstr "Masse des Mondes"
+
+msgid "Radius of the Moon"
+msgstr "Radius des Mondes"
+
+msgid "Distance to the Sun"
+msgstr "Abstand zur Sonne"
+
+msgid "Distance to the Moon"
+msgstr "Abstand zum Mond"
+
+msgid "Light output of the Sun"
+msgstr "Leuchtkraft der Sonne"
+
+msgid "These units don't fit together"
+msgstr "Diese Einheiten passen nicht zusammen"
+
+msgid "In other units"
+msgstr "In anderen Einheiten"
+
+msgid "Always the same added"
+msgstr "Immer das Gleiche dazu"
+
+msgid "Always multiplied by the same"
+msgstr "Immer mit dem Gleichen malgenommen"
+
+msgid "Prime numbers"
+msgstr "Primzahlen"
+
+msgid "Factorials"
+msgstr "Fakultäten"
+
+msgid "Powers of n"
+msgstr "Potenzen von n"
+
+msgid "Each from the ones before it"
+msgstr "Jede Zahl aus denen davor"
+
+msgid "Write one equation for each letter with a ′"
+msgstr "Schreiben Sie für jeden Buchstaben mit ′ eine Gleichung"
+
+msgid "Up to the fourth derivative"
+msgstr "Höchstens die vierte Ableitung"
+
+msgid "No formula was found. Say where it starts, for example: y(0) = 1"
+msgstr "Es wurde keine Formel gefunden. Geben Sie an, wo es beginnt, zum Beispiel: y(0) = 1"
+
+msgid "Followed step by step"
+msgstr "Schritt für Schritt verfolgt"
+
+msgid "There's no formula for it, or none was found"
+msgstr "Es gibt keine Formel dafür, oder es wurde keine gefunden"
+
+msgid "Say where it starts, for example: a(0) = 1"
+msgstr "Geben Sie an, wo es beginnt, zum Beispiel: a(0) = 1"
+
+msgid "First terms"
+msgstr "Erste Glieder"
+
+msgid "Without the ones before"
+msgstr "Ohne die davor"
+
+msgid "Write three or more numbers with commas between them"
+msgstr "Schreiben Sie mindestens drei Zahlen mit Kommas dazwischen"
+
+msgid "No rule was found that fits all of them"
+msgstr "Es wurde keine Regel gefunden, die zu allen passt"
+
+msgid "Next ones"
+msgstr "Die nächsten"
+
+msgid "The simplest rule that fits. Others are possible."
+msgstr "Die einfachste Regel, die passt. Andere sind möglich."
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Write it with n, for example: 1/n²"
+msgstr "Schreiben Sie es mit n, zum Beispiel: 1/n²"
+
+msgid "Does it have a sum?"
+msgstr "Hat es eine Summe?"
+
+msgid "Its terms don't come closer and closer to zero"
+msgstr "Die Glieder nähern sich nicht der Null"
+
+msgid "Rule"
+msgstr "Regel"
+
+msgid "The first one is n = 1"
+msgstr "Das erste ist n = 1"
+
+msgid "The one you asked for"
+msgstr "Das gesuchte Glied"
+
+msgid "Radius of convergence"
+msgstr "Konvergenzradius"
+
+msgid "Letters without a value stand for positive numbers"
+msgstr "Buchstaben ohne Wert stehen für positive Zahlen"
+
+msgid "It grows without end near"
+msgstr "Es wächst ohne Ende bei"
+
+msgid "It can't be followed further than"
+msgstr "Es lässt sich nicht weiter verfolgen als"
+
+msgid "Sum of the first n"
+msgstr "Summe der ersten n"
+
+msgid "Sum of all of them"
+msgstr "Summe von allen"
+
+msgid "With 95% certainty"
+msgstr "Mit 95 % Sicherheit"
+
+msgid "Significant at 5%?"
+msgstr "Signifikant bei 5 %?"
+
+msgid "This doesn't prove that there's no difference"
+msgstr "Das beweist nicht, dass es keinen Unterschied gibt"
+
+msgid "Write it like this: mean = 52, μ = 50, σ = 5, n = 30"
+msgstr "Schreiben Sie es so: mean = 52, μ = 50, σ = 5, n = 30"
+
+msgid "z value"
+msgstr "z-Wert"
+
+msgid "Write it like this: mean = 52, μ = 50, s = 5, n = 30"
+msgstr "Schreiben Sie es so: mean = 52, μ = 50, s = 5, n = 30"
+
+msgid "Both lists need the same number of values"
+msgstr "Beide Listen brauchen gleich viele Werte"
+
+msgid "Average difference"
+msgstr "Mittlerer Unterschied"
+
+msgid "F value"
+msgstr "F-Wert"
+
+msgid "How much the groups explain"
+msgstr "Wie viel die Gruppen erklären"
+
+msgid "χ² value"
+msgstr "χ²-Wert"
+
+msgid "Expected"
+msgstr "Erwartet"
+
+msgid "Write it like this: 55 of 100, 50%"
+msgstr "Schreiben Sie es so: 55 of 100, 50%"
+
+msgid "Share"
+msgstr "Anteil"
+
+msgid "The true share is between"
+msgstr "Der wahre Anteil liegt zwischen"
+
+msgid "Some expected numbers are below 5, so this is only a rough answer"
+msgstr "Einige erwartete Zahlen sind kleiner als 5, daher ist das nur eine grobe Antwort"
+
+msgid "Way around"
+msgstr "Umfang"
+
+msgid "Surface"
+msgstr "Oberfläche"
+
+msgid "Surface without top and bottom"
+msgstr "Oberfläche ohne oben und unten"
+
+msgid "Slanted side"
+msgstr "Schräge Seite"
+
+msgid "Longest line inside"
+msgstr "Längste Strecke im Inneren"
+
+msgid "Diagonal"
+msgstr "Diagonale"
+
+msgid "Side"
+msgstr "Seite"
+
+msgid "Write points like this: (1, 2) and (4, 6)"
+msgstr "Schreiben Sie Punkte so: (1; 2) und (4; 6)"
+
+msgid "Distance"
+msgstr "Abstand"
+
+msgid "Middle"
+msgstr "Mitte"
+
+msgid "This only works with a straight line or a plane"
+msgstr "Das geht nur mit einer Geraden oder einer Ebene"
+
+msgid "Nearest point"
+msgstr "Nächster Punkt"
+
+msgid "These two points are the same"
+msgstr "Diese zwei Punkte sind gleich"
+
+msgid "t can be any number"
+msgstr "t kann jede Zahl sein"
+
+msgid "Write points with three numbers, such as (1, 2, 3)"
+msgstr "Schreiben Sie Punkte mit drei Zahlen, etwa (1; 2; 3)"
+
+msgid "These points are all on one line"
+msgstr "Diese Punkte liegen alle auf einer Geraden"
+
+msgid "Plane"
+msgstr "Ebene"
+
+msgid "Circle"
+msgstr "Kreis"
+
+msgid "Centre"
+msgstr "Mittelpunkt"
+
+msgid "Radius"
+msgstr "Radius"
+
+msgid "A triangle needs three values, and one of them a side"
+msgstr "Ein Dreieck braucht drei Werte, darunter eine Seite"
+
+msgid "There's no such triangle"
+msgstr "So ein Dreieck gibt es nicht"
+
+msgid "This shape needs one more value: {letter}"
+msgstr "Diese Form braucht noch einen Wert: {letter}"
+
+msgid "It goes straight up"
+msgstr "Sie geht senkrecht nach oben"
+
+msgid "Write it like this: triangle a = 3, b = 4, C = 60°"
+msgstr "Schreiben Sie es so: Dreieck a = 3, b = 4, C = 60°"
+
+msgid "Triangle"
+msgstr "Dreieck"
+
+msgid "Two triangles fit"
+msgstr "Zwei Dreiecke passen"
+
+msgid "It has a right angle"
+msgstr "Es hat einen rechten Winkel"
+
+msgid "Molar mass"
+msgstr "Molare Masse"
+
+msgid "This can't be balanced"
+msgstr "Das lässt sich nicht ausgleichen"
+
+msgid "There's more than one way to balance this"
+msgstr "Das lässt sich auf mehrere Arten ausgleichen"
+
+msgid "Balanced"
+msgstr "Ausgeglichen"
+
+msgid "pH"
+msgstr "pH"
+
+msgid "In water at 25 °C"
+msgstr "In Wasser bei 25 °C"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "Atomic number"
+msgstr "Ordnungszahl"
+
+msgid "Acid (H⁺)"
+msgstr "Säure (H⁺)"
+
+msgid "Base (OH⁻)"
+msgstr "Base (OH⁻)"
+
+msgid "Share by mass"
+msgstr "Anteil an der Masse"
+
+msgid "Mass"
+msgstr "Masse"
+
+msgid "There's no such date"
+msgstr "Dieses Datum gibt es nicht"
+
+msgid "Monthly payment"
+msgstr "Monatliche Rate"
+
+msgid "Paid altogether"
+msgstr "Insgesamt gezahlt"
+
+msgid "Interest"
+msgstr "Zinsen"
+
+msgid "Payments"
+msgstr "Raten"
+
+msgid "Afterwards"
+msgstr "Danach"
+
+msgid "Paid in"
+msgstr "Eingezahlt"
+
+msgid "Worth today"
+msgstr "Heutiger Wert"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Is it a leap year?"
+msgstr "Ist es ein Schaltjahr?"
+
+msgid "Calendar week"
+msgstr "Kalenderwoche"
+
+msgid "Age"
+msgstr "Alter"
+
+msgid "Write the month as a word, such as 3 April 2025, so that it's clear"
+msgstr "Schreiben Sie den Monat als Wort, etwa 3. April 2025, damit es eindeutig ist"
+
+msgid "Doubles after"
+msgstr "Verdoppelt sich nach"
+
+msgid "Interest in one year"
+msgstr "Zinsen in einem Jahr"
+
+msgid "One a year, and the first one now"
+msgstr "Eine pro Jahr, die erste jetzt"
+
+msgid "The same in years and months"
+msgstr "Dasselbe in Jahren und Monaten"
+
+msgid "Each from the one before"
+msgstr "Jedes aus dem davor"
+
+msgid "How does it go on?"
+msgstr "Wie geht es weiter?"
+
+msgid "Compare the same people twice"
+msgstr "Dieselben Personen zweimal vergleichen"
+
+msgid "Compare with a known average (z-test)"
+msgstr "Mit einem bekannten Mittelwert vergleichen (z-Test)"
+
+msgid "Compare several groups (ANOVA)"
+msgstr "Mehrere Gruppen vergleichen (ANOVA)"
+
+msgid "Do rows and columns depend on each other?"
+msgstr "Hängen Zeilen und Spalten voneinander ab?"
+
+msgid "Compare a share"
+msgstr "Einen Anteil vergleichen"
+
+msgid "Sets"
+msgstr "Mengen"
+
+msgid "In another unit"
+msgstr "In einer anderen Einheit"
+
+msgid "Equation with units"
+msgstr "Gleichung mit Einheiten"
+
+msgid "Distance between two points"
+msgstr "Abstand zwischen zwei Punkten"
+
+msgid "Line through two points"
+msgstr "Gerade durch zwei Punkte"
+
+msgid "Area between points"
+msgstr "Fläche zwischen Punkten"
+
+msgid "Cylinder"
+msgstr "Zylinder"
+
+msgid "Cone"
+msgstr "Kegel"
+
+msgid "Sphere"
+msgstr "Kugel"
+
+msgid "Balance a chemical equation"
+msgstr "Reaktionsgleichung ausgleichen"
+
+msgid "From grams to moles"
+msgstr "Von Gramm zu Mol"
+
+msgid "Loan"
+msgstr "Kredit"
+
+msgid "Savings"
+msgstr "Sparen"
+
+msgid "Which day?"
+msgstr "Wochentag"
+
+msgid "C₁ can be any number"
+msgstr "C₁ kann jede Zahl sein"
+
+msgid "C₁, C₂ and so on can be any number"
+msgstr "C₁, C₂ und so weiter können jede Zahl sein"
+
+msgid "Angle at each corner"
+msgstr "Winkel an jeder Ecke"
+
+msgid "Decimal number"
+msgstr "Dezimalzahl"
+
+msgid "Binary number"
+msgstr "Binärzahl"
+
+msgid "Hexadecimal number"
+msgstr "Hexadezimalzahl"
+
+msgid "Octal number"
+msgstr "Oktalzahl"

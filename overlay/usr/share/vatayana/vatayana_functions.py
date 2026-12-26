@@ -632,7 +632,17 @@ class Functions:
         found = self.domain(e, x)
         gone = self.gaps(e, x) if found is None else None
         if found is None and gone is None:
-            raise no_answer()
+            again = self.in_turns(e, x)
+            if again is None:
+                raise Problem("No answer was found for this")
+            parts, turn = again
+            made = []
+            for part in parts:
+                low, high = (algebra.simple(v) + turn * n for v in (part.start, part.end))
+                made += [" ", ["word", "or"], " "] * bool(made) + [self.shape(low), " < " if part.left_open else " ≤ ", self.exact(x), " < " if part.right_open else " ≤ ", self.shape(high)]
+            yield self.card("Has a value for", row(*made), note="n is any whole number")
+            self.lines(e, view=[-1.6 * number(turn), 1.6 * number(turn)])
+            return
         yield self.card("Has a value for", self.those(x, found) if found is not None else self.but(x, gone), note="n is any whole number" if gone and any(value.has(n) for value in gone) else None)
         self.lines(e)
 
@@ -649,6 +659,40 @@ class Functions:
                 return None
             gone += [value for value in found if value not in gone]
         return gone if gone and all(work(at) is not None for at in places(-20, 20, 300)) else None
+
+    @staticmethod
+    def in_turns(e, x):
+        """√(sin x) has a value between 0 and π, and so on every 2π: (the intervals, 2π), or None."""
+        turn = algebra.limited(lambda: s.periodicity(e, x), 5)
+        inside = [part.args[0] for part in e.atoms(s.log)] + [power.base for power in e.atoms(s.Pow) if not power.exp.is_Integer and power.base.has(x) or power.exp.is_negative and power.base.has(x)]
+        inside += [s.cos(part.args[0]) for part in e.atoms(s.tan, s.sec)] + [s.sin(part.args[0]) for part in e.atoms(s.cot, s.csc)]
+        if not turn or not number(turn) or not inside or e.atoms(s.asin, s.acos):
+            return None
+        ends = set()
+        for part in inside:
+            found = zeros(part, x, s.Integer(0), turn) if part.has(x) else []
+            if found is None:
+                return None
+            ends |= {algebra.simple(value) for value in found}
+        ends = sorted((value for value in ends if number(value) < number(turn) - 1e-9), key=number)
+        if not ends:
+            return None
+        work, parts = quick(e, x), []
+
+        def there(at):
+            value = algebra.limited(lambda: algebra.simple(e.subs(x, at)), 2)
+            return value is not None and bool(value.is_real) and bool(value.is_finite)
+        for low, high in zip(ends, [*ends[1:], ends[0] + turn]):
+            if work((number(low) + number(high)) / 2) is not None:
+                if number(low) >= number(turn) / 2 + 1e-9:                      # from −π/2 to π/2 rather than from 3π/2 to 5π/2
+                    low, high = low - turn, high - turn
+                parts.append(s.Interval(low, high, not there(low), not there(high)))
+        size = number(turn)
+        for at in places(-3 * size, 3 * size, 600):
+            hit = any(number(part.start) < at - size * k < number(part.end) for part in parts for k in range(-5, 6))
+            if hit != (work(at) is not None):
+                return None
+        return (sorted(parts, key=lambda part: number(part.start)), turn) if parts else None
 
     def but(self, x, gone):
         """x ≠ −2 and x ≠ 2"""
@@ -710,12 +754,14 @@ class Functions:
         text, ends = self.ends(self.q.text)
         e, x = self.curve_of(text)
         where = s.Interval(*sorted(ends, key=float)) if ends else self.domain(e, x)
+        if where is None and (again := self.in_turns(e, x)) and len(again[0]) == 1:
+            where = again[0][0]                                 # one turn is enough
         if where is None:
-            raise no_answer()
+            raise Problem("No answer was found for this")
         work = quick(e, x)
         found = self.reached(e, x, where, work)
         if found is None:
-            raise no_answer()
+            raise Problem("No answer was found for this")
         yield self.card("Takes the values", self.those(x, found, s.Symbol("y", real=True)))
         self.lines(e)
 
@@ -727,6 +773,7 @@ class Functions:
             return None
         low, high = (float(v) if v.is_finite else v for v in (where.inf, where.sup))
         spots = places(low, high) + [sign * 10 ** (k / 4) for k in range(-32, 33) for sign in (1, -1) if low <= sign * 10 ** (k / 4) <= high]
+        spots += [at for k in range(-12, 0) for end, way in ((where.inf, 1), (where.sup, -1)) if end.is_finite and low <= (at := float(end) + way * 10 ** k) <= high]
         seen = [value for at in spots if (value := work(at)) is not None]
         parts = [(number(part.inf) if part.inf.is_finite else -math.inf, number(part.sup) if part.sup.is_finite else math.inf) for part in (found.args if isinstance(found, s.Union) else [found])]
         if not seen or any(None in part for part in parts):
@@ -750,20 +797,50 @@ class Functions:
 
     def backwards_of(self, e, x):
         y = s.Symbol("y", real=True)
-        found = algebra.limited(lambda: s.solve(s.Eq(e, y), x), 8)
-        work, good = quick(e, x), []
+        found = self.of_cubic(e, x, y) or algebra.limited(lambda: s.solve(s.Eq(e, y), x), 8)
+        work, good, only = quick(e, x), [], None
         for answer in found or []:
+            if answer.has(s.I, s.LambertW):
+                continue
             back = algebra.simple(answer.subs(y, x))
             again = quick(back, x)
             tries = [(at, value) for at in places(-6, 6, 60) if (value := again(at)) is not None]
-            if tries and all((up := work(value)) is not None and abs(up - at) < 1e-6 * max(1, abs(at)) for at, value in tries) and back not in good:
+            right = [at for at, value in tries if (up := work(value)) is not None and abs(up - at) < 1e-6 * max(1, abs(at))]
+            if right and len(right) < len(tries) and (where := self.domain(e, x)) is not None:          # x² for √x, but only right of zero
+                values = self.reached(e, x, where, work)
+                only = values if values is not None and right == [at for at, _value in tries if values.contains(s.Float(at, 15)) == s.true] else None
+            if right and (len(right) == len(tries) or only is not None) and back not in good:
                 good.append(back)
+        values = [value for at in sorted(places(-8, 8, 400)) if (value := work(at)) is not None]
+        one_way = all(a < b for a, b in zip(values, values[1:])) or all(a > b for a, b in zip(values, values[1:]))
         if not good:
-            raise Problem("No inverse function was found")
+            if len(values) < 300 or not one_way:
+                raise Problem("No inverse function was found")
+            yield self.card("Inverse function", ["word", "There is one, but no simple formula for it"])
+            letter = s.Symbol("y")
+            self.lines(e, f"x = {flat(self.exact(e.subs(x, letter)))}", "y = x")
+            return
+        good.sort(key=s.count_ops)
+
+        def turns(back):
+            """Does it bring back every x?"""
+            again = quick(back, x)
+            return all((down := again(up)) is not None and abs(down - at) < 1e-6 * max(1, abs(at)) for at in places(-6, 6, 60) if (up := work(at)) is not None)
         for back in good[:4]:
-            yield self.card("Inverse function", row(["sup", ["letter", "f"], "−1"], ["paren", self.exact(x)], self.sign(back), self.shape(back)), note="It turns back only a part of the curve" if len(good) > 1 else None)
+            yield self.card("Inverse function", row(["sup", ["letter", "f"], "−1"], ["paren", self.exact(x)], self.sign(back), self.shape(back)), note="It turns back only a part of the curve" if not turns(back) else None)
+        if only is not None and len(good) == 1:
+            yield self.card("Has a value for", self.those(x, only))
         self.last = good[0] if len(good) == 1 else None
         self.lines(e, *good[:3], "y = x")
+
+    @staticmethod
+    def of_cubic(e, x, y):
+        """x³ + x and the like, which always climb: with sinh it's much shorter than with roots."""
+        if not e.is_polynomial(x) or s.degree(e, x) != 3 or e.free_symbols != {x}:
+            return None
+        a, b, c, d = s.Poly(e, x).all_coeffs()
+        p, q = (3 * a * c - b ** 2) / (3 * a ** 2), (2 * b ** 3 - 9 * a * b * c + 27 * a ** 2 * (d - y)) / (27 * a ** 3)
+        return [-2 * s.sqrt(p / 3) * s.sinh(s.asinh(3 * q / (2 * p) * s.sqrt(3 / p)) / 3) - b / (3 * a)] if p.is_positive else None
 
     def do_period(self):
         e, x = self.curve_of(self.q.text)

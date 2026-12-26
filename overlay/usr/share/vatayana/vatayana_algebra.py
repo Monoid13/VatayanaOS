@@ -18,6 +18,7 @@ import vatayana_kept as keeping
 import vatayana_sentences as sentences
 import vatayana_steps as steps
 import vatayana_symbols as more
+import vatayana_units as units
 from vatayana_calculator import Problem, flat
 
 LONGEST = 4000                  # letters in a question: lists can be long
@@ -43,15 +44,19 @@ WORDS = {
     "eigen": "eigenvalues of, eigenvectors of, eigenvalues, eigenvectors", "rank": "rank of, rank", "transpose": "transpose of, transpose",
     "reduce": "row reduce, rref", "characteristic": "characteristic polynomial of, charpoly", "diagonal": "diagonalise, diagonalize", "lu": "lu", "qr": "qr", "svd": "svd, singular values of",
     "gradient": "gradient of, gradient, grad, ∇", "divergence": "divergence of, divergence, div, ∇·, ∇ ·", "curl": "curl of, curl, ∇×, ∇ ×", "laplacian": "laplacian of, laplacian, ∇²",
-    "hessian": "hessian of, hessian", "jacobian": "jacobian of, jacobian", "tangent": "tangent line to, tangent line of, tangent of, tangent to, tangent", "laplace": "laplace transform of, laplace, ℒ",
-    "unlaplace": "inverse laplace transform of, inverse laplace, ℒ⁻¹", "manyfold": "double integral of, triple integral of, ∬, ∭",
-    "fit": "linear regression, line of best fit, linreg, fit", "confidence": "confidence interval, confidence", "ttest": "t-test, ttest", "polar": "polar form of, polar", "data": "statistics of, statistics, stats, mean of, mean, average of, average, median of, median, standard deviation of, variance of",
+    "hessian": "hessian of, hessian", "jacobian": "jacobian of, jacobian", "tangent": "tangent line to, tangent line of, tangent of, tangent to, tangent", "laplace": "laplace transform of, laplace of, laplace, ℒ",
+    "unlaplace": "inverse laplace transform of, inverse laplace of, inverse laplace, ℒ⁻¹", "manyfold": "double integral of, triple integral of, ∬, ∭",
+    "fit": "linear regression, line of best fit, linreg, fit", "confidence": "confidence interval, confidence", "ttest": "t-test, ttest, t test", "paired": "paired t-test, paired ttest, paired t test", "ztest": "z-test, ztest, z test", "anova": "one-way anova, anova", "corrtest": "correlation test", "proptest": "proportion test",
+    "chitest": "chi-square test, chi-squared test, chi square test, chi squared test, chi2 test, χ²-test, χ² test", "polar": "polar form of, polar", "data": "statistics of, statistics, stats, mean of, mean, average of, average, median of, median, standard deviation of, variance of",
     "square": "complete the square of, complete the square, completing the square", "division": "long division of, long division, polynomial division of, polynomial division, divide",
     "area": "area between, area under, area enclosed by, area bounded by, area below, area of the region between, area", "length": "arc length of, length of the curve, arc length", "turnedbody": "volume of revolution of, volume of revolution, volume of the solid of revolution of",
     "middlevalue": "average value of, mean value of", "cross": "intersection points of, intersections of, intersection of, intersect", "peaks": "critical points of, stationary points of, turning points of, local extrema of, extrema of, extreme values of, optimise, optimize",
     "highest": "maximum value of, maximum of, highest point of, max of, maximise, maximize", "lowest": "minimum value of, minimum of, lowest point of, min of, minimise, minimize", "bends": "inflection points of, inflection point of, points of inflection of, point of inflection of",
     "asymptotes": "asymptotes of, asymptote of, asymptotes", "domain": "domain of, domain", "range": "range of", "backfunction": "inverse function of", "period": "period of", "slope": "slope of, slope", "normal": "normal line to, normal line of, normal to, normal line",
     "implicit": "implicit derivative of, implicit differentiation of, implicitly differentiate, dy/dx of, dy/dx", "share": "share", "plot": "plot of, plot, graph of, graph, draw, sketch",
+    "distance": "distance between, distance from", "midpoint": "midpoint between, midpoint of, midpoint", "lineof": "slope of the line through, slope of line through, slope of the line between, slope between, equation of the line through, equation of line through, line through, line between", "plane": "plane through",
+    "circlethrough": "circle through", "polygon": "area of the triangle, area of triangle, area of the polygon, area of polygon, area of quadrilateral, polygon, triangle, quadrilateral",
+    "sequence": "sequence", "terms": "terms", "converges": "converges",
     "gcd": "gcd of, gcd, greatest common divisor of", "lcm": "lcm of, lcm, least common multiple of", "prime": "is prime, prime",
 }
 FIRST = sorted(((word.strip(), kind) for kind, words in WORDS.items() for word in words.split(",")), key=lambda pair: -len(pair[0]))
@@ -75,6 +80,8 @@ class Reader(sums.Reader):
             left = re.sub("|".join(sorted((name for name in names if len(name) > 1), key=len, reverse=True)), " ", word)
             if any(len(part) > 3 for part in left.split()):
                 raise Problem("The calculator doesn't know “{text}”", text=word)
+        if found := re.search(r"(?<![^\W\d_])(?:of|if|to|for|in|von|und|ist|der|die|das|les|des|est|una|con|por|para|the|are|and)(?![^\W\d_])", text, re.I):          # it isn't o·f
+            raise Problem("The calculator doesn't know “{text}”", text=found[0])
 
     def is_letter(self, what):
         return what in self.mine
@@ -176,12 +183,18 @@ def build(node, known):
 
 def tidy(text):
     text = sums.plain(text).strip().rstrip("?").strip()
+    while found := re.search(r"\blog(?:_\(?(\w+)\)?|([₀-₉]+))\s*\(", text):                   # log₃(81), log_3(81)
+        inside, end = sentences.bracket(text, found.end() - 1)
+        text = f"{text[:found.start()]}log({inside}; {found[1] or found[2].translate(sums.LOWER)}){text[end:]}"
     text = re.sub(r"[·⋅∙•]", "ᐧ", text.replace("Σ", "∑").replace("Γ", " gamma").replace("ϕ", "φ").replace("ϵ", "ε").replace("µ", "μ"))        # a letter, so it isn't read as ×
     text = re.sub(r"‖([^‖]*)‖", r" norm(\1) ", text)
     text = re.sub(r"⌊([^⌊⌋]*)⌋", r" floor(\1) ", re.sub(r"⌈([^⌈⌉]*)⌉", r" ceil(\1) ", text))
+    text = re.sub(r"\](\s*)[x.](\s*)\[", r"]\1×\2[", text) if re.search(r"\]\s*x\s*\[", text) else re.sub(r"\]\s*\.\s*\[", "] ᐧ [", text)        # [1, 2] x [3, 4]
+    text = re.sub(r"(?<![\d.,/^)\w])(\d+)\s+(\d+)\s*/\s*(\d+)(?![\d./])", lambda m: f"({m[1]}+{m[2]}/{m[3]})" if int(m[2]) < int(m[3]) else m[0], text)          # 3 1/2
+    text = re.sub(r"(?:\bphi|φ)\s*\(\s*(\d+)\s*\)", r"totient(\1)", text)
     text = text.replace("∞", " infinity ").replace("−", "-").replace("–", "-").replace("′", "'").replace("″", "''").replace("’", "'").replace("’", "'")
     text = re.sub(r"\b(?:inf|oo)\b", "infinity", text, flags=re.I)
-    return re.sub(r"(\d+(?:[.,]\d+)?)\s*°", r"(\1×π÷180)", text)
+    return re.sub(r"(\d+(?:[.,]\d+)?)\s*°(?!\s?[CF](?![a-zA-Z]))", r"(\1×π÷180)", text)
 
 
 class Question:
@@ -190,10 +203,21 @@ class Question:
         self.kept = keeping.Kept(self, kept or {}, {*sums.FUNCTIONS, *sums.SAME, *sums.CONSTANTS, *more.CALLS, "mod", "infinity", *LETTERS, *GREEK, *GREEK.values(), *SPECIAL})
         if len(text) > LONGEST:
             raise Problem("This is too long")
+        self.wish = self.wish_name = None          # for units: the one that's asked for, those that were typed, and the constants in it
+        self.typed, self.named, self.rounded, self.constants, self.asked = [], [], False, True, set()
+        self.strong = units.fits(text, self.names())
+        self.units = self.strong or any(units.alone(self.kept.all[name]["is"]) for name in self.names() if re.search(rf"(?<![{keeping.LETTER}]){re.escape(name)}(?![{keeping.LETTER}])", text))
+        if self.units:
+            text, self.wish, self.wish_name = units.turned(text)
         text = tidy(text)
+        if style.group == "," and "[" not in text and re.search(r"(?<![\d,])\d{1,3}(?:,\d{3})+(?:\.\d|\s*[+\-*/×÷^%])|[+\-*/×÷]\s*\d{1,3}(?:,\d{3})+(?![\d,])", text):             # 1,234.5 + 1 is no list
+            text = re.sub(r"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])", lambda m: m[0].replace(",", ""), text)
         if not text:
             raise sums.unfinished()
         self.kind, self.by = "all", None
+        if change.is_differential(text) and not self.kept.all.keys() & set(re.findall(r"([a-z])\s*'", text)):       # dy/dx = −k y
+            self.text = re.sub(r"^solve\s+", "", text, flags=re.I)
+            return
         # d²/dx², ∂/∂y, ∂²/∂x∂y: which letters, and how often
         if found := re.match(r"[d∂](?:\^?[2-9]|[²³])?\s*/\s*((?:[d∂][a-zα-ω](?:\^[2-9]|[²³])?\s*)+)(?![a-z])", text):
             self.kind, text = "derivative", text[found.end():].strip()
@@ -201,7 +225,7 @@ class Question:
         low = text.lower() if self.kind == "all" else ""
         low = low.replace("∇ᐧ", "∇·").replace("∇ ᐧ", "∇ ·")
         for word, kind in FIRST:
-            if low.startswith(word) and not (word[-1].isalpha() and (low[len(word):len(word) + 1].isalpha() or self.goes_on(word, text[len(word):].strip()))):
+            if low.startswith(word) and not (word[-1].isalpha() and (low[len(word):len(word) + 1].isalpha() or self.goes_on(word, text[len(word):].strip()))) and not (kind == "distance" and "(" not in text):
                 self.kind, text = kind, text[len(word):].strip()
                 break
         if found := re.fullmatch(r"is\s+(.+?)\s+(?:a\s+)?prime(?:\s+number)?", text, re.I):
@@ -220,11 +244,16 @@ class Question:
         if self.kept.all:
             self.leave_one(text)
 
+    def names(self):
+        return {name for name in self.kept.all if name not in self.kept.free}
+
     def leave_one(self, text):
         """x² = 4 is about x, also when x was kept as 5, if there's no other letter it could be about."""
         if self.kind in ("all", "prime", "gcd", "lcm", "data", "det", "inverse", "rank", "transpose", "reduce", "eigen", "lu", "qr", "svd", "fit", "confidence", "ttest", "polar") and not re.search("[=<>≤≥≠]", text):
             return
         there = []
+        if any(name not in self.kept.all for name in re.findall(rf"(?<![{keeping.LETTER}])[A-Z](?![{keeping.LETTER}(])", text)):          # F = m a is about F
+            return
         for run in re.findall(rf"[{keeping.LETTER}]+(?:_?[0-9]+|[₀-₉]+)?", text):
             if run in self.kept.all:
                 there += [run] if not self.kept.all[run]["of"] else self.kept.all[run]["of"]
@@ -322,8 +351,13 @@ class Question:
         self.known[STANDINS[used]] = value
         return f" {STANDINS[used]} "
 
+    def read_plain(self, text):
+        return build(Reader(text, self.style).tree(), {})
+
     def read(self, text):
         try:
+            if self.units:
+                text = units.swap(self, text, {letter for here in self.kept.here for letter in here} | (self.names() if not self.kept.deep else set()))
             numbered = [letter for letter in "abcdfghjklmnopqrstuvwxyz" if len({*re.findall(rf"(?<![a-zA-Z]){letter}([0-9]+)", self.text)} - {""}) > 1]       # x1 + x2
             text = self.calls(self.matrices(self.kept.swap(text, numbered)))
             tree = Reader(text, self.style, [key for key in self.known if key in STANDINS]).tree()
@@ -393,7 +427,7 @@ class Shape:
     """Makes the boxes. With both, whatever isn't a plain number comes as ["either", exact, decimal], and the window shows one of them."""
 
     def __init__(self, style, both=False):
-        self.style, self.both = style, both
+        self.style, self.both, self.typed = style, both, []
 
     def number(self, value, count=None):
         if value.is_Integer:
@@ -426,6 +460,8 @@ class Shape:
     def make(self, e):
         if isinstance(e, str):
             return e
+        if units.has(e) and isinstance(e, s.Expr):
+            return units.box(self, e)
         if isinstance(e, (list, tuple, s.Tuple)):
             out = []
             for item in e:
@@ -440,7 +476,7 @@ class Shape:
 
     def held(self, e, tight=False):
         """In brackets, if it would be misread without: (x + 1)·2."""
-        loose = e.is_Add or isinstance(e, (s.Mod, s.Integral, s.Derivative, s.Sum, s.Piecewise)) or tight and (e.is_Mul or e.is_Pow or e.is_Rational and not e.is_Integer) or (
+        loose = e.is_Add or isinstance(e, (s.Mod, s.Integral, s.Sum, s.Piecewise)) or isinstance(e, s.Derivative) and not isinstance(e.expr, s.core.function.AppliedUndef) or tight and (e.is_Mul or e.is_Pow or e.is_Rational and not e.is_Integer) or (
             e.is_number and e.could_extract_minus_sign())
         if tight and isinstance(e, s.exp):
             loose = True
@@ -492,7 +528,10 @@ class Shape:
     def do_Add(self, e):
         out = []
         steps = lambda term: -max((sum(count for _x, count in d.variable_count) for d in term.atoms(s.Derivative)), default=0)      # noqa: E731
-        for term in sorted(e.as_ordered_terms(), key=steps):         # y″ comes before y
+        terms = sorted(e.as_ordered_terms(), key=steps)         # y″ comes before y
+        if len(e.free_symbols) > 1 and terms[0].could_extract_minus_sign() and not e.has(s.Derivative) and not any(part.is_Pow and part.exp == s.S.Half for term in terms for part in s.Mul.make_args(term)):         # b² − 4ac
+            terms.sort(key=lambda term: term.could_extract_minus_sign())
+        for term in terms:
             minus = term.could_extract_minus_sign()
             if minus:
                 term = -term
@@ -510,6 +549,12 @@ class Shape:
             if below != 1:
                 return ["frac", made if above == 1 else row(self.held(above), "·", made), self(below)] if above != -1 else row("−", ["frac", made, self(below)])
             return made if rest == 1 else row("−", made) if rest == -1 else row(self.held(rest), "·", made)
+        if not e.free_symbols:                  # −ln 2/(ln 20 − ln 21) is ln 2/(ln 21 − ln 20)
+            above, below = s.fraction(e)
+            if below.is_Add and any(part.could_extract_minus_sign() for part in below.args) and not all(part.could_extract_minus_sign() for part in below.args):
+                above, below = (-above, -below) if above.could_extract_minus_sign() else (above, below)
+                turned = sorted(below.args, key=lambda part: part.could_extract_minus_sign())
+                return ["frac", self(above), row(*[piece for at, part in enumerate(turned) for piece in ([" − " if part.could_extract_minus_sign() else " + "] * bool(at) + [self(-part) if at and part.could_extract_minus_sign() else self(part)])])]
         if e.could_extract_minus_sign() and not (-e).could_extract_minus_sign():
             return row("−", self.held(-e))
         above, below = s.fraction(e, exact=True)
@@ -613,8 +658,9 @@ class Shape:
         return self.ranged("∏", e)
 
     def do_Limit(self, e):
-        body, letter, to, _way = e.args
-        return row(["under", "lim", row(self(letter), "→", self(to))], " ", self.held(body))
+        body, letter, to, way = e.args
+        side = {"+": "⁺", "-": "⁻"}.get(str(way), "") if to.is_finite else ""
+        return row(["under", "lim", row(self(letter), "→", self(to), side)], " ", self.held(body))
 
     def do_Order(self, e):
         return row("O", ["paren", self(e.expr)])
@@ -653,7 +699,9 @@ def simple(e):
         if e.free_symbols and any(part not in e.atoms(s.Pow, type(s.pi)) for part in better.atoms(s.Pow, type(s.pi)) if not part.free_symbols):         # sin x + cos x, not √2·sin(x + π/4)
             return min((s.factor_terms(e), e), key=s.count_ops)
         return min((better, e), key=s.count_ops)
-    return limited(shortest, 3) or e
+    better = limited(shortest, 3) or e
+    return better.replace(lambda part: isinstance(part, s.log) and part.args[0].is_Integer and 1000 < part.args[0] < 10 ** 30 and bool(s.perfect_power(part.args[0])),          # ln 1048576 is 20·ln 2
+                          lambda part: s.Mul(*(count * s.log(base) for base, count in [s.perfect_power(part.args[0])])))
 
 
 def about(e, count=15):
@@ -683,14 +731,21 @@ def with_bars(area, e, x):
     return area
 
 
-import vatayana_functions as functions          # noqa: E402  It uses what's above
+import vatayana_change as change                # noqa: E402  These use what's above
+import vatayana_everyday as everyday            # noqa: E402
+import vatayana_functions as functions          # noqa: E402
+import vatayana_matter as matter                # noqa: E402
+import vatayana_shapes as shapes                # noqa: E402
+import vatayana_tests as tests                  # noqa: E402
 
 
-class Work(functions.Functions):
+class Work(functions.Functions, units.Units, change.Change, shapes.Shapes, matter.Matter, tests.Tests, everyday.Everyday):
     def __init__(self, text, style=sums.Style(), kept=None):
         self.q, self.shape, self.graph, self.view, self.rules, self.ways, self.values_ = Question(text, style, kept), Shape(style, both=True), None, None, [], [], []
 
-        self.exact, self.last, self.drawn, self.spaces = Shape(style), None, [], []
+        self.exact, self.last, self.last_text, self.drawn, self.spaces = Shape(style), None, None, [], []
+        self.joined = False
+        self.shape.typed = self.exact.typed = self.q.typed
 
     def typed(self, e):
         return self.shape(e) if self.has_decimals() else self.exact(e)
@@ -702,9 +757,14 @@ class Work(functions.Functions):
 
     def answer(self):
         """The answer as it can be typed again, for “ans” in the next question."""
+        if self.last_text or self.last is None:
+            return self.last_text
         for form in (self.last, nearly(self.last, 15)):
             text = flat(self.exact(form))
-            again = limited(lambda: Question("0", self.q.style).read(tidy(text)), 2)              # noqa: B023
+            try:
+                again = limited(lambda: Question("0", self.q.style).read(tidy(text)), 2)              # noqa: B023
+            except Problem:                         # x³ (x ≠ 0), or 1000!
+                continue
             if again is not None and limited(lambda: again == form or (again - form).is_zero_matrix if getattr(form, "is_Matrix", False) else abs(s.N((again - form).subs({v: s.Rational(7, 5) for v in form.free_symbols | again.free_symbols}))) < 1e-9, 2):     # noqa: B023
                 return text
         return None
@@ -746,6 +806,12 @@ class Work(functions.Functions):
             self.last = e if self.last is None else self.last
             yield from self.decimal(e)
 
+    def drawings(self):
+        if self.spaces:
+            yield {"space": self.spaces}
+        if self.drawn:
+            yield {"graph": self.drawn, "letter": "x"} | ({"joined": True} if self.joined else {}) | ({"view": self.view} if self.view else {})
+
     def cards(self):
         """All the answers, one after the other."""
         q = self.q
@@ -772,13 +838,27 @@ class Work(functions.Functions):
         if re.search(r"[{∅]", q.text):
             yield from self.sets()
             return
-        if re.search(r"y\s*'", q.text):
+        if change.is_recurrence(q.text):
+            yield from self.recurrence()
+            return
+        if change.is_differential(q.text):
             yield from self.differential()
             return
         parts = cut(q.text, q.style)
+        if re.search(r"[,;\s](?:…|\.\.\.)$", q.text) and len(parts) > 2:
+            yield from self.do_sequence()
+            return
         if any(re.search(r"[=<>≤≥≠]", part) for part in parts):
             yield from self.do_solve()
             return
+        if q.units:
+            try:
+                yield from list(self.with_units(parts))
+                return
+            except Problem:
+                if q.strong != 1:
+                    raise
+                q.units = False                 # 2 s + 3 t: letters after all
         if len(parts) > 1 and "[" not in q.text:
             yield from self.do_data()
             return
@@ -800,6 +880,8 @@ class Work(functions.Functions):
             parts = [simple(part) for part in parts]
             if not any(part.has(s.re, s.im, s.arg) for part in parts):
                 better = parts[0] + s.I * parts[1]
+        if better.has(s.zoo, s.nan):                                # ln 0, tan 90°
+            raise sums.no_answer()
         first = self.has_decimals() and better.is_Rational          # who types 0.1 wants to read 0.3, not 3/10
         if first:
             yield from self.decimal(better, only=None)
@@ -810,7 +892,7 @@ class Work(functions.Functions):
             self.way(title, lambda shape: steps.counting(shape, Reader(self.q.text, self.q.style).tree(), better))
         if better.is_Rational and not better.is_Integer:
             whole, rest = divmod(abs(better.p), better.q)
-            if whole:
+            if whole and better.q < 1000:
                 yield self.card("Mixed number", row("−" if better < 0 else "", str(whole), " ", ["frac", str(rest), str(better.q)]))
         if not first:
             yield from self.decimal(better)
@@ -926,11 +1008,14 @@ class Work(functions.Functions):
         letters = []
         if found := re.search(r"\bfor\s+([a-z](?:\s*,\s*[a-z])*)\s*$", text, re.I):
             letters, text = cut(found[1], q.style), text[:found.start()]
-        parts = [part for part in cut(text, q.style) if part]
+        parts = [piece for part in cut(self.between(text), q.style) if part for piece in self.chain(part)]
         while len(parts) > 1 and re.fullmatch(r"[a-z]", parts[-1], re.I):
             letters.insert(0, parts.pop())
-        if any(re.search(r"y\s*'", part) for part in parts):
+        if change.is_differential(text):
             yield from self.differential()
+            return
+        if q.units:
+            yield from self.units_solved(parts, letters)
             return
         rules = [q.statement(part) for part in parts]
         there = set().union(*(rule.free_symbols for rule in rules))
@@ -945,7 +1030,9 @@ class Work(functions.Functions):
         if unknown := [letter for letter in wanted if letter not in there]:
             raise Problem("There's no {letter} in it", letter=unknown[0].name)
         yield self.card("You typed", row(*[part for at, rule in enumerate(rules) for part in ([",  "] if at else []) + [self.typed(rule)]]))
-        if any(not isinstance(rule, s.Eq) for rule in rules):
+        if len(there) == 1 and len(rules) > 1 and sum(isinstance(rule, s.Eq) for rule in rules) == 1:
+            yield from self.inside(rules, next(iter(there)))
+        elif any(not isinstance(rule, s.Eq) for rule in rules):
             yield from self.unequal(rules, there)
         elif len(rules) == 1:
             order = sorted(there, key=lambda v: ("xyztnuvw".find(v.name) % 99, v.name))
@@ -960,6 +1047,65 @@ class Work(functions.Functions):
         else:
             self.rules = rules
             yield from self.system(rules, wanted or sorted(there, key=lambda v: v.name))
+
+    @staticmethod
+    def between(text):
+        """sin x = 1/2 for 0 ≤ x ≤ 2π, on [0, 2π] or from 0 to 2π: the bounds after a comma."""
+        if not re.search("[=<>≤≥]", text):
+            return text
+        letter = next(iter(re.findall(r"(?<![a-zA-Zα-ω])[a-zα-ω](?![a-zA-Zα-ω])|(?<=[\d)])[a-zα-ω](?![a-zA-Zα-ω])|(?<=sin|cos|tan)[a-zα-ω](?![a-zα-ω])", re.sub(r"[πe](?![a-z])", " ", text))), "x")
+        text = re.sub(r"\s+(?:for|where|with|when|if|on|in)\s+(?=[^=]*(?:[<≤>≥][^=]*[<≤>≥]|∈|\bin\b)[^=]*$)", ", ", text.replace("<=", "≤").replace(">=", "≥"))
+        if found := re.search(r"[,;]?\s*(?:\bfor\s+)?(?:([a-zα-ω])\s*(?:∈|in|(?=from))\s*)?(?:\bfrom\s+(\S.*?)\s+to\s+(\S.*)|(?:\b(?:on|over|in)\s+(?:the\s+interval\s+)?)?([\[(])\s*([^\[\](),;]+)[,;]\s*([^\[\](),;]+)([\])]))$", text):
+            if found[2] or found[1] or re.search(r"\b(?:on|over|in)\b", found[0]):
+                low, high = (found[2], found[3]) if found[2] else (found[5], found[6])
+                signs = ("≤", "≤") if found[2] else ("≤" if found[4] == "[" else "<", "≤" if found[7] == "]" else "<")
+                return f"{text[:found.start()]}; {low} {signs[0]} {found[1] or letter} {signs[1]} {high}"
+        return text
+
+    @staticmethod
+    def chain(part):
+        """0 ≤ x < 5 is two of them."""
+        signs = re.findall("[<>≤≥]", part)
+        if len(signs) != 2 or "=" in part.replace("<=", "").replace(">=", "") or (signs[0] in "<≤") != (signs[1] in "<≤"):
+            return [part]
+        low, _one, middle, _two, high = re.split("([<>≤≥]=?)", part)
+        return [f"{low} {signs[0]} {middle}", f"{middle} {signs[1]} {high}"] if low.strip() and middle.strip() and high.strip() else [part]
+
+    def inside(self, rules, x):
+        """The solutions between two bounds."""
+        real = s.Symbol(x.name, real=True)
+        (rule,), others = [one for one in rules if isinstance(one, s.Eq)], [one for one in rules if not isinstance(one, s.Eq)]
+        where = limited(lambda: s.reduce_inequalities([one.subs(x, real) for one in others], [real]).as_set(), 6)
+        self.values_ = []
+        said = list(self.roots(rule, [x], "Solution"))
+        if where is None or self.values_ is None or any(value is s.nan for value in self.values_):
+            raise Problem("No answer was found for this")
+        e, found = rule.lhs - rule.rhs, []
+        for value in self.values_:
+            if value.has(n):
+                if not (where.inf.is_finite and where.sup.is_finite):
+                    raise Problem("Write both ends, for example: 0 ≤ x ≤ 2π")
+                turn = float(about(value.coeff(n)) or 0)
+                start = float(about(value.subs(n, 0)) or 0)
+                if not turn:
+                    raise Problem("No answer was found for this")
+                ends = sorted(((float(end) - start) / turn for end in (where.inf, where.sup)))
+                if ends[1] - ends[0] > 200:
+                    raise Problem("There are too many")
+                found += [simple(value.subs(n, count)) for count in range(int(ends[0]) - 2, int(ends[1]) + 3)]
+            else:
+                found.append(value)
+        good = [value for value in found if value.is_real and where.contains(value) == s.true and limited(lambda: e.subs(x, value).is_finite is not False)]            # noqa: B023
+        degrees = "π÷180" in self.q.text
+        for value in sorted(set(good), key=lambda v: float(about(v)))[:24]:
+            turned = simple(value * 180 / s.pi)
+            yield self.card("Solution", (row(self.shape(x), " ≈ ", self.shape(value)) if value.is_Float else self.line(x, value)) if not degrees else row(self.shape(x), " = " if turned.is_Rational else " ≈ ", self.shape(turned if turned.is_Rational else about(turned, 10)), "°"))
+        if not good:
+            yield self.card("Solution", ["word", "There's no solution"])
+        elif any("trying" in card.get("note", "") for card in said):
+            yield self.card("Note", ["word", "Found by trying numbers. There may be more."])
+        self.graph = e
+        self.view = [float(where.inf), float(where.sup)] if where.inf.is_finite and where.sup.is_finite else None
 
     def solved(self, rule, x, title):
         """The solutions, and the way to them."""
@@ -1034,6 +1180,8 @@ class Work(functions.Functions):
             if poly.degree() > 40:
                 return
             near = limited(lambda: poly.sqf_part().nroots(n=15, maxsteps=200))             # each one only once
+            if near and title == "Zero when" and any(value.is_real for value in near):
+                near = [value for value in near if value.is_real]
             if near:
                 exact = {about(a): a for a in answers or [] if s.count_ops(a) <= LONG}
                 for at, value in enumerate(near[:12]):
@@ -1041,13 +1189,18 @@ class Work(functions.Functions):
                     match = next((a for k, a in exact.items() if k is not None and abs(k - value) < 1e-10), None)
                     yield self.card(title, self.line(x, match) if match is not None else row(self.shape(x), " ≈ ", self.shape(value.evalf(12))), note="There are more." if at == 11 < len(near) - 1 else None)
                 return
-        if answers and poly is None and any(not a.has(s.I) for a in answers):          # sinh x is also zero at iπ, but nobody asked
+        if answers and (poly is None or len(e.free_symbols) > 1) and any(not a.has(s.I) for a in answers):          # sinh x is also zero at iπ, but nobody asked
+            answers = [a for a in answers if not a.has(s.I)]
+        if answers and poly is None and e.free_symbols == {x}:
+            answers = self.all_of(e, x, answers)
+        if title == "Zero when" and answers and any(not a.has(s.I) for a in answers):          # on the curve that's drawn
             answers = [a for a in answers if not a.has(s.I)]
         if answers:
             for at, value in enumerate(answers[:12]):
                 value = simple(value)
                 self.values_.append(value)
-                yield self.card(title, self.line(x, value), note="There are more." if at == 11 < len(answers) - 1 else note)
+                yield self.card(title, row(self.shape(x), " ≈ ", self.shape(value)) if value.is_Float else self.line(x, value),
+                                note="Found by trying numbers. There may be more." if value.is_Float and poly is None and not self.has_decimals() else "There are more." if at == 11 < len(answers) - 1 else note)
             return
         if e.free_symbols == {x} and not (poly is not None and below.has(x)):
             near = self.search(e, x)
@@ -1058,6 +1211,19 @@ class Work(functions.Functions):
                 return
         if answers is not None and (poly is not None or not e.has(s.Function)):
             yield self.card(title, ["word", "There's no solution"])
+
+    def all_of(self, e, x, answers):
+        """The exact answers that are right, and those that were only found by trying numbers."""
+        good = []
+        for answer in answers:
+            gap = limited(lambda: abs(complex(e.subs(x, answer).evalf(20))), 3)               # noqa: B023
+            if gap is None or gap < 1e-9 * max(1, abs(complex(about(answer) or 1))):
+                good.append(answer)
+        found = self.search(e, x)
+        same = lambda a, b: (near := about(a)) is not None and near.is_real and abs(near - b) < 1e-6 * max(1, abs(b))           # noqa: E731
+        exact = [a for a in good if not a.has(s.LambertW)]                          # nobody knows W
+        out = exact + [b for b in found if not any(same(a, b) for a in exact)] + [about(a, 11) for a in good if a not in exact and not any(same(a, b) for b in found) and about(a) is not None]
+        return sorted(out, key=lambda a: float(about(a))) if all(about(a) is not None and about(a).is_real for a in out) else out
 
     @staticmethod
     def turning(found):
@@ -1146,32 +1312,6 @@ class Work(functions.Functions):
             yield self.card("Solution", row(*out), note="The other letters can be anything." if len(answer) < len(letters) else None)
         if len(found) < 9 and all(isinstance(rule, s.Eq) for rule in rules):
             self.way("Solution", steps.system, rules, letters, found)
-
-    def differential(self):
-        """y″ + y = 0, y(0) = 1"""
-        q = self.q
-        x, y = s.Symbol("x"), s.Function("y")
-        parts, starts, rules = cut(re.sub(r"\band\b", ",", q.text, flags=re.I), q.style), {}, []
-        for count in (1, 2, 3):
-            q.known[STANDINS[len(q.known)]] = y(x).diff(x, count)
-        marks = dict(zip((1, 2, 3), STANDINS))
-        q.known["y"], q.known["x"] = y(x), x
-
-        def swap(text):
-            text = re.sub(r"y\s*('{1,3})(?:\s*\(\s*x\s*\))?", lambda m: f" {marks[len(m[1])]} ", text)
-            return re.sub(r"y\s*\(\s*x\s*\)", "y", text)
-        for part in parts:
-            if found := re.fullmatch(r"y\s*('{0,2})\s*\(([^x()]+)\)\s*=(.+)", part):
-                at, value = q.read(found[2]), q.read(found[3])
-                starts[(y(x).diff(x, len(found[1])) if found[1] else y(x)).subs(x, at)] = value
-            else:
-                rules.append(q.statement(swap(part)))
-        if len(rules) != 1:
-            raise Problem("Write one equation at a time, with a comma between them")
-        yield self.card("You typed", self.typed(rules[0]))
-        found = limited(lambda: s.dsolve(rules[0], y(x), ics=starts or None), 12)
-        for answer in (found if isinstance(found, list) else [found] if found is not None else [])[:4]:
-            yield self.card("Solution", answer, note=None if starts else "C₁ and C₂ can be any number")
 
     # What was asked for by name
 
@@ -1332,6 +1472,8 @@ class Work(functions.Functions):
         text = q.text
         if found := re.search(r"\s+from\s+(?:the\s+)?(left|right|below|above)\s*$", text, re.I):
             text, way = text[:found.start()], "-" if found[1].lower() in ("left", "below") else "+"
+        if found := re.search(r"(?:->|→|goes to|approaches)\s*-?[\w.]+([+\-⁺⁻])(?=\s|,|$)", text, re.I):            # x→0+
+            text, way = text[:found.end() - 1] + text[found.end():], "+" if found[1] in "+⁺" else "-"
         arrow = r"([a-z])\s*(?:->|→|goes to|approaches)\s*"
         if found := re.search(rf"[\s,;]+(?:as\s+|for\s+)?{arrow}(.+)$", text, re.I):
             text, letter, to = text[:found.start()], found[1], found[2]
@@ -1343,13 +1485,12 @@ class Work(functions.Functions):
                 raise Problem("Say where it goes, for example: limit sin(x)/x, x→0", unfinished=True)
             letter, to = rest
         e, x, to = q.read(text), q.symbol(letter), q.read(to)
-        whole = lambda sides: s.Limit(e, x, to, sides)      # noqa: E731
         found = limited(lambda: s.limit(e, x, to, way if to not in (s.oo, -s.oo) else "-"), 8)
         if found is not None and not found.has(s.Limit) and found is not s.zoo:
             if found.has(s.AccumBounds):
                 yield self.card("Limit", ["word", "There's no limit: it keeps going up and down"])
             else:
-                yield self.card("Limit", self.equal(whole("+"), found))
+                yield self.card("Limit", self.equal(s.Limit(e, x, to, way), found))
                 self.last = found
                 yield from self.decimal(found)
                 self.way("Limit", steps.limit, e, x, to, way, found)
@@ -1371,9 +1512,16 @@ class Work(functions.Functions):
         x = q.symbol(at[1]) if at else q.symbol(rest[0]) if rest else q.main(e)
         where = q.read(at[2]) if at else q.read(rest[1]) if len(rest) > 1 else s.Integer(0)
         count = int(rest[2]) if len(rest) > 2 and re.fullmatch(r"\d\d?", rest[2]) else 6
-        found = limited(lambda: s.series(e, x, where, min(count, 20)), 10)
+        step = s.Symbol("h") if where != 0 else x
+        found = limited(lambda: s.series(e.subs(x, where + step) if where != 0 else e, step, 0, min(count, 20)), 10)
         if found is not None:
-            yield self.card("Series", found)
+            box = self.shape(found)
+            if where != 0:                          # in powers of x − 1
+
+                def put(part):
+                    return ["paren", self.shape(x - where)] if part == ["letter", "h"] else [put(one) for one in part] if isinstance(part, list) else part
+                box = put(box)
+            yield self.card("Series", box)
 
     def do_sum(self):
         yield from self.many(s.Sum, "Sum")
@@ -1613,39 +1761,6 @@ class Work(functions.Functions):
         self.graph = line
         self.view = [float(min(a)), float(max(a))]
 
-    def do_confidence(self):
-        """confidence [5, 6, 7], 95%"""
-        (a, *_), rest = self.lists(1)
-        share = rest[0] if rest else s.Rational(95, 100)
-        share = share / 100 if 1 < share < 100 else share           # 95 means 95%
-        if not 0 < share < 1:
-            raise sums.no_answer()
-        size, centre = len(a), more.mean(a)
-        far = more.Chance("t", [s.Integer(size - 1)]).border((1 + more.mpmath.mpf(str(s.N(share, 18)))) / 2) * s.sqrt(more.variance(a) / size)
-        yield self.card("The true average is between", row(self.shape(s.N(centre - far, 8)), " ", ["word", "and"], " ", self.shape(s.N(centre + far, 8))))
-        yield self.card("How sure", row(self.shape(share * 100), "%"))
-        yield self.card("Average", row(self.shape(centre), *self.near(centre)))
-
-    def do_ttest(self):
-        """ttest [5, 6, 7], 5 compares with a number; ttest [5, 6, 7], [6, 7, 9] compares two samples."""
-        (a, *others), rest = self.lists(1)
-        part = more.variance(a) / len(a)
-        if others:
-            other = more.variance(others[0]) / len(others[0])
-            both, gap = part + other, more.mean(a) - more.mean(others[0])
-            free = s.N(both ** 2 / (part ** 2 / (len(a) - 1) + other ** 2 / (len(others[0]) - 1)), 15) if both else 0
-        elif rest:
-            both, gap, free = part, more.mean(a) - rest[0], s.Integer(len(a) - 1)
-        else:
-            raise Problem("Write two lists like this: [1, 2, 3], [2, 4, 7]", unfinished=True)
-        if not both:
-            raise sums.no_answer()
-        t = s.N(gap / s.sqrt(both), 15)
-        yield self.card("t value", s.Float(t, 8))
-        yield self.card("Degrees of freedom", free if free.is_Integer else s.Float(free, 6))
-        p = 2 * more.t_below(-abs(more.mpmath.mpf(str(t))), more.mpmath.mpf(str(free)))
-        yield self.card("p value", s.Float(str(p), 6), note="How likely a difference this big would be by chance alone")
-
     def do_polar(self):
         z = self.q.read(self.q.text)
         size, turn = simple(s.Abs(z)), simple(s.arg(z))
@@ -1771,7 +1886,7 @@ class Work(functions.Functions):
     # Lists of numbers
 
     def numbers(self):
-        text = self.q.text.strip("[]{} ")
+        text = re.sub(r"\s*,?\s+and\s+", ", ", self.q.text.strip("[]{} "))
         parts = cut(text, self.q.style)
         if len(parts) == 1:
             parts = text.split()
@@ -1905,21 +2020,44 @@ def keep(text, style, kept):
     Question("0", style, {**kept, name: one}).read(name)                # says so if they'd go round in a circle
     number = re.fullmatch(r"[−-]?[\d.,]+", what)
     here = row(work.exact(s.Symbol(name)) if len(neat := keeping.neat(name)) == 1 or neat[-1] in "₀₁₂₃₄₅₆₇₈₉" and len(re.sub("[₀-₉]", "", neat)) == 1 else ["name", name], ["paren", work.exact([s.Symbol(letter) for letter in letters])] if letters else "")
-    card = work.card("Kept", row(here, " = ", what.replace("-", "−") if number else work.exact(value) if letters else work.shape(simple(value))))
-    return card | {"keep": {"name": name} | one}, number or getattr(value, "is_Matrix", False)
+    card = work.card("Kept", row(here, " = ", what.replace("-", "−") if number or work.q.units or units.alone(what) else work.exact(value) if letters else work.shape(simple(value))))
+    return card | {"keep": {"name": name} | one}, number or work.q.units or units.alone(what) or getattr(value, "is_Matrix", False)
 
 
 WHERE = re.compile(rf"(.+?)[,;]?\s+(?:at|when|where|for|with|if|given)\s+({keeping.NAME}\s*=\s*[^=<>≤≥≠]+?(?:\s*(?:,|;|\band\b)\s*{keeping.NAME}\s*=\s*[^=<>≤≥≠]+?)*)", re.I)
 
 
+def subject(text):
+    """Chemistry, money, dates and shapes are read as they were typed: (the method, what was found), or None."""
+    text = sentences.polite(sums.plain(text))
+    if found := matter.topic(text) or everyday.topic(text):
+        return found
+    if found := shapes.is_shape(shapes.english(text)):
+        return "shape_of", found
+    return None
+
+
 def answers(text, style=sums.Style(), kept=None):
     """Cards for the window, then what can be drawn, if anything: a formula with x in it."""
     kept, typed = keeping.good(kept or {}), text
+    if found := re.fullmatch(r"(.+?)[,;]?\s+(?:when|where|if|for|with|given)\s+([a-z])\s*\(\s*([a-z])\s*\)\s*=\s*([^=]+)", text, re.I) or re.fullmatch(
+            r"(?:if|given|let)\s+(?P<f>[a-z])\s*\(\s*(?P<x>[a-z])\s*\)\s*=\s*(?P<is>[^=]+?)[,;]\s*(?:then\s+)?(?:find\s+|what\s+is\s+|what's\s+|calculate\s+)?(?P<what>[^,;=]+?)\s*\??", text, re.I):       # f(2) when f(x) = x² + 1
+        what, name, letter, value = found.group("what", "f", "x", "is") if "what" in found.re.groupindex else found.groups()
+        kept[name], text = {"of": [letter], "is": value.strip()}, what
+    if found := subject(text):
+        work = Work("0", style, kept)
+        work.q.text = found[1][0] if isinstance(found[1], re.Match) else text
+        work.q.units = isinstance(found[1], re.Match) and found[0] == "shape_of" and bool(units.quantities(found[1][4]))
+        yield from getattr(work, found[0])(found[1])
+        if said := work.answer():
+            yield {"answer": said}
+        yield from work.drawings()
+        return
     text = sentences.plainer(sums.plain(text))
-    for word in re.findall("[A-Za-z]{5,}", text):               # a slip of the keyboard isn't i·n·t·g·r·a·l
+    for word in [] if units.fits(text) else re.findall("[A-Za-z]{5,}", text):               # a slip of the keyboard isn't i·n·t·g·r·a·l
         if word.lower() not in KNOWN_WORDS and word not in kept and not any(name in word.lower() for name in sums.FUNCTIONS if len(name) > 2) and sentences.nearest(word, KNOWN_WORDS):
             raise Problem("The calculator doesn't know “{text}”", text=word)
-    if (found := WHERE.fullmatch(text)) and not any(text.lower().startswith(word) for word, _kind in FIRST if len(word) > 2):        # x² + y at x = 2, y = 3
+    if (found := WHERE.fullmatch(text)) and (re.match(r"solve\s.*=.*\sfor\s+[a-z][,;]?\s+(?:with|when|where|if|given)\s", text, re.I) or not any(text.lower().startswith(word) for word, _kind in FIRST if len(word) > 2)):        # x² + y at x = 2, y = 3
         for name, value in re.findall(rf"({keeping.NAME})\s*=\s*((?:(?!\s*(?:[,;]|\band\b)\s*{keeping.NAME}\s*=).)+)", found[2], re.I | re.S):
             if not keeping.taken(name):
                 kept[keeping.neat(name)] = {"of": [], "is": value.strip()}
@@ -1941,7 +2079,7 @@ def answers(text, style=sums.Style(), kept=None):
             yield card
     if work.q.kept.used:
         yield {"used": work.q.kept.said()}
-    if work.last is not None and (said := work.answer()):
+    if said := work.answer():
         yield {"answer": said}
     done = set()
     for title, way in work.ways:
@@ -1951,10 +2089,8 @@ def answers(text, style=sums.Style(), kept=None):
     mixed = re.findall(r"(?<![a-zA-Z0-9])([a-z])([0-9]+)", typed)
     if any("2" <= count <= "9" and len({other for name, other in mixed if name == letter}) == 1 for letter, count in mixed):          # x2, but not x1 + x2
         yield {"meant": re.sub(r"(?<![a-zA-Z0-9])([a-z])([2-9])(?![0-9])", lambda m: m[1] + m[2].translate(sums.HIGH) if not m[1] in kept else m[0], typed)}
-    if work.spaces:
-        yield {"space": work.spaces}
+    yield from work.drawings()
     if work.drawn:
-        yield {"graph": work.drawn, "letter": "x"} | ({"view": work.view} if work.view else {})
         return
     if work.graph is not None and len(work.graph.free_symbols) == 2 and not work.graph.has(s.I):
         yield from surface(work, style)

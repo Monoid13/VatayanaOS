@@ -7,7 +7,7 @@ from PyQt6.QtGui import QFont, QIcon, QPainter, QPainterPath, QPalette, QPen
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QLayout, QLineEdit, QProgressBar, QPushButton, QRadioButton, QScrollBar, QSizePolicy, QStyle,
                              QStyledItemDelegate, QStyleOptionSlider)
 
-from vatayana_world import by_keys, colours, glass, mix
+from vatayana_world import by_keys, colours, glass, mix, tint
 
 HIGH = 36           # buttons and boxes
 WRAP = Qt.TextFlag.TextWordWrap | Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
@@ -272,6 +272,12 @@ class Choice(QComboBox):
     def minimumSizeHint(self):
         return QSize(min(130, self.sizeHint().width()), self.sizeHint().height())
 
+    def showPopup(self):
+        if not isinstance(self.view().itemDelegate(), Entry):       # only for those who open it
+            self.setItemDelegate(Entry(self))
+        tint(self.view())
+        super().showPopup()
+
     def paintEvent(self, _event):
         p, c = QPainter(self), colours()
         field(self, p, c)
@@ -284,7 +290,6 @@ class Choice(QComboBox):
 
 class Bar(QProgressBar):
     """How far something is. Without an end in sight, a piece of it goes along."""
-    own_ring = True
     own_ring = True
 
     def __init__(self, maximum=100):

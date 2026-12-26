@@ -82,6 +82,15 @@ class Setter:
             high.draw(p, x + base.wide + size * .05, y - lift)
         return Piece(base.wide + high.wide + size * .1, max(base.up, lift + high.up), base.down, draw)
 
+    def do_sub(self, size, base, low):
+        base, low = self(base, size), self(low, size * .7)
+        drop = size * .22
+
+        def draw(p, x, y):
+            base.draw(p, x, y)
+            low.draw(p, x + base.wide + size * .03, y + drop)
+        return Piece(base.wide + low.wide + size * .08, base.up, max(base.down, drop + low.down), draw)
+
     def do_root(self, size, inside, count):
         inside = self(inside, size)
         thick, _middle = self.line(size)
