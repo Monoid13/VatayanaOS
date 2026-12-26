@@ -1,4 +1,4 @@
-# The start-up menu, on the USB stick and on an installed system that has another system beside it.
+# The USB stick's start-up menu. An installed system has its own, in the folder vatayana-start.
 title-text: ""
 desktop-image: "background.jpg"
 desktop-image-scale-method: "crop"
