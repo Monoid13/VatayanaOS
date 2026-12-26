@@ -32,7 +32,7 @@ import threading
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QSize, Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QMimeData, QSize, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QIcon, QImage, QPixmap
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLineEdit, QMessageBox, QProgressBar,
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
@@ -134,6 +134,11 @@ def write(path, text, mode=0o600):
         f.write(text)
 
 
+def screen_password():
+    """For Windows' screen in the browser, which every account and every website could use without one. office-box makes the same."""
+    return hashlib.sha256(b"screen " + PASSWORD.read_bytes().strip()).hexdigest()[:24]
+
+
 def total_memory():
     return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
 
@@ -228,7 +233,7 @@ def report():
             parts += [f"== {log.name}", log.read_text(errors="replace")[-6000:]]
     text = "\n".join(parts) + "\n"
     if PASSWORD.exists() and PASSWORD.read_text().strip():
-        text = text.replace(PASSWORD.read_text().strip(), "(password)")
+        text = text.replace(PASSWORD.read_text().strip(), "(password)").replace(screen_password(), "(password)")
     text = text.replace(str(HOME), "(home)")
     desktop = Path(run("xdg-user-dir", "DESKTOP").stdout.strip() or HOME)
     file = (desktop if desktop.is_dir() else HOME) / "office-report.txt"
@@ -535,6 +540,21 @@ class Window(QWidget):
         button.clicked.connect(lambda: start("xdg-open", address))
         return button
 
+    def watch_it(self):
+        """The password doesn't go into the address: every program could read it there."""
+        data = QMimeData()
+        try:
+            data.setText(screen_password())
+        except OSError:
+            data = None
+        if data:
+            data.setData("x-kde-passwordManagerHint", b"secret")        # so the clipboard's history doesn't keep it
+            QApplication.clipboard().setMimeData(data)
+            QMessageBox.information(self, "Office", _(
+                "If the browser asks for a name and a password: the name is vatayana, and the password has been copied. "
+                "Press Ctrl+V to put it in. It keeps others on this computer, and websites, away from this Windows."))
+        start("xdg-open", WATCH)
+
     def choose(self):
         name = QFileDialog.getOpenFileName(self, _("Choose the Windows file"), str(HOME / "Downloads"), _("Disc images (*.iso)"))[0]
         if name:
@@ -552,7 +572,8 @@ class Window(QWidget):
         self.title, self.about = heading("Starting"), words("")
         bar = QProgressBar()
         bar.setRange(0, 0)
-        self.watch = self.link("Watch Windows", WATCH)
+        self.watch = QPushButton(_("Watch Windows"))
+        self.watch.clicked.connect(self.watch_it)
         self.watch.setEnabled(STARTED.exists())
         self.fixed = QPushButton(_("Office is installed"))
         self.fixed.hide()

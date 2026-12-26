@@ -111,6 +111,10 @@ class OfficeBox(unittest.TestCase):
         self.assertEqual(self.install().returncode, 0)
         used = json.loads((self.top / "used").read_text())["services"]["windows"]
         self.assertEqual(used["environment"]["PASSWORD"], GOOD["password"])
+        # Windows' screen in the browser has a password, and it isn't the one for Windows.
+        self.assertIn("127.0.0.1:8006:8006", used["ports"])
+        self.assertRegex(used["environment"]["PASS"], "^[0-9a-f]{24}$")
+        self.assertNotIn(GOOD["password"][:12], used["environment"]["PASS"])
         self.assertTrue(all(port.startswith("127.0.0.1:") for port in used["ports"]))
         self.assertNotIn("privileged", used)
         self.assertTrue(all(part["bind"] == {"create_host_path": False} for part in used["volumes"][1:]))
