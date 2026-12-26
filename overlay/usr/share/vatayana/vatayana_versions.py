@@ -347,7 +347,7 @@ class Copies:
             job, self.job, room, self.room = self.job, None, self.room, None
             if job is None:
                 return
-            said, name = bytes(job.readAllStandardError()).decode(errors="replace"), path.rsplit("/", 1)[1]
+            said, name = bytes(job.readAllStandardError()).decode(errors="replace") if job.isOpen() else "", path.rsplit("/", 1)[1]
             self.busy(False)
             self.can()
             self.say("")

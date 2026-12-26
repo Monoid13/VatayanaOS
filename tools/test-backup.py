@@ -238,6 +238,8 @@ warned = []
 QMessageBox.warning = lambda *text, **more: warned.append(text[2])
 ask = c.ask                             # a folder that would lead somewhere else, see test-attacks.py
 c.ask = lambda what, then: then({"sound": False}) if what["do"] == "sound" else ask(what, then)
+pick("Desktop")
+wait(c.elsewhere.isEnabled)
 bring(c.elsewhere)
 said["refused"], c.ask = warned, ask
 c.path = c.home + "/Documents"
