@@ -2287,9 +2287,6 @@ msgstr "减"
 msgid "Plus"
 msgstr "加"
 
-msgid "Plus or minus"
-msgstr "正负号"
-
 msgid "Decimal point"
 msgstr "小数点"
 
@@ -2419,9 +2416,6 @@ msgstr "转换器"
 msgid "Result"
 msgstr "结果"
 
-msgid "Sum"
-msgstr "算式"
-
 msgid "Size of the numbers"
 msgstr "数字的位数"
 
@@ -2434,14 +2428,8 @@ msgstr "图像"
 msgid "Show this curve"
 msgstr "显示这条曲线"
 
-msgid "Remove this function"
-msgstr "删除这个函数"
-
 msgid "Angles"
 msgstr "角度单位"
-
-msgid "Add a function"
-msgstr "添加函数"
 
 msgid "From"
 msgstr "从"
@@ -2466,9 +2454,6 @@ msgstr "粘贴"
 
 msgid "Steps so far"
 msgstr "已输入的步骤"
-
-msgid "Drag the graph to move it, and turn the mouse wheel to zoom. Point at a curve to read its values."
-msgstr "拖动图像可以移动，滚动鼠标滚轮可以缩放。把指针放在曲线上可以读取数值。"
 
 msgid "Between two dates"
 msgstr "两个日期之间"
@@ -2502,9 +2487,6 @@ msgstr "以前的计算和存储的数字"
 
 msgid "Angles in: {unit}"
 msgstr "角度单位：{unit}"
-
-msgid "Function {n}"
-msgstr "函数 {n}"
 
 msgid "for example {sum}"
 msgstr "例如 {sum}"
@@ -3523,9 +3505,6 @@ msgstr "计算时间过长。"
 msgid "The rest takes too long."
 msgstr "其余部分计算时间过长。"
 
-msgid "All six curves are in use. Clear one of them first."
-msgstr "六条曲线都已使用。请先清除一条。"
-
 msgid "Highest point nearby"
 msgstr "附近的最高点"
 
@@ -4329,3 +4308,1119 @@ msgstr "只显示 Flathub 应用的应用商店。Flathub 是适用于各种 Lin
 
 msgid "The App Store is open already. Close it first, then try again."
 msgstr "应用商店已经打开。请先关闭它，然后重试。"
+
+msgid "The graph is full. Remove a line there first."
+msgstr "图形已满，请先在那里删除一行。"
+
+msgid "Say from where to where, for example: {example}"
+msgstr "请说明从哪里到哪里，例如：{example}"
+
+msgid "Which number is {letters}?"
+msgstr "{letters} 是多少？"
+
+msgid "This needs at least {n} points with different x"
+msgstr "至少需要 {n} 个 x 不同的点"
+
+msgid "This only works when every x is more than 0"
+msgstr "只有所有 x 都大于 0 时才可以"
+
+msgid "No good fit was found"
+msgstr "没有找到合适的曲线"
+
+msgid "Write a condition in {{ }}, such as {{x > 0}}"
+msgstr "请在 {{ }} 里写一个条件，例如 {{x > 0}}"
+
+msgid "This is too much to draw"
+msgstr "内容太多，无法绘制"
+
+msgid "{name} would need itself to be worked out"
+msgstr "计算 {name} 时又要用到它自己"
+
+msgid "Write one equation at a time"
+msgstr "请一次只写一个方程"
+
+msgid "Only a point has a {letter} of its own"
+msgstr "只有点才有自己的 {letter}"
+
+msgid "This doesn't work with points or lists"
+msgstr "这不能用于点或列表"
+
+msgid "This needs a number that doesn't change"
+msgstr "这里需要一个固定的数"
+
+msgid "This list is too long"
+msgstr "这个列表太长了"
+
+msgid "{name} needs {n} values"
+msgstr "{name} 需要 {n} 个值"
+
+msgid "′ only works with one letter"
+msgstr "′ 只能用于一个字母的函数"
+
+msgid "≠ can't be drawn"
+msgstr "≠ 无法绘制"
+
+msgid "There's already a line for {name}"
+msgstr "已经有一行定义了 {name}"
+
+msgid "This area can't be measured"
+msgstr "无法求出这个面积"
+
+msgid "Write it like this: {example}"
+msgstr "请这样写：{example}"
+
+msgid "There's nothing at that place in the list"
+msgstr "列表的这个位置没有内容"
+
+msgid "Every letter in the brackets can only be there once"
+msgstr "括号里的每个字母只能出现一次"
+
+msgid "A point needs three values here"
+msgstr "这里的点需要三个值"
+
+msgid "A point needs two values here"
+msgstr "这里的点需要两个值"
+
+msgid "Write points like this: {example}"
+msgstr "请这样写点：{example}"
+
+msgid "A point has two or three values"
+msgstr "一个点有两个或三个值"
+
+msgid "This needs two points"
+msgstr "这需要两个点"
+
+msgid "This takes too long"
+msgstr "这花的时间太长了"
+
+msgid "This only works in the flat graph"
+msgstr "这只能用于平面图形"
+
+msgid "Write it as an equation, such as x² + y² = 25"
+msgstr "请写成方程，例如 x² + y² = 25"
+
+msgid "Orange"
+msgstr "橙色"
+
+msgid "Yellow"
+msgstr "黄色"
+
+msgid "Dark green"
+msgstr "深绿色"
+
+msgid "Violet"
+msgstr "紫色"
+
+msgid "Brown"
+msgstr "棕色"
+
+msgid "Grey"
+msgstr "灰色"
+
+msgid "Solid"
+msgstr "实线"
+
+msgid "Dashes"
+msgstr "虚线"
+
+msgid "Dots"
+msgstr "点线"
+
+msgid "Thin"
+msgstr "细"
+
+msgid "Thick"
+msgstr "粗"
+
+msgid "No curve through them"
+msgstr "不加拟合曲线"
+
+msgid "Straight line"
+msgstr "直线"
+
+msgid "Parabola"
+msgstr "抛物线"
+
+msgid "Curve with x³"
+msgstr "含 x³ 的曲线"
+
+msgid "Curve with x⁴"
+msgstr "含 x⁴ 的曲线"
+
+msgid "Exponential curve"
+msgstr "指数曲线"
+
+msgid "Power curve"
+msgstr "幂函数曲线"
+
+msgid "Wave"
+msgstr "波形曲线"
+
+msgid "S-shaped curve"
+msgstr "S 形曲线"
+
+msgid "Only where this is true"
+msgstr "仅在满足此条件处"
+
+msgid "List of numbers"
+msgstr "数字列表"
+
+msgid "From here to there"
+msgstr "从这里到那里"
+
+msgid "A line can be a curve, an equation, an inequality, a point or a value: y = x², x² + y² = 25, y > x, r = θ, (cos t, sin t), a = 2. Drag the graph to move it, and turn the mouse wheel to zoom."
+msgstr "一行可以是曲线、方程、不等式、点或数值：y = x²、x² + y² = 25、y > x、r = θ、(cos t, sin t)、a = 2。拖动图形可以移动，转动鼠标滚轮可以缩放。"
+
+msgid "Zoom to a box that you draw"
+msgstr "放大到你框选的区域"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "View"
+msgstr "视图"
+
+msgid "Axes and grid"
+msgstr "坐标轴和网格"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Open, save, pictures"
+msgstr "打开、保存、图片"
+
+msgid "One more column"
+msgstr "增加一列"
+
+msgid "One column less"
+msgstr "减少一列"
+
+msgid "Open…"
+msgstr "打开…"
+
+msgid "Save…"
+msgstr "保存…"
+
+msgid "Squares"
+msgstr "方格"
+
+msgid "Circles"
+msgstr "圆圈"
+
+msgid "None"
+msgstr "无"
+
+msgid "Ordinary"
+msgstr "普通"
+
+msgid "With π"
+msgstr "用 π 表示"
+
+msgid "Colour and more"
+msgstr "颜色等选项"
+
+msgid "Remove this line"
+msgstr "删除这一行"
+
+msgid "Another colour"
+msgstr "其他颜色"
+
+msgid "Make a copy"
+msgstr "复制一份"
+
+msgid "Another colour…"
+msgstr "其他颜色…"
+
+msgid "Thickness"
+msgstr "粗细"
+
+msgid "Line"
+msgstr "行"
+
+msgid "Let it move by itself"
+msgstr "让它自动变化"
+
+msgid "Slider"
+msgstr "滑块"
+
+msgid "Step"
+msgstr "步长"
+
+msgid "Note"
+msgstr "备注"
+
+msgid "Your note"
+msgstr "你的备注"
+
+msgid "Table"
+msgstr "表格"
+
+msgid "Curve through the points"
+msgstr "穿过这些点的曲线"
+
+msgid "Join the points"
+msgstr "连接各点"
+
+msgid "Use this curve in a line"
+msgstr "把这条曲线写成一行"
+
+msgid "Show the numbers"
+msgstr "显示数值"
+
+msgid "Add a line"
+msgstr "添加一行"
+
+msgid "Add a note"
+msgstr "添加备注"
+
+msgid "New graph"
+msgstr "新建图形"
+
+msgid "Save as a picture…"
+msgstr "保存为图片…"
+
+msgid "Lines behind the graph"
+msgstr "图形背后的线"
+
+msgid "Numbers on the axes"
+msgstr "坐标轴上的数字"
+
+msgid "Same scale for both"
+msgstr "两轴比例相同"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Kind of line"
+msgstr "线型"
+
+msgid "This takes too long to draw"
+msgstr "绘制花的时间太长"
+
+msgid "Smallest value"
+msgstr "最小值"
+
+msgid "Largest value"
+msgstr "最大值"
+
+msgid "Show its slope"
+msgstr "显示它的斜率"
+
+msgid "Area under it"
+msgstr "它下方的面积"
+
+msgid "Table of its values"
+msgstr "它的数值表"
+
+msgid "Take its labels away"
+msgstr "去掉它的标签"
+
+msgid "Add a table"
+msgstr "添加表格"
+
+msgid "Graphs"
+msgstr "图形"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Steps ×10"
+msgstr "每格 ×10"
+
+msgid "1, 10, 100, 1000 are the same distance apart"
+msgstr "1、10、100、1000 之间的距离相同"
+
+msgid "Copy as a picture"
+msgstr "复制为图片"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "This couldn't be saved there. Choose another folder."
+msgstr "无法保存到那里，请选择其他文件夹。"
+
+msgid "This file isn't a graph from the calculator."
+msgstr "这个文件不是计算器的图形。"
+
+msgid "Add a slider for {letters}"
+msgstr "为 {letters} 添加滑块"
+
+msgid "This is always true"
+msgstr "这总是成立"
+
+msgid "This is never true"
+msgstr "这永远不成立"
+
+msgid "Zero"
+msgstr "零点"
+
+msgid "Where it meets the y-axis"
+msgstr "与 y 轴的交点"
+
+msgid "Where they cross"
+msgstr "它们的交点"
+
+msgid "3D graphing"
+msgstr "3D 绘图"
+
+msgid "Open in 3D graphing"
+msgstr "在 3D 绘图中打开"
+
+msgid "These three points are in one line"
+msgstr "这三个点在一条直线上"
+
+msgid "Arrow between two points"
+msgstr "两点之间的箭头"
+
+msgid "Line between two points"
+msgstr "两点之间的线段"
+
+msgid "Plane through three points"
+msgstr "过三个点的平面"
+
+msgid "Ball: its middle and its radius"
+msgstr "球：球心和半径"
+
+msgid "Height above each place"
+msgstr "每个位置上的高度"
+
+msgid "Curve in space"
+msgstr "空间曲线"
+
+msgid "A line can be a surface, a curve in space, an equation, a point or a value: z = x² − y², (cos t, sin t, t÷5), x² + y² + z² = 9, (1, 2, 3), a = 2. Drag to turn it, hold Shift and drag to move it, and turn the mouse wheel to zoom."
+msgstr "一行可以是曲面、空间曲线、方程、点或数值：z = x² − y²、(cos t, sin t, t÷5)、x² + y² + z² = 9、(1, 2, 3)、a = 2。拖动可以旋转，按住 Shift 拖动可以移动，转动鼠标滚轮可以缩放。"
+
+msgid "Fit it into the cube"
+msgstr "调整到立方体大小"
+
+msgid "Turn slowly"
+msgstr "缓慢旋转"
+
+msgid "More about the chosen line"
+msgstr "所选行的更多信息"
+
+msgid "How it looks, and from where"
+msgstr "外观和观察方向"
+
+msgid "From above"
+msgstr "从上方看"
+
+msgid "From the front"
+msgstr "从前面看"
+
+msgid "From the side"
+msgstr "从侧面看"
+
+msgid "From a corner"
+msgstr "从角上看"
+
+msgid "Lines on surfaces"
+msgstr "曲面上的网格线"
+
+msgid "See-through surfaces"
+msgstr "半透明曲面"
+
+msgid "Colour by height"
+msgstr "按高度着色"
+
+msgid "Contour lines"
+msgstr "等高线"
+
+msgid "Cut at the height"
+msgstr "在此高度切开"
+
+msgid "Same scale everywhere"
+msgstr "各方向比例相同"
+
+msgid "Place on the curve"
+msgstr "曲线上的位置"
+
+msgid "What's far away is smaller"
+msgstr "远处的显得更小"
+
+msgid "From where to where…"
+msgstr "显示范围…"
+
+msgid "Draw a curve or a surface first."
+msgstr "请先画一条曲线或一个曲面。"
+
+msgid "There's nothing at this place."
+msgstr "这个位置没有内容。"
+
+msgid "Click on the surface to see its slope there."
+msgstr "单击曲面可查看那里的斜率。"
+
+msgid "High point"
+msgstr "高点"
+
+msgid "Low point"
+msgstr "低点"
+
+msgid "Saddle point"
+msgstr "鞍点"
+
+msgid "There's no slope at this place."
+msgstr "这个位置没有斜率。"
+
+msgid "Point: {value}"
+msgstr "点：{value}"
+
+msgid "Gradient: {value}"
+msgstr "梯度：{value}"
+
+msgid "Tangent plane: {value}"
+msgstr "切平面：{value}"
+
+msgid "Length of the whole curve: {value}"
+msgstr "整条曲线的长度：{value}"
+
+msgid "Curvature: {value}"
+msgstr "曲率：{value}"
+
+msgid "Torsion: {value}"
+msgstr "挠率：{value}"
+
+msgid "Slope along {letter}: {value}"
+msgstr "沿 {letter} 方向的斜率：{value}"
+
+msgid "High points: {high}, low points: {low}, saddle points: {saddle}"
+msgstr "高点：{high}，低点：{low}，鞍点：{saddle}"
+
+msgid "{name} can't have a value of its own here"
+msgstr "{name} 在这里不能有自己的值"
+
+msgid "Show steps"
+msgstr "显示步骤"
+
+msgid "Hide steps"
+msgstr "隐藏步骤"
+
+msgid "The derivative of sin is cos."
+msgstr "sin 的导数是 cos。"
+
+msgid "The derivative of cos is −sin."
+msgstr "cos 的导数是 −sin。"
+
+msgid "The derivative of tan is 1 + tan²."
+msgstr "tan 的导数是 1 + tan²。"
+
+msgid "eˣ is its own derivative."
+msgstr "eˣ 的导数就是它自己。"
+
+msgid "The derivative of ln x is 1/x."
+msgstr "ln x 的导数是 1/x。"
+
+msgid "The derivative of sin⁻¹ is 1/√(1 − x²)."
+msgstr "sin⁻¹ 的导数是 1/√(1 − x²)。"
+
+msgid "The derivative of cos⁻¹ is −1/√(1 − x²)."
+msgstr "cos⁻¹ 的导数是 −1/√(1 − x²)。"
+
+msgid "The derivative of tan⁻¹ is 1/(1 + x²)."
+msgstr "tan⁻¹ 的导数是 1/(1 + x²)。"
+
+msgid "The derivative of sinh is cosh."
+msgstr "sinh 的导数是 cosh。"
+
+msgid "The derivative of cosh is sinh."
+msgstr "cosh 的导数是 sinh。"
+
+msgid "The derivative of tanh is 1 − tanh²."
+msgstr "tanh 的导数是 1 − tanh²。"
+
+msgid "The derivative of |x| is 1 right of zero and −1 left of it."
+msgstr "|x| 的导数在零的右边是 1，左边是 −1。"
+
+msgid "The integral of sin is −cos."
+msgstr "sin 的积分是 −cos。"
+
+msgid "The integral of cos is sin."
+msgstr "cos 的积分是 sin。"
+
+msgid "A power like this stays, divided by the logarithm of its base."
+msgstr "这样的幂保持不变，再除以底数的对数。"
+
+msgid "The integral of 1/x is ln|x|."
+msgstr "1/x 的积分是 ln|x|。"
+
+msgid "This is known: it gives tan⁻¹."
+msgstr "这是已知的：结果是 tan⁻¹。"
+
+msgid "This is known: it gives sin⁻¹."
+msgstr "这是已知的：结果是 sin⁻¹。"
+
+msgid "The integral of 1/cos² is tan."
+msgstr "1/cos² 的积分是 tan。"
+
+msgid "The integral of 1/sin² is −cot."
+msgstr "1/sin² 的积分是 −cot。"
+
+msgid "The integral of sec·tan is sec."
+msgstr "sec·tan 的积分是 sec。"
+
+msgid "The integral of csc·cot is −csc."
+msgstr "csc·cot 的积分是 −csc。"
+
+msgid "The integral of sinh is cosh."
+msgstr "sinh 的积分是 cosh。"
+
+msgid "The integral of cosh is sinh."
+msgstr "cosh 的积分是 sinh。"
+
+msgid "{sum}"
+msgstr "{sum}"
+
+msgid "Mind the sign."
+msgstr "注意正负号。"
+
+msgid "The square root of {a} is {result}."
+msgstr "{a} 的平方根是 {result}。"
+
+msgid "Dividing by a fraction is multiplying by it turned over: {sum}."
+msgstr "除以一个分数等于乘以它的倒数：{sum}。"
+
+msgid "Give both fractions the same number below: {sum}."
+msgstr "把两个分数通分：{sum}。"
+
+msgid "Take the lower from the upper."
+msgstr "用上限的值减去下限的值。"
+
+msgid "This is the limit."
+msgstr "这是要求的极限。"
+
+msgid "This is the formula."
+msgstr "这是原式。"
+
+msgid "That's the answer."
+msgstr "这就是答案。"
+
+msgid "Half of {b} is {half}, and its square is {square}. Add that and take it away again."
+msgstr "{b} 的一半是 {half}，它的平方是 {square}。先加上它，再减去它。"
+
+msgid "The first three parts are a square."
+msgstr "前三项是一个完全平方。"
+
+msgid "Divide {above} by {below}."
+msgstr "用 {above} 除以 {below}。"
+
+msgid "Divide the larger number by the smaller one, and see what's left. Go on with the smaller one and what's left."
+msgstr "用较大的数除以较小的数，看余数是多少，再用较小的数和余数继续。"
+
+msgid "Nothing is left. So the last number that was divided by is the answer: {a}."
+msgstr "没有余数了，所以最后一个除数就是答案：{a}。"
+
+msgid "Write the matrix, and the one with only 1 on the diagonal beside it."
+msgstr "写下矩阵，并在旁边写上对角线为 1 的单位矩阵。"
+
+msgid "This is the matrix."
+msgstr "这是原矩阵。"
+
+msgid "Add all the numbers."
+msgstr "把所有数加起来。"
+
+msgid "Divide by how many there are: {n}."
+msgstr "除以数的个数：{n}。"
+
+msgid "Put the numbers in order."
+msgstr "把数按大小排列。"
+
+msgid "The average is {mean}."
+msgstr "平均数是 {mean}。"
+
+msgid "How far is each number from it? Square that."
+msgstr "每个数与它相差多少？把差平方。"
+
+msgid "Add the squares."
+msgstr "把平方加起来。"
+
+msgid "Divide by one less than how many there are: {n}. That's the variance of a sample."
+msgstr "除以个数减一：{n}。这就是样本方差。"
+
+msgid "Take the square root."
+msgstr "开平方。"
+
+msgid "The averages are {x} and {y}."
+msgstr "平均数分别是 {x} 和 {y}。"
+
+msgid "For each pair, multiply how far x and y are from their averages. Added up, that's {up}."
+msgstr "对每一对，把 x 和 y 与各自平均数的差相乘，加起来是 {up}。"
+
+msgid "The squares of how far x is from its average add up to {across}."
+msgstr "x 与平均数之差的平方加起来是 {across}。"
+
+msgid "The slope is one divided by the other."
+msgstr "两者相除就是斜率。"
+
+msgid "The line goes through the averages."
+msgstr "直线经过平均数对应的点。"
+
+msgid "This is the equation."
+msgstr "这是原方程。"
+
+msgid "So there's no solution."
+msgstr "所以没有解。"
+
+msgid "Multiply both sides by {what}, so that no fraction is left."
+msgstr "两边同乘 {what}，消去分母。"
+
+msgid "That can never be true."
+msgstr "这不可能成立。"
+
+msgid "Both sides have the same {x}, but different numbers. That can't be."
+msgstr "两边的 {x} 相同，但数不同，这不可能。"
+
+msgid "A product is zero when one of its factors is zero."
+msgstr "乘积为零时，至少有一个因子为零。"
+
+msgid "Use the formula for ax² + bx + c = 0."
+msgstr "使用 ax² + bx + c = 0 的求根公式。"
+
+msgid "Here that's a = {a}, b = {b} and c = {c}."
+msgstr "这里 a = {a}，b = {b}，c = {c}。"
+
+msgid "First what's under the root."
+msgstr "先算根号里的部分。"
+
+msgid "Write {letter} for {what}. Then it's simpler."
+msgstr "用 {letter} 代替 {what}，这样更简单。"
+
+msgid "After each {turn}, it's the same again. n is any whole number."
+msgstr "每隔 {turn} 重复一次，n 是任意整数。"
+
+msgid "Now solve for {x}."
+msgstr "现在求出 {x}。"
+
+msgid "Put the logarithms together: adding them multiplies what's inside."
+msgstr "合并对数：对数相加等于真数相乘。"
+
+msgid "Undo the logarithm: raise {base} to the power of both sides."
+msgstr "去掉对数：以 {base} 为底，两边取指数。"
+
+msgid "Take the logarithm on both sides. It brings the powers down."
+msgstr "两边取对数，把指数降下来。"
+
+msgid "Put {x} on one side, and divide by what's in front of it."
+msgstr "把 {x} 移到一边，再除以它的系数。"
+
+msgid "Square both sides."
+msgstr "两边平方。"
+
+msgid "Write the equations below each other, with the letters on the left."
+msgstr "把方程上下排列，字母放在左边。"
+
+msgid "These are the equations."
+msgstr "这是原方程组。"
+
+msgid "These are the two derivatives."
+msgstr "这是两个导数。"
+
+msgid "It's one function inside another: take the outer one first, then multiply by the derivative of the inside."
+msgstr "这是复合函数：先对外层求导，再乘以内层的导数。"
+
+msgid "Multiply the two."
+msgstr "把两者相乘。"
+
+msgid "The integral of a number is that number times {x}."
+msgstr "常数的积分是这个数乘以 {x}。"
+
+msgid "Make the power one bigger, and divide by it."
+msgstr "指数加一，再除以新的指数。"
+
+msgid "The number in front, {what}, stays."
+msgstr "前面的系数 {what} 保留。"
+
+msgid "Take each part on its own."
+msgstr "逐项计算。"
+
+msgid "Add the parts."
+msgstr "把各项加起来。"
+
+msgid "Write w for {what}. Then dw = {slope} d{x}."
+msgstr "用 w 代替 {what}，则 dw = {slope} d{x}。"
+
+msgid "Put {what} back in for w."
+msgstr "把 w 换回 {what}。"
+
+msgid "Integrate by parts: ∫ u·v′ = u·v − ∫ u′·v."
+msgstr "分部积分：∫ u·v′ = u·v − ∫ u′·v。"
+
+msgid "These are the other two."
+msgstr "这是另外两个。"
+
+msgid "Put them in. What's left is simpler."
+msgstr "代入，剩下的部分更简单。"
+
+msgid "Put it together."
+msgstr "合在一起。"
+
+msgid "Now the first integral is there again. Put it on one side, and divide."
+msgstr "现在又出现了最初的积分，把它移到一边再除。"
+
+msgid "Write it another way first."
+msgstr "先换一种写法。"
+
+msgid "So this is the integral."
+msgstr "所以积分是这样。"
+
+msgid "Write {x} as {what}. Then the root goes away."
+msgstr "把 {x} 写成 {what}，根号就消去了。"
+
+msgid "Go back to {x}."
+msgstr "换回 {x}。"
+
+msgid "Every number C can be added: its derivative is 0."
+msgstr "可以加上任意常数 C，因为它的导数是 0。"
+
+msgid "An end is infinite: see where the value goes there."
+msgstr "有一个端点是无穷：看那里的值趋向哪里。"
+
+msgid "Put in the upper end, {high}, and the lower end, {low}."
+msgstr "代入上限 {high} 和下限 {low}。"
+
+msgid "Take {what} out of the parts with {x}."
+msgstr "从含 {x} 的项中提出 {what}。"
+
+msgid "{first} ÷ {lead} = {part}. Take {part}·({below}) = {gone} away."
+msgstr "{first} ÷ {lead} = {part}。减去 {part}·({below}) = {gone}。"
+
+msgid "This is the sum."
+msgstr "这是原算式。"
+
+msgid "{a} = {times} × {b} + {rest}"
+msgstr "{a} = {times} × {b} + {rest}"
+
+msgid "From top left to bottom right, minus from top right to bottom left."
+msgstr "左上乘右下，减去右上乘左下。"
+
+msgid "On the right is the inverse."
+msgstr "右边就是逆矩阵。"
+
+msgid "The one in the middle is the median."
+msgstr "中间的数就是中位数。"
+
+msgid "Two are in the middle. The median is halfway between them."
+msgstr "中间有两个数，中位数是它们的平均值。"
+
+msgid "Swap the two sides."
+msgstr "交换两边。"
+
+msgid "Multiply out the brackets."
+msgstr "展开括号。"
+
+msgid "Only zero gives zero."
+msgstr "只有零才得零。"
+
+msgid "Bring everything to one side."
+msgstr "全部移到一边。"
+
+msgid "Divide both sides by {what}."
+msgstr "两边同除以 {what}。"
+
+msgid "Which two numbers give {product} when multiplied and {sum} when added? {one} and {two}."
+msgstr "哪两个数相乘得 {product}、相加得 {sum}？{one} 和 {two}。"
+
+msgid "Add {what} to both sides."
+msgstr "两边同加 {what}。"
+
+msgid "Take {what} away from both sides."
+msgstr "两边同减 {what}。"
+
+msgid "Put {x} on one side and the numbers on the other."
+msgstr "把 {x} 移到一边，数移到另一边。"
+
+msgid "Bring everything to one side, and factorise."
+msgstr "全部移到一边，并分解因式。"
+
+msgid "Now this one."
+msgstr "现在解这一个。"
+
+msgid "It's less than zero. So there's no real solution, but there are two with i, where i² = −1."
+msgstr "它小于零，所以没有实数解，但有两个含 i 的解，其中 i² = −1。"
+
+msgid "{letter} stands for {what}. So this has to be solved."
+msgstr "{letter} 代表 {what}，所以要解这个方程。"
+
+msgid "A sine or cosine is never more than 1 or less than −1."
+msgstr "正弦和余弦不会大于 1，也不会小于 −1。"
+
+msgid "One angle with this sine is {one}. The other one is π − {first} = {two}."
+msgstr "正弦为此值的一个角是 {one}，另一个是 π − {first} = {two}。"
+
+msgid "Put what's between the bars on its own."
+msgstr "把绝对值单独留在一边。"
+
+msgid "What's between the bars is this, or its opposite."
+msgstr "绝对值里的部分等于它，或等于它的相反数。"
+
+msgid "Put the root on its own."
+msgstr "把根号单独留在一边。"
+
+msgid "It's a product: (u·v)′ = u′·v + u·v′."
+msgstr "这是乘积：(u·v)′ = u′·v + u·v′。"
+
+msgid "Write it as a power of e first."
+msgstr "先写成 e 的幂。"
+
+msgid "eˣ is its own derivative, times that of the power."
+msgstr "eˣ 的导数是它自己，再乘以指数的导数。"
+
+msgid "The derivative of the inside."
+msgstr "内层的导数。"
+
+msgid "Now the derivative of that."
+msgstr "现在对它再求导。"
+
+msgid "Make it simpler."
+msgstr "化简。"
+
+msgid "Take each part on its own: make its power one bigger, and divide by it."
+msgstr "逐项计算：指数加一，再除以新的指数。"
+
+msgid "What's left to integrate."
+msgstr "还要积分的部分。"
+
+msgid "Above and below both go to 0. Then the derivatives have the same limit (L'Hôpital)."
+msgstr "分子和分母都趋向 0，这时导数之比有相同的极限（洛必达法则）。"
+
+msgid "Above and below both go to ∞. Then the derivatives have the same limit (L'Hôpital)."
+msgstr "分子和分母都趋向 ∞，这时导数之比有相同的极限（洛必达法则）。"
+
+msgid "Above it goes to {above}, and below to {below}."
+msgstr "分子趋向 {above}，分母趋向 {below}。"
+
+msgid "Above it goes to {above}, and below to ∞. So the fraction goes to 0."
+msgstr "分子趋向 {above}，分母趋向 ∞，所以分数趋向 0。"
+
+msgid "Every part has {what} in it. Take it out."
+msgstr "每一项都含有 {what}，把它提出来。"
+
+msgid "Go along row {n}. Each number is multiplied by the small determinant that's left without its row and column. The signs change like on a chessboard."
+msgstr "沿第 {n} 行展开：每个数乘以去掉它所在行和列后剩下的小行列式，正负号像棋盘一样交替。"
+
+msgid "Add them."
+msgstr "把它们加起来。"
+
+msgid "Swap rows {one} and {two}."
+msgstr "交换第 {one} 行和第 {two} 行。"
+
+msgid "Divide row {one} by {what}."
+msgstr "第 {one} 行除以 {what}。"
+
+msgid "Put into the first equation, everything fits."
+msgstr "代入原方程，全部成立。"
+
+msgid "Every part has {what} in it. Take it out, and factorise the rest."
+msgstr "每一项都含有 {what}，把它提出来，再分解其余部分。"
+
+msgid "Factorise."
+msgstr "分解因式。"
+
+msgid "Take the square root on both sides. Both signs count."
+msgstr "两边开平方，正负都要。"
+
+msgid "The square root of a negative number isn't real, but it exists with i, where i² = −1."
+msgstr "负数的平方根不是实数，但可以用 i 表示，其中 i² = −1。"
+
+msgid "It's zero, so there's only one solution."
+msgstr "它等于零，所以只有一个解。"
+
+msgid "Put everything in."
+msgstr "全部代入。"
+
+msgid "Take the logarithm on both sides."
+msgstr "两边取对数。"
+
+msgid "Take the logarithm to base {base} on both sides."
+msgstr "两边取以 {base} 为底的对数。"
+
+msgid "One angle with this cosine is {one}. The other one is its opposite, {two}."
+msgstr "余弦为此值的一个角是 {one}，另一个是它的相反数 {two}。"
+
+msgid "One angle with this tangent is {one}."
+msgstr "正切为此值的一个角是 {one}。"
+
+msgid "Swap equations {one} and {two}."
+msgstr "交换方程 {one} 和方程 {two}。"
+
+msgid "Put what's known into equation {one}, and solve it for {letter}."
+msgstr "把已知的代入方程 {one}，求出 {letter}。"
+
+msgid "Solve equation {one} for {letter}."
+msgstr "由方程 {one} 求出 {letter}。"
+
+msgid "Take each part on its own. In each, the power comes down in front and gets one smaller."
+msgstr "逐项求导：指数移到前面，并减一。"
+
+msgid "Take each part on its own. A number on its own goes away."
+msgstr "逐项求导，单独的常数消失。"
+
+msgid "The power comes down in front and gets one smaller."
+msgstr "指数移到前面，并减一。"
+
+msgid "It's a fraction: (u/v)′ = (u′·v − u·v′)/v², with u above and v below."
+msgstr "这是分数：(u/v)′ = (u′·v − u·v′)/v²，u 在上，v 在下。"
+
+msgid "eˣ is its own integral."
+msgstr "eˣ 的积分就是它自己。"
+
+msgid "Put in {to} for {x}."
+msgstr "把 {x} 换成 {to}。"
+
+msgid "Divide everything by {what}, the highest power below."
+msgstr "全部除以分母的最高次幂 {what}。"
+
+msgid "Everything like 1/{x} goes to 0."
+msgstr "像 1/{x} 这样的项都趋向 0。"
+
+msgid "Above and below both become 0. So both have {what} as a factor."
+msgstr "分子和分母都变为 0，所以都含有因式 {what}。"
+
+msgid "Shorten the fraction."
+msgstr "约分。"
+
+msgid "It's a² − b², and that's (a + b)·(a − b)."
+msgstr "这是 a² − b²，等于 (a + b)·(a − b)。"
+
+msgid "For {what}:"
+msgstr "对于 {what}："
+
+msgid "Put into the first equation, {value} doesn't fit, so it doesn't count."
+msgstr "代入原方程，{value} 不成立，舍去。"
+
+msgid "Now this factor."
+msgstr "现在看这个因子。"
+
+msgid "Take the {n}th root on both sides."
+msgstr "两边开 {n} 次方。"
+
+msgid "Raise both sides to the power of {n}."
+msgstr "两边取 {n} 次幂。"
+
+msgid "One equation says what {letter} is."
+msgstr "由一个方程可以知道 {letter} 等于什么。"
+
+msgid "Put that into the other equation."
+msgstr "把它代入另一个方程。"
+
+msgid "The derivative of a power like {what} is itself times the logarithm of {base}."
+msgstr "像 {what} 这样的幂，导数是它自己乘以 {base} 的对数。"
+
+msgid "A power of {base} gives itself times the logarithm of {base}."
+msgstr "{base} 的幂求导后是它自己乘以 {base} 的对数。"
+
+msgid "This one is known."
+msgstr "这是已知的。"
+
+msgid "Row {two} + {times} × row {one}."
+msgstr "第 {two} 行 + {times} × 第 {one} 行。"
+
+msgid "Row {two} − {times} × row {one}."
+msgstr "第 {two} 行 − {times} × 第 {one} 行。"
+
+msgid "Multiply both sides by {what}."
+msgstr "两边同乘 {what}。"
+
+msgid "A power of {base} is always more than zero."
+msgstr "{base} 的幂总是大于零。"
+
+msgid "Turn both sides upside down."
+msgstr "两边取倒数。"
+
+msgid "A square root is never negative."
+msgstr "平方根不会是负数。"
+
+msgid "This is never negative."
+msgstr "它不会是负数。"
+
+msgid "Take equation {one} away from equation {two}. {letter} is gone there."
+msgstr "方程 {two} 减去方程 {one}，消去其中的 {letter}。"
+
+msgid "With this, {letter} follows from the first step."
+msgstr "由此，从第一步得到 {letter}。"
+
+msgid "Which two numbers give a·c = {product} when multiplied and b = {sum} when added? {one} and {two}. Split the middle with them."
+msgstr "哪两个数相乘得 a·c = {product}、相加得 b = {sum}？{one} 和 {two}。用它们拆开中间项。"
+
+msgid "Trying numbers: {value} makes it zero. So {what} is a factor. Divide by it."
+msgstr "试代入：{value} 时结果为零，所以 {what} 是一个因式，用它去除。"
+
+msgid "Turn both sides upside down, and bring the number across."
+msgstr "两边取倒数，并把系数移过去。"
+
+msgid "This is never zero."
+msgstr "它永远不等于零。"
+
+msgid "What's between the bars is one or the other."
+msgstr "绝对值里的部分是其中之一。"
+
+msgid "Take {times} × equation {one} away from equation {two}."
+msgstr "方程 {two} 减去 {times} × 方程 {one}。"
+
+msgid "Take equation {one} away from equation {two}."
+msgstr "方程 {two} 减去方程 {one}。"
+
+msgid "The last line can never be true. So there's no solution."
+msgstr "最后一行不可能成立，所以没有解。"
+
+msgid "Add equation {one} to equation {two}. {letter} is gone there."
+msgstr "把方程 {one} 加到方程 {two}，消去其中的 {letter}。"
+
+msgid "An absolute value is never negative."
+msgstr "绝对值不会是负数。"
+
+msgid "Add {times} × equation {one} to equation {two}. {letter} is gone there."
+msgstr "把 {times} × 方程 {one} 加到方程 {two}，消去其中的 {letter}。"
+
+msgid "Take {times} × equation {one} away from equation {two}. {letter} is gone there."
+msgstr "方程 {two} 减去 {times} × 方程 {one}，消去其中的 {letter}。"
+
+msgid "Undo it with {name} on both sides."
+msgstr "两边取 {name} 来消去它。"
+
+msgid "Write it like this: divide x³ − 1 by x − 1"
+msgstr "请这样写：divide x³ − 1 by x − 1"
+
+msgid "What's left"
+msgstr "余数"
+
+msgid "Completed square"
+msgstr "配方结果"
+
+msgid "Complete the square"
+msgstr "配方"
+
+msgid "Long division"
+msgstr "长除法"
+
+msgid "Tangent line"
+msgstr "切线"
+
+msgid "Tangent vector"
+msgstr "切向量"
+
+msgid "Normal vector"
+msgstr "法向量"
+
+msgid "Binormal vector"
+msgstr "副法向量"
+
+msgid "Calculation"
+msgstr "算式"
+
+msgid "Change the sign"
+msgstr "正负号"
+
+msgid "Up to"
+msgstr "到"
+
+msgid "Sum"
+msgstr "求和"
+
+msgid "Plus or minus"
+msgstr "正或负"

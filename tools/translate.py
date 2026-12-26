@@ -18,9 +18,9 @@ from xml.sax.saxutils import escape, unescape
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
 APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email", "graphics"]
-CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said"}
-TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE"}
-RETURNS = {"checks", "diagnose", "connections"}
+CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said", "chain"}
+TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE", "ABOUT", "TOOLS", "COLOURS", "LINES", "WIDTHS", "FITS", "KEYS_", "KEYS_SPACE", "KNOWN"}
+RETURNS = {"checks", "diagnose", "connections", "in_words"}
 
 
 # The installer's own words that we say more plainly. Each is (where it's used, its own text, ours).
@@ -80,7 +80,7 @@ def python_words(file):
                     yield from constants(part)
         elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in TABLES:
             yield from constants(node.value)
-        elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "NAMES":
+        elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("NAMES", "TEXTS_"):
             for value in node.value.values:         # what a key of the calculator is called. What's on it stays
                 yield from constants(value)
         elif isinstance(node, ast.FunctionDef) and node.name in RETURNS:
@@ -142,9 +142,10 @@ def all_words():
     for app in APPS:
         found += python_words(OVERLAY / f"usr/bin/vatayana-{app}")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_ui.py")
-    found += python_words(OVERLAY / "usr/share/vatayana/vatayana_calculator.py")
+    for part in ("calculator", "keys", "ask", "graph", "graphing", "plot", "space", "spaceview", "steps"):              # the calculator's
+        found += python_words(OVERLAY / f"usr/share/vatayana/vatayana_{part}.py")
     found += [*algebra_words(OVERLAY / "usr/share/vatayana/vatayana_algebra.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_symbols.py")]
-    found += symbol_words(OVERLAY / "usr/bin/vatayana-calculator")
+    found += symbol_words(OVERLAY / "usr/share/vatayana/vatayana_ask.py")
     found += python_words(OVERLAY / "usr/libexec/vatayana/algebra")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_settings.py")
     for helper in ("before-install", "closed-unexpectedly"):

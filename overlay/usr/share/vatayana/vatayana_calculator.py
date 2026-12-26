@@ -809,115 +809,6 @@ def rebase(text, old, new, bits, style=Style()):
     return out
 
 
-# Graphs
-
-def curve(text, style=Style(), angle="radians"):
-    """What gives y for an x, or nan where there's none. It's quick rather than exact."""
-    text = re.sub(r"^\s*(?:y|f\s*\(\s*x\s*\))\s*=", "", plain(text), flags=re.I)
-    if "=" in text or re.search(r"(?<![a-z])y(?![a-z])", text, re.I):
-        raise Problem("Write it with y on its own, such as y = x² + 1")
-    unit = {"degrees": math.pi / 180, "gradians": math.pi / 200}.get(angle, 1)
-
-    def over_float(a, b):
-        return a / b if b else math.nan
-
-    def ready(work, inward=False, outward=False):
-        return lambda a: lambda x: work(a(x) * (unit if inward else 1)) / (unit if outward else 1)
-    plans = {name: ready(getattr(math, name), inward=True) for name in ("sin", "cos", "tan")}
-    plans |= {name: ready(getattr(math, name), outward=True) for name in ("asin", "acos", "atan")}
-    plans |= {name: ready(getattr(math, name)) for name in ("sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "exp", "floor", "ceil")}
-    plans |= {"sec": ready(lambda v: 1 / math.cos(v), True), "csc": ready(lambda v: over_float(1, math.sin(v)), True),
-              "cot": ready(lambda v: over_float(math.cos(v), math.sin(v)), True),
-              "ln": ready(math.log), "log": ready(math.log10), "log₂": ready(math.log2), "√": ready(math.sqrt), "∛": ready(math.cbrt),
-              "abs": ready(abs), "round": ready(lambda v: math.floor(v + .5)), "neg": ready(lambda v: -v), "%": ready(lambda v: v / 100),
-              "!": ready(lambda v: float(math.factorial(int(v))) if v == int(v) and 0 <= v <= 170 else math.nan)}
-
-    def pair(kind, a, b, odd):
-        def raised(x):
-            base, high = a(x), b(x)
-            if base < 0 and high != int(high):
-                return -((-base) ** high) if odd else math.nan
-            return base ** high
-        return {"+": lambda x: a(x) + b(x), "−": lambda x: a(x) - b(x), "×": lambda x: a(x) * b(x), "÷": lambda x: over_float(a(x), b(x)),
-                "mod": lambda x: a(x) % b(x), "+%": lambda x: a(x) * (1 + b(x) / 100), "−%": lambda x: a(x) * (1 - b(x) / 100),
-                "^": raised}[kind]
-
-    def build(node):
-        if node[0] == "number":
-            value = float(node[1])
-            return lambda x: value
-        if node[0] == "x":
-            return lambda x: x
-        if len(node) == 2:
-            return plans[node[0]](build(node[1]))
-        return pair(node[0], build(node[1]), build(node[2]), is_odd_root(node[2]))
-    whole = safely(lambda: build(Reader(text, style, letter=True).tree()))
-
-    def y(x):
-        try:
-            value = whole(x)
-            return value if math.isfinite(value) else math.nan
-        except (ArithmeticError, ValueError, RecursionError):
-            return math.nan
-    return y
-
-
-def lines(y, left, right, count, height):
-    """The curve as lines of (x, y). A line ends where there's no y, and where the curve jumps."""
-    found, now, before, looks = [], [], None, 0
-
-    def jumps(a, b):
-        """Coming closer, a steep curve gets flat. A jump stays a jump."""
-        nonlocal looks
-        looks += 1
-        if looks > 400:                     # too wild to see anything in it, and it has to stay quick
-            return False
-        first = abs(b[1] - a[1])
-        for _ in range(24):
-            x = (a[0] + b[0]) / 2
-            middle = x, y(x)
-            if math.isnan(middle[1]):
-                return True
-            a, b = (a, middle) if abs(middle[1] - a[1]) > abs(b[1] - middle[1]) else (middle, b)
-            if abs(b[1] - a[1]) < first / 50:
-                return False
-        return True
-
-    def edge(good, bad):
-        """Where the curve really ends, between two points."""
-        for _ in range(20):
-            x = (good[0] + bad) / 2
-            value = y(x)
-            good, bad = ((x, value), bad) if not math.isnan(value) else (good, x)
-        return good
-    for i in range(count + 1):
-        x = left + (right - left) * i / count
-        point = x, y(x)
-        if math.isnan(point[1]):
-            if now:
-                now.append(edge(now[-1], x))
-                found.append(now)
-            now = []
-        else:
-            if not now and i:
-                now = [edge(point, before)]
-            elif now and abs(point[1] - now[-1][1]) > height / 50 and jumps(now[-1], point):
-                found.append(now)
-                now = []
-            now.append(point)
-        before = x
-    return [*found, now] if now else found
-
-
-def ticks(low, high, room):
-    """Round numbers for an axis, with about so many steps: 1, 2 or 5 and noughts."""
-    step = (high - low) / max(room, 1)
-    size = 10.0 ** math.floor(math.log10(step))
-    step = next(size * n for n in (1, 2, 5, 10) if size * n >= step * .999)
-    first = math.ceil(low / step)
-    return step, [n * step for n in range(first, min(int(math.floor(high / step)), first + 100) + 1)]
-
-
 # Dates
 
 def months_later(day, count):
@@ -1205,6 +1096,8 @@ def flat(box, say=lambda word: word):
         return "\n".join("\t".join(map(go, line)) for line in rest[0])
     if kind == "cases":
         return "; ".join(f"{go(value)} ({go(when)})" for value, when in rest[0])
+    if kind == "lines":
+        return "; ".join(" ".join(filter(None, map(go, line))) for line in rest[0])
     if kind == "big":
         return rest[0] + (f"[{go(rest[2])}…{go(rest[1])}] " if rest[1] else " ")
     if kind == "under":

@@ -76,7 +76,7 @@ class Right(unittest.TestCase):
                 ("∑ k from k=1 to n", "Sum", "∑[k=1…n] k = (n·(n + 1))/2"), ("∏ k, k=1…5", "Product", "∏[k=1…5] k = 120"), ("factor x³ − x", "Factorised", "x·(x − 1)·(x + 1)"),
                 ("expand (x+1)³", "Multiplied out", "x³ + 3x² + 3x + 1"), ("simplify sin(x)²+cos(x)²", "Simplified", "1"), ("x² − 4 ≥ 0", "Solution", "x ≤ −2 or x ≥ 2"), ("x² < 4", "Solution", "−2 < x < 2"),
                 ("x² ≠ 4", "Solution", "x ≠ −2 and x ≠ 2"), ("x + y = 5, x − y = 1", "Solution", "x = 3,   y = 2"), ("x+y=1, x+y=2", "Solution", "There's no solution"), ("y' = 2y, y(0) = 3", "Solution", "y = 3e^(2x)"),
-                ("y'' + y = 0", "Solution", "y = C₁·sin(x) + C₂·cos(x)"), ("tangent x² at x = 3", "Tangent", "y = 6x − 9"), ("∂/∂y (x² y³)", "Derivative", "d/dy(x²·y³) = 3x²·y²"), ("∂²/∂x∂y (x² y³)", "Derivative", "6x·y²"),
+                ("y'' + y = 0", "Solution", "y = C₁·sin(x) + C₂·cos(x)"), ("tangent x² at x = 3", "Tangent line", "y = 6x − 9"), ("∂/∂y (x² y³)", "Derivative", "d/dy(x²·y³) = 3x²·y²"), ("∂²/∂x∂y (x² y³)", "Derivative", "6x·y²"),
                 ("ℒ sin(2t)", "Laplace transform", "2/(s² + 4)"), ("ℒ⁻¹ 1/(s²+4)", "Inverse Laplace transform", "sin(2t)/2"), ("∇× [y, −x, 0]", "Curl", "[[0], [0], [−2]]"), ("∇² (x² y)", "Laplacian", "2y"),
                 ("∬ x y dx dy, x=0…1, y=0…2", "Integral", "∫[0…2] ∫[0…1] x·y dx dy = 1"), ("360", "Prime factors", "2³·3²·5"), ("(1+2i)/(3−i)", "Result", "1/10 + 7i/10"), ("sin(30°)", "Result", "1/2"),
                 ("nCr(n, 2)", "You typed", "(n·(n − 1))/2"), ("root(−8, 3)", "Result", "−2"), ("modinv(3, 11)", "Result", "4"), ("2 ± √9", "Result", "5"), ("totient(36)", "Result", "12"), ("polar 1+i", "Polar form", "√(2)·e^(i·π/4)")):
@@ -194,7 +194,7 @@ class Robust(unittest.TestCase):
             text = "".join(random.choice(pieces) for _ in range(random.randint(1, 12)))
             try:
                 for card in ask(text):
-                    self.assertTrue("graph" in card or card["title"] and card["text"].strip(), text)
+                    self.assertTrue(card.keys() & {"graph", "space", "steps"} or card["title"] and card["text"].strip(), text)
             except a.Problem as problem:
                 problem.what.format(**problem.facts)
             except Exception as problem:            # noqa: BLE001
@@ -221,7 +221,7 @@ try:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PyQt6.QtCore import QLocale, Qt
     from PyQt6.QtTest import QTest
-    from PyQt6.QtWidgets import QApplication
+    from PyQt6.QtWidgets import QApplication, QLabel, QPushButton
 except ImportError:
     QApplication = None
 
@@ -240,8 +240,11 @@ class Window(unittest.TestCase):
         helper.write_text((OVERLAY / "usr/libexec/vatayana/algebra").read_text().replace("#!/usr/bin/python3 -I", f"#!{sys.executable} -B").replace('"/usr/share/vatayana"', repr(str(SHARE))))
         helper.chmod(0o755)
         cls.it = {"__name__": "calculator"}
-        source = (OVERLAY / "usr/bin/vatayana-calculator").read_text().replace('"/usr/share/vatayana"', repr(str(SHARE))).replace('"/usr/libexec/vatayana/algebra"', repr(str(helper)))
+        source = (OVERLAY / "usr/bin/vatayana-calculator").read_text().replace('"/usr/share/vatayana"', repr(str(SHARE)))
         exec(compile(source, "vatayana-calculator", "exec"), cls.it)
+        import vatayana_ask
+        vatayana_ask.ALGEBRA = str(helper)
+        cls.it |= {"Card": vatayana_ask.Card, "Plot": vatayana_ask.Plot}
 
     def open(self, where="en_GB"):
         QLocale.setDefault(QLocale(where))
@@ -275,6 +278,28 @@ class Window(unittest.TestCase):
         QTest.keyClick(page.text, Qt.Key.Key_Escape)
         self.assertEqual(page.text.text(), "")
         self.assertEqual(page.list.count(), 0)
+
+    def test_steps_open_and_close(self):
+        page = self.open().page
+        self.answer(page, "x² − 5x + 6 = 0")
+        card = next(card for card in page.findChildren(self.it["Card"]) if hasattr(card, "show_way"))
+        self.assertEqual(card.text, "x = 3")                # below the last solution
+        self.assertEqual(card.show_way.text(), "Show steps")
+        card.show_way.setFocus()
+        QTest.keyClick(card.show_way, Qt.Key.Key_Space)
+        QTest.qWait(50)
+        self.assertTrue(card.way.isVisible())
+        said = [label.text() for label in card.way.findChildren(QLabel)]
+        self.assertIn("A product is zero when one of its factors is zero.", said)
+        self.assertEqual(card.show_way.text(), "Hide steps")
+        card.show_way.click()
+        self.assertFalse(card.way.isVisible())
+
+    def test_the_graph_shows_where_it_is_zero(self):
+        page = self.open().page
+        self.answer(page, "x⁴ − 5x² + 4 = 0")
+        left, right, low, high = page.findChildren(self.it["Plot"])[0].bounds()
+        self.assertTrue(-6 < left < -2 and 2 < right < 6 and low < 0 and high < 400, (left, right, low, high))
 
     def test_a_question_that_takes_too_long(self):
         page = self.open().page
@@ -327,8 +352,13 @@ class Window(unittest.TestCase):
         window = self.open()
         page = window.page
         self.answer(page, "x² − 4")
-        page.graph("x² − 4")
-        self.assertIn("x² − 4", [f.text.text() for f in window.page.functions])
+        page.graph(["x² − 4"])
+        self.assertIn("x² − 4", [row.text.text() for row in window.page.rows])
+        window.go("algebra")
+        self.answer(page, "x² − y²")
+        next(button for button in page.findChildren(QPushButton) if button.text() == "Open in 3D graphing").click()
+        self.assertTrue(window.page.space)
+        self.assertIn("z = x² − y²", [row.text.text() for row in window.page.rows])
 
 
 if __name__ == "__main__":
