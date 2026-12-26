@@ -150,6 +150,7 @@ grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.deskto
 for pair in "org.kde.dolphin;Dolphin" "org.kde.kwrite;KWrite" "org.kde.okular;Okular" "org.kde.spectacle;Screenshot"; do
     grep -q "^Keywords=.*;${pair#*;};\|^Keywords=${pair#*;};" "$ROOT/usr/local/share/applications/${pair%%;*}.desktop"; check "search finds ${pair#*;}" $?
 done
+none "the readers with known holes are off" "$(find "$ROOT/usr/lib/x86_64-linux-gnu/qt6/plugins" -name '*kimg_exr*' -o -name '*exrthumbnail*' -o -name '*Generator_fax*')$(for p in qt6/plugins/imageformats/kimg_exr.so qt6/plugins/okular_generators/okularGenerator_fax.so; do grep -qx "/usr/lib/x86_64-linux-gnu/$p" "$ROOT/var/lib/dpkg/diversions" || echo "$p can come back"; done)"
 none "everything under Where is it? can be opened" "$(sed -n '/^WHERE = \[/,/^\]/s/.*, ("\([a-z-]*\)".*/\1/p' "$ROOT/usr/bin/vatayana-welcome" | grep -vx safety | while read -r p; do [ -e "$ROOT/usr/bin/$p" ] || echo "$p"; done)"
 has "Wi-Fi can be chosen from Welcome" usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/applets/org.kde.plasma.networkmanagement.so
 [ -n "$(find "$ROOT/usr/lib" -name 'libfuse.so.2*')" ]; check "older AppImage files can be opened" $?
