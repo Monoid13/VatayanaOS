@@ -5790,3 +5790,15 @@ msgstr "更新服务器没有回应。请稍后再试。"
 
 msgid "Too little arrived to say how fast it is."
 msgstr "收到的数据太少，无法判断速度。"
+
+msgid "Previous place"
+msgstr "上一处"
+
+msgid "Next place"
+msgstr "下一处"
+
+msgid "Nothing found"
+msgstr "未找到"
+
+msgid "{number} of {count}"
+msgstr "第 {number} 处，共 {count} 处"

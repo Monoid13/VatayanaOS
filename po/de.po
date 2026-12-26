@@ -5790,3 +5790,15 @@ msgstr "Der Server für Updates hat nicht geantwortet. Versuchen Sie es später 
 
 msgid "Too little arrived to say how fast it is."
 msgstr "Es ist zu wenig angekommen, um zu sagen, wie schnell es ist."
+
+msgid "Previous place"
+msgstr "Vorherige Stelle"
+
+msgid "Next place"
+msgstr "Nächste Stelle"
+
+msgid "Nothing found"
+msgstr "Nichts gefunden"
+
+msgid "{number} of {count}"
+msgstr "{number} von {count}"

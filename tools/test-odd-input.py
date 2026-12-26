@@ -946,6 +946,51 @@ exec sleep 60
         self.assertEqual(bars("screenCount = 3; bar(1, 'left'); wanted = 'true'"), [0, 1, 2])       # their own stays the only one
         self.assertEqual(bars("wanted = ''"), [0, 1])
 
+    # Manual
+
+    def test_searching_the_manual(self):
+        it = self.load("manual")
+        text = it.plain("Zurück zu Ihren Dateien\nGelöschte Dateien kommen zurück\n客厅的备份 😀 x")
+        self.assertEqual(len(text), len("Zurück zu Ihren Dateien\nGelöschte Dateien kommen zurück\n客厅的备份 😀 x") + 1)        # as Qt counts
+        self.assertEqual([x[:2] for x in it.search(text, "ZURUCK")], [(0, 6), (49, 55)])
+        self.assertEqual(it.search(text, " zurück   gelöschte"), [(24, 33, [(24, 33), (49, 55)])])      # in any order, but in one paragraph
+        self.assertEqual(it.search(text, "gelöschte ihren"), [])
+        self.assertEqual([len(it.search(text, x)) for x in ("", " ", "z", "备", "备份", "(", "a.*b")], [0, 0, 0, 1, 1, 0, 0])
+        with patch.object(it, "FOLDER", HERE / "overlay/usr/share/vatayana"):
+            window = it.Manual()
+        self.addCleanup(window.close)
+        window.show()
+        app.processEvents()
+        page = window.page.document()
+        self.assertEqual(page.characterCount() - 1, len(window.plain))
+        window.search.setText("Get files back")
+        count = len(window.found)
+        self.assertGreater(count, 1)
+        seen = set()
+        for number in range(count):
+            self.assertEqual(window.count.text(), f"{window.at + 1} of {count}")
+            cursor = it.QTextCursor(page)
+            cursor.setPosition(window.found[window.at][0])
+            self.assertTrue(window.page.viewport().rect().contains(window.page.cursorRect(cursor).center()))
+            self.assertIn("get files back", cursor.block().text().lower())
+            seen.add(window.at)
+            window.go(1)
+        self.assertEqual((len(seen), window.at), (count, min(seen, key=lambda x: (x - window.at) % count)))
+        self.assertEqual(sum(int(window.contents.item(i).text().rsplit("(", 1)[-1].rstrip(")") or 0) for i in range(window.contents.count()) if "  (" in window.contents.item(i).text()), count)
+        top = window.page.cursorForPosition(window.page.viewport().rect().topLeft()).block().text()
+        window.zoom(3)
+        app.processEvents()
+        self.assertEqual(window.page.cursorForPosition(window.page.viewport().rect().topLeft()).block().text(), top)
+        window.zoom(-99)
+        self.assertEqual(window.larger, -3)
+        window.search.setText("xyzzy")
+        self.assertEqual((window.count.text(), window.page.extraSelections()), ("Nothing found", []))
+        window.search.clear()
+        self.assertFalse(window.hits.isVisible())
+        window.show_part(5)
+        app.processEvents()
+        self.assertEqual(window.contents.currentRow(), 5)
+
 
 if __name__ == "__main__":
     unittest.main()

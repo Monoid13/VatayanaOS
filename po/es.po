@@ -5606,13 +5606,13 @@ msgid "It couldn't be brought back. Check that the drive is still plugged in, or
 msgstr "No se pudo recuperar. Comprueba que la unidad siga conectada o prueba con otra versión."
 
 msgid "Press Switch Wi-Fi on. If it stays off, look for a key or a switch for it on the laptop."
-msgstr "Pulsa «Activar el Wi-Fi». Si sigue apagado, busca una tecla o un interruptor en el portátil."
+msgstr "Pulsa «Activar el wifi». Si sigue apagado, busca una tecla o un interruptor en el portátil."
 
 msgid "The router doesn't answer."
 msgstr "El router no responde."
 
 msgid "Go closer to it if you use Wi-Fi. Otherwise switch it off for 30 seconds and on again."
-msgstr "Acércate a él si usas Wi-Fi. Si no, apágalo 30 segundos y vuelve a encenderlo."
+msgstr "Acércate a él si usas wifi. Si no, apágalo 30 segundos y vuelve a encenderlo."
 
 msgid "A VPN is switched on, and nothing comes through it."
 msgstr "Hay una VPN activada y no pasa nada por ella."
@@ -5621,7 +5621,7 @@ msgid "Switch the VPN off from the network icon on the taskbar, then press Check
 msgstr "Desactiva la VPN desde el icono de red de la barra de tareas y pulsa «Comprobar de nuevo»."
 
 msgid "Wi-Fi or cable"
-msgstr "Wi-Fi o cable"
+msgstr "Wifi o cable"
 
 msgid "Router"
 msgstr "Router"
@@ -5633,7 +5633,7 @@ msgid "Website names"
 msgstr "Nombres de sitios web"
 
 msgid "Share this Wi-Fi"
-msgstr "Compartir este Wi-Fi"
+msgstr "Compartir este wifi"
 
 msgid "Its password, and a code for a phone's camera."
 msgstr "La contraseña y un código para la cámara del móvil."
@@ -5642,7 +5642,7 @@ msgid "Measure the connection"
 msgstr "Medir la conexión"
 
 msgid "How strong the Wi-Fi is, how quickly answers come, and how fast downloads are."
-msgstr "Qué fuerza tiene el Wi-Fi, cuánto tardan las respuestas y qué velocidad tienen las descargas."
+msgstr "Qué fuerza tiene el wifi, cuánto tardan las respuestas y qué velocidad tienen las descargas."
 
 msgid "Signal"
 msgstr "Señal"
@@ -5657,10 +5657,10 @@ msgid "{down} received, {up} sent since the computer started"
 msgstr "{down} recibidos y {up} enviados desde que se encendió el ordenador"
 
 msgid "Switch Wi-Fi on"
-msgstr "Activar el Wi-Fi"
+msgstr "Activar el wifi"
 
 msgid "Switching Wi-Fi on…"
-msgstr "Activando el Wi-Fi…"
+msgstr "Activando el wifi…"
 
 msgid "Restarting the connection…"
 msgstr "Reiniciando la conexión…"
@@ -5690,7 +5690,7 @@ msgid "Nothing comes back from the internet. Go back and press Check again."
 msgstr "No llega nada de internet. Vuelve atrás y pulsa «Comprobar de nuevo»."
 
 msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
-msgstr "El Wi-Fi es débil aquí. Acércate al router, o ponlo más alto y lejos de paredes y metal."
+msgstr "El wifi es débil aquí. Acércate al router, o ponlo más alto y lejos de paredes y metal."
 
 msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
 msgstr "Descarga durante 8 segundos del servidor de actualizaciones, como mucho 400 MB. No se guarda nada."
@@ -5702,13 +5702,13 @@ msgid "Your connection is fine. Only fast games may notice a delay."
 msgstr "Tu conexión está bien. Solo se notará algún retraso en juegos rápidos."
 
 msgid "The Wi-Fi is the slow part. Try the 5 GHz network if the router has one, move away from microwaves and other radios, or use a cable."
-msgstr "Lo lento es el Wi-Fi. Prueba la red de 5 GHz si el router la tiene, aléjate de microondas y otros aparatos de radio, o usa un cable."
+msgstr "Lo lento es el wifi. Prueba la red de 5 GHz si el router la tiene, aléjate de microondas y otros aparatos de radio, o usa un cable."
 
 msgid "The way to the router is the slow part. Try another cable or another socket on the router."
 msgstr "Lo lento es el camino hasta el router. Prueba con otro cable u otra toma del router."
 
 msgid "Answers from the internet are slow or get lost. Try it again next to the router, to find out if it's the Wi-Fi."
-msgstr "Las respuestas de internet son lentas o se pierden. Pruébalo otra vez junto al router para saber si es el Wi-Fi."
+msgstr "Las respuestas de internet son lentas o se pierden. Pruébalo otra vez junto al router para saber si es el wifi."
 
 msgid "Answers from the internet are slow or get lost. Restart the router. If it stays like this, ask your internet company."
 msgstr "Las respuestas de internet son lentas o se pierden. Reinicia el router. Si sigue así, pregunta a tu compañía de internet."
@@ -5729,7 +5729,7 @@ msgid "Point a phone's camera at the code to connect it."
 msgstr "Apunta al código con la cámara de un móvil para conectarlo."
 
 msgid "Wi-Fi signal"
-msgstr "Señal del Wi-Fi"
+msgstr "Señal del wifi"
 
 msgid "Answers from the router"
 msgstr "Respuestas del router"
@@ -5790,3 +5790,15 @@ msgstr "El servidor de actualizaciones no respondió. Inténtalo más tarde."
 
 msgid "Too little arrived to say how fast it is."
 msgstr "Llegó muy poco para saber la velocidad."
+
+msgid "Previous place"
+msgstr "Lugar anterior"
+
+msgid "Next place"
+msgstr "Lugar siguiente"
+
+msgid "Nothing found"
+msgstr "No se encontró nada"
+
+msgid "{number} of {count}"
+msgstr "{number} de {count}"
