@@ -572,7 +572,7 @@ class Window(QWidget):
         self.title, self.about = heading("Starting"), words("")
         bar = Bar()
         bar.setRange(0, 0)
-        self.watch = QPushButton(_("Watch Windows"))
+        self.watch = Button(_("Watch Windows"))
         self.watch.clicked.connect(self.watch_it)
         self.watch.setEnabled(STARTED.exists())
         self.fixed = Button(_("Office is installed"))
