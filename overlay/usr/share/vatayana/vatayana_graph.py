@@ -2055,8 +2055,6 @@ def level(work, left, right, low, high, across, up, to_x=None, to_y=None, fine=4
             found = known[i, j] = work(real_x[i], real_y[j])
         return found
 
-    def differs(a, b):
-        return (a > 0) != (b > 0) or a == 0 or b == 0
     waiting, seen = [], set()
     for j in range(up):
         for i in range(across):

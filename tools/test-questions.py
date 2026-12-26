@@ -294,6 +294,13 @@ class Questions(unittest.TestCase):
             with self.subTest(text):
                 self.assertEqual([card["text"] for card in a.answers(text) if card.get("title") == title], right)
 
+    def test_no_wrong_solutions(self):
+        """These were wrong once: each had solutions that don't fit, or that looked like something else."""
+        for text in ("arcsin(sin(x)) = 2", "arctan(x^1.5) = −1"):
+            self.assertEqual([card["text"] for card in a.answers(text) if card.get("title") == "Solution"], ["There's no solution"], text)
+        with self.assertRaises(a.Problem):
+            list(a.answers("lim x→∞ x/cos(x)"))
+
     def test_small_and_capital_letters(self):
         """In F = G M m / r², M and m are two letters."""
         found = [card["text"] for card in a.answers("F = G M m / r²") if card.get("title") == "Solution"]

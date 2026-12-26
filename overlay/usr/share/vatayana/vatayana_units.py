@@ -8,7 +8,7 @@ import re
 import sympy as s
 
 import vatayana_algebra as algebra
-from vatayana_calculator import Problem, flat, show
+from vatayana_calculator import Problem, flat
 from vatayana_kept import LETTER
 
 BASES = METRE, KILOGRAM, SECOND, AMPERE, KELVIN, MOLE, CANDELA, BIT = s.symbols("m_ kg_ s_ A_ K_ mol_ cd_ bit_", positive=True)

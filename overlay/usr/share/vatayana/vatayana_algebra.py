@@ -326,7 +326,7 @@ class Question:
             return text
         runs = [run for run in re.finditer(r"(?<![a-zA-Zα-ω])[a-zA-Z]{1,4}(?![a-zA-Zα-ω(])", text) if len(run[0]) == 1 or re.search("[A-Z]", run[0]) and run[0].lower() not in FUNCTIONS]
         there = {letter for run in runs for letter in run[0]}
-        both = {letter for letter in there if letter.isupper() and letter.lower() in there - {"e", "i"}}
+        both = {letter for letter in there if letter.isupper() and letter.lower() in there - {"e", "i"} and letter not in self.kept.all}
         for run in reversed(runs):
             text = text[:run.start()] + "".join(letter.lower() + "₉₉" if letter in both else letter for letter in run[0]) + text[run.end():]
         return text

@@ -2,7 +2,6 @@
 import datetime
 import re
 
-import mpmath
 import sympy as s
 
 import vatayana_algebra as algebra

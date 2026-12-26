@@ -1209,6 +1209,9 @@ class Calculator(QWidget):
             self.pages[mode] = made(self) if made else Converter(self, mode)
             self.stack.addWidget(self.pages[mode])
         self.page = self.pages[mode]
+        for page in self.pages.values():            # the graph, once opened, must not keep the plain calculator wide
+            rule = QSizePolicy.Policy.Preferred if page is self.page else QSizePolicy.Policy.Ignored
+            page.setSizePolicy(rule, rule)
         self.stack.setCurrentWidget(self.page)
         self.menu_button.setText("☰  " + _(self.titles[mode]))
         self.menu_button.updateGeometry()
