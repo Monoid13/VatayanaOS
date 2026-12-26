@@ -5889,3 +5889,216 @@ msgstr "Pulsa Windows+Espacio hasta que aparezca {language}. La barra de tareas 
 
 msgid "Show the keyboard"
 msgstr "Mostrar el teclado"
+
+msgid "Exact"
+msgstr "Exacto"
+
+msgid "Decimal"
+msgstr "Decimal"
+
+msgid "Answers with fractions and roots"
+msgstr "Respuestas con fracciones y raíces"
+
+msgid "Answers as decimal numbers"
+msgstr "Respuestas como números decimales"
+
+msgid "More digits"
+msgstr "Más cifras"
+
+msgid "Copy as text"
+msgstr "Copiar como texto"
+
+msgid "Copy as LaTeX"
+msgstr "Copiar como LaTeX"
+
+msgid "Copy with the steps"
+msgstr "Copiar con los pasos"
+
+msgid "Earlier questions"
+msgstr "Preguntas anteriores"
+
+msgid "Forget earlier questions"
+msgstr "Olvidar las preguntas anteriores"
+
+msgid "Kept"
+msgstr "Guardado"
+
+msgid "Kept values"
+msgstr "Valores guardados"
+
+msgid "With {values}"
+msgstr "Con {values}"
+
+msgid "Put it in the question"
+msgstr "Ponerlo en la pregunta"
+
+msgid "Change it"
+msgstr "Cambiarlo"
+
+msgid "Forget it"
+msgstr "Olvidarlo"
+
+msgid "Forget everything kept"
+msgstr "Olvidar todo lo guardado"
+
+msgid "“{name}” already means something else. Choose another name."
+msgstr "«{name}» ya significa otra cosa. Elige otro nombre."
+
+msgid "These use each other in a circle: {names}"
+msgstr "Estos se usan unos a otros en círculo: {names}"
+
+msgid "There's no room for more. Forget one first."
+msgstr "No cabe más. Olvida uno primero."
+
+msgid "Did you mean {text}?"
+msgstr "¿Querías decir {text}?"
+
+msgid "Level, but neither highest nor lowest"
+msgstr "Horizontal, pero ni máximo ni mínimo"
+
+msgid "Highest of all"
+msgstr "El más alto de todos"
+
+msgid "It has no highest point"
+msgstr "No tiene punto más alto"
+
+msgid "Lowest of all"
+msgstr "El más bajo de todos"
+
+msgid "It has no lowest point"
+msgstr "No tiene punto más bajo"
+
+msgid "Saddle"
+msgstr "Punto de silla"
+
+msgid "Upright to the curve"
+msgstr "Perpendicular a la curva"
+
+msgid "This can't be drawn"
+msgstr "Esto no se puede dibujar"
+
+msgid "Write it like this: area between x² and x + 2"
+msgstr "Escríbelo así: área entre x² y x + 2"
+
+msgid "This is endless"
+msgstr "Esto es infinito"
+
+msgid "Say from where to where, for example: from 0 to 2"
+msgstr "Indica desde dónde hasta dónde, por ejemplo: de 0 a 2"
+
+msgid "Worked out as"
+msgstr "Calculado como"
+
+msgid "Average value"
+msgstr "Valor medio"
+
+msgid "Write it like this: intersection of x² and x + 2"
+msgstr "Escríbelo así: intersección de x² y x + 2"
+
+msgid "Between −20 and 20. There may be more."
+msgstr "Entre −20 y 20. Puede haber más."
+
+msgid "Has a value for"
+msgstr "Tiene valor para"
+
+msgid "every number"
+msgstr "todos los números"
+
+msgid "no number"
+msgstr "ningún número"
+
+msgid "Takes the values"
+msgstr "Toma los valores"
+
+msgid "No inverse function was found"
+msgstr "No se encontró función inversa"
+
+msgid "Repeats after"
+msgstr "Se repite cada"
+
+msgid "Slope there"
+msgstr "Pendiente ahí"
+
+msgid "Value there"
+msgstr "Valor ahí"
+
+msgid "This needs an equation with x and y, such as x² + y² = 25"
+msgstr "Hace falta una ecuación con x e y, por ejemplo x² + y² = 25"
+
+msgid "Slope of the curve"
+msgstr "Pendiente de la curva"
+
+msgid "They don't enclose an area. Say from where to where, for example: from 0 to 2"
+msgstr "No encierran ninguna superficie. Indica desde dónde hasta dónde, por ejemplo: de 0 a 2"
+
+msgid "They meet at"
+msgstr "Se cruzan en"
+
+msgid "Bends the other way at"
+msgstr "Cambia de curvatura en"
+
+msgid "Level line"
+msgstr "Línea horizontal"
+
+msgid "Slanted line"
+msgstr "Línea inclinada"
+
+msgid "Far away, the curve comes ever closer to it"
+msgstr "Lejos, la curva se acerca cada vez más a ella"
+
+msgid "Asymptotes"
+msgstr "Asíntotas"
+
+msgid "Range"
+msgstr "Rango"
+
+msgid "Inverse function"
+msgstr "Función inversa"
+
+msgid "It turns back only a part of the curve"
+msgstr "Solo invierte una parte de la curva"
+
+msgid "This only works with the letters x and y"
+msgstr "Esto solo funciona con las letras x e y"
+
+msgid "The curve doesn't go through this point"
+msgstr "La curva no pasa por este punto"
+
+msgid "They never meet"
+msgstr "Nunca se cruzan"
+
+msgid "Nowhere"
+msgstr "En ningún sitio"
+
+msgid "Upright line"
+msgstr "Línea vertical"
+
+msgid "Close to it, the curve goes up or down without end"
+msgstr "Cerca de ella, la curva sube o baja sin fin"
+
+msgid "There are none"
+msgstr "No hay ninguna"
+
+msgid "Parts below the axis count as area too"
+msgstr "Las partes bajo el eje también cuentan como superficie"
+
+msgid "It never repeats"
+msgstr "Nunca se repite"
+
+msgid "Curves"
+msgstr "Curvas"
+
+msgid "Highest and lowest points"
+msgstr "Puntos más altos y más bajos"
+
+msgid "Where it bends the other way"
+msgstr "Dónde cambia de curvatura"
+
+msgid "Where two curves meet"
+msgstr "Dónde se cruzan dos curvas"
+
+msgid "Volume when it turns around the axis"
+msgstr "Volumen al girar alrededor del eje"
+
+msgid "Draw it"
+msgstr "Dibujarlo"

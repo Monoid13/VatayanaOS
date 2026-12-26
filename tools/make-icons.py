@@ -3,8 +3,8 @@
 
 Usage: python3 tools/make-icons.py
 
-One rule keeps the set together: apps are plain tiles with a white symbol, blue in
-light mode and golden in dark mode, with one small touch of the other colour. Office's papers have letters. The signs beside the clock are solid and have one colour; places (files, computer, bin) are objects; LibreOffice's
+One rule keeps the set together: apps are plain tiles, dark blue with a golden symbol in
+light mode, golden with a white symbol in dark mode. Office's papers have letters. The signs beside the clock are solid and have one colour; places (files, computer, bin) are objects; LibreOffice's
 programs are sheets of paper. Any icon not drawn here comes from Papirus.
 The drawings are original and free to use (CC0). They avoid clipping, masks and
 filters, because some of the desktop's software ignores those.
@@ -38,6 +38,7 @@ def blue(colour, light):
 
 # One small touch in each app: gold on the blue tiles, deep blue on the golden ones. In capitals, so `golden` can find them.
 TOUCH, GLOW = "#C98200", "#FFC83D"          # on white, on the tile itself
+GOLD = "#ffc445"                            # the symbols of light mode
 
 
 def tile(top, bottom, symbol, extra=""):
@@ -159,6 +160,10 @@ APPS = {
     "libreoffice-math": paper("#a7b0ba", "#1d57b8", line("M18 39h4l4 10 6-22h13", 3.2)),
     "libreoffice-startcenter": paper("#a7b0ba", "#525d68", line("M20 30h24M20 40h24M20 50h14", 3)),
 }
+# The mail program: an open letter. Drivers: a chip.
+APPS["thunderbird"] = tile("#5b9df5", "#1d57b8", shape("M32 11l19 13.500v22a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4v-22z") + box(20, 20, 24, 18, 2, "CUT") + line("M25 26h14M25 31.500h9", 2.8)
+                           + line("M15 27l17 13 17-13", 3.2, "TOUCH"))
+APPS["vatayana-drivers"] = tile("#5b9df5", "#24688f", line("M25 12v40M32 12v40M39 12v40M12 25h40M12 32h40M12 39h40", 3.2) + box(17.5, 17.5, 29, 29, 5) + box(25, 25, 14, 14, 3, "TOUCH"))
 # The button beside Start: two windows behind each other
 APPS["vatayana-all-windows"] = tile("#5b9df5", "#1d57b8", box(26, 27, 25, 20, 3.5, W, 'fill-opacity=".6"') + box(11.5, 14.5, 31, 24, 5, "#0f3f94") + box(13.5, 16.5, 27, 20, 3.5))
 # The browser: a globe
@@ -316,6 +321,22 @@ for way, d in (("up", "M4.500 14.200l6.500-6.500 6.500 6.500"), ("down", "M4.500
     also(stroke(d, 2.6), f"arrow-{way}", plain=True)
 
 
+def deep(drawing):
+    """The same icon for light mode: dark blue with a golden symbol, which stands out on the pale taskbar."""
+    def navy(found):
+        red, green, b = (int(found[1][i:i + 2], 16) / 255 for i in (0, 2, 4))
+        hue, light, strength = colorsys.rgb_to_hls(red, green, b)
+        if light > .9 or light < .15 or strength < .5:              # white, shadows and grey stay
+            return found[0]
+        return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hls_to_rgb((hue * 360 + 219) / 720, light * .56, .78))
+    drawing = re.sub("#([0-9a-f]{6})", navy, drawing)
+    dark = "#" + re.search('stop-color="#([0-9a-f]{6})"/></linearGradient>', drawing)[1]
+    edges = f'rx="15" fill="{W}"/>', f'fill="{W}" stroke="{W}" stroke-width="3.600"'        # the edge round it stays white
+    for edge in edges:
+        drawing = drawing.replace(edge, edge.replace(W, "EDGE"))
+    return drawing.replace(TOUCH, dark).replace(W, GOLD).replace(GLOW, GOLD).replace("EDGE", W)
+
+
 def golden(drawing):
     """The same icon for dark mode: gold in place of blue. Whatever was lighter blue becomes lighter gold."""
     def gold(found):
@@ -336,7 +357,7 @@ for name, base, shown in (("Vatayana", "Papirus", "Vatayana"), ("Vatayana-Dark",
     for kind, icons in (("apps", APPS), ("places", PLACES), ("devices", KEYS), ("status", STATUS)):
         (theme / "scalable" / kind).mkdir(parents=True)
         for icon, drawing in icons.items():
-            (theme / "scalable" / kind / f"{icon}.svg").write_text(golden(drawing) if kind == "apps" and "Dark" in name else drawing)
+            (theme / "scalable" / kind / f"{icon}.svg").write_text((golden if "Dark" in name else deep)(drawing) if kind == "apps" else drawing)
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name={shown}
 Comment=Vatayana's own app icons, with Papirus for everything else

@@ -4,7 +4,7 @@ import "Words.js" as Words      // made by tools/translate.py
 
 Rectangle {
     id: show
-    color: "#2a1604"
+    color: "#0b1c2a"
     property int current: 0
     readonly property var tips: [
         ["Almost there", "Vatayana is being copied to your computer. This takes a few minutes."],

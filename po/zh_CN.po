@@ -5889,3 +5889,216 @@ msgstr "按 Windows+空格键，直到出现{language}。任务栏会显示当�
 
 msgid "Show the keyboard"
 msgstr "显示键盘"
+
+msgid "Exact"
+msgstr "精确值"
+
+msgid "Decimal"
+msgstr "小数"
+
+msgid "Answers with fractions and roots"
+msgstr "用分数和根号表示答案"
+
+msgid "Answers as decimal numbers"
+msgstr "用小数表示答案"
+
+msgid "More digits"
+msgstr "更多位数"
+
+msgid "Copy as text"
+msgstr "复制为文本"
+
+msgid "Copy as LaTeX"
+msgstr "复制为 LaTeX"
+
+msgid "Copy with the steps"
+msgstr "连同步骤一起复制"
+
+msgid "Earlier questions"
+msgstr "以前的问题"
+
+msgid "Forget earlier questions"
+msgstr "清除以前的问题"
+
+msgid "Kept"
+msgstr "已保存"
+
+msgid "Kept values"
+msgstr "已保存的数值"
+
+msgid "With {values}"
+msgstr "其中 {values}"
+
+msgid "Put it in the question"
+msgstr "插入到问题中"
+
+msgid "Change it"
+msgstr "修改"
+
+msgid "Forget it"
+msgstr "删除"
+
+msgid "Forget everything kept"
+msgstr "删除所有已保存的内容"
+
+msgid "“{name}” already means something else. Choose another name."
+msgstr "“{name}”已有其他含义，请换一个名称。"
+
+msgid "These use each other in a circle: {names}"
+msgstr "它们互相循环引用：{names}"
+
+msgid "There's no room for more. Forget one first."
+msgstr "已经存满了，请先删除一个。"
+
+msgid "Did you mean {text}?"
+msgstr "你是不是想输入{text}？"
+
+msgid "Level, but neither highest nor lowest"
+msgstr "水平，但既不是最高点也不是最低点"
+
+msgid "Highest of all"
+msgstr "整体最高点"
+
+msgid "It has no highest point"
+msgstr "没有最高点"
+
+msgid "Lowest of all"
+msgstr "整体最低点"
+
+msgid "It has no lowest point"
+msgstr "没有最低点"
+
+msgid "Saddle"
+msgstr "鞍点"
+
+msgid "Upright to the curve"
+msgstr "曲线的法线"
+
+msgid "This can't be drawn"
+msgstr "这个画不出来"
+
+msgid "Write it like this: area between x² and x + 2"
+msgstr "请这样写：area between x² and x + 2"
+
+msgid "This is endless"
+msgstr "结果是无穷大"
+
+msgid "Say from where to where, for example: from 0 to 2"
+msgstr "请写明从哪里到哪里，例如：from 0 to 2"
+
+msgid "Worked out as"
+msgstr "计算方法"
+
+msgid "Average value"
+msgstr "函数的平均值"
+
+msgid "Write it like this: intersection of x² and x + 2"
+msgstr "请这样写：intersection of x² and x + 2"
+
+msgid "Between −20 and 20. There may be more."
+msgstr "在 −20 和 20 之间。可能还有更多。"
+
+msgid "Has a value for"
+msgstr "有定义的范围"
+
+msgid "every number"
+msgstr "所有实数"
+
+msgid "no number"
+msgstr "没有任何实数"
+
+msgid "Takes the values"
+msgstr "取值范围"
+
+msgid "No inverse function was found"
+msgstr "没有找到反函数"
+
+msgid "Repeats after"
+msgstr "重复周期"
+
+msgid "Slope there"
+msgstr "该处的斜率"
+
+msgid "Value there"
+msgstr "该处的值"
+
+msgid "This needs an equation with x and y, such as x² + y² = 25"
+msgstr "这需要含 x 和 y 的方程，例如 x² + y² = 25"
+
+msgid "Slope of the curve"
+msgstr "曲线的斜率"
+
+msgid "They don't enclose an area. Say from where to where, for example: from 0 to 2"
+msgstr "它们没有围成区域。请写明从哪里到哪里，例如：from 0 to 2"
+
+msgid "They meet at"
+msgstr "交点"
+
+msgid "Bends the other way at"
+msgstr "拐点"
+
+msgid "Level line"
+msgstr "水平渐近线"
+
+msgid "Slanted line"
+msgstr "斜渐近线"
+
+msgid "Far away, the curve comes ever closer to it"
+msgstr "在远处，曲线越来越接近它"
+
+msgid "Asymptotes"
+msgstr "渐近线"
+
+msgid "Range"
+msgstr "极差"
+
+msgid "Inverse function"
+msgstr "反函数"
+
+msgid "It turns back only a part of the curve"
+msgstr "只对曲线的一部分成立"
+
+msgid "This only works with the letters x and y"
+msgstr "这里只能用字母 x 和 y"
+
+msgid "The curve doesn't go through this point"
+msgstr "曲线不经过这个点"
+
+msgid "They never meet"
+msgstr "它们没有交点"
+
+msgid "Nowhere"
+msgstr "没有"
+
+msgid "Upright line"
+msgstr "垂直渐近线"
+
+msgid "Close to it, the curve goes up or down without end"
+msgstr "在它附近，曲线无限上升或下降"
+
+msgid "There are none"
+msgstr "没有"
+
+msgid "Parts below the axis count as area too"
+msgstr "轴下方的部分也计入面积"
+
+msgid "It never repeats"
+msgstr "不会重复"
+
+msgid "Curves"
+msgstr "曲线"
+
+msgid "Highest and lowest points"
+msgstr "最高点和最低点"
+
+msgid "Where it bends the other way"
+msgstr "弯曲方向改变的地方"
+
+msgid "Where two curves meet"
+msgstr "两条曲线的交点"
+
+msgid "Volume when it turns around the axis"
+msgstr "绕轴旋转所得的体积"
+
+msgid "Draw it"
+msgstr "画出来"

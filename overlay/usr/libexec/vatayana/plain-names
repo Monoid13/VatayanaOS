@@ -36,6 +36,7 @@ while IFS='|' read -r app name zh es fr de words; do
         main && /^Keywords(\[[^]]*\])?=/ { if (/^Keywords=/) had = 1; sub(/;?$/, ";"); print $0 extra; next }
         { print }
         END { finish() }' "$original" > "$to/.$app.new"
+    if [ "$app" = org.kubuntu.driver-manager ]; then sed -i "s/^Icon=.*/Icon=vatayana-drivers/" "$to/.$app.new"; fi
     if [ "$app" = org.kde.discover ]; then          # it shows Flathub, Snap or both. See app-store
         sed -i -e '0,/^Actions=/s/^Actions=/&Flathub;Snap;/' -e 's|^Exec=plasma-discover %F$|Exec=/usr/libexec/vatayana/app-store %F|' "$to/.$app.new"
         cat >> "$to/.$app.new" <<'ACTIONS'
