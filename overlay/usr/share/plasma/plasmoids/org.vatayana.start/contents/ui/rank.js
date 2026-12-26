@@ -10,6 +10,8 @@ function starts(text, words) {       // each word that was typed begins one ther
     return words.every(word => there.some(x => x.startsWith(word)));
 }
 
+function begins(query, name) { return plain(query).trim() !== "" && plain(name).startsWith(plain(query).trim()); }
+
 /* found: [{ name, note, icon, app: its id if it's an app, setting: is it a page in Settings, page: does that have a file of its own,
    store: is it an app that could be installed }].
    Gives back which ones to show, in order. */

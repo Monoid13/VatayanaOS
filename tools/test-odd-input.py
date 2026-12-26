@@ -1176,6 +1176,141 @@ exec sleep 60
 
     # Start menu
 
+    def test_searching_with_quick_fingers(self):
+        """The Start menu's list of results, with a pretend search that answers bit by bit, late, and for letters long gone.
+        No row of an earlier search may stay behind, and Enter opens nothing that wasn't asked for."""
+        import random
+        try:
+            from PyQt6.QtCore import QAbstractListModel, QEventLoop, QModelIndex, QObject, Qt, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
+            from PyQt6.QtQuick import QQuickView
+        except ImportError:
+            self.skipTest("python3-pyqt6.qtquick isn't here")
+        chance = random.Random(4)
+        roles = {Qt.ItemDataRole.DisplayRole: b"display", Qt.ItemDataRole.DecorationRole: b"decoration", 300: b"description", 301: b"favoriteId", 302: b"group", 303: b"url"}
+
+        class Matches(QAbstractListModel):
+            changed = pyqtSignal()
+            lines, working = [], False
+            querying = pyqtProperty(bool, lambda self: self.working, notify=changed)
+            roleNames = lambda self: roles  # noqa: E731
+            rowCount = lambda self, _parent=None: len(self.lines)  # noqa: E731
+
+            def data(self, index, role):
+                name = self.lines[index.row()]
+                return {b"display": name, b"decoration": "x-" + name, b"favoriteId": name}.get(roles.get(role, b""), "")
+
+            def become(self, wanted):               # as KDE's: rows go, come and move one by one
+                for i in range(len(self.lines) - 1, -1, -1):
+                    if self.lines[i] not in wanted:
+                        self.beginRemoveRows(QModelIndex(), i, i)
+                        self.lines.pop(i)
+                        self.endRemoveRows()
+                for i, name in enumerate(wanted):
+                    if i < len(self.lines) and self.lines[i] == name:
+                        continue
+                    if name in self.lines:
+                        at = self.lines.index(name)
+                        self.beginMoveRows(QModelIndex(), at, at, QModelIndex(), i)
+                        self.lines.insert(i, self.lines.pop(at))
+                        self.endMoveRows()
+                    else:
+                        self.beginInsertRows(QModelIndex(), i, i)
+                        self.lines.insert(i, name)
+                        self.endInsertRows()
+
+            def work(self, on):
+                self.working = on
+                self.changed.emit()
+
+        matches = Matches()
+
+        class Search(QObject):
+            changed = pyqtSignal()
+            count = pyqtProperty(int, lambda _self: 1, notify=changed)
+
+            @pyqtSlot(int, result=QObject)
+            def modelForRow(self, _row):
+                return matches
+
+        class Words(QObject):
+            @pyqtSlot(str, str, result=str)
+            @pyqtSlot(str, str, str, result=str)
+            def i18nd(self, _where, text, *_more):
+                return text.replace("%1", "\n")
+        ui = HERE / "overlay/usr/share/plasma/plasmoids/org.vatayana.start/contents/ui"
+        for file in ui.iterdir():
+            shutil.copy(file, self.home)
+        (self.home / "Try.qml").write_text("""import QtQuick
+            Item { id: top; width: 600; height: 620
+                property alias typed: results.typed; property alias shown: results.visible; property var ran: []
+                function go() { results.open(); }
+                function rows() { return below(results.contentItem, []); }
+                function below(from, all) { for (const x of from.children) { if (x.visible) { x.title === undefined ? below(x, all) : all.push([x.title, x.y, x.height]); } } return all; }
+                Results { id: results; anchors.fill: parent; source: search; searching: typed !== ""; onRun: (model, row) => top.ran = [...top.ran, model.data(model.index(row, 0), Qt.DisplayRole)] } }""")
+        view, search, words = QQuickView(), Search(), Words()
+        self.addCleanup(view.destroy)
+        view.rootContext().setContextObject(words)
+        view.rootContext().setContextProperty("search", search)
+        view.setSource(QUrl.fromLocalFile(str(self.home / "Try.qml")))
+        self.assertEqual([x.toString() for x in view.errors()], [])
+        view.show()
+        top = view.rootObject()
+
+        def rest(seconds):
+            loop = QEventLoop()                     # a real one: rows are only thrown away there
+            QTimer.singleShot(int(seconds * 1000), loop.quit)
+            loop.exec()
+        rest(.1)
+        names = {"word": ["Word", "Writer Word", "Saved Passwords", "Keywords", "Sign-in Word", "Spell Word"],
+                 "windows": ["Windows Files", "Windows Update", "Restart in Windows", "Terminal Windows", "Word", *(f"Windows {x}" for x in range(14))], "w": ["Web", "Word", "Welcome", "Windows Files", "Writer Word"]}
+        for turn in range(int(os.environ.get("TURNS", 80))):
+            for typed in chance.choices(list(names), k=chance.randint(2, 5)):
+                top.setProperty("typed", typed)
+                matches.work(True)
+                for _part in range(chance.randint(0, 4)):
+                    matches.become(chance.sample(names[typed], chance.randint(0, len(names[typed]))))
+                    if chance.random() < .5:
+                        rest(chance.choice((0, .005, .02)))
+                if chance.random() < .3:
+                    top.setProperty("typed", "")
+                if chance.random() < .3:
+                    top.setProperty("shown", not top.property("shown"))
+            top.setProperty("shown", True)
+            top.setProperty("typed", typed)
+            matches.become(names[typed])
+            matches.work(False)
+            rest(.06)
+            rows = sorted(top.rows().toVariant(), key=lambda x: x[1])
+            self.assertEqual(len({x[0] for x in rows}), len(rows), (turn, rows))
+            self.assertTrue(all(x[0] in names[typed] for x in rows), (turn, typed, rows))
+            self.assertEqual(len(rows), len(names[typed]))
+            for a, b in zip(rows, rows[1:]):
+                self.assertGreaterEqual(b[1], a[1] + a[2], (turn, rows))
+        # Enter before the search has ended: not what the letters before had found.
+        top.setProperty("typed", "paint")
+        top.go()
+        rest(.02)
+        self.assertEqual(top.property("ran").toVariant(), [])
+        matches.work(True)
+        rest(.05)
+        matches.become(["Kolour", "Paint"])
+        rest(.03)
+        self.assertEqual(top.property("ran").toVariant(), [])
+        matches.work(False)
+        rest(.1)
+        self.assertEqual(top.property("ran").toVariant(), ["Paint"])
+        # The name begins with it: at once. And a search that never ends is not waited for.
+        top.setProperty("typed", "pai")
+        top.go()
+        self.assertEqual(top.property("ran").toVariant(), ["Paint", "Paint"])
+        top.setProperty("typed", "draw")
+        matches.work(True)
+        top.go()
+        rest(.2)
+        self.assertEqual(len(top.property("ran").toVariant()), 2)
+        rest(1.6)
+        self.assertEqual(len(top.property("ran").toVariant()), 3)
+
     def test_the_order_of_what_was_found(self):
         """An exact name first, whether app or setting, no page twice, and otherwise KDE's own order."""
         try:
