@@ -13,7 +13,7 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QGridLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, page, replace_page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, page, replace_page, row, show, start, words  # noqa: E402
 
 SIGN_IN = "http://connectivity-check.ubuntu.com/"       # not https: a café's network couldn't put its sign-in page in its place
 
@@ -210,7 +210,7 @@ if __name__ == "__main__":
     app.setDesktopFileName("vatayana-network")
     app.setWindowIcon(QIcon.fromTheme("vatayana-network"))
     window = Network()
-    window.show()
+    show(window, "network")
     code = app.exec()
     window.job.wait()           # it may be switching the network on again
     sys.exit(code)

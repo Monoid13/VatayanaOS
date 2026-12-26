@@ -7,7 +7,7 @@ from PyQt6.QtGui import QIcon, QPainter, QTextCursor
 from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, heading, translation  # noqa: E402
+from vatayana_ui import _, heading, show, translation  # noqa: E402
 from vatayana_world import Band, clear, paint_world  # noqa: E402
 
 FOLDER = Path("/usr/share/vatayana")
@@ -100,7 +100,7 @@ if __name__ == "__main__":
     app.setDesktopFileName("vatayana-manual")
     app.setWindowIcon(QIcon.fromTheme("vatayana-manual"))
     window = Manual()
-    window.show()
+    show(window, "manual")
     if sys.argv[1:] == ["windows"]:        # the part about keeping Windows, right after installing
         window.contents.setCurrentRow(1)
     sys.exit(app.exec())

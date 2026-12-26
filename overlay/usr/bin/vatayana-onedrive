@@ -17,7 +17,7 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, show, start, words  # noqa: E402
 
 NAME, SERVICE = "vatayana-onedrive", "vatayana-onedrive.service"
 FOLDER = Path.home() / "OneDrive"
@@ -281,7 +281,7 @@ if __name__ == "__main__":
     app.setDesktopFileName("vatayana-onedrive-folder")
     app.setWindowIcon(QIcon.fromTheme("vatayana-onedrive"))
     window = OneDrive()
-    window.show()
+    show(window, "onedrive")
     code = app.exec()
     if window.job:
         window.job.wait()

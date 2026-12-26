@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (QApplication, QLineEdit, QListWidget, QListWidgetIt
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_teach as teach  # noqa: E402
 from vatayana_typing import KEYS, bus, introduce  # noqa: E402
-from vatayana_ui import _, action, end, heading, meanwhile, only_one, page, replace_page, row, save, setting, start, words  # noqa: E402
+from vatayana_ui import _, action, end, heading, meanwhile, only_one, page, replace_page, row, save, setting, show, start, words  # noqa: E402
 
 HELPER = "/usr/libexec/vatayana/teach-key"
 HELD = {"shift": 0x02000000, "ctrl": 0x04000000, "alt": 0x08000000, "meta": 0x10000000}
@@ -530,7 +530,7 @@ def main():
         return 0
     window = TeachKey()
     only_one(window, "teach-key")
-    window.show()
+    show(window, "teach-key")
     return app.exec()
 
 

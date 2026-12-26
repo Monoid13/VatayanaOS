@@ -12,7 +12,7 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressBar, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, row, start, version, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, row, show, start, version, words  # noqa: E402
 
 STATE = Path("/run/vatayana-updates")
 LAST = Path("/var/lib/vatayana/updated")
@@ -216,5 +216,5 @@ if __name__ == "__main__":
     app.setDesktopFileName("vatayana-updates")
     app.setWindowIcon(QIcon.fromTheme("vatayana-updates"))
     window = Updates()
-    window.show()
+    show(window, "updates")
     sys.exit(app.exec())

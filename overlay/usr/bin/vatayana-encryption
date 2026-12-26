@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QInp
                              QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
-from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, start, words  # noqa: E402
+from vatayana_ui import _, action, heading, meanwhile, page, replace_page, row, show, start, words  # noqa: E402
 from vatayana_world import Band, paint_world  # noqa: E402
 
 MADE = Path("/var/lib/vatayana/recovery-key-made")
@@ -254,7 +254,7 @@ def main():
     app.setDesktopFileName("vatayana-encryption")
     app.setWindowIcon(QIcon.fromTheme("security-high"))
     window = Encryption()
-    window.show()
+    show(window, "encryption")
     sys.exit(app.exec())
 
 
