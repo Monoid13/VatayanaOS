@@ -18,9 +18,9 @@ from xml.sax.saxutils import escape, unescape
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
 APPS = ["welcome", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email", "graphics"]
-CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said", "chain", "begin"}
-TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE", "ABOUT", "TOOLS", "COLOURS", "LINES", "WIDTHS", "FITS", "KEYS_", "KEYS_SPACE", "KNOWN", "SERVICES"}
-RETURNS = {"checks", "diagnose", "connections", "in_words"}
+CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said", "chain", "begin", "Table", "card"}
+TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE", "ABOUT", "TOOLS", "COLOURS", "LINES", "WIDTHS", "FITS", "KEYS_", "KEYS_SPACE", "KNOWN", "SERVICES", "SPEEDS"}
+RETURNS = {"checks", "wrong", "diagnose", "connections", "in_words"}
 
 
 # The installer's own words that we say more plainly. Each is (where it's used, its own text, ours).
@@ -94,7 +94,7 @@ def python_words(file):
 def algebra_words(file):
     """The titles and notes of the calculator's answers."""
     for node in ast.walk(ast.parse(file.read_text())):
-        if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", "")) in {"card", "result", "show", "Problem", "many", "roots", "together", "measured", "solved"}:
+        if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", "")) in {"card", "result", "show", "Problem", "many", "roots", "together", "measured", "measured_", "solved", "exactly", "sized"}:
             for part in (*node.args[:3], *(extra.value for extra in node.keywords if extra.arg == "note")):
                 if isinstance(part, (ast.Constant, ast.IfExp)):
                     yield from constants(part)
@@ -102,7 +102,9 @@ def algebra_words(file):
             yield from constants(node.elts[1])
         elif isinstance(node, ast.For) and isinstance(node.iter, ast.Tuple) or isinstance(node, ast.Assign) and {"note", "title", "kind"} & {getattr(name, "id", "") for target in node.targets for name in ast.walk(target)}:
             yield from (text for text in constants(node.iter if isinstance(node, ast.For) else node.value) if text[:1].isupper())
-        elif isinstance(node, ast.FunctionDef) and node.name == "kind_of":
+        elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in {"NAMED", "SHAPES"}:           # what the constants and the parts of a shape are called
+            yield from (text for part in ast.walk(node.value) for text in (constants(part) if isinstance(part, ast.Constant) else ()) if re.match("[A-Z][a-z]", text))
+        elif isinstance(node, ast.FunctionDef) and node.name in {"kind_of", "pattern"}:
             yield from (text for part in ast.walk(node) if isinstance(part, ast.Return) and part.value for text in constants(part.value))
 
 
@@ -149,8 +151,7 @@ def all_words():
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_reading.py")
     for part in ("calculator", "keys", "ask", "graph", "graphing", "plot", "space", "spaceview", "steps"):              # the calculator's
         found += python_words(OVERLAY / f"usr/share/vatayana/vatayana_{part}.py")
-    found += [*algebra_words(OVERLAY / "usr/share/vatayana/vatayana_algebra.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_symbols.py"), *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_kept.py"),
-              *algebra_words(OVERLAY / "usr/share/vatayana/vatayana_functions.py")]
+    found += [word for name in ("algebra", "symbols", "kept", "functions", "units", "change", "tests", "shapes", "matter", "everyday") for word in algebra_words(OVERLAY / f"usr/share/vatayana/vatayana_{name}.py")]
     found += symbol_words(OVERLAY / "usr/share/vatayana/vatayana_ask.py")
     found += python_words(OVERLAY / "usr/libexec/vatayana/algebra")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_settings.py")

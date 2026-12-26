@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -10,8 +11,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QCollator, QLocale, QProcess, Qt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QProgressBar,
-                             QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit,
+                             QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/share/vatayana")
 import vatayana_typing as typing  # noqa: E402
@@ -27,6 +28,18 @@ ALSO = {"zh_CN": "mandarin pinyin simplified", "zh_TW": "mandarin taiwan zhuyin 
         "ps": "pushto", "or": "oriya", "dv": "maldivian", "dz": "bhutanese", "si": "sinhalese", "nl_BE": "flemish", "om": "afaan"}
 # The most spoken ones, for the top of the list.
 COMMON = ("en_US", "en_GB", "zh_CN", "zh_TW", "hi", "es", "es_MX", "fr", "ar", "bn", "pt_BR", "ru", "ur", "id", "de", "ja", "ko", "vi", "tr", "it", "fil", "pl")
+
+# How to type with each of Fcitx's ways.
+HOW = {
+    "pinyin": _("Type how it sounds, such as nihao. Space takes the first word, and a number takes another."),
+    "chewing": _("Each key is a Zhuyin sign, as on a Taiwanese keyboard. Space ends a syllable without a tone key, the down arrow shows other characters, and Enter takes the text."),
+    "cangjie3": _("Each letter is a part of the character. Space finishes it, and a number takes another one."),
+    "quick-classic": _("Type only the first and the last part of the character, then its number."),
+    "jyutping": _("Type how it sounds in Cantonese, such as neihou. Space takes the first word, and a number takes another."),
+    "mozc": _("Type how it sounds, such as nihon. Space shows it in kanji, Space again goes to the next one, and Enter takes it."),
+    "hangul": _("The keys are placed as on a Korean keyboard, and the letters join into syllables by themselves."),
+    "unikey": _("Type the marks after the letters (Telex): aa gives â, dd gives đ, and s, f, r, x and j give the tones. So tieengs gives tiếng."),
+}
 
 
 def ours(code):
@@ -207,6 +220,11 @@ class Languages(QWidget):
             facts = facts or [_("Installed on this computer.")]
             line = action("preferences-desktop-locale", said(code), " ".join(facts), None if code == desktop else "Remove",
                           lambda _on, x=code: self.remove(x))
+            if code in typed:
+                how = QPushButton(_("How to type"))
+                how.setAccessibleName(f"{_('How to type')}: {said(code)}")
+                how.clicked.connect(lambda _on, x=code: self.show_how(x))
+                line.layout().insertWidget(2, how)
             if code != desktop and for_desktop(code) and locale_ready(self.person.table[code]):
                 use = QPushButton(_("Use for the desktop"))
                 use.setAccessibleName(f"{_('Use for the desktop')}: {said(code)}")
@@ -223,6 +241,29 @@ class Languages(QWidget):
             action("preferences-system-time", "Dates, numbers and money", "How they're written, whatever language the desktop is in.", "Open",
                    lambda: start("systemsettings", "kcm_regionandlang")))
 
+    def show_how(self, code):
+        """How to type in a language, and a place to try it."""
+        language, called = self.person.table[code], name(code, QLocale().name())
+        ways = self.person.ways(code) if language.engine else []
+        lines = [words(_("Press Windows+Space until {language} appears. The taskbar shows which language you're in.").format(language=called))] if len(self.person.typed()) > 1 else []
+        for way in ways:
+            if len(ways) > 1:
+                lines.append(heading(language.ways[way][1], 11))
+            lines.append(words(HOW.get(way, "")))
+        if not ways:
+            lines.append(words(_("The letters and signs are where they are on keyboards made for this language, whatever is printed on yours.")))
+        layout, variant = language.keyboard
+        if not ways and shutil.which("tastenbrett"):
+            lines.append(row(self.button(_("Show the keyboard"), lambda: start("tastenbrett", "--model", "pc105", "--layout", layout, "--variant", variant))))
+        try_it = QPlainTextEdit(placeholderText=_("Try it here"))
+        try_it.setAccessibleName(_("Try it here"))
+        try_it.setMinimumHeight(110)
+        font = try_it.font()
+        font.setPointSize(16)
+        try_it.setFont(font)
+        replace_page(self.pages, page(heading(said(code)), *lines, try_it, row(self.button(_("Back"), self.show_first))))
+        try_it.setFocus()
+
     # Adding one
 
     def show_search(self):
@@ -233,6 +274,8 @@ class Languages(QWidget):
         search.setClearButtonEnabled(True)
         results.setAccessibleName(_("Languages"))
         results.setMinimumHeight(340)
+        nothing = words("No language here has that name. Try its English name, or its own.")
+        nothing.hide()
         order = QCollator()
         region = QLocale.system().name()[-3:]           # "_CA": all of Canada's languages are common there
         common = list(dict.fromkeys([*(x for x in self.person.table if x.endswith(region) or self.person.table[x].locale.split(".")[0].endswith(region)), *COMMON]))
@@ -258,6 +301,8 @@ class Languages(QWidget):
                 item.setHidden(not all(x in item.data(Qt.ItemDataRole.UserRole + 1) for x in wanted))
             shown = [i for i in range(results.count()) if not results.item(i).isHidden() and results.item(i).flags()]
             results.setCurrentRow(shown[0] if shown and wanted else -1)
+            results.setVisible(bool(shown))
+            nothing.setVisible(not shown)
 
         def choose(*_from):
             if results.currentItem() and results.currentItem().flags() and not results.currentItem().isHidden():
@@ -266,7 +311,7 @@ class Languages(QWidget):
         search.returnPressed.connect(choose)
         results.itemActivated.connect(choose)
         results.itemClicked.connect(choose)
-        replace_page(self.pages, page(heading("Add a language"), search, results, row(self.button(_("Back"), self.show_first))))
+        replace_page(self.pages, page(heading("Add a language"), search, results, nothing, row(self.button(_("Back"), self.show_first))))
         search.setFocus()
 
     def ask(self, code):

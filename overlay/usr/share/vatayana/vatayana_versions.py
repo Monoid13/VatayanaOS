@@ -117,6 +117,7 @@ class Copies:
         self.up, self.where = QPushButton(QIcon.fromTheme("go-up"), ""), words("")
         self.up.setAccessibleName(_("Up"))
         self.up.setToolTip(_("Up"))
+        self.up.setEnabled(False)
         self.model, self.tree = Files(window), QTreeView()
         self.tree.setModel(self.model)
         self.tree.setRootIsDecorated(False)
@@ -133,7 +134,7 @@ class Copies:
         self.about, self.facts, self.versions = heading("", 11), words(""), QListWidget()
         self.versions.setFrameShape(QFrame.Shape.NoFrame)
         self.versions.setAccessibleName(_("Versions"))
-        self.versions.setMinimumHeight(60)
+        self.versions.setMinimumHeight(106)            # three of them, also in a short window
         self.versions.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)       # it takes the room that's left
         self.versions.setSpacing(1)
         clear(self.versions)
@@ -201,7 +202,7 @@ class Copies:
         self.reader.write(json.dumps({**question, "number": self.asked}).encode() + b"\n")
 
     def answers(self):
-        while self.reader.canReadLine():
+        while self.reader and self.reader.canReadLine():         # none any more: the page was left while an answer came
             answer = json.loads(bytes(self.reader.readLine()))
             number, then = self.waiting.get(answer["do"], (0, None))
             if number != answer["number"]:

@@ -904,6 +904,27 @@ def tidy_name(name):
     return re.sub(r"_\{?(\w+)\}?", lambda m: m[1].translate(LOW), name)
 
 
+NUMBERED = re.compile(r"\s*([A-Za-z]\d+)\s*(?:=(?!=)|\([a-z]\)\s*=)")
+WHERE = re.compile(r"\s+(?:for|where|when|if|with|and)\s+(?=.*[<>≤≥=])", re.I)
+BOTH = re.compile(r"\s*x\s*=\s*([^=,;<>≤≥]*(?<![a-z])t(?![a-z])[^=,;<>≤≥]*)[,;]\s*y\s*=\s*([^=,;<>≤≥]+)(?:[,;]\s*z\s*=\s*([^=,;<>≤≥]+))?((?:[,;].*)?)")
+
+
+def plainer(texts, unit):
+    """What people write in other ways: y1 and y₁, x² for x > 0, x = cos t, y = sin t, and sin(30°)."""
+    numbered = {found[1] for text in texts if (found := NUMBERED.match(text))}
+    out = []
+    for text in texts:
+        for name in numbered:
+            text = re.sub(rf"(?<![A-Za-z]){name}(?![\d.A-Za-z])", name[0] + name[1:].translate(LOW), text)
+        text = WHERE.sub(", ", text)
+        if found := BOTH.fullmatch(text):
+            text = f"({'; '.join(part.strip() for part in found.groups()[:3] if part)}){found[4]}"
+        if "°" in text:
+            text = re.sub(r"(\d[\d.,]*|(?<![a-zα-ω])[a-zα-ω])\s*°", lambda m: f"({m[1]}×π/{180 * unit:.15g})", text)
+        out.append(text)
+    return out
+
+
 class Sheet:
     """All lines together: f(x) = … and a = 2 can be used in the others, in any order."""
 
@@ -914,12 +935,12 @@ class Sheet:
         self.tools = dict(TOOLS)
         self.tools["F"] = self.functions = Functions(self)
         lines = [line if isinstance(line, Line) else Line(line) for line in lines]
-        own = {}
-        for at, line in enumerate(lines):
-            if (found := DEFINES.match(line.text)) and tidy_name(found[1]) not in ("x", "y", "z", "e", "r"):
+        own, texts = {}, plainer([line.text for line in lines], self.unit)
+        for at, text in enumerate(texts):
+            if (found := DEFINES.match(text)) and tidy_name(found[1]) not in ("x", "y", "z", "e", "r"):
                 own.setdefault(tidy_name(found[1]), at)
         self.known = frozenset(own)
-        self.trees = [read(line.text, style, self.known) if line.text.strip() else None for line in lines]
+        self.trees = [read(text, style, self.known) if text.strip() else None for text in texts]
         self.where, self.done, self.busy, self.bodies = {}, {}, set(), {}
         for at, tree in enumerate(self.trees):
             if tree and not isinstance(tree, Problem) and tree[0][0] == "rel" and tree[0][1] == ("=",):

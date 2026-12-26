@@ -28,6 +28,7 @@ os.environ["LANGUAGE"] = "en"
 sys.path.insert(0, str(HERE / "overlay/usr/share/vatayana"))
 
 from PyQt6.QtCore import QTimer  # noqa: E402
+from PyQt6.QtGui import QImage  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QScrollArea  # noqa: E402
 
 app = QApplication([])
@@ -376,6 +377,45 @@ class OddInput(unittest.TestCase):
                 window.send("1379")
             self.assertEqual(self.told.pop(), told.strip())
 
+    def test_what_is_said_about_a_pin(self):
+        """Whether there's one, and what's wrong with a new one before the password is asked for."""
+        import ast
+        it = self.load("sign-in")
+        helper = ast.parse((HERE / "overlay/usr/libexec/vatayana/set-pin").read_text())
+        real = {}
+        exec(compile(ast.Module([x for x in helper.body if getattr(x, "name", "") == "easy"], []), "set-pin", "exec"), real)
+        for pin in (*(f"{x:04}" for x in range(10000)), "112233", "123321", "121212", "121213", "98765432"):
+            self.assertEqual(it.easy(pin), real["easy"](pin), pin)
+        for state, shown, button, remove in (("set", "You have a PIN. To change it, type a new one.", "Change PIN", True), ("none", "You don't have a PIN yet.", "Save PIN", False),
+                                             ("", "", "Save PIN", True), ("off", "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password.", "Change PIN", True)):
+            with patch.object(it, "pin_now", lambda state=state: state):
+                window = it.SignIn()
+                window.show()
+                until = time.time() + 5
+                while time.time() < until and window.now.text() != shown:
+                    app.processEvents()
+                    time.sleep(.01)
+                app.processEvents()
+            self.assertEqual((window.now.text(), window.save_button.text(), window.remove.isVisible()), (shown, button, remove))
+        asked = []
+        with patch.object(it.SignIn, "send", lambda _self, pin: asked.append(pin)):
+            for pin, again, hint, told in (("13", "", "", "A PIN is 4 to 12 digits."), ("1379", "13", "", "The two PINs aren't the same."), ("1379", "14", "The two PINs aren't the same.", None),
+                                           ("1234", "", "That PIN is too easy to guess.", None), ("1379", "1379", "", "")):
+                window.pin.setText(pin)
+                window.again.setText(again)
+                self.assertEqual(window.hint.text(), hint, (pin, again))
+                window.save()
+                if told is not None:
+                    self.assertEqual(self.told[-1:] if told else asked, [told] if told else ["1379"])
+        self.assertEqual(asked, ["1379"])
+        window.look.setChecked(True)
+        self.assertEqual({x.echoMode() for x in (window.pin, window.again)}, {it.QLineEdit.EchoMode.Normal})
+        window.look.setChecked(False)
+        self.assertEqual({x.echoMode() for x in (window.pin, window.again)}, {it.QLineEdit.EchoMode.Password})
+        # Nobody answers, or something from before this question was known.
+        with patch.object(it.socket, "socket", side_effect=OSError):
+            self.assertEqual(it.pin_now(), "")
+
     # Updates
 
     def test_updating_that_does_not_begin(self):
@@ -652,6 +692,39 @@ exec sleep 60
         self.addCleanup(window.close)
         return it, window
 
+    def test_no_language_has_that_name(self):
+        it, window = self.languages()
+        window.show()
+        window.show_search()
+        search, results = window.findChildren(it.QLineEdit)[-1], window.findChildren(it.QListWidget)[-1]
+        nothing = next(x for x in window.findChildren(QLabel) if x.text().startswith("No language here"))
+        for text, some in (("klingonese", False), ("pinyin", True), ("", True)):
+            search.setText(text)
+            app.processEvents()
+            self.assertEqual((results.isVisible(), nothing.isVisible()), (some, not some), text)
+
+    def test_how_to_type(self):
+        """Every way of typing is explained, and what's shown can be tried at once."""
+        it, window = self.languages()
+        self.assertEqual({way for language in window.person.table.values() for way in language.ways}, set(it.HOW))
+        window.show()
+        for code, ways, typed, wanted, not_wanted in (("zh_TW", ["chewing", "cangjie3"], ["en_US", "zh_TW"], ("Zhuyin", "part of the character", "Windows+Space", "倉頡"), ("nihao",)),
+                                                      ("ja", ["mozc"], ["ja"], ("nihon",), ("Windows+Space", "日本語\n")), ("de", [], ["en_US", "de"], ("whatever is printed",), ("number",))):
+            with patch.object(window.person, "ways", lambda _code, ways=ways: ways), patch.object(window.person, "typed", lambda typed=typed: typed), patch.object(it.shutil, "which", lambda _name: "/x"), \
+                    patch.object(it, "start") as started:
+                window.show_how(code)
+                page = window.pages.currentWidget()
+                text = "\n".join(x.text() for x in page.findChildren(QLabel)) + "\n"
+                for part in wanted:
+                    self.assertIn(part, text)
+                for part in not_wanted:
+                    self.assertNotIn(part, text)
+                show = [x for x in page.findChildren(it.QPushButton) if x.text() == "Show the keyboard"]
+                self.assertEqual(len(show), 0 if ways else 1)
+                if show:
+                    show[0].click()
+                    self.assertEqual(started.call_args.args, ("tastenbrett", "--model", "pc105", "--layout", "de", "--variant", ""))
+
     def test_a_way_of_typing_that_cannot_be_installed(self):
         """Only half of the lists of packages came through."""
         it, window = self.languages()
@@ -832,14 +905,31 @@ exec sleep 60
             (folder / "thesis.txt").write_text("important")
             self.answer = NO
             window.disconnect_drive()
-            self.assertIn("1 files you changed haven't been sent", self.told[-1])
+            self.assertIn("One file you changed hasn't been sent", self.told[-1])
             self.assertTrue(it.connected() and os.path.ismount(folder))
+
+            def shown(part):                            # the page says how it is by itself
+                until = time.monotonic() + 30
+                while part not in window.facts[0].text() and time.monotonic() < until:
+                    window.look()
+                    app.processEvents()
+                    time.sleep(.05)
+                return [x.text() for x in window.facts]
+            window.refresh()
+            self.assertIn("One file is still being sent.", shown("being sent")[0])
             self.assertFalse(it.switch_off())           # changed after the question
             self.assertTrue(it.connected() and os.path.ismount(folder))
             until = time.monotonic() + 30
             while it.unsent() and time.monotonic() < until:
                 time.sleep(.5)
             self.assertEqual([file.name for file in (self.home / "ann").iterdir()], ["thesis.txt.bin"])
+            window.refresh()
+            sent, room = shown("All your changes")
+            self.assertIn("All your changes have been sent.", sent)
+            self.assertRegex(room, r"^[\d.]+ .B of [\d.]+ .B is used\. .* also kept on this computer")
+            disk = shutil.disk_usage(self.home / "ann")         # what stands in for Microsoft
+            self.assertAlmostEqual(it.room()[1] / disk.total, 1, 2)
+            self.assertGreater(it.kept_here(), 0)
             (folder / "last.txt").write_text("too late")
             self.answer = YES
             window.disconnect_drive()
@@ -848,6 +938,144 @@ exec sleep 60
             account("ben")
             time.sleep(8)                               # it sends what's waiting after five seconds
             self.assertEqual(list((self.home / "ben").iterdir()), [])
+
+    # Welcome > Keyboard, and Where is it?
+
+    def test_searching_welcomes_lists(self):
+        it = self.load("welcome")
+        with patch.object(it.shutil, "which", lambda name: None if name == "remmina" else "/x"), patch.object(it.Welcome, "use_colours", lambda *_: None), patch.object(it, "start") as started:
+            window = it.Welcome("where")
+            self.addCleanup(window.close)
+            window.show()
+
+            def found(typed):
+                table = window.pages.currentWidget().findChild(it.Table)
+                table.search.setText(typed)
+                app.processEvents()
+                lines = [widgets[0].text() for widgets, _found in table.lines if widgets[0].isVisible()]
+                self.assertEqual(table.nothing.isVisible(), not lines)
+                places = [table.table.itemAt(i).widget().geometry() for i in range(table.table.count())]
+                self.assertFalse(any(a.intersects(b) for i, a in enumerate(places) for b in places[:i]))         # nothing on top of something else
+                return lines
+            self.assertEqual(len(found("")), len(it.WHERE) - 1)         # someone took Remote Desktop off
+            self.assertEqual(found("bitlock"), ["BitLocker, device encryption"])
+            self.assertEqual(found("  MANAGEMENT disk "), ["Disk Management"])
+            self.assertEqual(found("task man"), ["Task Manager"])
+            self.assertEqual(found("remote desktop"), [])
+            self.assertEqual(found("under fonts font"), ["Fonts"])
+            button = next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.isVisible())
+            button.click()
+            self.assertEqual(started.call_args.args, ("systemsettings", "kcm_fontinst"))
+            found("windows security")
+            next(x for x in window.pages.currentWidget().findChildren(it.QPushButton) if x.isVisible()).click()
+            self.assertEqual(window.menu.currentRow(), window.PAGES.index("safety"))
+            window.menu.setCurrentRow(window.PAGES.index("keyboard"))
+            app.processEvents()
+            self.assertEqual(len(found("")), len(it.KEYS))
+            self.assertEqual(found("shift+s"), ["Windows+Shift+S"])
+            self.assertEqual(found("picture part"), ["Print Screen", "Windows+Shift+S"])
+            self.assertEqual(found("nonsense"), [])
+        # In another language, the names from an English Windows still find it, and accents don't matter.
+        with patch.object(it, "_", lambda text: {"Task Manager": "Gestionnaire des tâches"}.get(text, text)), patch.object(it.shutil, "which", lambda _name: "/x"), \
+                patch.object(it, "words", lambda text: QLabel(it._(text))), patch.object(it.Welcome, "use_colours", lambda *_: None):
+            window = it.Welcome("where")
+            window.show()
+            self.assertEqual((found("des taches"), found("task manager")), (["Gestionnaire des tâches"], ["Gestionnaire des tâches"]))
+
+    def test_each_word_finds_the_app(self):
+        """KDE's search wants a keyword at the start of each word typed, so the parts of "file history" have to be there too."""
+        for file in (HERE / "overlay/usr/share/applications").glob("*.desktop"):
+            for line in file.read_text().splitlines():
+                if line.startswith("Keywords="):
+                    known = [x.casefold() for x in line[9:].split(";") if x]
+                    self.assertEqual([part for x in known for part in x.split() if not any(y.startswith(part) for y in known)], [], file.name)
+
+    def test_the_words_of_copy_text_get_the_free_room(self):
+        import vatayana_reading
+        picture = QImage(300, 60, QImage.Format.Format_RGB32)
+        picture.fill(0xffffff)
+        picture.save(str(self.home / "seen.png"))
+        with patch.object(vatayana_reading, "codes", lambda _picture: []):
+            window = vatayana_reading.show_window(str(self.home / "seen.png"), "one\ntwo", [])
+        self.addCleanup(window.close)
+        tall = []
+        for height in (560, 860):
+            window.resize(720, height)
+            app.processEvents()
+            tall.append(window.parts["edit"].height())
+        self.assertGreater(tall[1] - tall[0], 280)
+
+    # Graphics effects
+
+    def test_graphics_effects(self):
+        """Pretend settings: what's shown is how it is, a wallpaper of one's own stays, and slow computers get their own usual back."""
+        it = self.load("graphics")
+        own, usual = {}, {"AnimationDurationFactor": "0.5", "blurEnabled": "false"}         # a computer with little memory
+        desk, sent = {"plugin": "org.vatayana.sea", "always": "false"}, []
+
+        def run(command, **_more):
+            if command[0] == "kwriteconfig6":
+                own.pop(command[command.index("--key") + 1], None)
+            sent.append(command)
+            return SimpleNamespace(returncode=0, stdout="")
+
+        def desktops(what):
+            if "print" in what:
+                return f"{desk['plugin']} {desk['always']}\n"
+            if "writeConfig" in what:
+                desk["always"] = "true" if ", true" in what else "false"
+            elif desk["plugin"] == "ours, still":
+                desk["plugin"] = "org.vatayana.sea"
+        top = self.home / "power"
+        for name, facts in (("AC", {"type": "Mains", "online": "0"}), ("BAT0", {"type": "Battery"}), ("mouse", {"type": "Battery", "scope": "Device"})):
+            (top / name).mkdir(parents=True)
+            for fact, value in facts.items():
+                (top / name / fact).write_text(value + "\n")
+        (self.home / "renderD128").touch()
+        with patch.object(it, "setting", lambda _file, _group, key, _otherwise="": own.get(key, usual[key])), patch.object(it, "save", lambda _f, _g, key, value: own.update({key: value})), \
+                patch.object(it, "desktops", desktops), patch.object(it, "tell", lambda *_: None), patch.object(it.subprocess, "run", run), patch.object(it, "POWER", top), \
+                patch.object(it, "CARDS", self.home), patch.object(it, "waves", lambda: desk["plugin"] == "org.vatayana.sea"), patch.object(it, "use_waves", lambda on: desk.update(plugin="org.vatayana.sea" if on else "ours, still")):
+            window = it.Graphics()
+            self.addCleanup(window.close)
+            window.show()
+            self.assertFalse(window.water.isEnabled())                      # nothing can be pressed before it's known
+
+            def settled():
+                until = time.time() + 5
+                window.now = None
+                window.do(lambda: None)
+                while (window.todo or not window.now) and time.time() < until:
+                    app.processEvents()
+                    time.sleep(.005)
+                return window.water.isChecked(), window.speed.currentText(), window.blur.isChecked(), window.why.text() if window.why.isVisible() else ""
+            on_battery, off = "It keeps still now, because the computer runs on its battery.", "It keeps still while animations are off."
+            self.assertEqual(settled(), (True, "Quick", False, on_battery))
+            window.battery.click()
+            self.assertEqual((settled(), desk["always"]), ((True, "Quick", False, ""), "true"))
+            window.blur.click()
+            window.speed.setCurrentIndex(0)
+            window.speed.activated.emit(0)
+            self.assertEqual((settled(), own), ((True, "Off", True, off), {"AnimationDurationFactor": "0", "blurEnabled": "true"}))
+            self.assertIn(["qdbus6", "org.kde.KWin", "/Effects", "loadEffect", "blur"], sent)
+            window.none.click()
+            self.assertEqual(settled(), (False, "Off", False, ""))
+            self.assertFalse(window.battery.isEnabled())
+            window.usual.click()
+            self.assertEqual((settled(), own), ((True, "Quick", False, on_battery), {}))
+            desk["plugin"] = "somebody's photo"
+            for button in (window.none, window.usual):
+                button.click()
+                self.assertEqual((settled()[0], desk["plugin"]), (False, "somebody's photo"))
+            (top / "AC/online").write_text("1")
+            self.assertEqual(it.power(), (True, False))
+            shutil.rmtree(top / "BAT0")                                     # only the mouse has one
+            settled()
+            self.assertEqual((it.power(), window.battery.isVisible()), ((False, False), False))
+            (self.home / "renderD128").unlink()
+            desk["plugin"] = "org.vatayana.sea"
+            self.assertIn("no graphics chip", settled()[3])
+        for speed, name in ((0, "Off"), (.1, "Quick"), (.71, "Quick"), (1, "Normal"), (1.41, "Normal"), (4, "Slow")):
+            self.assertEqual(it.SPEEDS[it.nearest(speed)][1], name)
 
     # Welcome > Look
 
@@ -945,6 +1173,171 @@ exec sleep 60
         self.assertEqual(bars("screenCount = 1; wanted = 'false'"), [0])
         self.assertEqual(bars("screenCount = 3; bar(1, 'left'); wanted = 'true'"), [0, 1, 2])       # their own stays the only one
         self.assertEqual(bars("wanted = ''"), [0, 1])
+
+    # Start menu
+
+    def test_searching_with_quick_fingers(self):
+        """The Start menu's list of results, with a pretend search that answers bit by bit, late, and for letters long gone.
+        No row of an earlier search may stay behind, and Enter opens nothing that wasn't asked for."""
+        import random
+        try:
+            from PyQt6.QtCore import QAbstractListModel, QEventLoop, QModelIndex, QObject, Qt, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
+            from PyQt6.QtQuick import QQuickView
+        except ImportError:
+            self.skipTest("python3-pyqt6.qtquick isn't here")
+        chance = random.Random(4)
+        roles = {Qt.ItemDataRole.DisplayRole: b"display", Qt.ItemDataRole.DecorationRole: b"decoration", 300: b"description", 301: b"favoriteId", 302: b"group", 303: b"url"}
+
+        class Matches(QAbstractListModel):
+            changed = pyqtSignal()
+            lines, working = [], False
+            querying = pyqtProperty(bool, lambda self: self.working, notify=changed)
+            roleNames = lambda self: roles  # noqa: E731
+            rowCount = lambda self, _parent=None: len(self.lines)  # noqa: E731
+
+            def data(self, index, role):
+                name = self.lines[index.row()]
+                return {b"display": name, b"decoration": "x-" + name, b"favoriteId": name}.get(roles.get(role, b""), "")
+
+            def become(self, wanted):               # as KDE's: rows go, come and move one by one
+                for i in range(len(self.lines) - 1, -1, -1):
+                    if self.lines[i] not in wanted:
+                        self.beginRemoveRows(QModelIndex(), i, i)
+                        self.lines.pop(i)
+                        self.endRemoveRows()
+                for i, name in enumerate(wanted):
+                    if i < len(self.lines) and self.lines[i] == name:
+                        continue
+                    if name in self.lines:
+                        at = self.lines.index(name)
+                        self.beginMoveRows(QModelIndex(), at, at, QModelIndex(), i)
+                        self.lines.insert(i, self.lines.pop(at))
+                        self.endMoveRows()
+                    else:
+                        self.beginInsertRows(QModelIndex(), i, i)
+                        self.lines.insert(i, name)
+                        self.endInsertRows()
+
+            def work(self, on):
+                self.working = on
+                self.changed.emit()
+
+        matches = Matches()
+
+        class Search(QObject):
+            changed = pyqtSignal()
+            count = pyqtProperty(int, lambda _self: 1, notify=changed)
+
+            @pyqtSlot(int, result=QObject)
+            def modelForRow(self, _row):
+                return matches
+
+        class Words(QObject):
+            @pyqtSlot(str, str, result=str)
+            @pyqtSlot(str, str, str, result=str)
+            def i18nd(self, _where, text, *_more):
+                return text.replace("%1", "\n")
+        ui = HERE / "overlay/usr/share/plasma/plasmoids/org.vatayana.start/contents/ui"
+        for file in ui.iterdir():
+            shutil.copy(file, self.home)
+        (self.home / "Try.qml").write_text("""import QtQuick
+            Item { id: top; width: 600; height: 620
+                property alias typed: results.typed; property alias shown: results.visible; property var ran: []
+                function go() { results.open(); }
+                function rows() { return below(results.contentItem, []); }
+                function below(from, all) { for (const x of from.children) { if (x.visible) { x.title === undefined ? below(x, all) : all.push([x.title, x.y, x.height]); } } return all; }
+                Results { id: results; anchors.fill: parent; source: search; searching: typed !== ""; onRun: (model, row) => top.ran = [...top.ran, model.data(model.index(row, 0), Qt.DisplayRole)] } }""")
+        view, search, words = QQuickView(), Search(), Words()
+        self.addCleanup(view.destroy)
+        view.rootContext().setContextObject(words)
+        view.rootContext().setContextProperty("search", search)
+        view.setSource(QUrl.fromLocalFile(str(self.home / "Try.qml")))
+        self.assertEqual([x.toString() for x in view.errors()], [])
+        view.show()
+        top = view.rootObject()
+
+        def rest(seconds):
+            loop = QEventLoop()                     # a real one: rows are only thrown away there
+            QTimer.singleShot(int(seconds * 1000), loop.quit)
+            loop.exec()
+        rest(.1)
+        names = {"word": ["Word", "Writer Word", "Saved Passwords", "Keywords", "Sign-in Word", "Spell Word"],
+                 "windows": ["Windows Files", "Windows Update", "Restart in Windows", "Terminal Windows", "Word", *(f"Windows {x}" for x in range(14))], "w": ["Web", "Word", "Welcome", "Windows Files", "Writer Word"]}
+        for turn in range(int(os.environ.get("TURNS", 80))):
+            for typed in chance.choices(list(names), k=chance.randint(2, 5)):
+                top.setProperty("typed", typed)
+                matches.work(True)
+                for _part in range(chance.randint(0, 4)):
+                    matches.become(chance.sample(names[typed], chance.randint(0, len(names[typed]))))
+                    if chance.random() < .5:
+                        rest(chance.choice((0, .005, .02)))
+                if chance.random() < .3:
+                    top.setProperty("typed", "")
+                if chance.random() < .3:
+                    top.setProperty("shown", not top.property("shown"))
+            top.setProperty("shown", True)
+            top.setProperty("typed", typed)
+            matches.become(names[typed])
+            matches.work(False)
+            rest(.06)
+            rows = sorted(top.rows().toVariant(), key=lambda x: x[1])
+            self.assertEqual(len({x[0] for x in rows}), len(rows), (turn, rows))
+            self.assertTrue(all(x[0] in names[typed] for x in rows), (turn, typed, rows))
+            self.assertEqual(len(rows), len(names[typed]))
+            for a, b in zip(rows, rows[1:]):
+                self.assertGreaterEqual(b[1], a[1] + a[2], (turn, rows))
+        # Enter before the search has ended: not what the letters before had found.
+        top.setProperty("typed", "paint")
+        top.go()
+        rest(.02)
+        self.assertEqual(top.property("ran").toVariant(), [])
+        matches.work(True)
+        rest(.05)
+        matches.become(["Kolour", "Paint"])
+        rest(.03)
+        self.assertEqual(top.property("ran").toVariant(), [])
+        matches.work(False)
+        rest(.1)
+        self.assertEqual(top.property("ran").toVariant(), ["Paint"])
+        # The name begins with it: at once. And a search that never ends is not waited for.
+        top.setProperty("typed", "pai")
+        top.go()
+        self.assertEqual(top.property("ran").toVariant(), ["Paint", "Paint"])
+        top.setProperty("typed", "draw")
+        matches.work(True)
+        top.go()
+        rest(.2)
+        self.assertEqual(len(top.property("ran").toVariant()), 2)
+        rest(1.6)
+        self.assertEqual(len(top.property("ran").toVariant()), 3)
+
+    def test_the_order_of_what_was_found(self):
+        """An exact name first, whether app or setting, no page twice, and otherwise KDE's own order."""
+        try:
+            from PyQt6.QtQml import QJSEngine
+        except ImportError:
+            self.skipTest("python3-pyqt6.qtqml isn't here")
+        engine = QJSEngine()
+        script = (HERE / "overlay/usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/rank.js").read_text().replace(".pragma library", "")
+        self.assertFalse(engine.evaluate(script).isError())
+
+        def order(query, *found):
+            """Each is (name, description, icon, kind)."""
+            those = [{"name": name, "note": note, "icon": icon, "app": "x.desktop" if kind == "app" else "", "setting": kind in ("setting", "ours"), "page": kind == "setting", "store": kind == "store"}
+                     for name, note, icon, kind in found]
+            result = engine.evaluate(f"order({json.dumps(query)}, {json.dumps(those)})")
+            self.assertFalse(result.isError(), result.toString())
+            return [(found[int(row)][0], found[int(row)][3]) for row in result.toVariant()]
+        self.assertEqual(order("wallpaper", ("Graphics effects", "Moving water", "g", "app"), ("Wallpaper", "Configure the wallpaper", "w", "setting"), ("Graphics effects", "Moving water", "g", "ours")),
+                         [("Wallpaper", "setting"), ("Graphics effects", "app")])
+        self.assertEqual(order("pin", ("Snipping Tool", "Takes pictures", "s", "app"), ("Paint", "", "p", "app"), ("Sign-in options", "Use a PIN or a fingerprint", "i", "app"), ("Pinta", "", "q", "app"))[:2],
+                         [("Pinta", "app"), ("Sign-in options", "app")])
+        self.assertEqual(order("Wi-Fi", ("Network", "", "n", "app"), ("Wi-Fi & Networking", "", "f", "setting"), ("Other", "", "n", "ours"))[0], ("Wi-Fi & Networking", "setting"))
+        self.assertEqual(order("cafe", ("Le Café", "", "c", "app"), ("cafe.txt", "", "t", "file"), ("Cafeteria", "", "d", "app")), [("Cafeteria", "app"), ("Le Café", "app"), ("cafe.txt", "file")])
+        self.assertEqual(order("sicher", ("Datei", "", "f", "file"), ("Network", "", "n", "ours"), ("Sicherung", "", "b", "ours")), [("Sicherung", "ours"), ("Datei", "file"), ("Network", "ours")])     # its app wasn't found
+        self.assertEqual(order("krita", ("Get Krita…", "", "k", "store"), ("Get Pencil…", "like Krita", "p", "store")), [("Get Krita…", "store")])
+        self.assertEqual(order("词", ("词典", "", "d", "app"), ("x", "", "", "file")), [("词典", "app"), ("x", "file")])
+        self.assertEqual(order("a", *[("same", "", "i", "file")] * 3), [("same", "file")] * 3)       # files with one name in several folders
 
     # Manual
 

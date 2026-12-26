@@ -80,6 +80,7 @@ python3 tools/test-calculator.py -v
 python3 tools/test-algebra.py -v
 python3 tools/test-steps.py -v
 python3 tools/test-questions.py -v
+python3 tools/test-subjects.py -v
 python3 tools/test-graph.py -v
 python3 tools/test-space.py -v
 for file in po/*.po; do msgfmt -o /dev/null --check-format "$file"; done

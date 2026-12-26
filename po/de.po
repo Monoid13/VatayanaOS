@@ -808,9 +808,6 @@ msgstr "Zurück"
 msgid "Best matches"
 msgstr "Beste Treffer"
 
-msgid "Nothing found yet"
-msgstr "Noch nichts gefunden"
-
 msgid "Power"
 msgstr "Ein/Aus"
 
@@ -1542,9 +1539,6 @@ msgstr "Was Sie aus Windows kennen, und wo Sie es hier finden."
 
 msgid "App Store"
 msgstr "App Store"
-
-msgid "The Start menu knows these names too: press the Windows key and type one."
-msgstr "Das Startmenü kennt diese Namen auch: Drücken Sie die Windows-Taste und tippen Sie einen ein."
 
 msgid "Done. At the next start, the menu asks again which one you want."
 msgstr "Fertig. Beim nächsten Start fragt das Menü wieder, welches System Sie möchten."
@@ -3436,12 +3430,6 @@ msgstr "Bewegtes Wasser auf dem Desktop"
 msgid "Also when running on battery"
 msgstr "Auch im Akkubetrieb"
 
-msgid "Without a graphics chip, or without animations, the water always keeps still."
-msgstr "Ohne Grafikchip oder ohne Animationen steht das Wasser immer still."
-
-msgid "Animations: windows and menus open and close smoothly"
-msgstr "Animationen: Fenster und Menüs öffnen und schließen sich fließend"
-
 msgid "See-through taskbar and menus"
 msgstr "Durchscheinende Taskleiste und Menüs"
 
@@ -4107,9 +4095,6 @@ msgstr "Ausmultiplizieren"
 
 msgid "Simplify"
 msgstr "Vereinfachen"
-
-msgid "Sets and logic"
-msgstr "Mengen und Logik"
 
 msgid "Set"
 msgstr "Menge"
@@ -5683,9 +5668,6 @@ msgstr "Aus dem Internet kommt nichts zurück. Gehen Sie zurück und drücken Si
 msgid "The Wi-Fi is weak here. Go closer to the router, or put it higher and away from walls and metal."
 msgstr "Das WLAN ist hier schwach. Gehen Sie näher zum Router, oder stellen Sie ihn höher und weg von Wänden und Metall."
 
-msgid "Downloads from the server for updates for 8 seconds, up to 400 MB. Nothing is kept."
-msgstr "Lädt 8 Sekunden lang vom Server für Updates, höchstens 400 MB. Nichts davon bleibt."
-
 msgid "Your connection answers quickly and loses nothing. That's good for calls and games too."
 msgstr "Ihre Verbindung antwortet schnell und verliert nichts. Das reicht auch gut für Anrufe und Spiele."
 
@@ -5754,9 +5736,6 @@ msgstr "einige gingen verloren"
 
 msgid "{speed} Mbit/s"
 msgstr "{speed} Mbit/s"
-
-msgid "This connection may cost money or have a limit. Download up to 400 MB anyway?"
-msgstr "Diese Verbindung kostet vielleicht Geld oder hat eine Grenze. Trotzdem bis zu 400 MB herunterladen?"
 
 msgid "{count} seconds"
 msgstr "{count} Sekunden"
@@ -6201,3 +6180,729 @@ msgstr "Volumen, wenn sie sich um die Achse dreht"
 
 msgid "Draw it"
 msgstr "Zeichnen"
+
+msgid "Downloads from the server for updates for 5 seconds, up to 150 MB. Nothing is kept."
+msgstr "Lädt 5 Sekunden lang vom Server für Updates, höchstens 150 MB. Nichts davon bleibt."
+
+msgid "This connection may cost money or have a limit. Download up to 150 MB anyway?"
+msgstr "Diese Verbindung kostet vielleicht Geld oder hat eine Grenze. Trotzdem bis zu 150 MB herunterladen?"
+
+msgid "Show the digits"
+msgstr "Ziffern anzeigen"
+
+msgid "Hide the digits"
+msgstr "Ziffern verbergen"
+
+msgid "Change PIN"
+msgstr "PIN ändern"
+
+msgid "You have a PIN. To change it, type a new one."
+msgstr "Sie haben eine PIN. Um sie zu ändern, tippen Sie eine neue ein."
+
+msgid "You don't have a PIN yet."
+msgstr "Sie haben noch keine PIN."
+
+msgid "Your PIN is switched off after too many wrong tries. Type a new one, or sign in with your password."
+msgstr "Ihre PIN ist nach zu vielen falschen Versuchen ausgeschaltet. Tippen Sie eine neue ein, oder melden Sie sich mit Ihrem Passwort an."
+
+msgid "Searching…"
+msgstr "Wird gesucht …"
+
+msgid "Type how it sounds, such as nihao. Space takes the first word, and a number takes another."
+msgstr "Tippen Sie, wie es klingt, etwa nihao. Die Leertaste nimmt das erste Wort, eine Ziffer ein anderes."
+
+msgid "Each key is a Zhuyin sign, as on a Taiwanese keyboard. Space ends a syllable without a tone key, the down arrow shows other characters, and Enter takes the text."
+msgstr "Jede Taste ist ein Zhuyin-Zeichen, wie auf einer taiwanischen Tastatur. Die Leertaste beendet eine Silbe ohne Tontaste, der Pfeil nach unten zeigt andere Schriftzeichen, und die Eingabetaste übernimmt den Text."
+
+msgid "Each letter is a part of the character. Space finishes it, and a number takes another one."
+msgstr "Jeder Buchstabe ist ein Teil des Schriftzeichens. Die Leertaste schließt es ab, eine Ziffer nimmt ein anderes."
+
+msgid "Type only the first and the last part of the character, then its number."
+msgstr "Tippen Sie nur den ersten und den letzten Teil des Schriftzeichens und dann seine Ziffer."
+
+msgid "Type how it sounds in Cantonese, such as neihou. Space takes the first word, and a number takes another."
+msgstr "Tippen Sie, wie es auf Kantonesisch klingt, etwa neihou. Die Leertaste nimmt das erste Wort, eine Ziffer ein anderes."
+
+msgid "Type how it sounds, such as nihon. Space shows it in kanji, Space again goes to the next one, and Enter takes it."
+msgstr "Tippen Sie, wie es klingt, etwa nihon. Die Leertaste zeigt es in Kanji, noch einmal die Leertaste geht zum nächsten, und die Eingabetaste übernimmt es."
+
+msgid "The keys are placed as on a Korean keyboard, and the letters join into syllables by themselves."
+msgstr "Die Tasten liegen wie auf einer koreanischen Tastatur, und die Buchstaben fügen sich von selbst zu Silben."
+
+msgid "Type the marks after the letters (Telex): aa gives â, dd gives đ, and s, f, r, x and j give the tones. So tieengs gives tiếng."
+msgstr "Tippen Sie die Zeichen nach den Buchstaben (Telex): aa ergibt â, dd ergibt đ, und s, f, r, x und j ergeben die Töne. So wird aus tieengs tiếng."
+
+msgid "No language here has that name. Try its English name, or its own."
+msgstr "Keine Sprache hier heißt so. Versuchen Sie den englischen Namen oder den in der Sprache selbst."
+
+msgid "Try it here"
+msgstr "Hier ausprobieren"
+
+msgid "How to type"
+msgstr "So wird getippt"
+
+msgid "The letters and signs are where they are on keyboards made for this language, whatever is printed on yours."
+msgstr "Buchstaben und Zeichen liegen dort, wo sie auf Tastaturen für diese Sprache sind, egal was auf Ihrer aufgedruckt ist."
+
+msgid "Press Windows+Space until {language} appears. The taskbar shows which language you're in."
+msgstr "Drücken Sie Windows+Leertaste, bis {language} erscheint. Die Taskleiste zeigt, in welcher Sprache Sie gerade tippen."
+
+msgid "Show the keyboard"
+msgstr "Tastatur anzeigen"
+
+msgid "Close the window"
+msgstr "Fenster schließen"
+
+msgid "Startup apps"
+msgstr "Autostart-Apps"
+
+msgid "Settings, under Autostart."
+msgstr "Einstellungen, unter Autostart."
+
+msgid "Default apps"
+msgstr "Standard-Apps"
+
+msgid "Settings, under Default Applications."
+msgstr "Einstellungen, unter Standard-Anwendungen."
+
+msgid "Power options, sleep"
+msgstr "Energieoptionen, Energie sparen"
+
+msgid "Settings, under Power Management."
+msgstr "Einstellungen, unter Energieverwaltung."
+
+msgid "Volume mixer"
+msgstr "Lautstärkemixer"
+
+msgid "Settings, under Sound. A click on the loudspeaker in the taskbar shows it too."
+msgstr "Einstellungen, unter Klang. Ein Klick auf den Lautsprecher in der Taskleiste zeigt ihn auch."
+
+msgid "Printers and scanners"
+msgstr "Drucker und Scanner"
+
+msgid "Settings, under Printers. Scanner is an app of its own."
+msgstr "Einstellungen, unter Drucker. Scanner ist eine eigene App."
+
+msgid "Fonts"
+msgstr "Schriftarten"
+
+msgid "Settings, under Font Management."
+msgstr "Einstellungen, unter Schriftarten-Verwaltung."
+
+msgid "BitLocker, device encryption"
+msgstr "BitLocker, Geräteverschlüsselung"
+
+msgid "Encryption."
+msgstr "Verschlüsselung."
+
+msgid "File History"
+msgstr "Dateiversionsverlauf"
+
+msgid "Backup."
+msgstr "Sicherung."
+
+msgid "Network adapters, ipconfig"
+msgstr "Netzwerkadapter, ipconfig"
+
+msgid "Network. It shows your address, and tests the connection."
+msgstr "Netzwerk. Es zeigt Ihre Adresse und prüft die Verbindung."
+
+msgid "Remote Desktop Connection"
+msgstr "Remotedesktopverbindung"
+
+msgid "Remote Desktop."
+msgstr "Remotedesktop."
+
+msgid "Registry Editor, msconfig"
+msgstr "Registrierungs-Editor, msconfig"
+
+msgid "There's nothing like them here. Settings has what can be changed."
+msgstr "So etwas gibt es hier nicht. Was sich ändern lässt, steht in den Einstellungen."
+
+msgid "Nothing found. Try the Start menu's search: it finds apps, settings and files."
+msgstr "Nichts gefunden. Versuchen Sie es mit der Suche im Startmenü: Sie findet Apps, Einstellungen und Dateien."
+
+msgid "Search for a key or what it does"
+msgstr "Nach einer Taste oder ihrer Aufgabe suchen"
+
+msgid "What was it called in Windows?"
+msgstr "Wie hieß es in Windows?"
+
+msgid "The Start menu knows most of these names too: press the Windows key and type one."
+msgstr "Das Startmenü kennt die meisten dieser Namen auch: Drücken Sie die Windows-Taste und tippen Sie einen ein."
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Quick"
+msgstr "Schnell"
+
+msgid "Slow"
+msgstr "Langsam"
+
+msgid "Switch all off"
+msgstr "Alles ausschalten"
+
+msgid "Back to the usual"
+msgstr "Zurück zum Üblichen"
+
+msgid "What Vatayana chooses for this computer"
+msgstr "Was Vatayana für diesen Computer wählt"
+
+msgid "The waves of the sea roll slowly."
+msgstr "Die Wellen des Meeres rollen langsam."
+
+msgid "Animations"
+msgstr "Animationen"
+
+msgid "Windows and menus open and close smoothly."
+msgstr "Fenster und Menüs öffnen und schließen sich fließend."
+
+msgid "What's behind them shines through, blurred."
+msgstr "Was dahinter liegt, scheint unscharf durch."
+
+msgid "It keeps still here: this computer has no graphics chip that could draw it."
+msgstr "Hier steht es still: Dieser Computer hat keinen Grafikchip, der es zeichnen könnte."
+
+msgid "It keeps still while animations are off."
+msgstr "Es steht still, solange die Animationen aus sind."
+
+msgid "It keeps still now, because the computer runs on its battery."
+msgstr "Es steht jetzt still, weil der Computer im Akkubetrieb läuft."
+
+msgid "Room"
+msgstr "Platz"
+
+msgid "All your changes have been sent."
+msgstr "Alle Ihre Änderungen sind gesendet."
+
+msgid "One file is still being sent. Keep the computer on."
+msgstr "Eine Datei wird noch gesendet. Lassen Sie den Computer an."
+
+msgid "{count} files are still being sent. Keep the computer on."
+msgstr "{count} Dateien werden noch gesendet. Lassen Sie den Computer an."
+
+msgid "{size} of it is also kept on this computer, so that it opens quickly."
+msgstr "{size} davon liegen auch auf diesem Computer, damit sie schnell öffnen."
+
+msgid "{used} of {all} is used."
+msgstr "{used} von {all} sind belegt."
+
+msgid "One file you changed hasn't been sent to OneDrive yet. If you disconnect now, those changes are lost. Disconnect anyway?"
+msgstr "Eine Datei, die Sie geändert haben, wurde noch nicht an OneDrive gesendet. Wenn Sie jetzt trennen, gehen diese Änderungen verloren. Trotzdem trennen?"
+
+msgid "Nothing is kept on this computer yet."
+msgstr "Auf diesem Computer liegt noch nichts davon."
+
+msgid "Write both ends, for example: 0 ≤ x ≤ 2π"
+msgstr "Schreiben Sie beide Grenzen, zum Beispiel: 0 ≤ x ≤ 2π"
+
+msgid "There are too many"
+msgstr "Es sind zu viele"
+
+msgid "There is one, but no simple formula for it"
+msgstr "Es gibt eine, aber keine einfache Formel dafür"
+
+msgid "Speed of light"
+msgstr "Lichtgeschwindigkeit"
+
+msgid "Planck constant"
+msgstr "Planck-Konstante"
+
+msgid "Reduced Planck constant"
+msgstr "Reduzierte Planck-Konstante"
+
+msgid "Gravitational constant"
+msgstr "Gravitationskonstante"
+
+msgid "Gravity on Earth"
+msgstr "Erdbeschleunigung"
+
+msgid "Elementary charge"
+msgstr "Elementarladung"
+
+msgid "Boltzmann constant"
+msgstr "Boltzmann-Konstante"
+
+msgid "Avogadro constant"
+msgstr "Avogadro-Konstante"
+
+msgid "Gas constant"
+msgstr "Gaskonstante"
+
+msgid "Faraday constant"
+msgstr "Faraday-Konstante"
+
+msgid "Electric constant"
+msgstr "Elektrische Feldkonstante"
+
+msgid "Magnetic constant"
+msgstr "Magnetische Feldkonstante"
+
+msgid "Coulomb constant"
+msgstr "Coulomb-Konstante"
+
+msgid "Stefan-Boltzmann constant"
+msgstr "Stefan-Boltzmann-Konstante"
+
+msgid "Wien constant"
+msgstr "Wien-Konstante"
+
+msgid "Rydberg constant"
+msgstr "Rydberg-Konstante"
+
+msgid "Fine-structure constant"
+msgstr "Feinstrukturkonstante"
+
+msgid "Bohr radius"
+msgstr "Bohrscher Radius"
+
+msgid "Bohr magneton"
+msgstr "Bohrsches Magneton"
+
+msgid "Mass of an electron"
+msgstr "Masse eines Elektrons"
+
+msgid "Mass of a proton"
+msgstr "Masse eines Protons"
+
+msgid "Mass of a neutron"
+msgstr "Masse eines Neutrons"
+
+msgid "Atomic mass constant"
+msgstr "Atomare Masseneinheit"
+
+msgid "Standard atmosphere"
+msgstr "Normaldruck"
+
+msgid "Molar volume of a gas"
+msgstr "Molares Volumen eines Gases"
+
+msgid "Mass of the Earth"
+msgstr "Masse der Erde"
+
+msgid "Radius of the Earth"
+msgstr "Radius der Erde"
+
+msgid "Mass of the Sun"
+msgstr "Masse der Sonne"
+
+msgid "Radius of the Sun"
+msgstr "Radius der Sonne"
+
+msgid "Mass of the Moon"
+msgstr "Masse des Mondes"
+
+msgid "Radius of the Moon"
+msgstr "Radius des Mondes"
+
+msgid "Distance to the Sun"
+msgstr "Abstand zur Sonne"
+
+msgid "Distance to the Moon"
+msgstr "Abstand zum Mond"
+
+msgid "Light output of the Sun"
+msgstr "Leuchtkraft der Sonne"
+
+msgid "These units don't fit together"
+msgstr "Diese Einheiten passen nicht zusammen"
+
+msgid "In other units"
+msgstr "In anderen Einheiten"
+
+msgid "Always the same added"
+msgstr "Immer das Gleiche dazu"
+
+msgid "Always multiplied by the same"
+msgstr "Immer mit dem Gleichen malgenommen"
+
+msgid "Prime numbers"
+msgstr "Primzahlen"
+
+msgid "Factorials"
+msgstr "Fakultäten"
+
+msgid "Powers of n"
+msgstr "Potenzen von n"
+
+msgid "Each from the ones before it"
+msgstr "Jede Zahl aus denen davor"
+
+msgid "Write one equation for each letter with a ′"
+msgstr "Schreiben Sie für jeden Buchstaben mit ′ eine Gleichung"
+
+msgid "Up to the fourth derivative"
+msgstr "Höchstens die vierte Ableitung"
+
+msgid "No formula was found. Say where it starts, for example: y(0) = 1"
+msgstr "Es wurde keine Formel gefunden. Geben Sie an, wo es beginnt, zum Beispiel: y(0) = 1"
+
+msgid "Followed step by step"
+msgstr "Schritt für Schritt verfolgt"
+
+msgid "There's no formula for it, or none was found"
+msgstr "Es gibt keine Formel dafür, oder es wurde keine gefunden"
+
+msgid "Say where it starts, for example: a(0) = 1"
+msgstr "Geben Sie an, wo es beginnt, zum Beispiel: a(0) = 1"
+
+msgid "First terms"
+msgstr "Erste Glieder"
+
+msgid "Without the ones before"
+msgstr "Ohne die davor"
+
+msgid "Write three or more numbers with commas between them"
+msgstr "Schreiben Sie mindestens drei Zahlen mit Kommas dazwischen"
+
+msgid "No rule was found that fits all of them"
+msgstr "Es wurde keine Regel gefunden, die zu allen passt"
+
+msgid "Next ones"
+msgstr "Die nächsten"
+
+msgid "The simplest rule that fits. Others are possible."
+msgstr "Die einfachste Regel, die passt. Andere sind möglich."
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Write it with n, for example: 1/n²"
+msgstr "Schreiben Sie es mit n, zum Beispiel: 1/n²"
+
+msgid "Does it have a sum?"
+msgstr "Hat es eine Summe?"
+
+msgid "Its terms don't come closer and closer to zero"
+msgstr "Die Glieder nähern sich nicht der Null"
+
+msgid "Rule"
+msgstr "Regel"
+
+msgid "The first one is n = 1"
+msgstr "Das erste ist n = 1"
+
+msgid "The one you asked for"
+msgstr "Das gesuchte Glied"
+
+msgid "Radius of convergence"
+msgstr "Konvergenzradius"
+
+msgid "Letters without a value stand for positive numbers"
+msgstr "Buchstaben ohne Wert stehen für positive Zahlen"
+
+msgid "It grows without end near"
+msgstr "Es wächst ohne Ende bei"
+
+msgid "It can't be followed further than"
+msgstr "Es lässt sich nicht weiter verfolgen als"
+
+msgid "Sum of the first n"
+msgstr "Summe der ersten n"
+
+msgid "Sum of all of them"
+msgstr "Summe von allen"
+
+msgid "With 95% certainty"
+msgstr "Mit 95 % Sicherheit"
+
+msgid "Significant at 5%?"
+msgstr "Signifikant bei 5 %?"
+
+msgid "This doesn't prove that there's no difference"
+msgstr "Das beweist nicht, dass es keinen Unterschied gibt"
+
+msgid "Write it like this: mean = 52, μ = 50, σ = 5, n = 30"
+msgstr "Schreiben Sie es so: mean = 52, μ = 50, σ = 5, n = 30"
+
+msgid "z value"
+msgstr "z-Wert"
+
+msgid "Write it like this: mean = 52, μ = 50, s = 5, n = 30"
+msgstr "Schreiben Sie es so: mean = 52, μ = 50, s = 5, n = 30"
+
+msgid "Both lists need the same number of values"
+msgstr "Beide Listen brauchen gleich viele Werte"
+
+msgid "Average difference"
+msgstr "Mittlerer Unterschied"
+
+msgid "F value"
+msgstr "F-Wert"
+
+msgid "How much the groups explain"
+msgstr "Wie viel die Gruppen erklären"
+
+msgid "χ² value"
+msgstr "χ²-Wert"
+
+msgid "Expected"
+msgstr "Erwartet"
+
+msgid "Write it like this: 55 of 100, 50%"
+msgstr "Schreiben Sie es so: 55 of 100, 50%"
+
+msgid "Share"
+msgstr "Anteil"
+
+msgid "The true share is between"
+msgstr "Der wahre Anteil liegt zwischen"
+
+msgid "Some expected numbers are below 5, so this is only a rough answer"
+msgstr "Einige erwartete Zahlen sind kleiner als 5, daher ist das nur eine grobe Antwort"
+
+msgid "Way around"
+msgstr "Umfang"
+
+msgid "Surface"
+msgstr "Oberfläche"
+
+msgid "Surface without top and bottom"
+msgstr "Oberfläche ohne oben und unten"
+
+msgid "Slanted side"
+msgstr "Schräge Seite"
+
+msgid "Longest line inside"
+msgstr "Längste Strecke im Inneren"
+
+msgid "Diagonal"
+msgstr "Diagonale"
+
+msgid "Side"
+msgstr "Seite"
+
+msgid "Write points like this: (1, 2) and (4, 6)"
+msgstr "Schreiben Sie Punkte so: (1; 2) und (4; 6)"
+
+msgid "Distance"
+msgstr "Abstand"
+
+msgid "Middle"
+msgstr "Mitte"
+
+msgid "This only works with a straight line or a plane"
+msgstr "Das geht nur mit einer Geraden oder einer Ebene"
+
+msgid "Nearest point"
+msgstr "Nächster Punkt"
+
+msgid "These two points are the same"
+msgstr "Diese zwei Punkte sind gleich"
+
+msgid "t can be any number"
+msgstr "t kann jede Zahl sein"
+
+msgid "Write points with three numbers, such as (1, 2, 3)"
+msgstr "Schreiben Sie Punkte mit drei Zahlen, etwa (1; 2; 3)"
+
+msgid "These points are all on one line"
+msgstr "Diese Punkte liegen alle auf einer Geraden"
+
+msgid "Plane"
+msgstr "Ebene"
+
+msgid "Circle"
+msgstr "Kreis"
+
+msgid "Centre"
+msgstr "Mittelpunkt"
+
+msgid "Radius"
+msgstr "Radius"
+
+msgid "A triangle needs three values, and one of them a side"
+msgstr "Ein Dreieck braucht drei Werte, darunter eine Seite"
+
+msgid "There's no such triangle"
+msgstr "So ein Dreieck gibt es nicht"
+
+msgid "This shape needs one more value: {letter}"
+msgstr "Diese Form braucht noch einen Wert: {letter}"
+
+msgid "It goes straight up"
+msgstr "Sie geht senkrecht nach oben"
+
+msgid "Write it like this: triangle a = 3, b = 4, C = 60°"
+msgstr "Schreiben Sie es so: Dreieck a = 3, b = 4, C = 60°"
+
+msgid "Triangle"
+msgstr "Dreieck"
+
+msgid "Two triangles fit"
+msgstr "Zwei Dreiecke passen"
+
+msgid "It has a right angle"
+msgstr "Es hat einen rechten Winkel"
+
+msgid "Molar mass"
+msgstr "Molare Masse"
+
+msgid "This can't be balanced"
+msgstr "Das lässt sich nicht ausgleichen"
+
+msgid "There's more than one way to balance this"
+msgstr "Das lässt sich auf mehrere Arten ausgleichen"
+
+msgid "Balanced"
+msgstr "Ausgeglichen"
+
+msgid "pH"
+msgstr "pH"
+
+msgid "In water at 25 °C"
+msgstr "In Wasser bei 25 °C"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "Atomic number"
+msgstr "Ordnungszahl"
+
+msgid "Acid (H⁺)"
+msgstr "Säure (H⁺)"
+
+msgid "Base (OH⁻)"
+msgstr "Base (OH⁻)"
+
+msgid "Share by mass"
+msgstr "Anteil an der Masse"
+
+msgid "Mass"
+msgstr "Masse"
+
+msgid "There's no such date"
+msgstr "Dieses Datum gibt es nicht"
+
+msgid "Monthly payment"
+msgstr "Monatliche Rate"
+
+msgid "Paid altogether"
+msgstr "Insgesamt gezahlt"
+
+msgid "Interest"
+msgstr "Zinsen"
+
+msgid "Payments"
+msgstr "Raten"
+
+msgid "Afterwards"
+msgstr "Danach"
+
+msgid "Paid in"
+msgstr "Eingezahlt"
+
+msgid "Worth today"
+msgstr "Heutiger Wert"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Is it a leap year?"
+msgstr "Ist es ein Schaltjahr?"
+
+msgid "Calendar week"
+msgstr "Kalenderwoche"
+
+msgid "Age"
+msgstr "Alter"
+
+msgid "Write the month as a word, such as 3 April 2025, so that it's clear"
+msgstr "Schreiben Sie den Monat als Wort, etwa 3. April 2025, damit es eindeutig ist"
+
+msgid "Doubles after"
+msgstr "Verdoppelt sich nach"
+
+msgid "Interest in one year"
+msgstr "Zinsen in einem Jahr"
+
+msgid "One a year, and the first one now"
+msgstr "Eine pro Jahr, die erste jetzt"
+
+msgid "The same in years and months"
+msgstr "Dasselbe in Jahren und Monaten"
+
+msgid "Each from the one before"
+msgstr "Jedes aus dem davor"
+
+msgid "How does it go on?"
+msgstr "Wie geht es weiter?"
+
+msgid "Compare the same people twice"
+msgstr "Dieselben Personen zweimal vergleichen"
+
+msgid "Compare with a known average (z-test)"
+msgstr "Mit einem bekannten Mittelwert vergleichen (z-Test)"
+
+msgid "Compare several groups (ANOVA)"
+msgstr "Mehrere Gruppen vergleichen (ANOVA)"
+
+msgid "Do rows and columns depend on each other?"
+msgstr "Hängen Zeilen und Spalten voneinander ab?"
+
+msgid "Compare a share"
+msgstr "Einen Anteil vergleichen"
+
+msgid "Sets"
+msgstr "Mengen"
+
+msgid "In another unit"
+msgstr "In einer anderen Einheit"
+
+msgid "Equation with units"
+msgstr "Gleichung mit Einheiten"
+
+msgid "Distance between two points"
+msgstr "Abstand zwischen zwei Punkten"
+
+msgid "Line through two points"
+msgstr "Gerade durch zwei Punkte"
+
+msgid "Area between points"
+msgstr "Fläche zwischen Punkten"
+
+msgid "Cylinder"
+msgstr "Zylinder"
+
+msgid "Cone"
+msgstr "Kegel"
+
+msgid "Sphere"
+msgstr "Kugel"
+
+msgid "Balance a chemical equation"
+msgstr "Reaktionsgleichung ausgleichen"
+
+msgid "From grams to moles"
+msgstr "Von Gramm zu Mol"
+
+msgid "Loan"
+msgstr "Kredit"
+
+msgid "Savings"
+msgstr "Sparen"
+
+msgid "Which day?"
+msgstr "Wochentag"
+
+msgid "C₁ can be any number"
+msgstr "C₁ kann jede Zahl sein"
+
+msgid "C₁, C₂ and so on can be any number"
+msgstr "C₁, C₂ und so weiter können jede Zahl sein"
+
+msgid "Angle at each corner"
+msgstr "Winkel an jeder Ecke"
+
+msgid "Decimal number"
+msgstr "Dezimalzahl"
+
+msgid "Binary number"
+msgstr "Binärzahl"
+
+msgid "Hexadecimal number"
+msgstr "Hexadezimalzahl"
+
+msgid "Octal number"
+msgstr "Oktalzahl"

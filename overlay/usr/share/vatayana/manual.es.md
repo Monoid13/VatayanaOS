@@ -66,7 +66,7 @@ Puedes tener los dos en un mismo equipo y elegir cada vez que lo enciendas.
 
 ## ¿Dónde está?
 
-Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde está?** tiene la misma lista con botones, y la búsqueda del menú Inicio también conoce los nombres de Windows.
+Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde está?** tiene una lista más larga con botones y un buscador, y la búsqueda del menú Inicio también conoce los nombres de Windows.
 
 | En Windows | Aquí |
 |---|---|
@@ -108,9 +108,9 @@ Lo que conoces de Windows y dónde encontrarlo aquí. **Bienvenida → ¿Dónde 
 - **Poner ventanas una al lado de otra:** arrastra una al borde de la pantalla, o pulsa Windows+Izquierda o Windows+Derecha. En el lado libre aparecen tus otras ventanas: haz clic en una para ponerla ahí.
 - **Tres dedos en el panel táctil:** deslízalos hacia arriba para ver todas las ventanas, y hacia abajo para volver o mostrar el escritorio.
 - **Más de un escritorio:** pulsa el botón junto a Inicio, o Windows+Tab, y luego **+** arriba. Con tres dedos a la izquierda o a la derecha pasas de un escritorio a otro, y siguen ahí después de reiniciar.
-- **Capturar la pantalla:** pulsa Impr Pant y dibuja un recuadro. La imagen queda lista para pegar y también se guarda en **Imágenes → Capturas de pantalla**. La misma aplicación, **Recortes**, graba la pantalla en vídeo.
+- **Capturar la pantalla:** pulsa Impr Pant y dibuja un recuadro. La imagen queda lista para pegar y también se guarda en **Imágenes → Capturas de pantalla**. La misma aplicación, **Recortes**, graba la pantalla en vídeo. Las grabaciones se guardan en **Vídeos → Videocapturas de pantalla** como WebM. Si un programa como PowerPoint necesita MP4, elígelo en la configuración de Recortes, en **Guardar vídeo**.
 - **Escribir una nota rápida:** abre **Editor de texto**.
-- **Calcular:** abre **Calculadora**, o pulsa la tecla de calculadora del teclado. El botón de arriba a la izquierda lleva a los cálculos científicos, las gráficas, los números para programar, las fechas, las unidades y las monedas. En **Estándar**, cada paso se calcula al momento, como en Windows: 2 + 3 × 4 da 20. En **Científica**, la multiplicación va antes que la suma y da 14. **Gráficas** dibuja curvas, ecuaciones, áreas y puntos, con controles deslizantes para letras como a y tablas con una curva por sus puntos. **Gráficas en 3D** dibuja curvas en el espacio y superficies: arrastra para girarlas y elige **Detalles** para saber más sobre la línea elegida. **Álgebra** resuelve ecuaciones y trabaja con derivadas, integrales, matrices, estadística, conjuntos y más, sin internet: señala un símbolo para ver un ejemplo y elige **Mostrar los pasos** para ver cómo se llega a una respuesta. Con `a := 5` o `f(x) := x² + 1` guarda un valor o una función, y la flecha arriba recupera las preguntas anteriores. También puedes preguntar con palabras, como «área entre x² y x + 2», o pegar LaTeX. Los tipos de cambio vienen del Banco Central Europeo, y solo cuando abres **Moneda**.
+- **Calcular:** abre **Calculadora**, o pulsa la tecla de calculadora del teclado. El botón de arriba a la izquierda lleva a los cálculos científicos, las gráficas, los números para programar, las fechas, las unidades y las monedas. En **Estándar**, cada paso se calcula al momento, como en Windows: 2 + 3 × 4 da 20. En **Científica**, la multiplicación va antes que la suma y da 14. **Gráficas** dibuja curvas, ecuaciones, áreas y puntos, con controles deslizantes para letras como a y tablas con una curva por sus puntos. **Gráficas en 3D** dibuja curvas en el espacio y superficies: arrastra para girarlas y elige **Detalles** para saber más sobre la línea elegida. **Álgebra** resuelve ecuaciones y trabaja con derivadas, integrales, matrices, estadística, conjuntos y más, sin internet: señala un símbolo para ver un ejemplo y elige **Mostrar los pasos** para ver cómo se llega a una respuesta. Con `a := 5` o `f(x) := x² + 1` guarda un valor o una función, y la flecha arriba recupera las preguntas anteriores. También puedes preguntar con palabras, como «área entre x² y x + 2», o pegar LaTeX. **Álgebra** también conoce unidades y constantes, como `60 mph in km/h`, sucesiones, pruebas estadísticas, triángulos y otras figuras, ecuaciones químicas, préstamos y fechas: las teclas de **Más** muestran cómo. Los tipos de cambio vienen del Banco Central Europeo, y solo cuando abres **Moneda**.
 - **Escribir sin teclado:** abre **Teclado en pantalla**. Funciona con ratón o con pantalla táctil, y también hay un botón para él en las pantallas de inicio de sesión y de bloqueo.
 - **Escribir en chino, japonés u otro idioma:** mira **Idiomas**, más abajo.
 - **Cambiar el aspecto:** abre **Bienvenida** y elige **Aspecto**. Hay tres diseños, claro y oscuro, y ocho colores. Si tienes dos pantallas o más, ahí está también **Barra de tareas en todas las pantallas**.
@@ -176,7 +176,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 - En **Archivos** están tus documentos, imágenes y descargas. Tus propias carpetas están en **Carpeta personal**.
 - **Las memorias USB** aparecen a la izquierda al conectarlas. Pulsa el botón de expulsar junto al nombre antes de sacar una. Aunque la copia haya terminado, puede que falte por llegar un último trozo.
 - **Los archivos eliminados** van a la papelera de reciclaje. Haz clic derecho en un archivo de ahí para devolverlo a su sitio.
-- **OneDrive:** abre **OneDrive en Archivos** desde el menú Inicio e inicia sesión. Tendrás una carpeta de OneDrive que cualquier aplicación puede usar.
+- **OneDrive:** abre **OneDrive en Archivos** desde el menú Inicio e inicia sesión. Tendrás una carpeta de OneDrive que cualquier aplicación puede usar. La misma aplicación dice si todos tus cambios se han enviado y cuánto espacio se usa.
 
 ### Tus archivos de Windows
 

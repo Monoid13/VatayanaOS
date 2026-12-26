@@ -2,65 +2,202 @@
 """Graphics effects: what looks nice, and can be stopped when speed or the battery matters more."""
 import subprocess
 import sys
+import traceback
+from pathlib import Path
 
 from PyQt6.QtCore import QEvent
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QCheckBox, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 sys.path.insert(0, "/usr/share/vatayana")
 from vatayana_typing import tell  # noqa: E402
-from vatayana_ui import _, desktops, heading, only_one, page, save, setting, show, use_waves, waves, words  # noqa: E402
+from vatayana_ui import _, Box, desktops, heading, later, only_one, page, row, save, setting, show, use_waves, waves, words  # noqa: E402
+
+SPEEDS = (("0", "Off"), ("0.5", "Quick"), ("1", "Normal"), ("2", "Slow"))
+POWER, CARDS = Path("/sys/class/power_supply"), Path("/dev/dri")
+
+
+def power():
+    """(does it have a battery, does it run on it now). A mouse can have a battery too: that one doesn't count."""
+    def says(place, what):
+        try:
+            return (place / what).read_text().strip()
+        except OSError:
+            return ""
+    try:
+        parts = [(says(x, "type"), x) for x in POWER.iterdir() if says(x, "scope") != "Device"]
+    except OSError:
+        parts = []
+    mains = [says(x, "online") for kind, x in parts if kind in ("Mains", "USB")]
+    battery = any(kind == "Battery" for kind, _place in parts)
+    return battery, battery and "1" not in mains and bool(mains)
+
+
+def found():
+    """How everything is now. This takes a moment, longer if the desktop is busy."""
+    said = desktops('d.currentConfigGroup = ["Wallpaper", "org.vatayana.sea", "General"]; print(d.wallpaperPlugin + " " + d.readConfig("OnBattery") + "\\n");')
+    battery, on_battery = power()
+    try:
+        speed = float(setting("kdeglobals", "KDE", "AnimationDurationFactor", "1"))
+    except ValueError:
+        speed = 1.0
+    return {"water": "org.vatayana.sea" in said, "always": " true" in said, "has_battery": battery, "on_battery": on_battery, "speed": speed,
+            "chip": any(CARDS.glob("renderD*")), "blur": setting("kwinrc", "Plugins", "blurEnabled", "true") == "true"}
+
+
+def nearest(speed):
+    """KDE's own page has more steps than this one."""
+    return 0 if speed == 0 else min(range(1, len(SPEEDS)), key=lambda i: abs(float(SPEEDS[i][0]) - speed))
+
+
+def use_speed(speed):
+    save("kdeglobals", "KDE", "AnimationDurationFactor", speed)
+    tell("kdeglobals", "KDE", "AnimationDurationFactor")
+
+
+def forget(file, group, key):
+    subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--delete"], capture_output=True)
+
+
+def use_blur(on):
+    save("kwinrc", "Plugins", "blurEnabled", "true" if on else "false")
+    show_blur(on)
+
+
+def show_blur(on):
+    subprocess.run(["qdbus6", "org.kde.KWin", "/Effects", "loadEffect" if on else "unloadEffect", "blur"], capture_output=True)
+
+
+def use_battery(on):
+    desktops(f"""d.currentConfigGroup = ["Wallpaper", "org.vatayana.sea", "General"]; d.writeConfig("OnBattery", {"true" if on else "false"});""")
 
 
 class Graphics(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(_("Graphics effects"))
-        self.resize(620, 470)
-        self.water = self.box("Moving water on the desktop", waves(), self.use_water)
-        self.battery = self.box("Also when running on battery", "true" in desktops(
-            'd.currentConfigGroup = ["Wallpaper", "org.vatayana.sea", "General"]; print(d.readConfig("OnBattery"));'), self.use_battery)
-        self.battery.setEnabled(self.water.isChecked())
-        self.animations = self.box("Animations: windows and menus open and close smoothly",
-                                   setting("kdeglobals", "KDE", "AnimationDurationFactor", "1") not in ("0", "0.0"), self.use_animations)
-        self.blur = self.box("See-through taskbar and menus", setting("kwinrc", "Plugins", "blurEnabled", "true") == "true", self.use_blur)
+        self.resize(640, 560)
+        self.todo, self.now = [], None
+        self.water, self.battery, self.blur = QCheckBox(), QCheckBox(_("Also when running on battery")), QCheckBox()
+        self.speed, self.why = QComboBox(), words("")
+        for _value, name in SPEEDS:
+            self.speed.addItem(_(name))
+        self.why.hide()
+        self.battery.hide()
+        self.water.clicked.connect(lambda on: self.do(lambda: (use_waves(on), on and use_battery(self.battery.isChecked()))))
+        self.battery.clicked.connect(lambda on: self.do(lambda: use_battery(on)))
+        self.speed.activated.connect(lambda i: self.do(lambda: use_speed(SPEEDS[i][0])))
+        self.blur.clicked.connect(lambda on: self.do(lambda: use_blur(on)))
+        self.none = QPushButton(_("Switch all off"))
+        self.none.clicked.connect(lambda: self.do(self.all_off))
+        self.usual = QPushButton(_("Back to the usual"))
+        self.usual.setToolTip(_("What Vatayana chooses for this computer"))
+        self.usual.clicked.connect(lambda: self.do(self.as_usual))
+        self.cards = [self.card("preferences-desktop-wallpaper", "Moving water on the desktop", "The waves of the sea roll slowly.", self.water, self.why, self.battery),
+                      self.card("preferences-desktop-animations", "Animations", "Windows and menus open and close smoothly.", self.speed),
+                      self.card("preferences-desktop-effects", "See-through taskbar and menus", "What's behind them shines through, blurred.", self.blur)]
         whole = QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
-        whole.addWidget(page(
-            heading("Graphics effects"), words("Switch these off if the computer feels slow, or to make the battery last longer."),
-            self.water, self.battery, words("Without a graphics chip, or without animations, the water always keeps still."),
-            self.animations, self.blur))
+        whole.addWidget(page(heading("Graphics effects"), words("Switch these off if the computer feels slow, or to make the battery last longer."),
+                             *self.cards, row(self.none, self.usual)))
+        self.ready(False)
+        self.look()
+
+    @staticmethod
+    def card(icon, title, about, control, *more):
+        box = Box()
+        line, text, picture = QHBoxLayout(box), QVBoxLayout(), QLabel()
+        line.setContentsMargins(14, 12, 18, 12)
+        line.setSpacing(14)
+        text.setSpacing(4)
+        picture.setPixmap(QIcon.fromTheme(icon).pixmap(40, 40))
+        for part in (heading(title, 11), words(about), *more):
+            text.addWidget(part)
+        control.setAccessibleName(_(title))
+        line.addWidget(picture)
+        line.addLayout(text, 1)
+        line.addWidget(control)
+        return box
+
+    def ready(self, on):
+        for part in (self.water, self.battery, self.speed, self.blur, self.none, self.usual):
+            part.setEnabled(on)
 
     def changeEvent(self, event):
         # The water can be switched in Welcome and on the desktop too: show how it is now.
-        if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow():
-            self.water.setChecked(waves())
-            self.battery.setEnabled(self.water.isChecked())
+        if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow() and self.now:
+            self.look()
         super().changeEvent(event)
 
+    # Everything that takes time is done beside the window, one after the other.
+
+    def do(self, work):
+        self.todo.append(work)
+        if len(self.todo) == 1:
+            self.next()
+
+    def next(self):
+        def done(_result):
+            self.todo.pop(0)
+            if self.todo:
+                self.next()
+            else:
+                self.look()
+
+        def work(job=self.todo[0]):
+            try:
+                job()
+            except Exception:           # what's shown next is how it really is, and the next job isn't kept waiting
+                traceback.print_exc()
+        later(self, work, done)
+
+    def look(self):
+        later(self, found, self.tell)
+
+    def tell(self, now):
+        if self.todo:                   # something was pressed in the meantime, and it looks again after that
+            return
+        self.now = now
+        self.water.setChecked(now["water"])
+        self.battery.setChecked(now["always"])
+        self.battery.setVisible(now["has_battery"])
+        self.speed.setCurrentIndex(nearest(now["speed"]))
+        self.blur.setChecked(now["blur"])
+        self.ready(True)
+        self.battery.setEnabled(now["water"])
+        why = "" if not now["water"] else self.still(now)
+        self.why.setText(why)
+        self.why.setVisible(bool(why))
+
     @staticmethod
-    def box(text, on, use):
-        box = QCheckBox(_(text))
-        box.setChecked(on)
-        box.clicked.connect(use)
-        return box
+    def still(now):
+        """Why the water doesn't move although it's switched on."""
+        if not now["chip"]:
+            return _("It keeps still here: this computer has no graphics chip that could draw it.")
+        if now["speed"] == 0:
+            return _("It keeps still while animations are off.")
+        if now["on_battery"] and not now["always"]:
+            return _("It keeps still now, because the computer runs on its battery.")
+        return ""
 
-    def use_water(self, on):
-        use_waves(on)
-        self.battery.setEnabled(on)
-        if on:
-            self.use_battery(self.battery.isChecked())
+    @staticmethod
+    def all_off():
+        if waves():                      # another picture stays
+            use_waves(False)
+        use_speed("0")
+        use_blur(False)
 
-    def use_battery(self, on):
-        desktops(f"""d.currentConfigGroup = ["Wallpaper", "org.vatayana.sea", "General"]; d.writeConfig("OnBattery", {"true" if on else "false"});""")
-
-    def use_animations(self, on):
-        save("kdeglobals", "KDE", "AnimationDurationFactor", "1" if on else "0")
+    @staticmethod
+    def as_usual():
+        """What was chosen here is forgotten. Then slower computers get their lighter settings, and others the full ones."""
+        # Someone's own wallpaper stays: only our still picture moves again.
+        desktops("""d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+            if (d.wallpaperPlugin === "org.kde.image" && String(d.readConfig("Image")).includes("/usr/share/wallpapers/Vatayana")) { d.wallpaperPlugin = "org.vatayana.sea"; }""")
+        use_battery(False)
+        forget("kdeglobals", "KDE", "AnimationDurationFactor")
         tell("kdeglobals", "KDE", "AnimationDurationFactor")
-
-    def use_blur(self, on):
-        save("kwinrc", "Plugins", "blurEnabled", "true" if on else "false")
-        subprocess.run(["qdbus6", "org.kde.KWin", "/Effects", "loadEffect" if on else "unloadEffect", "blur"], capture_output=True)
+        forget("kwinrc", "Plugins", "blurEnabled")
+        show_blur(setting("kwinrc", "Plugins", "blurEnabled", "true") == "true")
 
 
 def main():

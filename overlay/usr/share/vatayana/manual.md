@@ -66,7 +66,7 @@ You can have both on one computer, and choose at each start.
 
 ## Where is it?
 
-What you know from Windows, and where to find it here. **Welcome → Where is it?** has the same list with buttons, and the Start menu's search knows the Windows names too.
+What you know from Windows, and where to find it here. **Welcome → Where is it?** has a longer list with buttons and a search, and the Start menu's search knows the Windows names too.
 
 | In Windows | Here |
 |---|---|
@@ -108,9 +108,9 @@ What you know from Windows, and where to find it here. **Welcome → Where is it
 - **Snap windows side by side:** drag one to the edge of the screen, or press Windows+Left or Windows+Right. The free side then shows your other windows: click one to put it there.
 - **Three fingers on a touchpad:** swipe up to see all windows, and down to go back or show the desktop.
 - **More than one desktop:** press the button beside Start, or Windows+Tab, and then **+** at the top. Three fingers left or right go from one desktop to the next, and they're still there after a restart.
-- **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen.
+- **Take a picture of the screen:** press Print Screen and drag a box. It's ready to paste, and also saved in **Pictures → Screenshots**. The same app, **Snipping Tool**, records the screen. Recordings are saved in **Videos → Screencasts** as WebM. If a program such as PowerPoint wants MP4, choose it in Snipping Tool's settings, under **Video Saving**.
 - **Write a quick note:** open **Text Editor**.
-- **Calculate:** open **Calculator**, or press the keyboard's calculator key. The button at the top left leads to scientific sums, graphs, programmer's numbers, dates, units and currencies. In **Standard**, each step is worked out right away, as in Windows, so 2 + 3 × 4 gives 20. In **Scientific**, × goes before +, and it gives 14. **Graphing** draws curves, equations, areas and points, with sliders for letters such as a, and tables with a curve through their points. **3D graphing** draws curves in space and surfaces: drag to turn them, and choose **Details** to see more about the chosen line. **Algebra** solves equations and works with derivatives, integrals, matrices, statistics, sets and more, without the internet: point at a symbol to see an example, and choose **Show steps** to see how an answer comes about. With `a := 5` or `f(x) := x² + 1` it keeps a value or a function, and the Up key brings earlier questions back. Questions in plain words work too, such as “area between x² and x + 2”, and so does LaTeX. Exchange rates come from the European Central Bank, only when you open **Currency**.
+- **Calculate:** open **Calculator**, or press the keyboard's calculator key. The button at the top left leads to scientific sums, graphs, programmer's numbers, dates, units and currencies. In **Standard**, each step is worked out right away, as in Windows, so 2 + 3 × 4 gives 20. In **Scientific**, × goes before +, and it gives 14. **Graphing** draws curves, equations, areas and points, with sliders for letters such as a, and tables with a curve through their points. **3D graphing** draws curves in space and surfaces: drag to turn them, and choose **Details** to see more about the chosen line. **Algebra** solves equations and works with derivatives, integrals, matrices, statistics, sets and more, without the internet: point at a symbol to see an example, and choose **Show steps** to see how an answer comes about. With `a := 5` or `f(x) := x² + 1` it keeps a value or a function, and the Up key brings earlier questions back. Questions in plain words work too, such as “area between x² and x + 2”, and so does LaTeX. **Algebra** also knows units and constants, such as `60 mph in km/h`, sequences, statistical tests, triangles and other shapes, chemical equations, loans and dates: the keys under **More** show how. Exchange rates come from the European Central Bank, only when you open **Currency**.
 - **Type without a keyboard:** open **On-Screen Keyboard**. It works with a mouse or a touchscreen, and there's a button for it on the sign-in and lock screens too.
 - **Type in Chinese, Japanese or another language:** see **Languages** below.
 - **Change the look:** open **Welcome** and choose **Look**. There are three layouts, light and dark, and eight colours. With two screens or more, **Taskbar on every screen** is there too.
@@ -176,7 +176,7 @@ Open **Languages** from the Start menu, **Settings → Language & Time → Langu
 - **Files** is where your documents, pictures and downloads are. Your own folders are under **Home**.
 - **USB sticks** appear on the left when you plug them in. Press the eject button beside the name before you pull one out. When a copy says it's finished, the last bit may still be on its way.
 - **Deleted files** go to the Recycle Bin. Right-click a file there to put it back.
-- **OneDrive:** open **OneDrive in Files** from the Start menu and sign in. You get a OneDrive folder that any app can use.
+- **OneDrive:** open **OneDrive in Files** from the Start menu and sign in. You get a OneDrive folder that any app can use. The same app says whether all your changes have been sent, and how much room is used.
 
 ### Your files from Windows
 

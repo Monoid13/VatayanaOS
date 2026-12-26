@@ -71,6 +71,21 @@ class Reading(unittest.TestCase):
             with self.subTest(lines):
                 self.assertTrue(entry(*lines).problem)
 
+    def test_what_students_type(self):
+        """Curves from school and university, each with its value at x = 2."""
+        for text, y in (("y = 2x - 3", 1), ("y=x^2-4x+3", -1), ("y = (x-1)(x+2)", 4), ("y = |x-2|", 0), ("y = √(4 - x²)", 0), ("y = 1/(x-3) + 1", 0), ("y = (x²-1)/(x-1)", 3), ("y = e^(-x²)", math.exp(-4)), ("y = log_2 x", 1), ("y = sin²x", math.sin(2) ** 2), ("y = sin^2(x)", math.sin(2) ** 2),
+                        ("y = 3sin(2x - π/4) + 1", 3 * math.sin(4 - math.pi / 4) + 1), ("y = arctan x", math.atan(2)), ("y = x sin(1/x)", 2 * math.sin(.5)), ("y = x^(2/3)", 2 ** (2 / 3)), ("y = {x < 0: x², x ≥ 0: x}", 2), ("y = -(x-2)²+3", 3), ("y = 1/√(2π) e^(-x²/2)", math.exp(-2) / math.sqrt(2 * math.pi)),
+                        ("y = x² for 0 < x < 3", 4), ("y = x² if x > 0", 4), ("y = sin(x°)", math.sin(math.pi / 90)), ("y = ∫(sin(t), t=0…x)", 1 - math.cos(2)), ("y = sum(x^n/n!, n=0…5)", 1 + 2 + 2 + 8 / 6 + 16 / 24 + 32 / 120)):
+            with self.subTest(text):
+                self.assertAlmostEqual(entry(text).parts[0].work[0](2), y, 9)
+        for text, kind in (("(x-1)² + (y+2)² = 4", "implicit"), ("x²/9 + y²/4 = 1", "implicit"), ("x³ + y³ = 6xy", "implicit"), ("y² = x³ - x", "implicit"), ("|x| + |y| = 3", "implicit"), ("y > 2x + 1", "region"), ("y ≤ x and y ≥ 0", "region"), ("r = 1 + cos θ", "polar"), ("r = θ", "polar"),
+                           ("x = cos t, y = sin t", "path"), ("x = t², y = t³, 0 ≤ t ≤ 2", "path"), ("2x + 3y = 6", "implicit"), ("x = 3", "across"), ("sin(30°)", "value"), ("y = x² and y = x + 2", "problem")):
+            with self.subTest(text):
+                self.assertEqual(entry(text).kind, kind)
+        self.assertEqual(entry("y1 = x²", "y2 = y1 + 1").parts[0].work[0](2), 5)
+        self.assertEqual(entry("v0 = 5", "y = v0 x").parts[0].work[0](2), 10)
+        self.assertAlmostEqual(entry("sin(x°)", angle="degrees").parts[0].work[0](30), .5)
+
     def test_lists_and_points(self):
         self.assertEqual(len(entry("L = [1, 2, 3]", "y = L x").parts), 3)
         self.assertEqual(entry("L = [1…4]", "(L, L²)").value, [(1, 1), (2, 4), (3, 9), (4, 16)])
