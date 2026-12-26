@@ -147,9 +147,7 @@ grep -q "^ForegroundNormal=11,35,80" "$ROOT/usr/share/plasma/desktoptheme/vataya
 grep -q "^PreferTextIcon=True" "$ROOT/etc/xdg/fcitx5/conf/classicui.conf"; check "the Chinese sign on the taskbar is text" $?
 none "every setting has its own picture" "$(for t in Vatayana Vatayana-Dark; do l=$ROOT/usr/share/icons/$t/scalable/links; [ -n "$(find "$l" -type l -print -quit 2>/dev/null)" ] || echo "no links in $t"; find "$l" -xtype l 2>/dev/null; done)"
 grep -q "^Name=Files" "$ROOT/usr/local/share/applications/org.kde.dolphin.desktop"; check "the everyday apps have plain names" $?
-none "what people type from Windows leads to something that's here" "$(sed -n 's/^\([A-Za-z][A-Za-z._-]*\)|.*/\1/p' "$ROOT/usr/share/plasma/plasmoids/org.vatayana.start/contents/ui/names.js" | sort -u | while read -r app; do
-    [ -e "$ROOT/usr/share/applications/$app.desktop" ] || echo "no $app"; done)"
-for pair in "org.kde.dolphin;File Explorer" "systemsettings;Control Panel" "org.kde.plasma-systemmonitor;Ctrl+Alt+Del" "org.kde.kwrite;Notepad" "org.kde.okular;Okular" "org.kubuntu.driver-manager;Device Manager"; do
+for pair in "org.kde.dolphin;Dolphin" "org.kde.kwrite;KWrite" "org.kde.okular;Okular" "org.kde.spectacle;Screenshot"; do
     grep -q "^Keywords=.*;${pair#*;};\|^Keywords=${pair#*;};" "$ROOT/usr/local/share/applications/${pair%%;*}.desktop"; check "search finds ${pair#*;}" $?
 done
 none "everything under Where is it? can be opened" "$(sed -n '/^WHERE = \[/,/^\]/s/.*, ("\([a-z-]*\)".*/\1/p' "$ROOT/usr/bin/vatayana-welcome" | grep -vx safety | while read -r p; do [ -e "$ROOT/usr/bin/$p" ] || echo "$p"; done)"

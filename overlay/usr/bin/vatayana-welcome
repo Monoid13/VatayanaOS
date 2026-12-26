@@ -54,7 +54,6 @@ KEYS = [
     ("Windows+Space", "Next language to type in"), ("Windows+Ctrl+O", "On-screen keyboard"),
 ]
 # What something is called in Windows, where it is here, and what opens it: a program, or a page of this app.
-# The Start menu finds these by their Windows names too: see libexec/vatayana/plain-names.
 WHERE = [
     ("Control Panel", "Settings. Windows+I opens it too.", ("systemsettings",)),
     ("Task Manager", "It has the same name. Press Ctrl+Shift+Esc, or right-click Start.", ("plasma-systemmonitor",)),
@@ -764,8 +763,7 @@ class Welcome(QWidget):
             lines.append(((name, words(here), button), (there, here, _(there), _(here))))
         table = Table("What was it called in Windows?", lines)
         table.table.setColumnStretch(1, 1)
-        return page(heading("Where is it?"),
-                    words("The Start menu knows most of these names too: press the Windows key and type one."), table)
+        return page(heading("Where is it?"), table)
 
 
 def main():

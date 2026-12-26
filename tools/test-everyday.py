@@ -58,15 +58,14 @@ class PlainNames(unittest.TestCase):
         self.assertNotIn("Name[de]=Alt", lines)
         for start in ("Keywords=one;two;", "Keywords[de]=eins;"):
             words = next(x for x in lines if x.startswith(start)).split("=")[1].split(";")
-            for word in ("Old", "File Explorer", "Explorer", "This", "PC", "此电脑"):
-                self.assertIn(word, words)
+            self.assertIn("Old", words)                                 # its own name still finds it
 
     def test_an_app_without_words_gets_them(self):
         file = self.top / "from/org.kde.kwrite.desktop"
         file.write_text("[Desktop Entry]\nName=KWrite\nExec=kwrite\n\n[Desktop Action new]\nName=New\n")
         self.run_it("install")
         main, action = self.made("org.kde.kwrite").split("[Desktop Action new]")
-        self.assertIn("Keywords=KWrite;Notepad;", main)
+        self.assertIn("Keywords=KWrite;", main)
         self.assertNotIn("Keywords", action)
 
     def test_a_missing_app(self):

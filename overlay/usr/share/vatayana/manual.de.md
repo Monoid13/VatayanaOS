@@ -66,7 +66,7 @@ Sie können beides auf einem Computer haben und bei jedem Start wählen.
 
 ## Wo finde ich was?
 
-Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde ich was?** hat eine längere Liste mit Knöpfen und einer Suche, und auch die Suche im Startmenü kennt die Namen aus Windows.
+Was Sie von Windows kennen, und wo Sie es hier finden. **Willkommen → Wo finde ich was?** hat eine längere Liste mit Knöpfen und einer Suche.
 
 | In Windows | Hier |
 |---|---|

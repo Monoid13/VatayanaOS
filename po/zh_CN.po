@@ -6328,9 +6328,6 @@ msgstr "搜索按键或它的作用"
 msgid "What was it called in Windows?"
 msgstr "它在 Windows 中叫什么？"
 
-msgid "The Start menu knows most of these names too: press the Windows key and type one."
-msgstr "开始菜单也认识其中大多数名称：按 Windows 键，然后输入其中一个。"
-
 msgid "Off"
 msgstr "关闭"
 

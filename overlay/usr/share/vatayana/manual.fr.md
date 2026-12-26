@@ -66,7 +66,7 @@ Vous pouvez avoir les deux sur un même ordinateur, et choisir à chaque démarr
 
 ## Où est-ce ?
 
-Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où est-ce ?** a une liste plus longue avec des boutons et une recherche, et la recherche du menu Démarrer connaît aussi les noms de Windows.
+Ce que vous connaissez de Windows, et où le trouver ici. **Bienvenue → Où est-ce ?** a une liste plus longue avec des boutons et une recherche.
 
 | Dans Windows | Ici |
 |---|---|

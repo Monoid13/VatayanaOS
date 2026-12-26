@@ -6328,9 +6328,6 @@ msgstr "Chercher une touche ou ce qu'elle fait"
 msgid "What was it called in Windows?"
 msgstr "Comment cela s'appelait-il dans Windows ?"
 
-msgid "The Start menu knows most of these names too: press the Windows key and type one."
-msgstr "Le menu Démarrer connaît aussi la plupart de ces noms : appuyez sur la touche Windows et tapez-en un."
-
 msgid "Off"
 msgstr "Désactivées"
 
