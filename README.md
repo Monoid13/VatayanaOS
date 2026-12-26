@@ -6,9 +6,18 @@
 
 > **So far it has only been tested on pretend computers, not on a real one.** Copy your important files somewhere else before installing.
 
-## Install
+## Recommended system requirements
 
-You need a 64-bit Intel or AMD computer, 4 GB of memory (8 is better), a 25 GB disk and an 8 GB USB stick.
+| | Recommended | Minimum |
+|---|---|---|
+| **Processor** | 64-bit Intel or AMD, 4 cores | 64-bit Intel or AMD |
+| **Memory** | 8 GB | 4 GB |
+| **Free disk space** | 100 GB, on an SSD | 25 GB |
+| **USB stick**, to install from | 8 GB | 8 GB |
+
+With less than 5 GB of memory, some effects switch off by themselves to keep it quick.
+
+## Install
 
 **Keeping Windows?** Read [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together) first.
 
