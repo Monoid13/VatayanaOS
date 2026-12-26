@@ -57,10 +57,12 @@ float above(vec3 ray, float t, float one)               // how far above the wav
 vec3 sky(vec3 d)
 {
     float t = sqrt(clamp(d.y, 0.0, 1.0)), toward = clamp(dot(d, SUN), 0.0, 1.0);
-    vec3 low = mix(vec3(1.25, 0.72, 0.22), vec3(0.150, 0.185, 0.270), night);
-    vec3 high = mix(vec3(0.20, 0.115, 0.055), vec3(0.010, 0.017, 0.042), night);
-    vec3 glow = mix(vec3(1.5, 0.86, 0.27), vec3(0.52, 0.43, 0.27), night);
-    return mix(high, low, exp(-3.1 * t)) * (0.55 + 0.75 * pow(toward, 6.0)) + glow * (pow(toward, 90.0) * 0.55 + pow(toward, 900.0) * 1.6);
+    vec3 low = mix(vec3(1.25, 0.76, 0.32), vec3(0.150, 0.185, 0.270), night);
+    vec3 high = mix(vec3(0.30, 0.21, 0.17), vec3(0.010, 0.017, 0.042), night);
+    vec3 glow = mix(vec3(1.5, 0.90, 0.36), vec3(0.52, 0.43, 0.27), night);
+    vec3 all = mix(high, low, exp(-3.1 * t)) * (0.55 + 0.75 * pow(toward, 6.0));
+    all = mix(all, vec3(0.22, 0.50, 0.90), smoothstep(0.08, 0.50, d.y) * (1.0 - night));        // by day it's blue high up, and so is the water
+    return all + glow * (pow(toward, 90.0) * 0.55 + pow(toward, 900.0) * 1.6);
 }
 
 void main()
@@ -109,12 +111,12 @@ void main()
 
         // Light from inside the water, glowing where the sun shines through a crest
         float through = clamp(w.z * 0.9 + 0.28, 0.0, 1.2) * pow(clamp(dot(ray, SUN), 0.0, 1.0), 4.0) * clamp(0.35 + w.y * 1.6, 0.0, 1.0);
-        vec3 light = mix(vec3(0.030, 0.0145, 0.0035), vec3(0.0030, 0.0060, 0.0130), night)
-                   + mix(vec3(0.46, 0.215, 0.035), vec3(0.030, 0.042, 0.060), night) * through;
-        light = mix(light, sky(normalize(bounce)), mirror) + mix(vec3(3.1, 1.95, 0.78), vec3(1.45, 1.20, 0.76), night) * glint;
+        vec3 light = mix(vec3(0.012, 0.075, 0.135), vec3(0.0030, 0.0060, 0.0130), night)
+                   + mix(vec3(0.10, 0.30, 0.36), vec3(0.030, 0.042, 0.060), night) * through;
+        light = mix(light, sky(normalize(bounce)), mirror) + mix(vec3(3.1, 2.1, 1.0), vec3(1.45, 1.20, 0.76), night) * glint;
         light = mix(sky(normalize(vec3(ray.x, 0.012, ray.z))) * 0.86, light, exp(-t / 900.0));
 
-        light *= mix(vec3(0.60, 0.515, 0.36), vec3(0.80, 0.755, 0.74), night);
+        light *= mix(vec3(0.60, 0.55, 0.50), vec3(0.80, 0.755, 0.74), night);
         light = light * (2.51 * light + 0.03) / (light * (2.43 * light + 0.59) + 0.14);         // film-like response
         colour = mix(colour, pow(clamp(light, 0.0, 1.0), vec3(1.0 / 2.2)), smoothstep(0.0008, 0.006, below));
     }

@@ -2,7 +2,7 @@
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
         "Authors": [ { "Name": "Vatayana" } ],
-        "Description": "Vatayana's golden sea, with waves that move",
+        "Description": "Vatayana's sea, with waves that move",
         "Icon": "vatayana-start",
         "Id": "org.vatayana.sea",
         "License": "GPL-2.0-or-later",

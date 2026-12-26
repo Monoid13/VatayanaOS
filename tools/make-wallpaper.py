@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders Vatayana's wallpaper: a golden sea under a low sun, or the same sea by moonlight.
+"""Renders Vatayana's wallpaper: a blue sea under a golden sky, or the same sea by moonlight.
 
 Usage: python3 tools/make-wallpaper.py <output.jpg> [width height [supersampling [night]]]
 Needs Pillow and NumPy (python3-pil, python3-numpy).
@@ -8,7 +8,8 @@ It's a small ray tracer. The sea is a simulated one: thousands of waves whose
 sizes follow the pattern wind makes on real water (Tessendorf's method, used in
 films). For each dot in the picture we follow the line of sight to the water,
 then work out what light that bit of water sends back: reflected sky, glints of
-the sun, and a warm glow through the wave tops.
+the sun, and a glow through the wave tops. The sky is golden near the horizon and blue high up,
+out of the picture. That's where the water gets its blue from, as at a real sunset.
 The picture is original and free to use (CC0).
 """
 import sys
@@ -98,11 +99,12 @@ def pick(day, dark):
     return np.array(dark if night else day)
 
 
-LOW, HIGH = pick([1.25, 0.72, 0.22], [0.150, 0.185, 0.270]), pick([0.20, 0.115, 0.055], [0.010, 0.017, 0.042])
-GLOW, CLOUD = pick([1.5, 0.86, 0.27], [0.52, 0.43, 0.27]), pick([1.65, 0.90, 0.33], [0.34, 0.31, 0.27])
-DISC, GLINT = pick([26, 19, 9.5], [5.2, 4.5, 3.1]), pick([3.1, 1.95, 0.78], [1.45, 1.20, 0.76])
-DEEP, THROUGH = pick([0.030, 0.0145, 0.0035], [0.0030, 0.0060, 0.0130]), pick([0.46, 0.215, 0.035], [0.030, 0.042, 0.060])
-BALANCE = pick([0.60, 0.515, 0.36], [0.80, 0.755, 0.74])         # exposure and colour balance
+LOW, HIGH = pick([1.25, 0.76, 0.32], [0.150, 0.185, 0.270]), pick([0.30, 0.21, 0.17], [0.010, 0.017, 0.042])
+GLOW, CLOUD = pick([1.5, 0.90, 0.36], [0.52, 0.43, 0.27]), pick([1.65, 0.98, 0.50], [0.34, 0.31, 0.27])
+DISC, GLINT = pick([26, 19, 9.5], [5.2, 4.5, 3.1]), pick([3.1, 2.1, 1.0], [1.45, 1.20, 0.76])
+DEEP, THROUGH = pick([0.012, 0.075, 0.135], [0.0030, 0.0060, 0.0130]), pick([0.10, 0.30, 0.36], [0.030, 0.042, 0.060])
+OVERHEAD = np.array([0.22, 0.50, 0.90])                             # high up, by day
+BALANCE = pick([0.60, 0.55, 0.50], [0.80, 0.755, 0.74])         # exposure and colour balance
 
 
 def smooth_noise(x, y, table=rng.random((256, 256)).astype(np.float32)):
@@ -122,6 +124,10 @@ def sky(d, clouds=True):
     t = np.sqrt(up)[..., None]
     colour = LOW * np.exp(-3.1 * t) + HIGH * (1 - np.exp(-3.1 * t))
     colour = colour * (0.55 + 0.75 * toward ** 6)[..., None]
+    if not night:
+        high = np.clip((up - 0.08) / 0.42, 0, 1)
+        high = (high * high * (3 - 2 * high))[..., None]
+        colour = colour * (1 - high) + OVERHEAD * high
     colour += GLOW * (toward ** 90 * 0.55 + toward ** 900 * 1.6)[..., None]
     if clouds:
         # Thin, high streaks of cloud, lit from below by the sun.
@@ -211,7 +217,7 @@ def render(top, bottom):
         glint = facets * (0.02 + 0.98 * (1 - np.clip((half * SUN).sum(-1), 0, 1)) ** 5) / (4 * np.maximum(facing, 0.09))
         glint = np.minimum(glint * 0.16, 14)
 
-        # Light from inside the water: dark amber, glowing where the sun shines through a crest.
+        # Light from inside the water: blue, glowing where the sun shines through a crest.
         behind = np.clip((ray * SUN).sum(-1), 0, 1) ** 4
         through = np.clip(h * 0.9 + 0.28, 0, 1.2) * behind * np.clip(0.35 + sz * 1.6, 0, 1)
         body = DEEP + THROUGH * through[:, None]

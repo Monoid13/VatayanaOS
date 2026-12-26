@@ -1,9 +1,9 @@
-/* Shown for a moment while the desktop loads: the golden sea, our mark, and a quiet pulse. */
+/* Shown for a moment while the desktop loads: the sea under a golden sky, our mark, and a quiet pulse. */
 import QtQuick
 
 Rectangle {
     id: root
-    color: "#2a1604"
+    color: "#0b1c2a"
     property int stage            // Plasma counts this up as it gets ready
 
     Image {
@@ -14,7 +14,7 @@ Rectangle {
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 500 } }
     }
-    Rectangle { anchors.fill: parent; color: "#2a1604"; opacity: 0.35 }
+    Rectangle { anchors.fill: parent; color: "#0b1c2a"; opacity: 0.35 }
     Image {
         id: mark
         anchors.centerIn: parent

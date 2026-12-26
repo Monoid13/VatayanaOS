@@ -5,7 +5,7 @@ with lotus flowers under it.
 Run from the top folder:  python3 tools/make-mark.py [folder for a try-out]
 
 Each part is a shape with a height. The light is worked out from the slopes, as on real metal, and the view through the
-window is Vatayana's own wallpaper, with blue water. Needs numpy, scipy, Pillow, rsvg-convert, and the fonts Inter and Noto Sans Devanagari.
+window is Vatayana's own wallpaper, with clearer blue water. Needs numpy, scipy, Pillow, rsvg-convert, and the fonts Inter and Noto Sans Devanagari.
 """
 import base64, io, math, subprocess, sys
 from pathlib import Path
@@ -146,7 +146,7 @@ def render(detail=True):
     if not detail:          # a bigger view, and one strong frame
         outer, opening = arch(23.5, 28.5, 7.2, 57), arch(17.6, 30.5, 13.4, 53.5)
 
-    # The view: the real golden sea, brighter round the sun
+    # The view: the real sea, brighter round the sun
     sea = Image.open(SEA).convert("RGB")
     k = sea.width / 3840
     wide, high = 38 * U, 43 * U

@@ -1,4 +1,4 @@
-/* The sign-in screen. First the golden sea with the time; a click or any key brings up the password. */
+/* The sign-in screen. First the sea under a golden sky with the time; a click or any key brings up the password. */
 import QtQuick
 import QtQml
 import QtQuick.Controls
@@ -49,7 +49,7 @@ Item {
     }
 
     //-- Behind everything ----------------------------------------------------------------------------------
-    Rectangle { anchors.fill: parent; color: "#2a1604" }
+    Rectangle { anchors.fill: parent; color: "#0b1c2a" }
     Image {
         id: sea
         anchors.fill: parent
@@ -70,7 +70,7 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        color: "#1c1004"
+        color: "#07131d"
         opacity: root.covered ? 0.12 : 0.38
         Behavior on opacity { NumberAnimation { duration: 260 } }
     }
@@ -143,7 +143,7 @@ Item {
         selectByMouse: true
         background: Rectangle {
             radius: 6
-            color: field.activeFocus ? "#a01c1004" : "#5a1c1004"
+            color: field.activeFocus ? "#a007131d" : "#5a07131d"
             border { width: 1; color: "#66ffffff" }
             Rectangle {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }

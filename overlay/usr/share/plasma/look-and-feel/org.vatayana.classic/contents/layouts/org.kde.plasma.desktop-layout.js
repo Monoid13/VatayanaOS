@@ -34,7 +34,7 @@ panel.addWidget("org.kde.plasma.systemtray");
 addClock(panel, true);
 panel.addWidget("org.vatayana.peek");
 
-// The desktop: the golden sea, and icons you can double-click.
+// The desktop: the sea under a golden sky, and icons you can double-click.
 var desktops = desktopsForActivity(currentActivity());
 for (var i = 0; i < desktops.length; i++) {
     desktops[i].wallpaperPlugin = "org.vatayana.sea";       // moves, and keeps still on battery

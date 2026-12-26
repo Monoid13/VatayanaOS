@@ -1,4 +1,4 @@
-/* Vatayana's golden sea, with waves that move. It keeps still whenever moving would cost something that matters more:
+/* Vatayana's sea, with waves that move. It keeps still whenever moving would cost something that matters more:
    on battery, without a graphics chip, and for people who have switched animations off. */
 import QtQuick
 import org.kde.kirigami as Kirigami
@@ -13,7 +13,7 @@ WallpaperItem {
 
     P5Support.DataSource { id: power; engine: "powermanagement"; connectedSources: ["AC Adapter"] }
 
-    Rectangle { anchors.fill: parent; color: "#2a1604" }
+    Rectangle { anchors.fill: parent; color: "#0b1c2a" }
     Image {     // the whole picture, cut off at the sides or at the top and bottom, like other wallpapers
         id: picture
         readonly property real bigger: Math.max(root.width / 16, root.height / 9)
