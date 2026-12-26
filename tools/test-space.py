@@ -359,7 +359,9 @@ class Window(unittest.TestCase):
         self.assertEqual(plot.box.half, (5, 5, 5))
         page.buttons["turn"].click()
         before = plot.camera.turn
-        QTest.qWait(200)
+        end = time.monotonic() + 30             # a busy computer turns it late
+        while plot.camera.turn == before and time.monotonic() < end:
+            QTest.qWait(20)
         self.assertNotEqual(before, plot.camera.turn)
         page.buttons["turn"].click()
         self.assertFalse(plot.turning.isActive())
