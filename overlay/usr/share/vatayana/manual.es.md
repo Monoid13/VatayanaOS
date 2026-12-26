@@ -188,7 +188,7 @@ Abre **Idiomas** desde el menú Inicio, desde **Configuración → Idioma y hora
 ### Otros equipos de tu casa
 
 - El cortafuegos permite encontrar las impresoras de la misma red.
-- Los equipos con Windows aparecen en **Red** dentro de Archivos en cuanto le dices a Vatayana que esta es tu propia red. Hasta entonces, toda red cuenta como pública y el cortafuegos los deja fuera. Abre **Red**, luego **Cortafuegos**, y pulsa **Es mi casa**. Ahí también ves qué se quedó fuera, y puedes dejarlo entrar en casa. Para abrir una carpeta compartida, pulsa Ctrl+L en **Archivos** y escribe `smb://` y la dirección del otro equipo, como `smb://192.168.1.20`. En Windows, `ipconfig` en el Símbolo del sistema la muestra como dirección IPv4.
+- Los equipos con Windows aparecen en **Red** dentro de Archivos en cuanto le dices a Vatayana que esta es tu propia red. Hasta entonces, toda red cuenta como pública y el cortafuegos los deja fuera y no les dice el nombre de este equipo. Abre **Red**, luego **Cortafuegos**, y pulsa **Es mi casa**. Ahí también ves qué se quedó fuera, y puedes dejarlo entrar en casa. Para abrir una carpeta compartida, pulsa Ctrl+L en **Archivos** y escribe `smb://` y la dirección del otro equipo, como `smb://192.168.1.20`. En Windows, `ipconfig` en el Símbolo del sistema la muestra como dirección IPv4.
 
 ## Conseguir aplicaciones
 

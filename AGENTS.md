@@ -122,10 +122,11 @@ python3 tools/vm.py shot /tmp/vm screen.png
 - When a service ends, systemd closes everything it started, also in a new session. Start a program from one with `kstart --application <name>`.
 - `earlyoom` runs `-N` after a program is gone, when nobody can say which app it was. `memory-full` therefore uses `-P`, just before. It must stay quick: `earlyoom` waits for it, 0.2 seconds at most.
 - Qt never shows a QML `Window` whose parent is an `Item` without a window. Give it a `QtObject` as its parent.
+- A backup drive is a git repository, and git runs what a repository tells it to. `/usr/local/bin/bup` stops that, so nothing may call `/usr/bin/bup` directly.
 - X11 tools (`xdotool`, `xrandr`, `xprop`) don't work: it's Wayland only.
 - A slow virtual machine loses clicks and keys. Look at a screenshot before calling it a bug.
 - The taskbar has two pictures, one per mode: the styles `vatayana` and `vatayana-dark`. Whatever switches between light and dark must switch them as well.
-- ufw's rules don't know which network they're in. `libexec/vatayana/firewall` therefore keeps two chains of its own around ufw's in INPUT: `vatayana-first` only closes, `vatayana-then` only opens, after the rules people made. Never jump into ufw's own chains: it couldn't take them away any more. `ufw reload` switches ufw off and on, and `vatayana-firewall.path` then puts ours back within a second.
+- ufw's rules don't know which network they're in. `libexec/vatayana/firewall` therefore keeps two chains of its own around ufw's in INPUT (and `vatayana-quiet` in OUTPUT, which keeps the computer's name to itself in public): `vatayana-first` only closes, `vatayana-then` only opens, after the rules people made. Never jump into ufw's own chains: it couldn't take them away any more. `ufw reload` switches ufw off and on, and `vatayana-firewall.path` then puts ours back within a second.
 - KDE's firewall window also disables `ufw.service` when it switches the firewall off. `ufw enable` alone would then only last until the next start.
 
 ## Not tried yet

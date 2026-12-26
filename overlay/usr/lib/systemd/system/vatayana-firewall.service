@@ -12,6 +12,30 @@ Nice=5
 # It finishes what it's doing before it stops. Stopped before it has begun is fine too: then the next one starts.
 SuccessExitStatus=TERM
 TimeoutStopSec=30
+# It reads what strangers choose, such as a network's name. So it can only do its own work: change the firewall, and write
+# in these places. "on", "off" and the like don't run in here: see org.vatayana.firewall.policy.
+StateDirectory=vatayana
+ProtectSystem=strict
+ReadWritePaths=/run /etc/ufw
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
 
 [Install]
 WantedBy=multi-user.target
