@@ -160,6 +160,10 @@ APPS = {
     "libreoffice-math": paper("#a7b0ba", "#1d57b8", line("M18 39h4l4 10 6-22h13", 3.2)),
     "libreoffice-startcenter": paper("#a7b0ba", "#525d68", line("M20 30h24M20 40h24M20 50h14", 3)),
 }
+# The mail program: an open letter. Drivers: a chip.
+APPS["thunderbird"] = tile("#5b9df5", "#1d57b8", shape("M32 11l19 13.500v22a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4v-22z") + box(20, 20, 24, 18, 2, "CUT") + line("M25 26h14M25 31.500h9", 2.8)
+                           + line("M15 27l17 13 17-13", 3.2, "TOUCH"))
+APPS["vatayana-drivers"] = tile("#5b9df5", "#24688f", line("M25 12v40M32 12v40M39 12v40M12 25h40M12 32h40M12 39h40", 3.2) + box(17.5, 17.5, 29, 29, 5) + box(25, 25, 14, 14, 3, "TOUCH"))
 # The button beside Start: two windows behind each other
 APPS["vatayana-all-windows"] = tile("#5b9df5", "#1d57b8", box(26, 27, 25, 20, 3.5, W, 'fill-opacity=".6"') + box(11.5, 14.5, 31, 24, 5, "#0f3f94") + box(13.5, 16.5, 27, 20, 3.5))
 # The browser: a globe

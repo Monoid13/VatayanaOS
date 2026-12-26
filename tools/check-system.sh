@@ -117,6 +117,7 @@ has "dark mode has a taskbar of its own" usr/share/plasma/desktoptheme/vatayana-
 has "the sign-in screen is there" usr/share/sddm/themes/vatayana/Main.qml
 grep -q '^\[Colors:Window\]' "$ROOT/etc/xdg/kdeglobals"; check "programs know the colours" $?
 grep -q '^Icon=firefox$' "$ROOT/usr/local/share/applications/firefox_firefox.desktop"; check "Firefox always has its picture" $?
+none "every app in the Start menu has one of Vatayana's icons" "$(python3 -I "$(dirname "$0")/apps-in-menu.py" "$ROOT" 2>&1)"
 has "the app store can use Flatpak" usr/bin/flatpak
 has "Microsoft 365 launcher is there" usr/bin/vatayana-office
 [ "$(stat -c '%a %u' "$ROOT/usr/libexec/vatayana/install-edge")" = "755 0" ]; check "only the administrator can change the Edge installer" $?
