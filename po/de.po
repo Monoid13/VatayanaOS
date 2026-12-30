@@ -7782,3 +7782,12 @@ msgstr "Ångström"
 
 msgid "euro"
 msgstr "Euro"
+
+msgid "Fill down"
+msgstr "Nach unten ausfüllen"
+
+msgid "Fill to the right"
+msgstr "Nach rechts ausfüllen"
+
+msgid "Average: {average}   Numbers: {count}   Sum: {sum}"
+msgstr "Mittelwert: {average}   Zahlen: {count}   Summe: {sum}"

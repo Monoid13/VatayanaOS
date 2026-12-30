@@ -15,7 +15,7 @@ from PyQt6.QtCore import QFile, QLocale, QPointF, QRectF, QSettings, QSize, QSta
 from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QImageReader, QKeySequence, QPainter, QPalette, QPen, QShortcut  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QInputDialog, QListWidget, QListWidgetItem, QMenu, QMessageBox, QVBoxLayout, QWidget  # noqa: E402
 
-from vatayana_notes import ENDING, LETTERS, Note, opened  # noqa: E402
+from vatayana_notes import ENDING, LETTERS, Note, opened, shown  # noqa: E402
 from vatayana_ribbon import HIGH, NAME, Key, Ribbon, small  # noqa: E402
 from vatayana_sheet import Sheet, ready  # noqa: E402
 from vatayana_ui import _, Button, Line, listed, only_one, quiet, show, words  # noqa: E402
@@ -202,7 +202,15 @@ class Notes(QWidget):
         right = QVBoxLayout()
         right.setSpacing(2)
         right.addWidget(listed(self.sheet), 1)
-        right.addWidget(self.state)
+        below = QHBoxLayout()
+        below.addWidget(self.state, 1)
+        self.totals = quiet(words(""))
+        self.totals.setWordWrap(False)
+        self.totals.setContentsMargins(0, 0, 6, 0)
+        self.sheet.chosen.connect(self.add_up)
+        self.sheet.edited.connect(self.add_up)
+        below.addWidget(self.totals)
+        right.addLayout(below)
         lower = QHBoxLayout()
         lower.setSpacing(6)
         lower.addWidget(aside)
@@ -431,6 +439,16 @@ class Notes(QWidget):
         self.home.keys["bold"].setChecked(bool(cell and cell.bold))
         for side in ("left", "centre", "right"):
             self.home.keys[side].setChecked(bool(cell and cell.side == side))
+
+    def add_up(self):
+        """What the chosen numbers come to, below the sheet."""
+        numbers = self.sheet.numbers()
+        if len(numbers) < 2:
+            self.totals.clear()
+            return
+        total, point = sum(numbers), self.sheet.note.point
+        self.totals.setText(_("Average: {average}   Numbers: {count}   Sum: {sum}").format(
+            average=shown(total / len(numbers), point), count=len(numbers), sum=shown(total, point)))
 
     def bold(self):
         cell = self.sheet.note.cell(*self.sheet.now())

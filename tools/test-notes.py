@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True              # everything in overlay/ ends up in 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 OVERLAY = Path(__file__).resolve().parents[1] / "overlay/usr"
 sys.path.insert(0, str(OVERLAY / "share/vatayana"))
-from PyQt6.QtCore import QEvent, QMimeData, QPointF, Qt  # noqa: E402
+from PyQt6.QtCore import QEvent, QItemSelection, QItemSelectionModel, QMimeData, QPointF, Qt  # noqa: E402
 from PyQt6.QtGui import QColor, QFont, QGuiApplication, QImage, QInputMethodEvent, QKeyEvent, QRawFont  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
@@ -387,6 +387,34 @@ class Window(unittest.TestCase):
         QTest.mouseDClick(across.viewport(), Qt.MouseButton.LeftButton, pos=QPointF(199, 8).toPoint())      # exactly as wide as the words
         self.assertGreater(self.sheet.columnWidth(0), 170)
         self.assertLessEqual(self.sheet.rowHeight(0), n.HIGH)
+
+    def test_fill_and_add_up(self):
+        sheet, note = self.sheet, self.sheet.note
+        note.put({(0, 0): n.Cell(list("1")), (1, 0): n.Cell(list("2")), (2, 0): n.Cell(list("3")), (0, 1): n.Cell(list("=A1*2+$A$1"), bold=True)})
+        sheet.changed()
+
+        def choose(top, left, bottom, right):
+            sheet.setCurrentIndex(sheet.model().index(top, left))
+            sheet.selectionModel().select(QItemSelection(sheet.model().index(top, left), sheet.model().index(bottom, right)), QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        choose(0, 1, 2, 1)
+        self.press(KEY.Key_D, mods=MOD.ControlModifier)
+        self.assertEqual([self.has(x) for x in ("B2", "B3")], ["=A2*2+$A$1", "=A3*2+$A$1"])
+        self.assertTrue(note.cell(2, 1).bold)
+        self.assertEqual(sheet.numbers(), [3, 5, 7])
+        self.assertEqual(self.window.totals.text(), "Average: 5   Numbers: 3   Sum: 15")
+        self.press(KEY.Key_Z, mods=MOD.ControlModifier)     # all at once
+        self.assertIsNone(note.cell(1, 1))
+        self.assertEqual(self.window.totals.text(), "")
+        choose(0, 2, 0, 2)                  # a single cell takes what's beside it
+        self.press(KEY.Key_R, mods=MOD.ControlModifier)
+        self.assertEqual(self.has("C1"), "=B1*2+$A$1")
+        choose(0, 0, 0, 0)                  # there's nothing before the first
+        before = note.state()
+        self.press(KEY.Key_D, KEY.Key_R, mods=MOD.ControlModifier)
+        self.assertEqual(note.state(), before)
+        sheet.selectColumn(1)               # a whole column, only as far as the note goes
+        self.press(KEY.Key_D, mods=MOD.ControlModifier)
+        self.assertEqual((self.has("B3"), note.used()[0]), ("=A3*2+$A$1", 3))
 
     def test_find_a_sign(self):
         self.type("a")

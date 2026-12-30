@@ -700,7 +700,7 @@ class Head(QHeaderView):
 
 class Sheet(QTableView):
     """The table."""
-    edited, cursor_moved = pyqtSignal(), pyqtSignal()
+    edited, cursor_moved, chosen = pyqtSignal(), pyqtSignal(), pyqtSignal()
     dropped = pyqtSignal(list)              # files of pictures
     corner = None                           # Qt asks eventFilter before everything is there
 
@@ -971,6 +971,8 @@ class Sheet(QTableView):
             self.move_to(0, 1 if key == Qt.Key.Key_Tab else -1)
         elif key == Qt.Key.Key_F2:
             self.begin()
+        elif mods == CONTROL and key in (Qt.Key.Key_D, Qt.Key.Key_R):
+            self.fill(key == Qt.Key.Key_D)
         elif key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
             self.clear()
         elif types(event):
@@ -1015,6 +1017,7 @@ class Sheet(QTableView):
 
     def selectionChanged(self, now, before):
         super().selectionChanged(now, before)
+        self.chosen.emit()
         for head in (self.horizontalHeader(), self.verticalHeader()):
             head.viewport().update()
 
@@ -1050,6 +1053,39 @@ class Sheet(QTableView):
         if there:
             self.note.put(there)
             self.changed()
+
+    def fill(self, down):
+        """The first chosen row goes into the ones below it, or the first column into the ones beside it. Of a single one, what's before it goes in."""
+        top, bottom, left, right = self.area()
+        first, last = (top, bottom) if down else (left, right)
+        if first == last:
+            first -= 1
+        if first < 0:
+            return
+        rows, columns = self.note.used()    # of a whole row or column, only as far as there's something in the note
+        if down:
+            last, right = min(last, rows - 1) if last == self.model().rows - 1 else last, min(right, columns - 1)
+        else:
+            last, bottom = min(last, columns - 1) if last == self.model().columns - 1 else last, min(bottom, rows - 1)
+        new = {}
+        for across in range(left, right + 1) if down else range(top, bottom + 1):
+            source = self.note.cell(*((first, across) if down else (across, first)))
+            for to in range(first + 1, last + 1):
+                cell = source
+                if cell and cell.text and cell.text[0] == "=":
+                    cell = cell.but(row=list(moved(cell.text, to - first if down else 0, 0 if down else to - first, self.note.point)))
+                new[(to, across) if down else (across, to)] = cell
+        if new:
+            self.note.put(new)
+            for spot in new:
+                self.widen(spot)
+            self.changed()
+
+    def numbers(self):
+        """The numbers in the chosen cells."""
+        top, bottom, left, right = self.area()
+        found = (self.note.value(spot) for spot in self.note.cells if top <= spot[0] <= bottom and left <= spot[1] <= right)
+        return [x for x in found if x is not None]
 
     def look(self, what):
         """Changes how the chosen cells look: what(cell) is the new one."""
@@ -1110,8 +1146,12 @@ class Sheet(QTableView):
             menu.addAction(_("Copy"), self.copy)
         menu.addAction(_("Paste"), self.paste)
         if not self.writer.spot:
-            top, _bottom, left, _right = self.area()
+            top, bottom, left, right = self.area()
             menu.addSeparator()
+            if bottom > top:
+                menu.addAction(_("Fill down") + "\tCtrl+D", lambda: self.fill(True))
+            if right > left:
+                menu.addAction(_("Fill to the right") + "\tCtrl+R", lambda: self.fill(False))
             menu.addAction(_("Insert a row above"), lambda: self.shift(True, top, 1))
             menu.addAction(_("Insert a column to the left"), lambda: self.shift(False, left, 1))
         menu.exec(event.globalPos())

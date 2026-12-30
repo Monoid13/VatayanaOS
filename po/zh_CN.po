@@ -7782,3 +7782,12 @@ msgstr "埃"
 
 msgid "euro"
 msgstr "欧元"
+
+msgid "Fill down"
+msgstr "向下填充"
+
+msgid "Fill to the right"
+msgstr "向右填充"
+
+msgid "Average: {average}   Numbers: {count}   Sum: {sum}"
+msgstr "平均值：{average}   数字：{count}   求和：{sum}"
