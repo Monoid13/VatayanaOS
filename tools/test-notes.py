@@ -52,6 +52,14 @@ class Sums(unittest.TestCase):
                 self.assertAlmostEqual(self.result(text, **there), answer)
         self.assertAlmostEqual(self.result("=1,5+SUM(A1;A2)", ",", A1="2,5", A2="1"), 5)
 
+    def test_nothing_left_over(self):
+        """What fractions leave behind is 0, but a small number, or 1 beside a large one, stays."""
+        for made, answer in ((note(A1="0.1", A2="0.2", A3="-0.3", B1="=A1+A2+A3"), 0), (note(A1="0.1", A2="0.2", A3="-0.3", B1="=SUM(A1:A3)"), 0),
+                             (note(B1="=1.1-1"), 1.1 - 1), (note(B1="=1E-20+2E-20"), 1e-20 + 2e-20), (note(B1="=9007199254740991-9007199254740990"), 1),
+                             (note(A1="1e16", A2="1", A3="-1e16", B1="=SUM(A1:A3)"), 1)):
+            self.assertEqual(made.results[0, 1], answer)
+        self.assertRaises(OverflowError, n.added, [1e308, 1e308])
+
     def test_wrong(self):
         for text, answer in (("=1/0", "#DIV/0!"), ("=A1+1", "#VALUE!"), ("=SQRT(-1)", "#NUM!"), ("=10^400", "#NUM!"), ("=(-8)^0.5", "#NUM!"), ("=Z9", "#REF!"), ("=AVERAGE(B1:B2)", "#DIV/0!"), ("=9^9^9^9", "#NUM!")):
             with self.subTest(text):

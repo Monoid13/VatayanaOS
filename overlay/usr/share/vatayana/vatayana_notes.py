@@ -197,7 +197,16 @@ def rounded(x, digits=0):
     return math.copysign(math.floor(abs(x) * much * (1 + 1e-15) + .5) / much, x) if x else 0.0
 
 
-MANY = {"SUM": math.fsum, "AVERAGE": needs(1, lambda v: math.fsum(v) / len(v)), "MIN": lambda v: min(v, default=0), "MAX": lambda v: max(v, default=0), "COUNT": len,
+def settled(total, parts):
+    """0.1 + 0.2 − 0.3 is 0, as in Excel: what's left then only comes from how a computer keeps fractions. Whole numbers are exact."""
+    return 0.0 if abs(total) < 1e-15 * max(map(abs, parts), default=0) and any(x % 1 for x in parts) else total
+
+
+def added(values):
+    return settled(math.fsum(values), values)
+
+
+MANY = {"SUM": added, "AVERAGE": needs(1, lambda v: added(v) / len(v)), "MIN": lambda v: min(v, default=0), "MAX": lambda v: max(v, default=0), "COUNT": len,
         "PRODUCT": lambda v: math.prod(v) if v else 0, "MEDIAN": needs(1, statistics.median), "STDEV": spread}
 SOME = {"ROUND": (rounded, 1, 2), "ABS": (abs, 1, 1), "SQRT": (math.sqrt, 1, 1), "SIN": (math.sin, 1, 1), "COS": (math.cos, 1, 1), "TAN": (math.tan, 1, 1),
         "LN": (math.log, 1, 1), "LOG10": (math.log10, 1, 1), "LOG": (lambda x, base=10: math.log(x, base), 1, 2), "EXP": (math.exp, 1, 1), "PI": (lambda: math.pi, 0, 0),
@@ -366,7 +375,7 @@ def work_out(steps, value, values):
     out = a + b if kind == "+" else a - b if kind == "-" else a * b if kind == "*" else a / b if kind == "/" else a ** b
     if isinstance(out, complex) or not math.isfinite(out):
         raise Wrong("#NUM!")
-    return out
+    return settled(out, (a, b)) if kind in ("+", "-") else out
 
 
 def shown(value, point="."):
