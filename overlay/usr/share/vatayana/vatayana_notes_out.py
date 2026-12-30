@@ -4,11 +4,12 @@ import re
 from PyQt6.QtCore import QBuffer, QIODevice, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter, QPen
 
-from vatayana_notes import HIGH, MANY, SOME, WIDE
+from vatayana_notes import HIGH, LETTERS, MANY, SOME, WIDE
 from vatayana_sheet import ACROSS, HINTS, UPON
 from vatayana_written import Written
 
 MOST_PIXELS, LONGEST_SIDE = 160_000_000, 30000
+DIGIT = 8                           # how wide a 0 is in Calibri 12, in pixels: Excel measures columns with it
 HIGHEST = 540                       # Excel's rows get no higher: 409 points
 
 
@@ -93,6 +94,9 @@ def as_excel(note, picture, title, file):
     """Words and numbers stay words and numbers in Calibri, and sums stay sums. A formula or a picture becomes a picture in its cell."""
     import xlwt                             # only needed here
     book = xlwt.Workbook(encoding="utf-8")
+    fonts = book._Workbook__styles
+    for font in (*fonts._font_x2id.values(), fonts.default_style.font):     # also for empty cells. xlwt has Arial there
+        font.name, font.height = "Calibri", LETTERS * 20
     sheet = book.add_sheet(re.sub(r"[\[\]:*?/\\']", " ", title).strip()[:31] or "Note")
     drawn, wide, high = sizes(note, picture)
     styles = {}
@@ -107,7 +111,7 @@ def as_excel(note, picture, title, file):
             styles[key] = made
         return styles[key]
     for column, size in enumerate(wide):
-        sheet.col(column).width = min(65280, round(size * 256 / 7))
+        sheet.col(column).width = min(65280, round(size * 256 / DIGIT))
     for row, size in enumerate(high):
         sheet.row(row).height_mismatch = True
         sheet.row(row).height = min(HIGHEST + 4, size) * 15

@@ -423,6 +423,7 @@ class Window(unittest.TestCase):
         sheet = book.sheet_by_index(0)
         self.assertEqual((sheet.cell_value(0, 0), sheet.cell_value(0, 1)), ("Total", 1.5))
         self.assertEqual({book.font_list[book.xf_list[sheet.cell(0, c).xf_index].font_index].name for c in range(3)}, {"Calibri"})
+        self.assertEqual({font.name for font in book.font_list} - {"Dummy Font"}, {"Calibri"})         # also where nothing is written
         for kind in ("png", "jpg"):
             picture = QImage(str(self.home / f"out.{kind}"))
             self.assertGreater(picture.width(), 1000)
