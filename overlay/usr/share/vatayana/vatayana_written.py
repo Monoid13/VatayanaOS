@@ -9,7 +9,7 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QFont, QFontMetricsF, QImage, QPainter, QPainterPath, QPen
 
 from vatayana_formula import Piece, Setter
-from vatayana_notes import lines
+from vatayana_notes import lines, order, variables
 
 # Carlito is what Calibri looks like here: the same widths, free to pass on. If someone has installed Calibri itself, it's used.
 # Signs that Calibri doesn't have, such as ∈, come from the last ones.
@@ -80,8 +80,9 @@ class Unit:
 class Written(Setter):
     """A cell's contents, set in lines of a given width. Its places are in `lines` once they were asked for."""
 
-    def __init__(self, row, size=12, bold=False, side="", wide=0, picture=None, boxes=True):
+    def __init__(self, row, size=12, bold=False, side="", wide=0, picture=None, boxes=True, writing=True):
         super().__init__(letters(size, bold))
+        self.writing = writing
         self.row, self.points, self.bold, self.where, self.picture, self.boxes = row, size, bold, side, picture, boxes
         self.noted, self.again = None, 0
         measure = measured(size, bold)
@@ -358,13 +359,16 @@ class Written(Setter):
 
     def grown(self, size, sign, above, below, beside):
         """∑ and ∫, with where they start and end: above and below, or at the side."""
-        count = {"∬": 2, "∭": 3, "∯": 2, "∰": 3}.get(sign, 1)
+        count = {"∬": 2, "∭": 3, "∯": 2, "∰": 3, "⋯": 2}.get(sign, 1)
         real, glyph = size * (1.95 if beside else 1.6), "∫" if beside else sign
         font, measure, px = letters(round(real, 2)), measured(round(real, 2)), size * self.dense
         shape = measure.tightBoundingRect(glyph)
         shift = -self.line(size)[1] - shape.center().y()
         above, below = (self(part, size * .7) if part else None for part in (above, below))
         up, down, step = -(shape.top() + shift), shape.bottom() + shift, shape.width() * .62
+        dots = self.text("⋯", size) if sign == "⋯" else None        # ∫⋯∫
+        if dots:
+            step = shape.width() + dots.wide
         wide = shape.width() + step * (count - 1)
         limits = max((part.wide for part in (above, below) if part), default=0)
         whole = wide + limits + px * .12 if beside else max(wide, limits)
@@ -374,6 +378,8 @@ class Written(Setter):
             at = x if beside else x + (whole - wide) / 2
             for i in range(count):
                 p.drawText(QPointF(at + i * step - shape.left(), y + shift), glyph)
+            if dots:
+                dots.draw(p, at + shape.width(), y)
             if sign in "∮∯∰":
                 pen, brush = QPen(p.pen()), p.brush()
                 p.setPen(QPen(pen.color(), self.line(size)[0]))
@@ -451,13 +457,37 @@ class Written(Setter):
 
     box_ndiff = box_diff
 
-    def box_mixed(self, size, item, path):
-        """∂²/∂x∂y"""
-        small = size * .9
-        sign = self.text("∂", small)
-        above = self.raised(small, sign, ["name", "2"], "sup")
-        below = self.side([sign, self(self.part(item, path, 0), small), self.space(size * .08), sign, self(self.part(item, path, 1), small)])
-        return self.side([self.do_frac(size, above, below), self.space(size * .15), *self.within(size, item, path, 2)])
+    def unseen(self, row, size):
+        """A row that's worked out, and not written in anywhere."""
+        piece = self.together(self.units(row, (0, 0), 0, True, size), size)[0]
+
+        def draw(p, x, y):
+            self.again += 1
+            piece.draw(p, x, y)
+            self.again -= 1
+        return Piece(piece.wide, piece.up, piece.down, draw)
+
+    def box_partial(self, size, item, path):
+        """∂¹⁰/∂x³∂y⁷. The order at the top is worked out."""
+        small, places = size * .9, item["s"]
+        sign, much = self.text("∂", small), order(places[1:-1:2])
+        above = sign if much == ["1"] else self.together([Unit(sign, [0, 0]), Unit(self.unseen(much, small * .72), [0, 0], "sup")], small)[0]
+        below = []
+        for i in range(0, len(places) - 1, 2):
+            by = self(self.part(item, path, i), small)
+            if places[i + 1] or self.writing:       # an empty power is only shown to someone who could fill it in
+                by = self.together([Unit(by, [0, 0]), Unit(self(self.part(item, path, i + 1), small * .72), [0, 0], "sup")], small)[0]
+            below += [self.space(size * .08)] * bool(below) + [sign, by]
+        return self.side([self.do_frac(size, above, self.side(below)), self.space(size * .15), *self.within(size, item, path, len(places) - 1)])
+
+    def box_ints(self, size, item, path):
+        """Integrals inside each other. The first dx belongs to the last one."""
+        many = variables(item)
+        parts = [self.grown(size, "∫", self.part(item, path, 2 * i + 1), self.part(item, path, 2 * i), True) for i in range(many)]
+        parts += self.within(size, item, path, 2 * many)
+        for i in range(many):
+            parts += [self.space(size * .28), self.text("d", size, True), *self.within(size, item, path, 2 * many + 1 + i)]
+        return self.side(parts)
 
     def do_frac(self, size, above, below):
         above, below = self(above, size * .9), self(below, size * .9)

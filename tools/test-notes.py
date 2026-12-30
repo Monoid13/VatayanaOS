@@ -59,6 +59,14 @@ class Sums(unittest.TestCase):
             self.assertEqual(n.number(text, point), value, text)
         self.assertEqual(note(A1="$1,234.50", A2="3.20 €", B1="=SUM(A1:A2)", B2="=A1*2").results, {(0, 1): 1237.7, (1, 1): 2469})
 
+    def test_order_of_a_derivative(self):
+        for powers, much in ((("3", "7"), "10"), (("", ""), "2"), (("n", ""), "n+1"), (("n", "n+1"), "2n+1"), (("n-1", ""), "n"), (("n−1", "m"), "n+m−1"), (("k", "n-k"), "n"), (("2n", "3"), "2n+3"),
+                             (("1", "-1"), "0"), (("x!", "2"), "x!+2"), (("",), "1"), (("α", "β", "α"), "2α+β"), (("a b", ""), "a b+1")):
+            self.assertEqual(n.plain(n.order([list(x) for x in powers])), much, powers)
+        self.assertEqual(n.order([[n.box("frac", "a", "b")], list("2")]), [n.box("frac", "a", "b"), "+", "2"])
+        for places in (1, 4, 0, 43):
+            self.assertEqual(n.checked([{"k": "partial", "s": [[]] * places}]), [])
+
     def test_nothing_left_over(self):
         """What fractions leave behind is 0, but a small number, or 1 beside a large one, stays."""
         for made, answer in ((note(A1="0.1", A2="0.2", A3="-0.3", B1="=A1+A2+A3"), 0), (note(A1="0.1", A2="0.2", A3="-0.3", B1="=SUM(A1:A3)"), 0),
@@ -290,6 +298,46 @@ class Window(unittest.TestCase):
         self.bar("Remove this row")
         self.press(KEY.Key_Return)
         self.assertEqual(self.has("A1"), "[[c, d, e], [, , ]]")
+
+    def test_any_number_of_variables(self):
+        writer = self.sheet.writer
+        self.bar("Mixed partial derivative")
+        self.type("x^3")                    # ^ leads to the power's own place
+        self.press(KEY.Key_Tab)
+        self.type("y^7")
+        self.assertEqual(n.plain(n.order(writer.row[0]["s"][1:-1:2])), "10")
+        self.press(KEY.Key_Return, mods=MOD.ShiftModifier)
+        self.type("z")
+        self.press(KEY.Key_Tab, KEY.Key_Tab)
+        self.type("f")
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A1"), "∂^11/(∂x^3 ∂y^7 ∂z) f")
+        self.sheet.setCurrentIndex(self.sheet.model().index(0, 0))
+        self.sheet.begin()
+        writer.go((0, 2), 1)
+        self.bar("One variable less")
+        self.assertEqual((n.plain(writer.row), writer.path), ("∂^4/(∂x^3 ∂z) f", (0, 2)))
+        self.bar("One variable less")
+        self.bar("One variable less")       # one always stays
+        self.assertEqual(n.plain(writer.row), "∂^3/(∂x^3) f")
+        writer.undo()
+        self.assertEqual(n.plain(writer.row), "∂^4/(∂x^3 ∂z) f")
+        self.press(KEY.Key_Return)
+
+        self.bar("Integrals inside each other")
+        for text in ("0", "1", "0", "x", "xy", "y", "x"):
+            self.type(text)
+            self.press(KEY.Key_Tab)
+        self.assertEqual((n.plain(writer.row), writer.path), ("∫(0…1) ∫(0…x) xy dy dx", ()))
+        self.press(KEY.Key_Left)
+        self.bar("One more variable")
+        self.assertEqual((n.plain(writer.row), writer.path), ("∫(…) ∫(0…1) ∫(0…x) xy dy dx d", (0, 0)))
+        self.bar("One variable less")
+        self.assertEqual(n.plain(writer.row), "∫(0…1) ∫(0…x) xy dy dx")
+        for _i in range(40):
+            self.bar("One more variable")
+        self.assertEqual(n.variables(writer.row[0]), n.MOST_VARIABLES)
+        self.assertEqual(n.checked(writer.row), writer.row)
 
     def test_selected_goes_into_the_box(self):
         self.type("x+1")

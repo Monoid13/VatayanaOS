@@ -7794,3 +7794,27 @@ msgstr "Mittelwert: {average}   Zahlen: {count}   Summe: {sum}"
 
 msgid "This note was changed elsewhere too. Yours is now “{name}”."
 msgstr "Diese Notiz wurde auch anderswo geändert. Ihre heißt jetzt „{name}“."
+
+msgid "Integrals inside each other"
+msgstr "Ineinander geschachtelte Integrale"
+
+msgid "Integral over any number of variables"
+msgstr "Integral über beliebig viele Variablen"
+
+msgid "Derivative of any order, in brackets"
+msgstr "Ableitung beliebiger Ordnung, in Klammern"
+
+msgid "One more variable"
+msgstr "Eine Variable mehr"
+
+msgid "One variable less"
+msgstr "Eine Variable weniger"
+
+msgid "List up to the nth"
+msgstr "Liste bis zum n-ten"
+
+msgid "Sum up to the nth"
+msgstr "Summe bis zum n-ten"
+
+msgid "Polynomial of any degree"
+msgstr "Polynom beliebigen Grades"

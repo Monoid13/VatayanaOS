@@ -24,12 +24,15 @@ WIDEST = 1600
 # Each box: how many places it has, and which one takes what was selected. Tables have as many as they like, and "c" columns.
 BOXES = {"frac": (2, 0), "pow": (2, 0), "low": (2, 0), "both": (3, 0), "stagger": (3, 0), "sup": (1, 0), "sub": (1, 0), "pre": (3, 2), "root": (1, 0), "nroot": (2, 1),
          "big": (3, 2), "bigon": (2, 1), "plainbig": (1, 0), "int": (4, 2), "inton": (3, 1), "plainint": (2, 0), "under": (2, 1),
-         "diff": (2, 1), "ndiff": (3, 2), "mixed": (3, 2), "at": (3, 0), "fence": (1, 0), "two": (2, 0), "three": (3, 0), "over": (1, 0), "braced": (2, 0),
+         "diff": (2, 1), "ndiff": (3, 2), "partial": (5, 4), "ints": (7, 4), "at": (3, 0), "fence": (1, 0), "two": (2, 0), "three": (3, 0), "over": (1, 0), "braced": (2, 0),
          "above": (2, 1), "below": (2, 1), "arrow": (1, 0), "arrows": (2, 0), "table": (0, 0), "cases": (0, 0)}
+# These have as many variables as someone likes: how many places each one takes. "partial" has x and its power for each, and then what's differentiated.
+# "ints" has the ends of each integral, then what's integrated, and then what by.
+MORE, MOST_VARIABLES = {"partial": 2, "ints": 3}, 20
 FENCES = {"round": "()", "square": "[]", "curly": "{}", "line": "||", "double": "‖‖", "floor": "⌊⌋", "ceil": "⌈⌉", "angle": "⟨⟩", "half": "[)", "other": "(]", "open": "][", "white": "⟦⟧", "near": "⌊⌉", "bra": "⟨|", "ket": "|⟩", "none": ("", "")}
 OVERS = {"hat": "\u0302", "bar": "\u0305", "vec": "\u20d7", "dot": "\u0307", "ddot": "\u0308", "dddot": "\u20db", "tilde": "\u0303", "check": "\u030c", "breve": "\u0306", "ring": "\u030a",
          "line": "\u0332", "cancel": "\u0338", "box": "", "bold": "", "bars": "\u033f", "left": "\u20d6", "both": "\u20e1", "arc": "\u0311", "wave": "\u0330", "angle": ""}
-SIGNS = {"big": "∑∏∐⋃⋂⋁⋀⨁⨂⨀⨄", "int": "∫∬∭∮∯∰", "arrow": "→←↔⇒⇐⇔↦↪⇌=", "change": "d∂Dδ", "between": "|,:"}
+SIGNS = {"big": "∑∏∐⋃⋂⋁⋀⨁⨂⨀⨄", "int": "∫∬∭∮∯∰⋯", "arrow": "→←↔⇒⇐⇔↦↪⇌=", "change": "d∂Dδ", "between": "|,:"}
 SIGNS |= {"bigon": SIGNS["big"], "plainbig": SIGNS["big"], "inton": SIGNS["int"], "plainint": SIGNS["int"], "arrows": SIGNS["arrow"], "diff": SIGNS["change"], "ndiff": SIGNS["change"],
           "two": SIGNS["between"], "three": SIGNS["between"]}
 WORDS = ("lim", "lim sup", "lim inf", "max", "min", "sup", "inf", "arg max", "arg min", "ess sup", "colim")       # with something below them
@@ -44,6 +47,41 @@ def box(kind, *places, **more):
 
 def table(rows, columns, fence="square"):
     return {"k": "table", "c": columns, "e": fence, "s": [[] for _place in range(rows * columns)]}
+
+
+def variables(item):
+    """How many a box has that can have any number of them, or 0."""
+    each, places = MORE.get(item["k"]), len(item["s"]) - 1
+    return places // each if each and places % each == 0 and places // each <= MOST_VARIABLES else 0
+
+
+def order(powers):
+    """What the order of a derivative comes to: 3 and 7 make 10, n and n+1 make 2n+1, and nothing counts as 1. Anything else is written with + between."""
+    letters, number, texts = {}, 0, []
+    for power in powers:
+        text = "".join(power).replace(" ", "").replace("−", "-") if all(isinstance(x, str) for x in power) else "?"
+        texts.append(text)
+        if not text:
+            number += 1
+        elif re.fullmatch(r"[-+]?(?:\d{1,9}[^\W\d_]?|[^\W\d_])(?:[-+](?:\d{1,9}[^\W\d_]?|[^\W\d_]))*", text):
+            for sign, many, letter in re.findall(r"([-+]?)(\d*)([^\W\d_]?)", text)[:-1]:
+                much = int(many or 1) * (-1 if sign == "-" else 1)
+                if letter:
+                    letters[letter] = letters.get(letter, 0) + much
+                else:
+                    number += much
+        else:
+            letters = None
+            break
+    if letters is None:
+        out = []
+        for power in powers:
+            out += ["+"] * bool(out) + (list(power) or ["1"])
+        return out
+    out = "".join(("+" if much > 0 else "−") + (str(abs(much)) if abs(much) != 1 else "") + letter for letter, much in letters.items() if much)
+    if number or not out:
+        out += ("+" if number >= 0 else "−") + str(abs(number))
+    return list(out.removeprefix("+"))
 
 
 def is_picture(item):
@@ -73,6 +111,9 @@ def checked(row, pictures=(), deep=0):
                     made["c"] = columns
                     if type(item.get("v")) is int and 0 < item["v"] < columns:
                         made["v"] = item["v"]       # a line before this column
+                elif kind in MORE:
+                    if not variables({"k": kind, "s": places}):
+                        continue
                 elif len(places) != count:
                     continue
                 for key, among in (("e", tuple(FENCES) if kind in ("table", "fence", "two", "three") else tuple(OVERS) if kind == "over" else ("over", "under") if kind == "braced" else ()),
@@ -122,13 +163,20 @@ def plain(row):
             out += "[" + ", ".join("[" + ", ".join(line) + "]" for line in lines(s, item["c"])) + "]"
         elif kind == "cases":
             out += "{" + "; ".join(": ".join(reversed(line)) for line in lines(s, item["c"])) + "}"
+        elif kind == "partial":
+            much = "".join(plain(order(item["s"][1:-1:2])))
+            out += f"∂{'' if much == '1' else '^' + inside(much)}/(" + " ".join("∂" + s[i] + ("^" + inside(s[i + 1]) if s[i + 1] else "") for i in range(0, len(s) - 1, 2)) + f") {inside(s[-1])}"
+        elif kind == "ints":
+            many = variables(item)
+            out += "".join(f"∫({s[2 * i]}…{s[2 * i + 1]}) " for i in range(many)) + s[2 * many] + "".join(" d" + x for x in s[2 * many + 1:])
         else:
+            sign = "∫⋯∫" if sign == "⋯" and "int" in kind else sign
             b = [inside(x) for x in s] + [""] * 3
             s += [""] * 3
             out += {"frac": f"{b[0]}/{b[1]}", "pow": f"{b[0]}^{b[1]}", "low": f"{s[0]}_{b[1]}", "both": f"{s[0]}_{b[1]}^{b[2]}", "stagger": f"{s[0]}^{b[1]}_{b[2]}", "sup": "^" + b[0], "sub": "_" + b[0],
                     "pre": f"^{b[0]}_{b[1]} {s[2]}", "root": f"√({s[0]})", "nroot": f"root({s[1]}; {s[0]})", "big": f"{sign}({s[2]}; {s[0]}…{s[1]})", "bigon": f"{sign}({s[1]}; {s[0]})",
                     "plainbig": f"{sign}({s[0]})", "int": f"{sign} {s[2]} d{s[3]}; {s[0]}…{s[1]}", "inton": f"{sign} {s[1]} d{s[2]}; {s[0]}", "plainint": f"{sign} {s[0]} d{s[1]}",
-                    "under": f"{sign}({s[1]}; {s[0]})", "diff": f"{sign}/{sign}{s[0]} {b[1]}", "ndiff": f"{sign}^{b[0]}/{sign}{s[1]}^{b[0]} {b[2]}", "mixed": f"∂^2/(∂{s[0]} ∂{s[1]}) {b[2]}",
+                    "under": f"{sign}({s[1]}; {s[0]})", "diff": f"{sign}/{sign}{s[0]} {b[1]}", "ndiff": f"{sign}^{b[0]}/{sign}{s[1]}^{b[0]} {b[2]}",
                     "at": f"[{s[0]}]({s[1]}…{s[2]})", "fence": f"{ends[0]}{s[0]}{ends[1]}", "two": f"{ends[0]}{s[0]}{sign}{s[1]}{ends[1]}", "three": f"{ends[0]}{s[0]}{sign}{s[1]}{sign}{s[2]}{ends[1]}",
                     "over": s[0] + OVERS.get(item.get("e"), ""), "braced": f"{s[0]} ({s[1]})", "above": f"{s[1]} ({s[0]})", "below": f"{s[1]} ({s[0]})", "arrow": f" {sign}({s[0]}) ",
                     "arrows": f" {sign}({s[0]}; {s[1]}) "}[kind]

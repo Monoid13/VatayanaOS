@@ -7794,3 +7794,27 @@ msgstr "平均值：{average}   数字：{count}   求和：{sum}"
 
 msgid "This note was changed elsewhere too. Yours is now “{name}”."
 msgstr "此笔记在别处也被修改过。您的版本现在名为“{name}”。"
+
+msgid "Integrals inside each other"
+msgstr "累次积分"
+
+msgid "Integral over any number of variables"
+msgstr "任意多个变量的积分"
+
+msgid "Derivative of any order, in brackets"
+msgstr "任意阶导数，括号写法"
+
+msgid "One more variable"
+msgstr "增加一个变量"
+
+msgid "One variable less"
+msgstr "减少一个变量"
+
+msgid "List up to the nth"
+msgstr "列到第 n 个"
+
+msgid "Sum up to the nth"
+msgstr "加到第 n 个"
+
+msgid "Polynomial of any degree"
+msgstr "任意次多项式"

@@ -16,7 +16,7 @@ from PyQt6.QtCore import QFile, QLocale, QPointF, QRectF, QSettings, QSize, QSta
 from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QImageReader, QKeySequence, QPainter, QPalette, QPen, QShortcut  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QInputDialog, QListWidget, QListWidgetItem, QMenu, QMessageBox, QVBoxLayout, QWidget  # noqa: E402
 
-from vatayana_notes import ENDING, LETTERS, Note, added, mark, opened, shown  # noqa: E402
+from vatayana_notes import ENDING, LETTERS, MORE, Note, added, mark, opened, shown  # noqa: E402
 from vatayana_ribbon import HIGH, NAME, Key, Ribbon, small  # noqa: E402
 from vatayana_sheet import Sheet, ready  # noqa: E402
 from vatayana_ui import _, Button, Line, listed, only_one, quiet, show, words  # noqa: E402
@@ -445,7 +445,11 @@ class Notes(QWidget):
 
     def put(self, what):
         changes = {"row+": (1, 0), "row-": (-1, 0), "column+": (0, 1), "column-": (0, -1)}
-        if isinstance(what, str) and what in changes:
+        if what in ("variable+", "variable-"):
+            if self.sheet.writer.spot:
+                self.sheet.writer.more_variables(1 if what[-1] == "+" else -1)
+            self.sheet.setFocus()
+        elif isinstance(what, str) and what in changes:
             if self.sheet.writer.spot:
                 self.sheet.writer.resize_table(*changes[what])
             self.sheet.setFocus()
@@ -464,7 +468,8 @@ class Notes(QWidget):
         """What's pressed in the bar belongs to the chosen cell."""
         sheet = self.sheet
         cell = sheet.note.cell(*sheet.now())
-        self.ribbon.can_change_table(sheet.writer.table()[0] if sheet.writer.spot else None)
+        writing = sheet.writer if sheet.writer.spot else None
+        self.ribbon.can_change(writing and writing.table()[0], writing and writing.table(MORE)[0])
         self.home.keys["bold"].setChecked(bool(cell and cell.bold))
         for side in ("left", "centre", "right"):
             self.home.keys[side].setChecked(bool(cell and cell.side == side))

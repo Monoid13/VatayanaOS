@@ -23,7 +23,7 @@ def sizes(note, picture):
         if cell.row:
             result = note.results.get(spot)
             side = cell.side or ("right" if note.value(spot) is not None else "centre" if isinstance(result, str) else "")
-            drawn[spot] = Written(note.seen(spot), cell.size, cell.bold, side, max(8, wide[spot[1]] - 2 * ACROSS), picture, boxes=False)
+            drawn[spot] = Written(note.seen(spot), cell.size, cell.bold, side, max(8, wide[spot[1]] - 2 * ACROSS), picture, boxes=False, writing=False)
             high[spot[0]] = max(high[spot[0]], round(drawn[spot].high) + 2 * UPON + 1)
     return drawn, wide, high
 

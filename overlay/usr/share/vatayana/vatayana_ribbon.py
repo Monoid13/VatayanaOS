@@ -21,7 +21,7 @@ SIGN, PART = (27, 25), (50, 42)     # a key with a sign, and one with a part of 
 def b(kind, *places, **more):
     made = box(kind, **more)
     for i, place in enumerate(places):
-        made["s"][i] = checked([place]) if isinstance(place, str) else place
+        made["s"][i] = checked([place]) if isinstance(place, str) else [place] if isinstance(place, dict) else place
     return made
 
 
@@ -123,15 +123,20 @@ KEYS_NOTES = (
         ("Fraction", b("frac")), ("Power", b("sup")), ("Index", b("sub")), ("Index and power", b("both")), ("Square root", b("root")), ("Root of any degree", b("nroot")),
         ("Brackets", b("fence", e="round")), ("Absolute value", b("fence", e="line")), ("e to the power of", ["e", b("sup")]), ("Logarithm to a base", ["l", "o", "g", b("sub")]),
         ("Raised and lowered before a letter", b("pre")), ("Crossed out", b("over", e="cancel")),
-        ("Times a power of ten", ["×", "1", "0", b("sup")]), ("Continued fraction", b("frac", "1", ["a", "+", b("frac", "1", ["b", "+", b("frac", "1", "c")])])), ("Remainder after dividing", ["≡", " ", b("fence", "mod n", e="round")])),
+        ("Times a power of ten", ["×", "1", "0", b("sup")]), ("Continued fraction", b("frac", "1", ["a", "+", b("frac", "1", ["b", "+", b("frac", "1", "c")])])), ("Remainder after dividing", ["≡", " ", b("fence", "mod n", e="round")]),
+        ("List up to the nth", [*low("x", "1"), ",", *low("x", "2"), ",", "…", ",", *low("x", "n")]), ("Sum up to the nth", [*low("a", "1"), "+", *low("a", "2"), "+", "⋯", "+", *low("a", "n")]),
+        ("Polynomial of any degree", [*low("a", "n"), "x", b("sup", "n"), "+", "⋯", "+", *low("a", "1"), "x", "+", *low("a", "0")])),
      "+ − × ÷ · ± ∓ = ≠ ≈ ≡ < > ≤ ≥ ∝ ∞ √ ∛ ∜ % ‰ ° ! …"),
     ("Calculus", (
         ("Derivative", b("diff", g="d")), ("Higher derivative", b("ndiff", g="d")), ("Integral", b("plainint", g="∫")), ("Integral from … to …", b("int", g="∫")), ("Limit", b("under", g="lim")),
-        ("Value between two ends", b("at")), ("Partial derivative", b("diff", g="∂")), ("Higher partial derivative", b("ndiff", g="∂")), ("Mixed partial derivative", b("mixed")),
+        ("Value between two ends", b("at")), ("Partial derivative", b("diff", g="∂")), ("Higher partial derivative", b("ndiff", g="∂")), ("Mixed partial derivative", b("partial")),
         ("Double integral", b("inton", g="∬")), ("Triple integral", b("inton", g="∭")), ("Integral around a curve", b("inton", g="∮")), ("Integral over a region", b("inton", g="∫")),
         ("Double integral with ends", b("int", g="∬")), ("Integral over a closed surface", b("inton", g="∯")), ("Integral over a closed volume", b("inton", g="∰")),
         ("Material derivative", b("diff", g="D")), ("Functional derivative", b("diff", g="δ")), ("Triple integral with ends", b("int", g="∭")),
-        ("Jacobian determinant", b("frac", ["∂", b("fence", "x,y", e="round")], ["∂", b("fence", "u,v", e="round")])), ("Laplace transform", ["ℒ", b("fence", e="curly")])),
+        ("Jacobian determinant", b("frac", ["∂", b("fence", "x,y", e="round")], ["∂", b("fence", "u,v", e="round")])), ("Laplace transform", ["ℒ", b("fence", e="curly")]),
+        ("Integrals inside each other", b("ints")), ("Integral over any number of variables", b("inton", g="⋯")), ("Derivative of any order, in brackets", ["f", b("sup", b("fence", "n", e="round"))]),
+        ("Taylor series", [b("big", ["n", "=", "0"], "∞", [b("frac", ["f", b("sup", b("fence", "n", e="round")), b("fence", "a", e="round")], "n!"), b("fence", "x−a", e="round"), b("sup", "n")], g="∑")]),
+        ("One more variable", "variable+"), ("One variable less", "variable-")),
      "∂ ∇ ∇· ∇× ∇² ∇⁴ ∆ ∫ ∬ ∭ ∮ ∯ ∰ ∱ ∲ ∳ ⨌ ′ ″ ‴ ⨍ ε δ ∘ ∗ → 0⁺ 0⁻ ∞ dx dy dz dt dr dθ dφ dA dS dV"),
     ("Sums", (
         ("Sum from … to …", b("big", g="∑")), ("Sum over a set", b("bigon", g="∑")), ("Sum", b("plainbig", g="∑")), ("Product from … to …", b("big", g="∏")), ("Product over a set", b("bigon", g="∏")),
@@ -287,6 +292,23 @@ def table_sign(rows, more):
     return draw
 
 
+def variable_sign(more):
+    """x and y, with one more or one less, for the keys that do that."""
+    def draw(p, c, box):
+        font = QFont()
+        font.setFamilies(FAMILIES)
+        font.setPointSizeF(12)
+        font.setItalic(True)
+        p.setFont(font)
+        p.drawText(box.adjusted(0, 0, -12, 0), Qt.AlignmentFlag.AlignCenter, "x, y")
+        p.setPen(QPen(c.good if more else c.bad, 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        at = QPointF(box.center().x() + 13, box.center().y())
+        p.drawLine(at + QPointF(-3.5, 0), at + QPointF(3.5, 0))
+        if more:
+            p.drawLine(at + QPointF(0, -3.5), at + QPointF(0, 3.5))
+    return draw
+
+
 class Strip(QWidget):
     """All groups side by side, as wide as they need."""
     chosen = pyqtSignal(object)
@@ -299,7 +321,7 @@ class Strip(QWidget):
             left = x
             deep = HIGH // PART[1]
             for i, (title, what) in enumerate(parts):
-                face = table_sign(what[:3] == "row", what[-1] == "+") if isinstance(what, str) else None
+                face = None if not isinstance(what, str) else variable_sign(what[-1] == "+") if what[:-1] == "variable" else table_sign(what[:3] == "row", what[-1] == "+")
                 key = Key(what, _(title), self, face)
                 if face:
                     self.tables.append(key)
@@ -523,10 +545,10 @@ class Ribbon(QWidget):
             self.go(self.target() - (turn.x() or turn.y()) * 2)
         event.accept()
 
-    def can_change_table(self, made):
-        """The keys for rows and columns only work inside a matrix."""
+    def can_change(self, made, several):
+        """The keys for rows and columns only work inside a matrix, and those for variables where there can be any number of them."""
         for key in self.strip.tables:
-            key.setEnabled(bool(made) and not (made["k"] == "cases" and key.what.startswith("column")))
+            key.setEnabled(bool(several) if key.what[:-1] == "variable" else bool(made) and not (made["k"] == "cases" and key.what.startswith("column")))
 
     def paintEvent(self, _event):
         p = QPainter(self)

@@ -11,7 +11,7 @@ from PyQt6.QtGui import QColor, QGuiApplication, QImage, QKeySequence, QPainter,
 from PyQt6.QtWidgets import QAbstractButton, QAbstractItemView, QHeaderView, QMenu, QStyledItemDelegate, QTableView, QWidget
 
 from vatayana_controls import Slider
-from vatayana_notes import (BOXES, COLUMNS, DEEPEST, HIGH, LETTERS, LONGEST, ROWS, WIDE, WIDEST, Cell, Note, box, checked, is_picture, letters, lines, moved, packed, pictures_in,
+from vatayana_notes import (BOXES, COLUMNS, DEEPEST, HIGH, LETTERS, LONGEST, MORE, MOST_VARIABLES, ROWS, WIDE, WIDEST, Cell, Note, box, checked, is_picture, letters, lines, moved, variables, packed, pictures_in,
                             plain, read)
 from vatayana_ui import _
 from vatayana_world import colours, mix
@@ -36,7 +36,7 @@ def written(note, spot, wide, picture, boxes=True):
     side = cell.side or ("right" if note.value(spot) is not None else "centre" if isinstance(result, str) else "")
     key = (wide, side, result, boxes)
     if cell.kept.get("key") != key:
-        cell.kept.update(key=key, as_drawn=Written(note.seen(spot), cell.size, cell.bold, side, max(8, wide - 2 * ACROSS), picture, boxes))
+        cell.kept.update(key=key, as_drawn=Written(note.seen(spot), cell.size, cell.bold, side, max(8, wide - 2 * ACROSS), picture, boxes, False))
     return cell.kept["as_drawn"]
 
 
@@ -205,7 +205,9 @@ class Writer(QWidget):
             self.leave_box()                # x² is done
             return
         before = row[self.at - 1] if self.at else " "
-        if text == "^" and self.span()[1] == self.span()[2] and before not in (" ", "\n") and not self.sum():
+        if text == "^" and kind == "partial" and self.path[-1] % 2 == 0 and self.path[-1] < len(self.box()["s"]) - 1 and row and self.at == len(row):
+            self.go((*self.path[:-1], self.path[-1] + 1), len(self.box()["s"][self.path[-1] + 1]))     # the power has a place of its own, and counts
+        elif text == "^" and self.span()[1] == self.span()[2] and before not in (" ", "\n") and not self.sum():
             self.add(box("sup"))
         elif text == "_" and self.path and before != " ":
             self.add(box("sub"))
@@ -315,11 +317,11 @@ class Writer(QWidget):
         else:
             self.go((), item + (way > 0))
 
-    def table(self):
-        """The innermost matrix around the cursor: the way to it, and which of its places."""
+    def table(self, kinds=("table", "cases")):
+        """The innermost matrix, or other box of these kinds, around the cursor, and how long the way to it is."""
         for end in range(len(self.path), 0, -2):
             made = self.inside(self.path[:end - 2])[self.path[end - 2]]
-            if made["k"] in ("table", "cases"):
+            if made["k"] in kinds:
                 return made, end
         return None, 0
 
@@ -356,6 +358,31 @@ class Writer(QWidget):
         self.at = len(self.inside())
         self.done()
 
+    def more_variables(self, change):
+        """One more x after the cursor's in ∂²/∂x∂y, or one more integral around the others. Or one less."""
+        made, end = self.table(MORE)
+        if not made or not 1 <= (many := variables(made)) + change <= MOST_VARIABLES:
+            return
+        self.remember()
+        places, number = made["s"], 0
+        if made["k"] == "ints":
+            if change > 0:
+                places[:0] = [[], []]
+                places.append([])
+            else:
+                del places[-1], places[:2]
+        else:
+            now = min(self.path[end - 1] // 2, many - 1)
+            if change > 0:
+                places[2 * now + 2:2 * now + 2] = [[], []]
+                number = 2 * now + 2
+            else:
+                del places[2 * now:2 * now + 2]
+                number = 2 * min(now, many - 2)
+        self.path = *self.path[:end - 1], number
+        self.at = len(self.inside())
+        self.done()
+
     # Keys
 
     def key(self, event):
@@ -371,7 +398,10 @@ class Writer(QWidget):
             if not mods & (SHIFT | ALT | CONTROL):
                 return 1, 0
             if self.path:
-                self.resize_table(rows=1)
+                if self.table(MORE)[1] > self.table()[1]:
+                    self.more_variables(1)
+                else:
+                    self.resize_table(rows=1)
             else:
                 self.remember()
                 self.put_in(["\n"])
