@@ -6,7 +6,7 @@ import json
 import re
 
 from PyQt6.QtCore import QAbstractTableModel, QBuffer, QByteArray, QIODevice, QMimeData, QItemSelection, QItemSelectionModel, QModelIndex, QPointF, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QGuiApplication, QImage, QKeySequence, QPainter, QPen
+from PyQt6.QtGui import QColor, QGuiApplication, QImage, QKeySequence, QPainter, QPalette, QPen
 from PyQt6.QtWidgets import QAbstractButton, QAbstractItemView, QHeaderView, QMenu, QStyledItemDelegate, QTableView, QWidget
 
 from vatayana_controls import Slider
@@ -702,6 +702,7 @@ class Sheet(QTableView):
     """The table."""
     edited, cursor_moved = pyqtSignal(), pyqtSignal()
     dropped = pyqtSignal(list)              # files of pictures
+    corner = None                           # Qt asks eventFilter before everything is there
 
     def __init__(self):
         super().__init__()
@@ -710,6 +711,9 @@ class Sheet(QTableView):
         self.setVerticalHeader(Head(Qt.Orientation.Vertical, self))
         self.setModel(Model(self))
         self.setItemDelegate(Painter(self))
+        look = QPalette()                   # Qt would fill the chosen cells before Painter draws them
+        look.setColor(QPalette.ColorRole.Highlight, QColor(0, 0, 0, 0))
+        self.setPalette(look)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setSelectionMode(QAbstractItemView.SelectionMode.ContiguousSelection)
         self.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)

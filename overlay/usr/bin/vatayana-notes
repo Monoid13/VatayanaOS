@@ -161,6 +161,11 @@ class Notes(QWidget):
         top = QHBoxLayout(sky)
         top.setContentsMargins(14, 6, 14, 8)
         top.setSpacing(12)
+        self.more = Button("☰")             # in a narrow window, the list of notes only shows when it's wanted
+        self.more.setAccessibleName(_("Your notes"))
+        self.more.setToolTip(_("Your notes"))
+        self.more.clicked.connect(lambda: self.aside.setVisible(self.aside.isHidden()))
+        top.addWidget(self.more)
         top.addWidget(self.title, 1)
         top.addStretch()
         top.addWidget(out)
@@ -218,7 +223,10 @@ class Notes(QWidget):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.aside.setVisible(self.width() >= 860)
+        wide = self.width() >= 860
+        if wide or event.oldSize().width() >= 860 or not event.oldSize().isValid():
+            self.aside.setVisible(wide)
+        self.more.setVisible(not wide)
 
     # Notes
 

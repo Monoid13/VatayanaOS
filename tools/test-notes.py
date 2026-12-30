@@ -379,6 +379,21 @@ class Window(unittest.TestCase):
         self.assertGreater(self.sheet.columnWidth(0), 170)
         self.assertLessEqual(self.sheet.rowHeight(0), n.HIGH)
 
+    def test_small_window(self):
+        window, sheet = self.window, self.sheet
+        window.resize(700, 500)
+        app.processEvents()
+        self.assertTrue(window.aside.isHidden())
+        window.more.click()
+        self.assertFalse(window.aside.isHidden())
+        window.resize(1300, 800)
+        self.assertTrue(window.more.isHidden() and not window.aside.isHidden())
+        # The chosen cell has an edge, and isn't covered by anything.
+        app.processEvents()
+        seen, box = sheet.viewport().grab().toImage(), sheet.frame_of((0, 0))
+        inside, beside = seen.pixelColor(box.center()), seen.pixelColor(sheet.frame_of((0, 1)).center())
+        self.assertLess(max(abs(a - b) for a, b in zip(inside.getRgb(), beside.getRgb())), 40)
+
     def test_chinese(self):
         app.sendEvent(self.sheet, QInputMethodEvent("shuxue", []))
         self.assertEqual(self.sheet.writer.row, [])

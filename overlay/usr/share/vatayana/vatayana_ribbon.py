@@ -264,8 +264,7 @@ class Tab(QAbstractButton):
     def sizeHint(self):
         return QSize(self.fontMetrics().horizontalAdvance(self.text()) + 16, 28)
 
-    def minimumSizeHint(self):
-        return QSize(24, 28)
+    minimumSizeHint = sizeHint
 
     def paintEvent(self, _event):
         p, c = QPainter(self), colours()
@@ -328,7 +327,9 @@ class Ribbon(QWidget):
         clear(self.area)
         self.glide = QPropertyAnimation(self.area.horizontalScrollBar(), b"value", self)
         self.glide.setEasingCurve(QEasingCurve.Type.OutCubic)
-        names, bar = QHBoxLayout(), QHBoxLayout()
+        self.names, inside = QScrollArea(widgetResizable=True), QWidget()       # in a narrow window, the names move along with the groups
+        names, bar = QHBoxLayout(inside), QHBoxLayout()
+        names.setContentsMargins(0, 0, 0, 0)
         names.setSpacing(0)
         for name, left, _right in self.strip.groups:
             tab = Tab(name)
@@ -337,6 +338,14 @@ class Ribbon(QWidget):
             self.tabs.append(tab)
             names.addWidget(tab)
         names.addStretch()
+        self.names.setFrameShape(QFrame.Shape.NoFrame)
+        self.names.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.names.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.names.setFixedHeight(28)
+        self.names.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.names.wheelEvent = self.wheelEvent
+        self.names.setWidget(inside)
+        clear(self.names)
         self.ends = End(-1), End(1)
         for end in self.ends:
             end.clicked.connect(lambda _on=False, way=end.way: self.go(self.target() + way * int(self.area.width() * .8)))
@@ -348,7 +357,7 @@ class Ribbon(QWidget):
         whole = QVBoxLayout(self)
         whole.setContentsMargins(10, 5, 8, 7)
         whole.setSpacing(3)
-        whole.addLayout(names)
+        whole.addWidget(self.names)
         whole.addLayout(bar)
         scroll = self.area.horizontalScrollBar()
         scroll.valueChanged.connect(self.moved)
@@ -374,6 +383,9 @@ class Ribbon(QWidget):
         left, right = scroll.value(), scroll.value() + self.area.width()
         for tab, (_name, start, end) in zip(self.tabs, self.strip.groups):
             tab.setChecked(min(end, right) - max(start, left) > min(60, (end - start) / 2))
+        shown = [tab for tab in self.tabs if tab.isChecked()]
+        for tab in (shown[-1:] + shown[:1]):                # the first one last, so that it's certainly there
+            self.names.ensureWidgetVisible(tab, 40, 0)
         self.strip.update(0, HIGH, self.strip.width(), NAME)
         self.ends[0].setEnabled(left > 0)
         self.ends[1].setEnabled(left < scroll.maximum())
