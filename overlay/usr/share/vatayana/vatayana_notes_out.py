@@ -90,6 +90,18 @@ def for_excel(text, point):
     return re.sub(rf"\b({'|'.join(sorted({*MANY, *SOME}, key=len, reverse=True))})\(", lambda found: found[0].upper(), text, flags=re.I)
 
 
+def digits(text, point):
+    """How Excel is to show a number, so that 2.50 keeps its zero and an ISBN all its digits. None if it has to be text:
+    Excel only keeps 15 digits, and a whole number that long is a number of something, not one to count with."""
+    parts = re.fullmatch(rf"[-−+]?(\d*)(?:{re.escape(point)}(\d*))?", text.strip())
+    if not parts:
+        return "General"
+    whole, rest = parts[1], parts[2] or ""
+    if len((whole + rest).lstrip("0")) > 15:
+        return "General" if rest else None
+    return "0." + "0" * len(rest) if rest else "0" if len(whole) > 11 else "General"
+
+
 def as_excel(note, picture, title, file):
     """Words and numbers stay words and numbers in Calibri, and sums stay sums. A formula or a picture becomes a picture in its cell."""
     import xlwt                             # only needed here
@@ -101,13 +113,14 @@ def as_excel(note, picture, title, file):
     drawn, wide, high = sizes(note, picture)
     styles = {}
 
-    def style(cell, side):
-        key = cell.bold, cell.size, side
+    def style(cell, side, digits="General"):
+        key = cell.bold, cell.size, side, digits
         if key not in styles:
             made = xlwt.XFStyle()
             made.font.name, made.font.height, made.font.bold = "Calibri", cell.size * 20, cell.bold
             made.alignment.wrap, made.alignment.vert = xlwt.Alignment.WRAP_AT_RIGHT, xlwt.Alignment.VERT_TOP
             made.alignment.horz = {"left": xlwt.Alignment.HORZ_LEFT, "centre": xlwt.Alignment.HORZ_CENTER, "right": xlwt.Alignment.HORZ_RIGHT}.get(side, xlwt.Alignment.HORZ_GENERAL)
+            made.num_format_str = digits
             styles[key] = made
         return styles[key]
     for column, size in enumerate(wide):
@@ -133,7 +146,11 @@ def as_excel(note, picture, title, file):
             except Exception:               # one that xlwt can't read: at least its result
                 sheet.write(row, column, note.results[row, column], look)
         elif value is not None and "%" not in cell.text and not re.match(r"[-−+]?0\d", cell.text.strip()):        # 007 isn't a number
-            sheet.write(row, column, value, look)
+            how = digits(cell.text, note.point)
+            if how:
+                sheet.write(row, column, value, style(cell, cell.side, how))
+            else:
+                sheet.write(row, column, cell.text, style(cell, cell.side or "right"))
         else:
             sheet.write(row, column, cell.text[:32767], look)
     book.save(str(file))

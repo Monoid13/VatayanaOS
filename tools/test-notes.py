@@ -504,6 +504,18 @@ class Window(unittest.TestCase):
         self.assertEqual(self.window.file.name, "Maths week 1 2.vnote")
         self.assertEqual(n.opened(file.with_name("Maths week 1.vnote")).cells[0, 0].text, "kept")
 
+    def test_numbers_keep_their_digits(self):
+        import xlrd
+        for point in ".,":
+            wanted = {"2.50": (2.5, "0.00"), "-3.140": (-3.14, "0.000"), "12": (12, "General"), "5.": (5, "General"), "1e5": (100000, "General"), "9780306406157": (9780306406157, "0"),
+                      "1234567890123456789": ("1234567890123456789", "General"), "0.30000000000000004": (.30000000000000004, "General"), "007": ("007", "General")}
+            made = n.Note(point)
+            made.put({(row, 0): n.Cell(list(text.replace(".", point))) for row, text in enumerate(wanted)})
+            out.as_excel(made, self.sheet.picture, "Digits", self.home / "digits.xls")
+            book = xlrd.open_workbook(self.home / "digits.xls", formatting_info=True)
+            cells = [book.sheet_by_index(0).cell(row, 0) for row in range(len(wanted))]
+            self.assertEqual([(x.value, book.format_map[book.xf_list[x.xf_index].format_key].format_str) for x in cells], list(wanted.values()))
+
     def test_exports(self):
         import xlrd
         self.type("Total")
