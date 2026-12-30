@@ -348,15 +348,15 @@ class Bar(QProgressBar):
 
 
 class Slider(QScrollBar):
-    """The bar at the side of a page: narrow, without a line beside it."""
+    """The bar at the side of a page: narrow, without a line beside it. Or the one below it."""
 
-    def __init__(self):
-        super().__init__(Qt.Orientation.Vertical)
+    def __init__(self, direction=Qt.Orientation.Vertical):
+        super().__init__(direction)
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)        # what's behind it can be seen
 
     def sizeHint(self):
-        return QSize(14, 60)
+        return QSize(14, 60) if self.orientation() == Qt.Orientation.Vertical else QSize(60, 14)
 
     def paintEvent(self, _event):
         if self.maximum() == self.minimum():
@@ -368,7 +368,10 @@ class Slider(QScrollBar):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(c.quiet if wide == 8 else c.edge)
-        p.drawRoundedRect(QRectF(self.width() - wide - 3, part.top() + 3, wide, part.height() - 6), wide / 2, wide / 2)
+        if self.orientation() == Qt.Orientation.Vertical:
+            p.drawRoundedRect(QRectF(self.width() - wide - 3, part.top() + 3, wide, part.height() - 6), wide / 2, wide / 2)
+        else:
+            p.drawRoundedRect(QRectF(part.left() + 3, self.height() - wide - 3, part.width() - 6, wide), wide / 2, wide / 2)
 
 
 class Entry(QStyledItemDelegate):

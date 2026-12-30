@@ -78,6 +78,7 @@ python3 tools/test-app-store.py -v
 python3 tools/test-waiting.py -v
 python3 tools/test-background.py -v
 python3 tools/test-colours.py -v
+python3 tools/test-notes.py -v
 python3 tools/test-calculator.py -v
 python3 tools/test-algebra.py -v
 python3 tools/test-steps.py -v

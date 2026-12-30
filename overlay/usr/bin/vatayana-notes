@@ -1,0 +1,502 @@
+#!/usr/bin/python3
+"""Notes: each one is a sheet for words, sums, pictures and formulas, with every sign of mathematics in the bar above it.
+
+  vatayana-notes            open the last note
+  vatayana-notes FILE       open one note
+
+They're saved by themselves, as files in Documents/Notes.
+"""
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/usr/share/vatayana")
+from PyQt6.QtCore import QFile, QLocale, QPointF, QRectF, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl  # noqa: E402
+from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QImageReader, QKeySequence, QPainter, QPalette, QPen, QShortcut  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QInputDialog, QListWidget, QListWidgetItem, QMenu, QMessageBox, QVBoxLayout, QWidget  # noqa: E402
+
+from vatayana_notes import ENDING, LETTERS, Note, opened  # noqa: E402
+from vatayana_ribbon import HIGH, NAME, Key, Ribbon, small  # noqa: E402
+from vatayana_sheet import Sheet, ready  # noqa: E402
+from vatayana_ui import _, Button, Line, listed, only_one, quiet, show, words  # noqa: E402
+from vatayana_world import colours, paint_world  # noqa: E402
+
+SKY = 56
+SIZES = (8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48)
+
+
+def settings():
+    return QSettings("vatayana", "notes")
+
+
+def folder():
+    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation) or Path.home()) / "Notes"
+
+
+def free(name, own=None):
+    """A file for a note of that name. If there's one already, a number goes behind it."""
+    name = " ".join(re.sub(r"[/\x00-\x1f\x7f]+", " ", name).split()).lstrip(".").strip() or _("Note")
+    while len(name.encode()) > 200:
+        name = name[:-1]
+    place, number = (own.parent if own else folder()), 1
+    while (file := place / (name + (f" {number}" if number > 1 else "") + ENDING)).exists() and file != own:
+        number += 1
+    return file
+
+
+def line(p, *points):
+    p.setPen(QPen(p.pen().color(), 1.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    p.drawPolyline([QPointF(x, y) for x, y in points])
+
+
+def turn(way):
+    """The arrows for Undo and Redo."""
+    def draw(p, _c, box):
+        p.translate(box.center())
+        p.scale(way, 1)
+        line(p, (-2, -7), (-7, -2.5), (-2, 2))
+        p.drawArc(QRectF(-8, -2.5, 15, 9.5), 90 * 16, -180 * 16)
+        p.drawLine(QPointF(-6.5, -2.5), QPointF(0, -2.5))
+    return draw
+
+
+def lines(side):
+    def draw(p, _c, box):
+        p.translate(box.center())
+        for y, long in ((-6, 15), (-2, 9), (2, 13), (6, 7)):
+            left = {"left": -7.5, "centre": -long / 2, "right": 7.5 - long}[side]
+            line(p, (left, y), (left + long, y))
+    return draw
+
+
+def letter(text, points, bold=False):
+    def draw(p, _c, box):
+        font = QFont("Calibri", points)
+        font.setBold(bold)
+        p.setFont(font)
+        p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+    return draw
+
+
+def photo(p, c, box):
+    """A small picture above its name."""
+    p.save()
+    p.translate(box.center() - QPointF(0, 11))
+    p.setPen(QPen(p.pen().color(), 1.6))
+    p.drawRoundedRect(QRectF(-14, -10.5, 28, 21), 3, 3)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(c.gold)
+    p.drawEllipse(QPointF(7, -4.5), 2.8, 2.8)
+    p.setBrush(c.good)
+    p.drawPolygon([QPointF(x, y) for x, y in ((-12.5, 9), (-4.5, -3), (1, 4), (4.5, 0), (12.5, 9))])
+    p.restore()
+    p.setFont(small(p.font()))
+    p.drawText(box.adjusted(1, 0, -1, -4), Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignHCenter, _("Picture"))
+
+
+class Home(QWidget):
+    """What always stays at the left of the bar."""
+
+    def __init__(self, window):
+        super().__init__()
+        sheet, wide, high = window.sheet, 32, 40
+        self.keys = {}
+        for name, title, face, run, place in (
+                ("undo", _("Undo") + " (Ctrl+Z)", turn(1), sheet.go_back, (0, 0)), ("redo", _("Redo") + " (Ctrl+Y)", turn(-1), lambda: sheet.go_back(True), (1, 0)),
+                ("bold", _("Bold") + " (Ctrl+B)", letter("B", 13, True), window.bold, (2, 0)), ("smaller", _("Smaller letters"), letter("A", 10), lambda: window.size_letters(-1), (0, 1)),
+                ("larger", _("Larger letters"), letter("A", 16), lambda: window.size_letters(1), (1, 1)), ("left", _("On the left"), lines("left"), lambda: window.side("left"), (0, 2)),
+                ("centre", _("In the middle"), lines("centre"), lambda: window.side("centre"), (1, 2)), ("right", _("On the right"), lines("right"), lambda: window.side("right"), (2, 2))):
+            key = Key(name, title, self, face)
+            key.setCheckable(name in ("bold", "left", "centre", "right"))
+            key.setGeometry(place[0] * wide, 2 + place[1] * high, wide, high)
+            key.clicked.connect(lambda _on=False, run=run: (run(), sheet.setFocus()))
+            self.keys[name] = key
+        across = max(62, QWidget.fontMetrics(self).horizontalAdvance(_("Picture")) + 8)
+        self.photo = Key("picture", _("Put in a picture"), self, photo)
+        self.photo.setGeometry(3 * wide + 4, 2, across, HIGH - 4)
+        self.photo.clicked.connect(window.choose_photo)
+        self.keys["undo"].setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setFixedSize(3 * wide + across + 12, HIGH + NAME)
+        self.setFont(small(self.font()))
+
+    def paintEvent(self, _event):
+        p, c = QPainter(self), colours()
+        p.setPen(c.quiet)
+        p.drawText(QRectF(0, HIGH, self.width() - 8, NAME - 2), Qt.AlignmentFlag.AlignCenter, _("Cell"))
+        p.fillRect(QRectF(self.width() - 2, 6, 1, HIGH + NAME - 14), c.rim)
+
+
+class Notes(QWidget):
+    def __init__(self, file=None):
+        super().__init__()
+        self.setWindowTitle(_("Notes"))
+        self.resize(1240, 800)
+        self.file, self.unsaved, self.fault = None, False, ""
+        self.sheet = Sheet()
+        self.sheet.edited.connect(self.touched)
+        self.sheet.cursor_moved.connect(self.cursor_moved)
+        self.sheet.dropped.connect(self.take_files)
+        self.home = Home(self)
+        self.ribbon = Ribbon(self.home)
+        self.ribbon.chosen.connect(self.put)
+        self.title = Line()
+        self.title.setAccessibleName(_("Name of the note"))
+        self.title.setMaxLength(150)
+        self.title.setMaximumWidth(520)
+        font = self.title.font()
+        font.setPointSize(13)
+        font.setWeight(QFont.Weight.DemiBold)
+        self.title.setFont(font)
+        self.title.editingFinished.connect(self.rename)
+        self.title.returnPressed.connect(self.sheet.setFocus)
+        out = Button(_("Export"), True)
+        out.setToolTip(_("Save as an Excel file or a picture"))
+        choices = QMenu(out)
+        for text, kind in ((_("Excel file (.xls)"), "xls"), (_("PNG picture"), "png"), (_("JPEG picture"), "jpg")):
+            choices.addAction(text, lambda kind=kind: self.export(kind))
+        out.clicked.connect(lambda: choices.exec(out.mapToGlobal(out.rect().bottomLeft())))
+        self.export_button = out
+        sky = QWidget()
+        sky.setFixedHeight(SKY)
+        top = QHBoxLayout(sky)
+        top.setContentsMargins(14, 6, 14, 8)
+        top.setSpacing(12)
+        top.addWidget(self.title, 1)
+        top.addStretch()
+        top.addWidget(out)
+        self.list = QListWidget()
+        self.list.setAccessibleName(_("Your notes"))
+        self.list.itemClicked.connect(lambda item: self.go_to(item))
+        self.list.itemActivated.connect(lambda item: self.go_to(item))
+        self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.list.customContextMenuRequested.connect(self.list_menu)
+        self.list.setWordWrap(True)
+        new = Button(_("New note"))
+        new.setToolTip("Ctrl+N")
+        new.clicked.connect(self.new)
+        aside = QWidget()
+        aside.setFixedWidth(210)
+        left = QVBoxLayout(aside)
+        left.setContentsMargins(0, 0, 0, 0)
+        left.setSpacing(6)
+        left.addWidget(new)
+        left.addWidget(listed(self.list), 1)
+        self.aside = aside
+        self.state = quiet(words(""))
+        self.state.setContentsMargins(6, 0, 0, 0)
+        right = QVBoxLayout()
+        right.setSpacing(2)
+        right.addWidget(listed(self.sheet), 1)
+        right.addWidget(self.state)
+        lower = QHBoxLayout()
+        lower.setSpacing(6)
+        lower.addWidget(aside)
+        lower.addLayout(right, 1)
+        inside = QVBoxLayout()
+        inside.setContentsMargins(8, 6, 8, 5)
+        inside.setSpacing(4)
+        inside.addWidget(self.ribbon)
+        inside.addLayout(lower, 1)
+        whole = QVBoxLayout(self)
+        whole.setContentsMargins(0, 0, 0, 0)
+        whole.setSpacing(0)
+        whole.addWidget(sky)
+        whole.addLayout(inside, 1)
+        self.setMinimumSize(560, 460)
+        for keys, run in (("Ctrl+N", self.new), ("Ctrl+B", self.bold), ("Ctrl+S", self.save)):
+            QShortcut(QKeySequence(keys), self, run)
+        self.soon = QTimer(self, interval=1200, singleShot=True)
+        self.soon.timeout.connect(self.save)
+        last = Path(str(settings().value("last", "")))
+        there = self.files()
+        if not (file and self.open(Path(file))) and not (last.suffix == ENDING and last.is_file() and self.open(last)) and not any(self.open(x, False) for x in there):
+            self.begin(Note(QLocale().decimalPoint()))
+        self.sheet.setFocus()
+
+    def paintEvent(self, _event):
+        paint_world(self, QPainter(self), SKY)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.aside.setVisible(self.width() >= 860)
+
+    # Notes
+
+    def files(self):
+        """The newest first."""
+        def when(file):
+            try:
+                return file.stat().st_mtime
+            except OSError:                 # gone in the meantime
+                return 0
+        try:
+            return sorted((x for x in folder().iterdir() if x.suffix == ENDING and not x.name.startswith(".") and x.is_file()), key=when, reverse=True)
+        except OSError:
+            return []
+
+    def refresh(self):
+        self.list.clear()
+        files = self.files()
+        if self.file and self.file not in files:            # a new one, or one from another folder
+            files.insert(0, self.file)
+        for file in files:
+            item = QListWidgetItem(file.stem)
+            item.setData(Qt.ItemDataRole.UserRole, str(file))
+            item.setSizeHint(QSize(100, 32))
+            self.list.addItem(item)
+            if file == self.file:
+                self.list.setCurrentItem(item)
+
+    def begin(self, note, file=None):
+        self.file, self.unsaved = file or free(_("Note")), False
+        self.sheet.show_note(note)
+        self.title.setText(self.file.stem)
+        self.setWindowTitle(f"{self.file.stem} – {_('Notes')}")
+        self.say(_("Everything is saved by itself, in Documents → Notes.") if self.file.parent == folder() else _("Everything is saved by itself, in this note's own file."))
+        self.refresh()
+
+    def open(self, file, tell=True):
+        try:
+            note = opened(file)
+        except (OSError, ValueError):
+            if tell:
+                QMessageBox.warning(self, _("Notes"), _("“{name}” can't be opened. It isn't a note, or it's damaged.").format(name=file.name))
+            return False
+        self.begin(note, file.absolute())
+        settings().setValue("last", str(self.file))
+        return True
+
+    def go_to(self, item):
+        file = Path(item.data(Qt.ItemDataRole.UserRole))
+        if file != self.file and (not self.leave() or not self.open(file)):
+            self.refresh()
+        self.sheet.setFocus()
+
+    def leave(self):
+        """Saves this note before another one takes its place. If that doesn't work, the person decides."""
+        self.sheet.finish()
+        self.rename()
+        if self.unsaved and not self.save():
+            asks = QMessageBox(QMessageBox.Icon.Warning, _("Notes"), _("This note couldn't be saved: {why}").format(why=self.fault), parent=self)
+            stay = asks.addButton(_("Go back to the note"), QMessageBox.ButtonRole.RejectRole)
+            asks.addButton(_("Lose the changes"), QMessageBox.ButtonRole.DestructiveRole)
+            asks.setDefaultButton(stay)
+            asks.exec()
+            return asks.clickedButton() is not stay and asks.clickedButton() is not None
+        return True
+
+    def new(self):
+        if self.leave():
+            self.begin(Note(QLocale().decimalPoint()))
+            self.sheet.setFocus()
+
+    def rename(self):
+        name = self.title.text().strip()
+        if name == self.file.stem:
+            return
+        new = free(name, self.file) if name else self.file
+        if new != self.file:
+            try:
+                if self.file.exists():
+                    self.file.rename(new)
+                self.file = new
+                settings().setValue("last", str(new))
+            except OSError as problem:
+                self.say(_("The note couldn't be renamed: {why}").format(why=problem.strerror or problem))
+        self.title.setText(self.file.stem)
+        self.setWindowTitle(f"{self.file.stem} – {_('Notes')}")
+        self.refresh()
+
+    def list_menu(self, where):
+        item = self.list.itemAt(where)
+        if item:
+            file, menu = Path(item.data(Qt.ItemDataRole.UserRole)), QMenu(self)
+            menu.addAction(_("Rename"), lambda: self.rename_other(file))
+            menu.addAction(_("Show in Files"), lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(file.parent))))
+            menu.addAction(_("Move to the Recycle Bin"), lambda: self.throw_away(file))
+            menu.exec(self.list.viewport().mapToGlobal(where))
+
+    def rename_other(self, file):
+        if file == self.file:
+            self.title.setFocus()
+            self.title.selectAll()
+            return
+        name, sure = QInputDialog.getText(self, _("Rename"), _("Name of the note"), text=file.stem)
+        if sure and name.strip():
+            try:
+                file.rename(free(name, file))
+            except OSError as problem:
+                self.say(_("The note couldn't be renamed: {why}").format(why=problem.strerror or problem))
+        self.refresh()
+
+    def throw_away(self, file):
+        if file == self.file:
+            self.soon.stop()
+            self.sheet.finish()
+            if self.unsaved and file.exists():
+                self.save()
+        if file.exists() and not QFile.moveToTrash(str(file))[0]:
+            self.say(_("“{name}” couldn't be moved to the Recycle Bin.").format(name=file.stem))
+            return
+        if file == self.file:
+            self.unsaved = False
+            if not any(self.open(x, False) for x in self.files()):
+                self.begin(Note(QLocale().decimalPoint()))
+        else:
+            self.refresh()
+
+    def touched(self):
+        self.unsaved = True
+        self.soon.start()
+
+    def save(self):
+        """Also what's just being written in a cell, without ending that."""
+        self.soon.stop()
+        note, writer = self.sheet.note, self.sheet.writer
+        if not self.unsaved:
+            return True
+        kept, fresh = note.cells, not self.file.exists()
+        if writer.spot is not None:
+            note.cells = {**kept, writer.spot: writer.cell.but(row=writer.row)}
+        try:
+            note.write(self.file)
+        except (OSError, ValueError) as problem:
+            self.fault = getattr(problem, "strerror", None) or str(problem)
+            self.say(_("This note couldn't be saved: {why}").format(why=self.fault), True)
+            return False
+        finally:
+            note.cells = kept
+        self.unsaved = False
+        self.say(_("Saved"))
+        settings().setValue("last", str(self.file))
+        if fresh:
+            self.refresh()
+        return True
+
+    def say(self, text, bad=False):
+        self.state.setText(text)
+        look = QPalette()
+        if bad:
+            look.setColor(self.state.foregroundRole(), colours().bad)
+        self.state.setPalette(look)
+
+    def closeEvent(self, event):
+        if self.leave():
+            event.accept()
+        else:
+            event.ignore()
+
+    # The bar
+
+    def put(self, what):
+        changes = {"row+": (1, 0), "row-": (-1, 0), "column+": (0, 1), "column-": (0, -1)}
+        if isinstance(what, str) and what in changes:
+            if self.sheet.writer.spot:
+                self.sheet.writer.resize_table(*changes[what])
+            self.sheet.setFocus()
+        else:
+            self.sheet.insert(what)
+
+    def cursor_moved(self):
+        """What's pressed in the bar belongs to the chosen cell."""
+        sheet = self.sheet
+        cell = sheet.note.cell(*sheet.now())
+        self.ribbon.can_change_table(sheet.writer.table()[0] if sheet.writer.spot else None)
+        self.home.keys["bold"].setChecked(bool(cell and cell.bold))
+        for side in ("left", "centre", "right"):
+            self.home.keys[side].setChecked(bool(cell and cell.side == side))
+
+    def bold(self):
+        cell = self.sheet.note.cell(*self.sheet.now())
+        on = not (cell and cell.bold)
+        self.sheet.look(lambda cell: cell.but(bold=on))
+        self.cursor_moved()
+
+    def side(self, side):
+        cell = self.sheet.note.cell(*self.sheet.now())
+        new = "" if cell and cell.side == side else side
+        self.sheet.look(lambda cell: cell.but(side=new))
+        self.cursor_moved()
+
+    def size_letters(self, way):
+        cell = self.sheet.note.cell(*self.sheet.now())
+        now = cell.size if cell else LETTERS
+        other = [x for x in SIZES if (x > now if way > 0 else x < now)]
+        if other:
+            size = other[0] if way > 0 else other[-1]
+            self.sheet.look(lambda cell: cell.but(size=size))
+
+    # Pictures, in and out
+
+    def choose_photo(self):
+        kinds = " ".join(sorted({"*." + bytes(x).decode() for x in QImageReader.supportedImageFormats()}))
+        start = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation)
+        files, _kind = QFileDialog.getOpenFileNames(self, _("Choose a picture"), start, _("Pictures") + f" ({kinds})")
+        if files:
+            self.take_files(files)
+
+    def take_files(self, files):
+        found = []
+        for file in files[:50]:
+            reader = QImageReader(file)
+            reader.setDecideFormatFromContent(True)
+            reader.setAutoTransform(True)       # a phone's photo stands upright
+            seen = reader.read()
+            if not seen.isNull():
+                found.append(ready(seen))
+        if found:
+            self.sheet.insert_photos(found)
+        if len(found) < len(files):
+            QMessageBox.warning(self, _("Notes"), _("Some of these files aren't pictures that can be shown here."))
+
+    def export(self, kind):
+        from vatayana_notes_out import as_excel, as_picture     # only needed here
+        self.sheet.finish()
+        note = self.sheet.note
+        if not note.used()[0]:
+            QMessageBox.information(self, _("Export"), _("There's nothing in this note yet."))
+            return
+        ending = {"xls": "xls", "png": "png", "jpg": "jpg"}[kind]
+        label = {"xls": _("Excel file (.xls)").replace("(.xls)", "").strip() + " (*.xls)", "png": _("PNG picture") + " (*.png)", "jpg": _("JPEG picture") + " (*.jpg *.jpeg)"}[kind]
+        start = str(settings().value("exported", "")) or QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)
+        file, _kind = QFileDialog.getSaveFileName(self, _("Export"), str(Path(start) / f"{self.file.stem}.{ending}"), label)
+        if not file:
+            return
+        file = Path(file)
+        if file.suffix.lower() not in ((".jpg", ".jpeg") if kind == "jpg" else ("." + ending,)):
+            file = file.with_name(f"{file.name}.{ending}")
+            if file.exists():
+                file = file.with_name(f"{file.stem} 2.{ending}")
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            if kind == "xls":
+                as_excel(note, self.sheet.picture, self.file.stem, file)
+            else:
+                made = as_picture(note, self.sheet.picture)
+                if made is None or not made.save(str(file), "PNG" if kind == "png" else "JPG", -1 if kind == "png" else 95):
+                    raise OSError
+        except (OSError, ImportError):
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, _("Export"), _("This couldn't be saved there. Choose another folder."))
+            return
+        QApplication.restoreOverrideCursor()
+        settings().setValue("exported", str(file.parent))
+        self.say(_("Exported as {name}").format(name=file.name))
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setApplicationName(_("Notes"))
+    app.setDesktopFileName("vatayana-notes")
+    app.setWindowIcon(QIcon.fromTheme("vatayana-notes"))
+    wanted = str(Path(sys.argv[1]).absolute()) if len(sys.argv) > 1 else ""
+    if only_one(None, "notes", wanted):
+        sys.exit()
+    window = Notes(wanted)
+
+    def asked(file):
+        if file and Path(file) != window.file and window.leave():
+            window.open(Path(file))
+    only_one(window, "notes", heard=asked)
+    show(window, "notes")
+    sys.exit(app.exec())

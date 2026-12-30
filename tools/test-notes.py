@@ -1,0 +1,460 @@
+"""Run with python3 tools/test-notes.py. Notes: its sums, its formulas and how they're written, its files, and what it exports."""
+import json
+import math
+import os
+import random
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+sys.dont_write_bytecode = True              # everything in overlay/ ends up in the ISO
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+OVERLAY = Path(__file__).resolve().parents[1] / "overlay/usr"
+sys.path.insert(0, str(OVERLAY / "share/vatayana"))
+from PyQt6.QtCore import QEvent, QMimeData, QPointF, Qt  # noqa: E402
+from PyQt6.QtGui import QColor, QGuiApplication, QImage, QInputMethodEvent, QKeyEvent, QRawFont  # noqa: E402
+from PyQt6.QtTest import QTest  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+
+import vatayana_notes as n  # noqa: E402
+import vatayana_notes_out as out  # noqa: E402
+import vatayana_ribbon as ribbon  # noqa: E402
+import vatayana_sheet as s  # noqa: E402
+from vatayana_written import Written, letters  # noqa: E402
+
+app = QApplication.instance() or QApplication(sys.argv)
+KEY, MOD = Qt.Key, Qt.KeyboardModifier
+
+
+def cell(text, **more):
+    return n.Cell(list(text), **more)
+
+
+def note(point=".", **cells):
+    made = n.Note(point)
+    made.put({n.place(spot): cell(text) for spot, text in cells.items()})
+    return made
+
+
+class Sums(unittest.TestCase):
+    def result(self, text, point=".", **cells):
+        return note(point, Z9=text, **cells).results.get((8, 25))
+
+    def test_right(self):
+        there = {"A1": "1", "A2": "2.5", "A3": "words", "A4": "40%", "B1": "−3"}
+        for text, answer in (("=1+2*3", 7), ("=-2^2", 4), ("=2^3^2", 64), ("=(1+2)*3", 9), ("=50%*4", 2), ("=A1+A2", 3.5), ("=a1+$A$2", 3.5), ("=SUM(A1:A4)", 3.9), ("=sum(A1;A2;5)", 8.5),
+                             ("=SUM(A1,A2)", 3.5), ("=AVERAGE(A1:A2)", 1.75), ("=MIN(A1:B4)", -3), ("=MAX(A1:B4)", 2.5), ("=COUNT(A1:B9)", 4), ("=ROUND(2.345,2)", 2.35), ("=ROUND(-2.5)", -3), ("=PI()", math.pi),
+                             ("=SQRT(16)/2", 2), ("=2×3÷4−1", .5), ("=MOD(-3,2)", 1), ("=STDEV(1,2,3)", 1), ("=C7+1", 1), ("=LOG(8,2)", 3), ("=1E3", 1000)):
+            with self.subTest(text):
+                self.assertAlmostEqual(self.result(text, **there), answer)
+        self.assertAlmostEqual(self.result("=1,5+SUM(A1;A2)", ",", A1="2,5", A2="1"), 5)
+
+    def test_wrong(self):
+        for text, answer in (("=1/0", "#DIV/0!"), ("=A1+1", "#VALUE!"), ("=SQRT(-1)", "#NUM!"), ("=10^400", "#NUM!"), ("=(-8)^0.5", "#NUM!"), ("=Z9", "#REF!"), ("=AVERAGE(B1:B2)", "#DIV/0!"), ("=9^9^9^9", "#NUM!")):
+            with self.subTest(text):
+                self.assertEqual(self.result(text, A1="words"), answer)
+        around = note(A1="=B1", B1="=C1+1", C1="=A1", D1="=A1")
+        self.assertEqual(set(around.results.values()), {"#REF!"})
+
+    def test_words_stay_words(self):
+        for text in ("= 5", "=", "==", "=x+1", "=SUM(", "=A1:B2", "=import os", "=__import__(1)", "=SUM()", "=1+", "=" + "(" * 900, "= A1", "=A99999", "=ROUND(1,2,3)"):
+            with self.subTest(text[:20]):
+                self.assertIsNone(self.result(text))
+
+    def test_long_balance(self):
+        made = n.Note()
+        made.put({(row, 0): cell(f"=A{row}+1" if row else "1") for row in reversed(range(4999))})
+        self.assertEqual(made.results[4998, 0], 4999)
+
+    def test_copied_and_shifted(self):
+        self.assertEqual(n.moved("=A1+$B$2*C$3", 2, 1), "=B3+$B$2*D$3")
+        self.assertEqual(n.moved("=A1", -1, 0), "=#REF!")
+        self.assertEqual(n.moved("see A1", 1, 1), "see A1")
+        made = note(A1="1", A2="2", A3="3", B1="=SUM(A1:A3)", B2="=A3", C1="=A2")
+        made.shift(1, 1)
+        self.assertEqual((made.results[0, 1], made.results[2, 1], made.cells[0, 1].text), (6, 3, "=SUM(A1:A4)"))
+        made.shift(2, -1)                   # the row with the 2
+        self.assertEqual((made.results[0, 1], made.cells[0, 2].text), (4, "=#REF!"))
+        self.assertTrue(made.go_back() and made.go_back())
+        self.assertEqual(made.cells[0, 1].text, "=SUM(A1:A3)")
+        made.shift(0, 2, rows=False)
+        self.assertEqual(made.cells[0, 3].text, "=SUM(C1:C3)")
+
+    def test_numbers(self):
+        for text, point, value in (("12", ".", 12), ("-3.5", ".", -3.5), ("3,5", ",", 3.5), ("3,5", ".", None), ("1.2.3", ".", None), ("40 %", ".", .4), ("x", ".", None), ("1e999", ".", None), ("9" * 400, ".", None), ("", ".", None)):
+            self.assertEqual(n.number(text, point), value, text[:9])
+        self.assertEqual(n.shown(.1 + .2), "0.3")
+        self.assertEqual(n.shown(-1.5, ","), "−1,5")
+        self.assertEqual(n.shown(1e30), "1E30")
+
+
+def everything():
+    """What each key of the bar writes."""
+    for _name, parts, signs in ribbon.KEYS_NOTES:
+        for title, what in parts:
+            if not isinstance(what, str):
+                yield title, what if isinstance(what, list) else [what]
+        for sign in signs.split():
+            yield sign, list(sign)
+
+
+class Bar(unittest.TestCase):
+    def test_every_key(self):
+        seen = 0
+        for title, what in everything():
+            with self.subTest(title):
+                self.assertEqual(n.checked(json.loads(json.dumps(n.packed(what)))), what)        # it survives being saved
+                drawn = Written(what, 12, wide=400)
+                self.assertGreater(drawn.wide, 0)
+                self.assertTrue(n.plain([x if isinstance(x, str) or any(x["s"]) else {**x, "s": [["x"]] * len(x["s"])} for x in what]).strip())
+                paths = {line.path for line in drawn.places()}
+                writer = s.Writer.__new__(s.Writer)
+                writer.row = what
+                self.assertEqual(paths, {path for path, _at in writer.every()})     # every place can be reached
+                seen += 1
+        self.assertGreater(seen, 650)
+
+    def test_calibri(self):
+        self.assertIn(QRawFont.fromFont(letters(12)).familyName(), ("Calibri", "Carlito"))
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def test_there_and_back(self):
+        made = note(",", A1="1,5", B2="=A1*2")
+        picture = made.add_picture(b"data", "png")
+        made.put({(4, 4): n.Cell([*"x = ", n.box("frac", list("1"), list("2")), {"k": "image", "f": picture, "w": 10, "h": 20}], True, 18, "centre")})
+        made.wide[1], made.high[2] = 300, 60
+        file = self.folder / "deep/a.vnote"
+        made.write(file)
+        again = n.opened(file)
+        self.assertEqual((again.point, again.wide, again.high, again.pictures, again.results), (",", {1: 300}, {2: 60}, {picture: b"data"}, {(1, 1): 3}))
+        for spot, one in made.cells.items():
+            self.assertEqual((one.row, one.bold, one.size, one.side), tuple(getattr(again.cells[spot], x) for x in ("row", "bold", "size", "side")))
+        self.assertEqual([x.name for x in file.parent.iterdir()], ["a.vnote"])
+        made.put({(4, 4): None})
+        made.write(file)
+        self.assertEqual(zipfile.ZipFile(file).namelist(), ["note.json"])       # a picture that's gone leaves the file too
+
+    def test_a_full_disk_keeps_the_old_one(self):
+        file = self.folder / "a.vnote"
+        note(A1="old").write(file)
+        with patch("os.replace", side_effect=OSError(28, "No space left")), self.assertRaises(OSError):
+            note(A1="new").write(file)
+        self.assertEqual(n.opened(file).cells[0, 0].text, "old")
+        self.assertEqual(len(list(self.folder.iterdir())), 1)
+
+    def test_strange_files(self):
+        file = self.folder / "b.vnote"
+        for data in (b"", b"PK", b"words", bytes(1000)):
+            file.write_bytes(data)
+            with self.assertRaises(ValueError):
+                n.opened(file)
+        deep = []
+        for _step in range(60):
+            deep = [n.box("ndiff", deep, deep, deep)] if _step < 3 else [{"k": "root", "s": [deep]}]
+        wrong = [None, 5, "x", [], {}, {"what": "note", "cells": 5}, {"what": "note", "cells": {"A1": 5, "?": {}, "A0": {}, "ZZZ1": {"c": ["x"]}}}]
+        cells = [5, ["\ud800\u2028x\0y"], [{"k": "frac"}], [{"k": "frac", "s": [[]]}], [{"k": "table", "c": 0, "s": []}], [{"k": "table", "c": 2, "s": [[]] * 3}], [{"k": "table", "c": True, "s": [[]]}],
+                 [{"k": ["frac"], "s": []}], [{"k": "image", "f": "../../etc/passwd", "w": 1, "h": 1}], [{"k": "image", "f": "x", "w": float("inf"), "h": 1}], deep, [{"k": "fence", "e": {}, "s": [[]]}],
+                 [{"k": "over", "e": "?", "s": [["x"]]}], [{"k": "big", "g": 7, "s": [[], [], []]}], [{"k": "under", "g": "evil", "s": [[], []]}]]
+        for whole in wrong + [{"what": "note", "cells": {"A1": {"c": one, "z": one, "a": one, "b": one}}, "wide": {"A": one, "é": 1}, "high": {"1": one}} for one in cells]:
+            with zipfile.ZipFile(file, "w") as pack:
+                pack.writestr("note.json", json.dumps(whole))
+            try:
+                made = n.opened(file)
+            except ValueError:
+                self.assertFalse(isinstance(whole, dict) and whole.get("what") == "note")
+                continue
+            for spot, one in made.cells.items():
+                Written(one.row, one.size, wide=100).places()
+                self.assertNotIn("\ud800", n.plain(one.row))
+            made.write(self.folder / "c.vnote")
+
+
+class Window(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        home = patch.dict(os.environ, {"HOME": folder.name, "XDG_CONFIG_HOME": folder.name + "/config", "LANGUAGE": "en"})
+        home.start()
+        cls.addClassCleanup(home.stop)
+        cls.home = Path(folder.name)
+        cls.it = {"__name__": "notes"}
+        exec(compile((OVERLAY / "bin/vatayana-notes").read_text().replace('"/usr/share/vatayana"', repr(str(OVERLAY / "share/vatayana"))), "vatayana-notes", "exec"), cls.it)
+
+    def setUp(self):
+        self.it["settings"]().clear()
+        self.window = self.it["Notes"]()
+        self.window.new()
+        self.window.show()
+        self.sheet = self.window.sheet
+        self.sheet.setFocus()
+        self.addCleanup(self.window.close)
+
+    def type(self, text):
+        for letter in text:
+            app.sendEvent(self.sheet, QKeyEvent(QEvent.Type.KeyPress, 0, MOD.NoModifier, letter))
+
+    def press(self, *keys, mods=MOD.NoModifier):
+        for key in keys:
+            QTest.keyClick(self.sheet, key, mods)
+
+    def bar(self, name, group=""):
+        key = next(x for x in self.window.ribbon.strip.findChildren(ribbon.Key) if x.toolTip() == (f"{name}  {group}" if group else name))
+        self.assertTrue(key.isEnabled(), name)
+        QTest.mouseClick(key, Qt.MouseButton.LeftButton)
+
+    def go(self, spot):
+        self.sheet.setCurrentIndex(self.sheet.model().index(*n.place(spot)))
+
+    def has(self, spot):
+        found = self.sheet.note.cell(*n.place(spot))
+        return n.plain(found.row) if found else ""
+
+    def test_a_page_of_mathematics(self):
+        self.bar("Integral from … to …")
+        self.type("0")
+        self.press(KEY.Key_Tab)
+        self.bar("∞", "Basics")
+        self.press(KEY.Key_Tab)
+        self.type("e^-x^2")
+        self.press(KEY.Key_Right, KEY.Key_Right, KEY.Key_Tab)
+        self.type("x")
+        self.press(KEY.Key_Tab)
+        self.type(" = ")
+        self.bar("Fraction")
+        self.bar("Square root")
+        self.bar("π", "Greek")
+        self.press(KEY.Key_Down)
+        self.type("2")
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A1"), "∫ e^(-x^2) dx; 0…∞ = (√(π))/2")
+        self.assertEqual(self.sheet.now(), (1, 0))
+        self.assertGreater(self.sheet.rowHeight(0), n.HIGH)
+
+    def test_signs_go_where_the_cursor_is(self):
+        self.type("ab")
+        self.press(KEY.Key_Left)
+        self.bar("∈", "Sets")
+        self.bar("∇·", "Calculus")
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A1"), "a∈∇·b")
+        self.go("A1")
+        self.bar("∀", "Logic")                      # not being written: at its end
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A1"), "a∈∇·b∀")
+
+    def test_matrix(self):
+        self.bar("Matrix with 2 rows and 2 columns")
+        for text in "abcd":
+            self.type(text)
+            self.press(KEY.Key_Tab)
+        self.assertEqual(self.sheet.writer.path, ())
+        self.press(KEY.Key_Left)
+        self.bar("Add a column")
+        self.type("e")
+        self.bar("Add a row")
+        self.press(KEY.Key_Up, KEY.Key_Up)
+        self.bar("Remove this row")
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A1"), "[[c, d, e], [, , ]]")
+
+    def test_selected_goes_into_the_box(self):
+        self.type("x+1")
+        self.press(KEY.Key_A, mods=MOD.ControlModifier)
+        self.bar("Fraction")
+        self.type("(a+b)/2")
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A1"), "(x+1)/((a+b)/2)")
+
+    def test_taking_away(self):
+        self.bar("Fraction")
+        self.type("1")
+        self.press(KEY.Key_Tab)
+        self.type("2")
+        self.press(KEY.Key_Tab, KEY.Key_Backspace, KEY.Key_Backspace, KEY.Key_Backspace, KEY.Key_Backspace, KEY.Key_Backspace)
+        self.assertEqual(self.sheet.writer.row, [])
+        for _step in range(3):
+            self.press(KEY.Key_Z, mods=MOD.ControlModifier)
+        self.assertNotEqual(self.sheet.writer.row, [])
+        self.press(KEY.Key_Escape)
+        self.assertEqual(self.has("A1"), "")
+
+    def test_sums_in_the_sheet(self):
+        for text in ("2", "3", "=A1^2+A2"):
+            self.type(text)
+            self.press(KEY.Key_Return)
+        self.assertEqual(self.sheet.note.results[2, 0], 7)
+        self.press(KEY.Key_Z, mods=MOD.ControlModifier)
+        self.assertEqual(self.has("A3"), "")
+        self.go("A4")
+        self.type("= x^2")                          # a line of a calculation, not a sum
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A4"), "= x^2")
+        self.assertIsNone(self.sheet.note.cell(3, 0).text)
+
+    def test_pasted_words_are_in_calibri(self):
+        data = QMimeData()
+        data.setHtml('<b style="font-family: Comic Sans MS; color: red">Hello</b>')
+        data.setText("Hello\tthere\r\n\"two\nlines\"\t3")
+        QGuiApplication.clipboard().setMimeData(data)
+        self.press(KEY.Key_V, mods=MOD.ControlModifier)
+        self.assertEqual([self.has(x) for x in ("A1", "B1", "A2", "B2")], ["Hello", "there", "two\nlines", "3"])
+        self.assertEqual((self.sheet.note.cell(0, 0).row, self.sheet.note.cell(0, 0).bold), (list("Hello"), False))
+
+    def test_copied_cells(self):
+        for text in ("2", "=A1*10"):
+            self.type(text)
+            self.press(KEY.Key_Return)
+        self.go("A2")
+        self.press(KEY.Key_C, mods=MOD.ControlModifier)
+        self.assertEqual(QGuiApplication.clipboard().text(), "20")
+        self.go("B2")
+        self.press(KEY.Key_V, mods=MOD.ControlModifier)
+        self.assertEqual((self.has("B2"), self.sheet.note.results[1, 1]), ("=B1*10", 0))
+
+    def test_pictures(self):
+        photo = QImage(1000, 500, QImage.Format.Format_RGB32)
+        photo.fill(QColor("teal"))
+        QGuiApplication.clipboard().setImage(photo)
+        self.press(KEY.Key_V, mods=MOD.ControlModifier)
+        item = self.sheet.note.cell(0, 0).row[0]
+        self.assertEqual((item["w"], item["h"]), (360, 180))
+        self.assertGreaterEqual(self.sheet.columnWidth(0), 360)
+        self.sheet.begin()
+        writer = self.sheet.writer
+        writer.go((), 0)
+        writer.go((), 1, True)
+        corner = writer.photo_box().bottomRight()
+        QTest.mousePress(writer, Qt.MouseButton.LeftButton, pos=(corner - QPointF(3, 3)).toPoint())
+        QTest.mouseMove(writer, (corner - QPointF(180, 90)).toPoint())
+        QTest.mouseRelease(writer, Qt.MouseButton.LeftButton)
+        self.sheet.finish()
+        item = self.sheet.note.cell(0, 0).row[0]
+        self.assertAlmostEqual(item["w"] / item["h"], 2, 1)
+        self.assertLess(item["w"], 250)
+        file = self.home / "x.png"
+        file.write_text("not a picture")
+        with patch.object(QMessageBox, "warning") as warned:
+            self.window.take_files([str(file)])
+        warned.assert_called_once()
+
+    def test_heights_and_widths(self):
+        """Pulled at the edge of a letter or a number, as in Excel."""
+        self.type("words that go on for a while")
+        self.press(KEY.Key_Return)
+        across, down, low = self.sheet.horizontalHeader(), self.sheet.verticalHeader(), self.sheet.rowHeight(0)
+
+        def pull(head, start, end):
+            start, end = (QPointF(x, 8).toPoint() if head is across else QPointF(8, x).toPoint() for x in (start, end))
+            QTest.mouseMove(head.viewport(), start)
+            QTest.mousePress(head.viewport(), Qt.MouseButton.LeftButton, pos=start)
+            QTest.mouseMove(head.viewport(), end)
+            QTest.mouseRelease(head.viewport(), Qt.MouseButton.LeftButton, pos=end)
+            QTest.qWait(120)
+        pull(across, self.sheet.columnWidth(0) - 1, 299)
+        self.assertEqual((self.sheet.columnWidth(0), self.sheet.note.wide[0]), (300, 300))
+        self.assertLess(self.sheet.rowHeight(0), low)       # in a wider column, the words need fewer lines
+        pull(down, self.sheet.rowHeight(0) - 1, 89)
+        self.assertEqual((self.sheet.rowHeight(0), self.sheet.note.high[0]), (90, 90))
+        pull(down, 89, 19)
+        self.assertGreater(self.sheet.rowHeight(0), 20)     # never lower than the words
+        self.window.save()
+        self.assertEqual(n.opened(self.window.file).wide, {0: 300})
+        pull(across, 299, 49)
+        self.assertEqual(self.sheet.columnWidth(0), 50)
+        self.assertGreater(self.sheet.rowHeight(0), 60)     # and in a narrower one, more
+        self.press(KEY.Key_Z, mods=MOD.ControlModifier)
+        self.assertEqual(self.sheet.columnWidth(0), 300)
+        pull(across, 299, 199)
+        QTest.mouseDClick(across.viewport(), Qt.MouseButton.LeftButton, pos=QPointF(199, 8).toPoint())      # exactly as wide as the words
+        self.assertGreater(self.sheet.columnWidth(0), 170)
+        self.assertLessEqual(self.sheet.rowHeight(0), n.HIGH)
+
+    def test_chinese(self):
+        app.sendEvent(self.sheet, QInputMethodEvent("shuxue", []))
+        self.assertEqual(self.sheet.writer.row, [])
+        done = QInputMethodEvent()
+        done.setCommitString("数学")
+        app.sendEvent(self.sheet, done)
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A1"), "数学")
+
+    def test_saved_by_itself_and_renamed(self):
+        self.type("kept")
+        self.window.save()                          # also while it's being written
+        file = self.window.file
+        self.assertEqual(n.opened(file).cells[0, 0].text, "kept")
+        self.window.title.setText("Maths / week 1")
+        self.window.rename()
+        self.assertEqual(self.window.file.name, "Maths week 1.vnote")
+        self.assertFalse(file.exists())
+        self.window.new()
+        self.window.title.setText("Maths week 1")
+        self.window.rename()
+        self.assertEqual(self.window.file.name, "Maths week 1 2.vnote")
+        self.assertEqual(n.opened(file.with_name("Maths week 1.vnote")).cells[0, 0].text, "kept")
+
+    def test_exports(self):
+        import xlrd
+        self.type("Total")
+        self.press(KEY.Key_Tab)
+        self.type("1.5")
+        self.press(KEY.Key_Tab)
+        self.type("=B1*2")
+        self.press(KEY.Key_Tab)
+        self.bar("Square root")
+        self.type("2")
+        self.press(KEY.Key_Return)
+        for kind in ("xls", "png", "jpg"):
+            file = self.home / f"out.{kind}"
+            with patch.object(self.it["QFileDialog"], "getSaveFileName", return_value=(str(file), "")):
+                self.window.export(kind)
+            self.assertGreater(file.stat().st_size, 1000)
+        book = xlrd.open_workbook(self.home / "out.xls", formatting_info=True)
+        sheet = book.sheet_by_index(0)
+        self.assertEqual((sheet.cell_value(0, 0), sheet.cell_value(0, 1)), ("Total", 1.5))
+        self.assertEqual({book.font_list[book.xf_list[sheet.cell(0, c).xf_index].font_index].name for c in range(3)}, {"Calibri"})
+        for kind in ("png", "jpg"):
+            picture = QImage(str(self.home / f"out.{kind}"))
+            self.assertGreater(picture.width(), 1000)
+            self.assertEqual(picture.pixelColor(2, 2), QColor("white"))
+
+    def test_anything_at_all(self):
+        """A thousand keys and clicks at random: nothing may go wrong, and the note can always be saved and opened."""
+        chance = random.Random(int(os.environ.get("SEED", 4)))
+        ways = [KEY.Key_Left, KEY.Key_Right, KEY.Key_Up, KEY.Key_Down, KEY.Key_Tab, KEY.Key_Backtab, KEY.Key_Backspace, KEY.Key_Delete, KEY.Key_Home, KEY.Key_End, KEY.Key_Return, KEY.Key_F2]
+        bar = [x for x in self.window.ribbon.strip.findChildren(ribbon.Key) if not isinstance(x.what, str) or x in self.window.ribbon.strip.tables]
+        failed = []
+        with patch.object(sys, "excepthook", lambda *problem: failed.append(problem)):
+            for step in range(1500):
+                kind = chance.random()
+                if kind < .35:
+                    self.type(chance.choice("ab12 ^_/+-=(),数√"))
+                elif kind < .7:
+                    self.press(chance.choice(ways), mods=chance.choice([MOD.NoModifier] * 3 + [MOD.ShiftModifier, MOD.ControlModifier]))
+                elif kind < .9:
+                    chance.choice(bar).click()
+                elif kind < .95:
+                    self.press(chance.choice([KEY.Key_Z, KEY.Key_Y, KEY.Key_A, KEY.Key_C, KEY.Key_X, KEY.Key_V]), mods=MOD.ControlModifier)
+                elif self.sheet.writer.spot:
+                    QTest.mouseClick(self.sheet.writer, Qt.MouseButton.LeftButton, pos=self.sheet.writer.rect().center() / chance.randint(1, 5))
+                if step % 50 == 0:
+                    self.window.grab()
+                self.assertFalse(failed, failed and f"{step}: {failed[0][1]!r}")
+        self.sheet.finish()
+        self.assertTrue(self.window.save())
+        again = n.opened(self.window.file)
+        self.assertEqual({k: v.row for k, v in again.cells.items()}, {k: v.row for k, v in self.sheet.note.cells.items()})
+
+
+if __name__ == "__main__":
+    unittest.main()

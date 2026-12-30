@@ -26,4 +26,8 @@
   <mime-type type="application/vnd.ms-htmlhelp">
     <sub-class-of type="application/x-vatayana-only-windows"/>
   </mime-type>
+  <mime-type type="application/x-vatayana-note">
+    <generic-icon name="x-office-spreadsheet"/>
+    <glob pattern="*.vnote"/>
+  </mime-type>
 </mime-info>

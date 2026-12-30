@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Notes
+Comment=Write notes with formulas, sums and pictures
+Exec=vatayana-notes %f
+Icon=vatayana-notes
+Categories=Utility;
+MimeType=application/x-vatayana-note;
+Keywords=note;notes;OneNote;Sticky Notes;spreadsheet;table;equation;formula;maths;symbols;matrix;xls;Notizen;Formel;Tabelle;notas;fórmula;tabla;formule;tableau;笔记;公式;表格;
