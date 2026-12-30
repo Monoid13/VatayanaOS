@@ -102,8 +102,8 @@ class Home(QWidget):
         sheet, wide, high = window.sheet, 32, 40
         self.keys = {}
         for name, title, face, run, place in (
-                ("undo", _("Undo") + " (Ctrl+Z)", turn(1), sheet.go_back, (0, 0)), ("redo", _("Redo") + " (Ctrl+Y)", turn(-1), lambda: sheet.go_back(True), (1, 0)),
-                ("bold", _("Bold") + " (Ctrl+B)", letter("B", 13, True), window.bold, (2, 0)), ("smaller", _("Smaller letters"), letter("A", 10), lambda: window.size_letters(-1), (0, 1)),
+                ("undo", f"{_('Undo')} (Ctrl+Z)", turn(1), sheet.go_back, (0, 0)), ("redo", f"{_('Redo')} (Ctrl+Y)", turn(-1), lambda: sheet.go_back(True), (1, 0)),
+                ("bold", f"{_('Bold')} (Ctrl+B)", letter("B", 13, True), window.bold, (2, 0)), ("smaller", _("Smaller letters"), letter("A", 10), lambda: window.size_letters(-1), (0, 1)),
                 ("larger", _("Larger letters"), letter("A", 16), lambda: window.size_letters(1), (1, 1)), ("left", _("On the left"), lines("left"), lambda: window.side("left"), (0, 2)),
                 ("centre", _("In the middle"), lines("centre"), lambda: window.side("centre"), (1, 2)), ("right", _("On the right"), lines("right"), lambda: window.side("right"), (2, 2))):
             key = Key(name, title, self, face)

@@ -6951,3 +6951,510 @@ msgstr "Die mitgelieferten, etwa Musik und Videos, und die aus dem App Store wer
 
 msgid "Type a name above, then press Enter. The Snap store has no list of all its apps."
 msgstr "Tippen Sie oben einen Namen ein und drücken Sie die Eingabetaste. Der Snap-Store hat keine Liste aller Apps."
+
+msgid "Bold"
+msgstr "Fett"
+
+msgid "Smaller letters"
+msgstr "Kleinere Buchstaben"
+
+msgid "Larger letters"
+msgstr "Größere Buchstaben"
+
+msgid "On the left"
+msgstr "Linksbündig"
+
+msgid "In the middle"
+msgstr "Zentriert"
+
+msgid "On the right"
+msgstr "Rechtsbündig"
+
+msgid "Excel file (.xls)"
+msgstr "Excel-Datei (.xls)"
+
+msgid "PNG picture"
+msgstr "PNG-Bild"
+
+msgid "JPEG picture"
+msgstr "JPEG-Bild"
+
+msgid "Picture"
+msgstr "Bild"
+
+msgid "Everything is saved by itself, in Documents → Notes."
+msgstr "Alles wird von selbst gespeichert, unter Dokumente → Notes."
+
+msgid "Everything is saved by itself, in this note's own file."
+msgstr "Alles wird von selbst gespeichert, in der Datei dieser Notiz."
+
+msgid "Notes"
+msgstr "Notizen"
+
+msgid "Put in a picture"
+msgstr "Bild einfügen"
+
+msgid "Cell"
+msgstr "Zelle"
+
+msgid "Name of the note"
+msgstr "Name der Notiz"
+
+msgid "Export"
+msgstr "Exportieren"
+
+msgid "Save as an Excel file or a picture"
+msgstr "Als Excel-Datei oder Bild speichern"
+
+msgid "Your notes"
+msgstr "Ihre Notizen"
+
+msgid "New note"
+msgstr "Neue Notiz"
+
+msgid "Rename"
+msgstr "Umbenennen"
+
+msgid "Saved"
+msgstr "Gespeichert"
+
+msgid "Choose a picture"
+msgstr "Bild auswählen"
+
+msgid "Go back to the note"
+msgstr "Zurück zur Notiz"
+
+msgid "Lose the changes"
+msgstr "Änderungen verwerfen"
+
+msgid "Show in Files"
+msgstr "In Dateien zeigen"
+
+msgid "Move to the Recycle Bin"
+msgstr "In den Papierkorb verschieben"
+
+msgid "Some of these files aren't pictures that can be shown here."
+msgstr "Einige dieser Dateien sind keine Bilder, die hier gezeigt werden können."
+
+msgid "There's nothing in this note yet."
+msgstr "In dieser Notiz steht noch nichts."
+
+msgid "Exported as {name}"
+msgstr "Exportiert als {name}"
+
+msgid "This note couldn't be saved: {why}"
+msgstr "Diese Notiz konnte nicht gespeichert werden: {why}"
+
+msgid "“{name}” couldn't be moved to the Recycle Bin."
+msgstr "„{name}“ konnte nicht in den Papierkorb verschoben werden."
+
+msgid "“{name}” can't be opened. It isn't a note, or it's damaged."
+msgstr "„{name}“ kann nicht geöffnet werden. Es ist keine Notiz, oder die Datei ist beschädigt."
+
+msgid "The note couldn't be renamed: {why}"
+msgstr "Die Notiz konnte nicht umbenannt werden: {why}"
+
+msgid "Fit the size to what's inside"
+msgstr "Größe an den Inhalt anpassen"
+
+msgid "Insert above"
+msgstr "Oberhalb einfügen"
+
+msgid "Insert to the left"
+msgstr "Links einfügen"
+
+msgid "Insert below"
+msgstr "Unterhalb einfügen"
+
+msgid "Insert to the right"
+msgstr "Rechts einfügen"
+
+msgid "Delete these rows"
+msgstr "Diese Zeilen löschen"
+
+msgid "Delete these columns"
+msgstr "Diese Spalten löschen"
+
+msgid "Cut"
+msgstr "Ausschneiden"
+
+msgid "Insert a row above"
+msgstr "Zeile oberhalb einfügen"
+
+msgid "Insert a column to the left"
+msgstr "Spalte links einfügen"
+
+msgid "More signs"
+msgstr "Weitere Zeichen"
+
+msgid "Fraction"
+msgstr "Bruch"
+
+msgid "Index"
+msgstr "Index"
+
+msgid "Index and power"
+msgstr "Index und Potenz"
+
+msgid "Root of any degree"
+msgstr "Wurzel beliebigen Grades"
+
+msgid "Brackets"
+msgstr "Klammern"
+
+msgid "Logarithm to a base"
+msgstr "Logarithmus zu einer Basis"
+
+msgid "Raised and lowered before a letter"
+msgstr "Hoch- und tiefgestellt vor einem Buchstaben"
+
+msgid "Crossed out"
+msgstr "Durchgestrichen"
+
+msgid "Higher derivative"
+msgstr "Höhere Ableitung"
+
+msgid "Integral from … to …"
+msgstr "Integral von … bis …"
+
+msgid "Value between two ends"
+msgstr "Wert zwischen zwei Grenzen"
+
+msgid "Higher partial derivative"
+msgstr "Höhere partielle Ableitung"
+
+msgid "Mixed partial derivative"
+msgstr "Gemischte partielle Ableitung"
+
+msgid "Integral around a curve"
+msgstr "Ringintegral"
+
+msgid "Integral over a region"
+msgstr "Integral über ein Gebiet"
+
+msgid "Double integral with ends"
+msgstr "Doppelintegral mit Grenzen"
+
+msgid "Integral over a closed surface"
+msgstr "Integral über eine geschlossene Fläche"
+
+msgid "Integral over a closed volume"
+msgstr "Integral über ein geschlossenes Volumen"
+
+msgid "Material derivative"
+msgstr "Materielle Ableitung"
+
+msgid "Functional derivative"
+msgstr "Funktionalableitung"
+
+msgid "Sums"
+msgstr "Summen"
+
+msgid "Sum from … to …"
+msgstr "Summe von … bis …"
+
+msgid "Sum over a set"
+msgstr "Summe über eine Menge"
+
+msgid "Product from … to …"
+msgstr "Produkt von … bis …"
+
+msgid "Product over a set"
+msgstr "Produkt über eine Menge"
+
+msgid "Union from … to …"
+msgstr "Vereinigung von … bis …"
+
+msgid "Union over a set"
+msgstr "Vereinigung über eine Menge"
+
+msgid "Intersection from … to …"
+msgstr "Durchschnitt von … bis …"
+
+msgid "Intersection over a set"
+msgstr "Durchschnitt über eine Menge"
+
+msgid "Coproduct"
+msgstr "Koprodukt"
+
+msgid "Direct sum"
+msgstr "Direkte Summe"
+
+msgid "Tensor product"
+msgstr "Tensorprodukt"
+
+msgid "Any of them is true"
+msgstr "Mindestens eine ist wahr"
+
+msgid "All of them are true"
+msgstr "Alle sind wahr"
+
+msgid "Maximum"
+msgstr "Maximum"
+
+msgid "Minimum"
+msgstr "Minimum"
+
+msgid "Supremum"
+msgstr "Supremum"
+
+msgid "Infimum"
+msgstr "Infimum"
+
+msgid "Where it's largest"
+msgstr "Wo es am größten ist"
+
+msgid "Where it's smallest"
+msgstr "Wo es am kleinsten ist"
+
+msgid "Upper limit"
+msgstr "Limes superior"
+
+msgid "Lower limit"
+msgstr "Limes inferior"
+
+msgid "Matrix with 2 rows and 2 columns"
+msgstr "Matrix mit 2 Zeilen und 2 Spalten"
+
+msgid "Matrix with 3 rows and 3 columns"
+msgstr "Matrix mit 3 Zeilen und 3 Spalten"
+
+msgid "Matrix in round brackets"
+msgstr "Matrix in runden Klammern"
+
+msgid "Column vector"
+msgstr "Spaltenvektor"
+
+msgid "Row vector"
+msgstr "Zeilenvektor"
+
+msgid "Matrix with a line before the last column"
+msgstr "Matrix mit einem Strich vor der letzten Spalte"
+
+msgid "Block matrix"
+msgstr "Blockmatrix"
+
+msgid "Binomial coefficient"
+msgstr "Binomialkoeffizient"
+
+msgid "Cases"
+msgstr "Fallunterscheidung"
+
+msgid "System of equations"
+msgstr "Gleichungssystem"
+
+msgid "Table without brackets"
+msgstr "Tabelle ohne Klammern"
+
+msgid "Matrix of any size"
+msgstr "Matrix beliebiger Größe"
+
+msgid "Diagonal matrix"
+msgstr "Diagonalmatrix"
+
+msgid "Transposed"
+msgstr "Transponiert"
+
+msgid "Adjoint"
+msgstr "Adjungiert"
+
+msgid "Add a row"
+msgstr "Zeile hinzufügen"
+
+msgid "Add a column"
+msgstr "Spalte hinzufügen"
+
+msgid "Norm"
+msgstr "Norm"
+
+msgid "Remove this row"
+msgstr "Diese Zeile entfernen"
+
+msgid "Remove this column"
+msgstr "Diese Spalte entfernen"
+
+msgid "Inner product"
+msgstr "Skalarprodukt"
+
+msgid "Round brackets"
+msgstr "Runde Klammern"
+
+msgid "Square brackets"
+msgstr "Eckige Klammern"
+
+msgid "Curly brackets"
+msgstr "Geschweifte Klammern"
+
+msgid "Angle brackets"
+msgstr "Spitze Klammern"
+
+msgid "Rounded down"
+msgstr "Abgerundet"
+
+msgid "Rounded up"
+msgstr "Aufgerundet"
+
+msgid "Interval without its right end"
+msgstr "Intervall ohne rechtes Ende"
+
+msgid "Interval without its left end"
+msgstr "Intervall ohne linkes Ende"
+
+msgid "Set with a condition"
+msgstr "Menge mit einer Bedingung"
+
+msgid "Given that"
+msgstr "Unter der Bedingung"
+
+msgid "Bra"
+msgstr "Bra"
+
+msgid "Ket"
+msgstr "Ket"
+
+msgid "Bra and ket"
+msgstr "Bra und Ket"
+
+msgid "Expectation of an operator"
+msgstr "Erwartungswert eines Operators"
+
+msgid "Above and below"
+msgstr "Darüber und darunter"
+
+msgid "Hat"
+msgstr "Dach"
+
+msgid "Bar"
+msgstr "Querstrich"
+
+msgid "Tilde"
+msgstr "Tilde"
+
+msgid "Dot"
+msgstr "Punkt"
+
+msgid "Two dots"
+msgstr "Zwei Punkte"
+
+msgid "Three dots"
+msgstr "Drei Punkte"
+
+msgid "Breve"
+msgstr "Breve"
+
+msgid "Ring"
+msgstr "Ring"
+
+msgid "Line below"
+msgstr "Linie darunter"
+
+msgid "Frame"
+msgstr "Rahmen"
+
+msgid "Brace above"
+msgstr "Klammer darüber"
+
+msgid "Brace below"
+msgstr "Klammer darunter"
+
+msgid "Something above it"
+msgstr "Etwas darüber"
+
+msgid "Something below it"
+msgstr "Etwas darunter"
+
+msgid "Equal by definition"
+msgstr "Gleich nach Definition"
+
+msgid "Has to be equal"
+msgstr "Soll gleich sein"
+
+msgid "Relations"
+msgstr "Relationen"
+
+msgid "Complement"
+msgstr "Komplement"
+
+msgid "Number of elements"
+msgstr "Anzahl der Elemente"
+
+msgid "Logic"
+msgstr "Logik"
+
+msgid "Arrows"
+msgstr "Pfeile"
+
+msgid "Arrow with words on it"
+msgstr "Pfeil mit Text darüber"
+
+msgid "Arrow to the left with words"
+msgstr "Pfeil nach links mit Text"
+
+msgid "Arrow with words above and below"
+msgstr "Pfeil mit Text darüber und darunter"
+
+msgid "Is mapped to, with words"
+msgstr "Wird abgebildet auf, mit Text"
+
+msgid "Embedding, with words"
+msgstr "Einbettung, mit Text"
+
+msgid "Implies, with words"
+msgstr "Folgt, mit Text"
+
+msgid "Equivalent, with words"
+msgstr "Äquivalent, mit Text"
+
+msgid "Both ways, with words"
+msgstr "In beide Richtungen, mit Text"
+
+msgid "Reaction in both directions"
+msgstr "Reaktion in beide Richtungen"
+
+msgid "Letters"
+msgstr "Buchstaben"
+
+msgid "Commutator"
+msgstr "Kommutator"
+
+msgid "Presentation of a group"
+msgstr "Präsentation einer Gruppe"
+
+msgid "Geometry"
+msgstr "Geometrie"
+
+msgid "Estimate"
+msgstr "Schätzwert"
+
+msgid "Probability given that"
+msgstr "Bedingte Wahrscheinlichkeit"
+
+msgid "Expected value"
+msgstr "Erwartungswert"
+
+msgid "Variance"
+msgstr "Varianz"
+
+msgid "Normal distribution"
+msgstr "Normalverteilung"
+
+msgid "Physics and chemistry"
+msgstr "Physik und Chemie"
+
+msgid "Isotope"
+msgstr "Isotop"
+
+msgid "Operator"
+msgstr "Operator"
+
+msgid "Tensor with indices"
+msgstr "Tensor mit Indizes"
+
+msgid "Small numbers"
+msgstr "Kleine Ziffern"
+
+msgid "Other signs"
+msgstr "Andere Zeichen"
+
+msgid "Write notes with formulas, sums and pictures"
+msgstr "Notizen mit Formeln, Berechnungen und Bildern schreiben"

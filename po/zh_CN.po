@@ -6951,3 +6951,510 @@ msgstr "Vatayana 自带的应用（例如音乐和视频）以及来自应用商
 
 msgid "Type a name above, then press Enter. The Snap store has no list of all its apps."
 msgstr "请在上方输入名称，然后按 Enter 键。Snap 商店没有全部应用的列表。"
+
+msgid "Bold"
+msgstr "加粗"
+
+msgid "Smaller letters"
+msgstr "缩小字号"
+
+msgid "Larger letters"
+msgstr "增大字号"
+
+msgid "On the left"
+msgstr "左对齐"
+
+msgid "In the middle"
+msgstr "居中"
+
+msgid "On the right"
+msgstr "右对齐"
+
+msgid "Excel file (.xls)"
+msgstr "Excel 文件 (.xls)"
+
+msgid "PNG picture"
+msgstr "PNG 图片"
+
+msgid "JPEG picture"
+msgstr "JPEG 图片"
+
+msgid "Picture"
+msgstr "图片"
+
+msgid "Everything is saved by itself, in Documents → Notes."
+msgstr "所有内容会自动保存在“文档 → Notes”中。"
+
+msgid "Everything is saved by itself, in this note's own file."
+msgstr "所有内容会自动保存在这个笔记自己的文件中。"
+
+msgid "Notes"
+msgstr "笔记"
+
+msgid "Put in a picture"
+msgstr "插入图片"
+
+msgid "Cell"
+msgstr "单元格"
+
+msgid "Name of the note"
+msgstr "笔记名称"
+
+msgid "Export"
+msgstr "导出"
+
+msgid "Save as an Excel file or a picture"
+msgstr "保存为 Excel 文件或图片"
+
+msgid "Your notes"
+msgstr "您的笔记"
+
+msgid "New note"
+msgstr "新建笔记"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Saved"
+msgstr "已保存"
+
+msgid "Choose a picture"
+msgstr "选择图片"
+
+msgid "Go back to the note"
+msgstr "返回笔记"
+
+msgid "Lose the changes"
+msgstr "放弃更改"
+
+msgid "Show in Files"
+msgstr "在“文件”中显示"
+
+msgid "Move to the Recycle Bin"
+msgstr "移到回收站"
+
+msgid "Some of these files aren't pictures that can be shown here."
+msgstr "其中一些文件不是可以在这里显示的图片。"
+
+msgid "There's nothing in this note yet."
+msgstr "这个笔记里还没有内容。"
+
+msgid "Exported as {name}"
+msgstr "已导出为 {name}"
+
+msgid "This note couldn't be saved: {why}"
+msgstr "无法保存这个笔记：{why}"
+
+msgid "“{name}” couldn't be moved to the Recycle Bin."
+msgstr "无法将“{name}”移到回收站。"
+
+msgid "“{name}” can't be opened. It isn't a note, or it's damaged."
+msgstr "无法打开“{name}”。它不是笔记，或者已损坏。"
+
+msgid "The note couldn't be renamed: {why}"
+msgstr "无法重命名笔记：{why}"
+
+msgid "Fit the size to what's inside"
+msgstr "根据内容调整大小"
+
+msgid "Insert above"
+msgstr "在上方插入"
+
+msgid "Insert to the left"
+msgstr "在左侧插入"
+
+msgid "Insert below"
+msgstr "在下方插入"
+
+msgid "Insert to the right"
+msgstr "在右侧插入"
+
+msgid "Delete these rows"
+msgstr "删除这些行"
+
+msgid "Delete these columns"
+msgstr "删除这些列"
+
+msgid "Cut"
+msgstr "剪切"
+
+msgid "Insert a row above"
+msgstr "在上方插入一行"
+
+msgid "Insert a column to the left"
+msgstr "在左侧插入一列"
+
+msgid "More signs"
+msgstr "更多符号"
+
+msgid "Fraction"
+msgstr "分数"
+
+msgid "Index"
+msgstr "下标"
+
+msgid "Index and power"
+msgstr "下标和上标"
+
+msgid "Root of any degree"
+msgstr "任意次方根"
+
+msgid "Brackets"
+msgstr "括号"
+
+msgid "Logarithm to a base"
+msgstr "指定底数的对数"
+
+msgid "Raised and lowered before a letter"
+msgstr "字母前的上标和下标"
+
+msgid "Crossed out"
+msgstr "划去"
+
+msgid "Higher derivative"
+msgstr "高阶导数"
+
+msgid "Integral from … to …"
+msgstr "从…到…的积分"
+
+msgid "Value between two ends"
+msgstr "两端之间的值"
+
+msgid "Higher partial derivative"
+msgstr "高阶偏导数"
+
+msgid "Mixed partial derivative"
+msgstr "混合偏导数"
+
+msgid "Integral around a curve"
+msgstr "闭曲线积分"
+
+msgid "Integral over a region"
+msgstr "区域上的积分"
+
+msgid "Double integral with ends"
+msgstr "带上下限的二重积分"
+
+msgid "Integral over a closed surface"
+msgstr "闭曲面积分"
+
+msgid "Integral over a closed volume"
+msgstr "闭体积分"
+
+msgid "Material derivative"
+msgstr "物质导数"
+
+msgid "Functional derivative"
+msgstr "泛函导数"
+
+msgid "Sums"
+msgstr "求和"
+
+msgid "Sum from … to …"
+msgstr "从…到…求和"
+
+msgid "Sum over a set"
+msgstr "对集合求和"
+
+msgid "Product from … to …"
+msgstr "从…到…求积"
+
+msgid "Product over a set"
+msgstr "对集合求积"
+
+msgid "Union from … to …"
+msgstr "从…到…的并集"
+
+msgid "Union over a set"
+msgstr "对集合取并集"
+
+msgid "Intersection from … to …"
+msgstr "从…到…的交集"
+
+msgid "Intersection over a set"
+msgstr "对集合取交集"
+
+msgid "Coproduct"
+msgstr "余积"
+
+msgid "Direct sum"
+msgstr "直和"
+
+msgid "Tensor product"
+msgstr "张量积"
+
+msgid "Any of them is true"
+msgstr "至少一个为真"
+
+msgid "All of them are true"
+msgstr "全部为真"
+
+msgid "Maximum"
+msgstr "最大值"
+
+msgid "Minimum"
+msgstr "最小值"
+
+msgid "Supremum"
+msgstr "上确界"
+
+msgid "Infimum"
+msgstr "下确界"
+
+msgid "Where it's largest"
+msgstr "取最大值处"
+
+msgid "Where it's smallest"
+msgstr "取最小值处"
+
+msgid "Upper limit"
+msgstr "上极限"
+
+msgid "Lower limit"
+msgstr "下极限"
+
+msgid "Matrix with 2 rows and 2 columns"
+msgstr "2 行 2 列矩阵"
+
+msgid "Matrix with 3 rows and 3 columns"
+msgstr "3 行 3 列矩阵"
+
+msgid "Matrix in round brackets"
+msgstr "圆括号矩阵"
+
+msgid "Column vector"
+msgstr "列向量"
+
+msgid "Row vector"
+msgstr "行向量"
+
+msgid "Matrix with a line before the last column"
+msgstr "最后一列前有竖线的矩阵"
+
+msgid "Block matrix"
+msgstr "分块矩阵"
+
+msgid "Binomial coefficient"
+msgstr "二项式系数"
+
+msgid "Cases"
+msgstr "分段情形"
+
+msgid "System of equations"
+msgstr "方程组"
+
+msgid "Table without brackets"
+msgstr "无括号表格"
+
+msgid "Matrix of any size"
+msgstr "任意大小的矩阵"
+
+msgid "Diagonal matrix"
+msgstr "对角矩阵"
+
+msgid "Transposed"
+msgstr "转置"
+
+msgid "Adjoint"
+msgstr "伴随"
+
+msgid "Add a row"
+msgstr "添加一行"
+
+msgid "Add a column"
+msgstr "添加一列"
+
+msgid "Norm"
+msgstr "范数"
+
+msgid "Remove this row"
+msgstr "移除此行"
+
+msgid "Remove this column"
+msgstr "移除此列"
+
+msgid "Inner product"
+msgstr "内积"
+
+msgid "Round brackets"
+msgstr "圆括号"
+
+msgid "Square brackets"
+msgstr "方括号"
+
+msgid "Curly brackets"
+msgstr "花括号"
+
+msgid "Angle brackets"
+msgstr "尖括号"
+
+msgid "Rounded down"
+msgstr "向下取整"
+
+msgid "Rounded up"
+msgstr "向上取整"
+
+msgid "Interval without its right end"
+msgstr "不含右端点的区间"
+
+msgid "Interval without its left end"
+msgstr "不含左端点的区间"
+
+msgid "Set with a condition"
+msgstr "带条件的集合"
+
+msgid "Given that"
+msgstr "在…条件下"
+
+msgid "Bra"
+msgstr "左矢"
+
+msgid "Ket"
+msgstr "右矢"
+
+msgid "Bra and ket"
+msgstr "左矢和右矢"
+
+msgid "Expectation of an operator"
+msgstr "算符的期望值"
+
+msgid "Above and below"
+msgstr "上方和下方"
+
+msgid "Hat"
+msgstr "尖帽"
+
+msgid "Bar"
+msgstr "上横线"
+
+msgid "Tilde"
+msgstr "波浪号"
+
+msgid "Dot"
+msgstr "一点"
+
+msgid "Two dots"
+msgstr "两点"
+
+msgid "Three dots"
+msgstr "三点"
+
+msgid "Breve"
+msgstr "短音符"
+
+msgid "Ring"
+msgstr "圆圈"
+
+msgid "Line below"
+msgstr "下横线"
+
+msgid "Frame"
+msgstr "边框"
+
+msgid "Brace above"
+msgstr "上花括号"
+
+msgid "Brace below"
+msgstr "下花括号"
+
+msgid "Something above it"
+msgstr "在上方添加内容"
+
+msgid "Something below it"
+msgstr "在下方添加内容"
+
+msgid "Equal by definition"
+msgstr "定义为"
+
+msgid "Has to be equal"
+msgstr "应当等于"
+
+msgid "Relations"
+msgstr "关系"
+
+msgid "Complement"
+msgstr "补集"
+
+msgid "Number of elements"
+msgstr "元素个数"
+
+msgid "Logic"
+msgstr "逻辑"
+
+msgid "Arrows"
+msgstr "箭头"
+
+msgid "Arrow with words on it"
+msgstr "带文字的箭头"
+
+msgid "Arrow to the left with words"
+msgstr "带文字的左箭头"
+
+msgid "Arrow with words above and below"
+msgstr "上下带文字的箭头"
+
+msgid "Is mapped to, with words"
+msgstr "映射到，带文字"
+
+msgid "Embedding, with words"
+msgstr "嵌入，带文字"
+
+msgid "Implies, with words"
+msgstr "推出，带文字"
+
+msgid "Equivalent, with words"
+msgstr "等价，带文字"
+
+msgid "Both ways, with words"
+msgstr "双向，带文字"
+
+msgid "Reaction in both directions"
+msgstr "可逆反应"
+
+msgid "Letters"
+msgstr "字母"
+
+msgid "Commutator"
+msgstr "对易子"
+
+msgid "Presentation of a group"
+msgstr "群的表现"
+
+msgid "Geometry"
+msgstr "几何"
+
+msgid "Estimate"
+msgstr "估计值"
+
+msgid "Probability given that"
+msgstr "条件概率"
+
+msgid "Expected value"
+msgstr "期望值"
+
+msgid "Variance"
+msgstr "方差"
+
+msgid "Normal distribution"
+msgstr "正态分布"
+
+msgid "Physics and chemistry"
+msgstr "物理和化学"
+
+msgid "Isotope"
+msgstr "同位素"
+
+msgid "Operator"
+msgstr "算符"
+
+msgid "Tensor with indices"
+msgstr "带指标的张量"
+
+msgid "Small numbers"
+msgstr "小号数字"
+
+msgid "Other signs"
+msgstr "其他符号"
+
+msgid "Write notes with formulas, sums and pictures"
+msgstr "编写带公式、计算和图片的笔记"

@@ -17,7 +17,7 @@ from xml.sax.saxutils import escape, unescape
 
 HERE = Path(__file__).resolve().parent.parent
 OVERLAY = HERE / "overlay"
-APPS = ["welcome", "app-store", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email", "graphics"]
+APPS = ["welcome", "app-store", "network", "copy-text", "local-office", "onedrive", "sign-in", "updates", "manual", "restart-windows", "languages", "backup", "encryption", "from-windows", "calculator", "teach-key", "email", "graphics", "notes"]
 CALLS = {"_", "link", "heading", "words", "action", "tell", "say", "emit", "Card", "step", "Problem", "kind", "unit", "counted", "result", "said", "chain", "begin", "Table", "card", "nothing"}
 TABLES = {"LAYOUTS", "KEYS", "STEPS", "MODES", "ACCENTS", "LICENCES", "TEXTS", "WHERE", "ABOUT", "TOOLS", "COLOURS", "LINES", "WIDTHS", "FITS", "KEYS_", "KEYS_SPACE", "KNOWN", "SERVICES", "SPEEDS"}
 RETURNS = {"checks", "wrong", "diagnose", "connections", "in_words"}
@@ -120,6 +120,14 @@ def symbol_words(file):
                 yield node.elts[1].value
 
 
+def bar_words(file):
+    """The names of the groups and keys in the bar of Notes. The signs on them stay."""
+    groups = next(node.value for node in ast.walk(ast.parse(file.read_text())) if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "KEYS_NOTES")
+    for name, parts, _signs in (group.elts for group in groups.elts):
+        yield name.value
+        yield from (part.elts[0].value for part in parts.elts)
+
+
 def desktop_files():
     return sorted(f for folder in ("usr/share/applications", "usr/share/vatayana/office", "usr/local/share/templates", "etc/skel/Desktop",
                                  "usr/share/kglobalaccel")
@@ -133,7 +141,7 @@ def password_boxes():
 
 def file_kinds():
     """What Files calls the kinds of files we add."""
-    return [OVERLAY / "usr/share/mime/packages/vatayana.xml"]
+    return sorted((OVERLAY / "usr/share/mime/packages").glob("*.xml"))
 
 
 def visible(line):
@@ -153,6 +161,8 @@ def all_words():
         found += python_words(OVERLAY / f"usr/share/vatayana/vatayana_{part}.py")
     found += [word for name in ("algebra", "symbols", "kept", "functions", "units", "change", "tests", "shapes", "matter", "everyday") for word in algebra_words(OVERLAY / f"usr/share/vatayana/vatayana_{name}.py")]
     found += symbol_words(OVERLAY / "usr/share/vatayana/vatayana_ask.py")
+    found += [word for name in ("sheet", "ribbon") for word in python_words(OVERLAY / f"usr/share/vatayana/vatayana_{name}.py")]
+    found += bar_words(OVERLAY / "usr/share/vatayana/vatayana_ribbon.py")
     found += python_words(OVERLAY / "usr/libexec/vatayana/algebra")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_settings.py")
     found += python_words(OVERLAY / "usr/share/vatayana/vatayana_firewall.py")
