@@ -406,6 +406,17 @@ class Window(unittest.TestCase):
         def choose(top, left, bottom, right):
             sheet.setCurrentIndex(sheet.model().index(top, left))
             sheet.selectionModel().select(QItemSelection(sheet.model().index(top, left), sheet.model().index(bottom, right)), QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        self.window.resize(560, 460)        # with little room, the sheet keeps its height, and a fault is always shown
+        app.processEvents()
+        choose(0, 0, 0, 0)
+        app.processEvents()
+        high = sheet.height()
+        choose(0, 0, 2, 0)
+        app.processEvents()
+        self.assertEqual((sheet.height(), self.window.totals.isHidden()), (high, False))
+        self.window.say("This note couldn't be saved: the disk is full", True)
+        self.assertFalse(self.window.state.isHidden())
+        self.window.say("")
         choose(0, 1, 2, 1)
         self.press(KEY.Key_D, mods=MOD.ControlModifier)
         self.assertEqual([self.has(x) for x in ("B2", "B3")], ["=A2*2+$A$1", "=A3*2+$A$1"])

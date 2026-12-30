@@ -206,6 +206,8 @@ class Notes(QWidget):
         below.addWidget(self.state, 1)
         self.totals = quiet(words(""))
         self.totals.setWordWrap(False)
+        self.totals.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.trouble = False
         self.totals.setContentsMargins(0, 0, 6, 0)
         self.sheet.chosen.connect(self.add_up)
         self.sheet.edited.connect(self.add_up)
@@ -245,6 +247,7 @@ class Notes(QWidget):
         if wide or event.oldSize().width() >= 860 or not event.oldSize().isValid():
             self.aside.setVisible(wide)
         self.more.setVisible(not wide)
+        self.share_line()
 
     # Notes
 
@@ -399,8 +402,16 @@ class Notes(QWidget):
             self.refresh()
         return True
 
+    def share_line(self):
+        """The line below the sheet: without room for both, the totals stay, or a fault if there is one."""
+        both = sum(x.fontMetrics().horizontalAdvance(x.text()) for x in (self.state, self.totals)) + 40 < self.width() - (0 if self.aside.isHidden() else self.aside.width())
+        self.totals.setVisible(bool(self.totals.text()) and (both or not self.trouble))
+        self.state.setVisible(both or self.trouble or not self.totals.text())
+
     def say(self, text, bad=False):
+        self.trouble = bad
         self.state.setText(text)
+        self.share_line()
         look = QPalette()
         if bad:
             look.setColor(self.state.foregroundRole(), colours().bad)
@@ -445,10 +456,12 @@ class Notes(QWidget):
         numbers = self.sheet.numbers()
         if len(numbers) < 2:
             self.totals.clear()
+            self.share_line()
             return
         total, point = sum(numbers), self.sheet.note.point
         self.totals.setText(_("Average: {average}   Numbers: {count}   Sum: {sum}").format(
             average=shown(total / len(numbers), point), count=len(numbers), sum=shown(total, point)))
+        self.share_line()
 
     def bold(self):
         cell = self.sheet.note.cell(*self.sheet.now())
