@@ -631,6 +631,17 @@ class Note:
             raise
 
 
+def mark(file):
+    """Tells whether a note's file is still the same, whatever its date says. None if there's none."""
+    try:
+        with zipfile.ZipFile(file) as pack:
+            return pack.getinfo("note.json").CRC
+    except FileNotFoundError:
+        return None
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile, NotImplementedError):
+        return -1
+
+
 def opened(file):
     """A note from its file. ValueError if it isn't one."""
     note = Note()

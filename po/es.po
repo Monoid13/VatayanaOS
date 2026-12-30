@@ -7791,3 +7791,6 @@ msgstr "Rellenar hacia la derecha"
 
 msgid "Average: {average}   Numbers: {count}   Sum: {sum}"
 msgstr "Promedio: {average}   Números: {count}   Suma: {sum}"
+
+msgid "This note was changed elsewhere too. Yours is now “{name}”."
+msgstr "Esta nota también se cambió en otro lugar. La tuya se llama ahora «{name}»."

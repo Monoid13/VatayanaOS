@@ -7791,3 +7791,6 @@ msgstr "向右填充"
 
 msgid "Average: {average}   Numbers: {count}   Sum: {sum}"
 msgstr "平均值：{average}   数字：{count}   求和：{sum}"
+
+msgid "This note was changed elsewhere too. Yours is now “{name}”."
+msgstr "此笔记在别处也被修改过。您的版本现在名为“{name}”。"

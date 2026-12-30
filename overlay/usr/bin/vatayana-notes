@@ -8,6 +8,7 @@ They're saved by themselves, as files in Documents/Notes.
 """
 import re
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, "/usr/share/vatayana")
@@ -15,7 +16,7 @@ from PyQt6.QtCore import QFile, QLocale, QPointF, QRectF, QSettings, QSize, QSta
 from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QImageReader, QKeySequence, QPainter, QPalette, QPen, QShortcut  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QInputDialog, QListWidget, QListWidgetItem, QMenu, QMessageBox, QVBoxLayout, QWidget  # noqa: E402
 
-from vatayana_notes import ENDING, LETTERS, Note, added, opened, shown  # noqa: E402
+from vatayana_notes import ENDING, LETTERS, Note, added, mark, opened, shown  # noqa: E402
 from vatayana_ribbon import HIGH, NAME, Key, Ribbon, small  # noqa: E402
 from vatayana_sheet import Sheet, ready  # noqa: E402
 from vatayana_ui import _, Button, Line, listed, only_one, quiet, show, words  # noqa: E402
@@ -232,6 +233,9 @@ class Notes(QWidget):
             QShortcut(QKeySequence(keys), self, run)
         self.soon = QTimer(self, interval=1200, singleShot=True)
         self.soon.timeout.connect(self.save)
+        self.longest, self.since = 10, 0    # after so many seconds it's saved even if someone goes on typing
+        self.later = QTimer(self, interval=10000, singleShot=True)      # if it couldn't be saved, it's tried again
+        self.later.timeout.connect(self.save)
         last = Path(str(settings().value("last", "")))
         there = self.files()
         if not (file and self.open(Path(file))) and not (last.suffix == ENDING and last.is_file() and self.open(last)) and not any(self.open(x, False) for x in there):
@@ -276,8 +280,9 @@ class Notes(QWidget):
             if file == self.file:
                 self.list.setCurrentItem(item)
 
-    def begin(self, note, file=None):
-        self.file, self.unsaved = file or free(_("Note")), False
+    def begin(self, note, file=None, known=None):
+        self.file, self.unsaved, self.known = file or free(_("Note")), False, known
+        self.later.stop()
         self.sheet.show_note(note)
         self.title.setText(self.file.stem)
         self.setWindowTitle(f"{self.file.stem} – {_('Notes')}")
@@ -286,12 +291,13 @@ class Notes(QWidget):
 
     def open(self, file, tell=True):
         try:
+            known = mark(file)
             note = opened(file)
         except (OSError, ValueError):
             if tell:
                 QMessageBox.warning(self, _("Notes"), _("“{name}” can't be opened. It isn't a note, or it's damaged.").format(name=file.name))
             return False
-        self.begin(note, file.absolute())
+        self.begin(note, file.absolute(), known)
         settings().setValue("last", str(self.file))
         return True
 
@@ -369,34 +375,46 @@ class Notes(QWidget):
             return
         if file == self.file:
             self.unsaved = False
+            self.later.stop()
             if not any(self.open(x, False) for x in self.files()):
                 self.begin(Note(QLocale().decimalPoint()))
         else:
             self.refresh()
 
     def touched(self):
-        self.unsaved = True
-        self.soon.start()
+        if not self.unsaved:
+            self.unsaved, self.since = True, time.monotonic()
+        if not self.soon.isActive() or time.monotonic() - self.since < self.longest:
+            self.soon.start()
 
     def save(self):
         """Also what's just being written in a cell, without ending that."""
         self.soon.stop()
+        self.later.stop()
         note, writer = self.sheet.note, self.sheet.writer
         if not self.unsaved:
             return True
-        kept, fresh = note.cells, not self.file.exists()
+        there, file, other = mark(self.file), self.file, False
+        if there is not None and there != self.known:       # another program or computer changed it: both are kept
+            file, other = free(self.file.stem, self.file.parent / "-"), True
+        kept, fresh = note.cells, not file.exists()
         if writer.spot is not None:
             note.cells = {**kept, writer.spot: writer.cell.but(row=writer.row)}
         try:
-            note.write(self.file)
+            note.write(file)
         except (OSError, ValueError) as problem:
+            self.later.start()
             self.fault = getattr(problem, "strerror", None) or str(problem)
             self.say(_("This note couldn't be saved: {why}").format(why=self.fault), True)
             return False
         finally:
             note.cells = kept
-        self.unsaved = False
+        self.file, self.known, self.unsaved = file, mark(file), False
         self.say(_("Saved"))
+        if other:
+            self.title.setText(file.stem)
+            self.setWindowTitle(f"{file.stem} – {_('Notes')}")
+            self.say(_("This note was changed elsewhere too. Yours is now “{name}”.").format(name=file.stem))
         settings().setValue("last", str(self.file))
         if fresh:
             self.refresh()

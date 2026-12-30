@@ -7791,3 +7791,6 @@ msgstr "Nach rechts ausfüllen"
 
 msgid "Average: {average}   Numbers: {count}   Sum: {sum}"
 msgstr "Mittelwert: {average}   Zahlen: {count}   Summe: {sum}"
+
+msgid "This note was changed elsewhere too. Yours is now “{name}”."
+msgstr "Diese Notiz wurde auch anderswo geändert. Ihre heißt jetzt „{name}“."

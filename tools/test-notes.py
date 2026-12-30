@@ -517,6 +517,56 @@ class Window(unittest.TestCase):
         self.assertEqual(self.window.file.name, "Maths week 1 2.vnote")
         self.assertEqual(n.opened(file.with_name("Maths week 1.vnote")).cells[0, 0].text, "kept")
 
+    def test_saved_while_someone_keeps_typing(self):
+        window = self.window
+        window.soon.setInterval(200)
+        window.longest = .5
+        for _i in range(20):                # never a pause as long as the timer's
+            self.type("a")
+            QTest.qWait(60)
+            if window.file.exists():
+                break
+        self.assertTrue(window.file.exists())
+
+    def test_saving_is_tried_again(self):
+        window = self.window
+        window.soon.setInterval(20)
+        self.assertFalse(window.later.isActive())
+        with patch.object(n.Note, "write", side_effect=OSError(28, "No space left on device")):
+            self.type("a")
+            QTest.qWait(80)
+            self.assertTrue(window.later.isActive())
+        self.assertTrue(window.unsaved and window.trouble)
+        window.later.start(20)
+        QTest.qWait(150)                    # and now there's room, without another key
+        self.assertFalse(window.unsaved)
+        self.assertFalse(window.trouble)
+
+    def test_changed_elsewhere(self):
+        """Another program or computer changed the note that's open: both are kept."""
+        window = self.window
+        self.type("mine")
+        self.press(KEY.Key_Return)
+        window.save()
+        file, other = window.file, n.Note()
+        other.put({(0, 0): n.Cell(list("theirs, and longer"))})
+        other.write(file)
+        self.type("more")
+        self.press(KEY.Key_Return)
+        window.save()
+        self.assertNotEqual(window.file, file)
+        self.assertEqual((n.opened(file).cells[0, 0].text, n.opened(window.file).cells[1, 0].text), ("theirs, and longer", "more"))
+        self.assertEqual(window.title.text(), window.file.stem)
+        mine = window.file
+        self.type("again")                  # from then on, it's an ordinary note
+        self.press(KEY.Key_Return)
+        window.save()
+        self.assertEqual(window.file, mine)
+        window.file.unlink()                # thrown away elsewhere: what's open is still saved
+        self.type("still here")
+        window.save()
+        self.assertTrue(mine.exists())
+
     def test_numbers_keep_their_digits(self):
         import xlrd
         for point in ".,":

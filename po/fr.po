@@ -7791,3 +7791,6 @@ msgstr "Recopier vers la droite"
 
 msgid "Average: {average}   Numbers: {count}   Sum: {sum}"
 msgstr "Moyenne : {average}   Nombres : {count}   Somme : {sum}"
+
+msgid "This note was changed elsewhere too. Yours is now “{name}”."
+msgstr "Cette note a aussi été modifiée ailleurs. La vôtre s'appelle maintenant « {name} »."
