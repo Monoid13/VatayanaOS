@@ -366,10 +366,9 @@ class Notes(QWidget):
 
     def throw_away(self, file):
         if file == self.file:
-            self.soon.stop()
             self.sheet.finish()
-            if self.unsaved and file.exists():
-                self.save()
+            if not self.save() or file != self.file:     # a failure, or two versions to choose between
+                return
         if file.exists() and not QFile.moveToTrash(str(file))[0]:
             self.say(_("“{name}” couldn't be moved to the Recycle Bin.").format(name=file.stem))
             return

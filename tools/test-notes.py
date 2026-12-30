@@ -16,7 +16,7 @@ OVERLAY = Path(__file__).resolve().parents[1] / "overlay/usr"
 sys.path.insert(0, str(OVERLAY / "share/vatayana"))
 from PyQt6.QtCore import QEvent, QItemSelection, QItemSelectionModel, QMimeData, QPointF, Qt  # noqa: E402
 from PyQt6.QtGui import QColor, QFont, QGuiApplication, QImage, QInputMethodEvent, QKeyEvent, QRawFont  # noqa: E402
-from PyQt6.QtTest import QTest  # noqa: E402
+from PyQt6.QtTest import QSignalSpy, QTest  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
 import vatayana_notes as n  # noqa: E402
@@ -413,6 +413,9 @@ class Window(unittest.TestCase):
         item = self.sheet.note.cell(0, 0).row[0]
         self.assertAlmostEqual(item["w"] / item["h"], 2, 1)
         self.assertLess(item["w"], 250)
+        self.press(KEY.Key_Z, mods=MOD.ControlModifier)
+        item = self.sheet.note.cell(0, 0).row[0]
+        self.assertEqual((item["w"], item["h"]), (360, 180))
         file = self.home / "x.png"
         file.write_text("not a picture")
         with patch.object(QMessageBox, "warning") as warned:
@@ -439,6 +442,10 @@ class Window(unittest.TestCase):
         self.assertEqual((self.sheet.rowHeight(0), self.sheet.note.high[0]), (90, 90))
         pull(down, 89, 19)
         self.assertGreater(self.sheet.rowHeight(0), 20)     # never lower than the words
+        self.press(KEY.Key_Z, mods=MOD.ControlModifier)
+        self.assertEqual(self.sheet.rowHeight(0), 90)
+        self.press(KEY.Key_Y, mods=MOD.ControlModifier)
+        self.assertLess(self.sheet.rowHeight(0), 90)
         self.window.save()
         self.assertEqual(n.opened(self.window.file).wide, {0: 300})
         pull(across, 299, 49)
@@ -541,6 +548,13 @@ class Window(unittest.TestCase):
         inside, beside = seen.pixelColor(box.center()), seen.pixelColor(sheet.frame_of((0, 1)).center())
         self.assertLess(max(abs(a - b) for a, b in zip(inside.getRgb(), beside.getRgb())), 40)
 
+    def test_close_while_typing(self):
+        self.type("Été ")
+        for text, mods in (("@", MOD.ControlModifier | MOD.AltModifier), ("€", MOD.GroupSwitchModifier)):
+            app.sendEvent(self.sheet, QKeyEvent(QEvent.Type.KeyPress, 0, mods, text))
+        self.assertTrue(self.window.close())
+        self.assertEqual(n.opened(self.window.file).cells[0, 0].text, "Été @€")
+
     def test_chinese(self):
         app.sendEvent(self.sheet, QInputMethodEvent("shuxue", []))
         self.assertEqual(self.sheet.writer.row, [])
@@ -582,13 +596,47 @@ class Window(unittest.TestCase):
         self.assertFalse(window.later.isActive())
         with patch.object(n.Note, "write", side_effect=OSError(28, "No space left on device")):
             self.type("a")
-            QTest.qWait(80)
+            self.assertTrue(QSignalSpy(window.soon.timeout).wait(2000))
             self.assertTrue(window.later.isActive())
         self.assertTrue(window.unsaved and window.trouble)
         window.later.start(20)
-        QTest.qWait(150)                    # and now there's room, without another key
+        self.assertTrue(QSignalSpy(window.later.timeout).wait(2000))     # now there's room, without another key
         self.assertFalse(window.unsaved)
         self.assertFalse(window.trouble)
+
+    def test_recycle_bin_keeps_the_last_edit(self):
+        window = self.window
+        self.type("first")
+        self.assertTrue(window.save())
+        file = window.file
+        self.type(" and last")
+        with patch.object(self.it["QFile"], "moveToTrash", return_value=(True, "")) as trash:
+            with patch.object(n.Note, "write", side_effect=OSError(28, "No space left on device")):
+                window.throw_away(file)
+            trash.assert_not_called()
+            self.assertTrue(window.unsaved and window.trouble and window.later.isActive())
+            self.assertEqual(self.has("A1"), "first and last")
+            window.throw_away(file)
+            trash.assert_called_once_with(str(file))
+            self.assertEqual(n.opened(file).cells[0, 0].text, "first and last")
+
+    def test_recycle_bin_before_the_first_save(self):
+        file = self.window.file
+        self.type("just written")
+        with patch.object(self.it["QFile"], "moveToTrash", return_value=(True, "")) as trash:
+            self.window.throw_away(file)
+            trash.assert_called_once_with(str(file))
+            self.assertEqual(n.opened(file).cells[0, 0].text, "just written")
+
+    def test_recycle_bin_with_two_versions(self):
+        file = self.window.file
+        self.type("mine")
+        note(A1="theirs").write(file)
+        with patch.object(self.it["QFile"], "moveToTrash") as trash:
+            self.window.throw_away(file)
+            trash.assert_not_called()
+        self.assertEqual(n.opened(file).cells[0, 0].text, "theirs")
+        self.assertEqual(n.opened(self.window.file).cells[0, 0].text, "mine")
 
     def test_changed_elsewhere(self):
         """Another program or computer changed the note that's open: both are kept."""
@@ -620,7 +668,8 @@ class Window(unittest.TestCase):
         for point in ".,":
             wanted = {"2.50": (2.5, "0.00"), "-3.140": (-3.14, "0.000"), "12": (12, "General"), "5.": (5, "General"), "1e5": (100000, "General"), "9780306406157": (9780306406157, "0"),
                       "1234567890123456789": ("1234567890123456789", "General"), "0.30000000000000004": (.30000000000000004, "General"),
-                      "$3.20": (3.2, '"$"0.00'), "-5 €": (-5, '0" €"'), "1 234.50": (1234.5, "#,##0.00"), "007": ("007", "General")}
+                      "$3.20": (3.2, '"$"0.00'), "-5 €": (-5, '0" €"'), "1 234.50": (1234.5, "#,##0.00"), "007": ("007", "General"),
+                      "25.0%": (.25, "0.0%"), "50 %": (.5, "0 %"), "-0.25%": (-.0025, "0.00%")}
             made = n.Note(point)
             made.put({(row, 0): n.Cell(list(text.replace(".", point))) for row, text in enumerate(wanted)})
             out.as_excel(made, self.sheet.picture, "Digits", self.home / "digits.xls")

@@ -94,10 +94,12 @@ def digits(text, point):
     """How Excel is to show a number, so that 2.50 keeps its zero and an ISBN all its digits. None if it has to be text:
     Excel only keeps 15 digits, and a whole number that long is a number of something, not one to count with."""
     text, before, after, between = bare(text, point)
-    parts = re.fullmatch(rf"[-+]?(\d*)(?:{re.escape(point)}(\d*))?", text)
+    parts = re.fullmatch(rf"[-+]?(\d*)(?:{re.escape(point)}(\d*))?(\s?%)?", text)
     if not parts:
         return "General"
     whole, rest = parts[1], parts[2] or ""
+    if parts[3]:
+        return "0" + ("." + "0" * len(rest) if rest else "") + (" %" if len(parts[3]) == 2 else "%")
     if len((whole + rest).lstrip("0")) > 15:
         return "General" if rest else None
     if not rest and len(whole) <= 11 and not before + after + between:
@@ -149,7 +151,7 @@ def as_excel(note, picture, title, file):
                 sheet.write(row, column, xlwt.Formula(for_excel(cell.text, note.point)), look)
             except Exception:               # one that xlwt can't read: at least its result
                 sheet.write(row, column, note.results[row, column], look)
-        elif value is not None and "%" not in cell.text and not re.match(r"[-−+]?0\d", cell.text.strip()):        # 007 isn't a number
+        elif value is not None and ("%" in cell.text or not re.match(r"[-−+]?0\d", cell.text.strip())):        # 007 isn't a number
             how = digits(cell.text, note.point)
             if how:
                 sheet.write(row, column, value, style(cell, cell.side, how))
