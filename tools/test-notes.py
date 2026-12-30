@@ -217,7 +217,7 @@ class Window(unittest.TestCase):
             QTest.keyClick(self.sheet, key, mods)
 
     def bar(self, name, group=""):
-        key = next(x for x in self.window.ribbon.strip.findChildren(ribbon.Key) if x.toolTip() == (f"{name}  {group}" if group else name))
+        key = next(x for x in self.window.ribbon.strip.findChildren(ribbon.Key) if (x.what == name if group else x.toolTip() == name))
         self.assertTrue(key.isEnabled(), name)
         QTest.mouseClick(key, Qt.MouseButton.LeftButton)
 
@@ -387,6 +387,26 @@ class Window(unittest.TestCase):
         QTest.mouseDClick(across.viewport(), Qt.MouseButton.LeftButton, pos=QPointF(199, 8).toPoint())      # exactly as wide as the words
         self.assertGreater(self.sheet.columnWidth(0), 170)
         self.assertLessEqual(self.sheet.rowHeight(0), n.HIGH)
+
+    def test_find_a_sign(self):
+        self.type("a")
+        self.window.search.setFocus()
+        for text, wanted in (("subset", "⊂"), ("∈", "⊂"), ("aleph", "ℵ"), ("alpha", "α"), ("Plus minus", "±"), ("hbar", "ℏ"), ("belongs", "∈"),
+                             ("less than or equal", "≤"), ("and", "∧"), ("or", "∨"), ("Δ", "Δ")):
+            found = self.window.ribbon.find(text)
+            self.assertEqual(found.what, "∈" if text == "∈" else wanted)
+            self.assertTrue(found.found)
+        self.assertIsNone(self.window.ribbon.find("nothing like this"))
+        signs = {key.what for key in self.window.ribbon.strip.findChildren(ribbon.Key) if isinstance(key.what, str)}
+        self.assertEqual(set(ribbon.SPOKEN) - signs, set())
+        self.window.search.setText("square ro")
+        QTest.qWait(300)
+        self.assertFalse(self.window.ribbon.find("square ro").visibleRegion().isEmpty())
+        QTest.keyClick(self.window.search, KEY.Key_Return)
+        self.type("2")
+        self.press(KEY.Key_Return)
+        self.assertEqual((self.has("A1"), self.window.search.text()), ("a√(2)", ""))
+        self.assertFalse(any(key.found for key in self.window.ribbon.strip.findChildren(ribbon.Key)))
 
     def test_small_window(self):
         window, sheet = self.window, self.sheet

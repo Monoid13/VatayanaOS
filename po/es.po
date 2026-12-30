@@ -7569,3 +7569,216 @@ msgstr "Símbolo de Christoffel"
 
 msgid "Average of a quantity"
 msgstr "Promedio de una magnitud"
+
+msgid "Find a sign"
+msgstr "Buscar un signo"
+
+msgid "Type its name, then press Enter to put it in"
+msgstr "Escribe su nombre y pulsa Intro para insertarlo"
+
+msgid "plus"
+msgstr "más"
+
+msgid "minus"
+msgstr "menos"
+
+msgid "times, cross product"
+msgstr "por, producto vectorial"
+
+msgid "divided by"
+msgstr "dividido entre"
+
+msgid "dot product"
+msgstr "producto escalar"
+
+msgid "plus or minus, plus minus"
+msgstr "más menos, más o menos"
+
+msgid "minus or plus"
+msgstr "menos más, menos o más"
+
+msgid "not equal, unequal"
+msgstr "distinto, no igual"
+
+msgid "approximately equal, about"
+msgstr "aproximadamente igual"
+
+msgid "identical, congruent, equivalent"
+msgstr "idéntico, congruente, equivalente"
+
+msgid "less than or equal, at most"
+msgstr "menor o igual, como máximo"
+
+msgid "greater than or equal, at least"
+msgstr "mayor o igual, al menos"
+
+msgid "much less than"
+msgstr "mucho menor que"
+
+msgid "much greater than"
+msgstr "mucho mayor que"
+
+msgid "proportional"
+msgstr "proporcional"
+
+msgid "infinity"
+msgstr "infinito"
+
+msgid "square root sign"
+msgstr "signo de raíz"
+
+msgid "degree"
+msgstr "grado"
+
+msgid "factorial"
+msgstr "factorial"
+
+msgid "partial derivative sign, curly d"
+msgstr "derivada parcial, d curva"
+
+msgid "gradient, nabla, del"
+msgstr "gradiente, nabla"
+
+msgid "divergence"
+msgstr "divergencia"
+
+msgid "curl"
+msgstr "rotacional"
+
+msgid "Laplacian, Laplace operator"
+msgstr "laplaciano"
+
+msgid "integral sign"
+msgstr "signo de integral"
+
+msgid "closed line integral"
+msgstr "integral de línea cerrada"
+
+msgid "sum sign, sigma"
+msgstr "signo de suma, sigma"
+
+msgid "product sign"
+msgstr "signo de producto"
+
+msgid "prime, derivative"
+msgstr "prima, derivada"
+
+msgid "tensor product"
+msgstr "producto tensorial"
+
+msgid "direct sum, exclusive or"
+msgstr "suma directa, o exclusiva"
+
+msgid "adjoint, dagger"
+msgstr "adjunta, daga"
+
+msgid "element of, belongs to, in"
+msgstr "elemento de, pertenece a"
+
+msgid "not an element of, does not belong to"
+msgstr "no pertenece a"
+
+msgid "subset, contained in"
+msgstr "subconjunto, contenido en"
+
+msgid "subset or equal"
+msgstr "subconjunto o igual"
+
+msgid "superset, contains"
+msgstr "superconjunto, contiene"
+
+msgid "union"
+msgstr "unión"
+
+msgid "intersection"
+msgstr "intersección"
+
+msgid "empty set"
+msgstr "conjunto vacío"
+
+msgid "aleph, cardinality"
+msgstr "álef, cardinalidad"
+
+msgid "for all"
+msgstr "para todo"
+
+msgid "there exists"
+msgstr "existe"
+
+msgid "there does not exist"
+msgstr "no existe"
+
+msgid "not"
+msgstr "no, negación"
+
+msgid "and, wedge product"
+msgstr "y, producto exterior"
+
+msgid "implies, therefore follows"
+msgstr "implica"
+
+msgid "if and only if, iff"
+msgstr "si y solo si"
+
+msgid "therefore"
+msgstr "por lo tanto"
+
+msgid "because"
+msgstr "porque"
+
+msgid "arrow to the right, tends to"
+msgstr "flecha a la derecha, tiende a"
+
+msgid "left arrow"
+msgstr "flecha izquierda"
+
+msgid "up arrow"
+msgstr "flecha hacia arriba"
+
+msgid "down arrow"
+msgstr "flecha hacia abajo"
+
+msgid "maps to"
+msgstr "se asigna a"
+
+msgid "real numbers"
+msgstr "números reales"
+
+msgid "complex numbers"
+msgstr "números complejos"
+
+msgid "natural numbers"
+msgstr "números naturales"
+
+msgid "integers, whole numbers"
+msgstr "números enteros"
+
+msgid "rational numbers"
+msgstr "números racionales"
+
+msgid "h-bar, hbar, reduced Planck constant"
+msgstr "h barra, constante de Planck reducida"
+
+msgid "angle"
+msgstr "ángulo"
+
+msgid "perpendicular, orthogonal"
+msgstr "perpendicular, ortogonal"
+
+msgid "parallel"
+msgstr "paralelo"
+
+msgid "isomorphic, congruent shapes"
+msgstr "isomorfo, figuras congruentes"
+
+msgid "similar, distributed as"
+msgstr "semejante, distribuido como"
+
+msgid "equilibrium"
+msgstr "equilibrio"
+
+msgid "angstrom"
+msgstr "ángstrom"
+
+msgid "euro"
+msgstr "euro"

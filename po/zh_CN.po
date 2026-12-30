@@ -7569,3 +7569,216 @@ msgstr "克里斯托费尔符号"
 
 msgid "Average of a quantity"
 msgstr "物理量的平均值"
+
+msgid "Find a sign"
+msgstr "查找符号"
+
+msgid "Type its name, then press Enter to put it in"
+msgstr "输入名称，然后按 Enter 插入"
+
+msgid "plus"
+msgstr "加"
+
+msgid "minus"
+msgstr "减"
+
+msgid "times, cross product"
+msgstr "乘, 叉积"
+
+msgid "divided by"
+msgstr "除以"
+
+msgid "dot product"
+msgstr "点积"
+
+msgid "plus or minus, plus minus"
+msgstr "正负"
+
+msgid "minus or plus"
+msgstr "负正"
+
+msgid "not equal, unequal"
+msgstr "不等于"
+
+msgid "approximately equal, about"
+msgstr "约等于"
+
+msgid "identical, congruent, equivalent"
+msgstr "恒等于, 同余"
+
+msgid "less than or equal, at most"
+msgstr "小于等于"
+
+msgid "greater than or equal, at least"
+msgstr "大于等于"
+
+msgid "much less than"
+msgstr "远小于"
+
+msgid "much greater than"
+msgstr "远大于"
+
+msgid "proportional"
+msgstr "正比于"
+
+msgid "infinity"
+msgstr "无穷大"
+
+msgid "square root sign"
+msgstr "根号"
+
+msgid "degree"
+msgstr "度"
+
+msgid "factorial"
+msgstr "阶乘"
+
+msgid "partial derivative sign, curly d"
+msgstr "偏导数符号"
+
+msgid "gradient, nabla, del"
+msgstr "梯度, 劈形算子"
+
+msgid "divergence"
+msgstr "散度"
+
+msgid "curl"
+msgstr "旋度"
+
+msgid "Laplacian, Laplace operator"
+msgstr "拉普拉斯算子"
+
+msgid "integral sign"
+msgstr "积分号"
+
+msgid "closed line integral"
+msgstr "环路积分"
+
+msgid "sum sign, sigma"
+msgstr "求和号"
+
+msgid "product sign"
+msgstr "求积号"
+
+msgid "prime, derivative"
+msgstr "撇, 导数"
+
+msgid "tensor product"
+msgstr "张量积"
+
+msgid "direct sum, exclusive or"
+msgstr "直和, 异或"
+
+msgid "adjoint, dagger"
+msgstr "伴随, 剑号"
+
+msgid "element of, belongs to, in"
+msgstr "属于"
+
+msgid "not an element of, does not belong to"
+msgstr "不属于"
+
+msgid "subset, contained in"
+msgstr "子集, 包含于"
+
+msgid "subset or equal"
+msgstr "子集或等于"
+
+msgid "superset, contains"
+msgstr "超集, 包含"
+
+msgid "union"
+msgstr "并集"
+
+msgid "intersection"
+msgstr "交集"
+
+msgid "empty set"
+msgstr "空集"
+
+msgid "aleph, cardinality"
+msgstr "阿列夫数, 基数"
+
+msgid "for all"
+msgstr "对所有, 任意"
+
+msgid "there exists"
+msgstr "存在"
+
+msgid "there does not exist"
+msgstr "不存在"
+
+msgid "not"
+msgstr "非"
+
+msgid "and, wedge product"
+msgstr "与, 外积"
+
+msgid "implies, therefore follows"
+msgstr "推出, 蕴含"
+
+msgid "if and only if, iff"
+msgstr "当且仅当"
+
+msgid "therefore"
+msgstr "所以"
+
+msgid "because"
+msgstr "因为"
+
+msgid "arrow to the right, tends to"
+msgstr "右箭头, 趋于"
+
+msgid "left arrow"
+msgstr "向左箭头"
+
+msgid "up arrow"
+msgstr "上箭头"
+
+msgid "down arrow"
+msgstr "下箭头"
+
+msgid "maps to"
+msgstr "映射到"
+
+msgid "real numbers"
+msgstr "实数"
+
+msgid "complex numbers"
+msgstr "复数集"
+
+msgid "natural numbers"
+msgstr "自然数"
+
+msgid "integers, whole numbers"
+msgstr "整数"
+
+msgid "rational numbers"
+msgstr "有理数"
+
+msgid "h-bar, hbar, reduced Planck constant"
+msgstr "约化普朗克常数"
+
+msgid "angle"
+msgstr "角"
+
+msgid "perpendicular, orthogonal"
+msgstr "垂直, 正交"
+
+msgid "parallel"
+msgstr "平行"
+
+msgid "isomorphic, congruent shapes"
+msgstr "同构, 全等"
+
+msgid "similar, distributed as"
+msgstr "相似, 服从分布"
+
+msgid "equilibrium"
+msgstr "化学平衡"
+
+msgid "angstrom"
+msgstr "埃"
+
+msgid "euro"
+msgstr "欧元"

@@ -168,6 +168,16 @@ class Notes(QWidget):
         top.addWidget(self.more)
         top.addWidget(self.title, 1)
         top.addStretch()
+        self.search = Line()
+        self.search.setPlaceholderText(_("Find a sign"))
+        self.search.setAccessibleName(_("Find a sign"))
+        self.search.setToolTip(_("Type its name, then press Enter to put it in") + " (Ctrl+F)")
+        self.search.setClearButtonEnabled(True)
+        self.search.setMinimumWidth(150)
+        self.search.setMaximumWidth(230)
+        self.search.textChanged.connect(self.ribbon.find)
+        self.search.returnPressed.connect(self.put_found)
+        top.addWidget(self.search)
         top.addWidget(out)
         self.list = QListWidget()
         self.list.setAccessibleName(_("Your notes"))
@@ -208,7 +218,7 @@ class Notes(QWidget):
         whole.addWidget(sky)
         whole.addLayout(inside, 1)
         self.setMinimumSize(560, 460)
-        for keys, run in (("Ctrl+N", self.new), ("Ctrl+B", self.bold), ("Ctrl+S", self.save)):
+        for keys, run in (("Ctrl+N", self.new), ("Ctrl+B", self.bold), ("Ctrl+S", self.save), ("Ctrl+F", self.search.setFocus)):
             QShortcut(QKeySequence(keys), self, run)
         self.soon = QTimer(self, interval=1200, singleShot=True)
         self.soon.timeout.connect(self.save)
@@ -404,6 +414,14 @@ class Notes(QWidget):
             self.sheet.setFocus()
         else:
             self.sheet.insert(what)
+
+    def put_found(self):
+        """The first sign that was found goes where the cursor is, and writing goes on."""
+        key = self.ribbon.find(self.search.text())
+        if key:
+            self.search.clear()
+            key.click()
+            self.sheet.setFocus()
 
     def cursor_moved(self):
         """What's pressed in the bar belongs to the chosen cell."""

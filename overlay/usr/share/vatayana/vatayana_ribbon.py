@@ -33,9 +33,89 @@ def cases(rows, columns):
     return {"k": "cases", "c": columns, "s": [[] for _place in range(rows * columns)]}
 
 
+def plain(text):
+    """For comparing: small letters, without accents or hyphens."""
+    text = "".join(x for x in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(x))
+    return " ".join(text.replace("-", " ").split())
+
+
 def low(letter, index):
     return [letter, b("sub", index)]
 
+
+# What people call the commonest signs, for finding them. A comma goes between two names.
+SPOKEN = {
+    "+": "plus",
+    "−": "minus",
+    "×": "times, cross product",
+    "÷": "divided by",
+    "·": "dot product",
+    "±": "plus or minus, plus minus",
+    "∓": "minus or plus",
+    "≠": "not equal, unequal",
+    "≈": "approximately equal, about",
+    "≡": "identical, congruent, equivalent",
+    "≤": "less than or equal, at most",
+    "≥": "greater than or equal, at least",
+    "≪": "much less than",
+    "≫": "much greater than",
+    "∝": "proportional",
+    "∞": "infinity",
+    "√": "square root sign",
+    "°": "degree",
+    "!": "factorial",
+    "∂": "partial derivative sign, curly d",
+    "∇": "gradient, nabla, del",
+    "∇·": "divergence",
+    "∇×": "curl",
+    "∇²": "Laplacian, Laplace operator",
+    "∫": "integral sign",
+    "∮": "closed line integral",
+    "∑": "sum sign, sigma",
+    "∏": "product sign",
+    "′": "prime, derivative",
+    "⊗": "tensor product",
+    "⊕": "direct sum, exclusive or",
+    "†": "adjoint, dagger",
+    "∈": "element of, belongs to, in",
+    "∉": "not an element of, does not belong to",
+    "⊂": "subset, contained in",
+    "⊆": "subset or equal",
+    "⊃": "superset, contains",
+    "∪": "union",
+    "∩": "intersection",
+    "∅": "empty set",
+    "ℵ": "aleph, cardinality",
+    "∀": "for all",
+    "∃": "there exists",
+    "∄": "there does not exist",
+    "¬": "not",
+    "∧": "and, wedge product",
+    "∨": "or",
+    "⇒": "implies, therefore follows",
+    "⇔": "if and only if, iff",
+    "∴": "therefore",
+    "∵": "because",
+    "→": "arrow to the right, tends to",
+    "←": "left arrow",
+    "↑": "up arrow",
+    "↓": "down arrow",
+    "↦": "maps to",
+    "ℝ": "real numbers",
+    "ℂ": "complex numbers",
+    "ℕ": "natural numbers",
+    "ℤ": "integers, whole numbers",
+    "ℚ": "rational numbers",
+    "ℏ": "h-bar, hbar, reduced Planck constant",
+    "∠": "angle",
+    "⊥": "perpendicular, orthogonal",
+    "∥": "parallel",
+    "≅": "isomorphic, congruent shapes",
+    "∼": "similar, distributed as",
+    "⇌": "equilibrium",
+    "Å": "angstrom",
+    "€": "euro",
+}
 
 # Each group: its name, the parts of formulas in it (what each is called, and what it writes), and its signs. A space goes between two signs.
 KEYS_NOTES = (
@@ -120,7 +200,8 @@ class Key(QAbstractButton):
 
     def __init__(self, what, name, holder, face=None):
         super().__init__(holder)
-        self.what, self.face, self.drawn = what, face, None
+        self.what, self.face, self.drawn, self.found = what, face, None, False
+        self.names = [plain(name)]
         self.setAccessibleName(name)
         self.setToolTip(name)
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
@@ -160,6 +241,10 @@ class Key(QAbstractButton):
         if self.isChecked():
             p.setPen(QPen(c.main, 1.2))
             p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(box, 4, 4)
+        if self.found:
+            p.setPen(QPen(c.gold, 2))
+            p.setBrush(c.pale)
             p.drawRoundedRect(box, 4, 4)
         if by_keys(self):
             ring(p, box, 4, c.main)
@@ -232,6 +317,14 @@ class Strip(QWidget):
                     key = Key(sign, f"{sign}  {_(name)}", self)
                     if len(sign) == 1:
                         key.setAccessibleName(unicodedata.name(sign, sign).lower())
+                    key.names = []
+                    if sign in SPOKEN:
+                        said = _(SPOKEN[sign])
+                        key.setAccessibleName(said)
+                        key.setToolTip(f"{sign}  {said}")
+                        key.names += said.split(",")
+                    key.names += [unicodedata.name(sign, "")] if len(sign) == 1 else [sign]
+                    key.names = [plain(x) for x in key.names]
                     key.setGeometry(x, 1 + i * SIGN[1], wide, SIGN[1])
                     key.clicked.connect(lambda _on=False, sign=sign: self.chosen.emit(sign))
                 x += wide
@@ -387,6 +480,25 @@ class Ribbon(QWidget):
         self.glide.setEndValue(x)
         self.glide.setDuration(220 if self.style().styleHint(QStyle.StyleHint.SH_Widget_Animate, None, self) else 0)
         self.glide.start()
+
+    def find(self, text):
+        """Marks the keys that are called so, and goes to the best one, which it gives back. "subset" finds ⊂, and "→" itself."""
+        sign, text = text.strip(), plain(text)
+        best = []
+        for number, key in enumerate(self.strip.findChildren(Key)):
+            ranks = [(0 if name == text else 1 if name.startswith(text) else 2 if " " + text in name else 3, len(name)) for name in key.names
+                     if text and (" " + text in " " + name or text in name and (len(text) > 2 or not text.isascii()))]
+            if sign and key.what == sign:
+                ranks.append((-1, 0))
+            key.found = bool(ranks)
+            key.update()
+            if ranks and key.isEnabled():
+                best.append((*min(ranks), number, key))
+        if not best:
+            return None
+        key = min(best, key=lambda x: x[:3])[3]
+        self.go(key.geometry().center().x() - self.area.width() // 2)
+        return key
 
     def moved(self, *_anything):
         """The names of all groups that can be seen are marked."""

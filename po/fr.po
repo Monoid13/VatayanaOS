@@ -7569,3 +7569,216 @@ msgstr "Symbole de Christoffel"
 
 msgid "Average of a quantity"
 msgstr "Moyenne d'une grandeur"
+
+msgid "Find a sign"
+msgstr "Chercher un signe"
+
+msgid "Type its name, then press Enter to put it in"
+msgstr "Tapez son nom, puis Entrée pour l'insérer"
+
+msgid "plus"
+msgstr "plus"
+
+msgid "minus"
+msgstr "moins"
+
+msgid "times, cross product"
+msgstr "fois, produit vectoriel"
+
+msgid "divided by"
+msgstr "divisé par"
+
+msgid "dot product"
+msgstr "produit scalaire"
+
+msgid "plus or minus, plus minus"
+msgstr "plus ou moins"
+
+msgid "minus or plus"
+msgstr "moins ou plus"
+
+msgid "not equal, unequal"
+msgstr "différent, non égal"
+
+msgid "approximately equal, about"
+msgstr "environ, approximativement égal"
+
+msgid "identical, congruent, equivalent"
+msgstr "identique, congru, équivalent"
+
+msgid "less than or equal, at most"
+msgstr "inférieur ou égal, au plus"
+
+msgid "greater than or equal, at least"
+msgstr "supérieur ou égal, au moins"
+
+msgid "much less than"
+msgstr "très inférieur à"
+
+msgid "much greater than"
+msgstr "très supérieur à"
+
+msgid "proportional"
+msgstr "proportionnel"
+
+msgid "infinity"
+msgstr "infini"
+
+msgid "square root sign"
+msgstr "signe racine"
+
+msgid "degree"
+msgstr "degré"
+
+msgid "factorial"
+msgstr "factorielle"
+
+msgid "partial derivative sign, curly d"
+msgstr "dérivée partielle, d rond"
+
+msgid "gradient, nabla, del"
+msgstr "gradient, nabla"
+
+msgid "divergence"
+msgstr "divergence"
+
+msgid "curl"
+msgstr "rotationnel"
+
+msgid "Laplacian, Laplace operator"
+msgstr "laplacien"
+
+msgid "integral sign"
+msgstr "signe intégrale"
+
+msgid "closed line integral"
+msgstr "intégrale curviligne fermée"
+
+msgid "sum sign, sigma"
+msgstr "signe somme, sigma"
+
+msgid "product sign"
+msgstr "signe produit"
+
+msgid "prime, derivative"
+msgstr "prime, dérivée"
+
+msgid "tensor product"
+msgstr "produit tensoriel"
+
+msgid "direct sum, exclusive or"
+msgstr "somme directe, ou exclusif"
+
+msgid "adjoint, dagger"
+msgstr "adjoint, dague"
+
+msgid "element of, belongs to, in"
+msgstr "élément de, appartient à"
+
+msgid "not an element of, does not belong to"
+msgstr "n'appartient pas à"
+
+msgid "subset, contained in"
+msgstr "sous-ensemble, inclus dans"
+
+msgid "subset or equal"
+msgstr "sous-ensemble ou égal, inclus ou égal"
+
+msgid "superset, contains"
+msgstr "sur-ensemble, contient"
+
+msgid "union"
+msgstr "union"
+
+msgid "intersection"
+msgstr "intersection"
+
+msgid "empty set"
+msgstr "ensemble vide"
+
+msgid "aleph, cardinality"
+msgstr "aleph, cardinalité"
+
+msgid "for all"
+msgstr "pour tout, quel que soit"
+
+msgid "there exists"
+msgstr "il existe"
+
+msgid "there does not exist"
+msgstr "il n'existe pas"
+
+msgid "not"
+msgstr "non, négation"
+
+msgid "and, wedge product"
+msgstr "et, produit extérieur"
+
+msgid "implies, therefore follows"
+msgstr "implique, entraîne"
+
+msgid "if and only if, iff"
+msgstr "si et seulement si"
+
+msgid "therefore"
+msgstr "donc, par conséquent"
+
+msgid "because"
+msgstr "parce que"
+
+msgid "arrow to the right, tends to"
+msgstr "flèche vers la droite, tend vers"
+
+msgid "left arrow"
+msgstr "flèche gauche"
+
+msgid "up arrow"
+msgstr "flèche vers le haut"
+
+msgid "down arrow"
+msgstr "flèche vers le bas"
+
+msgid "maps to"
+msgstr "a pour image, associe"
+
+msgid "real numbers"
+msgstr "nombres réels"
+
+msgid "complex numbers"
+msgstr "nombres complexes"
+
+msgid "natural numbers"
+msgstr "nombres naturels, entiers naturels"
+
+msgid "integers, whole numbers"
+msgstr "nombres entiers, entiers relatifs"
+
+msgid "rational numbers"
+msgstr "nombres rationnels"
+
+msgid "h-bar, hbar, reduced Planck constant"
+msgstr "h barre, constante de Planck réduite"
+
+msgid "angle"
+msgstr "angle"
+
+msgid "perpendicular, orthogonal"
+msgstr "perpendiculaire, orthogonal"
+
+msgid "parallel"
+msgstr "parallèle"
+
+msgid "isomorphic, congruent shapes"
+msgstr "isomorphe, figures congruentes"
+
+msgid "similar, distributed as"
+msgstr "semblable, suit la loi"
+
+msgid "equilibrium"
+msgstr "équilibre"
+
+msgid "angstrom"
+msgstr "ångström"
+
+msgid "euro"
+msgstr "euro"

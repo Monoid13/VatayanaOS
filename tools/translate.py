@@ -121,8 +121,10 @@ def symbol_words(file):
 
 
 def bar_words(file):
-    """The names of the groups and keys in the bar of Notes. The signs on them stay."""
-    groups = next(node.value for node in ast.walk(ast.parse(file.read_text())) if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "KEYS_NOTES")
+    """The names of the groups and keys in the bar of Notes, and what its signs are called. The signs on them stay."""
+    lists = {getattr(node.targets[0], "id", ""): node.value for node in ast.walk(ast.parse(file.read_text())) if isinstance(node, ast.Assign)}
+    groups = lists["KEYS_NOTES"]
+    yield from (words.value for words in lists["SPOKEN"].values)
     for name, parts, _signs in (group.elts for group in groups.elts):
         yield name.value
         yield from (part.elts[0].value for part in parts.elts)
