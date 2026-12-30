@@ -891,7 +891,10 @@ class Sheet(QTableView):
             self.writer.put_in(signs)
         if isinstance(what, dict):
             self.writer.add(what)
-        elif len(signs) < len(what):
+        elif len(signs) < len(what):        # whole boxes first, and the last one takes the cursor
+            for made in what[:-1]:
+                if isinstance(made, dict):
+                    self.writer.put_in(copied([made]))
             self.writer.add(what[-1])
         self.setFocus()
 

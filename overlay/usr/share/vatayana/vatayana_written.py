@@ -322,6 +322,12 @@ class Written(Setter):
         base, low, high = self.within(size, item, path, 0)[0], *self.within(size * .72, item, path, 1, 2)
         return self.together([Unit(base, [0, 0]), Unit(low, [0, 0], "sub"), Unit(high, [0, 0], "sup")], size)[0]
 
+    def box_stagger(self, size, item, path):
+        """An index above and then one below, not under each other: which comes first matters for a tensor."""
+        base, high, low = self.within(size, item, path, 0)[0], *self.within(size * .72, item, path, 1, 2)
+        nothing = Piece(0, base.up, base.down, lambda p, x, y: None)
+        return self.together([Unit(base, [0, 0]), Unit(high, [0, 0], "sup"), Unit(nothing, [0, 0]), Unit(low, [0, 0], "sub")], size)[0]
+
     def box_pre(self, size, item, path):
         """Raised and lowered in front of it, as in ¹⁴₆C."""
         high, low, base = *self.within(size * .72, item, path, 0, 1), self.within(size, item, path, 2)[0]
@@ -490,9 +496,9 @@ class Written(Setter):
         if shape == "none":
             return inside
         thick, px = self.line(size)[0], size * self.dense
-        up, down, edge = inside.up + px * .12, inside.down + px * .1, px * (.42 if shape == "double" else .34)
+        up, down, edge = inside.up + px * .12, inside.down + px * .1, px * (.42 if shape in ("double", "white") else .34)
 
-        shapes = {"half": ("square", "round"), "other": ("round", "square"), "bra": ("angle", "line"), "ket": ("line", "angle")}.get(shape, (shape, shape))
+        shapes = {"half": ("square", "round"), "other": ("round", "square"), "open": ("other side", "other side"), "near": ("floor", "ceil"), "bra": ("angle", "line"), "ket": ("line", "angle")}.get(shape, (shape, shape))
 
         def half(shape, near, far, top, bottom):
             high, middle, turn = bottom - top, (top + bottom) / 2, (near + far) / 2
@@ -504,6 +510,17 @@ class Written(Setter):
                 path.lineTo(near, top)
                 path.lineTo(near, bottom)
                 path.lineTo(near if shape == "ceil" else far, bottom)
+            elif shape == "other side":
+                path = QPainterPath(QPointF(near, top))
+                path.lineTo(far, top)
+                path.lineTo(far, bottom)
+                path.lineTo(near, bottom)
+            elif shape == "white":
+                path.lineTo(near, top)
+                path.lineTo(near, bottom)
+                path.lineTo(far, bottom)
+                path.moveTo(near * .35 + far * .65, top)
+                path.lineTo(near * .35 + far * .65, bottom)
             elif shape == "angle":
                 path.lineTo(near, middle)
                 path.lineTo(far, bottom)
@@ -607,9 +624,16 @@ class Written(Setter):
 
     def box_over(self, size, item, path):
         """A hat, a bar, an arrow or dots over something. Also a line under it, one through it, and a frame."""
-        inside, px, thick, sign = self(self.part(item, path, 0), size), size * self.dense, self.line(size)[0], item["e"]
+        px, thick, sign, before = size * self.dense, self.line(size)[0], item["e"], self.bold
+        self.bold = before or sign == "bold"
+        try:
+            inside = self(self.part(item, path, 0), size)
+        finally:
+            self.bold = before
+        if sign == "bold":                  # vectors and matrices
+            return inside
         high, edge = px * .2, px * (.25 if sign == "box" else .07)
-        over = sign not in ("line", "cancel", "box")
+        over = sign not in ("line", "cancel", "box", "wave")
 
         def draw(p, x, y):
             x += edge
@@ -617,10 +641,19 @@ class Written(Setter):
             low, middle, left, right = y - inside.up - px * .04, x + inside.wide / 2, x, x + inside.wide
             line, path = low - high * .4, QPainterPath()
             half = min(inside.wide / 2, px * .7)
-            if sign in ("bar", "vec"):
+            if sign in ("bar", "vec", "bars", "left", "both", "angle"):
                 path.moveTo(left, line)
                 path.lineTo(right, line)
-                if sign == "vec":
+                if sign == "bars":
+                    path.moveTo(left, line - px * .13)
+                    path.lineTo(right, line - px * .13)
+                elif sign == "angle":       # as in the present value of an annuity
+                    path.lineTo(right, y + inside.down)
+                if sign in ("left", "both"):
+                    path.moveTo(left + high * .6, low - high * .9)
+                    path.lineTo(left, line)
+                    path.lineTo(left + high * .6, low + high * .1)
+                if sign in ("vec", "both"):
                     path.moveTo(right - high * .6, low - high * .9)
                     path.lineTo(right, line)
                     path.lineTo(right - high * .6, low + high * .1)
@@ -632,6 +665,13 @@ class Written(Setter):
             elif sign == "breve":
                 path.moveTo(middle - half, low - high)
                 path.quadTo(middle, low + high * .6, middle + half, low - high)
+            elif sign == "arc":
+                path.moveTo(left, low)
+                path.quadTo(middle, low - high * 1.9, right, low)
+            elif sign == "wave":
+                under = y + inside.down + px * .1
+                path.moveTo(left, under)
+                path.cubicTo(left + inside.wide * .3, under - high * .8, left + inside.wide * .6, under + high * .8, right, under)
             elif sign == "tilde":
                 path.moveTo(left, line)
                 path.cubicTo(left + inside.wide * .3, low - high * 1.5, left + inside.wide * .6, low + high * .5, right, low - high * .6)
@@ -653,7 +693,7 @@ class Written(Setter):
                     p.drawEllipse(QPointF(middle + dx * px, line), thick * .9, thick * .9)
                 p.restore()
             self.stroke(p, path, thick)
-        return Piece(inside.wide + 2 * edge, inside.up + (px * .08 + high if over else px * .3 if sign == "box" else 0), inside.down + {"line": px * .12, "box": px * .25}.get(sign, 0), draw)
+        return Piece(inside.wide + 2 * edge, inside.up + (px * .08 + high if over else px * .3 if sign == "box" else 0), inside.down + {"line": px * .12, "wave": px * .22, "box": px * .25}.get(sign, 0), draw)
 
     def box_braced(self, size, item, path):
         """A brace over or under something, and what it stands for."""
@@ -697,7 +737,7 @@ class Written(Setter):
         above, below = (*self.within(size * .68, item, path, *range(len(item["s"]))), None)[:2]
         px, thick, sign = size * self.dense, self.line(size)[0], item["g"]
         middle, long = self.line(size)[1], max(px * 1.7, above.wide + px * .8, below.wide + px * .8 if below else 0)
-        double, tip = sign in "⇒⇐⇔", px * .2
+        double, tip = sign in "⇒⇐⇔=", px * .2
 
         def draw(p, x, y):
             line, left, right = y - middle, x + px * .15, x + px * .15 + long
@@ -717,7 +757,7 @@ class Written(Setter):
             else:
                 heads = [(right, 1, both)] * (sign in "→↔⇒⇔↦↪") + [(left, -1, both)] * (sign in "←↔⇐⇔")
                 if double:
-                    shaft(line - px * .07, left + px * .08 * (sign != "⇒"), right - px * .08 * (sign != "⇐"))
+                    shaft(line - px * .07, left + px * .08 * (sign not in "⇒="), right - px * .08 * (sign not in "⇐="))
                     shaft(line + px * .07, left + px * .08 * (sign != "⇒"), right - px * .08 * (sign != "⇐"), *heads)
                 else:
                     shaft(line, left, right, *heads)

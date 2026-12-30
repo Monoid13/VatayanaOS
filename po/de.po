@@ -7458,3 +7458,114 @@ msgstr "Andere Zeichen"
 
 msgid "Write notes with formulas, sums and pictures"
 msgstr "Notizen mit Formeln, Berechnungen und Bildern schreiben"
+
+msgid "Times a power of ten"
+msgstr "Mal eine Zehnerpotenz"
+
+msgid "Continued fraction"
+msgstr "Kettenbruch"
+
+msgid "Remainder after dividing"
+msgstr "Kongruent modulo"
+
+msgid "Triple integral with ends"
+msgstr "Dreifachintegral mit Grenzen"
+
+msgid "Jacobian determinant"
+msgstr "Jacobi-Determinante"
+
+msgid "Essential supremum"
+msgstr "Wesentliches Supremum"
+
+msgid "Disjoint union"
+msgstr "Disjunkte Vereinigung"
+
+msgid "Projective limit"
+msgstr "Projektiver Limes"
+
+msgid "Inductive limit"
+msgstr "Induktiver Limes"
+
+msgid "Colimit"
+msgstr "Kolimes"
+
+msgid "Permutation"
+msgstr "Permutation"
+
+msgid "Matrix norm"
+msgstr "Matrixnorm"
+
+msgid "Stirling number"
+msgstr "Stirling-Zahl"
+
+msgid "Interval without its ends"
+msgstr "Intervall ohne seine Enden"
+
+msgid "Double square brackets"
+msgstr "Doppelte eckige Klammern"
+
+msgid "Rounded to the nearest"
+msgstr "Zur nächsten ganzen Zahl gerundet"
+
+msgid "Poisson bracket"
+msgstr "Poisson-Klammer"
+
+msgid "Norm with an index"
+msgstr "Norm mit Index"
+
+msgid "Legendre symbol"
+msgstr "Legendre-Symbol"
+
+msgid "Bold, as for a vector"
+msgstr "Fett, wie für einen Vektor"
+
+msgid "Two bars"
+msgstr "Zwei Striche"
+
+msgid "Arrow to the left"
+msgstr "Pfeil nach links"
+
+msgid "Arrow both ways"
+msgstr "Pfeil in beide Richtungen"
+
+msgid "Arc"
+msgstr "Bogen"
+
+msgid "Wave below"
+msgstr "Welle darunter"
+
+msgid "Annuity"
+msgstr "Rente (Versicherungsmathematik)"
+
+msgid "Asked whether it's equal"
+msgstr "Frage, ob es gleich ist"
+
+msgid "Equal, with words"
+msgstr "Gleich, mit Text"
+
+msgid "Commutative square"
+msgstr "Kommutatives Quadrat"
+
+msgid "Commutative triangle"
+msgstr "Kommutatives Dreieck"
+
+msgid "Index of a subgroup"
+msgstr "Index einer Untergruppe"
+
+msgid "Independent, with the same distribution"
+msgstr "Unabhängig und identisch verteilt"
+
+msgid "Converges in distribution"
+msgstr "Konvergiert in Verteilung"
+
+msgid "Converges in probability"
+msgstr "Konvergiert in Wahrscheinlichkeit"
+
+msgid "Tensor with indices in order"
+msgstr "Tensor mit geordneten Indizes"
+
+msgid "Christoffel symbol"
+msgstr "Christoffel-Symbol"
+
+msgid "Average of a quantity"
+msgstr "Mittelwert einer Größe"

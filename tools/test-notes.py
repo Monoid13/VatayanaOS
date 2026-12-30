@@ -15,7 +15,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 OVERLAY = Path(__file__).resolve().parents[1] / "overlay/usr"
 sys.path.insert(0, str(OVERLAY / "share/vatayana"))
 from PyQt6.QtCore import QEvent, QMimeData, QPointF, Qt  # noqa: E402
-from PyQt6.QtGui import QColor, QGuiApplication, QImage, QInputMethodEvent, QKeyEvent, QRawFont  # noqa: E402
+from PyQt6.QtGui import QColor, QFont, QGuiApplication, QImage, QInputMethodEvent, QKeyEvent, QRawFont  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
@@ -115,7 +115,16 @@ class Bar(unittest.TestCase):
                 writer.row = what
                 self.assertEqual(paths, {path for path, _at in writer.every()})     # every place can be reached
                 seen += 1
-        self.assertGreater(seen, 650)
+        self.assertGreater(seen, 900)
+
+    def test_every_sign_can_be_drawn(self):
+        fonts = [QRawFont.fromFont(QFont(name)) for name in ("Carlito", "Noto Sans Math", "DejaVu Sans")]
+        if [font.familyName() for font in fonts] != ["Carlito", "Noto Sans Math", "DejaVu Sans"]:
+            self.skipTest("the fonts aren't here")
+        text = {letter for _title, what in everything() for letter in n.plain(what)}
+        self.assertEqual([x for x in sorted(text) if not x.isspace() and not any(font.supportsCharacter(ord(x)) for font in fonts)], [])
+        for name, _parts, signs in ribbon.KEYS_NOTES:
+            self.assertEqual(len(set(signs.split())), len(signs.split()), name)
 
     def test_calibri(self):
         self.assertIn(QRawFont.fromFont(letters(12)).familyName(), ("Calibri", "Carlito"))

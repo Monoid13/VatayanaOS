@@ -7458,3 +7458,114 @@ msgstr "其他符号"
 
 msgid "Write notes with formulas, sums and pictures"
 msgstr "编写带公式、计算和图片的笔记"
+
+msgid "Times a power of ten"
+msgstr "乘以十的幂"
+
+msgid "Continued fraction"
+msgstr "连分数"
+
+msgid "Remainder after dividing"
+msgstr "同余"
+
+msgid "Triple integral with ends"
+msgstr "带上下限的三重积分"
+
+msgid "Jacobian determinant"
+msgstr "雅可比行列式"
+
+msgid "Essential supremum"
+msgstr "本性上确界"
+
+msgid "Disjoint union"
+msgstr "不交并"
+
+msgid "Projective limit"
+msgstr "逆向极限"
+
+msgid "Inductive limit"
+msgstr "正向极限"
+
+msgid "Colimit"
+msgstr "余极限"
+
+msgid "Permutation"
+msgstr "置换"
+
+msgid "Matrix norm"
+msgstr "矩阵范数"
+
+msgid "Stirling number"
+msgstr "斯特林数"
+
+msgid "Interval without its ends"
+msgstr "开区间"
+
+msgid "Double square brackets"
+msgstr "双方括号"
+
+msgid "Rounded to the nearest"
+msgstr "四舍五入取整"
+
+msgid "Poisson bracket"
+msgstr "泊松括号"
+
+msgid "Norm with an index"
+msgstr "带下标的范数"
+
+msgid "Legendre symbol"
+msgstr "勒让德符号"
+
+msgid "Bold, as for a vector"
+msgstr "粗体，用于向量"
+
+msgid "Two bars"
+msgstr "双上横线"
+
+msgid "Arrow to the left"
+msgstr "左箭头"
+
+msgid "Arrow both ways"
+msgstr "双向箭头"
+
+msgid "Arc"
+msgstr "弧"
+
+msgid "Wave below"
+msgstr "下波浪线"
+
+msgid "Annuity"
+msgstr "年金符号"
+
+msgid "Asked whether it's equal"
+msgstr "是否相等"
+
+msgid "Equal, with words"
+msgstr "等于，带文字"
+
+msgid "Commutative square"
+msgstr "交换方图"
+
+msgid "Commutative triangle"
+msgstr "交换三角图"
+
+msgid "Index of a subgroup"
+msgstr "子群的指数"
+
+msgid "Independent, with the same distribution"
+msgstr "独立同分布"
+
+msgid "Converges in distribution"
+msgstr "依分布收敛"
+
+msgid "Converges in probability"
+msgstr "依概率收敛"
+
+msgid "Tensor with indices in order"
+msgstr "指标有先后的张量"
+
+msgid "Christoffel symbol"
+msgstr "克里斯托费尔符号"
+
+msgid "Average of a quantity"
+msgstr "物理量的平均值"

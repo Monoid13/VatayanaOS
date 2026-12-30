@@ -26,7 +26,7 @@ def b(kind, *places, **more):
 
 
 def grid(columns, fence, *places, **more):
-    return {"k": "table", "c": columns, "e": fence, **more, "s": [list(checked([x])) if isinstance(x, str) else x for x in places]}
+    return {"k": "table", "c": columns, "e": fence, **more, "s": [checked([x]) if isinstance(x, str) else [x] if isinstance(x, dict) else x for x in places]}
 
 
 def cases(rows, columns):
@@ -42,64 +42,75 @@ KEYS_NOTES = (
     ("Basics", (
         ("Fraction", b("frac")), ("Power", b("sup")), ("Index", b("sub")), ("Index and power", b("both")), ("Square root", b("root")), ("Root of any degree", b("nroot")),
         ("Brackets", b("fence", e="round")), ("Absolute value", b("fence", e="line")), ("e to the power of", ["e", b("sup")]), ("Logarithm to a base", ["l", "o", "g", b("sub")]),
-        ("Raised and lowered before a letter", b("pre")), ("Crossed out", b("over", e="cancel"))),
+        ("Raised and lowered before a letter", b("pre")), ("Crossed out", b("over", e="cancel")),
+        ("Times a power of ten", ["×", "1", "0", b("sup")]), ("Continued fraction", b("frac", "1", ["a", "+", b("frac", "1", ["b", "+", b("frac", "1", "c")])])), ("Remainder after dividing", ["≡", " ", b("fence", "mod n", e="round")])),
      "+ − × ÷ · ± ∓ = ≠ ≈ ≡ < > ≤ ≥ ∝ ∞ √ ∛ ∜ % ‰ ° ! …"),
     ("Calculus", (
         ("Derivative", b("diff", g="d")), ("Higher derivative", b("ndiff", g="d")), ("Integral", b("plainint", g="∫")), ("Integral from … to …", b("int", g="∫")), ("Limit", b("under", g="lim")),
         ("Value between two ends", b("at")), ("Partial derivative", b("diff", g="∂")), ("Higher partial derivative", b("ndiff", g="∂")), ("Mixed partial derivative", b("mixed")),
         ("Double integral", b("inton", g="∬")), ("Triple integral", b("inton", g="∭")), ("Integral around a curve", b("inton", g="∮")), ("Integral over a region", b("inton", g="∫")),
         ("Double integral with ends", b("int", g="∬")), ("Integral over a closed surface", b("inton", g="∯")), ("Integral over a closed volume", b("inton", g="∰")),
-        ("Material derivative", b("diff", g="D")), ("Functional derivative", b("diff", g="δ"))),
-     "∂ ∇ ∇· ∇× ∇² ∆ ∫ ∬ ∭ ∮ ∯ ∰ ′ ″ ‴ ⨍ ∱ ε δ ∘ dx dy dz dt dθ"),
+        ("Material derivative", b("diff", g="D")), ("Functional derivative", b("diff", g="δ")), ("Triple integral with ends", b("int", g="∭")),
+        ("Jacobian determinant", b("frac", ["∂", b("fence", "x,y", e="round")], ["∂", b("fence", "u,v", e="round")])), ("Laplace transform", ["ℒ", b("fence", e="curly")])),
+     "∂ ∇ ∇· ∇× ∇² ∇⁴ ∆ ∫ ∬ ∭ ∮ ∯ ∰ ∱ ∲ ∳ ⨌ ′ ″ ‴ ⨍ ε δ ∘ ∗ → 0⁺ 0⁻ ∞ dx dy dz dt dr dθ dφ dA dS dV"),
     ("Sums", (
         ("Sum from … to …", b("big", g="∑")), ("Sum over a set", b("bigon", g="∑")), ("Sum", b("plainbig", g="∑")), ("Product from … to …", b("big", g="∏")), ("Product over a set", b("bigon", g="∏")),
         ("Union from … to …", b("big", g="⋃")), ("Union over a set", b("bigon", g="⋃")), ("Intersection from … to …", b("big", g="⋂")), ("Intersection over a set", b("bigon", g="⋂")),
         ("Coproduct", b("bigon", g="∐")), ("Direct sum", b("bigon", g="⨁")), ("Tensor product", b("bigon", g="⨂")), ("Any of them is true", b("bigon", g="⋁")), ("All of them are true", b("bigon", g="⋀")),
         ("Maximum", b("under", g="max")), ("Minimum", b("under", g="min")), ("Supremum", b("under", g="sup")), ("Infimum", b("under", g="inf")), ("Where it's largest", b("under", g="arg max")),
-        ("Where it's smallest", b("under", g="arg min")), ("Upper limit", b("under", g="lim sup")), ("Lower limit", b("under", g="lim inf"))), ""),
+        ("Where it's smallest", b("under", g="arg min")), ("Upper limit", b("under", g="lim sup")), ("Lower limit", b("under", g="lim inf")), ("Essential supremum", b("under", g="ess sup")), ("Disjoint union", b("bigon", g="⨄")),
+        ("Projective limit", b("below", "←", "lim")), ("Inductive limit", b("below", "→", "lim")), ("Colimit", b("under", g="colim"))), "∑ ∏ ∐ ⋃ ⋂ ⨄ ⨆ ⨅ ⋁ ⋀ ⨁ ⨂ ⨀ ⨉"),
     ("Matrices", (
         ("Matrix with 2 rows and 2 columns", table(2, 2)), ("Matrix with 3 rows and 3 columns", table(3, 3)), ("Matrix in round brackets", table(2, 2, "round")), ("Determinant", table(2, 2, "line")),
         ("Column vector", table(3, 1, "round")), ("Row vector", table(1, 3)), ("Matrix with a line before the last column", {**table(2, 3), "v": 2}), ("Block matrix", grid(2, "square", "A", "B", "C", "D")),
         ("Binomial coefficient", table(2, 1, "round")), ("Cases", cases(2, 2)), ("System of equations", cases(3, 1)), ("Table without brackets", table(2, 2, "none")),
         ("Matrix of any size", grid(4, "square", low("a", "11"), low("a", "12"), "⋯", low("a", "1n"), low("a", "21"), low("a", "22"), "⋯", low("a", "2n"), "⋮", "⋮", "⋱", "⋮", low("a", "m1"), low("a", "m2"), "⋯", low("a", "mn"))),
         ("Identity matrix", grid(3, "square", *"100010001")), ("Diagonal matrix", grid(3, "square", low("λ", "1"), "", "", "", "⋱", "", "", "", low("λ", "n"))),
-        ("Transposed", b("sup", "⊤")), ("Inverse", b("sup", "−1")), ("Adjoint", b("sup", "†")),
+        ("Permutation", table(2, 3, "round")), ("Matrix norm", table(2, 2, "double")), ("Stirling number", table(2, 1, "curly")), ("Transposed", b("sup", "⊤")), ("Inverse", b("sup", "−1")), ("Adjoint", b("sup", "†")),
         ("Add a row", "row+"), ("Add a column", "column+"), ("Norm", b("fence", e="double")), ("Remove this row", "row-"), ("Remove this column", "column-"), ("Inner product", b("two", e="angle", g=","))),
-     "⋯ ⋮ ⋱ ⋰ ⊗ ⊕ ⊙ ∘ † ⊤ × · ⊥ det tr"),
+     "⋯ ⋮ ⋱ ⋰ ⊗ ⊕ ⊙ ⊛ ∘ † ⊤ × · ⋅ ⊥ ∼ det tr rank dim span ker im diag"),
     ("Brackets", (
         ("Round brackets", b("fence", e="round")), ("Square brackets", b("fence", e="square")), ("Curly brackets", b("fence", e="curly")), ("Angle brackets", b("fence", e="angle")),
         ("Rounded down", b("fence", e="floor")), ("Rounded up", b("fence", e="ceil")), ("Norm", b("fence", e="double")), ("Interval without its right end", b("fence", e="half")),
         ("Interval without its left end", b("fence", e="other")), ("Set with a condition", b("two", e="curly", g="|")), ("Given that", b("two", e="round", g="|")), ("Bra", b("fence", e="bra")),
-        ("Ket", b("fence", e="ket")), ("Bra and ket", b("two", e="angle", g="|")), ("Expectation of an operator", b("three", e="angle", g="|"))),
-     "( ) [ ] { } ⟨ ⟩ ⌊ ⌋ ⌈ ⌉ | ‖ ⟦ ⟧ ⟪ ⟫ ⌜ ⌝"),
+        ("Ket", b("fence", e="ket")), ("Bra and ket", b("two", e="angle", g="|")), ("Expectation of an operator", b("three", e="angle", g="|")),
+        ("Interval without its ends", b("fence", e="open")), ("Double square brackets", b("fence", e="white")), ("Rounded to the nearest", b("fence", e="near")), ("Poisson bracket", b("two", e="curly", g=",")),
+        ("Norm with an index", [b("fence", e="double"), b("sub")]), ("Legendre symbol", b("fence", [b("frac")], e="round"))),
+     "( ) [ ] { } ⟨ ⟩ ⌊ ⌋ ⌈ ⌉ | ‖ ⟦ ⟧ ⟪ ⟫ ⦃ ⦄ ⦅ ⦆ ⌜ ⌝ ⌞ ⌟"),
     ("Above and below", (
-        ("Hat", b("over", e="hat")), ("Bar", b("over", e="bar")), ("Vector", b("over", e="vec")), ("Tilde", b("over", e="tilde")), ("Dot", b("over", e="dot")), ("Two dots", b("over", e="ddot")),
+        ("Bold, as for a vector", b("over", e="bold")), ("Hat", b("over", e="hat")), ("Bar", b("over", e="bar")), ("Vector", b("over", e="vec")), ("Tilde", b("over", e="tilde")), ("Dot", b("over", e="dot")), ("Two dots", b("over", e="ddot")),
         ("Three dots", b("over", e="dddot")), ("Check", b("over", e="check")), ("Breve", b("over", e="breve")), ("Ring", b("over", e="ring")), ("Line below", b("over", e="line")), ("Frame", b("over", e="box")),
         ("Brace above", b("braced", e="over")), ("Brace below", b("braced", e="under")), ("Something above it", b("above")), ("Something below it", b("below")), ("Equal by definition", b("above", "def", "=")),
-        ("Has to be equal", b("above", "!", "="))), ""),
-    ("Relations", (), "≠ ≈ ≡ ≢ ≅ ≇ ∼ ≁ ≃ ≄ ≉ ≐ ≔ ≕ ≜ ≝ ≟ ≍ ∝ ≤ ≥ ≦ ≧ ≨ ≩ ≪ ≫ ≮ ≯ ≰ ≱ ≲ ≳ ≶ ≷ ≺ ≻ ≼ ≽ ≾ ≿ ⊀ ⊁ ⋘ ⋙ ∣ ∤ ⋈ ≬ ∷"),
+        ("Has to be equal", b("above", "!", "=")),
+        ("Two bars", b("over", e="bars")), ("Arrow to the left", b("over", e="left")), ("Arrow both ways", b("over", e="both")), ("Arc", b("over", e="arc")), ("Wave below", b("over", e="wave")),
+        ("Annuity", b("over", e="angle")), ("Asked whether it's equal", b("above", "?", "="))), ""),
+    ("Relations", (), "≠ ≈ ≡ ≢ ≅ ≇ ∼ ≁ ≃ ≄ ≉ ≐ ≔ ≕ ≜ ≝ ≟ ≍ ∝ ≤ ≥ ≦ ≧ ≨ ≩ ≪ ≫ ≮ ≯ ≰ ≱ ≲ ≳ ≶ ≷ ≺ ≻ ≼ ≽ ≾ ≿ ⊀ ⊁ ⋘ ⋙ ∣ ∤ ≬ ∷ ∶ ∻ ∽ ≊ ≋ ≎ ≏ ≑ ≒ ≓ ≖ ≗ ≙ ≚ ≛ ≞ ≣ ≭ ≴ ≵ ≸ ≹ ⩽ ⩾ ⪅ ⪆ ⪇ ⪈ ⪕ ⪖ ⪯ ⪰ ⪵ ⪶ ⪷ ⪸ ⋚ ⋛ ⋞ ⋟ ⋠ ⋡ ⋦ ⋧ ⋨ ⋩ ⋔ ⁀ ‿"),
     ("Sets", (("Set with a condition", b("two", e="curly", g="|")), ("Complement", b("sup", "c")), ("Number of elements", b("fence", e="line"))),
-     "∈ ∉ ∋ ∌ ⊂ ⊃ ⊄ ⊅ ⊆ ⊇ ⊈ ⊉ ⊊ ⊋ ∪ ∩ ∖ ∅ ⊎ ⊔ ⊓ ⊏ ⊐ ⊑ ⊒ △ × ∁ ℘ ℵ ℶ ω ⋓ ⋒ ∐"),
-    ("Logic", (), "∀ ∃ ∄ ∃! ¬ ∧ ∨ ⊻ ⊼ ⊽ ⇒ ⇐ ⇔ ⟹ ⟸ ⟺ → ↔ ⊢ ⊣ ⊨ ⊬ ⊭ ⊩ ⊤ ⊥ ∴ ∵ ∎ □ ◇ ≡ ⊕ ⌐ :"),
+     "∈ ∉ ∋ ∌ ⊂ ⊃ ⊄ ⊅ ⊆ ⊇ ⊈ ⊉ ⊊ ⊋ ∪ ∩ ∖ ∅ ⊎ ⊔ ⊓ ⊏ ⊐ ⊑ ⊒ △ × ∁ ∆ ℘ ℵ ℵ₀ ℶ ω ⋓ ⋒ ⋐ ⋑ ⫋ ⫌ ⊍ ⋢ ⋣ ∐ ⨯ ⨝ ⋈ ⟕ ⟖ ⟗ ⋉ ⋊ ▷ ∣"),
+    ("Logic", (), "∀ ∃ ∄ ∃! ¬ ∧ ∨ ⊻ ⊼ ⊽ ⇒ ⇐ ⇔ ⟹ ⟸ ⟺ → ↔ ⊢ ⊣ ⊨ ⊬ ⊭ ⊩ ⊤ ⊥ ∴ ∵ ∎ □ ◇ ≡ ⊕ ⌐ : ⊃ ⊦ ⊧ ⊪ ⊫ ⊮ ⊯ ↯ ⇏ ⇍ ⇎ ↑ ↓ ⊸ ⅋ ⟜ ⊚ ⋎ ⋏ λ ⟦ ⟧"),
     ("Arrows", (
         ("Arrow with words on it", b("arrow", g="→")), ("Arrow to the left with words", b("arrow", g="←")), ("Arrow with words above and below", b("arrows", g="→")), ("Is mapped to, with words", b("arrow", g="↦")),
-        ("Embedding, with words", b("arrow", g="↪")), ("Implies, with words", b("arrow", g="⇒")), ("Equivalent, with words", b("arrow", g="⇔")), ("Both ways, with words", b("arrow", g="↔")), ("Reaction in both directions", b("arrows", g="⇌"))),
-     "→ ← ↑ ↓ ↔ ↕ ⟶ ⟵ ⟷ ⇒ ⇐ ⇑ ⇓ ⇔ ⇕ ⟹ ⟸ ⟺ ↦ ⟼ ↪ ↩ ↠ ↣ ↗ ↘ ↙ ↖ ⇀ ⇁ ↼ ↽ ⇌ ⇋ ⇄ ⇆ ⇉ ↛ ⇏ ⇎ ⇝ ⟳ ⟲ ↺ ↻"),
-    ("Greek", (), "α β γ δ ε ϵ ζ η θ ϑ ι κ λ μ ν ξ ο π ϖ ρ ϱ σ ς τ υ φ ϕ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Υ Φ Ψ Ω ϝ ∂ ∇ ℧"),
-    ("Letters", (), "ℕ ℤ ℚ ℝ ℂ ℙ ℍ 𝔸 𝔹 𝔻 𝔼 𝔽 𝔾 𝕀 𝕂 𝕃 𝕄 𝕆 𝕊 𝕋 𝕌 𝕍 𝕎 𝕏 𝟙 𝒜 ℬ 𝒞 𝒟 ℰ ℱ 𝒢 ℋ ℐ 𝒥 𝒦 ℒ ℳ 𝒩 𝒪 𝒫 𝒬 ℛ 𝒮 𝒯 𝒰 𝒱 𝒲 𝒳 𝒴 𝒵 𝔄 𝔅 ℭ 𝔇 𝔉 𝔊 ℌ ℑ 𝔏 𝔐 𝔑 𝔒 𝔓 ℜ 𝔖 𝔛 "
-     "𝔞 𝔟 𝔠 𝔡 𝔤 𝔥 𝔨 𝔩 𝔪 𝔫 𝔬 𝔭 𝔮 𝔰 𝔱 𝔲 𝔵 𝔶 ℓ ℏ ℵ ℶ ℷ ℘ ı ȷ"),
-    ("Algebra", (("Commutator", b("two", e="square", g=",")), ("Presentation of a group", b("two", e="angle", g="|"))), "⊕ ⊖ ⊗ ⊘ ⊙ ⊞ ⊟ ⊠ ⊡ ∗ ⋆ ∘ ∙ ⋄ ≀ ⋉ ⋊ ⋋ ⋌ ⊲ ⊳ ⊴ ⊵ ⋪ ⋫ ≅ ≃ ⊎ ∔ ∸ ker im dim deg gcd lcm mod"),
-    ("Geometry", (), "∠ ∡ ∢ ∟ ⊾ ⊥ ∥ ∦ △ ▲ ▽ □ ■ ▱ ◯ ⊙ ◊ ⌒ ⌀ ° ′ ″ ≅ ∼ ≡ ⟂ ↔ ∷ ★"),
+        ("Embedding, with words", b("arrow", g="↪")), ("Implies, with words", b("arrow", g="⇒")), ("Equivalent, with words", b("arrow", g="⇔")), ("Both ways, with words", b("arrow", g="↔")), ("Reaction in both directions", b("arrows", g="⇌")),
+        ("Equal, with words", b("arrow", g="=")), ("Commutative square", grid(3, "none", "A", b("arrow", "f", g="→"), "B", "↓", "", "↓", "C", b("arrow", "g", g="→"), "D")),
+        ("Commutative triangle", grid(3, "none", "A", b("arrow", "f", g="→"), "B", "", "↘", "↓", "", "", "C"))),
+     "→ ← ↑ ↓ ↔ ↕ ⟶ ⟵ ⟷ ⇒ ⇐ ⇑ ⇓ ⇔ ⇕ ⟹ ⟸ ⟺ ↦ ⟼ ↪ ↩ ↠ ↣ ↗ ↘ ↙ ↖ ⇀ ⇁ ↼ ↽ ⇌ ⇋ ⇄ ⇆ ⇉ ⇏ ⇎ ⇝ ⟳ ⟲ ↺ ↻ ↯ ↛ ↚ ↮ ⇍ ⇖ ⇗ ⇘ ⇙ ⇚ ⇛ ⇜ ⟿ ⤳ ↜ ↝ ↞ ↢ ↫ ↬ ↰ ↱ ↶ ↷ ⇠ ⇢ ⇡ ⇣ ⇅ ⇵ ⇈ ⇊ ⇇ ↾ ↿ ⇂ ⇃ ⟻ ⟽ ⟾ ⤖ ⤇ ⇥ ⊸ ⊶ ⊷"),
+    ("Greek", (), "α β γ δ ε ϵ ζ η θ ϑ ι κ ϰ λ μ ν ξ ο π ϖ ρ ϱ σ ς τ υ φ ϕ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Υ Φ Ψ Ω ϝ ∂ ∇ ℧"),
+    ("Letters", (), "ℕ ℤ ℚ ℝ ℂ ℙ ℍ 𝔸 𝔹 𝔻 𝔼 𝔽 𝔾 𝕀 𝕁 𝕂 𝕃 𝕄 𝕆 𝕊 𝕋 𝕌 𝕍 𝕎 𝕏 𝕐 𝕜 𝟙 𝒜 ℬ 𝒞 𝒟 ℰ ℱ 𝒢 ℋ ℐ 𝒥 𝒦 ℒ ℳ 𝒩 𝒪 𝒫 𝒬 ℛ 𝒮 𝒯 𝒰 𝒱 𝒲 𝒳 𝒴 𝒵 𝔄 𝔅 ℭ 𝔇 𝔈 𝔉 𝔊 ℌ ℑ 𝔍 𝔎 𝔏 𝔐 𝔑 𝔒 𝔓 𝔔 ℜ 𝔖 𝔗 𝔘 𝔙 𝔚 𝔛 𝔜 ℨ "
+     "𝔞 𝔟 𝔠 𝔡 𝔢 𝔣 𝔤 𝔥 𝔦 𝔧 𝔨 𝔩 𝔪 𝔫 𝔬 𝔭 𝔮 𝔯 𝔰 𝔱 𝔲 𝔳 𝔴 𝔵 𝔶 𝔷 ℯ ℊ ℴ ℓ ℏ ℵ ℶ ℷ ℸ ℘ ı ȷ"),
+    ("Algebra", (("Commutator", b("two", e="square", g=",")), ("Presentation of a group", b("two", e="angle", g="|")), ("Index of a subgroup", b("two", e="square", g=":"))), "⊕ ⊖ ⊗ ⊘ ⊙ ⊞ ⊟ ⊠ ⊡ ∗ ⋆ ∘ ∙ ⋄ ≀ ⋉ ⋊ ⋋ ⋌ ⊲ ⊳ ⊴ ⊵ ⋪ ⋫ ≅ ≃ ⊎ ∔ ∸ ker im dim deg gcd lcm mod ord char Hom Aut End Gal Tr sgn GL SL SU SO Sp ⋕ ⧸ ⊼ ⊛"),
+    ("Geometry", (), "∠ ∡ ∢ ∟ ⊾ ⊥ ∥ ∦ △ ▲ ▽ □ ■ ▱ ▭ ◯ ⊙ ◊ ⬡ ⁀ ⌀ ⋕ ⊿ ∺ ° ′ ″ ≅ ∼ ≡ ⟂ ↔ ∷ ★"),
     ("Statistics", (
         ("Average", b("over", "x", e="bar")), ("Estimate", b("over", "p", e="hat")), ("Probability", ["P", b("fence", e="round")]), ("Probability given that", ["P", b("two", e="round", g="|")]),
         ("Expected value", ["𝔼", b("fence", e="square")]), ("Variance", ["V", "a", "r", b("fence", e="round")]), ("Covariance", ["C", "o", "v", b("two", e="round", g=",")]),
-        ("Normal distribution", ["𝒩", b("two", ["μ"], ["σ", b("sup", "2")], e="round", g=",")]), ("Binomial coefficient", table(2, 1, "round"))),
-     "μ σ σ² s² χ² ρ α β λ ν ∼ ≈ ⫫ ∣ ∝ H₀ H₁ Φ Γ Β"),
+        ("Normal distribution", ["𝒩", b("two", ["μ"], ["σ", b("sup", "2")], e="round", g=",")]), ("Binomial coefficient", table(2, 1, "round")),
+        ("Independent, with the same distribution", b("above", "iid", "∼")), ("Converges in distribution", b("arrow", "d", g="→")), ("Converges in probability", b("arrow", "p", g="→"))),
+     "μ σ σ² s² χ² ρ α β λ ν ∼ ≈ ⫫ ⊥ ∣ ∝ H₀ H₁ Φ Γ Β"),
     ("Physics and chemistry", (
         ("Bra and ket", b("two", e="angle", g="|")), ("Expectation of an operator", b("three", e="angle", g="|")), ("Ket", b("fence", e="ket")), ("Reaction in both directions", b("arrows", g="⇌")),
-        ("Arrow with words on it", b("arrow", g="→")), ("Isotope", b("pre")), ("Operator", b("over", "H", e="hat")), ("Tensor with indices", b("both", "T")), ("Commutator", b("two", e="square", g=","))),
-     "ħ ℏ Å °C °F Ω ℧ µ λ ν ε₀ μ₀ ⊙ ⊗ ⇌ → ↑ ↓ ∆ ⁺ ⁻ ² ³ e⁻ γ □ ƛ ☉ ⊕ ‡"),
-    ("Small numbers", (), "⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁺ ⁻ ⁼ ⁽ ⁾ ⁿ ⁱ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ ₊ ₋ ₌ ₍ ₎ ₙ ₓ ½ ⅓ ⅔ ¼ ¾ ⅕ ⅙ ⅛ ⅜ ⅝ ⅞ Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ"),
+        ("Arrow with words on it", b("arrow", g="→")), ("Isotope", b("pre")), ("Operator", b("over", "H", e="hat")), ("Tensor with indices", b("both", "T")), ("Tensor with indices in order", b("stagger", "T")), ("Christoffel symbol", b("both", "Γ")),
+        ("Average of a quantity", b("fence", e="angle")), ("Commutator", b("two", e="square", g=","))),
+     "ħ ℏ Å °C °F Ω ℧ µ λ ν ε₀ μ₀ ⊙ ⊗ ⇌ → ↑ ↓ ∆ ⁺ ⁻ ² ³ e⁻ γ □ ƛ đ ☉ ⊕ ‡ ⦵ ²⁺ ²⁻ ≡ ⟂ ∥ ℰ ℒ ℋ ☿ ♀ ♂"),
+    ("Small numbers", (), "⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁺ ⁻ ⁼ ⁽ ⁾ ⁿ ⁱ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ ₊ ₋ ₌ ₍ ₎ ₐ ₑ ₕ ᵢ ⱼ ₖ ₗ ₘ ₙ ₒ ₚ ₛ ₜ ₓ ½ ⅓ ⅔ ¼ ¾ ⅕ ⅖ ⅗ ⅘ ⅙ ⅚ ⅐ ⅑ ⅒ ⅛ ⅜ ⅝ ⅞ Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ"),
     ("Other signs", (), "€ £ $ ¥ © ® ™ § ¶ • ◦ ▪ – — « » “ ” ‘ ’ „ ¿ ¡ ✓ ✗ ☐ ☑ № & @ # ~ \\ ♠ ♣ ♥ ♦"),
 )
 

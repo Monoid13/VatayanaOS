@@ -22,17 +22,17 @@ WIDE, HIGH, LETTERS = 140, 28, 12   # a new column, a new row, and points
 WIDEST = 1600
 
 # Each box: how many places it has, and which one takes what was selected. Tables have as many as they like, and "c" columns.
-BOXES = {"frac": (2, 0), "pow": (2, 0), "low": (2, 0), "both": (3, 0), "sup": (1, 0), "sub": (1, 0), "pre": (3, 2), "root": (1, 0), "nroot": (2, 1),
+BOXES = {"frac": (2, 0), "pow": (2, 0), "low": (2, 0), "both": (3, 0), "stagger": (3, 0), "sup": (1, 0), "sub": (1, 0), "pre": (3, 2), "root": (1, 0), "nroot": (2, 1),
          "big": (3, 2), "bigon": (2, 1), "plainbig": (1, 0), "int": (4, 2), "inton": (3, 1), "plainint": (2, 0), "under": (2, 1),
          "diff": (2, 1), "ndiff": (3, 2), "mixed": (3, 2), "at": (3, 0), "fence": (1, 0), "two": (2, 0), "three": (3, 0), "over": (1, 0), "braced": (2, 0),
          "above": (2, 1), "below": (2, 1), "arrow": (1, 0), "arrows": (2, 0), "table": (0, 0), "cases": (0, 0)}
-FENCES = {"round": "()", "square": "[]", "curly": "{}", "line": "||", "double": "‖‖", "floor": "⌊⌋", "ceil": "⌈⌉", "angle": "⟨⟩", "half": "[)", "other": "(]", "bra": "⟨|", "ket": "|⟩", "none": ("", "")}
+FENCES = {"round": "()", "square": "[]", "curly": "{}", "line": "||", "double": "‖‖", "floor": "⌊⌋", "ceil": "⌈⌉", "angle": "⟨⟩", "half": "[)", "other": "(]", "open": "][", "white": "⟦⟧", "near": "⌊⌉", "bra": "⟨|", "ket": "|⟩", "none": ("", "")}
 OVERS = {"hat": "\u0302", "bar": "\u0305", "vec": "\u20d7", "dot": "\u0307", "ddot": "\u0308", "dddot": "\u20db", "tilde": "\u0303", "check": "\u030c", "breve": "\u0306", "ring": "\u030a",
-         "line": "\u0332", "cancel": "\u0338", "box": ""}
-SIGNS = {"big": "∑∏∐⋃⋂⋁⋀⨁⨂⨀⨄", "int": "∫∬∭∮∯∰", "arrow": "→←↔⇒⇐⇔↦↪⇌", "change": "d∂Dδ", "between": "|,:"}
+         "line": "\u0332", "cancel": "\u0338", "box": "", "bold": "", "bars": "\u033f", "left": "\u20d6", "both": "\u20e1", "arc": "\u0311", "wave": "\u0330", "angle": ""}
+SIGNS = {"big": "∑∏∐⋃⋂⋁⋀⨁⨂⨀⨄", "int": "∫∬∭∮∯∰", "arrow": "→←↔⇒⇐⇔↦↪⇌=", "change": "d∂Dδ", "between": "|,:"}
 SIGNS |= {"bigon": SIGNS["big"], "plainbig": SIGNS["big"], "inton": SIGNS["int"], "plainint": SIGNS["int"], "arrows": SIGNS["arrow"], "diff": SIGNS["change"], "ndiff": SIGNS["change"],
           "two": SIGNS["between"], "three": SIGNS["between"]}
-WORDS = ("lim", "lim sup", "lim inf", "max", "min", "sup", "inf", "arg max", "arg min", "ess sup")       # with something below them
+WORDS = ("lim", "lim sup", "lim inf", "max", "min", "sup", "inf", "arg max", "arg min", "ess sup", "colim")       # with something below them
 
 
 # What's written in a cell
@@ -125,7 +125,7 @@ def plain(row):
         else:
             b = [inside(x) for x in s] + [""] * 3
             s += [""] * 3
-            out += {"frac": f"{b[0]}/{b[1]}", "pow": f"{b[0]}^{b[1]}", "low": f"{s[0]}_{b[1]}", "both": f"{s[0]}_{b[1]}^{b[2]}", "sup": "^" + b[0], "sub": "_" + b[0],
+            out += {"frac": f"{b[0]}/{b[1]}", "pow": f"{b[0]}^{b[1]}", "low": f"{s[0]}_{b[1]}", "both": f"{s[0]}_{b[1]}^{b[2]}", "stagger": f"{s[0]}^{b[1]}_{b[2]}", "sup": "^" + b[0], "sub": "_" + b[0],
                     "pre": f"^{b[0]}_{b[1]} {s[2]}", "root": f"√({s[0]})", "nroot": f"root({s[1]}; {s[0]})", "big": f"{sign}({s[2]}; {s[0]}…{s[1]})", "bigon": f"{sign}({s[1]}; {s[0]})",
                     "plainbig": f"{sign}({s[0]})", "int": f"{sign} {s[2]} d{s[3]}; {s[0]}…{s[1]}", "inton": f"{sign} {s[1]} d{s[2]}; {s[0]}", "plainint": f"{sign} {s[0]} d{s[1]}",
                     "under": f"{sign}({s[1]}; {s[0]})", "diff": f"{sign}/{sign}{s[0]} {b[1]}", "ndiff": f"{sign}^{b[0]}/{sign}{s[1]}^{b[0]} {b[2]}", "mixed": f"∂^2/(∂{s[0]} ∂{s[1]}) {b[2]}",
