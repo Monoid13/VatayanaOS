@@ -52,6 +52,13 @@ class Sums(unittest.TestCase):
                 self.assertAlmostEqual(self.result(text, **there), answer)
         self.assertAlmostEqual(self.result("=1,5+SUM(A1;A2)", ",", A1="2,5", A2="1"), 5)
 
+    def test_thousands_and_money(self):
+        for text, point, value in (("1,234.50", ".", 1234.5), ("1.234,50 €", ",", 1234.5), ("-$1,234,567", ".", -1234567), ("1 234,5", ",", 1234.5), ("1’234.5", ".", 1234.5), ("€ 5", ".", 5), ("£.50", ".", .5),
+                                   ("1,23", ".", None), ("1,2345", ".", None), ("1234,567", ".", None), ("1,234 567", ".", None), ("1,234.50", ",", None), ("$", ".", None), ("$5€", ".", None), ("$5%", ".", None),
+                                   ("5 $ each", ".", None), ("192.168.1.1", ",", None), ("1,234,56", ".", None), ("$x", ".", None)):
+            self.assertEqual(n.number(text, point), value, text)
+        self.assertEqual(note(A1="$1,234.50", A2="3.20 €", B1="=SUM(A1:A2)", B2="=A1*2").results, {(0, 1): 1237.7, (1, 1): 2469})
+
     def test_nothing_left_over(self):
         """What fractions leave behind is 0, but a small number, or 1 beside a large one, stays."""
         for made, answer in ((note(A1="0.1", A2="0.2", A3="-0.3", B1="=A1+A2+A3"), 0), (note(A1="0.1", A2="0.2", A3="-0.3", B1="=SUM(A1:A3)"), 0),
@@ -406,6 +413,12 @@ class Window(unittest.TestCase):
         self.type("c")
         self.assertEqual(sorted(writer.row), ["a", "c"])
 
+    def test_paste_from_a_pdf_and_from_excel(self):
+        data = QMimeData()
+        data.setText("n\u0303 \ufb01nal\t1,234.50\r\n\ta\t\r\n")
+        self.sheet.take(data)
+        self.assertEqual((self.has("A1"), self.sheet.note.value((0, 1))), ("\u00f1 final", 1234.5))
+
     def test_fill_and_add_up(self):
         sheet, note = self.sheet, self.sheet.note
         note.put({(0, 0): n.Cell(list("1")), (1, 0): n.Cell(list("2")), (2, 0): n.Cell(list("3")), (0, 1): n.Cell(list("=A1*2+$A$1"), bold=True)})
@@ -508,7 +521,8 @@ class Window(unittest.TestCase):
         import xlrd
         for point in ".,":
             wanted = {"2.50": (2.5, "0.00"), "-3.140": (-3.14, "0.000"), "12": (12, "General"), "5.": (5, "General"), "1e5": (100000, "General"), "9780306406157": (9780306406157, "0"),
-                      "1234567890123456789": ("1234567890123456789", "General"), "0.30000000000000004": (.30000000000000004, "General"), "007": ("007", "General")}
+                      "1234567890123456789": ("1234567890123456789", "General"), "0.30000000000000004": (.30000000000000004, "General"),
+                      "$3.20": (3.2, '"$"0.00'), "-5 €": (-5, '0" €"'), "1 234.50": (1234.5, "#,##0.00"), "007": ("007", "General")}
             made = n.Note(point)
             made.put({(row, 0): n.Cell(list(text.replace(".", point))) for row, text in enumerate(wanted)})
             out.as_excel(made, self.sheet.picture, "Digits", self.home / "digits.xls")

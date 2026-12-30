@@ -217,9 +217,27 @@ TOKEN = {point: re.compile(rf"\s*(?:({CELL})(?:\s*:\s*({CELL}))?|(\d+(?:{re.esca
          for point in ".,"}
 
 
-def number(text, point="."):
-    """12, -3.5 or 40 % as a number, or nothing."""
+MONEY = "$€£¥"
+
+
+def bare(text, point="."):
+    """$1,234.50 is 1234.50: without the money's sign, and without what stands between thousands. Also what was there: "$" or "€" at the end, and "," between thousands."""
     text = text.strip().replace("−", "-")
+    before = after = between = ""
+    if found := re.fullmatch(rf"([-+]?)([{MONEY}] ?)([\d.,][^%]*)", text):
+        text, before = found[1] + found[3], found[2]
+    elif found := re.fullmatch(rf"([^{MONEY}%]*\d[.,]?)( ?[{MONEY}])", text):
+        text, after = found[1], found[2]
+    other = "," if point == "." else "."
+    if found := re.fullmatch(rf"([-+]?\d{{1,3}})(?:([{other} '’])\d{{3}})(?:\2\d{{3}})*(?:{re.escape(point)}\d*)?", text):
+        between = found[2]
+        text = text.replace(between, "")
+    return text, before, after, between
+
+
+def number(text, point="."):
+    """12, -3.5, 1,234.50, $5 or 40 % as a number, or nothing."""
+    text = bare(text, point)[0]
     found = re.fullmatch(rf"([-+]?(?:\d{{1,300}}(?:{re.escape(point)}\d*)?|{re.escape(point)}\d+)(?:[eE][-+]?\d{{1,3}})?)\s?(%?)", text)
     if not found:
         return None

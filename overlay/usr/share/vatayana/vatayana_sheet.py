@@ -4,6 +4,7 @@ The table always keeps the keyboard and hands it to Writer while a cell is being
 """
 import json
 import re
+import unicodedata
 
 from PyQt6.QtCore import QAbstractTableModel, QBuffer, QByteArray, QIODevice, QMimeData, QItemSelection, QItemSelectionModel, QModelIndex, QPointF, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QGuiApplication, QImage, QKeySequence, QPainter, QPalette, QPen
@@ -1223,7 +1224,8 @@ class Sheet(QTableView):
         return True
 
     def take_text(self, text):
-        text = text.replace("\r\n", "\n").replace("\r", "\n")
+        text = unicodedata.normalize("NFC", text.replace("\r\n", "\n").replace("\r", "\n"))       # a letter and its accent are one
+        text = re.sub("[ﬀ-ﬆ]", lambda found: unicodedata.normalize("NFKC", found[0]), text)      # and ﬁ from a PDF is two letters
         if self.writer.spot:
             self.writer.remember()
             self.writer.put_in(checked([text.rstrip("\n") if text.count("\n") == 1 else text]))

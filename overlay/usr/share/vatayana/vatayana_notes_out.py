@@ -4,7 +4,7 @@ import re
 from PyQt6.QtCore import QBuffer, QIODevice, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter, QPen
 
-from vatayana_notes import HIGH, LETTERS, MANY, SOME, WIDE
+from vatayana_notes import HIGH, LETTERS, MANY, SOME, WIDE, bare
 from vatayana_sheet import ACROSS, HINTS, UPON
 from vatayana_written import Written
 
@@ -93,13 +93,17 @@ def for_excel(text, point):
 def digits(text, point):
     """How Excel is to show a number, so that 2.50 keeps its zero and an ISBN all its digits. None if it has to be text:
     Excel only keeps 15 digits, and a whole number that long is a number of something, not one to count with."""
-    parts = re.fullmatch(rf"[-−+]?(\d*)(?:{re.escape(point)}(\d*))?", text.strip())
+    text, before, after, between = bare(text, point)
+    parts = re.fullmatch(rf"[-+]?(\d*)(?:{re.escape(point)}(\d*))?", text)
     if not parts:
         return "General"
     whole, rest = parts[1], parts[2] or ""
     if len((whole + rest).lstrip("0")) > 15:
         return "General" if rest else None
-    return "0." + "0" * len(rest) if rest else "0" if len(whole) > 11 else "General"
+    if not rest and len(whole) <= 11 and not before + after + between:
+        return "General"
+    how = ("#,##0" if between else "0") + ("." + "0" * len(rest) if rest else "")
+    return (f'"{before}"' if before else "") + how + (f'"{after}"' if after else "")
 
 
 def as_excel(note, picture, title, file):
