@@ -388,6 +388,16 @@ class Window(unittest.TestCase):
         self.assertGreater(self.sheet.columnWidth(0), 170)
         self.assertLessEqual(self.sheet.rowHeight(0), n.HIGH)
 
+    def test_nothing_stays_selected(self):
+        self.type("ab")
+        self.press(KEY.Key_Left, KEY.Key_Right, mods=MOD.ShiftModifier)     # chosen, and not any more
+        self.press(KEY.Key_Backspace)
+        writer = self.sheet.writer
+        self.assertEqual((writer.row, writer.selected()), (["a"], []))
+        QTest.mouseClick(writer, Qt.MouseButton.LeftButton)
+        self.type("c")
+        self.assertEqual(sorted(writer.row), ["a", "c"])
+
     def test_fill_and_add_up(self):
         sheet, note = self.sheet, self.sheet.note
         note.put({(0, 0): n.Cell(list("1")), (1, 0): n.Cell(list("2")), (2, 0): n.Cell(list("3")), (0, 1): n.Cell(list("=A1*2+$A$1"), bold=True)})

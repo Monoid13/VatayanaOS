@@ -192,6 +192,7 @@ class Writer(QWidget):
         self.done()
 
     def done(self):
+        self.anchor = None                  # it could stand behind something that's gone now
         self.arrange()
         self.changed.emit()
 
