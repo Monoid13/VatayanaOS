@@ -7007,7 +7007,7 @@ msgid "Save as an Excel file or a picture"
 msgstr "Guardar como archivo de Excel o imagen"
 
 msgid "Your notes"
-msgstr "Sus notas"
+msgstr "Tus notas"
 
 msgid "New note"
 msgstr "Nota nueva"

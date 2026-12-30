@@ -7007,7 +7007,7 @@ msgid "Save as an Excel file or a picture"
 msgstr "保存为 Excel 文件或图片"
 
 msgid "Your notes"
-msgstr "您的笔记"
+msgstr "你的笔记"
 
 msgid "New note"
 msgstr "新建笔记"
