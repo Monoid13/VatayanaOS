@@ -975,6 +975,9 @@ class Sheet(QTableView):
 
     def keyPressEvent(self, event):
         key, mods = event.key(), event.modifiers()
+        if key == Qt.Key.Key_Y and mods == CONTROL:       # the bar promises Ctrl+Y even where Qt only knows Ctrl+Shift+Z
+            self.go_back(True)
+            return
         if self.writer.spot:
             if key == Qt.Key.Key_Escape:
                 self.finish(False)

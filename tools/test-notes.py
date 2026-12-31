@@ -360,6 +360,14 @@ class Window(unittest.TestCase):
         self.press(KEY.Key_Escape)
         self.assertEqual(self.has("A1"), "")
 
+    def test_redo_while_typing(self):
+        self.type("abc")
+        self.press(KEY.Key_Z, mods=MOD.ControlModifier)
+        self.assertEqual(self.sheet.writer.row, [])
+        self.press(KEY.Key_Y, mods=MOD.ControlModifier)
+        self.press(KEY.Key_Return)
+        self.assertEqual(self.has("A1"), "abc")
+
     def test_sums_in_the_sheet(self):
         for text in ("2", "3", "=A1^2+A2"):
             self.type(text)
