@@ -1239,6 +1239,7 @@ exec sleep 60
             from PyQt6.QtQuick import QQuickView
         except ImportError:
             self.skipTest("python3-pyqt6.qtquick isn't here")
+        from PyQt6.QtTest import QSignalSpy
         chance = random.Random(4)
         roles = {Qt.ItemDataRole.DisplayRole: b"display", Qt.ItemDataRole.DecorationRole: b"decoration", 300: b"description", 301: b"favoriteId", 302: b"group", 303: b"url"}
 
@@ -1296,12 +1297,14 @@ exec sleep 60
             shutil.copy(file, self.home)
         (self.home / "Try.qml").write_text("""import QtQuick
             Item { id: top; width: 600; height: 620
+                readonly property bool sorting: results.again.running
                 property alias typed: results.typed; property alias shown: results.visible; property var ran: []
                 function go() { results.open(); }
                 function rows() { return below(results.contentItem, []); }
                 function below(from, all) { for (const x of from.children) { if (x.visible) { x.title === undefined ? below(x, all) : all.push([x.title, x.y, x.height]); } } return all; }
                 Results { id: results; anchors.fill: parent; source: search; searching: typed !== ""; onRun: (model, row) => top.ran = [...top.ran, model.data(model.index(row, 0), Qt.DisplayRole)] } }""")
         view, search, words = QQuickView(), Search(), Words()
+        matches.setParent(search)       # QML must not collect the model returned by modelForRow between searches
         self.addCleanup(view.destroy)
         view.rootContext().setContextObject(words)
         view.rootContext().setContextProperty("search", search)
@@ -1334,6 +1337,9 @@ exec sleep 60
             matches.become(names[typed])
             matches.work(False)
             rest(.06)
+            if top.property("sorting"):             # a busy computer may not have drawn the frame that runs the timer yet
+                self.assertTrue(QSignalSpy(top.sortingChanged).wait(1000))
+                self.assertFalse(top.property("sorting"))
             rows = sorted(top.rows().toVariant(), key=lambda x: x[1])
             self.assertEqual(len({x[0] for x in rows}), len(rows), (turn, rows))
             self.assertTrue(all(x[0] in names[typed] for x in rows), (turn, typed, rows))
@@ -1351,7 +1357,7 @@ exec sleep 60
         rest(.03)
         self.assertEqual(top.property("ran").toVariant(), [])
         matches.work(False)
-        rest(.1)
+        self.assertTrue(QSignalSpy(top.ranChanged).wait(1000))     # before the 1.5 second fallback
         self.assertEqual(top.property("ran").toVariant(), ["Paint"])
         # The name begins with it: at once. And a search that never ends is not waited for.
         top.setProperty("typed", "pai")
