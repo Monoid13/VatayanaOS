@@ -59,7 +59,8 @@ for suffix, cls in [("welcome", "Welcome"), ("app-store", "Store"), ("manual", "
             window.contents.setCurrentRow(index)
         window.search.setText("Windows")
     if suffix == "updates":
-        window.count.waitForFinished(30000)
+        if window.waiting is None:      # reading both package lists can take a while during a build
+            assert window.count.waitForFinished(120000), window.count.errorString()
         app.processEvents()
         assert window.waiting is not None and window.waiting >= 0
     if suffix == "languages":
