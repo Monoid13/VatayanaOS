@@ -123,6 +123,7 @@ APPS = {
     "vatayana-sign-in": tile("#b7a3f2", "#5f45b0", box(17, 29, 30, 21, 4) + line("M23.500 29v-6a8.500 8.500 0 0 1 17 0v6", 4.4) + dot(32, 38, 3, "CUT") + line("M32 39v5", 3, "CUT")),
     "vatayana-manual": tile("#ffb27a", "#b8541c", shape("M12 17q11-3 18.500 2v30Q23 44 12 47zM52 17q-11-3-18.500 2v30Q41 44 52 47z")
                             + line("M17 25q5-.8 9 .8M17 32q5-.8 9 .8M47 25q-5-.8-9 .8M47 32q-5-.8-9 .8", 2.6, "CUT")),
+    "vatayana-notes": tile("#8ab8ff", "#2b55b0", box(14, 12, 36, 40, 5) + line("M14.500 22.500h35M27 22.500V51", 2.4, "CUT") + line("M43.500 28.500H33.500l5 6-5 6h10", 3.4, "TOUCH") + line("M18.500 30h4M18.500 38h4", 3, "TOUCH")),
     # Tools
     "vatayana-copy-text": tile("#a6b4ff", "#4450c0", line("M15 24v-5a4 4 0 0 1 4-4h5M40 15h5a4 4 0 0 1 4 4v5M49 40v5a4 4 0 0 1-4 4h-5M24 49h-5a4 4 0 0 1-4-4v-5", 4) + line("M24 25h16M32 25v15", 4.6)),
     "vatayana-windows": tile("#7fb6e8", "#2a5f9c", box(12, 15, 40, 27, 4) + box(17, 20, 30, 17, 1.5, "CUT") + line("M32 43v6M23 50h18", 4)),

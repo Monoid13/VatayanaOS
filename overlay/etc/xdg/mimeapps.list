@@ -15,6 +15,7 @@ application/x-docbook+xml=org.kde.kwrite.desktop;
 application/x-shellscript=org.kde.kwrite.desktop
 application/x-bat=org.kde.kwrite.desktop
 application/rtf=libreoffice-writer.desktop
+application/x-vatayana-note=vatayana-notes.desktop
 application/vnd.efi.iso=vatayana-open-disc.desktop
 application/x-cd-image=vatayana-open-disc.desktop
 application/x-iso9660-image=vatayana-open-disc.desktop

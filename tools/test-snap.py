@@ -111,7 +111,7 @@ class Files(unittest.TestCase):
 
     def test_it_never_asks_for_the_keyboard(self):
         """KWin gives the whole keyboard to a popup, and a shortcut would take Esc away from every app."""
-        text = re.sub(r"/\*.*?\*/|//.*", "", "".join(f.read_text() for f in UI.iterdir()), flags=re.S)
+        text = re.sub(r"/\*.*?\*/|//[^\n]*", "", "\n".join(f.read_text() for f in UI.iterdir()), flags=re.S)
         flags = re.search(r"flags: (.*)", text)[1]
         self.assertIn("Qt.WindowDoesNotAcceptFocus", flags)
         self.assertIn("Qt.BypassWindowManagerHint", flags)

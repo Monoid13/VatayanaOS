@@ -18,7 +18,7 @@ print(language, ui._("Updates"))
 
 for suffix, cls in [("welcome", "Welcome"), ("app-store", "Store"), ("manual", "Manual"), ("local-office", "Window"),
                     ("sign-in", "SignIn"), ("onedrive", "OneDrive"), ("network", "Network"), ("languages", "Languages"), ("updates", "Updates"),
-                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows"), ("calculator", "Calculator"), ("teach-key", "TeachKey"), ("graphics", "Graphics")]:
+                    ("encryption", "Encryption"), ("backup", "Backup"), ("from-windows", "FromWindows"), ("calculator", "Calculator"), ("notes", "Notes"), ("teach-key", "TeachKey"), ("graphics", "Graphics")]:
     module = runpy.run_path("/usr/bin/vatayana-" + suffix)
     if suffix == "network":
         # The desktop can be translated, but the states we parse must stay in English.
@@ -59,7 +59,8 @@ for suffix, cls in [("welcome", "Welcome"), ("app-store", "Store"), ("manual", "
             window.contents.setCurrentRow(index)
         window.search.setText("Windows")
     if suffix == "updates":
-        window.count.waitForFinished(30000)
+        if window.waiting is None:      # reading both package lists can take a while during a build
+            assert window.count.waitForFinished(120000), window.count.errorString()
         app.processEvents()
         assert window.waiting is not None and window.waiting >= 0
     if suffix == "languages":

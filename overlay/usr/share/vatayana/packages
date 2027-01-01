@@ -21,6 +21,8 @@ timeshift
 python3-pyqt6 kwin-style-aurorae
 # The mathematics of the calculator's Algebra
 python3-sympy
+# Excel files from Notes
+python3-xlwt
 # A text editor as simple as Notepad
 kwrite
 # A drawing app as simple as Paint

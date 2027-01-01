@@ -10,6 +10,7 @@ import subprocess
 import time
 import traceback
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 from PyQt6.QtCore import QEvent, QEventLoop, QFileSystemWatcher, QLocale, QProcess, QRectF, QSettings, Qt, QThread, QTimer
 from PyQt6.QtGui import QFont, QPainter, QPalette, QPen
@@ -137,8 +138,8 @@ def end():
         QApplication.quit()
 
 
-def only_one(window, name):
-    """Opened again, from Settings for example: the window that's there comes to the front."""
+def only_one(window, name, wanted="", heard=None):
+    """Opened again, from Settings for example: the window that's there comes to the front. What's wanted, such as a file, goes to its heard()."""
     from PyQt6.QtNetwork import QLocalServer, QLocalSocket      # only a few apps need it
     if not os.environ.get("XDG_RUNTIME_DIR"):
         return False
@@ -149,7 +150,7 @@ def only_one(window, name):
         if not there.waitForConnected(1000):
             return False
         # KWin only lets a window come forward with this token, which belongs to the click.
-        there.write(os.environ.get("XDG_ACTIVATION_TOKEN", "").encode() + b"\n")
+        there.write(os.environ.get("XDG_ACTIVATION_TOKEN", "").encode() + b"\t" + quote(wanted).encode() + b"\n")
         return there.waitForBytesWritten(1000)
     server = QLocalServer(window)
     server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
@@ -159,10 +160,13 @@ def only_one(window, name):
 
         def forward():
             if there.canReadLine():
-                os.environ["XDG_ACTIVATION_TOKEN"] = bytes(there.readLine()).decode(errors="replace").strip()
+                token, _tab, wanted = bytes(there.readLine()).decode(errors="replace").strip("\n").partition("\t")
+                os.environ["XDG_ACTIVATION_TOKEN"] = token
                 window.show()
                 window.raise_()
                 window.activateWindow()
+                if heard:
+                    heard(unquote(wanted))
         there.readyRead.connect(forward)
         there.disconnected.connect(there.deleteLater)
         forward()

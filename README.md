@@ -69,6 +69,7 @@ With less than 5 GB of memory, some effects switch off by themselves to keep it 
 | **Word, Excel, PowerPoint, Outlook** | Microsoft 365 on the web. Only if you ticked **Windows and Office** |
 | **Photos, Videos, Music** | Look, watch, listen |
 | **Calculator, Clock** | From sums to university maths; alarms and timers |
+| **Notes** | Sheets with formulas, sums and pictures, and every sign of mathematics in the bar above. Exports to Excel, PNG and JPEG |
 | **Snipping Tool** | Take a picture of the screen, or record it |
 | **Text Editor** | Write plain notes |
 | **Network** | Wi-Fi, and help when the internet doesn't work |
