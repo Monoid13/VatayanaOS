@@ -2,9 +2,17 @@
 
 **Looks and works like Windows. Free, private, and without adverts.** It's built on Ubuntu (Kubuntu 26.04 LTS), and made for ordinary PCs, also ones that Windows 11 refuses.
 
+[Download Vatayana 2.2](https://github.com/Monoid13/VatayanaOS/releases/tag/v2.2) · [Installation guide](#install) · [What's new in 2.2](#whats-new-in-22)
+
 ![The Vatayana desktop](docs/desktop.png)
 
-> **So far it has only been tested on pretend computers, not on a real one.** Copy your important files somewhere else before installing.
+> **Vatayana has only been tested in virtual machines.** Back up your important files to another drive before installing.
+
+## What's new in 2.2
+
+**Notes** lets you put text, maths and pictures on the same sheet. Type `=A1+B1` to add two cells, or press **Ctrl+F** to find a mathematical symbol by name. Notes saves your work automatically in **Documents → Notes**. Double-click a `.vnote` file to keep working on it.
+
+You can export a sheet as a PNG, JPEG or Excel 97–2003 workbook (`.xls`). In the workbook, text, numbers and sums stay editable. Typeset maths appears as pictures.
 
 ## Recommended system requirements
 
@@ -19,16 +27,21 @@ With less than 5 GB of memory, some effects switch off by themselves to keep it 
 
 ## Install
 
+**Already running Vatayana on Kubuntu 26.04?** You'll get 2.2 automatically. To get it now, open **Updates** and press **Update now**.
+
 **Keeping Windows?** Read [Windows and Vatayana together](overlay/usr/share/vatayana/manual.md#windows-and-vatayana-together) first.
 
-1. Open the [latest release](https://github.com/Monoid13/VatayanaOS/releases/latest).
-2. Download every **.part** file and the **join** file into one folder.
-3. Double-click **join-on-windows.bat**.
-4. Write the new .iso file to the stick with [balenaEtcher](https://etcher.balena.io/). This erases the stick.
+You'll need **13 GB free** on the computer you use to prepare the USB stick and a **USB stick of at least 8 GB**.
+
+1. Open the [latest release](https://github.com/Monoid13/VatayanaOS/releases/latest) and find **Assets**.
+2. Download all the ISO parts into one folder. For 2.2, the filenames end in `.iso.part1`, `.iso.part2` and `.iso.part3`.
+3. Download the matching script into the same folder. It joins the parts and checks the finished ISO.
+   - **Windows** — Double-click `join-on-windows.bat`.
+   - **Linux or macOS** — Open a terminal in that folder and run `sh join-on-linux-or-mac.sh`.
+4. Once the check passes, write the resulting `.iso` file to the USB stick with [balenaEtcher](https://etcher.balena.io/). **This erases the stick.**
 5. Start the computer from the stick.
 6. In **Welcome**, press **Install**.
 
-- **On Linux or a Mac,** run `sh join-on-linux-or-mac.sh` for step 3.
 - **Want Word, Excel and Outlook?** Tick **Windows and Office** while installing.
 - **Stuck?** See [each step in full](overlay/usr/share/vatayana/manual.md#installing-it).
 
@@ -69,7 +82,7 @@ With less than 5 GB of memory, some effects switch off by themselves to keep it 
 | **Word, Excel, PowerPoint, Outlook** | Microsoft 365 on the web. Only if you ticked **Windows and Office** |
 | **Photos, Videos, Music** | Look, watch, listen |
 | **Calculator, Clock** | From sums to university maths; alarms and timers |
-| **Notes** | Sheets with formulas, sums and pictures, and every sign of mathematics in the bar above. Exports to Excel, PNG and JPEG |
+| **[Notes](#whats-new-in-22)** | Write maths, calculate sums and add pictures to a sheet |
 | **Snipping Tool** | Take a picture of the screen, or record it |
 | **Text Editor** | Write plain notes |
 | **Network** | Wi-Fi, and help when the internet doesn't work |
@@ -89,7 +102,7 @@ With less than 5 GB of memory, some effects switch off by themselves to keep it 
   ```
 
 - **Only tried with stand-ins:** Windows on the same computer, OneDrive, Office in a hidden Windows, and fingerprint readers.
-- **What has been tested, and what hasn't,** is in [TESTING.md](TESTING.md). If you need a computer you can depend on today, choose Zorin OS.
+- **Testing** — See [the 2.2 Notes checks and known limitations](https://github.com/Monoid13/VatayanaOS/pull/15) and [test results for earlier builds](TESTING.md). If you need a computer you can depend on today, choose Zorin OS.
 
 ## Updates
 
