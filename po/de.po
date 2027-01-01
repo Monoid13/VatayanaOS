@@ -7465,7 +7465,7 @@ msgstr "Mal eine Zehnerpotenz"
 msgid "Continued fraction"
 msgstr "Kettenbruch"
 
-msgid "Remainder after dividing"
+msgid "Congruent modulo"
 msgstr "Kongruent modulo"
 
 msgid "Triple integral with ends"

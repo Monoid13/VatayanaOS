@@ -143,7 +143,11 @@ def password_boxes():
 
 def file_kinds():
     """What Files calls the kinds of files we add."""
-    return sorted((OVERLAY / "usr/share/mime/packages").glob("*.xml"))
+    folder = OVERLAY / "usr/share/mime/packages"
+    for name in ("vatayana.xml", "vatayana-notes.xml"):
+        if not (folder / name).is_file():
+            raise SystemExit(f"Missing file type definition: {folder / name}")
+    return sorted(folder.glob("*.xml"))
 
 
 def visible(line):

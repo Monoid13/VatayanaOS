@@ -123,7 +123,7 @@ KEYS_NOTES = (
         ("Fraction", b("frac")), ("Power", b("sup")), ("Index", b("sub")), ("Index and power", b("both")), ("Square root", b("root")), ("Root of any degree", b("nroot")),
         ("Brackets", b("fence", e="round")), ("Absolute value", b("fence", e="line")), ("e to the power of", ["e", b("sup")]), ("Logarithm to a base", ["l", "o", "g", b("sub")]),
         ("Raised and lowered before a letter", b("pre")), ("Crossed out", b("over", e="cancel")),
-        ("Times a power of ten", ["×", "1", "0", b("sup")]), ("Continued fraction", b("frac", "1", ["a", "+", b("frac", "1", ["b", "+", b("frac", "1", "c")])])), ("Remainder after dividing", ["≡", " ", b("fence", "mod n", e="round")]),
+        ("Times a power of ten", ["×", "1", "0", b("sup")]), ("Continued fraction", b("frac", "1", ["a", "+", b("frac", "1", ["b", "+", b("frac", "1", "c")])])), ("Congruent modulo", ["≡", " ", b("fence", "mod n", e="round")]),
         ("List up to the nth", [*low("x", "1"), ",", *low("x", "2"), ",", "…", ",", *low("x", "n")]), ("Sum up to the nth", [*low("a", "1"), "+", *low("a", "2"), "+", "⋯", "+", *low("a", "n")]),
         ("Polynomial of any degree", [*low("a", "n"), "x", b("sup", "n"), "+", "⋯", "+", *low("a", "1"), "x", "+", *low("a", "0")])),
      "+ − × ÷ · ± ∓ = ≠ ≈ ≡ < > ≤ ≥ ∝ ∞ √ ∛ ∜ % ‰ ° ! …"),

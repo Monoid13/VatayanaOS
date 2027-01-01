@@ -7465,7 +7465,7 @@ msgstr "Por una potencia de diez"
 msgid "Continued fraction"
 msgstr "Fracción continua"
 
-msgid "Remainder after dividing"
+msgid "Congruent modulo"
 msgstr "Congruente módulo"
 
 msgid "Triple integral with ends"

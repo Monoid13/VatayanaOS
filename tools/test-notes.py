@@ -52,6 +52,13 @@ class Sums(unittest.TestCase):
                 self.assertAlmostEqual(self.result(text, **there), answer)
         self.assertAlmostEqual(self.result("=1,5+SUM(A1;A2)", ",", A1="2,5", A2="1"), 5)
 
+    def test_decimal_commas_in_exports(self):
+        for text, point, formula in (("=max(A1,2)", ".", "MAX(A1,2)"), ("=max(A1;2,5)", ",", "MAX(A1,2.5)"),
+                                     ("=sum(1,; ,5; −2,5)", ",", "SUM(1.,.5,-2.5)"), ("=1,5×2,5", ",", "1.5*2.5")):
+            self.assertIsNotNone(self.result(text, point, A1="1"))
+            self.assertEqual(out.for_excel(text, point), formula)
+        self.assertIsNone(self.result("=max(A1,2)", ",", A1="1"))   # use a semicolon here
+
     def test_thousands_and_money(self):
         for text, point, value in (("1,234.50", ".", 1234.5), ("1.234,50 €", ",", 1234.5), ("-$1,234,567", ".", -1234567), ("1 234,5", ",", 1234.5), ("1’234.5", ".", 1234.5), ("€ 5", ".", 5), ("£.50", ".", .5),
                                    ("1,23", ".", None), ("1,2345", ".", None), ("1234,567", ".", None), ("1,234 567", ".", None), ("1,234.50", ",", None), ("$", ".", None), ("$5€", ".", None), ("$5%", ".", None),

@@ -84,9 +84,11 @@ def bitmap(cell, sharp=2.0):
 def for_excel(text, point):
     """A sum as xlwt wants it: English names, a point in numbers and commas between parts."""
     text = text[1:].translate(str.maketrans("×÷−", "*/-"))
+    text = re.sub(r"\s+", "", text)
     if point == ",":
-        text = re.sub(r"(?<=\d),(?=\d)|,(?=\d)", ".", text)
-    text = re.sub(r"\s+", "", text.replace(";", ","))
+        # A number begins the sum or follows an operator, a bracket or a semicolon.
+        text = re.sub(r"(^|[(;+*/^-])(\d*),", r"\1\2.", text)
+    text = text.replace(";", ",")
     return re.sub(rf"\b({'|'.join(sorted({*MANY, *SOME}, key=len, reverse=True))})\(", lambda found: found[0].upper(), text, flags=re.I)
 
 
